@@ -1,0 +1,162 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-12T17:54:58.630+00:00",
+  "elapsedMs": 1155.3,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:50906"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "617"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "fail-deploy-unknown-account",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "deployManifest",
+          "name": "Deploy to unknown account",
+          "account": "no-such-account",
+          "cloudProvider": "kubernetes",
+          "moniker": {
+            "app": "refapp"
+          },
+          "skipExpressionEvaluation": false,
+          "trafficManagement": {
+            "enabled": false,
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            }
+          },
+          "source": "text",
+          "manifests": [
+            {
+              "apiVersion": "v1",
+              "kind": "ConfigMap",
+              "metadata": {
+                "name": "x",
+                "namespace": "golden-fail"
+              },
+              "data": {
+                "a": "b"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "1fd72b8e-bd48-4e7f-a535-507da9130ad4"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:54:59 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

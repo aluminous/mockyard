@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployer
+  namespace: deploy
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: deployer}
+  template:
+    metadata:
+      labels: {app: deployer}
+    spec:
+      containers:
+        - name: deployer
+          image: registry.corp.example/orders/deployer:4.2.0
+          env:
+            - {name: KUBECONFIG, value: /etc/deployer/kubeconfig}
+            - {name: DEPLOY_CONTEXT, value: prod-eu-1}
+            - {name: SMOKE_CONTEXT, value: prod-eu-1-smoke}
+            - {name: RELEASES_URL, value: "http://release-api.deploy.svc:8080"}
+          volumeMounts:
+            - {name: kubeconfig, mountPath: /etc/deployer, readOnly: true}
+      volumes:
+        - name: kubeconfig
+          secret: {secretName: deployer-kubeconfig}

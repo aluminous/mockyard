@@ -1,0 +1,70 @@
+{
+  "application": "refapp",
+  "name": "bake-broken",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "bakeManifest",
+      "name": "Bake broken",
+      "templateRenderer": "KUSTOMIZE",
+      "inputArtifact": {
+        "account": "gitea",
+        "artifact": {
+          "type": "git/repo",
+          "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+          "version": "b36fc3f4154a9e56df97b9d1c25210a3e86987ef",
+          "artifactAccount": "gitea"
+        }
+      },
+      "kustomizeFilePath": "kustomize/broken/kustomization.yaml",
+      "outputName": "golden-baked-broken",
+      "expectedArtifacts": [
+        {
+          "id": "golden-baked-broken-id",
+          "displayName": "golden-baked-broken",
+          "useDefaultArtifact": false,
+          "usePriorArtifact": false,
+          "defaultArtifact": {},
+          "matchArtifact": {
+            "type": "embedded/base64",
+            "name": "golden-baked-broken",
+            "customKind": false,
+            "artifactAccount": "embedded-artifact"
+          }
+        }
+      ]
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "deployManifest",
+      "name": "Deploy never",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "artifact",
+      "manifests": [],
+      "manifestArtifactId": "golden-baked-broken-id",
+      "manifestArtifactAccount": "embedded-artifact"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: golden-app
+  namespace: NAMESPACE
+  labels:
+    app.kubernetes.io/name: golden-app
+  annotations:
+    golden.example/revision: REVISION
+spec:
+  replicas: 2
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: golden-app
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: golden-app
+    spec:
+      containers:
+        - name: app
+          image: docker.io/library/python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "http.server", "8080"]
+          ports:
+            - containerPort: 8080
+  strategy:
+    canary:
+      canaryService: golden-app-canary
+      stableService: golden-app-stable
+      trafficRouting:
+        istio:
+          virtualService:
+            name: golden-app
+            routes: [primary]
+      steps:
+        - setWeight: 50
+        - pause: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: golden-app-stable
+  namespace: NAMESPACE
+spec:
+  selector:
+    app.kubernetes.io/name: golden-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: golden-app-canary
+  namespace: NAMESPACE
+spec:
+  selector:
+    app.kubernetes.io/name: golden-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: golden-app
+  namespace: NAMESPACE
+spec:
+  hosts: [golden-app.golden.test]
+  gateways: [harness-system/harness-gateway]
+  http:
+    - name: primary
+      route:
+        - destination: {host: golden-app-stable, port: {number: 80}}
+          weight: 100
+        - destination: {host: golden-app-canary, port: {number: 80}}
+          weight: 0

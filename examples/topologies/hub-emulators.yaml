@@ -1,0 +1,35 @@
+# Hub with the emulator Pod (control, GHES, mocks) and the stand-in release API as the
+# application under test; two targets with Argo Rollouts and Istio.
+#   mockyard up -f examples/topologies/hub-emulators.yaml
+schema: 1
+name: demo-hub
+clusters:
+  hub:      {profile: modern, roles: [hub]}
+  target-a: {profile: modern, roles: [target]}
+  target-b: {profile: modern, roles: [target]}
+kubeconfigs:
+  - namespace: app
+    secret: target-kubeconfig
+    contexts: {target-a: target-a, target-b: target-b}
+    current_context: target-a
+expose:
+  - {name: release-api, namespace: app, service: release-api, port: 8080, node_port: 30080,
+     hostnames: [release-api.corp.test]}
+  - {name: rollouts-sink, namespace: app, service: rollouts-sink, port: 8080, node_port: 30090,
+     hostnames: [rollouts-sink.corp.test]}
+images:
+  - docker.io/library/python:3.12-alpine
+  - {ref: registry.k8s.io/kubectl:v1.31.14, roles: [hub]}
+mounts:
+  mocks: mocks                       # project mocks, hot-reloaded by the in-cluster mocks host
+emulators:
+  config: ../standin/config          # synced into share/config by up/wire/`mockyard config push`
+  expose_to_targets: [ghes, inventory]
+hub_setup:                           # the application under test, after the emulators are healthy
+  - configmap:
+      name: standin-config
+      namespace: app
+      files: {standin.yaml: ../standin/standin.yaml, template.json: ../standin/template.json}
+  - ../standin/k8s/standin.yaml
+target_setup:
+  - setup/rollouts-notifications.yaml

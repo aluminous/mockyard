@@ -1,0 +1,430 @@
+"""``GhesAdmin``: a typed client for tests and the future ``yard.github`` facade.
+
+Repository content is written through the public REST API (git database endpoints: blobs,
+trees, commits, refs) or, for the first commit of an empty repository (which that API cannot
+create), with ``git push``; everything it does is also possible for the application under
+test. Only ``reset``/``baseline``/``healthz``/``repos``/``reconcile`` use ``/__ghes``.
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import subprocess
+import tempfile
+import time
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from mockyard.ghes.gitexec import isolated_env
+
+
+class GhesError(RuntimeError):
+    def __init__(self, response: httpx.Response) -> None:
+        self.status = response.status_code
+        try:
+            self.body: Any = response.json()
+        except ValueError:
+            self.body = response.text
+        message = (self.body.get("message") or self.body.get("error")
+                   if isinstance(self.body, dict) else self.body)
+        super().__init__(
+            f"{response.request.method} {response.request.url.path}: {self.status} {message}"
+        )
+
+
+@dataclass(frozen=True)
+class CommitResult:
+    sha: str
+    tree: str
+    branch: str
+
+
+FileContent = str | bytes | None
+"""Text, bytes, or ``None`` to delete the path."""
+
+
+def read_tree(directory: str | Path) -> dict[str, bytes]:
+    """Every file under ``directory`` (relative POSIX path -> bytes), skipping ``.git``."""
+    root = Path(directory)
+    out: dict[str, bytes] = {}
+    for p in sorted(root.rglob("*")):
+        rel = p.relative_to(root)
+        if ".git" in rel.parts or not p.is_file():
+            continue
+        out[rel.as_posix()] = p.read_bytes()
+    return out
+
+
+class GhesAdmin:
+    """``GhesAdmin("http://127.0.0.1:8088", token="...")``. ``base_url`` is the emulator root."""
+
+    def __init__(
+        self,
+        base_url: str,
+        *,
+        token: str | None = "mockyard-admin",
+        timeout: float = 30.0,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
+        self._token = token
+        headers = {"Accept": "application/vnd.github+json"}
+        if token:
+            headers["Authorization"] = f"token {token}"
+        self.base_url = base_url.rstrip("/")
+        self._http = httpx.Client(
+            base_url=self.base_url, headers=headers, timeout=timeout, transport=transport
+        )
+
+    def close(self) -> None:
+        self._http.close()
+
+    def __enter__(self) -> GhesAdmin:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+    def _call(self, method: str, url: str, **kw: Any) -> Any:
+        resp = self._http.request(method, url, **kw)
+        if resp.status_code >= 400:
+            raise GhesError(resp)
+        if resp.status_code == 204 or not resp.content:
+            return None
+        return resp.json()
+
+    def api(self, method: str, path: str, **kw: Any) -> Any:
+        """Call ``/api/v3<path>`` and return the decoded JSON (raises :class:`GhesError`)."""
+        return self._call(method, "/api/v3" + path, **kw)
+
+    # --------------------------------------------------------------------------- admin
+
+    def healthz(self) -> dict[str, Any]:
+        return self._call("GET", "/__ghes/healthz")
+
+    def reset(self, *, baseline: bool = True) -> dict[str, Any]:
+        """Restore the seeded state; with ``baseline`` also re-emit the baseline entities."""
+        return self._call("POST", "/__ghes/reset", params={"baseline": "1" if baseline else "0"})
+
+    def publish_baseline(self) -> None:
+        self._call("POST", "/__ghes/baseline")
+
+    def repos(self) -> list[dict[str, Any]]:
+        return self._call("GET", "/__ghes/repos")["repositories"]
+
+    def reconcile(self) -> dict[str, Any]:
+        return self._call("POST", "/__ghes/reconcile")
+
+    # ------------------------------------------------------------------- repositories
+
+    def create_repo(
+        self,
+        owner: str,
+        name: str,
+        *,
+        private: bool = False,
+        description: str | None = None,
+        files: Mapping[str, FileContent] | str | Path | None = None,
+        branch: str | None = None,
+        message: str = "Initial commit",
+    ) -> dict[str, Any]:
+        """Create ``owner/name`` (an organization, or the token's own user) and optionally an
+        initial commit from ``files`` (a mapping or a directory tree)."""
+        body: dict[str, Any] = {"name": name, "private": private}
+        if description is not None:
+            body["description"] = description
+        org = self._call("GET", f"/api/v3/users/{owner}")
+        if org.get("type") == "Organization":
+            repo = self.api("POST", f"/orgs/{owner}/repos", json=body)
+        else:
+            repo = self.api("POST", "/user/repos", json=body)
+        if files is not None:
+            content = read_tree(files) if isinstance(files, str | Path) else files
+            self.commit_files(owner, name, content, message=message,
+                              branch=branch or repo["default_branch"])
+        return repo
+
+    def delete_repo(self, owner: str, name: str) -> None:
+        self.api("DELETE", f"/repos/{owner}/{name}")
+
+    def commit_files(
+        self,
+        owner: str,
+        name: str,
+        files: Mapping[str, FileContent],
+        *,
+        message: str = "Update files",
+        branch: str | None = None,
+    ) -> CommitResult:
+        """One commit on ``branch`` (default branch if omitted; created if missing) that writes
+        or deletes (``None``) each path."""
+        R = f"/repos/{owner}/{name}"
+        if branch is None:
+            branch = self.api("GET", R)["default_branch"]
+        if not self.api("GET", f"{R}/branches"):
+            # The git database API cannot create the first ref of an empty repository (as on
+            # GitHub): push the first commit with git instead.
+            return self._push_first_commit(owner, name, files, message, branch)
+        parent = self._ref_sha(owner, name, f"heads/{branch}")
+        tree_items: list[dict[str, Any]] = []
+        for path, value in sorted(files.items()):
+            if value is None:
+                tree_items.append({"path": path, "mode": "100644", "type": "blob", "sha": None})
+                continue
+            data = value.encode() if isinstance(value, str) else value
+            blob = self.api(
+                "POST",
+                f"{R}/git/blobs",
+                json={"content": base64.b64encode(data).decode(), "encoding": "base64"},
+            )
+            tree_items.append(
+                {"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]}
+            )
+        tree_body: dict[str, Any] = {"tree": tree_items}
+        if parent is not None:
+            tree_body["base_tree"] = self.api("GET", f"{R}/git/commits/{parent}")["tree"]["sha"]
+        tree = self.api("POST", f"{R}/git/trees", json=tree_body)
+        commit = self.api(
+            "POST",
+            f"{R}/git/commits",
+            json={"message": message, "tree": tree["sha"], "parents": [parent] if parent else []},
+        )
+        if parent is None:
+            self.api("POST", f"{R}/git/refs",
+                     json={"ref": f"refs/heads/{branch}", "sha": commit["sha"]})
+        else:
+            self.api("PATCH", f"{R}/git/refs/heads/{branch}", json={"sha": commit["sha"]})
+        return CommitResult(commit["sha"], tree["sha"], branch)
+
+    def _push_first_commit(
+        self, owner: str, name: str, files: Mapping[str, FileContent], message: str, branch: str
+    ) -> CommitResult:
+        with tempfile.TemporaryDirectory(prefix="ghes-client-") as tmp:
+            work = Path(tmp)
+            for path, value in files.items():
+                if value is None:
+                    continue
+                target = work / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(value.encode() if isinstance(value, str) else value)
+            token = self._token or "anonymous"
+            host = self.base_url.split("://", 1)[-1]
+            scheme = self.base_url.split("://", 1)[0]
+            remote = f"{scheme}://x-access-token:{token}@{host}/{owner}/{name}.git"
+            env = isolated_env({"GIT_AUTHOR_NAME": "Mockyard", "GIT_AUTHOR_EMAIL":
+                                "mockyard@mockyard.invalid", "GIT_COMMITTER_NAME": "Mockyard",
+                                "GIT_COMMITTER_EMAIL": "mockyard@mockyard.invalid"})
+
+            def run(*args: str) -> str:
+                proc = subprocess.run(["git", *args], cwd=work, env=env, capture_output=True,
+                                      text=True, timeout=120)
+                if proc.returncode != 0:
+                    raise RuntimeError(f"git {args[0]} failed: {proc.stderr.strip()}")
+                return proc.stdout.strip()
+
+            run("init", "-q", f"--initial-branch={branch}")
+            run("add", "-A")
+            run("commit", "-q", "--allow-empty", "-m", message)
+            run("push", "-q", remote, f"HEAD:refs/heads/{branch}")
+            return CommitResult(run("rev-parse", "HEAD"), run("rev-parse", "HEAD^{tree}"), branch)
+
+    def create_branch(
+        self, owner: str, name: str, branch: str, *, from_ref: str | None = None
+    ) -> str:
+        """Create ``branch`` at ``from_ref`` (branch, tag or SHA; default branch if omitted)."""
+        R = f"/repos/{owner}/{name}"
+        start = from_ref or self.api("GET", R)["default_branch"]
+        sha = self._resolve(owner, name, start)
+        self.api("POST", f"{R}/git/refs", json={"ref": f"refs/heads/{branch}", "sha": sha})
+        return sha
+
+    def branch_sha(self, owner: str, name: str, branch: str) -> str | None:
+        return self._ref_sha(owner, name, f"heads/{branch}")
+
+    def _ref_sha(self, owner: str, name: str, ref: str) -> str | None:
+        resp = self._http.get(f"/api/v3/repos/{owner}/{name}/git/ref/{ref}")
+        if resp.status_code == 404:
+            return None
+        if resp.status_code >= 400:
+            raise GhesError(resp)
+        return resp.json()["object"]["sha"]
+
+    def _resolve(self, owner: str, name: str, ref: str) -> str:
+        return self.api("GET", f"/repos/{owner}/{name}/commits/{ref}")["sha"]
+
+    # ------------------------------------------------------------------ pull requests
+
+    def open_pr(self, owner: str, name: str, *, head: str, base: str | None = None,
+                title: str = "Change", body: str | None = None) -> dict[str, Any]:
+        R = f"/repos/{owner}/{name}"
+        if base is None:
+            base = self.api("GET", R)["default_branch"]
+        return self.api("POST", f"{R}/pulls",
+                        json={"head": head, "base": base, "title": title, "body": body})
+
+    def merge_pr(self, owner: str, name: str, number: int, *, method: str = "merge",
+                 sha: str | None = None) -> dict[str, Any]:
+        body: dict[str, Any] = {"merge_method": method}
+        if sha is not None:
+            body["sha"] = sha
+        return self.api("PUT", f"/repos/{owner}/{name}/pulls/{number}/merge", json=body)
+
+    def close_pr(self, owner: str, name: str, number: int) -> dict[str, Any]:
+        return self.api("PATCH", f"/repos/{owner}/{name}/pulls/{number}",
+                        json={"state": "closed"})
+
+    def comment(self, owner: str, name: str, number: int, body: str) -> dict[str, Any]:
+        return self.api("POST", f"/repos/{owner}/{name}/issues/{number}/comments",
+                        json={"body": body})
+
+    # --------------------------------------------------------------------------- apps
+
+    @staticmethod
+    def app_jwt(app_id: int | str, *, lifetime: int = 540) -> str:
+        """An unsigned App JWT (accepted unless ``auth.strict``)."""
+        def b64(obj: dict[str, Any]) -> str:
+            raw = json.dumps(obj, separators=(",", ":")).encode()
+            return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+        now = int(time.time())
+        claims = {"iat": now - 30, "exp": now + lifetime, "iss": str(app_id)}
+        return f"{b64({'alg': 'RS256', 'typ': 'JWT'})}.{b64(claims)}.c2ln"
+
+    def as_app(self, app_id: int | str, method: str, path: str, **kw: Any) -> Any:
+        headers = {**kw.pop("headers", {}), "Authorization": f"Bearer {self.app_jwt(app_id)}"}
+        return self._call(method, "/api/v3" + path, headers=headers, **kw)
+
+    def installation_token(
+        self,
+        app_id: int,
+        installation_id: int,
+        *,
+        repositories: list[str] | None = None,
+        permissions: dict[str, str] | None = None,
+    ) -> str:
+        """Mint a ``ghs_`` token through the public endpoint (with an unsigned JWT); in strict
+        mode use :meth:`admin_installation_token` instead."""
+        body: dict[str, Any] = {}
+        if repositories is not None:
+            body["repositories"] = repositories
+        if permissions is not None:
+            body["permissions"] = permissions
+        return self.as_app(app_id, "POST", f"/app/installations/{installation_id}/access_tokens",
+                           json=body)["token"]
+
+    def admin_installation_token(self, app_id: int, installation_id: int,
+                                 **body: Any) -> str:
+        return self._call("POST", f"/__ghes/apps/{app_id}/installations/{installation_id}/token",
+                          json=body)["token"]
+
+    def set_app_webhook(self, app_id: int, url: str | None, *, secret: str | None = None,
+                        content_type: str | None = None) -> dict[str, Any]:
+        body: dict[str, Any] = {"url": url}
+        if secret is not None:
+            body["secret"] = secret
+        if content_type is not None:
+            body["content_type"] = content_type
+        return self.as_app(app_id, "PATCH", "/app/hook/config", json=body)
+
+    # ----------------------------------------------------------------------- webhooks
+
+    def deliveries(self, *, event: str | None = None, action: str | None = None,
+                   app_id: int | None = None, status: str | None = None,
+                   after: int | None = None) -> list[dict[str, Any]]:
+        params = {k: str(v) for k, v in {"event": event, "action": action, "app_id": app_id,
+                                         "status": status, "after": after}.items()
+                  if v is not None}
+        return self._call("GET", "/__ghes/deliveries", params=params)["deliveries"]
+
+    def wait_for_delivery(self, *, event: str, action: str | None = None,
+                          app_id: int | None = None, timeout: float = 10.0,
+                          after: int | None = None) -> dict[str, Any]:
+        """Poll until a matching delivery attempt is recorded; return the newest one."""
+        deadline = time.monotonic() + timeout
+        while True:
+            found = self.deliveries(event=event, action=action, app_id=app_id, after=after)
+            if found:
+                return found[-1]
+            if time.monotonic() > deadline:
+                raise TimeoutError(f"no {event}/{action} delivery within {timeout}s")
+            time.sleep(0.02)
+
+    def drain_webhooks(self, timeout: float = 30.0) -> bool:
+        return self._call("POST", "/__ghes/webhooks/drain",
+                          params={"timeout": str(timeout)})["drained"]
+
+    def redeliver(self, delivery_id: int) -> str:
+        return self._call("POST", f"/__ghes/deliveries/{delivery_id}/redeliver")["guid"]
+
+    def ping(self, app_id: int) -> str:
+        return self._call("POST", f"/__ghes/apps/{app_id}/ping")["guid"]
+
+    def installation_event(self, app_id: int, installation_id: int,
+                           action: str = "created") -> str:
+        return self._call("POST", f"/__ghes/apps/{app_id}/installations/{installation_id}/event",
+                          json={"action": action})["guid"]
+
+    # ------------------------------------------------------------------ checks, statuses
+
+    def check_runs(self, owner: str, name: str, ref: str, *, check_name: str | None = None,
+                   status: str | None = None, app_id: int | None = None,
+                   filter: str = "latest") -> list[dict[str, Any]]:  # noqa: A002
+        """Check runs for a ref (``GET .../commits/{ref}/check-runs``), newest first."""
+        params: dict[str, str] = {"filter": filter, "per_page": "100"}
+        for key, value in (("check_name", check_name), ("status", status), ("app_id", app_id)):
+            if value is not None:
+                params[key] = str(value)
+        return self.api("GET", f"/repos/{owner}/{name}/commits/{ref}/check-runs",
+                        params=params)["check_runs"]
+
+    def check_run(self, owner: str, name: str, run_id: int) -> dict[str, Any]:
+        return self.api("GET", f"/repos/{owner}/{name}/check-runs/{run_id}")
+
+    def wait_for_check(self, owner: str, name: str, ref: str, *, check_name: str,
+                       status: str | None = None, conclusion: str | None = None,
+                       timeout: float = 10.0) -> dict[str, Any]:
+        """Poll until the latest run named ``check_name`` on ``ref`` has ``status`` and/or
+        ``conclusion`` (default: completed)."""
+        if status is None and conclusion is None:
+            status = "completed"
+        deadline = time.monotonic() + timeout
+        last: list[dict[str, Any]] = []
+        while True:
+            last = self.check_runs(owner, name, ref, check_name=check_name)
+            for run in last:
+                if (status is None or run["status"] == status) and (
+                    conclusion is None or run["conclusion"] == conclusion
+                ):
+                    return run
+            if time.monotonic() > deadline:
+                seen = [(r["name"], r["status"], r["conclusion"]) for r in last]
+                raise TimeoutError(f"no {check_name} check with status={status} "
+                                   f"conclusion={conclusion} on {ref} in {timeout}s: {seen}")
+            time.sleep(0.05)
+
+    def request_check_action(self, owner: str, name: str, run_id: int, identifier: str, *,
+                             sender: str | None = None) -> None:
+        """Simulate a user clicking a check run action button (``requested_action``)."""
+        body: dict[str, Any] = {"identifier": identifier}
+        if sender is not None:
+            body["sender"] = sender
+        self._call("POST", f"/__ghes/repos/{owner}/{name}/check-runs/{run_id}/requested-action",
+                   json=body)
+
+    def statuses(self, owner: str, name: str, ref: str) -> list[dict[str, Any]]:
+        return self.api("GET", f"/repos/{owner}/{name}/commits/{ref}/statuses",
+                        params={"per_page": "100"})
+
+    def combined_status(self, owner: str, name: str, ref: str) -> dict[str, Any]:
+        return self.api("GET", f"/repos/{owner}/{name}/commits/{ref}/status")
+
+    def create_status(self, owner: str, name: str, sha: str, state: str, *,
+                      context: str = "default", description: str | None = None,
+                      target_url: str | None = None) -> dict[str, Any]:
+        return self.api("POST", f"/repos/{owner}/{name}/statuses/{sha}",
+                        json={"state": state, "context": context, "description": description,
+                              "target_url": target_url})

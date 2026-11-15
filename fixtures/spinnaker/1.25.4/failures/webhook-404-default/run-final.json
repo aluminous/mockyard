@@ -1,0 +1,199 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78CHVDTBKNMYV2TRJN3VX59",
+  "application": "refapp",
+  "name": "fail-webhook-404-default",
+  "buildTime": 1794504191420,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78CHVDV3JK2XW8DE4WMR53M",
+      "refId": "deployA",
+      "type": "deployManifest",
+      "name": "Deploy to account A",
+      "status": "NOT_STARTED",
+      "context": {
+        "namespaceOverride": "golden-ref",
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/fa55241fc3c315f1be5a2e02078f5258752f1748/manifests/rollout.yaml",
+          "name": "manifests/rollout.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "fa55241fc3c315f1be5a2e02078f5258752f1748"
+        },
+        "cloudProvider": "kubernetes",
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "manifestArtifactAccount": "no-auth-http-account",
+        "notifications": [],
+        "account": "target-a",
+        "skipExpressionEvaluation": true
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "webhook"
+      ]
+    },
+    {
+      "id": "01M78CHVDVSQ61D9YYHY5AXZRN",
+      "refId": "deployB",
+      "type": "deployManifest",
+      "name": "Deploy to account B",
+      "status": "NOT_STARTED",
+      "context": {
+        "namespaceOverride": "golden-ref-b",
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/fa55241fc3c315f1be5a2e02078f5258752f1748/manifests/rollout.yaml",
+          "name": "manifests/rollout.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "fa55241fc3c315f1be5a2e02078f5258752f1748"
+        },
+        "cloudProvider": "kubernetes",
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "manifestArtifactAccount": "no-auth-http-account",
+        "notifications": [],
+        "account": "target-b",
+        "skipExpressionEvaluation": true
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "webhook"
+      ]
+    },
+    {
+      "id": "01M78CHVDV76J0S7CFEM841KR8",
+      "refId": "webhook",
+      "type": "webhook",
+      "name": "Notify callback",
+      "startTime": 1794504191651,
+      "endTime": 1794504192004,
+      "status": "TERMINAL",
+      "context": {
+        "failOnFailedExpressions": false,
+        "expressionEvaluationSummary": {
+          "parameters.requester": [
+            {
+              "description": "Failed to evaluate [requester] : parameters.requester not found",
+              "timestamp": 1794504191959,
+              "level": "INFO"
+            }
+          ]
+        },
+        "webhook": {
+          "headers": {
+            "Server": "golden-sink/1 Python/3.12.16",
+            "Content-Length": "61",
+            "Date": "Thu, 12 Nov 2026 17:23:11 GMT",
+            "Content-Type": "application/json"
+          },
+          "statusCodeValue": 404,
+          "body": {
+            "error": "golden sink forced status 404",
+            "seq": 2800
+          },
+          "error": "Error submitting webhook for pipeline 01M78CHVDTBKNMYV2TRJN3VX59 to http://golden-sink.golden.svc.cluster.local:8080/hook/status/404/default with status code 404.",
+          "statusCode": "NOT_FOUND"
+        },
+        "method": "POST",
+        "payload": {
+          "requester": "${ parameters.requester }",
+          "executionId": "01M78CHVDTBKNMYV2TRJN3VX59",
+          "manifestRef": "fa55241fc3c315f1be5a2e02078f5258752f1748",
+          "application": "refapp",
+          "release": "r-webhook-404-default",
+          "namespace": "golden-ref",
+          "triggerUser": "golden-capture",
+          "accounts": [
+            "target-a",
+            "target-b"
+          ]
+        },
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/status/404/default",
+        "notifications": [],
+        "customHeaders": {
+          "X-Golden-Static": "static-value",
+          "X-Golden-Release": "r-webhook-404-default"
+        },
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [requester] : parameters.requester not found"
+            ]
+          }
+        }
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794504191709,
+          "endTime": 1794504191950,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794504191498,
+  "endTime": 1794504192052,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-webhook-404-default"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "658647f1-3381-4712-bb95-cb3a38cf6907",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

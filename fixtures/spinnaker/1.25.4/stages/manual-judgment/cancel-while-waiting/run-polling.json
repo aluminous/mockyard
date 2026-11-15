@@ -1,0 +1,97 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 2 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79XJ6AD81AZBCQR0C9B01FB",
+  "intervalSeconds": 1.0,
+  "totalPolls": 2,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:39:52.558+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Approve release",
+          "type": "manualJudgment",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJ6AEFV26YZ14H6C3MCWB",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "waitForJudgment",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Read judgment",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJ6AECCKFVDNXMEF7VYQ7",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Notify approved",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJ6AEZB0NJGVNBD98X94T",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.002,
+      "at": "2026-11-13T07:39:53.112+00:00",
+      "http": 200,
+      "status": "CANCELED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Approve release",
+          "type": "manualJudgment",
+          "status": "CANCELED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJ6AEFV26YZ14H6C3MCWB",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "waitForJudgment",
+              "CANCELED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Read judgment",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJ6AECCKFVDNXMEF7VYQ7",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Notify approved",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJ6AEZB0NJGVNBD98X94T",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

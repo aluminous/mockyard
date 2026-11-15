@@ -1,0 +1,48 @@
+# Hidden request sequence. `{shipment}` is the id the target itself returned for `create`.
+# golden.json: `uv run python evals/run.py --make-golden --case from-source-spring` (runs the
+# Java twin of the Spring service).
+headers:
+  Authorization: Bearer test-token
+  Accept: application/json
+requests:
+  - id: create
+    method: POST
+    path: /api/v1/shipments
+    json:
+      orderId: ord-5001
+      items: [{sku: KIT-1001, quantity: 2}, {sku: GAR-2003, quantity: 1}]
+      address: {name: A. Jansen, street: Damrak 1, city: Amsterdam, postalCode: 1012 LG, country: NL}
+    save: {shipment: $.id}
+    values: ['$.status', '$.orderId', '$.items[1].sku']
+  - id: get-created
+    path: /api/v1/shipments/{shipment}
+    values: ['$.status', '$.orderId']
+  - id: list-for-order
+    path: /api/v1/shipments?orderId=ord-5001&page=0&size=50
+    values: ['$.page.totalElements', '$.content[0].status']
+  - id: cancel
+    method: POST
+    path: /api/v1/shipments/{shipment}/cancel
+    values: ['$.status']
+  - id: get-cancelled
+    path: /api/v1/shipments/{shipment}
+    values: ['$.status']
+  - id: cancel-again
+    method: POST
+    path: /api/v1/shipments/{shipment}/cancel
+    values: ['$.code']
+  - id: get-unknown
+    path: /api/v1/shipments/shp-999999
+    values: ['$.code']
+  - id: cancel-unknown
+    method: POST
+    path: /api/v1/shipments/shp-999999/cancel
+    values: ['$.code']
+  - id: create-empty-items
+    method: POST
+    path: /api/v1/shipments
+    json:
+      orderId: ord-5002
+      items: []
+      address: {name: A. Jansen, street: Damrak 1, city: Amsterdam, postalCode: 1012 LG, country: NL}
+    values: ['$.code', '$.fields[0].field']

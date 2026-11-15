@@ -1,0 +1,80 @@
+{
+  "application": "refapp",
+  "name": "mj-stop",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "release",
+      "default": "",
+      "required": false
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "manualJudgment",
+      "name": "Approve release",
+      "instructions": "Approve the release of ${parameters.release}?",
+      "judgmentInputs": [
+        {
+          "value": "approve"
+        },
+        {
+          "value": "reject"
+        }
+      ],
+      "failPipeline": true,
+      "propagateAuthenticationContext": true,
+      "notifications": []
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "evaluateVariables",
+      "name": "Read judgment",
+      "variables": [
+        {
+          "key": "judgment",
+          "value": "${#judgment('Approve release')}"
+        },
+        {
+          "key": "judgment_alias",
+          "value": "${#judgement('Approve release')}"
+        },
+        {
+          "key": "judgment_stage_status",
+          "value": "${#stage('Approve release').status.toString()}"
+        },
+        {
+          "key": "judgment_input_ctx",
+          "value": "${#stage('Approve release').context.judgmentInput}"
+        },
+        {
+          "key": "judged_by",
+          "value": "${#stage('Approve release').context.lastModifiedBy}"
+        }
+      ]
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [
+        "2"
+      ],
+      "type": "webhook",
+      "name": "Notify approved",
+      "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/judgment",
+      "method": "POST",
+      "payload": {
+        "judgment": "${#judgment('Approve release')}"
+      },
+      "waitForCompletion": false,
+      "statusUrlResolution": "getMethod"
+    }
+  ]
+}

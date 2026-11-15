@@ -1,0 +1,123 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78ECS6ZB4YDPEH0WF4VK1JV",
+  "application": "refapp",
+  "name": "fail-cancel-mid-run",
+  "buildTime": 1794506122463,
+  "canceled": true,
+  "canceledBy": "anonymous",
+  "cancellationReason": "golden capture: cancel mid-run",
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78ECS6ZNBVGVKYCVVKF7W6B",
+      "refId": "1",
+      "type": "webhook",
+      "name": "Slow webhook",
+      "startTime": 1794506122572,
+      "status": "RUNNING",
+      "context": {
+        "method": "POST",
+        "payload": {
+          "release": "r-cancel-mid-run",
+          "case": "Slow webhook"
+        },
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "customHeaders": {
+          "X-Golden-Case": "Slow webhook"
+        },
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/slow/60"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794506122625,
+          "status": "RUNNING",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78ECS6ZZS4KQPHBW4THNFXN",
+      "refId": "2",
+      "type": "wait",
+      "name": "Parallel wait",
+      "startTime": 1794506122573,
+      "endTime": 1794506131860,
+      "status": "CANCELED",
+      "context": {
+        "waitTime": 120
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794506122627,
+          "endTime": 1794506131805,
+          "status": "CANCELED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78ECS6ZQEKY4XSM9D7BMDBD",
+      "refId": "3",
+      "type": "wait",
+      "name": "Never reached",
+      "status": "NOT_STARTED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "startTime": 1794506122518,
+  "endTime": 1794506131912,
+  "status": "CANCELED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-cancel-mid-run"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "14e8a534-b528-424c-b61e-8e0b82261a22",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

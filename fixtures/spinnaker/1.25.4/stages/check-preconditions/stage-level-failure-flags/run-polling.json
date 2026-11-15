@@ -1,0 +1,226 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 3 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+  "intervalSeconds": 1.0,
+  "totalPolls": 3,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:33:58.095+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Gate with stage-level continuePipeline",
+          "type": "checkPreconditions",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7NG05SFPJG07NN683QQ2",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "Gate with stage-level completeOtherBranches",
+          "type": "checkPreconditions",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7NG00YRMT43CHPXGT279",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "After 1",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7NG06R07EDQ72JZXYMGK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "After 2",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7NG0VC1BCTVDV8W2H6GK",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.004,
+      "at": "2026-11-13T07:33:59.055+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "FAILED_CONTINUE",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79X7NPSAW2QAAAGHVDQ4EDD",
+          "parentStageId": "01M79X7NG05SFPJG07NN683QQ2",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "FAILED_CONTINUE"
+            ]
+          ]
+        },
+        {
+          "refId": "1",
+          "name": "Gate with stage-level continuePipeline",
+          "type": "checkPreconditions",
+          "status": "FAILED_CONTINUE",
+          "syntheticStageOwner": null,
+          "id": "01M79X7NG05SFPJG07NN683QQ2",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "TERMINAL",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79X7NPNFTN0EAMSSN378NRS",
+          "parentStageId": "01M79X7NG00YRMT43CHPXGT279",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "TERMINAL"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Gate with stage-level completeOtherBranches",
+          "type": "checkPreconditions",
+          "status": "STOPPED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7NG00YRMT43CHPXGT279",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "After 1",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79X7NG06R07EDQ72JZXYMGK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "After 2",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7NG0VC1BCTVDV8W2H6GK",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 2,
+      "t": 2.007,
+      "at": "2026-11-13T07:34:00.046+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "1<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "FAILED_CONTINUE",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79X7NPSAW2QAAAGHVDQ4EDD",
+          "parentStageId": "01M79X7NG05SFPJG07NN683QQ2",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "FAILED_CONTINUE"
+            ]
+          ]
+        },
+        {
+          "refId": "1",
+          "name": "Gate with stage-level continuePipeline",
+          "type": "checkPreconditions",
+          "status": "FAILED_CONTINUE",
+          "syntheticStageOwner": null,
+          "id": "01M79X7NG05SFPJG07NN683QQ2",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "TERMINAL",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79X7NPNFTN0EAMSSN378NRS",
+          "parentStageId": "01M79X7NG00YRMT43CHPXGT279",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "TERMINAL"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Gate with stage-level completeOtherBranches",
+          "type": "checkPreconditions",
+          "status": "STOPPED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7NG00YRMT43CHPXGT279",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "After 1",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7NG06R07EDQ72JZXYMGK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "After 2",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7NG0VC1BCTVDV8W2H6GK",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

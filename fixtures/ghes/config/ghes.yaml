@@ -1,0 +1,77 @@
+# GHES emulator test configuration (tests/ghes). Seed trees live under ghes/repos/.
+enterprise:
+  slug: acme-ent
+  hostname: ghes.acme.test
+version: 3.16.0
+users:
+  - login: admin
+    id: 1
+    name: Site Admin
+    site_admin: true
+    tokens: [ghp_admin_token_0001]
+  - login: alice
+    name: Alice Liddell
+    email: alice@acme.test
+    tokens:
+      - value: ghp_alice_token_0002
+        scopes: [repo, workflow]
+  - login: bob
+    tokens: [ghp_bob_token_0003]
+organizations:
+  - login: acme
+    name: Acme Corp
+    description: The Acme organization
+    members: [admin, alice]
+repositories:
+  - owner: acme
+    name: app
+    description: The application
+    seed: repos/acme/app
+    branches: [develop]
+  - owner: acme
+    name: secret
+    private: true
+    seed: repos/acme/secret
+  - owner: acme
+    name: empty
+  - owner: alice
+    name: notes
+    seed: repos/alice/notes
+    default_branch: trunk
+apps:
+  # Webhook URLs are set by the tests (PATCH /app/hook/config) to a local receiver.
+  - id: 101
+    slug: ci-bot
+    name: CI Bot
+    owner: acme
+    webhook: {secret: whsec-ci-bot}
+    events: [push, create, delete, pull_request, issue_comment, check_run, check_suite, status]
+    permissions: {metadata: read, contents: write, pull_requests: write, issues: write,
+                  checks: write, statuses: write}
+    installations:
+      - id: 201
+        account: acme
+      - id: 204
+        account: alice
+        repository_selection: selected
+        repositories: [notes]
+  - id: 102
+    slug: deployer
+    owner: acme
+    webhook: {secret: whsec-deployer, content_type: form}
+    events: [push]
+    permissions: {metadata: read, contents: read}
+    installations:
+      - id: 202
+        account: acme
+        repository_selection: selected
+        repositories: [acme/app]
+  - id: 103
+    slug: ent-auditor
+    name: Enterprise Auditor
+    owner: acme-ent
+    events: [pull_request, check_run, check_suite]
+    permissions: {metadata: read, pull_requests: read, checks: write}
+    installations:
+      - id: 203
+        account: acme-ent

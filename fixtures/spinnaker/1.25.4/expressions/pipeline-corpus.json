@@ -1,0 +1,924 @@
+{
+  "application": "refapp",
+  "name": "expr-corpus",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "x",
+      "default": ""
+    },
+    {
+      "name": "name",
+      "default": ""
+    },
+    {
+      "name": "flag",
+      "default": ""
+    },
+    {
+      "name": "csv",
+      "default": ""
+    },
+    {
+      "name": "ratio",
+      "default": ""
+    },
+    {
+      "name": "empty",
+      "default": ""
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "webhook",
+      "name": "Notify sink",
+      "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/expr/first?release=${parameters.x}",
+      "method": "POST",
+      "customHeaders": {
+        "X-Expr-Param": "${parameters.x}",
+        "X-Expr-Int": "${#toInt(parameters.x) + 1}",
+        "X-Expr-Mixed": "app=${execution.application}"
+      },
+      "payload": {
+        "param": "${parameters.x}",
+        "toInt": "${#toInt(parameters.x)}",
+        "bool": "${#toBoolean(parameters.flag)}",
+        "map": "${trigger.payload}",
+        "mixedMap": "payload=${trigger.payload}",
+        "list": "${parameters.csv.split(',')}",
+        "undefined": "${undefinedThing}"
+      },
+      "waitForCompletion": false,
+      "statusUrlResolution": "getMethod"
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "evaluateVariables",
+      "name": "Eval core",
+      "variables": [
+        {
+          "key": "p_x",
+          "value": "${parameters.x}",
+          "description": "trigger parameter, dot access"
+        },
+        {
+          "key": "p_x_bracket",
+          "value": "${parameters['x']}",
+          "description": "trigger parameter, bracket access"
+        },
+        {
+          "key": "p_name",
+          "value": "${parameters.name}",
+          "description": "parameter with a space"
+        },
+        {
+          "key": "p_missing",
+          "value": "${parameters.nope}",
+          "description": "missing parameter key"
+        },
+        {
+          "key": "p_whitespace",
+          "value": "${   parameters.x   }",
+          "description": "whitespace inside delimiters"
+        },
+        {
+          "key": "trig_type",
+          "value": "${trigger.type}",
+          "description": "trigger field"
+        },
+        {
+          "key": "trig_user",
+          "value": "${trigger.user}",
+          "description": "trigger user"
+        },
+        {
+          "key": "trig_params_x",
+          "value": "${trigger.parameters.x}",
+          "description": "trigger.parameters"
+        },
+        {
+          "key": "trig_payload",
+          "value": "${trigger.payload}",
+          "description": "custom map field on a manual trigger"
+        },
+        {
+          "key": "trig_payload_n",
+          "value": "${trigger.payload.n}",
+          "description": "number inside custom trigger map"
+        },
+        {
+          "key": "trig_payload_list",
+          "value": "${trigger.payload.list}",
+          "description": "list inside custom trigger map"
+        },
+        {
+          "key": "trig_custom",
+          "value": "${trigger.customField}",
+          "description": "custom string field on trigger"
+        },
+        {
+          "key": "trig_custom_bracket",
+          "value": "${trigger['customField']}",
+          "description": "custom trigger field, bracket"
+        },
+        {
+          "key": "exec_id",
+          "value": "${execution.id}",
+          "description": "execution id"
+        },
+        {
+          "key": "exec_app",
+          "value": "${execution.application}",
+          "description": "execution application"
+        },
+        {
+          "key": "exec_name",
+          "value": "${execution.name}",
+          "description": "execution (pipeline) name"
+        },
+        {
+          "key": "exec_status",
+          "value": "${execution.status}",
+          "description": "execution status while running"
+        },
+        {
+          "key": "exec_type",
+          "value": "${execution.type}",
+          "description": "execution type"
+        },
+        {
+          "key": "exec_bracket",
+          "value": "${execution['application']}",
+          "description": "execution bracket access"
+        },
+        {
+          "key": "exec_stage_count",
+          "value": "${execution.stages.size()}",
+          "description": "method call on execution stages"
+        },
+        {
+          "key": "exec_trigger_user",
+          "value": "${execution.trigger.user}",
+          "description": "execution.trigger"
+        },
+        {
+          "key": "exec_params",
+          "value": "${execution.trigger.parameters}",
+          "description": "map of parameters (whole-string)"
+        },
+        {
+          "key": "int_literal",
+          "value": "${42}",
+          "description": "int literal"
+        },
+        {
+          "key": "float_literal",
+          "value": "${2.5}",
+          "description": "float literal"
+        },
+        {
+          "key": "bool_literal",
+          "value": "${true}",
+          "description": "boolean literal"
+        },
+        {
+          "key": "string_literal",
+          "value": "${'hi'}",
+          "description": "string literal"
+        },
+        {
+          "key": "null_literal",
+          "value": "${null}",
+          "description": "null literal"
+        },
+        {
+          "key": "list_literal",
+          "value": "${ {1,2,3} }",
+          "description": "inline list"
+        },
+        {
+          "key": "map_literal",
+          "value": "${ {'a':1,'b':'two'} }",
+          "description": "inline map"
+        },
+        {
+          "key": "toInt",
+          "value": "${#toInt(parameters.x)}",
+          "description": "#toInt"
+        },
+        {
+          "key": "toInt_plus",
+          "value": "${#toInt(parameters.x) + 1}",
+          "description": "#toInt arithmetic"
+        },
+        {
+          "key": "toInt_bad",
+          "value": "${#toInt('abc')}",
+          "description": "#toInt on non-number"
+        },
+        {
+          "key": "toFloat",
+          "value": "${#toFloat(parameters.ratio)}",
+          "description": "#toFloat"
+        },
+        {
+          "key": "toFloat_mul",
+          "value": "${#toFloat(parameters.ratio) * 2}",
+          "description": "#toFloat arithmetic"
+        },
+        {
+          "key": "toBoolean",
+          "value": "${#toBoolean(parameters.flag)}",
+          "description": "#toBoolean true"
+        },
+        {
+          "key": "toBoolean_other",
+          "value": "${#toBoolean('nope')}",
+          "description": "#toBoolean non-boolean string"
+        },
+        {
+          "key": "toJson_map",
+          "value": "${#toJson(trigger.payload)}",
+          "description": "#toJson of map"
+        },
+        {
+          "key": "toJson_params",
+          "value": "${#toJson(parameters)}",
+          "description": "#toJson of parameters"
+        },
+        {
+          "key": "toJson_list",
+          "value": "${#toJson({1,2})}",
+          "description": "#toJson of list"
+        },
+        {
+          "key": "toJson_string",
+          "value": "${#toJson('s')}",
+          "description": "#toJson of string"
+        },
+        {
+          "key": "readJson",
+          "value": "${#readJson('{\"a\":1,\"b\":[true,null]}')}",
+          "description": "#readJson"
+        },
+        {
+          "key": "fromUrl",
+          "value": "${#fromUrl('http://golden-sink.golden.svc.cluster.local:8080/hook/fromurl')}",
+          "description": "#fromUrl against the sink"
+        },
+        {
+          "key": "jsonFromUrl",
+          "value": "${#jsonFromUrl('http://golden-sink.golden.svc.cluster.local:8080/hook/fromurl')}",
+          "description": "#jsonFromUrl against the sink"
+        },
+        {
+          "key": "toBase64",
+          "value": "${#toBase64('hello')}",
+          "description": "#toBase64"
+        },
+        {
+          "key": "fromBase64",
+          "value": "${#fromBase64('aGVsbG8=')}",
+          "description": "#fromBase64"
+        },
+        {
+          "key": "alphanumerical",
+          "value": "${#alphanumerical(parameters.name)}",
+          "description": "#alphanumerical"
+        },
+        {
+          "key": "judgment_missing",
+          "value": "${#judgment('Manual Judgment')}",
+          "description": "#judgment with no such stage"
+        },
+        {
+          "key": "judgment_alias",
+          "value": "${#judgement('Manual Judgment')}",
+          "description": "#judgement alias, no such stage"
+        },
+        {
+          "key": "stage_missing",
+          "value": "${#stage('No such stage').name}",
+          "description": "#stage with unknown name"
+        },
+        {
+          "key": "mixed_text",
+          "value": "release-${parameters.x}-final",
+          "description": "text + expression"
+        },
+        {
+          "key": "two_exprs",
+          "value": "${parameters.name}/${parameters.x}",
+          "description": "two expressions in one string"
+        },
+        {
+          "key": "concat_op",
+          "value": "${parameters.name + '-' + parameters.x}",
+          "description": "string concatenation operator"
+        },
+        {
+          "key": "concat_int",
+          "value": "${'n' + 42}",
+          "description": "string + int"
+        },
+        {
+          "key": "int_plus_string",
+          "value": "${1 + '2'}",
+          "description": "int + string"
+        },
+        {
+          "key": "mixed_bool",
+          "value": "flag is ${true}",
+          "description": "boolean inside mixed string"
+        },
+        {
+          "key": "mixed_list",
+          "value": "list is ${ {1,2} }",
+          "description": "list inside mixed string"
+        },
+        {
+          "key": "mixed_map",
+          "value": "map is ${ {'a':1,'b':'two'} }",
+          "description": "map inside mixed string"
+        },
+        {
+          "key": "mixed_null",
+          "value": "value is ${null}",
+          "description": "null inside mixed string"
+        },
+        {
+          "key": "mixed_float",
+          "value": "ratio ${2.5}",
+          "description": "float inside mixed string"
+        },
+        {
+          "key": "mixed_double_calc",
+          "value": "half ${7 / 2.0}",
+          "description": "computed double inside mixed string"
+        },
+        {
+          "key": "mixed_trigger_map",
+          "value": "payload=${trigger.payload}",
+          "description": "map from context inside mixed string"
+        },
+        {
+          "key": "ternary",
+          "value": "${parameters.flag == 'true' ? 'yes' : 'no'}",
+          "description": "ternary"
+        },
+        {
+          "key": "ternary_types",
+          "value": "${parameters.flag == 'true' ? 1 : 'no'}",
+          "description": "ternary returning int"
+        },
+        {
+          "key": "elvis_missing",
+          "value": "${parameters.nope ?: 'fallback'}",
+          "description": "Elvis on missing"
+        },
+        {
+          "key": "elvis_present",
+          "value": "${parameters.x ?: 'fallback'}",
+          "description": "Elvis on present"
+        },
+        {
+          "key": "elvis_empty",
+          "value": "${parameters.empty ?: 'fallback'}",
+          "description": "Elvis on empty string"
+        },
+        {
+          "key": "safe_nav_missing",
+          "value": "${trigger.nothere?.deeper}",
+          "description": "safe navigation on missing"
+        },
+        {
+          "key": "safe_nav_present",
+          "value": "${trigger?.user}",
+          "description": "safe navigation on present"
+        },
+        {
+          "key": "unsafe_nav_missing",
+          "value": "${trigger.nothere.deeper}",
+          "description": "property of null without ?."
+        },
+        {
+          "key": "eq",
+          "value": "${parameters.x == '42'}",
+          "description": "=="
+        },
+        {
+          "key": "ne",
+          "value": "${parameters.x != '42'}",
+          "description": "!="
+        },
+        {
+          "key": "eq_int_string",
+          "value": "${parameters.x == 42}",
+          "description": "string == int"
+        },
+        {
+          "key": "lt",
+          "value": "${#toInt(parameters.x) < 100}",
+          "description": "<"
+        },
+        {
+          "key": "ge",
+          "value": "${#toInt(parameters.x) >= 42}",
+          "description": ">="
+        },
+        {
+          "key": "gt_string_int",
+          "value": "${parameters.x > 5}",
+          "description": "string > int"
+        },
+        {
+          "key": "and_or",
+          "value": "${true and false or true}",
+          "description": "and/or words"
+        },
+        {
+          "key": "and_sym",
+          "value": "${true && false}",
+          "description": "&&"
+        },
+        {
+          "key": "or_sym",
+          "value": "${false || true}",
+          "description": "||"
+        },
+        {
+          "key": "not_sym",
+          "value": "${!true}",
+          "description": "!"
+        },
+        {
+          "key": "not_word",
+          "value": "${not true}",
+          "description": "not"
+        },
+        {
+          "key": "arith_add",
+          "value": "${1 + 2}",
+          "description": "int add"
+        },
+        {
+          "key": "arith_div_int",
+          "value": "${7 / 2}",
+          "description": "int division"
+        },
+        {
+          "key": "arith_mod",
+          "value": "${7 % 3}",
+          "description": "modulo"
+        },
+        {
+          "key": "arith_div_float",
+          "value": "${7 / 2.0}",
+          "description": "float division"
+        },
+        {
+          "key": "arith_pow",
+          "value": "${2 ^ 10}",
+          "description": "power"
+        },
+        {
+          "key": "arith_neg",
+          "value": "${-5 + 2}",
+          "description": "unary minus"
+        },
+        {
+          "key": "arith_long",
+          "value": "${2147483647 + 1}",
+          "description": "int overflow"
+        },
+        {
+          "key": "arith_div_zero",
+          "value": "${1 / 0}",
+          "description": "division by zero"
+        },
+        {
+          "key": "str_contains",
+          "value": "${parameters.name.contains('App')}",
+          "description": "String.contains"
+        },
+        {
+          "key": "str_upper",
+          "value": "${parameters.name.toUpperCase()}",
+          "description": "toUpperCase"
+        },
+        {
+          "key": "str_lower",
+          "value": "${parameters.name.toLowerCase()}",
+          "description": "toLowerCase"
+        },
+        {
+          "key": "str_split",
+          "value": "${parameters.csv.split(',')}",
+          "description": "split -> array"
+        },
+        {
+          "key": "str_split_index",
+          "value": "${parameters.csv.split(',')[1]}",
+          "description": "split + index"
+        },
+        {
+          "key": "str_split_length",
+          "value": "${parameters.csv.split(',').length}",
+          "description": "array length"
+        },
+        {
+          "key": "str_length",
+          "value": "${parameters.name.length()}",
+          "description": "length()"
+        },
+        {
+          "key": "str_substring",
+          "value": "${parameters.name.substring(0, 6)}",
+          "description": "substring"
+        },
+        {
+          "key": "str_replace",
+          "value": "${parameters.name.replace(' ', '_')}",
+          "description": "replace"
+        },
+        {
+          "key": "str_startsWith",
+          "value": "${parameters.name.startsWith('Gold')}",
+          "description": "startsWith"
+        },
+        {
+          "key": "str_matches",
+          "value": "${parameters.x matches '[0-9]+'}",
+          "description": "matches operator"
+        },
+        {
+          "key": "str_isEmpty",
+          "value": "${parameters.empty.isEmpty()}",
+          "description": "isEmpty"
+        },
+        {
+          "key": "str_trim",
+          "value": "${'  pad  '.trim()}",
+          "description": "trim"
+        },
+        {
+          "key": "str_index",
+          "value": "${parameters.name[0]}",
+          "description": "string indexing"
+        },
+        {
+          "key": "list_size",
+          "value": "${ {1,2,3}.size() }",
+          "description": "list size()"
+        },
+        {
+          "key": "list_index",
+          "value": "${ {'a','b'}[0] }",
+          "description": "list index"
+        },
+        {
+          "key": "list_index_oob",
+          "value": "${ {'a','b'}[5] }",
+          "description": "list index out of range"
+        },
+        {
+          "key": "list_contains",
+          "value": "${ {'a','b'}.contains('b') }",
+          "description": "list contains"
+        },
+        {
+          "key": "map_key",
+          "value": "${ {'k':'v'}['k'] }",
+          "description": "map bracket"
+        },
+        {
+          "key": "map_dot",
+          "value": "${ {'k':'v'}.k }",
+          "description": "map dot"
+        },
+        {
+          "key": "map_missing_key",
+          "value": "${ {'k':'v'}['zz'] }",
+          "description": "map missing key"
+        },
+        {
+          "key": "projection",
+          "value": "${ {1,2,3}.![#this * 2] }",
+          "description": "collection projection"
+        },
+        {
+          "key": "selection",
+          "value": "${ {1,2,3,4}.?[#this > 2] }",
+          "description": "collection selection"
+        },
+        {
+          "key": "params_keys",
+          "value": "${parameters.keySet()}",
+          "description": "map keySet"
+        },
+        {
+          "key": "params_size",
+          "value": "${parameters.size()}",
+          "description": "map size"
+        },
+        {
+          "key": "earlier_var",
+          "value": "${p_x}",
+          "description": "reference to an earlier variable of the same stage"
+        },
+        {
+          "key": "earlier_var_typed",
+          "value": "${int_literal + 1}",
+          "description": "earlier int variable arithmetic"
+        },
+        {
+          "key": "earlier_list",
+          "value": "${list_literal[1]}",
+          "description": "earlier list variable indexing"
+        },
+        {
+          "key": "nested_concat_key",
+          "value": "${ parameters[ 'na' + 'me' ] }",
+          "description": "computed key"
+        },
+        {
+          "key": "nested_template",
+          "value": "${ '${parameters.x}' }",
+          "description": "expression inside a string literal"
+        },
+        {
+          "key": "nested_delims",
+          "value": "${parameters.x}${parameters.flag}",
+          "description": "adjacent expressions"
+        },
+        {
+          "key": "dollar_no_brace",
+          "value": "$parameters.x",
+          "description": "dollar without brace"
+        },
+        {
+          "key": "escaped_like",
+          "value": "\\${parameters.x}",
+          "description": "backslash before ${"
+        },
+        {
+          "key": "empty_expression",
+          "value": "${}",
+          "description": "empty expression"
+        },
+        {
+          "key": "undefined_var",
+          "value": "${undefinedThing}",
+          "description": "undefined root variable"
+        },
+        {
+          "key": "undefined_method",
+          "value": "${parameters.x.noSuchMethod()}",
+          "description": "undefined method"
+        },
+        {
+          "key": "null_method",
+          "value": "${parameters.nope.toUpperCase()}",
+          "description": "method on null"
+        },
+        {
+          "key": "null_safe_method",
+          "value": "${parameters.nope?.toUpperCase()}",
+          "description": "safe method on null"
+        },
+        {
+          "key": "syntax_error",
+          "value": "${parameters.x ==}",
+          "description": "syntax error"
+        },
+        {
+          "key": "unclosed",
+          "value": "${parameters.x",
+          "description": "unclosed expression"
+        },
+        {
+          "key": "type_ref_math",
+          "value": "${T(java.lang.Math).max(1, 2)}",
+          "description": "T() type reference (Math)"
+        },
+        {
+          "key": "type_ref_string",
+          "value": "${T(java.lang.String).valueOf(1)}",
+          "description": "T() type reference (String)"
+        },
+        {
+          "key": "type_ref_runtime",
+          "value": "${T(java.lang.Runtime).getRuntime()}",
+          "description": "T() forbidden type"
+        },
+        {
+          "key": "new_object",
+          "value": "${new java.lang.String('x')}",
+          "description": "constructor call"
+        },
+        {
+          "key": "new_list",
+          "value": "${new java.util.ArrayList()}",
+          "description": "constructor of collection"
+        },
+        {
+          "key": "assignment",
+          "value": "${parameters.x = 'changed'}",
+          "description": "assignment"
+        },
+        {
+          "key": "current_stage",
+          "value": "${#currentStage()}",
+          "description": "#currentStage helper (may not exist)"
+        },
+        {
+          "key": "stage_self_name",
+          "value": "${#stage('Eval core').name}",
+          "description": "#stage on the current stage"
+        },
+        {
+          "key": "stage_webhook_status",
+          "value": "${#stage('Notify sink').context.webhook.statusCode}",
+          "description": "webhook stage statusCode"
+        },
+        {
+          "key": "stage_webhook_body",
+          "value": "${#stage('Notify sink').context.webhook.body}",
+          "description": "webhook stage response body"
+        },
+        {
+          "key": "stage_webhook_body_field",
+          "value": "${#stage('Notify sink').context.webhook.body.accepted}",
+          "description": "field of webhook body"
+        },
+        {
+          "key": "stage_webhook_outputs",
+          "value": "${#stage('Notify sink').outputs}",
+          "description": "webhook stage outputs"
+        },
+        {
+          "key": "stage_status",
+          "value": "${#stage('Notify sink').status}",
+          "description": "stage status"
+        },
+        {
+          "key": "stage_bracket",
+          "value": "${#stage('Notify sink')['context']['webhook']['statusCode']}",
+          "description": "bracket access on stage"
+        },
+        {
+          "key": "stages_selection",
+          "value": "${execution.stages.?[type == 'webhook'].size()}",
+          "description": "selection over stages"
+        },
+        {
+          "key": "stages_projection",
+          "value": "${execution.stages.![name]}",
+          "description": "projection of stage names"
+        },
+        {
+          "key": "has_key",
+          "value": "${parameters.containsKey('x')}",
+          "description": "containsKey"
+        },
+        {
+          "key": "instanceof",
+          "value": "${parameters.x instanceof T(String)}",
+          "description": "instanceof"
+        },
+        {
+          "key": "between",
+          "value": "${5 between {1, 10}}",
+          "description": "between operator"
+        }
+      ]
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [
+        "2"
+      ],
+      "type": "evaluateVariables",
+      "name": "Eval refs",
+      "variables": [
+        {
+          "key": "ref_core_status",
+          "value": "${#stage('Eval core').status}",
+          "description": "#stage of upstream evaluateVariables"
+        },
+        {
+          "key": "ref_core_var_count",
+          "value": "${#stage('Eval core').context.variables.size()}",
+          "description": "upstream variables count"
+        },
+        {
+          "key": "ref_core_output",
+          "value": "${#stage('Eval core').outputs.p_x}",
+          "description": "upstream outputs"
+        },
+        {
+          "key": "ref_core_output_int",
+          "value": "${#stage('Eval core').outputs.int_literal}",
+          "description": "upstream int output"
+        },
+        {
+          "key": "ref_core_output_map",
+          "value": "${#stage('Eval core').outputs.map_literal}",
+          "description": "upstream map output"
+        },
+        {
+          "key": "ref_outputs_flattened",
+          "value": "${p_x}",
+          "description": "upstream evaluateVariables output as top-level variable"
+        },
+        {
+          "key": "ref_outputs_flattened_int",
+          "value": "${int_literal * 2}",
+          "description": "upstream int output arithmetic"
+        },
+        {
+          "key": "ref_outputs_flattened_list",
+          "value": "${list_literal}",
+          "description": "upstream list output"
+        },
+        {
+          "key": "ref_summary",
+          "value": "${#stage('Eval core').context.expressionEvaluationSummary}",
+          "description": "upstream expressionEvaluationSummary"
+        },
+        {
+          "key": "ref_summary_keys",
+          "value": "${#stage('Eval core').context.expressionEvaluationSummary.keySet()}",
+          "description": "summary keys"
+        },
+        {
+          "key": "ref_judgment_on_webhook",
+          "value": "${#judgment('Notify sink')}",
+          "description": "#judgment on a non-manual stage"
+        },
+        {
+          "key": "ref_tojson_stage_outputs",
+          "value": "${#toJson(#stage('Eval core').outputs.map_literal)}",
+          "description": "#toJson upstream map"
+        },
+        {
+          "key": "ref_failed_kept",
+          "value": "${#stage('Eval core').context.variables.?[key == 'undefined_var'][0].value}",
+          "description": "value kept for a failed upstream expression"
+        }
+      ]
+    },
+    {
+      "refId": "4",
+      "requisiteStageRefIds": [
+        "3"
+      ],
+      "type": "webhook",
+      "name": "Send typed values",
+      "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/expr/typed",
+      "method": "POST",
+      "payload": {
+        "wholeInt": "${int_literal}",
+        "wholeFloat": "${float_literal}",
+        "wholeBool": "${bool_literal}",
+        "wholeNull": "${null_literal}",
+        "wholeList": "${list_literal}",
+        "wholeMap": "${map_literal}",
+        "mixedInt": "n=${int_literal}",
+        "mixedMap": "m=${map_literal}",
+        "mixedList": "l=${list_literal}",
+        "param": "${parameters.x}",
+        "toIntParam": "${#toInt(parameters.x)}",
+        "failed": "${undefinedThing}",
+        "nested": {
+          "list": [
+            "${parameters.x}",
+            "${#toInt(parameters.x)}",
+            "lit"
+          ],
+          "flag": "${#toBoolean(parameters.flag)}"
+        }
+      },
+      "waitForCompletion": false,
+      "statusUrlResolution": "getMethod"
+    },
+    {
+      "refId": "5",
+      "requisiteStageRefIds": [
+        "3"
+      ],
+      "type": "wait",
+      "name": "Wait with expression",
+      "waitTime": "${#toInt('1') + 1}",
+      "comments": "waited ${#toInt('1') + 1}s for ${parameters.name}"
+    }
+  ]
+}

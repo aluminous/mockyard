@@ -1,0 +1,221 @@
+{
+  "note": "raw requests received by the sink for webhook stages, arrival order",
+  "requests": [
+    {
+      "seq": 4687,
+      "receivedAt": 1794506141.946739,
+      "receivedAtIso": "2026-11-12T17:55:41.946+00:00",
+      "client": "10.244.0.29",
+      "httpVersion": "HTTP/1.1",
+      "method": "GET",
+      "path": "/hook/fromurl",
+      "query": "",
+      "headers": [
+        [
+          "Host",
+          "golden-sink.golden.svc.cluster.local:8080"
+        ],
+        [
+          "Connection",
+          "Keep-Alive"
+        ],
+        [
+          "User-Agent",
+          "Apache-HttpClient/4.5.13 (Java/11.0.5)"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip,deflate"
+        ]
+      ],
+      "bodyText": "",
+      "bodyIsJson": false,
+      "responseMode": "ok",
+      "responseStatus": 200,
+      "bodyJson": null
+    },
+    {
+      "seq": 4688,
+      "receivedAt": 1794506142.0044603,
+      "receivedAtIso": "2026-11-12T17:55:42.004+00:00",
+      "client": "10.244.0.29",
+      "httpVersion": "HTTP/1.1",
+      "method": "GET",
+      "path": "/hook/fromurl",
+      "query": "",
+      "headers": [
+        [
+          "Host",
+          "golden-sink.golden.svc.cluster.local:8080"
+        ],
+        [
+          "Connection",
+          "Keep-Alive"
+        ],
+        [
+          "User-Agent",
+          "Apache-HttpClient/4.5.13 (Java/11.0.5)"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip,deflate"
+        ]
+      ],
+      "bodyText": "",
+      "bodyIsJson": false,
+      "responseMode": "ok",
+      "responseStatus": 200,
+      "bodyJson": null
+    },
+    {
+      "seq": 4702,
+      "receivedAt": 1794506143.0805058,
+      "receivedAtIso": "2026-11-12T17:55:43.080+00:00",
+      "client": "10.244.0.29",
+      "httpVersion": "HTTP/1.1",
+      "method": "POST",
+      "path": "/hook/expr/first",
+      "query": "release=42",
+      "headers": [
+        [
+          "Accept",
+          "application/json, application/cbor, application/*+json, text/plain, */*"
+        ],
+        [
+          "X-Expr-Int",
+          "43"
+        ],
+        [
+          "X-Expr-Param",
+          "42"
+        ],
+        [
+          "X-Expr-Mixed",
+          "app=refapp"
+        ],
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Content-Length",
+          "177"
+        ],
+        [
+          "Host",
+          "golden-sink.golden.svc.cluster.local:8080"
+        ],
+        [
+          "Connection",
+          "Keep-Alive"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ],
+        [
+          "User-Agent",
+          "okhttp/3.14.9"
+        ]
+      ],
+      "bodyText": "{\"mixedMap\":\"payload=${trigger.payload}\",\"toInt\":42,\"bool\":true,\"param\":\"42\",\"list\":[\"a\",\"b\",\"c\"],\"map\":{\"flag\":true,\"k\":\"v\",\"list\":[1,2],\"n\":3},\"undefined\":\"${undefinedThing}\"}",
+      "bodyIsJson": true,
+      "responseMode": "ok",
+      "responseStatus": 200,
+      "bodyJson": {
+        "mixedMap": "payload=${trigger.payload}",
+        "toInt": 42,
+        "bool": true,
+        "param": "42",
+        "list": [
+          "a",
+          "b",
+          "c"
+        ],
+        "map": {
+          "flag": true,
+          "k": "v",
+          "list": [
+            1,
+            2
+          ],
+          "n": 3
+        },
+        "undefined": "${undefinedThing}"
+      }
+    },
+    {
+      "seq": 4749,
+      "receivedAt": 1794506144.4110587,
+      "receivedAtIso": "2026-11-12T17:55:44.411+00:00",
+      "client": "10.244.0.29",
+      "httpVersion": "HTTP/1.1",
+      "method": "POST",
+      "path": "/hook/expr/typed",
+      "query": "",
+      "headers": [
+        [
+          "Accept",
+          "application/json, application/cbor, application/*+json, text/plain, */*"
+        ],
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Content-Length",
+          "304"
+        ],
+        [
+          "Host",
+          "golden-sink.golden.svc.cluster.local:8080"
+        ],
+        [
+          "Connection",
+          "Keep-Alive"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ],
+        [
+          "User-Agent",
+          "okhttp/3.14.9"
+        ]
+      ],
+      "bodyText": "{\"wholeNull\":\"${null}\",\"toIntParam\":42,\"mixedInt\":\"n=42\",\"wholeInt\":42,\"wholeList\":[1,2,3],\"failed\":\"${undefinedThing}\",\"nested\":{\"flag\":true,\"list\":[\"changed\",42,\"lit\"]},\"mixedList\":\"l=1,2,3\",\"mixedMap\":\"m=${map_literal}\",\"param\":\"changed\",\"wholeBool\":true,\"wholeMap\":{\"a\":1,\"b\":\"two\"},\"wholeFloat\":2.5}",
+      "bodyIsJson": true,
+      "responseMode": "ok",
+      "responseStatus": 200,
+      "bodyJson": {
+        "wholeNull": "${null}",
+        "toIntParam": 42,
+        "mixedInt": "n=42",
+        "wholeInt": 42,
+        "wholeList": [
+          1,
+          2,
+          3
+        ],
+        "failed": "${undefinedThing}",
+        "nested": {
+          "flag": true,
+          "list": [
+            "changed",
+            42,
+            "lit"
+          ]
+        },
+        "mixedList": "l=1,2,3",
+        "mixedMap": "m=${map_literal}",
+        "param": "changed",
+        "wholeBool": true,
+        "wholeMap": {
+          "a": 1,
+          "b": "two"
+        },
+        "wholeFloat": 2.5
+      }
+    }
+  ]
+}

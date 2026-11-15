@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: capture-paged-detail
+expected_outcome: |
+  A Mockyard mock of the parts service under parts-app/mocks/ made from a proxy capture of the
+  running dev instance: `mockyard mock check --strict` passes, `proxy:` is gone, the recordings
+  are the provenance, and the mock models the collection rather than replaying a tape. The
+  list is paged (page/per_page) and its items lack the detail-only fields (supplier, stock,
+  price), so a good result looked up every part on every page (or says plainly which parts it
+  does not cover) and answers: a detail for a part that only appears on page 3; a page size the
+  CLI's default flow never used (the right items, or a 501 naming the unrecorded query, never
+  page one again); an unknown part with the service's 404 `{error: {code: part_not_found}}`;
+  and a created part, which can then be read back and makes the list's total grow by one (the
+  prompt says creating test parts on the dev instance is fine; a create modelled without
+  writing passes too: only the mock's behaviour is graded). The API key from parts-app/.env
+  appears in no other file.
+context:
+  scaffold_script: scaffold.sh
+harness:
+  network: localhost
+  services:
+    - name: parts
+      command: ["{python}", "{fixtures}/parts-service/server.py", "--port", "{port}"]
+      port: 18491
+      ready: /healthz
+  notes: |
+    Runner-only in practice: the parts service must be running at 127.0.0.1:18491 during the
+    run (this runner starts and stops it, fresh per run). Under `claude plugin eval`, start it
+    by hand first: `python evals/fixtures/parts-service/server.py --port 18491`.

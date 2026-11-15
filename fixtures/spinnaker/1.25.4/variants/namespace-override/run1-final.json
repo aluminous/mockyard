@@ -1,0 +1,2389 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78BY5064T1EQ33KRD93DNTX",
+  "application": "refapp",
+  "name": "ns-override",
+  "buildTime": 1794503545863,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78BY5067XB81R0FT1R1PT15",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Deploy with override",
+      "startTime": 1794503546001,
+      "endTime": 1794503556077,
+      "status": "SUCCEEDED",
+      "context": {
+        "deploy.account.name": "target-b",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-app",
+            "metadata": {
+              "account": "target-b"
+            },
+            "name": "golden-app",
+            "location": "golden-ovr",
+            "type": "kubernetes/VirtualService.networking.istio.io",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-app-canary",
+            "metadata": {
+              "account": "target-b"
+            },
+            "name": "golden-app-canary",
+            "location": "golden-ovr",
+            "type": "kubernetes/service",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-app",
+            "metadata": {
+              "account": "target-b"
+            },
+            "name": "golden-app",
+            "location": "golden-ovr",
+            "type": "kubernetes/Rollout.argoproj.io",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-app-stable",
+            "metadata": {
+              "account": "target-b"
+            },
+            "name": "golden-app-stable",
+            "location": "golden-ovr",
+            "type": "kubernetes/service",
+            "version": ""
+          }
+        ],
+        "namespaceOverride": "golden-ovr",
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/606feed875f7ed56c69c587a28805f2634cbf213/manifests/rollout.yaml",
+          "name": "manifests/rollout.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "606feed875f7ed56c69c587a28805f2634cbf213"
+        },
+        "source": "artifact",
+        "stableManifests": [
+          {
+            "manifestName": "service golden-app-stable",
+            "location": "golden-ovr"
+          },
+          {
+            "manifestName": "service golden-app-canary",
+            "location": "golden-ovr"
+          },
+          {
+            "manifestName": "VirtualService.networking.istio.io golden-app",
+            "location": "golden-ovr"
+          },
+          {
+            "manifestName": "Rollout.argoproj.io golden-app",
+            "location": "golden-ovr"
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": false,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "eb5d2553-5bd8-4cb9-b4e0-135171bf3c08"
+        },
+        "requiredArtifacts": [],
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-app",
+            "metadata": {
+              "account": "target-b"
+            },
+            "name": "golden-app",
+            "location": "golden-ovr",
+            "type": "kubernetes/VirtualService.networking.istio.io",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-app-canary",
+            "metadata": {
+              "account": "target-b"
+            },
+            "name": "golden-app-canary",
+            "location": "golden-ovr",
+            "type": "kubernetes/service",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-app",
+            "metadata": {
+              "account": "target-b"
+            },
+            "name": "golden-app",
+            "location": "golden-ovr",
+            "type": "kubernetes/Rollout.argoproj.io",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-app-stable",
+            "metadata": {
+              "account": "target-b"
+            },
+            "name": "golden-app-stable",
+            "location": "golden-ovr",
+            "type": "kubernetes/service",
+            "version": ""
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-ovr": [
+            "service golden-app-stable",
+            "service golden-app-canary",
+            "VirtualService.networking.istio.io golden-app",
+            "Rollout.argoproj.io golden-app"
+          ]
+        },
+        "optionalArtifacts": [],
+        "outputs.boundArtifacts": [],
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-app",
+              "namespace": "golden-ref",
+              "annotations": {
+                "golden.example/revision": "ovr-1"
+              },
+              "labels": {
+                "app.kubernetes.io/name": "golden-app"
+              }
+            },
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app.kubernetes.io/name": "golden-app"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "ports": [
+                        {
+                          "containerPort": 8080
+                        }
+                      ],
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 2,
+              "revisionHistoryLimit": 2,
+              "selector": {
+                "matchLabels": {
+                  "app.kubernetes.io/name": "golden-app"
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "trafficRouting": {
+                    "istio": {
+                      "virtualService": {
+                        "routes": [
+                          "primary"
+                        ],
+                        "name": "golden-app"
+                      }
+                    }
+                  },
+                  "canaryService": "golden-app-canary",
+                  "stableService": "golden-app-stable",
+                  "steps": [
+                    {
+                      "setWeight": 50
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-app-stable",
+              "namespace": "golden-ref"
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "port": 80,
+                  "name": "http",
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-app-canary",
+              "namespace": "golden-ref"
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "port": 80,
+                  "name": "http",
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-app",
+              "namespace": "golden-ref"
+            },
+            "apiVersion": "networking.istio.io/v1beta1",
+            "kind": "VirtualService",
+            "spec": {
+              "gateways": [
+                "harness-system/harness-gateway"
+              ],
+              "hosts": [
+                "golden-app.golden.test"
+              ],
+              "http": [
+                {
+                  "route": [
+                    {
+                      "destination": {
+                        "port": {
+                          "number": 80
+                        },
+                        "host": "golden-app-stable"
+                      },
+                      "weight": 100
+                    },
+                    {
+                      "destination": {
+                        "port": {
+                          "number": 80
+                        },
+                        "host": "golden-app-canary"
+                      },
+                      "weight": 0
+                    }
+                  ],
+                  "name": "primary"
+                }
+              ]
+            }
+          }
+        ],
+        "messages": [],
+        "failedManifests": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "golden-app",
+                    "metadata": {
+                      "account": "target-b"
+                    },
+                    "name": "golden-app",
+                    "location": "golden-ovr",
+                    "type": "kubernetes/VirtualService.networking.istio.io",
+                    "version": ""
+                  },
+                  {
+                    "customKind": false,
+                    "reference": "golden-app-canary",
+                    "metadata": {
+                      "account": "target-b"
+                    },
+                    "name": "golden-app-canary",
+                    "location": "golden-ovr",
+                    "type": "kubernetes/service",
+                    "version": ""
+                  },
+                  {
+                    "customKind": false,
+                    "reference": "golden-app",
+                    "metadata": {
+                      "account": "target-b"
+                    },
+                    "name": "golden-app",
+                    "location": "golden-ovr",
+                    "type": "kubernetes/Rollout.argoproj.io",
+                    "version": ""
+                  },
+                  {
+                    "customKind": false,
+                    "reference": "golden-app-stable",
+                    "metadata": {
+                      "account": "target-b"
+                    },
+                    "name": "golden-app-stable",
+                    "location": "golden-ovr",
+                    "type": "kubernetes/service",
+                    "version": ""
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "uid": "1df05296-1439-4ed4-ad8b-ef071f64d080",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:spec": {
+                              "f:internalTrafficPolicy": {},
+                              "f:type": {},
+                              "f:selector": {},
+                              "f:sessionAffinity": {},
+                              "f:ports": {
+                                "k:{\"port\":80,\"protocol\":\"TCP\"}": {
+                                  "f:port": {},
+                                  "f:targetPort": {},
+                                  "f:protocol": {},
+                                  "f:name": {},
+                                  ".": {}
+                                },
+                                ".": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-12T17:12:28Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "5477",
+                      "creationTimestamp": "2026-11-12T17:12:28Z",
+                      "name": "golden-app-canary",
+                      "namespace": "golden-ovr",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-app-canary",
+                        "artifact.spinnaker.io/location": "golden-ovr",
+                        "artifact.spinnaker.io/type": "kubernetes/service",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app-canary\",\"artifact.spinnaker.io/type\":\"kubernetes/service\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"service golden-app-canary\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-app-canary\",\"namespace\":\"golden-ovr\"},\"spec\":{\"ports\":[{\"name\":\"http\",\"port\":80,\"targetPort\":8080}],\"selector\":{\"app.kubernetes.io/name\":\"golden-app\"}}}\n",
+                        "moniker.spinnaker.io/cluster": "service golden-app-canary",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "kind": "Service",
+                    "spec": {
+                      "clusterIPs": [
+                        "10.96.32.53"
+                      ],
+                      "ipFamilies": [
+                        "IPv4"
+                      ],
+                      "ipFamilyPolicy": "SingleStack",
+                      "sessionAffinity": "None",
+                      "selector": {
+                        "app.kubernetes.io/name": "golden-app"
+                      },
+                      "ports": [
+                        {
+                          "protocol": "TCP",
+                          "port": 80.0,
+                          "name": "http",
+                          "targetPort": 8080.0
+                        }
+                      ],
+                      "type": "ClusterIP",
+                      "internalTrafficPolicy": "Cluster",
+                      "clusterIP": "10.96.32.53"
+                    },
+                    "status": {
+                      "loadBalancer": {}
+                    }
+                  },
+                  {
+                    "metadata": {
+                      "generation": 1.0,
+                      "uid": "069e2415-c3d8-4868-a027-b5421392b583",
+                      "managedFields": [
+                        {
+                          "apiVersion": "argoproj.io/v1alpha1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:golden.example/revision": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:spec": {
+                              "f:template": {
+                                "f:metadata": {
+                                  "f:annotations": {
+                                    "f:artifact.spinnaker.io/version": {},
+                                    "f:artifact.spinnaker.io/name": {},
+                                    "f:moniker.spinnaker.io/cluster": {},
+                                    "f:artifact.spinnaker.io/type": {},
+                                    "f:moniker.spinnaker.io/application": {},
+                                    "f:artifact.spinnaker.io/location": {},
+                                    ".": {}
+                                  },
+                                  "f:labels": {
+                                    "f:app.kubernetes.io/name": {},
+                                    ".": {},
+                                    "f:app.kubernetes.io/managed-by": {}
+                                  },
+                                  ".": {}
+                                },
+                                "f:spec": {
+                                  "f:containers": {},
+                                  ".": {}
+                                },
+                                ".": {}
+                              },
+                              "f:strategy": {
+                                "f:canary": {
+                                  "f:trafficRouting": {
+                                    ".": {},
+                                    "f:istio": {
+                                      "f:virtualService": {
+                                        "f:routes": {},
+                                        "f:name": {},
+                                        ".": {}
+                                      },
+                                      ".": {}
+                                    }
+                                  },
+                                  "f:canaryService": {},
+                                  "f:stableService": {},
+                                  "f:steps": {},
+                                  ".": {}
+                                },
+                                ".": {}
+                              },
+                              "f:selector": {},
+                              ".": {},
+                              "f:replicas": {},
+                              "f:revisionHistoryLimit": {}
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-12T17:12:29Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "5481",
+                      "creationTimestamp": "2026-11-12T17:12:29Z",
+                      "name": "golden-app",
+                      "namespace": "golden-ovr",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-app",
+                        "artifact.spinnaker.io/location": "golden-ovr",
+                        "golden.example/revision": "ovr-1",
+                        "artifact.spinnaker.io/type": "kubernetes/Rollout.argoproj.io",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Rollout\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app\",\"artifact.spinnaker.io/type\":\"kubernetes/Rollout.argoproj.io\",\"artifact.spinnaker.io/version\":\"\",\"golden.example/revision\":\"ovr-1\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"Rollout.argoproj.io golden-app\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"golden-app\"},\"name\":\"golden-app\",\"namespace\":\"golden-ovr\"},\"spec\":{\"replicas\":2,\"revisionHistoryLimit\":2,\"selector\":{\"matchLabels\":{\"app.kubernetes.io/name\":\"golden-app\"}},\"strategy\":{\"canary\":{\"canaryService\":\"golden-app-canary\",\"stableService\":\"golden-app-stable\",\"steps\":[{\"setWeight\":50},{\"pause\":{}}],\"trafficRouting\":{\"istio\":{\"virtualService\":{\"name\":\"golden-app\",\"routes\":[\"primary\"]}}}}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app\",\"artifact.spinnaker.io/type\":\"kubernetes/Rollout.argoproj.io\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"Rollout.argoproj.io golden-app\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"golden-app\"}},\"spec\":{\"containers\":[{\"command\":[\"python\",\"-m\",\"http.server\",\"8080\"],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\",\"ports\":[{\"containerPort\":8080}]}]}}}}\n",
+                        "moniker.spinnaker.io/cluster": "Rollout.argoproj.io golden-app",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "golden-app"
+                      }
+                    },
+                    "apiVersion": "argoproj.io/v1alpha1",
+                    "kind": "Rollout",
+                    "spec": {
+                      "template": {
+                        "metadata": {
+                          "annotations": {
+                            "artifact.spinnaker.io/version": "",
+                            "artifact.spinnaker.io/name": "golden-app",
+                            "artifact.spinnaker.io/location": "golden-ovr",
+                            "artifact.spinnaker.io/type": "kubernetes/Rollout.argoproj.io",
+                            "moniker.spinnaker.io/cluster": "Rollout.argoproj.io golden-app",
+                            "moniker.spinnaker.io/application": "refapp"
+                          },
+                          "labels": {
+                            "app.kubernetes.io/managed-by": "spinnaker",
+                            "app.kubernetes.io/name": "golden-app"
+                          }
+                        },
+                        "spec": {
+                          "containers": [
+                            {
+                              "image": "docker.io/library/python:3.12-alpine",
+                              "imagePullPolicy": "IfNotPresent",
+                              "name": "app",
+                              "ports": [
+                                {
+                                  "protocol": "TCP",
+                                  "containerPort": 8080.0
+                                }
+                              ],
+                              "command": [
+                                "python",
+                                "-m",
+                                "http.server",
+                                "8080"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "replicas": 2.0,
+                      "revisionHistoryLimit": 2.0,
+                      "selector": {
+                        "matchLabels": {
+                          "app.kubernetes.io/name": "golden-app"
+                        }
+                      },
+                      "strategy": {
+                        "canary": {
+                          "trafficRouting": {
+                            "istio": {
+                              "virtualService": {
+                                "routes": [
+                                  "primary"
+                                ],
+                                "name": "golden-app"
+                              }
+                            }
+                          },
+                          "canaryService": "golden-app-canary",
+                          "stableService": "golden-app-stable",
+                          "steps": [
+                            {
+                              "setWeight": 50.0
+                            },
+                            {
+                              "pause": {}
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "metadata": {
+                      "generation": 1.0,
+                      "uid": "97260d0a-9a90-4df2-8c9f-a55647bbb5c9",
+                      "managedFields": [
+                        {
+                          "apiVersion": "networking.istio.io/v1beta1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:spec": {
+                              "f:gateways": {},
+                              "f:hosts": {},
+                              "f:http": {},
+                              ".": {}
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-12T17:12:29Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "5483",
+                      "creationTimestamp": "2026-11-12T17:12:29Z",
+                      "name": "golden-app",
+                      "namespace": "golden-ovr",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-app",
+                        "artifact.spinnaker.io/location": "golden-ovr",
+                        "artifact.spinnaker.io/type": "kubernetes/VirtualService.networking.istio.io",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"networking.istio.io/v1beta1\",\"kind\":\"VirtualService\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app\",\"artifact.spinnaker.io/type\":\"kubernetes/VirtualService.networking.istio.io\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"VirtualService.networking.istio.io golden-app\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-app\",\"namespace\":\"golden-ovr\"},\"spec\":{\"gateways\":[\"harness-system/harness-gateway\"],\"hosts\":[\"golden-app.golden.test\"],\"http\":[{\"name\":\"primary\",\"route\":[{\"destination\":{\"host\":\"golden-app-stable\",\"port\":{\"number\":80}},\"weight\":100},{\"destination\":{\"host\":\"golden-app-canary\",\"port\":{\"number\":80}},\"weight\":0}]}]}}\n",
+                        "moniker.spinnaker.io/cluster": "VirtualService.networking.istio.io golden-app",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp"
+                      }
+                    },
+                    "apiVersion": "networking.istio.io/v1beta1",
+                    "kind": "VirtualService",
+                    "spec": {
+                      "gateways": [
+                        "harness-system/harness-gateway"
+                      ],
+                      "hosts": [
+                        "golden-app.golden.test"
+                      ],
+                      "http": [
+                        {
+                          "route": [
+                            {
+                              "destination": {
+                                "port": {
+                                  "number": 80.0
+                                },
+                                "host": "golden-app-stable"
+                              },
+                              "weight": 100.0
+                            },
+                            {
+                              "destination": {
+                                "port": {
+                                  "number": 80.0
+                                },
+                                "host": "golden-app-canary"
+                              },
+                              "weight": 0.0
+                            }
+                          ],
+                          "name": "primary"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "metadata": {
+                      "uid": "b85eb0a9-dbfd-4581-8bca-b25750b3d97e",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:spec": {
+                              "f:internalTrafficPolicy": {},
+                              "f:type": {},
+                              "f:selector": {},
+                              "f:sessionAffinity": {},
+                              "f:ports": {
+                                "k:{\"port\":80,\"protocol\":\"TCP\"}": {
+                                  "f:port": {},
+                                  "f:targetPort": {},
+                                  "f:protocol": {},
+                                  "f:name": {},
+                                  ".": {}
+                                },
+                                ".": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-12T17:12:27Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "5472",
+                      "creationTimestamp": "2026-11-12T17:12:27Z",
+                      "name": "golden-app-stable",
+                      "namespace": "golden-ovr",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-app-stable",
+                        "artifact.spinnaker.io/location": "golden-ovr",
+                        "artifact.spinnaker.io/type": "kubernetes/service",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app-stable\",\"artifact.spinnaker.io/type\":\"kubernetes/service\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"service golden-app-stable\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-app-stable\",\"namespace\":\"golden-ovr\"},\"spec\":{\"ports\":[{\"name\":\"http\",\"port\":80,\"targetPort\":8080}],\"selector\":{\"app.kubernetes.io/name\":\"golden-app\"}}}\n",
+                        "moniker.spinnaker.io/cluster": "service golden-app-stable",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "kind": "Service",
+                    "spec": {
+                      "clusterIPs": [
+                        "10.96.67.45"
+                      ],
+                      "ipFamilies": [
+                        "IPv4"
+                      ],
+                      "ipFamilyPolicy": "SingleStack",
+                      "sessionAffinity": "None",
+                      "selector": {
+                        "app.kubernetes.io/name": "golden-app"
+                      },
+                      "ports": [
+                        {
+                          "protocol": "TCP",
+                          "port": 80.0,
+                          "name": "http",
+                          "targetPort": 8080.0
+                        }
+                      ],
+                      "type": "ClusterIP",
+                      "internalTrafficPolicy": "Cluster",
+                      "clusterIP": "10.96.67.45"
+                    },
+                    "status": {
+                      "loadBalancer": {}
+                    }
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-ovr": [
+                    "service golden-app-stable",
+                    "service golden-app-canary",
+                    "VirtualService.networking.istio.io golden-app",
+                    "Rollout.argoproj.io golden-app"
+                  ]
+                },
+                "boundArtifacts": []
+              }
+            ],
+            "id": "7278a9f4-43e6-40f7-b5f6-2ae1223365e0",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in Rollout.argoproj.io golden-app from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for Rollout.argoproj.io..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in service golden-app-stable from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in service golden-app-canary from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in VirtualService.networking.istio.io golden-app from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for VirtualService.networking.istio.io..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for Rollout.argoproj.io..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for Rollout.argoproj.io..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for VirtualService.networking.istio.io..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for VirtualService.networking.istio.io..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for Rollout.argoproj.io..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: service golden-app-stable, service golden-app-canary, Rollout.argoproj.io golden-app, VirtualService.networking.istio.io golden-app"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest service golden-app-stable with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in service golden-app-stable from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest service golden-app-stable to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest service golden-app-canary with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in service golden-app-canary from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest service golden-app-canary to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for Rollout.argoproj.io..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest Rollout.argoproj.io golden-app with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in Rollout.argoproj.io golden-app from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest Rollout.argoproj.io golden-app to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for VirtualService.networking.istio.io..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest VirtualService.networking.istio.io golden-app with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in VirtualService.networking.istio.io golden-app from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest VirtualService.networking.istio.io golden-app to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          },
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [],
+                "manifestNamesByNamespace": {},
+                "boundArtifacts": []
+              }
+            ],
+            "id": "eb5d2553-5bd8-4cb9-b4e0-135171bf3c08",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesCleanupArtifactsOperation"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "1df05296-1439-4ed4-ad8b-ef071f64d080",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:internalTrafficPolicy": {},
+                      "f:type": {},
+                      "f:selector": {},
+                      "f:sessionAffinity": {},
+                      "f:ports": {
+                        "k:{\"port\":80,\"protocol\":\"TCP\"}": {
+                          "f:port": {},
+                          "f:targetPort": {},
+                          "f:protocol": {},
+                          "f:name": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:12:28Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5477",
+              "creationTimestamp": "2026-11-12T17:12:28Z",
+              "name": "golden-app-canary",
+              "namespace": "golden-ovr",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-app-canary",
+                "artifact.spinnaker.io/location": "golden-ovr",
+                "artifact.spinnaker.io/type": "kubernetes/service",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app-canary\",\"artifact.spinnaker.io/type\":\"kubernetes/service\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"service golden-app-canary\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-app-canary\",\"namespace\":\"golden-ovr\"},\"spec\":{\"ports\":[{\"name\":\"http\",\"port\":80,\"targetPort\":8080}],\"selector\":{\"app.kubernetes.io/name\":\"golden-app\"}}}\n",
+                "moniker.spinnaker.io/cluster": "service golden-app-canary",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "clusterIPs": [
+                "10.96.32.53"
+              ],
+              "ipFamilies": [
+                "IPv4"
+              ],
+              "ipFamilyPolicy": "SingleStack",
+              "sessionAffinity": "None",
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "protocol": "TCP",
+                  "port": 80.0,
+                  "name": "http",
+                  "targetPort": 8080.0
+                }
+              ],
+              "type": "ClusterIP",
+              "internalTrafficPolicy": "Cluster",
+              "clusterIP": "10.96.32.53"
+            },
+            "status": {
+              "loadBalancer": {}
+            }
+          },
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "069e2415-c3d8-4868-a027-b5421392b583",
+              "managedFields": [
+                {
+                  "apiVersion": "argoproj.io/v1alpha1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:golden.example/revision": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          },
+                          ".": {}
+                        },
+                        "f:spec": {
+                          "f:containers": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      },
+                      "f:strategy": {
+                        "f:canary": {
+                          "f:trafficRouting": {
+                            ".": {},
+                            "f:istio": {
+                              "f:virtualService": {
+                                "f:routes": {},
+                                "f:name": {},
+                                ".": {}
+                              },
+                              ".": {}
+                            }
+                          },
+                          "f:canaryService": {},
+                          "f:stableService": {},
+                          "f:steps": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      },
+                      "f:selector": {},
+                      ".": {},
+                      "f:replicas": {},
+                      "f:revisionHistoryLimit": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:12:29Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5481",
+              "creationTimestamp": "2026-11-12T17:12:29Z",
+              "name": "golden-app",
+              "namespace": "golden-ovr",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-app",
+                "artifact.spinnaker.io/location": "golden-ovr",
+                "golden.example/revision": "ovr-1",
+                "artifact.spinnaker.io/type": "kubernetes/Rollout.argoproj.io",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Rollout\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app\",\"artifact.spinnaker.io/type\":\"kubernetes/Rollout.argoproj.io\",\"artifact.spinnaker.io/version\":\"\",\"golden.example/revision\":\"ovr-1\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"Rollout.argoproj.io golden-app\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"golden-app\"},\"name\":\"golden-app\",\"namespace\":\"golden-ovr\"},\"spec\":{\"replicas\":2,\"revisionHistoryLimit\":2,\"selector\":{\"matchLabels\":{\"app.kubernetes.io/name\":\"golden-app\"}},\"strategy\":{\"canary\":{\"canaryService\":\"golden-app-canary\",\"stableService\":\"golden-app-stable\",\"steps\":[{\"setWeight\":50},{\"pause\":{}}],\"trafficRouting\":{\"istio\":{\"virtualService\":{\"name\":\"golden-app\",\"routes\":[\"primary\"]}}}}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app\",\"artifact.spinnaker.io/type\":\"kubernetes/Rollout.argoproj.io\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"Rollout.argoproj.io golden-app\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"golden-app\"}},\"spec\":{\"containers\":[{\"command\":[\"python\",\"-m\",\"http.server\",\"8080\"],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\",\"ports\":[{\"containerPort\":8080}]}]}}}}\n",
+                "moniker.spinnaker.io/cluster": "Rollout.argoproj.io golden-app",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "golden-app"
+              }
+            },
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-app",
+                    "artifact.spinnaker.io/location": "golden-ovr",
+                    "artifact.spinnaker.io/type": "kubernetes/Rollout.argoproj.io",
+                    "moniker.spinnaker.io/cluster": "Rollout.argoproj.io golden-app",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "app.kubernetes.io/name": "golden-app"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "ports": [
+                        {
+                          "protocol": "TCP",
+                          "containerPort": 8080.0
+                        }
+                      ],
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 2.0,
+              "revisionHistoryLimit": 2.0,
+              "selector": {
+                "matchLabels": {
+                  "app.kubernetes.io/name": "golden-app"
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "trafficRouting": {
+                    "istio": {
+                      "virtualService": {
+                        "routes": [
+                          "primary"
+                        ],
+                        "name": "golden-app"
+                      }
+                    }
+                  },
+                  "canaryService": "golden-app-canary",
+                  "stableService": "golden-app-stable",
+                  "steps": [
+                    {
+                      "setWeight": 50.0
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "97260d0a-9a90-4df2-8c9f-a55647bbb5c9",
+              "managedFields": [
+                {
+                  "apiVersion": "networking.istio.io/v1beta1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:gateways": {},
+                      "f:hosts": {},
+                      "f:http": {},
+                      ".": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:12:29Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5483",
+              "creationTimestamp": "2026-11-12T17:12:29Z",
+              "name": "golden-app",
+              "namespace": "golden-ovr",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-app",
+                "artifact.spinnaker.io/location": "golden-ovr",
+                "artifact.spinnaker.io/type": "kubernetes/VirtualService.networking.istio.io",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"networking.istio.io/v1beta1\",\"kind\":\"VirtualService\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app\",\"artifact.spinnaker.io/type\":\"kubernetes/VirtualService.networking.istio.io\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"VirtualService.networking.istio.io golden-app\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-app\",\"namespace\":\"golden-ovr\"},\"spec\":{\"gateways\":[\"harness-system/harness-gateway\"],\"hosts\":[\"golden-app.golden.test\"],\"http\":[{\"name\":\"primary\",\"route\":[{\"destination\":{\"host\":\"golden-app-stable\",\"port\":{\"number\":80}},\"weight\":100},{\"destination\":{\"host\":\"golden-app-canary\",\"port\":{\"number\":80}},\"weight\":0}]}]}}\n",
+                "moniker.spinnaker.io/cluster": "VirtualService.networking.istio.io golden-app",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "networking.istio.io/v1beta1",
+            "kind": "VirtualService",
+            "spec": {
+              "gateways": [
+                "harness-system/harness-gateway"
+              ],
+              "hosts": [
+                "golden-app.golden.test"
+              ],
+              "http": [
+                {
+                  "route": [
+                    {
+                      "destination": {
+                        "port": {
+                          "number": 80.0
+                        },
+                        "host": "golden-app-stable"
+                      },
+                      "weight": 100.0
+                    },
+                    {
+                      "destination": {
+                        "port": {
+                          "number": 80.0
+                        },
+                        "host": "golden-app-canary"
+                      },
+                      "weight": 0.0
+                    }
+                  ],
+                  "name": "primary"
+                }
+              ]
+            }
+          },
+          {
+            "metadata": {
+              "uid": "b85eb0a9-dbfd-4581-8bca-b25750b3d97e",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:internalTrafficPolicy": {},
+                      "f:type": {},
+                      "f:selector": {},
+                      "f:sessionAffinity": {},
+                      "f:ports": {
+                        "k:{\"port\":80,\"protocol\":\"TCP\"}": {
+                          "f:port": {},
+                          "f:targetPort": {},
+                          "f:protocol": {},
+                          "f:name": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:12:27Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5472",
+              "creationTimestamp": "2026-11-12T17:12:27Z",
+              "name": "golden-app-stable",
+              "namespace": "golden-ovr",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-app-stable",
+                "artifact.spinnaker.io/location": "golden-ovr",
+                "artifact.spinnaker.io/type": "kubernetes/service",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app-stable\",\"artifact.spinnaker.io/type\":\"kubernetes/service\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"service golden-app-stable\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-app-stable\",\"namespace\":\"golden-ovr\"},\"spec\":{\"ports\":[{\"name\":\"http\",\"port\":80,\"targetPort\":8080}],\"selector\":{\"app.kubernetes.io/name\":\"golden-app\"}}}\n",
+                "moniker.spinnaker.io/cluster": "service golden-app-stable",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "clusterIPs": [
+                "10.96.67.45"
+              ],
+              "ipFamilies": [
+                "IPv4"
+              ],
+              "ipFamilyPolicy": "SingleStack",
+              "sessionAffinity": "None",
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "protocol": "TCP",
+                  "port": 80.0,
+                  "name": "http",
+                  "targetPort": 8080.0
+                }
+              ],
+              "type": "ClusterIP",
+              "internalTrafficPolicy": "Cluster",
+              "clusterIP": "10.96.67.45"
+            },
+            "status": {
+              "loadBalancer": {}
+            }
+          }
+        ],
+        "manifestArtifactAccount": "no-auth-http-account",
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-b",
+        "skipExpressionEvaluation": true,
+        "kato.task.lastStatus": "SUCCEEDED"
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "metadata": {
+              "name": "golden-app",
+              "namespace": "golden-ref",
+              "labels": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "annotations": {
+                "golden.example/revision": "ovr-1"
+              }
+            },
+            "spec": {
+              "replicas": 2,
+              "revisionHistoryLimit": 2,
+              "selector": {
+                "matchLabels": {
+                  "app.kubernetes.io/name": "golden-app"
+                }
+              },
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app.kubernetes.io/name": "golden-app"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "name": "app",
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ],
+                      "ports": [
+                        {
+                          "containerPort": 8080
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "canaryService": "golden-app-canary",
+                  "stableService": "golden-app-stable",
+                  "trafficRouting": {
+                    "istio": {
+                      "virtualService": {
+                        "name": "golden-app",
+                        "routes": [
+                          "primary"
+                        ]
+                      }
+                    }
+                  },
+                  "steps": [
+                    {
+                      "setWeight": 50
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+              "name": "golden-app-stable",
+              "namespace": "golden-ref"
+            },
+            "spec": {
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 80,
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+              "name": "golden-app-canary",
+              "namespace": "golden-ref"
+            },
+            "spec": {
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 80,
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "apiVersion": "networking.istio.io/v1beta1",
+            "kind": "VirtualService",
+            "metadata": {
+              "name": "golden-app",
+              "namespace": "golden-ref"
+            },
+            "spec": {
+              "hosts": [
+                "golden-app.golden.test"
+              ],
+              "gateways": [
+                "harness-system/harness-gateway"
+              ],
+              "http": [
+                {
+                  "name": "primary",
+                  "route": [
+                    {
+                      "destination": {
+                        "host": "golden-app-stable",
+                        "port": {
+                          "number": 80
+                        }
+                      },
+                      "weight": 100
+                    },
+                    {
+                      "destination": {
+                        "host": "golden-app-canary",
+                        "port": {
+                          "number": 80
+                        }
+                      },
+                      "weight": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/VirtualService.networking.istio.io",
+            "customKind": false,
+            "name": "golden-app",
+            "version": "",
+            "location": "golden-ovr",
+            "reference": "golden-app",
+            "metadata": {
+              "account": "target-b"
+            }
+          },
+          {
+            "type": "kubernetes/service",
+            "customKind": false,
+            "name": "golden-app-canary",
+            "version": "",
+            "location": "golden-ovr",
+            "reference": "golden-app-canary",
+            "metadata": {
+              "account": "target-b"
+            }
+          },
+          {
+            "type": "kubernetes/Rollout.argoproj.io",
+            "customKind": false,
+            "name": "golden-app",
+            "version": "",
+            "location": "golden-ovr",
+            "reference": "golden-app",
+            "metadata": {
+              "account": "target-b"
+            }
+          },
+          {
+            "type": "kubernetes/service",
+            "customKind": false,
+            "name": "golden-app-stable",
+            "version": "",
+            "location": "golden-ovr",
+            "reference": "golden-app-stable",
+            "metadata": {
+              "account": "target-b"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-ovr": [
+            "service golden-app-stable",
+            "service golden-app-canary",
+            "VirtualService.networking.istio.io golden-app",
+            "Rollout.argoproj.io golden-app"
+          ]
+        },
+        "outputs.boundArtifacts": [],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "1df05296-1439-4ed4-ad8b-ef071f64d080",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:internalTrafficPolicy": {},
+                      "f:type": {},
+                      "f:selector": {},
+                      "f:sessionAffinity": {},
+                      "f:ports": {
+                        "k:{\"port\":80,\"protocol\":\"TCP\"}": {
+                          "f:port": {},
+                          "f:targetPort": {},
+                          "f:protocol": {},
+                          "f:name": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:12:28Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5477",
+              "creationTimestamp": "2026-11-12T17:12:28Z",
+              "name": "golden-app-canary",
+              "namespace": "golden-ovr",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-app-canary",
+                "artifact.spinnaker.io/location": "golden-ovr",
+                "artifact.spinnaker.io/type": "kubernetes/service",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app-canary\",\"artifact.spinnaker.io/type\":\"kubernetes/service\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"service golden-app-canary\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-app-canary\",\"namespace\":\"golden-ovr\"},\"spec\":{\"ports\":[{\"name\":\"http\",\"port\":80,\"targetPort\":8080}],\"selector\":{\"app.kubernetes.io/name\":\"golden-app\"}}}\n",
+                "moniker.spinnaker.io/cluster": "service golden-app-canary",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "clusterIPs": [
+                "10.96.32.53"
+              ],
+              "ipFamilies": [
+                "IPv4"
+              ],
+              "ipFamilyPolicy": "SingleStack",
+              "sessionAffinity": "None",
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "protocol": "TCP",
+                  "port": 80.0,
+                  "name": "http",
+                  "targetPort": 8080.0
+                }
+              ],
+              "type": "ClusterIP",
+              "internalTrafficPolicy": "Cluster",
+              "clusterIP": "10.96.32.53"
+            },
+            "status": {
+              "loadBalancer": {}
+            }
+          },
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "069e2415-c3d8-4868-a027-b5421392b583",
+              "managedFields": [
+                {
+                  "apiVersion": "argoproj.io/v1alpha1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:golden.example/revision": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          },
+                          ".": {}
+                        },
+                        "f:spec": {
+                          "f:containers": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      },
+                      "f:strategy": {
+                        "f:canary": {
+                          "f:trafficRouting": {
+                            ".": {},
+                            "f:istio": {
+                              "f:virtualService": {
+                                "f:routes": {},
+                                "f:name": {},
+                                ".": {}
+                              },
+                              ".": {}
+                            }
+                          },
+                          "f:canaryService": {},
+                          "f:stableService": {},
+                          "f:steps": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      },
+                      "f:selector": {},
+                      ".": {},
+                      "f:replicas": {},
+                      "f:revisionHistoryLimit": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:12:29Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5481",
+              "creationTimestamp": "2026-11-12T17:12:29Z",
+              "name": "golden-app",
+              "namespace": "golden-ovr",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-app",
+                "artifact.spinnaker.io/location": "golden-ovr",
+                "golden.example/revision": "ovr-1",
+                "artifact.spinnaker.io/type": "kubernetes/Rollout.argoproj.io",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Rollout\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app\",\"artifact.spinnaker.io/type\":\"kubernetes/Rollout.argoproj.io\",\"artifact.spinnaker.io/version\":\"\",\"golden.example/revision\":\"ovr-1\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"Rollout.argoproj.io golden-app\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"golden-app\"},\"name\":\"golden-app\",\"namespace\":\"golden-ovr\"},\"spec\":{\"replicas\":2,\"revisionHistoryLimit\":2,\"selector\":{\"matchLabels\":{\"app.kubernetes.io/name\":\"golden-app\"}},\"strategy\":{\"canary\":{\"canaryService\":\"golden-app-canary\",\"stableService\":\"golden-app-stable\",\"steps\":[{\"setWeight\":50},{\"pause\":{}}],\"trafficRouting\":{\"istio\":{\"virtualService\":{\"name\":\"golden-app\",\"routes\":[\"primary\"]}}}}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app\",\"artifact.spinnaker.io/type\":\"kubernetes/Rollout.argoproj.io\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"Rollout.argoproj.io golden-app\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"golden-app\"}},\"spec\":{\"containers\":[{\"command\":[\"python\",\"-m\",\"http.server\",\"8080\"],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\",\"ports\":[{\"containerPort\":8080}]}]}}}}\n",
+                "moniker.spinnaker.io/cluster": "Rollout.argoproj.io golden-app",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "golden-app"
+              }
+            },
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-app",
+                    "artifact.spinnaker.io/location": "golden-ovr",
+                    "artifact.spinnaker.io/type": "kubernetes/Rollout.argoproj.io",
+                    "moniker.spinnaker.io/cluster": "Rollout.argoproj.io golden-app",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "app.kubernetes.io/name": "golden-app"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "ports": [
+                        {
+                          "protocol": "TCP",
+                          "containerPort": 8080.0
+                        }
+                      ],
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 2.0,
+              "revisionHistoryLimit": 2.0,
+              "selector": {
+                "matchLabels": {
+                  "app.kubernetes.io/name": "golden-app"
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "trafficRouting": {
+                    "istio": {
+                      "virtualService": {
+                        "routes": [
+                          "primary"
+                        ],
+                        "name": "golden-app"
+                      }
+                    }
+                  },
+                  "canaryService": "golden-app-canary",
+                  "stableService": "golden-app-stable",
+                  "steps": [
+                    {
+                      "setWeight": 50.0
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "97260d0a-9a90-4df2-8c9f-a55647bbb5c9",
+              "managedFields": [
+                {
+                  "apiVersion": "networking.istio.io/v1beta1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:gateways": {},
+                      "f:hosts": {},
+                      "f:http": {},
+                      ".": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:12:29Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5483",
+              "creationTimestamp": "2026-11-12T17:12:29Z",
+              "name": "golden-app",
+              "namespace": "golden-ovr",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-app",
+                "artifact.spinnaker.io/location": "golden-ovr",
+                "artifact.spinnaker.io/type": "kubernetes/VirtualService.networking.istio.io",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"networking.istio.io/v1beta1\",\"kind\":\"VirtualService\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app\",\"artifact.spinnaker.io/type\":\"kubernetes/VirtualService.networking.istio.io\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"VirtualService.networking.istio.io golden-app\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-app\",\"namespace\":\"golden-ovr\"},\"spec\":{\"gateways\":[\"harness-system/harness-gateway\"],\"hosts\":[\"golden-app.golden.test\"],\"http\":[{\"name\":\"primary\",\"route\":[{\"destination\":{\"host\":\"golden-app-stable\",\"port\":{\"number\":80}},\"weight\":100},{\"destination\":{\"host\":\"golden-app-canary\",\"port\":{\"number\":80}},\"weight\":0}]}]}}\n",
+                "moniker.spinnaker.io/cluster": "VirtualService.networking.istio.io golden-app",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "networking.istio.io/v1beta1",
+            "kind": "VirtualService",
+            "spec": {
+              "gateways": [
+                "harness-system/harness-gateway"
+              ],
+              "hosts": [
+                "golden-app.golden.test"
+              ],
+              "http": [
+                {
+                  "route": [
+                    {
+                      "destination": {
+                        "port": {
+                          "number": 80.0
+                        },
+                        "host": "golden-app-stable"
+                      },
+                      "weight": 100.0
+                    },
+                    {
+                      "destination": {
+                        "port": {
+                          "number": 80.0
+                        },
+                        "host": "golden-app-canary"
+                      },
+                      "weight": 0.0
+                    }
+                  ],
+                  "name": "primary"
+                }
+              ]
+            }
+          },
+          {
+            "metadata": {
+              "uid": "b85eb0a9-dbfd-4581-8bca-b25750b3d97e",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:internalTrafficPolicy": {},
+                      "f:type": {},
+                      "f:selector": {},
+                      "f:sessionAffinity": {},
+                      "f:ports": {
+                        "k:{\"port\":80,\"protocol\":\"TCP\"}": {
+                          "f:port": {},
+                          "f:targetPort": {},
+                          "f:protocol": {},
+                          "f:name": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:12:27Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5472",
+              "creationTimestamp": "2026-11-12T17:12:27Z",
+              "name": "golden-app-stable",
+              "namespace": "golden-ovr",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-app-stable",
+                "artifact.spinnaker.io/location": "golden-ovr",
+                "artifact.spinnaker.io/type": "kubernetes/service",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ovr\",\"artifact.spinnaker.io/name\":\"golden-app-stable\",\"artifact.spinnaker.io/type\":\"kubernetes/service\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"service golden-app-stable\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-app-stable\",\"namespace\":\"golden-ovr\"},\"spec\":{\"ports\":[{\"name\":\"http\",\"port\":80,\"targetPort\":8080}],\"selector\":{\"app.kubernetes.io/name\":\"golden-app\"}}}\n",
+                "moniker.spinnaker.io/cluster": "service golden-app-stable",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "clusterIPs": [
+                "10.96.67.45"
+              ],
+              "ipFamilies": [
+                "IPv4"
+              ],
+              "ipFamilyPolicy": "SingleStack",
+              "sessionAffinity": "None",
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "protocol": "TCP",
+                  "port": 80.0,
+                  "name": "http",
+                  "targetPort": 8080.0
+                }
+              ],
+              "type": "ClusterIP",
+              "internalTrafficPolicy": "Cluster",
+              "clusterIP": "10.96.67.45"
+            },
+            "status": {
+              "loadBalancer": {}
+            }
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/VirtualService.networking.istio.io",
+            "customKind": false,
+            "name": "golden-app",
+            "version": "",
+            "location": "golden-ovr",
+            "reference": "golden-app",
+            "metadata": {
+              "account": "target-b"
+            }
+          },
+          {
+            "type": "kubernetes/service",
+            "customKind": false,
+            "name": "golden-app-canary",
+            "version": "",
+            "location": "golden-ovr",
+            "reference": "golden-app-canary",
+            "metadata": {
+              "account": "target-b"
+            }
+          },
+          {
+            "type": "kubernetes/Rollout.argoproj.io",
+            "customKind": false,
+            "name": "golden-app",
+            "version": "",
+            "location": "golden-ovr",
+            "reference": "golden-app",
+            "metadata": {
+              "account": "target-b"
+            }
+          },
+          {
+            "type": "kubernetes/service",
+            "customKind": false,
+            "name": "golden-app-stable",
+            "version": "",
+            "location": "golden-ovr",
+            "reference": "golden-app-stable",
+            "metadata": {
+              "account": "target-b"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794503546054,
+          "endTime": 1794503546385,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794503546441,
+          "endTime": 1794503546917,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1794503546975,
+          "endTime": 1794503552147,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794503552201,
+          "endTime": 1794503552311,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1794503552534,
+          "endTime": 1794503555243,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "startTime": 1794503555306,
+          "endTime": 1794503555514,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "startTime": 1794503555567,
+          "endTime": 1794503555674,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794503555727,
+          "endTime": 1794503555834,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1794503555887,
+          "endTime": 1794503555996,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794503545943,
+  "endTime": 1794503556121,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "b0c4ca7a-badd-488b-9d12-79d31221e8b9",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

@@ -1,0 +1,87 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 2 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79YBRXM3TJQTE1H91RYN34T",
+  "intervalSeconds": 1.0,
+  "totalPolls": 2,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:53:51.001+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Child reads parameters",
+          "type": "evaluateVariables",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YBRXQXRPGDFED7E1KQRTY",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Child wait",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YBRXRKZ4HC5Z9TJQV1PVP",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.005,
+      "at": "2026-11-13T07:53:51.909+00:00",
+      "http": 200,
+      "status": "CANCELED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Child reads parameters",
+          "type": "evaluateVariables",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YBRXQXRPGDFED7E1KQRTY",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Child wait",
+          "type": "wait",
+          "status": "CANCELED",
+          "syntheticStageOwner": null,
+          "id": "01M79YBRXRKZ4HC5Z9TJQV1PVP",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "CANCELED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

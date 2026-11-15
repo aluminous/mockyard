@@ -1,0 +1,17 @@
+$ mockyard status
+environment billing-e2e: UNHEALTHY  network mockyard-billing-e2e
+CLUSTER  KIND NAME            ROLES   CONTAINER  API  NODE   CHECKS
+hub      my-billing-e2e-hub   hub     running    ok   Ready  6/7
+east     my-billing-e2e-east  target  running    ok   Ready  7/7
+west     my-billing-e2e-west  target  running    ok   Ready  8/8
+  WARN  west: istio: Istio 1.10.6 on linux/arm64: published pilot image ghcr.io/aluminous/cloud-backports/istio-pilot:1.10.6@sha256:41a1a7befe22b6ddd37816956cc83ceef66c5ac6810187e323fbdf5df175f124; placeholder ingress gateway: ingress gateway is a selector-compatible placeholder: Istio 1.10.6's proxy image is linux/amd64 only, so ingress traffic is NOT proxied in this lane (Gateway/VirtualService, istiod validation and Argo weights are real; docs/legacy.md)
+  ok    kubeconfig-secret billing/release-kubeconfig: present
+  ok    emulators: healthy
+  ok    emulator mocks: healthy
+  ok    expose billing/billing-api: billing/billing-api-nodeport -> billing-api:8080
+  ok    expose mockyard-system/mocks: mockyard-system/mocks-nodeport -> mocks:80
+problems:
+  - hub: images: pod billing/invoice-worker-6c8f9d7b54-q7xkp asked for image registry.corp.example/billing/invoice-worker:3.4.0, which is not declared: add it under images: in mockyard.yaml
+hint: a pod uses an image that is not declared: add it under images: in mockyard.yaml and run `mockyard up` (or build the local image it names); the check clears once that pod is gone
+$ echo $?
+1

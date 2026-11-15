@@ -1,0 +1,23 @@
+# Sample project config for tests/testing (and the worked example in docs/testing.md).
+enterprise: {slug: acme-ent, hostname: ghes.acme.test}
+users:
+  - login: admin
+    site_admin: true
+    tokens: [ghp_admin_sample_token]
+organizations:
+  - login: acme
+    members: [admin]
+repositories:
+  - owner: acme
+    name: seeded
+    seed: repos/acme/seeded
+apps:
+  - id: 301
+    slug: ci-bot
+    owner: acme
+    webhook: {secret: whsec-demo}       # the URL is pointed at the receiver mock by the test
+    events: [pull_request]
+    permissions: {metadata: read, contents: write, pull_requests: write}
+    installations:
+      - id: 401
+        account: acme

@@ -1,0 +1,97 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78E310ZXE3F19QFZHAWT386",
+  "application": "refapp",
+  "name": "fail-webhook-slow-150s",
+  "buildTime": 1794505802783,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78E310Z9GNKH3VS5XCSB66W",
+      "refId": "1",
+      "type": "webhook",
+      "name": "Very slow webhook",
+      "startTime": 1794505802882,
+      "endTime": 1794505823161,
+      "status": "TERMINAL",
+      "context": {
+        "webhook": {
+          "error": "An exception occurred for pipeline 01M78E310ZXE3F19QFZHAWT386 performing a request to http://golden-sink.golden.svc.cluster.local:8080/hook/slow/150. org.springframework.web.client.ResourceAccessException: I/O error on POST request for \"http://golden-sink.golden.svc.cluster.local:8080/hook/slow/150\": timeout; nested exception is java.net.SocketTimeoutException: timeout"
+        },
+        "method": "POST",
+        "payload": {
+          "release": "r-webhook-slow-150s",
+          "case": "Very slow webhook"
+        },
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "customHeaders": {
+          "X-Golden-Case": "Very slow webhook"
+        },
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/slow/150"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794505802933,
+          "endTime": 1794505823096,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78E310Z7XZJFBYVGKAVB9FA",
+      "refId": "2",
+      "type": "wait",
+      "name": "After",
+      "status": "NOT_STARTED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794505802828,
+  "endTime": 1794505823200,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-webhook-slow-150s"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "de6047fe-aa6b-4d24-b1d7-67e359843e81",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

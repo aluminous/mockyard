@@ -1,0 +1,85 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 16 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M78BN9MZ0883W3QF8G8YWPS0",
+  "intervalSeconds": 1.0,
+  "totalPolls": 16,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-12T17:07:42.040+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        },
+        {
+          "refId": "webhook",
+          "name": "Notify callback",
+          "type": "webhook",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "RUNNING"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 15,
+      "t": 15.093,
+      "at": "2026-11-12T17:07:57.101+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        },
+        {
+          "refId": "webhook",
+          "name": "Notify callback",
+          "type": "webhook",
+          "status": "TERMINAL",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "TERMINAL"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

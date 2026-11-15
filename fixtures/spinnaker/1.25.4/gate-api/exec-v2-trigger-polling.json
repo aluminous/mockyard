@@ -1,0 +1,383 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 10 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M78BM4FRW86P543947ETWP4Z",
+  "intervalSeconds": 1.0,
+  "totalPolls": 10,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-12T17:07:03.154+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        },
+        {
+          "refId": "webhook",
+          "name": "Notify callback",
+          "type": "webhook",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "RUNNING"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.009,
+      "at": "2026-11-12T17:07:04.147+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "RUNNING"
+            ],
+            [
+              "deployManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "RUNNING"
+            ],
+            [
+              "deployManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "webhook",
+          "name": "Notify callback",
+          "type": "webhook",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 2,
+      "t": 2.015,
+      "at": "2026-11-12T17:07:05.120+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "webhook",
+          "name": "Notify callback",
+          "type": "webhook",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 9,
+      "t": 9.051,
+      "at": "2026-11-12T17:07:12.374+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "CANCELED",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "CANCELED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "TERMINAL",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "TERMINAL"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "webhook",
+          "name": "Notify callback",
+          "type": "webhook",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

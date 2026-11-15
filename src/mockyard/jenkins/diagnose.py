@@ -1,0 +1,137 @@
+"""Console checks for builds that "worked" without doing anything.
+
+A Jenkinsfile or library using a step or syntax whose plugin is missing can end in two ways:
+an error such as `No such DSL method 'httpRequest'`, or, worse, `SUCCESS` with an empty log
+(a declarative `pipeline { }` without Pipeline: Declarative resolves `pipeline` to an
+unrelated symbol and runs nothing). `diagnose` recognises both and names the plugin that
+most likely provides the missing step.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+STEP_PLUGINS: dict[str, str] = {
+    "pipeline": "pipeline-model-definition",
+    "agent": "pipeline-model-definition",
+    "stages": "pipeline-model-definition",
+    "httpRequest": "http_request",
+    "readJSON": "pipeline-utility-steps",
+    "writeJSON": "pipeline-utility-steps",
+    "readYaml": "pipeline-utility-steps",
+    "writeYaml": "pipeline-utility-steps",
+    "readProperties": "pipeline-utility-steps",
+    "findFiles": "pipeline-utility-steps",
+    "zip": "pipeline-utility-steps",
+    "junit": "junit",
+    "timestamps": "timestamper",
+    "ansiColor": "ansicolor",
+    "cleanWs": "ws-cleanup",
+    "input": "pipeline-input-step",
+    "withCredentials": "credentials-binding",
+    "nodejs": "nodejs",
+    "docker": "docker-workflow",
+    "withDockerRegistry": "docker-workflow",
+    "build": "pipeline-build-step",
+    "library": "pipeline-groovy-lib",
+    "stage": "pipeline-stage-step",
+    "node": "workflow-durable-task-step",
+    "sh": "workflow-durable-task-step",
+    "git": "git",
+    "checkout": "workflow-scm-step",
+    "emailext": "email-ext",
+    "publishChecks": "checks-api",
+    "kubernetes": "kubernetes",
+    "podTemplate": "kubernetes",
+    "githubNotify": "pipeline-githubnotify-step",
+}
+
+_PATTERNS = (
+    re.compile(r"No such DSL method '(\w+)'"),
+    re.compile(r'Invalid (?:option|agent|parameter|trigger) type "(\w+)"'),
+    re.compile(r"No signature of method: WorkflowScript\.(\w+)\(\)"),
+    re.compile(r'Unknown stage section "(\w+)"'),
+    re.compile(r"Invalid step \"(\w+)\""),
+)
+_BOOKKEEPING = ("[Pipeline] Start of Pipeline", "[Pipeline] End of Pipeline")
+
+
+@dataclass(frozen=True)
+class ConsoleProblem:
+    kind: str
+    """`missing-step` or `no-steps`."""
+    detail: str
+    step: str | None = None
+    plugin: str | None = None
+
+    def message(self) -> str:
+        hint = (f"; the step `{self.step}` is usually provided by the `{self.plugin}` plugin: add "
+                "it to src/mockyard/fetch/data/jenkins-plugins.yaml and run `mockyard lock "
+                "update` (docs/jenkins.md)") if self.plugin else ""
+        return f"{self.detail}{hint}"
+
+
+def ran_steps(console: str) -> int:
+    """`[Pipeline] <step>` lines other than the start/end bookkeeping."""
+    return sum(1 for line in console.splitlines()
+               if line.startswith("[Pipeline] ") and line.strip() not in _BOOKKEEPING)
+
+
+def diagnose(console: str, result: str | None) -> ConsoleProblem | None:
+    for pat in _PATTERNS:
+        m = pat.search(console)
+        if m:
+            step = m.group(1)
+            line = next(ln for ln in console.splitlines() if m.group(0) in ln).strip()
+            return ConsoleProblem("missing-step", f"the build used an unknown step or syntax: "
+                                  f"{line[:300]}", step, STEP_PLUGINS.get(step))
+    if result == "SUCCESS" and "[Pipeline]" in console and ran_steps(console) == 0:
+        return ConsoleProblem(
+            "no-steps", "the build finished SUCCESS without running a single step (empty "
+            "pipeline log): a block whose plugin is missing is silently ignored",
+            "pipeline", STEP_PLUGINS["pipeline"])
+    return None
+
+
+_ERROR_LINE = re.compile(r"^(ERROR: |\S+(Exception|Error)\b|WorkflowScript: \d+:|Caused: )")
+
+
+def error_lines(console: str, limit: int = 8) -> list[str]:
+    """The first error lines of a log with the lines that continue them (not stack frames):
+    what a 40-line tail of a Java stack trace hides."""
+    out: list[str] = []
+    lines = console.splitlines()
+    for i, line in enumerate(lines):
+        if not _ERROR_LINE.match(line.strip()) or line.startswith(("\tat ", "    at ")):
+            continue
+        out.append(line.strip()[:400])
+        for cont in lines[i + 1 : i + 4]:
+            if not cont.strip() or cont.lstrip().startswith("at ") or _ERROR_LINE.match(
+                    cont.strip()):
+                break
+            out.append("  " + cont.strip()[:400])
+        if len(out) >= limit:
+            break
+    return out[:limit]
+
+
+_QUOTES = "\u2018\u2019'\"`"
+_NO_LABEL = re.compile(
+    # "There are no nodes with the label ‘x’" (console, queue), or the queue item's reason
+    # "‘Jenkins’ doesn’t have label ‘x’" when nodes exist but none carries the label.
+    rf"(?:There are no nodes with the label|doesn\S?t have label) [{_QUOTES}]?([^{_QUOTES}\s]+)")
+
+
+def waiting_for_label(text: str) -> str | None:
+    """The label a build (or queue item) waits for that no node has, from Jenkins's
+    "There are no nodes with the label ‘x’" or "‘Jenkins’ doesn’t have label ‘x’"
+    messages; None if it does not say so."""
+    found = _NO_LABEL.findall(text)
+    return found[-1] if found else None
+
+
+def label_hint(label: str) -> str:
+    return (f"the build waits for a node with label '{label}', and no node has it: the harness "
+            f"only has the built-in node; give it the label with `jenkins: {{labels: [{label}]}}` "
+            "in the topology (docs/jenkins.md)")

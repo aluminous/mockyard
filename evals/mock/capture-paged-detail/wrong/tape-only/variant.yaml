@@ -1,0 +1,7 @@
+description: >-
+  a tape, not a mock: the README's page-one flows recorded and `capture --generalise
+  --drop-proxy` kept as generated (a lookup over the recorded ids, a replay handler for the
+  list); it passes `check --strict`, but a part from page 3, the created part and the list after
+  a create are wrong
+remove: [parts-app/mocks/parts/test_mock.py, parts-app/mocks/parts/parts_data.py]
+expect_failed: [hidden-detail-later-page, hidden-get-created, list-grows-after-create]

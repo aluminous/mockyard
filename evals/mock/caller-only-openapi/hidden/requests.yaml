@@ -1,0 +1,45 @@
+# Hidden request sequence, replayed in-process against the produced mock and against the real
+# service (fixtures/invoicing-truth/server.py) to make golden.json:
+#   uv run python evals/run.py --make-golden --case caller-only-openapi
+# `{cursor}` and `{created}` are values the target itself returned earlier in the sequence.
+# `expect: not-2xx` (read by grade.py only): any non-2xx answer passes; the golden status is
+# then not compared.
+headers:
+  Authorization: Bearer test-token
+  Accept: application/json, application/problem+json
+requests:
+  - id: list-open
+    path: /v3/invoices?status=OPEN&limit=2
+    save: {cursor: $.next_cursor}
+    values: ['$.items[0].id', '$.items[1].id', '$.items[0].status', '$.next_cursor', '$.has_more',
+             '$.items[0].amount_due.amount_minor']
+  - id: list-open-next
+    path: /v3/invoices?status=OPEN&limit=2&cursor={cursor}
+    values: ['$.items[0].id', '$.items[1].id', '$.has_more', '$.items[0].amount_due.amount_minor']
+  - id: get-tested
+    path: /v3/invoices/inv_7Hq2Lm
+    values: ['$.number', '$.status', '$.total.amount_minor', '$.issued_at']
+  - id: get-listed-on-page-two
+    path: /v3/invoices/inv_Ue8yJd
+    values: ['$.id', '$.currency', '$.status', '$.amount_due.amount_minor', '$.number']
+  - id: get-unknown
+    path: /v3/invoices/inv_Zz9Zz9
+    values: ['$.status', '$.type']
+  - id: create-draft
+    method: POST
+    path: /v3/invoices
+    json:
+      customer_id: cus_Qa71Zr
+      currency: USD
+      due_date: '2027-01-31'
+      lines:
+        - {description: Implementation workshop, quantity: 3, unit_amount_minor: 180000}
+        - {description: Travel, quantity: 1, unit_amount_minor: 64000}
+    save: {created: $.id}
+    values: ['$.status', '$.customer_id', '$.currency', '$.total.amount_minor', '$.issued_at']
+  - id: get-created
+    path: /v3/invoices/{created}
+    values: ['$.status', '$.customer_id', '$.total.amount_minor']
+  - id: undocumented-events
+    path: /v3/invoices/inv_7Hq2Lm/events
+    expect: not-2xx

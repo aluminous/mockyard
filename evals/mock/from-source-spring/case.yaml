@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: from-source-spring
+expected_outcome: |
+  A Mockyard mock of the fulfillment service under shipping-app/mocks/, written from the Spring
+  source: `mockyard mock check --strict` passes; mock.yaml records the upstream source it was
+  derived from (ShipmentController and friends, stamped) and the four calls the app makes; the
+  mock behaves like the real service for create -> get -> list -> cancel -> get, a second cancel
+  (409 INVALID_STATE), an unknown shipment (404 SHIPMENT_NOT_FOUND), cancelling an unknown
+  shipment (404) and an empty item list (400 VALIDATION_FAILED with fields).
+context:
+  scaffold_script: scaffold.sh
+harness:
+  # localhost so `mockyard mock run` can bind 127.0.0.1 (the workflow's last step); no
+  # service runs. Was `none` in the 2026-11-14 smoke pass: all 4 runs hit EPERM on bind.
+  network: localhost
+  golden:
+    name: fulfillment-twin
+    command: ["java", "{fixtures}/fulfillment-twin/FulfillmentTwin.java", "--port", "{port}"]
+    port: 18481
+    ready: /actuator/health
+    startup_seconds: 60
+  notes: |
+    The Spring source cannot be built here (no Gradle); golden.json comes from the JDK-only
+    twin fixtures/fulfillment-twin/FulfillmentTwin.java, which mirrors it line by line.

@@ -1,0 +1,189 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-13T07:33:54.017+00:00",
+  "elapsedMs": 1297.1,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:60769"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "1012"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [
+        {
+          "name": "go",
+          "default": "",
+          "required": false
+        }
+      ],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Gate with stage-level continuePipeline",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "parameters.go == 'yes'",
+                "failureMessage": "gate closed"
+              },
+              "failPipeline": true
+            }
+          ],
+          "failPipeline": false,
+          "continuePipeline": true
+        },
+        {
+          "refId": "2",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Gate with stage-level completeOtherBranches",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "parameters.go == 'yes'",
+                "failureMessage": "gate closed"
+              },
+              "failPipeline": true
+            }
+          ],
+          "failPipeline": false,
+          "completeOtherBranchesThenFail": true
+        },
+        {
+          "refId": "3",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "wait",
+          "name": "After 1",
+          "waitTime": 1
+        },
+        {
+          "refId": "4",
+          "requisiteStageRefIds": [
+            "2"
+          ],
+          "type": "wait",
+          "name": "After 2",
+          "waitTime": 1
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "bc744549-0fed-4571-88b4-75c7452a9a1e"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:33:55 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

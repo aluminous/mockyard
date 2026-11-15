@@ -1,0 +1,3210 @@
+{
+ "_note": "slimmed by pocs/golden/slim.py: bodyText -> bodyTextLength/bodyTextSha256; content.execution -> summary + executionSha256 (see slim.py docstring). Raw: pocs/golden/out/raw/<path>.gz; session-2 compact rule: only /echo/plain/ kept (counts per endpoint in deliveriesPerEndpoint), execution.stages -> stageCount + stagesSha256",
+ "note": "raw requests received by the sink from Echo's rest.endpoints, arrival order",
+ "executionId": "01M79YMJRV913495NESGK92KGN",
+ "requests": [
+  {
+   "seq": 6466,
+   "receivedAt": 1794556710.083091,
+   "receivedAtIso": "2026-11-13T07:58:30.083+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4467"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4467,
+   "bodyTextSha256": "6972f8486ad2ce1a30be6b0c2da4eff66c32a4f26dde8e78f8c6ac7877bf2de4",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794556710015",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "expectedArtifacts": [
+       {
+        "usePriorArtifact": false,
+        "displayName": "golden-baked",
+        "useDefaultArtifact": false,
+        "defaultArtifact": {},
+        "id": "golden-baked-id",
+        "matchArtifact": {
+         "customKind": false,
+         "name": "golden-baked",
+         "artifactAccount": "embedded-artifact",
+         "type": "embedded/base64"
+        }
+       }
+      ],
+      "outputName": "golden-baked",
+      "kustomizeFilePath": "kustomize/overlays/test/kustomization.yaml",
+      "templateRenderer": "KUSTOMIZE",
+      "overrides": {
+       "ignored": "kustomize ignores overrides"
+      },
+      "inputArtifact": {
+       "artifact": {
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+        "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+        "artifactAccount": "gitea",
+        "type": "git/repo",
+        "version": "b36fc3f4154a9e56df97b9d1c25210a3e86987ef"
+       },
+       "account": "gitea"
+      }
+     },
+     "startTime": 1794556709915,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWEFTAF5AJSSNHBYS8",
+     "isSynthetic": false,
+     "name": "Bake overlay",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "cd861baf2fb285664c6324f67d27f989758b3bfe854a049864569166bdf6db75"
+     },
+     "executionSha256": "29cec3e1f8f01b8fc9a3bcb6e6f220dc3a9dfa50966dad623986a7a43ccf26c4"
+    },
+    "eventId": "4c65bc52-8ddc-4610-943f-f6931aa1a68a"
+   }
+  },
+  {
+   "seq": 6470,
+   "receivedAt": 1794556710.2037349,
+   "receivedAtIso": "2026-11-13T07:58:30.203+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4525"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4525,
+   "bodyTextSha256": "619d0282ab8bc7eb606181bd02dcbcc9adf17129ca0d5401ba539d62b2174e67",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556710120",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "expectedArtifacts": [
+       {
+        "usePriorArtifact": false,
+        "displayName": "golden-baked",
+        "useDefaultArtifact": false,
+        "defaultArtifact": {},
+        "id": "golden-baked-id",
+        "matchArtifact": {
+         "customKind": false,
+         "name": "golden-baked",
+         "artifactAccount": "embedded-artifact",
+         "type": "embedded/base64"
+        }
+       }
+      ],
+      "outputName": "golden-baked",
+      "kustomizeFilePath": "kustomize/overlays/test/kustomization.yaml",
+      "templateRenderer": "KUSTOMIZE",
+      "overrides": {
+       "ignored": "kustomize ignores overrides"
+      },
+      "inputArtifact": {
+       "artifact": {
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+        "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+        "artifactAccount": "gitea",
+        "type": "git/repo",
+        "version": "b36fc3f4154a9e56df97b9d1c25210a3e86987ef"
+       },
+       "account": "gitea"
+      }
+     },
+     "startTime": 1794556709915,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWEFTAF5AJSSNHBYS8",
+     "isSynthetic": false,
+     "name": "Bake overlay",
+     "taskName": "bakeManifest.createBake",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "cd861baf2fb285664c6324f67d27f989758b3bfe854a049864569166bdf6db75"
+     },
+     "executionSha256": "2a0ee91242b9fac2f7385c7e6ec59acc8872f7c99cc8992c3db3e8724c49ff88"
+    },
+    "eventId": "c766f0e8-e7d9-4de8-ad87-3702072c4cc1"
+   }
+  },
+  {
+   "seq": 6474,
+   "receivedAt": 1794556710.2901802,
+   "receivedAtIso": "2026-11-13T07:58:30.290+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "3064"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 3064,
+   "bodyTextSha256": "210204347f132f2b69c6338c9109c05fb05aa1d76afcbfadee9040c22857d0df",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:pipeline:starting",
+     "created": "1794556710246",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "5fa450120b56599fa11c8c32f682e61a80606f9e9e03a270797671502f0ddc7e"
+     },
+     "executionSha256": "af8f81380a452be35b922cbd51fad588935e508da1b6f6e78185885e50d40ae4"
+    },
+    "eventId": "11d9d352-3d08-446e-9640-b421dcd97ad7"
+   }
+  },
+  {
+   "seq": 6478,
+   "receivedAt": 1794556718.1393147,
+   "receivedAtIso": "2026-11-13T07:58:38.139+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "8867"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 8867,
+   "bodyTextSha256": "b447d10472bc171aeb805ccaf5c4d5715f786a0b2b886cd15cb521882fda7950",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556718111",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "artifacts",
+       "cloudProvider",
+       "expectedArtifacts",
+       "inputArtifact",
+       "kustomizeFilePath",
+       "outputName",
+       "overrides",
+       "templateRenderer"
+      ],
+      "contextSha256": "e76aacf8cca3c65f32b608339fb10b86807dc466c799630c859d4b186608e057"
+     },
+     "startTime": 1794556709915,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWEFTAF5AJSSNHBYS8",
+     "isSynthetic": false,
+     "name": "Bake overlay",
+     "taskName": "bakeManifest.bindProducedArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "cd861baf2fb285664c6324f67d27f989758b3bfe854a049864569166bdf6db75"
+     },
+     "executionSha256": "b874189ffd9b33d956f1050c7f398e264dba47999f6a50cf8c39f87b4e3763d8"
+    },
+    "eventId": "bd88e9ec-af95-4a4a-92ec-fde5fe32b958"
+   }
+  },
+  {
+   "seq": 6479,
+   "receivedAt": 1794556718.1058047,
+   "receivedAtIso": "2026-11-13T07:58:38.105+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "8834"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 8834,
+   "bodyTextSha256": "e7beb949474c98b13952f6f73c6687c4824322aae10b5ca61cf59cbc1e15b8f4",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556717961",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "artifacts",
+       "cloudProvider",
+       "expectedArtifacts",
+       "inputArtifact",
+       "kustomizeFilePath",
+       "outputName",
+       "overrides",
+       "templateRenderer"
+      ],
+      "contextSha256": "e76aacf8cca3c65f32b608339fb10b86807dc466c799630c859d4b186608e057"
+     },
+     "startTime": 1794556709915,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWEFTAF5AJSSNHBYS8",
+     "isSynthetic": false,
+     "name": "Bake overlay",
+     "taskName": "bakeManifest.createBake",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "cd861baf2fb285664c6324f67d27f989758b3bfe854a049864569166bdf6db75"
+     },
+     "executionSha256": "4d20e2799476235cfbf8be817d6085c0acb1f0124946a3903cef74dca57fc0c9"
+    },
+    "eventId": "bb9c6418-2896-49d6-930c-18f040c0ad7d"
+   }
+  },
+  {
+   "seq": 6484,
+   "receivedAt": 1794556718.2738628,
+   "receivedAtIso": "2026-11-13T07:58:38.273+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "13984"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 13984,
+   "bodyTextSha256": "5beb24f3a8a5276d7f229eb8f482fdfe4218a969925b8ce7aacf62c94bf20835",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556718221",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "artifacts",
+       "cloudProvider",
+       "expectedArtifacts",
+       "inputArtifact",
+       "kustomizeFilePath",
+       "outputName",
+       "overrides",
+       "resolvedExpectedArtifacts",
+       "templateRenderer"
+      ],
+      "contextSha256": "5d2e0438e2dd49ef872420af9474ea152087ca536f4ad19f1fb75021c3b26333"
+     },
+     "startTime": 1794556709915,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWEFTAF5AJSSNHBYS8",
+     "isSynthetic": false,
+     "name": "Bake overlay",
+     "taskName": "bakeManifest.bindProducedArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "cd861baf2fb285664c6324f67d27f989758b3bfe854a049864569166bdf6db75"
+     },
+     "executionSha256": "127324579c2d8fb0db83d70b9620c40ed0ce90951aa4596775594a623b79d0fc"
+    },
+    "eventId": "3a0d7e0d-0c5b-41a2-b1e6-38b6eb5472f9"
+   }
+  },
+  {
+   "seq": 6489,
+   "receivedAt": 1794556718.3438516,
+   "receivedAtIso": "2026-11-13T07:58:38.343+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "13987"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 13987,
+   "bodyTextSha256": "ee27c6b3bdf1414398150ed0d9a079a36ce0970ca02503b027911d49af5b0f26",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1794556718295",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "artifacts",
+       "cloudProvider",
+       "expectedArtifacts",
+       "inputArtifact",
+       "kustomizeFilePath",
+       "outputName",
+       "overrides",
+       "resolvedExpectedArtifacts",
+       "templateRenderer"
+      ],
+      "contextSha256": "5d2e0438e2dd49ef872420af9474ea152087ca536f4ad19f1fb75021c3b26333"
+     },
+     "startTime": 1794556709915,
+     "endTime": 1794556718238,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWEFTAF5AJSSNHBYS8",
+     "isSynthetic": false,
+     "name": "Bake overlay",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "f210ce80825e5078fe7bb99af1a64736dae6d63ee00996b0bfd49c6a52e4aaf8"
+     },
+     "executionSha256": "7fee4f03d7bd91591b8b1063c40e30596eb68598bb6735c312033af4025bbff9"
+    },
+    "eventId": "dee694d8-3ab7-4455-86bd-e5cf5746afbc"
+   }
+  },
+  {
+   "seq": 6494,
+   "receivedAt": 1794556718.4693284,
+   "receivedAtIso": "2026-11-13T07:58:38.469+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "12471"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 12471,
+   "bodyTextSha256": "e121185e8f3a79fa3a2afdade56bcfbc9e8cebe2712bd210807fdac1715d2880",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794556718413",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "manifestArtifactId": "golden-baked-id",
+      "cloudProvider": "kubernetes",
+      "manifests": [],
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "moniker": {
+       "app": "refapp"
+      },
+      "source": "artifact",
+      "manifestArtifactAccount": "embedded-artifact",
+      "account": "target-a",
+      "skipExpressionEvaluation": true
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "0f5e1074fb3ca476d92fde50a84bb0099d064bb1df183670dc270744480254cb"
+    },
+    "eventId": "8c1436a6-b321-43b8-8d56-20e919b70b2e"
+   }
+  },
+  {
+   "seq": 6498,
+   "receivedAt": 1794556718.5308843,
+   "receivedAtIso": "2026-11-13T07:58:38.530+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "12548"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 12548,
+   "bodyTextSha256": "f13fb7567531e4b99757e243fd5ff9a53614e1ebfc53b9d93253e5cacaf00324",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556718486",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "manifestArtifactId": "golden-baked-id",
+      "cloudProvider": "kubernetes",
+      "manifests": [],
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "moniker": {
+       "app": "refapp"
+      },
+      "source": "artifact",
+      "manifestArtifactAccount": "embedded-artifact",
+      "account": "target-a",
+      "skipExpressionEvaluation": true
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.resolveDeploySourceManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "e5c56e6d5e2c1db75166c712acbf14ac5674a043b3ef8eeabfde5d4544953e93"
+    },
+    "eventId": "1610f72c-dd41-4b9b-93fb-7798691124a0"
+   }
+  },
+  {
+   "seq": 6502,
+   "receivedAt": 1794556719.4823258,
+   "receivedAtIso": "2026-11-13T07:58:39.482+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "19551"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 19551,
+   "bodyTextSha256": "c7fc2afb756cce2f4d0f7a83a403db74ca42014c91405767531b02eb76e95262",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556719445",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "3dae7aac6278b9f44b6b753ce7f7173f3d7c72867983a3b72b5158a04f27131f"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.resolveDeploySourceManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "dba9453fe9fa5a1e8879479e337f66abce07f4ede233e6c2d4ac9aa931313cf9"
+    },
+    "eventId": "d35b6ce0-bee7-4414-b615-b55a2f5c09a1"
+   }
+  },
+  {
+   "seq": 6505,
+   "receivedAt": 1794556719.525264,
+   "receivedAtIso": "2026-11-13T07:58:39.525+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "19560"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 19560,
+   "bodyTextSha256": "41e8a51a2a066559a718f6f0be6f76b3f9ba0b7b6dc2eb2bb27bdbc9042b9bf7",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556719484",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "3dae7aac6278b9f44b6b753ce7f7173f3d7c72867983a3b72b5158a04f27131f"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.deployManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "cbb0f305a728cd353aa751923c08f77f95d81268f9730ebdd8cc567f03de0817"
+    },
+    "eventId": "5f8a4047-76c9-4177-96f8-b930b43a65db"
+   }
+  },
+  {
+   "seq": 6510,
+   "receivedAt": 1794556720.6950254,
+   "receivedAtIso": "2026-11-13T07:58:40.695+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "19840"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 19840,
+   "bodyTextSha256": "782c104ae5aec1e9555052a3ecac478953513f575c36148ba736f43f4483175a",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556720656",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "deploy.account.name",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "7765556081bcdf1577dd0fab69d3051cef51b59c62d36119c1e75ff07b3e7d9e"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.deployManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "6c9b21bd3d5ac1134e8e1c6faef8ff19c4c544deec378fd3e3216c2f0c01666e"
+    },
+    "eventId": "6a09edf9-113e-4b14-9d8e-c9a6db040f8a"
+   }
+  },
+  {
+   "seq": 6513,
+   "receivedAt": 1794556720.7344718,
+   "receivedAtIso": "2026-11-13T07:58:40.734+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "19861"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 19861,
+   "bodyTextSha256": "c4ce1278ebd22b590fef420984ca33eb6702f9768ddbcb73ab0562c5e022b0b3",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556720708",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "deploy.account.name",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "7765556081bcdf1577dd0fab69d3051cef51b59c62d36119c1e75ff07b3e7d9e"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.monitorDeploy",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "267cea6890121042bc2db6216515cef05d082ec36f645b560e59112f88887a88"
+    },
+    "eventId": "abb576e7-ed42-4c2c-aaa6-043ec96a2918"
+   }
+  },
+  {
+   "seq": 6518,
+   "receivedAt": 1794556731.5562582,
+   "receivedAtIso": "2026-11-13T07:58:51.556+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "41189"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 41189,
+   "bodyTextSha256": "8ca93187306df1162c3961cf5a9957225f13a9a90a374f07a10fcf495a77e6d7",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556731524",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "f8a05b46334af79303c6756101369b34a56f74bf3cf234e1c58109ebf869475c"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.monitorDeploy",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "c88aa7d515f921fb3c644924b0ddb940c6a817f8192cc11306ff0d02fbf051ec"
+    },
+    "eventId": "c061286a-a10d-496e-baf3-5eb68da1cf73"
+   }
+  },
+  {
+   "seq": 6520,
+   "receivedAt": 1794556731.6573048,
+   "receivedAtIso": "2026-11-13T07:58:51.657+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "41212"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 41212,
+   "bodyTextSha256": "1b5a5f6b213d0798b3d7cf90236dab20637ffaf3c3698ba0788cd3f2cbc85cd7",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556731604",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "f8a05b46334af79303c6756101369b34a56f74bf3cf234e1c58109ebf869475c"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "058ee347704b533e12b88025f45517a35662b097c642684f95a2e5832c2c92d7"
+    },
+    "eventId": "d509759b-b6dd-4bc0-9e81-c25cb6627d41"
+   }
+  },
+  {
+   "seq": 6526,
+   "receivedAt": 1794556731.8909302,
+   "receivedAtIso": "2026-11-13T07:58:51.890+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "66807"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 66807,
+   "bodyTextSha256": "b70e0d6b0935ef56b1085051fc22030228744d167054b2a97f8572fc8701a3f0",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556731764",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "acf971152394dfca97f6d287f578e2f3eb03943237cd3d430856380ff1e345bb"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "430bfba06e11bdbab2918d98e6762977cdf42bba3c22500d4e57630b2d23f307"
+    },
+    "eventId": "fcf58c94-71c9-4051-b34f-a091157c8b18"
+   }
+  },
+  {
+   "seq": 6527,
+   "receivedAt": 1794556731.8770046,
+   "receivedAtIso": "2026-11-13T07:58:51.877+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "66841"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 66841,
+   "bodyTextSha256": "bf88fef089786c00c432ffc74c8bc10a527a378d02e70817e60e1dc3201bce80",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556731780",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "acf971152394dfca97f6d287f578e2f3eb03943237cd3d430856380ff1e345bb"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.waitForManifestToStabilize",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "e5e47a7e441288ee60bd33469175e1692e3d983515916909ff3854bed07deb6c"
+    },
+    "eventId": "22ab174e-a880-4acc-99f2-5bfc9bc0df6d"
+   }
+  },
+  {
+   "seq": 6534,
+   "receivedAt": 1794556737.0882256,
+   "receivedAtIso": "2026-11-13T07:58:57.088+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "67265"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 67265,
+   "bodyTextSha256": "c97926d3ae30934aeee831abcbe6654764bdc2ce8173bc042ff28d03bedda62d",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556736965",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "16dc4677e4c37c29b18001cfe5df3d5a8ef22885025ef15c7450f9ed6f576ea8"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.waitForManifestToStabilize",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "0da89c67ac6ef3081b7c40c2174e15d4b2126f522dbd2a1afe0efdcf6091d52b"
+    },
+    "eventId": "3f57a232-9b16-4784-abb7-809ddc9a36b6"
+   }
+  },
+  {
+   "seq": 6535,
+   "receivedAt": 1794556737.0843558,
+   "receivedAtIso": "2026-11-13T07:58:57.084+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "67277"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 67277,
+   "bodyTextSha256": "d583bee8849cc546551f1d48e20f357b7350d1cb6c52a330b47a2aa205f78126",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556736989",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "16dc4677e4c37c29b18001cfe5df3d5a8ef22885025ef15c7450f9ed6f576ea8"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.cleanupArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "2f8eaedb575b2bcdae8ae8a814796a55f2168021fe36550f233a5826df1d99f7"
+    },
+    "eventId": "92767a72-7291-4828-9907-1648e819199f"
+   }
+  },
+  {
+   "seq": 6542,
+   "receivedAt": 1794556738.385613,
+   "receivedAtIso": "2026-11-13T07:58:58.385+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "67305"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 67305,
+   "bodyTextSha256": "ddec7e18f86a3732545944cfb8cb0c38c631622df0a88ed44a6a4c40b4c57c21",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556738294",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "7e8ae20d090b363a59038f64f1b81e4e6ef7053286e1ea179b856e5957e61763"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.cleanupArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "c6e0531861a75f9afa9ed292e3c2f89a2daced9cee9e46f5cd11b74ec318e8c9"
+    },
+    "eventId": "d82c3e4b-360d-4d20-bbfc-a884b7750a3f"
+   }
+  },
+  {
+   "seq": 6546,
+   "receivedAt": 1794556738.721818,
+   "receivedAtIso": "2026-11-13T07:58:58.721+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "67325"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 67325,
+   "bodyTextSha256": "c252a95dc56226a99e401e8391e237a86d541a5b98019c3508361de0b2b2a00c",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556738405",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "7e8ae20d090b363a59038f64f1b81e4e6ef7053286e1ea179b856e5957e61763"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.monitorCleanup",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "4dc0bf9aaeb0d2e483aa836d6a3658f964bf083d94c3cbb4d575cb88712c31ff"
+    },
+    "eventId": "e445ded0-e2ad-4d52-8617-4476e622304f"
+   }
+  },
+  {
+   "seq": 6549,
+   "receivedAt": 1794556738.8727047,
+   "receivedAtIso": "2026-11-13T07:58:58.872+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "68211"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 68211,
+   "bodyTextSha256": "f5b6f822f1398919b718aeca0ecb2ac6a9af2e581d3066cbf3b14657ec5be15c",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556738759",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "69e37b710f040cb6f170574e116885fa5687fa5c30f39815de84c91ef5af2fbd"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.monitorCleanup",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "f1c1518f3f8d0c704cfde1c8433f9d85691c616b33b98f473bb2e31494af3e29"
+    },
+    "eventId": "8522c9c1-698b-4f62-a4b7-70e6e06eddcf"
+   }
+  },
+  {
+   "seq": 6554,
+   "receivedAt": 1794556738.9902647,
+   "receivedAtIso": "2026-11-13T07:58:58.990+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "68233"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 68233,
+   "bodyTextSha256": "2c2d0c3119a441896c350a3da4d87e3f124115de6feaf637a0123d6ee6e6b11c",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556738829",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "69e37b710f040cb6f170574e116885fa5687fa5c30f39815de84c91ef5af2fbd"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "83a69e8e7c779cad26e3161549a87af30553a8dded58555ec8dbceda935a56e8"
+    },
+    "eventId": "981b0f06-201b-441c-8fa6-21c686624c7a"
+   }
+  },
+  {
+   "seq": 6556,
+   "receivedAt": 1794556739.0308862,
+   "receivedAtIso": "2026-11-13T07:58:59.030+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "68259"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 68259,
+   "bodyTextSha256": "c329f5b66530eca4179c558b5a3f3fffb4d46a3fa06e98e40140e848644391de",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556738890",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "69e37b710f040cb6f170574e116885fa5687fa5c30f39815de84c91ef5af2fbd"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "bca258cc98ccd82560929ce81c1757dc607968968f9a820c8e1358f786d8dd33"
+    },
+    "eventId": "a7f75e7b-c54e-4e98-bb66-1bb3aea1040a"
+   }
+  },
+  {
+   "seq": 6557,
+   "receivedAt": 1794556739.0339859,
+   "receivedAtIso": "2026-11-13T07:58:59.033+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "68288"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 68288,
+   "bodyTextSha256": "2fa70a4a917f05c2f39d88df439c054ab570b682614ebec2b52479f281d9b0ab",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556738984",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "69e37b710f040cb6f170574e116885fa5687fa5c30f39815de84c91ef5af2fbd"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.bindProducedArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "994ba534cd6d2a3e068bbdcc120a183526acce96996ac7edfbf1a6112be92c4e"
+    },
+    "eventId": "23889352-9f1f-48b7-ac9d-81585894cf4d"
+   }
+  },
+  {
+   "seq": 6565,
+   "receivedAt": 1794556739.5865695,
+   "receivedAtIso": "2026-11-13T07:58:59.586+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "68314"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 68314,
+   "bodyTextSha256": "dff925601252c42d01f989ab7226d001a585a72e7078bb6fe78e7c1e7464c206",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556739088",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "69e37b710f040cb6f170574e116885fa5687fa5c30f39815de84c91ef5af2fbd"
+     },
+     "startTime": 1794556718357,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "taskName": "deployManifest.bindProducedArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "a980762596078f724a2a7ee2078f851f19139d4264f2c78f68671e85ce0d4e22"
+     },
+     "executionSha256": "ff43fb23552fe7981fa38a02b260185cbb3e6400e21dbff23ac5bddd11682663"
+    },
+    "eventId": "75ad4869-d407-4ec0-97f6-f8535c749b0f"
+   }
+  },
+  {
+   "seq": 6567,
+   "receivedAt": 1794556740.1368449,
+   "receivedAtIso": "2026-11-13T07:59:00.136+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "48915"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 48915,
+   "bodyTextSha256": "7ebeddb5cf11846b5ff3c29b31bba8b863f41ac344118109342529751e433183",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556739868",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "variables"
+      ],
+      "contextSha256": "a6776350d63a0d6bbfc2ca1b1a220706baa2559e5ac56284d549fc045a45eb7a"
+     },
+     "startTime": 1794556739298,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWBH764FT8HT77YR08",
+     "isSynthetic": false,
+     "name": "Read bake outputs",
+     "taskName": "evaluateVariables.evaluateVariables",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "b4f4b4b9324d962117de433fcf471992a46a37bcf41ab350cbabae49e0bd0b42"
+     },
+     "executionSha256": "8c42d02ce3b8e162186d5ad88b4d907415af031d5a06a146f26086ec70842333"
+    },
+    "eventId": "f824b52a-3dea-4be2-b267-422d285f5f5e"
+   }
+  },
+  {
+   "seq": 6569,
+   "receivedAt": 1794556740.1873465,
+   "receivedAtIso": "2026-11-13T07:59:00.187+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "48845"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 48845,
+   "bodyTextSha256": "8eb66bc7583b63888071f7a6284a62e51c5f2bffeb5f11b3477c1b4df41fb8b1",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794556739854",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "variables"
+      ],
+      "contextSha256": "a6776350d63a0d6bbfc2ca1b1a220706baa2559e5ac56284d549fc045a45eb7a"
+     },
+     "startTime": 1794556739298,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWBH764FT8HT77YR08",
+     "isSynthetic": false,
+     "name": "Read bake outputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "b4f4b4b9324d962117de433fcf471992a46a37bcf41ab350cbabae49e0bd0b42"
+     },
+     "executionSha256": "68ac029553d3aedf4969db9939c893591fb604f39b45e52fb7c8927021c2b73d"
+    },
+    "eventId": "82a6fbb8-9430-48eb-87ca-21a66e57acbd"
+   }
+  },
+  {
+   "seq": 6573,
+   "receivedAt": 1794556740.441719,
+   "receivedAtIso": "2026-11-13T07:59:00.441+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "68315"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 68315,
+   "bodyTextSha256": "ab9079ec68709da12bfee37286dfef17008e88e172449de3735e0f2602ffc6aa",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1794556739303",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactAccount",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "69e37b710f040cb6f170574e116885fa5687fa5c30f39815de84c91ef5af2fbd"
+     },
+     "startTime": 1794556718357,
+     "endTime": 1794556739119,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWSAB7BRYE7JT9XS7S",
+     "isSynthetic": false,
+     "name": "Deploy baked manifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "4526276a73c598d00c3bde95642eaf37f190c7b601ceede23a29ad93a89119ef"
+     },
+     "executionSha256": "f2bab96fb7492626116839fd2b5bb520a634648df8005947b361eb979ff3b6aa"
+    },
+    "eventId": "acc6390d-0635-42f1-ad69-25fcfc8a6061"
+   }
+  },
+  {
+   "seq": 6575,
+   "receivedAt": 1794556740.4875185,
+   "receivedAtIso": "2026-11-13T07:59:00.487+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "50482"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 50482,
+   "bodyTextSha256": "eeda55d794316c40cd044f113dff350b818ba4e22f23726efd84a39d8e8a7a5c",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556739952",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "variables"
+      ],
+      "contextSha256": "a6776350d63a0d6bbfc2ca1b1a220706baa2559e5ac56284d549fc045a45eb7a"
+     },
+     "startTime": 1794556739298,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWBH764FT8HT77YR08",
+     "isSynthetic": false,
+     "name": "Read bake outputs",
+     "taskName": "evaluateVariables.evaluateVariables",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "b4f4b4b9324d962117de433fcf471992a46a37bcf41ab350cbabae49e0bd0b42"
+     },
+     "executionSha256": "80c2b67a86479c87c232c870f9dd28acfc5c9b44951c8559ac4b355d5fcdeeac"
+    },
+    "eventId": "52a1c414-fe0c-4d2d-98ed-138a191ae8b1"
+   }
+  },
+  {
+   "seq": 6576,
+   "receivedAt": 1794556740.4674797,
+   "receivedAtIso": "2026-11-13T07:59:00.467+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "50484"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 50484,
+   "bodyTextSha256": "8d992454e82dcb71fad951040aee4089714c1cda3391d8d855c4397e98af73a9",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1794556739914",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "variables"
+      ],
+      "contextSha256": "a6776350d63a0d6bbfc2ca1b1a220706baa2559e5ac56284d549fc045a45eb7a"
+     },
+     "startTime": 1794556739298,
+     "endTime": 1794556739668,
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "stageId": "01M79YMJRWBH764FT8HT77YR08",
+     "isSynthetic": false,
+     "name": "Read bake outputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "RUNNING",
+      "startTime": 1794556709835,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "48849d895b0d5b961a7b70fca0243315f04625080cd574fa06c9872a7fecb53c"
+     },
+     "executionSha256": "a15c1eff4fec3ce0bf866cf310b66b2c6044df6b3e45337c1e3083ba5fda30c8"
+    },
+    "eventId": "9ed75578-8bc9-4ec9-a8fd-14b7bd7d3368"
+   }
+  },
+  {
+   "seq": 6590,
+   "receivedAt": 1794556741.8696258,
+   "receivedAtIso": "2026-11-13T07:59:01.869+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "48725"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 48725,
+   "bodyTextSha256": "807b3b5563a8025a00623852af5ba224c426cdc0f639abc82ef8b2808bba05e0",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:pipeline:complete",
+     "created": "1794556741706",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "executionId": "01M79YMJRV913495NESGK92KGN",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79YMJRV913495NESGK92KGN",
+      "application": "refapp",
+      "name": "bake-overlay",
+      "status": "SUCCEEDED",
+      "startTime": 1794556709835,
+      "endTime": 1794556739762,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 3,
+      "stagesSha256": "48849d895b0d5b961a7b70fca0243315f04625080cd574fa06c9872a7fecb53c"
+     },
+     "executionSha256": "8ef50fff37781050e70c7d6ec5b6e4073fd1b65d76e5f6030a120f2c4169c667"
+    },
+    "eventId": "d2fed8d3-cb01-4cbe-b38c-7d6e91689147"
+   }
+  }
+ ],
+ "deliveriesPerEndpoint": {
+  "/echo/plain/": 32,
+  "/echo/wrap/": 32,
+  "/echo/flatten/": 32,
+  "/echo/toggle/": 32
+ }
+}

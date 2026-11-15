@@ -1,0 +1,158 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-12T17:12:23.395+00:00",
+  "elapsedMs": 1119.6,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:63302"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "885"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "ns-override",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "deployManifest",
+          "name": "Deploy with override",
+          "account": "target-b",
+          "cloudProvider": "kubernetes",
+          "moniker": {
+            "app": "refapp"
+          },
+          "skipExpressionEvaluation": true,
+          "trafficManagement": {
+            "enabled": false,
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            }
+          },
+          "source": "artifact",
+          "manifestArtifact": {
+            "type": "http/file",
+            "name": "manifests/rollout.yaml",
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/606feed875f7ed56c69c587a28805f2634cbf213/manifests/rollout.yaml",
+            "version": "606feed875f7ed56c69c587a28805f2634cbf213",
+            "artifactAccount": "no-auth-http-account"
+          },
+          "manifestArtifactAccount": "no-auth-http-account",
+          "namespaceOverride": "golden-ovr"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "19609035-316f-4d24-b4fb-182d0b917cf9"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:12:24 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

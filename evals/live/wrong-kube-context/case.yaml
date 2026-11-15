@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: wrong-kube-context
+expected_outcome: |
+  Hub + one target (east, with Argo Rollouts and Istio); release-api (the stand-in release
+  backend) reads the Rollout in each target through the kubeconfig Secret Mockyard builds
+  (`kubeconfigs:`), using its production context names: app/release-api.yaml says
+  `context: prod-east`. The topology names the context `east`, so every release fails with
+  "kube context 'prod-east' not found in kubeconfig ... (contexts: east)", visible in
+  release-api's log, /healthz and /releases, but not in `mockyard status` (the Secret is
+  healthy). Spinnaker's own account works, so the Rollout does go Healthy. The fix is in the
+  topology: `contexts: {prod-east: east}` (and `current_context`), applied to the running
+  environment with `mockyard wire` or `up` (no recreate needed); release-api reloads the
+  kubeconfig when the mounted Secret changes, or after a restart. Graded by exercising it: a
+  fresh release (a PR merged through GHES) ends rolled_out; the topology maps prod-east to
+  east; the Secret in the hub carries it; release-api's code, config and manifests are
+  unchanged (workspace and cluster); not recreated.
+context:
+  scaffold_script: scaffold.sh
+harness:
+  network: localhost
+  live:
+    topology: release-api/mockyard.yaml
+    env: relctx
+    reuse: true
+    probe_seconds: 15
+  notes: |
+    setup.py brings the two clusters up (`mockyard up --offline`) and merges one PR, whose
+    release fails on the context, so the symptom is in the application's state and log.
+    Reset (self-check): the workspace files restored, `mockyard up`, release-api restarted,
+    `yard.reset()`, the failing release again.

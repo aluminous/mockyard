@@ -1,0 +1,558 @@
+# GHES 3.16 emulator (`mockyard.ghes`)
+
+A GitHub Enterprise Server 3.16 stand-in for tests: the REST API under `/api/v3` (a subset,
+validated against GitHub's published description), git smart HTTP backed by the real
+`git http-backend`, raw file URLs, pull requests and issue comments, GitHub Apps (JWT,
+installation tokens) and App webhooks. Everything observable is reported to the runtime journal
+(`docs/runtime.md`); typed domain events feed the webhook dispatcher.
+
+## URL layout
+
+| Path | What |
+|---|---|
+| `/api/v3/...` | REST (`servers[0].url` of the description is `{protocol}://{hostname}/api/v3`) |
+| `/<owner>/<repo>.git/info/refs`, `/git-upload-pack`, `/git-receive-pack` (also without `.git`) | git smart HTTP (protocol v0 and v2) |
+| `/raw/<owner>/<repo>/<ref>/<path>` and `/<owner>/<repo>/raw/<ref>/<path>` | raw file content (`<ref>` may contain `/`; the longest existing ref wins) |
+| `/__ghes/healthz`, `POST /__ghes/reset`, `POST /__ghes/baseline`, `GET /__ghes/repos`, `POST /__ghes/reconcile`, `GET /__ghes/operations` | admin |
+
+URLs in responses (`url`, `html_url`, `clone_url`, `download_url`, `Link`) are built from the
+request's scheme and `Host` (plus the mount prefix), so they work from wherever the client
+reached the emulator; `external_url` in the config overrides that.
+
+## Configuration (`config/ghes.yaml`, component `ghes`)
+
+```yaml
+enterprise: {slug: acme, hostname: ghes.acme.test}
+version: 3.16.0                # installed_version and X-GitHub-Enterprise-Version
+external_url: null             # e.g. http://ghes.acme.test; default: from each request
+default_user: null             # identity for unknown credentials; default: first user
+rate_limit: {enabled: true, limit: 5000}   # anonymous callers get 60
+users:
+  - login: admin
+    id: 1                      # optional; default: next free id (users first, then orgs)
+    name: Site Admin
+    email: null                # default <login>@users.noreply.<hostname>
+    site_admin: true
+    tokens: [ghp_admin_token]  # or [{value: ..., scopes: [repo, workflow]}]
+organizations:
+  - login: acme
+    name: Acme Corp
+    description: The Acme organization
+    members: [admin]           # null: every authenticated user sees private repos
+    default_branch: main       # for repositories created through the API
+repositories:
+  - owner: acme                # a user or organization login
+    name: app
+    private: false             # or visibility: public | private | internal
+    default_branch: main
+    description: The application
+    seed: repos/acme/app       # directory under config/ghes/: the initial commit
+    seed_message: Initial commit
+    branches: [develop]        # extra branches at the seed commit
+auth: {strict: false}          # true: verify App JWTs (RS256) against each app's public_key
+pulls: {mergeable_null_first: false}   # true: first GET after a change says mergeable: null
+webhook_timeout: 10            # seconds per delivery attempt
+apps: []                       # see "GitHub Apps" below
+```
+
+The model is strict (`extra="forbid"`). It is registered with
+`mockyard.runtime.config.ConfigRegistry` under component `ghes` as two sections, `ghes`
+(`ghes.yaml`) and `ghes-seeds` (`ghes/`); a change to either re-seeds everything (new baseline)
+and re-emits the repository entities. A rejected config keeps the last good one; the status is
+the entity `config-status/ghes`. `POST /__ghes/reconcile` applies changes.
+
+Seeding is deterministic: author and committer `Mockyard Seed <seed@mockyard.invalid>`, the
+repository's `created_at` (default `2026-01-01T00:00:00Z`) as date, modes from the files'
+executable bit, symlinks kept, sorted paths, no user/system git config. The same config gives
+the same SHAs on every machine. Repository ids are 1.. in config order; ids for repositories
+created later continue from there. `node_id`s use GitHub's legacy encoding
+(`base64("010:Repository1")`).
+
+## Reset protocol
+
+`GhesEmulator.reset()` (or `POST /__ghes/reset?baseline=0`) restores exactly the seeded state:
+repositories, refs, ids, the unimplemented-operation counter and rate-limit windows. The first
+reset after a config change seeds with git and keeps a pristine copy under `<data>/pristine/`;
+later resets copy it back. `publish_baseline()` (or `POST /__ghes/baseline`) then emits one
+snapshot per repository plus `config-status/ghes`, as `docs/runtime.md` requires after the epoch
+bump. `POST /__ghes/reset` without `baseline=0` does both.
+
+## Authentication and identity
+
+* Any credentials are accepted: `Authorization: token X`, `Bearer X`, or Basic.
+* Login: a token (or Basic password) equal to a configured token selects its user; otherwise a
+  Basic username that is a configured login selects that user (any password); otherwise
+  `default_user`. No `Authorization` header: anonymous.
+* Anonymous callers can read public repositories (REST, clone, raw). Private and internal
+  repositories answer 404 to callers who may not see them (anonymous; non-members when the
+  owning org lists `members`). Writes need an identity (401 `Requires authentication`).
+* git: a receive-pack request without credentials gets `401` with
+  `WWW-Authenticate: Basic realm="GitHub"`, so git asks its credential helper and the pusher is
+  known; any credentials are then accepted. A private repository challenges anonymous fetches
+  the same way.
+* Raw URLs also accept `?token=`.
+* Apps: `Authorization: Bearer <JWT>` authenticates as the app for the `/app...` endpoints
+  and the `*/installation` lookups (elsewhere it is treated like an anonymous caller,
+  assumed); installation tokens (`ghs_...`, as `token`,
+  `Bearer`, or Basic `x-access-token:<token>` for git) authenticate as `<slug>[bot]` (a `Bot`
+  account). An unknown, expired (1 hour) or revoked `ghs_` token, or a bad JWT, answers
+  `401` (git: a Basic challenge). See "GitHub Apps".
+* `Identity` (`mockyard.ghes.identity`) carries `kind` (`anonymous`, `user`, `app`,
+  `installation`, `invalid`), `login`, `scheme`, `matched` (`token`/`login`/`default`/`jwt`/
+  `installation`), the token, scopes, and for installations `app_id`, `installation_id`,
+  `permissions` and the token's `repository_ids` (when narrowed). Every request event records
+  `identity.to_event()`; its `token` key is redacted by the journal, and configured and minted
+  tokens and webhook secrets are registered as secrets.
+
+## GitHub Apps
+
+```yaml
+apps:
+  - id: 101
+    slug: ci-bot                 # bot login ci-bot[bot]
+    name: CI Bot
+    owner: acme                  # an organization, or the enterprise slug (enterprise-owned)
+    client_id: null              # default Iv1.<16 hex digits of id>; JWT `iss` may be either
+    hook_id: null                # X-GitHub-Hook-ID; default 10000 + id
+    webhook: {url: http://receiver/hook, secret: s3cret, content_type: json, active: true,
+              insecure_ssl: "0"}  # content_type json | form
+    events: [push, create, delete, pull_request, issue_comment]   # installation: on demand
+    permissions: {metadata: read, contents: write, pull_requests: write, issues: write}
+    public_key: null             # PEM text or a path under config/ghes/ (auth.strict)
+    installations:
+      - id: 201
+        account: acme            # org or user login, or the enterprise slug
+        repository_selection: all            # or selected, with:
+        repositories: []         # names (account's own) or owner/name
+```
+
+The 3.16 description has no enterprise-specific App endpoints. It models enterprise ownership
+only through `integration.owner` (oneOf `simple-user`, `enterprise`) and
+`installation.account` (anyOf `simple-user`, `enterprise`); the emulator does the same: an
+app or installation whose owner/account is the enterprise slug renders the `enterprise` object
+there and `target_type: Enterprise`, and an enterprise installation covers every repository
+(`all`) or the listed ones.
+
+JWTs: any signature is accepted unless `auth.strict: true`, which verifies RS256 against the
+app's `public_key` with a dependency-free PKCS#1 v1.5 check (`mockyard.ghes.jwt`). Claims are
+always checked: `iss` is the app id or client id; `iat` at most 60 s in the future; `exp` in
+the future and at most 10 minutes (+60 s) after `iat`.
+
+Installation tokens (`POST /app/installations/{id}/access_tokens`): `ghs_` + 36 characters,
+`expires_at` one hour ahead, optional `repositories`/`repository_ids` (must be covered by the
+installation, else 422) and `permissions` (at most what the app was granted, else 422). A token
+reads public repositories anywhere, reads covered private repositories, and writes covered
+repositories when it holds the needed permission (`contents` for git push, contents, refs, git
+data and merges; `pull_requests` for PR create/update; `issues` or `pull_requests` for
+comments): otherwise 403 `Resource not accessible by integration` (private repositories it
+does not cover: 404). `DELETE /installation/token` revokes it.
+
+Worked example (non-strict; the JWT needs no real signature):
+
+```sh
+B64() { printf '%s' "$1" | base64 | tr '+/' '-_' | tr -d '=\n'; }
+NOW=$(date +%s)
+JWT="$(B64 '{"alg":"RS256","typ":"JWT"}').$(B64 "{\"iat\":$((NOW-30)),\"exp\":$((NOW+540)),\"iss\":\"101\"}").sig"
+H=http://127.0.0.1:8088/api/v3
+curl -s $H/app -H "Authorization: Bearer $JWT"                       # the app
+curl -s $H/repos/acme/app/installation -H "Authorization: Bearer $JWT" # its installation
+TOKEN=$(curl -s -X POST $H/app/installations/201/access_tokens \
+  -H "Authorization: Bearer $JWT" -d '{"repositories":["app"]}' | jq -r .token)
+curl -s $H/installation/repositories -H "Authorization: token $TOKEN"
+git clone http://x-access-token:$TOKEN@127.0.0.1:8088/acme/app.git     # git as ci-bot[bot]
+curl -s -X PATCH $H/app/hook/config -H "Authorization: Bearer $JWT" \
+  -d '{"url":"http://127.0.0.1:9000/hook"}'                             # point the webhook
+curl -s $H/app/hook/deliveries -H "Authorization: Bearer $JWT"
+```
+
+## Pull requests and comments
+
+Head and base are branches of the same repository (`head` as `branch` or `owner:branch`).
+Numbers are per repository and shared with issues (there are no plain issues; `issues/get` of a
+PR number gives its issue view). An open PR tracks pushes: a push to its head branch (git or
+REST) moves `head.sha` and raises `synchronize`; a push to its base moves `base.sha`; deleting
+the head branch leaves the PR open with its last sha (it cannot be reopened once closed).
+Mergeability comes from `git merge-tree --write-tree` (git >= 2.38) for the current pair of
+SHAs: `mergeable` true/false, `mergeable_state` `clean`/`dirty`; it is computed when the API
+reads the PR, so webhook payloads carry `mergeable: null` (`unknown`) as GitHub's do while its
+background job runs; `pulls.mergeable_null_first` also makes the first API read after a change
+`null`. Closed PRs report `mergeable: null`, `unknown`. Merge (`PUT .../merge`): `merge`
+(two-parent commit `Merge pull request #N from owner/branch`, body = PR title) or `squash` (one
+parent, `<title> (#N)`, body = `* <commit message>` per commit); author = the merger,
+committer `GitHub Enterprise <noreply@<hostname>>`; the base moves by compare-and-swap (a
+concurrent change answers 409); `sha` must match the head (409); not open or conflicting: 405
+`Pull Request is not mergeable`; `rebase`: 405 (not supported). The head branch is not deleted.
+Stats (`commits`, `additions`, `deletions`, `changed_files`) are frozen when the PR closes.
+Issue comments: list (per PR and per repository), create, get, update, delete; reviews and
+review comments answer the standard 501.
+
+## Checks and commit statuses
+
+Model: a check suite belongs to one (head sha, App). Suites are created (`check_suite
+requested`) when a branch is pushed to a repository where an installed App has the `checks`
+permission, unless the repository's preference (`PATCH .../check-suites/preferences`,
+`auto_trigger_checks`) turns that App off; by `POST .../check-suites` (200 when it exists,
+201 when created); and implicitly by an App's first check run on a sha. A suite's `status` is
+`queued`/`in_progress`/`completed` and its `conclusion` is derived from its latest runs (first
+of action_required, failure, timed_out, cancelled, neutral, success, skipped; assumed);
+re-requesting a run or a suite resets the suite to `queued` with no conclusion (the run itself
+is unchanged, as the description says) until its App updates a run again.
+
+Check runs: `status` `queued` (default), `in_progress`, `completed` (`waiting`, `requested`,
+`pending` are refused: "Only GitHub Actions can set" them); a `conclusion` sets `completed`;
+`completed` (or `completed_at`) needs a conclusion; `started_at` defaults to the creation time,
+`completed_at` to the completion time; `output` (`title` and `summary` on create, `summary` on
+update, `text`, `images`), annotations at most 50 per request and appended across updates
+(`GET .../annotations`), `actions` at most 3 (label 20, description 40, identifier 20
+characters), `details_url` (default: the App's page), `external_id`; `pull_requests` lists
+open PRs whose head is the run's sha. Listing (`commits/{ref}/check-runs`,
+`check-suites/{id}/check-runs`): newest first, `filter=latest` (default: the newest run per App
+and name) or `all`, `check_name`, `status`, `app_id`.
+
+Permissions (the description: "To create a check run, you must use a GitHub App. OAuth apps
+and authenticated users are not able to"): creating or updating runs and creating or
+re-requesting suites needs an App installation token whose app has `checks: write` covering
+the repository. A user token answers 403 `You must authenticate via a GitHub App.`; an app
+without the permission 403 `Resource not accessible by integration`; updating another App's
+run 403 `Invalid app_id ... - check run can only be modified by the GitHub App that created
+it.`; re-requesting another App's run 403 (the description's 403); re-requesting a run that is
+not completed 422 (status texts assumed). Reads need read access only (users included).
+Preferences need repository admin (users with write access; installations with
+`administration: write`).
+
+Commit statuses: `POST /statuses/{sha}` needs push access (installations: `statuses: write`);
+states `error`, `failure`, `pending`, `success`; `context` (default `default`) compared
+case-insensitively; at most 1000 statuses per sha and context (422), as the description says.
+`GET .../commits/{ref}/statuses` lists newest first; `GET .../commits/{ref}/status` combines
+the latest status per context: `failure` if any is error/failure, `pending` if there are none
+or one is pending, else `success` (the description's rules).
+
+Pull requests: `mergeable_state` is `unstable` when the PR is mergeable but a latest check run
+of its head has a failing conclusion (failure, timed_out, cancelled, action_required) or a
+latest status is error/failure (assumed; `blocked`, which needs branch protection and required
+checks, is never reported; branch protection stays 501).
+
+Admin and client: `POST /__ghes/repos/{owner}/{repo}/check-runs/{id}/requested-action`
+(`{"identifier": ..., "sender": login}`) simulates the UI button. `GhesAdmin.check_runs`,
+`check_run`, `wait_for_check`, `request_check_action`, `statuses`, `combined_status`,
+`create_status`; the same on `yard.github`. `reset()` clears suites, runs, statuses and
+preferences.
+
+## Webhooks
+
+| Event | Actions | Raised when |
+|---|---|---|
+| `push` | | every ref change: git push (per ref), contents API, refs API, merges |
+| `create` / `delete` | | a branch or tag is created / deleted (with its `push`) |
+| `pull_request` | `opened`, `edited` (title, body, base; with `changes`), `closed` (`merged` true or false), `reopened`, `synchronize` (with `before`/`after`) | PR API calls; pushes to the head branch |
+| `issue_comment` | `created`, `edited` (with `changes`), `deleted` | comment API calls on PRs |
+| `installation` | `created`, `deleted` | on demand: `POST /__ghes/apps/{id}/installations/{iid}/event` |
+| `ping` | | on demand: `POST /__ghes/apps/{id}/ping` |
+| `check_suite` | `requested`, `rerequested`, `completed` | a branch push (per App with the `checks` permission and auto-trigger on); re-request; all of the suite's latest runs completed. Only to the suite's App |
+| `check_run` | `created`, `completed`, `rerequested`, `requested_action` (with `requested_action.identifier`) | run created (a run created already completed also sends `completed`); run completed; re-request; a user clicking an action button (simulated: `POST /__ghes/repos/{o}/{r}/check-runs/{id}/requested-action`). Only to the run's App |
+| `status` | | a commit status is created (to every installed App subscribed to `status`) |
+
+A delivery goes to every App whose installation covers the repository, which subscribes to the
+event and has an active webhook URL. Payloads carry `repository`, `organization` (org-owned
+repositories), `enterprise`, `sender`, `installation {id, node_id}` and the event's own fields,
+and are validated in the tests against the description's `x-webhooks` schemas (push payloads
+use its integer timestamps and `organization` login form of `repository`). Headers:
+`X-GitHub-Event`, `X-GitHub-Delivery` (UUID4), `X-GitHub-Hook-ID`,
+`X-GitHub-Hook-Installation-Target-ID` (app id), `X-GitHub-Hook-Installation-Target-Type:
+integration`, `X-Hub-Signature` (HMAC-SHA1) and `X-Hub-Signature-256` when a secret is set,
+`X-GitHub-Enterprise-Host`, `X-GitHub-Enterprise-Version`, `User-Agent:
+GitHub-Hookshot/mockyard`, `Content-Type` (`application/json`, or
+`application/x-www-form-urlencoded` with `payload=<json>` for `content_type: form`).
+
+Delivery is asynchronous: payloads are built and queued while the change is reported (so the
+order per app is the order of the domain events, e.g. `push` before the `synchronize` it
+causes), then one worker task per app sends them, one attempt each, with `webhook_timeout`
+(10 s) and no automatic retry. Neither the API nor `git push` waits for a receiver. Every
+attempt is an immutable entity `ghes/deliveries/<n>-<event>` (request headers and payload,
+response status, headers and body or the error, duration, `redelivery`) plus a
+`ghes.webhook.delivery` journal event whose correlation is the delivery GUID. Status strings:
+`OK`, `Invalid HTTP Response: <code>`, `timed out`, `failed to connect to host`. Redelivery
+(`POST /app/hook/deliveries/{id}/attempts`, or `POST /__ghes/deliveries/{n}/redeliver`) sends
+the same payload with the same GUID as a new attempt marked `redelivery: true`.
+
+Admin: `GET /__ghes/deliveries?event=&action=&app_id=&status=success|failure&after=<id>`,
+`GET /__ghes/deliveries/{n}`, `POST /__ghes/deliveries/{n}/redeliver`,
+`POST /__ghes/webhooks/drain?timeout=` (wait until queues are empty),
+`POST /__ghes/apps/{id}/ping`, `POST /__ghes/apps/{id}/installations/{iid}/event`
+(`{"action": "created"|"deleted"}`), `POST /__ghes/apps/{id}/installations/{iid}/token` (mint
+without a JWT, for strict mode). `GhesAdmin` wraps them (`wait_for_delivery`, `redeliver`,
+`ping`, `installation_event`, `drain_webhooks`) plus `open_pr`, `merge_pr`, `close_pr`,
+`comment`, `installation_token`, `set_app_webhook` and `as_app`.
+
+## Push detection
+
+For every `git-receive-pack` request the CGI bridge passes `MOCKYARD_GHES_PUSH_FILE` (a fresh
+name under `<data>/tmp/`), `MOCKYARD_GHES_REQUEST_ID` and `MOCKYARD_GHES_PUSHER` to
+`git http-backend`; the environment flows to `receive-pack` and its hooks. A `post-receive` hook,
+shared by all repositories through `core.hooksPath` (`<data>/hooks/`, set in each bare repo's
+config), copies its stdin (`<old> <new> <ref>` lines, exactly what git applied) to that file.
+`receive-pack` runs the hook before it exits, so when the backend process has exited the bridge
+reads and deletes the file. The bridge holds back the final chunk of the HTTP response until the
+updates are processed, so `git push` returns only after the journal event, the entity and the
+domain events exist (and webhook deliveries are queued; they are sent afterwards and never
+delay the push). No sockets, no polling; concurrent pushes each get their own file.
+REST writes (contents, refs) move refs with compare-and-swap `update-ref` under a per-repository
+lock and report through the same code path.
+
+## Reporting
+
+Journal events (source `ghes`):
+
+| Kind | Entity | Data |
+|---|---|---|
+| `ghes.api.request` | | method, path, status, operation_id, identity, request_id, duration_ms |
+| `ghes.api.unimplemented` | `ghes/unimplemented/<n>` (one per distinct operation, with `count`) | method, path, operation_id |
+| `ghes.git.request` | | method, path, service, repo, status, protocol (`v0`/`v2`), identity, bytes_in/out, ref_updates |
+| `ghes.push` | `ghes/repos/<owner>/<repo>` | origin (`git`/`rest`), pusher, request_id, updates: ref, before, after, created, deleted, forced, commits |
+| `ghes.repo.created` / `.updated` / `.deleted` / `.renamed` / `.baseline` | `ghes/repos/<owner>/<repo>` | |
+| `ghes.pull_request.<action>` (`opened`, `edited`, `synchronize`, `closed`, `reopened`, `commented`, `comment_edited`, `comment_deleted`, `delivery`) | `ghes/repos/<owner>/<repo>/pulls/<n>` | number, actor, changes/before/after, comment_id, delivery |
+| `ghes.issue_comment.created` / `.edited` / `.deleted` | `ghes/repos/<owner>/<repo>/comments/<id>` | number, id, actor |
+| `ghes.webhook.delivery` (correlation: delivery GUID) | `ghes/deliveries/<n>-<event>` (immutable) | id, event, action, app_id, status, status_code, redelivery, duration |
+| `ghes.app.token_created`, `ghes.app.token_revoked` | | installation, expiry, narrowing (token redacted) |
+| `ghes.raw.request`, `ghes.reset`, `ghes.config.baseline` | | |
+
+The repository entity holds the metadata, `refs` (name -> sha), `branches` (name -> sha and the
+head commit's subject) and `tags` (name -> object sha and peeled commit).
+
+### State files
+
+* `ghes/repos/<owner>/<repo>.yaml`: the repository (above).
+* `ghes/repos/<owner>/<repo>/pulls/<n>.yaml`: one pull request, self-contained for a reader.
+  Re-emitted on every change, comment and webhook delivery attempt. Keys, in order: `number`,
+  `title`, `state`, `merged`, `draft`, `user`, `head`/`base` (`ref`, `sha`), `mergeable`,
+  `mergeable_state` (as last computed by an API read; `null`/`unknown` before that and once
+  closed), `merged_by`, `merge_commit_sha`, `comments_count`, timestamps, `id`; then the bulky
+  ones: `body`, `comments` (live comments in order: `id`, `user`, `created_at`, `updated_at`,
+  `body`), `timeline` (every change in order, each with `event`, `actor`, `at`: `opened` with
+  `head`/`base`, `edited` with `fields`, `synchronize` with `before`/`after`, `commented`,
+  `comment_edited`, `comment_deleted` with `comment_id`, `closed`, `reopened`, `merged` with
+  `method` and `merge_commit_sha`) and `deliveries` (paths of the `ghes/deliveries/<n>-<event>`
+  entities raised for this PR, in attempt order). A deleted comment leaves `comments` but stays
+  in `timeline`.
+* The PR file also has `checks` (after `body`) for the PR's head sha: `check_runs` (latest
+  run per app and name: `id`, `name`, `app`, `status`, `conclusion`, `started_at`,
+  `completed_at`, `title`, `details_url`), `statuses` (latest per context: `context`,
+  `state`, `description`) and `combined_status`; it is re-emitted whenever a run or status of
+  that sha changes, and `timeline` gets a `check_completed` entry (`name`, `app`,
+  `conclusion`, `check_run_id`) when a run completes.
+* `ghes/repos/<owner>/<repo>/check-runs/<id>.yaml`: one check run (output, annotations,
+  actions); `ghes/repos/<owner>/<repo>/check-suites/<id>.yaml`: one suite with its runs;
+  `ghes/repos/<owner>/<repo>/statuses/<sha>.yaml`: the combined status of a commit.
+* `ghes/repos/<owner>/<repo>/comments/<id>.yaml`: one issue comment (removed when deleted).
+* `ghes/deliveries/<n>-<event>.yaml`: one delivery attempt, never rewritten.
+* `ghes/unimplemented/<n>.yaml`, `config-status/ghes.yaml`.
+
+The projector writes files behind the journal (about 200 ms debounce): to read a file right
+after an action, wait until `state/.watermark` (or `GET /__admin/watermark` `projected`)
+reaches the journal `last_seq` seen after the action.
+
+## Domain events
+
+`emulator.events` is a `DomainEventBus`: `subscribe(handler, kinds=None)` (sync or async
+handlers; returns an unsubscribe function). Events are frozen dataclasses with `repo`
+(`RepoRef(id, owner, name)`), `actor` (`Identity`), `origin` (`git`, `rest`, `seed`, `admin`) and
+`request_id`:
+
+* `Push`: `ref`, `before`, `after` (exact SHAs, 40 zeros when absent), `created`, `deleted`,
+  `forced`, `commits` (new commits oldest first, each with sha, tree, message, author,
+  committer, added/removed/modified paths; at most 2048, `commits_truncated`), `head_commit`.
+* `RefCreated`, `RefDeleted` (`ref`, `sha`), `RepositoryCreated`, `RepositoryDeleted`,
+  `RepositoryUpdated` (`changes`).
+* `PullRequestChanged` (`action`, `number`, `pull` snapshot, `changes`, `before`/`after`),
+  `IssueCommentChanged` (`action`, `number`, `comment` and `pull` snapshots, `changes`).
+
+The webhook dispatcher is subscribed first and the PR tracker (which turns head pushes into
+`synchronize`) second, so a push is queued before the `synchronize` it causes.
+
+Per repository, events are published in the order changes were applied (under the repository
+lock); for a push, per ref, `RefCreated`/`RefDeleted` comes before `Push`. A failing handler is
+logged and counted (`domain_event_failures` in `/__ghes/healthz`), never propagated.
+
+## Implemented operations
+
+Generated from the route registry by `scripts/ghes_openapi_subset.py`; a test fails when the
+committed subset is out of date with the registry. Any other operation of the description
+answers `501` with a GitHub-shaped body naming its operationId, and is recorded as
+`ghes/unimplemented/<n>`. Paths that are no operation of the description answer `404`.
+
+<!-- operations:begin -->
+| operationId | Method | Path (under `/api/v3`) |
+|---|---|---|
+| [`meta/root`](https://docs.github.com/enterprise-server@3.16/rest/meta/meta#github-api-root) | GET | `/` |
+| [`apps/get-authenticated`](https://docs.github.com/enterprise-server@3.16/rest/apps/apps#get-the-authenticated-app) | GET | `/app` |
+| [`apps/get-webhook-config-for-app`](https://docs.github.com/enterprise-server@3.16/rest/apps/webhooks#get-a-webhook-configuration-for-an-app) | GET | `/app/hook/config` |
+| [`apps/update-webhook-config-for-app`](https://docs.github.com/enterprise-server@3.16/rest/apps/webhooks#update-a-webhook-configuration-for-an-app) | PATCH | `/app/hook/config` |
+| [`apps/list-webhook-deliveries`](https://docs.github.com/enterprise-server@3.16/rest/apps/webhooks#list-deliveries-for-an-app-webhook) | GET | `/app/hook/deliveries` |
+| [`apps/get-webhook-delivery`](https://docs.github.com/enterprise-server@3.16/rest/apps/webhooks#get-a-delivery-for-an-app-webhook) | GET | `/app/hook/deliveries/{delivery_id}` |
+| [`apps/redeliver-webhook-delivery`](https://docs.github.com/enterprise-server@3.16/rest/apps/webhooks#redeliver-a-delivery-for-an-app-webhook) | POST | `/app/hook/deliveries/{delivery_id}/attempts` |
+| [`apps/list-installations`](https://docs.github.com/enterprise-server@3.16/rest/apps/apps#list-installations-for-the-authenticated-app) | GET | `/app/installations` |
+| [`apps/get-installation`](https://docs.github.com/enterprise-server@3.16/rest/apps/apps#get-an-installation-for-the-authenticated-app) | GET | `/app/installations/{installation_id}` |
+| [`apps/create-installation-access-token`](https://docs.github.com/enterprise-server@3.16/rest/apps/apps#create-an-installation-access-token-for-an-app) | POST | `/app/installations/{installation_id}/access_tokens` |
+| [`apps/get-by-slug`](https://docs.github.com/enterprise-server@3.16/rest/apps/apps#get-an-app) | GET | `/apps/{app_slug}` |
+| [`apps/list-repos-accessible-to-installation`](https://docs.github.com/enterprise-server@3.16/rest/apps/installations#list-repositories-accessible-to-the-app-installation) | GET | `/installation/repositories` |
+| [`apps/revoke-installation-access-token`](https://docs.github.com/enterprise-server@3.16/rest/apps/installations#revoke-an-installation-access-token) | DELETE | `/installation/token` |
+| [`meta/get`](https://docs.github.com/enterprise-server@3.16/rest/meta/meta#get-apiname-meta-information) | GET | `/meta` |
+| [`orgs/get`](https://docs.github.com/enterprise-server@3.16/rest/orgs/orgs#get-an-organization) | GET | `/orgs/{org}` |
+| [`apps/get-org-installation`](https://docs.github.com/enterprise-server@3.16/rest/apps/apps#get-an-organization-installation-for-the-authenticated-app) | GET | `/orgs/{org}/installation` |
+| [`repos/list-for-org`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#list-organization-repositories) | GET | `/orgs/{org}/repos` |
+| [`repos/create-in-org`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#create-an-organization-repository) | POST | `/orgs/{org}/repos` |
+| [`rate-limit/get`](https://docs.github.com/enterprise-server@3.16/rest/rate-limit/rate-limit#get-rate-limit-status-for-the-authenticated-user) | GET | `/rate_limit` |
+| [`repos/delete`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#delete-a-repository) | DELETE | `/repos/{owner}/{repo}` |
+| [`repos/get`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#get-a-repository) | GET | `/repos/{owner}/{repo}` |
+| [`repos/update`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#update-a-repository) | PATCH | `/repos/{owner}/{repo}` |
+| [`repos/list-branches`](https://docs.github.com/enterprise-server@3.16/rest/branches/branches#list-branches) | GET | `/repos/{owner}/{repo}/branches` |
+| [`repos/get-branch`](https://docs.github.com/enterprise-server@3.16/rest/branches/branches#get-a-branch) | GET | `/repos/{owner}/{repo}/branches/{branch}` |
+| [`checks/create`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#create-a-check-run) | POST | `/repos/{owner}/{repo}/check-runs` |
+| [`checks/get`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#get-a-check-run) | GET | `/repos/{owner}/{repo}/check-runs/{check_run_id}` |
+| [`checks/update`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#update-a-check-run) | PATCH | `/repos/{owner}/{repo}/check-runs/{check_run_id}` |
+| [`checks/list-annotations`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#list-check-run-annotations) | GET | `/repos/{owner}/{repo}/check-runs/{check_run_id}/annotations` |
+| [`checks/rerequest-run`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#rerequest-a-check-run) | POST | `/repos/{owner}/{repo}/check-runs/{check_run_id}/rerequest` |
+| [`checks/create-suite`](https://docs.github.com/enterprise-server@3.16/rest/checks/suites#create-a-check-suite) | POST | `/repos/{owner}/{repo}/check-suites` |
+| [`checks/set-suites-preferences`](https://docs.github.com/enterprise-server@3.16/rest/checks/suites#update-repository-preferences-for-check-suites) | PATCH | `/repos/{owner}/{repo}/check-suites/preferences` |
+| [`checks/get-suite`](https://docs.github.com/enterprise-server@3.16/rest/checks/suites#get-a-check-suite) | GET | `/repos/{owner}/{repo}/check-suites/{check_suite_id}` |
+| [`checks/list-for-suite`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#list-check-runs-in-a-check-suite) | GET | `/repos/{owner}/{repo}/check-suites/{check_suite_id}/check-runs` |
+| [`checks/rerequest-suite`](https://docs.github.com/enterprise-server@3.16/rest/checks/suites#rerequest-a-check-suite) | POST | `/repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest` |
+| [`repos/list-commits`](https://docs.github.com/enterprise-server@3.16/rest/commits/commits#list-commits) | GET | `/repos/{owner}/{repo}/commits` |
+| [`repos/get-commit`](https://docs.github.com/enterprise-server@3.16/rest/commits/commits#get-a-commit) | GET | `/repos/{owner}/{repo}/commits/{ref}` |
+| [`checks/list-for-ref`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#list-check-runs-for-a-git-reference) | GET | `/repos/{owner}/{repo}/commits/{ref}/check-runs` |
+| [`checks/list-suites-for-ref`](https://docs.github.com/enterprise-server@3.16/rest/checks/suites#list-check-suites-for-a-git-reference) | GET | `/repos/{owner}/{repo}/commits/{ref}/check-suites` |
+| [`repos/get-combined-status-for-ref`](https://docs.github.com/enterprise-server@3.16/rest/commits/statuses#get-the-combined-status-for-a-specific-reference) | GET | `/repos/{owner}/{repo}/commits/{ref}/status` |
+| [`repos/list-commit-statuses-for-ref`](https://docs.github.com/enterprise-server@3.16/rest/commits/statuses#list-commit-statuses-for-a-reference) | GET | `/repos/{owner}/{repo}/commits/{ref}/statuses` |
+| [`repos/compare-commits`](https://docs.github.com/enterprise-server@3.16/rest/commits/commits#compare-two-commits) | GET | `/repos/{owner}/{repo}/compare/{basehead}` |
+| [`repos/delete-file`](https://docs.github.com/enterprise-server@3.16/rest/repos/contents#delete-a-file) | DELETE | `/repos/{owner}/{repo}/contents/{path}` |
+| [`repos/get-content`](https://docs.github.com/enterprise-server@3.16/rest/repos/contents#get-repository-content) | GET | `/repos/{owner}/{repo}/contents/{path}` |
+| [`repos/create-or-update-file-contents`](https://docs.github.com/enterprise-server@3.16/rest/repos/contents#create-or-update-file-contents) | PUT | `/repos/{owner}/{repo}/contents/{path}` |
+| [`git/create-blob`](https://docs.github.com/enterprise-server@3.16/rest/git/blobs#create-a-blob) | POST | `/repos/{owner}/{repo}/git/blobs` |
+| [`git/get-blob`](https://docs.github.com/enterprise-server@3.16/rest/git/blobs#get-a-blob) | GET | `/repos/{owner}/{repo}/git/blobs/{file_sha}` |
+| [`git/create-commit`](https://docs.github.com/enterprise-server@3.16/rest/git/commits#create-a-commit) | POST | `/repos/{owner}/{repo}/git/commits` |
+| [`git/get-commit`](https://docs.github.com/enterprise-server@3.16/rest/git/commits#get-a-commit-object) | GET | `/repos/{owner}/{repo}/git/commits/{commit_sha}` |
+| [`git/list-matching-refs`](https://docs.github.com/enterprise-server@3.16/rest/git/refs#list-matching-references) | GET | `/repos/{owner}/{repo}/git/matching-refs/{ref}` |
+| [`git/get-ref`](https://docs.github.com/enterprise-server@3.16/rest/git/refs#get-a-reference) | GET | `/repos/{owner}/{repo}/git/ref/{ref}` |
+| [`git/create-ref`](https://docs.github.com/enterprise-server@3.16/rest/git/refs#create-a-reference) | POST | `/repos/{owner}/{repo}/git/refs` |
+| [`git/delete-ref`](https://docs.github.com/enterprise-server@3.16/rest/git/refs#delete-a-reference) | DELETE | `/repos/{owner}/{repo}/git/refs/{ref}` |
+| [`git/update-ref`](https://docs.github.com/enterprise-server@3.16/rest/git/refs#update-a-reference) | PATCH | `/repos/{owner}/{repo}/git/refs/{ref}` |
+| [`git/get-tag`](https://docs.github.com/enterprise-server@3.16/rest/git/tags#get-a-tag) | GET | `/repos/{owner}/{repo}/git/tags/{tag_sha}` |
+| [`git/create-tree`](https://docs.github.com/enterprise-server@3.16/rest/git/trees#create-a-tree) | POST | `/repos/{owner}/{repo}/git/trees` |
+| [`git/get-tree`](https://docs.github.com/enterprise-server@3.16/rest/git/trees#get-a-tree) | GET | `/repos/{owner}/{repo}/git/trees/{tree_sha}` |
+| [`apps/get-repo-installation`](https://docs.github.com/enterprise-server@3.16/rest/apps/apps#get-a-repository-installation-for-the-authenticated-app) | GET | `/repos/{owner}/{repo}/installation` |
+| [`issues/list-comments-for-repo`](https://docs.github.com/enterprise-server@3.16/rest/issues/comments#list-issue-comments-for-a-repository) | GET | `/repos/{owner}/{repo}/issues/comments` |
+| [`issues/delete-comment`](https://docs.github.com/enterprise-server@3.16/rest/issues/comments#delete-an-issue-comment) | DELETE | `/repos/{owner}/{repo}/issues/comments/{comment_id}` |
+| [`issues/get-comment`](https://docs.github.com/enterprise-server@3.16/rest/issues/comments#get-an-issue-comment) | GET | `/repos/{owner}/{repo}/issues/comments/{comment_id}` |
+| [`issues/update-comment`](https://docs.github.com/enterprise-server@3.16/rest/issues/comments#update-an-issue-comment) | PATCH | `/repos/{owner}/{repo}/issues/comments/{comment_id}` |
+| [`issues/get`](https://docs.github.com/enterprise-server@3.16/rest/issues/issues#get-an-issue) | GET | `/repos/{owner}/{repo}/issues/{issue_number}` |
+| [`issues/list-comments`](https://docs.github.com/enterprise-server@3.16/rest/issues/comments#list-issue-comments) | GET | `/repos/{owner}/{repo}/issues/{issue_number}/comments` |
+| [`issues/create-comment`](https://docs.github.com/enterprise-server@3.16/rest/issues/comments#create-an-issue-comment) | POST | `/repos/{owner}/{repo}/issues/{issue_number}/comments` |
+| [`pulls/list`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#list-pull-requests) | GET | `/repos/{owner}/{repo}/pulls` |
+| [`pulls/create`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#create-a-pull-request) | POST | `/repos/{owner}/{repo}/pulls` |
+| [`pulls/get`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#get-a-pull-request) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}` |
+| [`pulls/update`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#update-a-pull-request) | PATCH | `/repos/{owner}/{repo}/pulls/{pull_number}` |
+| [`pulls/list-commits`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#list-commits-on-a-pull-request) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}/commits` |
+| [`pulls/list-files`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#list-pull-requests-files) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}/files` |
+| [`pulls/check-if-merged`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#check-if-a-pull-request-has-been-merged) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}/merge` |
+| [`pulls/merge`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#merge-a-pull-request) | PUT | `/repos/{owner}/{repo}/pulls/{pull_number}/merge` |
+| [`repos/get-readme`](https://docs.github.com/enterprise-server@3.16/rest/repos/contents#get-a-repository-readme) | GET | `/repos/{owner}/{repo}/readme` |
+| [`repos/create-commit-status`](https://docs.github.com/enterprise-server@3.16/rest/commits/statuses#create-a-commit-status) | POST | `/repos/{owner}/{repo}/statuses/{sha}` |
+| [`repos/list-tags`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#list-repository-tags) | GET | `/repos/{owner}/{repo}/tags` |
+| [`users/get-authenticated`](https://docs.github.com/enterprise-server@3.16/rest/users/users#get-the-authenticated-user) | GET | `/user` |
+| [`repos/create-for-authenticated-user`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#create-a-repository-for-the-authenticated-user) | POST | `/user/repos` |
+| [`users/get-by-username`](https://docs.github.com/enterprise-server@3.16/rest/users/users#get-a-user) | GET | `/users/{username}` |
+| [`apps/get-user-installation`](https://docs.github.com/enterprise-server@3.16/rest/apps/apps#get-a-user-installation-for-the-authenticated-app) | GET | `/users/{username}/installation` |
+<!-- operations:end -->
+
+Common behaviour: `X-GitHub-Enterprise-Version`, `X-GitHub-Request-Id`, `X-GitHub-Media-Type`,
+`X-GitHub-Api-Version-Selected`, `X-RateLimit-*`, `X-OAuth-Scopes`; pagination with
+`per_page` (default 30, max 100) and `page`, `Link` with `prev`, `next`, `last`, `first`;
+errors `{"message", "errors"?, "documentation_url", "status"}` (the documentation URL is the
+operation's page); weak `ETag` on every 200 GET and `304` for a matching `If-None-Match`;
+`HEAD` for every GET; contents media types `application/vnd.github.raw(+json)`, `.object`,
+default JSON with base64 content (60-character lines); a symlink to a regular file answers
+with that file, other symlinks are described (`type: symlink`, `target`); submodules are typed
+`file` in directory listings; files over 1 MB: default JSON is 403 `too_large`, `.object` gives
+`encoding: none` and empty content, raw works; `application/vnd.github.sha`, `.diff` and
+`.patch` on get-commit (files paginated by 300, at most 3,000); `.diff`/`.patch` on compare
+(250 commits without paging parameters, paginated commits and first-page-only files with
+them); create-ref on an empty repository is 409 `Git Repository is empty.`.
+
+## Running locally
+
+```sh
+uv run python -m mockyard.ghes serve --config fixtures/ghes/config \
+    --data .mockyard/ghes-data --port 8088 --state .mockyard/ghes-state
+# (wired into the main CLI as `mockyard ghes serve` by the CLI owner)
+
+git clone http://alice:ghp_alice_token_0002@127.0.0.1:8088/acme/app.git
+curl -s http://127.0.0.1:8088/api/v3/repos/acme/app -H 'Authorization: token ghp_alice_token_0002'
+curl -s http://127.0.0.1:8088/raw/acme/app/main/README.md
+curl -s 'http://127.0.0.1:8088/__admin/entities?prefix=ghes/repos'    # journal view
+curl -s -X POST http://127.0.0.1:8088/__ghes/reset                    # back to the seed
+GH_HOST=127.0.0.1:8088 GH_ENTERPRISE_TOKEN=ghp_alice_token_0002 \
+    gh api http://127.0.0.1:8088/api/v3/repos/acme/app/branches
+```
+
+`--data` is wiped on start (it is emulator-owned scratch). Without `--state` the journal is in
+memory; `--journal FILE` keeps it on disk.
+
+In Python: `GhesEmulator(data_dir=..., sink=runtime.sink("ghes"), config_dir=...)`; its `app`
+is a plain ASGI application (handles its own lifespan and also starts lazily on the first
+request when mounted). `mockyard.ghes.client.GhesAdmin` creates repositories from a directory
+tree or mapping, commits files and creates branches through the public REST API (git database
+endpoints), and wraps the admin surface.
+
+## `gh` over plain HTTP
+
+`gh` 2.103 builds REST URLs for an enterprise host as `https://<host>/api/v3/` (observed with
+`GH_DEBUG=api`; only the special host `github.localhost` gets `http://api.github.localhost/`,
+which is a different URL layout on port 80). So `gh api repos/acme/app` with
+`GH_HOST=127.0.0.1:8088` fails against a plain-HTTP emulator. What works: **absolute URLs**,
+`gh api http://127.0.0.1:8088/api/v3/repos/acme/app`: gh sends the request as given and, when
+`GH_HOST` names the same `host:port`, attaches `GH_ENTERPRISE_TOKEN`; `--paginate` follows the
+emulator's absolute `Link` URLs. Tests cover this (skipped without `gh`). Commands that build
+URLs themselves (`gh repo view`, `gh pr list`, `gh repo clone`) need TLS: serve the emulator
+behind HTTPS with a certificate gh trusts (the deferred TLS milestone) — no workaround is
+attempted here.
+
+## Known gaps
+
+* Not implemented: plain issues, PR reviews and review comments, requested reviewers,
+  labels/assignees/milestones, draft conversion, rebase merges, forks and cross-repository PRs,
+  repository/organization webhooks (`repos/create-webhook` and friends), installation
+  suspension, user-to-server tokens, app manifests, GraphQL, SSH git, LFS, archives,
+  releases, branch protection and required checks (`protected: false`; never
+  `mergeable_state: blocked`), check run `deployment`, GitHub Actions statuses (`waiting`,
+  `pending`, `requested`), the 1000-runs-per-name pruning, collaborators/teams.
+* Visibility is coarse: org `members` or "any authenticated user" for users; installations by
+  coverage and permission. User tokens are never checked unless they look like `ghs_`/JWT.
+* Webhooks: no `X-Hub-Signature` when no secret is set (as the description shows only
+  `X-Hub-Signature-256` among the header parameters, sending SHA-1 at all is assumed);
+  `insecure_ssl` is stored, not used (no TLS); events other than the table above are not
+  raised (`repository`, `pull_request_review`, `check_suite` for manually created suites, ...); `commits` in push payloads is not
+  capped at 20.
+* Installation tokens use the classic 40-character `ghs_` form; the description mentions a
+  newer `ghs_APPID_JWT` format rolling out from April 2026, not emulated.
+* Contents: `application/vnd.github.html+json` is answered as plain JSON (no markup
+  rendering); directory listings stop at 1,000 entries silently.
+* Push: deleting the default branch is allowed (GitHub refuses it, unverified); push options
+  are accepted and ignored; `commits` lists every new commit (up to 2048); merge commits list no
+  added/removed/modified paths.
+* Repository rename does not redirect the old name (GitHub answers 301).
+* Rate limiting is emulated per identity and hour. GHES appliances can have it disabled; the
+  description lists 404 for `rate-limit/get`, which is what `rate_limit.enabled: false` gives
+  (message text assumed).
+* Header values marked `assumed` in `docs/FIDELITY.md` (ETag format, request-id format, media
+  type strings) follow github.com conventions and have not been checked against a real 3.16
+  appliance.
+
+## Evidence
+
+The REST behaviour is checked against `github/rest-api-description` at commit
+`e4d3628fe92ed2f26be5dd782f82701ae914c2bd`, file `descriptions/ghes-3.16/ghes-3.16.json` (sha256 `83834cc4…f6c38e301`, OpenAPI 3.0.3).
+`scripts/ghes_openapi_subset.py` pins it, extracts `fixtures/ghes/3.16/openapi-subset.json`
+(implemented operations, the delivered `x-webhooks` entries with their header parameters, and
+every component they reference; committed) and the packaged operation index
+`src/mockyard/ghes/data/operations-3.16.json` (all 981 operations: used to name unimplemented
+ones). Every behaviour is listed with its evidence in `docs/FIDELITY.md` (GHES table).

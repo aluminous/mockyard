@@ -1,0 +1,299 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-13T07:55:29.123+00:00",
+  "elapsedMs": 1171.4,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:50892"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "3538"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "expr-stage-helpers",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [
+        {
+          "name": "release",
+          "default": "r0"
+        }
+      ],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "deployManifest",
+          "name": "Deploy labelled",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "moniker": {
+            "app": "refapp"
+          },
+          "source": "text",
+          "manifests": [
+            {
+              "apiVersion": "apps/v1",
+              "kind": "Deployment",
+              "metadata": {
+                "name": "golden-labelled",
+                "namespace": "golden-exprs2",
+                "labels": {
+                  "tier": "web",
+                  "release": "${parameters.release}"
+                }
+              },
+              "spec": {
+                "replicas": 1,
+                "selector": {
+                  "matchLabels": {
+                    "app": "golden-web"
+                  }
+                },
+                "template": {
+                  "metadata": {
+                    "labels": {
+                      "app": "golden-web"
+                    }
+                  },
+                  "spec": {
+                    "containers": [
+                      {
+                        "name": "web",
+                        "image": "docker.io/library/python:3.12-alpine",
+                        "imagePullPolicy": "IfNotPresent",
+                        "command": [
+                          "python",
+                          "-m",
+                          "http.server",
+                          "8080"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "apiVersion": "v1",
+              "kind": "ConfigMap",
+              "metadata": {
+                "name": "golden-labelled-cfg",
+                "namespace": "golden-exprs2"
+              },
+              "data": {
+                "a": "b"
+              }
+            }
+          ],
+          "skipExpressionEvaluation": false,
+          "trafficManagement": {
+            "enabled": false,
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            }
+          }
+        },
+        {
+          "refId": "2",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "evaluateVariables",
+          "name": "Eval helpers",
+          "variables": [
+            {
+              "key": "label_value",
+              "value": "${#manifestLabelValue('Deploy labelled', 'Deployment', 'tier')}",
+              "description": "#manifestLabelValue on a deployed Deployment"
+            },
+            {
+              "key": "label_value_lower",
+              "value": "${#manifestLabelValue('Deploy labelled', 'deployment', 'tier')}",
+              "description": "#manifestLabelValue, lower-case kind"
+            },
+            {
+              "key": "label_value_missing",
+              "value": "${#manifestLabelValue('Deploy labelled', 'Deployment', 'nope')}",
+              "description": "#manifestLabelValue, missing label"
+            },
+            {
+              "key": "label_value_bad_stage",
+              "value": "${#manifestLabelValue('No stage', 'Deployment', 'tier')}",
+              "description": "#manifestLabelValue, unknown stage"
+            },
+            {
+              "key": "deployed_server_groups",
+              "value": "${#deployedServerGroups()}",
+              "description": "#deployedServerGroups after a deployManifest"
+            },
+            {
+              "key": "created_artifacts",
+              "value": "${#stage('Deploy labelled').outputs['outputs.createdArtifacts']}",
+              "description": "deploy createdArtifacts"
+            },
+            {
+              "key": "created_names",
+              "value": "${#stage('Deploy labelled').outputs['outputs.createdArtifacts'].![name]}",
+              "description": "projection over createdArtifacts"
+            },
+            {
+              "key": "names_by_ns",
+              "value": "${#stage('Deploy labelled').context['outputs.manifestNamesByNamespace']}",
+              "description": "manifestNamesByNamespace"
+            },
+            {
+              "key": "first_manifest_name",
+              "value": "${#stage('Deploy labelled').context['outputs.manifests'][0].metadata.name}",
+              "description": "outputs.manifests[0]"
+            },
+            {
+              "key": "manifest_generation",
+              "value": "${#stage('Deploy labelled').context['outputs.manifests'][0].metadata.generation}",
+              "description": "number from Kubernetes"
+            },
+            {
+              "key": "deploy_account",
+              "value": "${#stage('Deploy labelled').context['deploy.account.name']}",
+              "description": "deploy.account.name"
+            },
+            {
+              "key": "stable_manifests",
+              "value": "${#stage('Deploy labelled').context.stableManifests}",
+              "description": "stableManifests"
+            },
+            {
+              "key": "trigger_artifact_missing",
+              "value": "${#triggerResolvedArtifact('nope')}",
+              "description": "#triggerResolvedArtifact with no artifact"
+            },
+            {
+              "key": "trigger_artifact_by_type_missing",
+              "value": "${#triggerResolvedArtifactByType('docker/image')}",
+              "description": "#triggerResolvedArtifactByType none"
+            },
+            {
+              "key": "deploy_stage_by_type",
+              "value": "${execution.stages.?[type == 'deployManifest'][0].context.account}",
+              "description": "selection by stage type"
+            },
+            {
+              "key": "cf_service_key_missing",
+              "value": "${#cfServiceKey('Deploy labelled')}",
+              "description": "#cfServiceKey on a non-CF stage"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "4e45d1e3-ef16-4058-bee4-7df33e1e64ae"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:55:30 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

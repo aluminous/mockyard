@@ -1,0 +1,104 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 3 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M78D548FM747YZ7C9DZBB53C",
+  "intervalSeconds": 1.0,
+  "totalPolls": 3,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-12T17:33:43.086+00:00",
+      "http": 200,
+      "status": "NOT_STARTED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Failing webhook",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "After webhook",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.01,
+      "at": "2026-11-12T17:33:44.263+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Failing webhook",
+          "type": "webhook",
+          "status": "FAILED_CONTINUE",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "FAILED_CONTINUE"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After webhook",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 2,
+      "t": 2.02,
+      "at": "2026-11-12T17:33:45.117+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Failing webhook",
+          "type": "webhook",
+          "status": "FAILED_CONTINUE",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "FAILED_CONTINUE"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After webhook",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

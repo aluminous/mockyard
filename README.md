@@ -1,0 +1,122 @@
+# Mockyard
+
+A mock-first, multi-cluster test environment for CI/CD systems. Mockyard keeps real what your
+release flow actually exercises and replaces the heavy external systems with small Python
+emulators you can read, reset and inspect:
+
+- **Real:** Kubernetes ([Kind](https://kind.sigs.k8s.io/)), Argo Rollouts, Istio, Jenkins.
+- **Emulated:** Spinnaker (Gate API, v2 pipeline templates, `webhook` and `deployManifest`
+  with real `kubectl` against your clusters, Echo events) and GitHub Enterprise Server 3.16
+  (REST, smart-HTTP git, Apps, webhooks). Every emulated behaviour is backed by a recording of
+  the real system or marked as assumed ([docs/FIDELITY.md](docs/FIDELITY.md)).
+- **Project mocks:** small Python mocks of internal systems your application calls
+  ([docs/mocks.md](docs/mocks.md)), checked in seconds without a cluster.
+- **Topology:** a hub cluster (your application, Jenkins, the emulators) plus target clusters
+  (Rollouts + Istio), or one cluster for a fast loop. Declared in one `mockyard.yaml`.
+- **Two platform generations:** `modern` (Kubernetes 1.31, Argo Rollouts 1.8.3, Istio 1.25.5)
+  and `legacy` (Kubernetes 1.21, Rollouts 1.4.1, Istio 1.10.6), per cluster, mixed in one
+  environment if you like ([docs/legacy.md](docs/legacy.md)).
+- **State as files:** every emulator projects its state to YAML under
+  `.mockyard/<env>/share/state/` while it runs; tests assert through the `yard` pytest fixture.
+- **Hermetic:** nodes pull only from the environment's read-only registry proxy, which serves
+  the pinned images from the fetch cache and your own `podman build` images from the local store
+  (no load step); any other image is refused and reported by `status` as a failure. Every
+  attempt from inside a cluster to reach the outside is reported
+  (or blocked: `egress: {mode: block}`), and an environment can come up with no network at
+  all from a bundle (`mockyard up --bundle env.bundle.tar`, [docs/offline.md](docs/offline.md)).
+
+## Requirements
+
+- macOS (arm64) or Linux; Podman (rootful machine on macOS, 10 GiB memory recommended) or
+  Docker. Kind is downloaded and checksum-verified by Mockyard. The legacy profile needs
+  rootful Podman or Docker; on arm64 its istiod runs a published arm64 Istio 1.10 pilot image
+  (pinned by digest, pulled like every other image) and its ingress gateway is a placeholder
+  ([docs/legacy.md](docs/legacy.md)).
+- `kubectl`, `helm`, `git`, `curl` and [`uv`](https://docs.astral.sh/uv/) on `PATH` (host
+  prerequisites: offline bundles carry everything else).
+- Disk: the three-cluster reference environment needs about 3.7 GB in the container VM (one
+  cluster about 1.6 GB), plus the image cache under `.tools/`.
+- `uv run mockyard doctor -f <topology>` checks the machine (runtime, memory, inotify limits,
+  the workspace being visible inside the Podman VM, kubectl/helm, curl and TLS interception,
+  the hosts to allowlist).
+
+## Quickstart: the reference scenario
+
+```bash
+uv sync --extra dev
+# --workspace .: keep .mockyard/ (environment) and .tools/ (caches) in the repository root
+uv run mockyard up -f examples/reference/mockyard.yaml --workspace .      # ~2 min
+uv run mockyard status -f examples/reference/mockyard.yaml --workspace .  # wiring, accounts
+uv run mockyard status -f examples/reference/mockyard.yaml --workspace . --timings  # last up
+```
+
+`up`, `wire` and `down` end with a short timing summary; `--timings` prints every phase per
+cluster ([docs/performance.md](docs/performance.md)).
+
+Release something: open and merge a pull request in the GHES emulator (the short Python script
+in [docs/reference-scenario.md](docs/reference-scenario.md#running-it-by-hand) does it through
+the `yard` API). The stand-in release API (the application under test) receives the webhook,
+creates and triggers a Spinnaker pipeline, which deploys an Argo Rollout to both targets; the
+stand-in comments on the PR when both Rollouts are Healthy. Watch it happen in the state
+folder:
+
+```bash
+ls .mockyard/reference/share/state/                # ghes/, spinnaker/, events.jsonl, ...
+cat .mockyard/reference/share/state/spinnaker/executions/*.yaml
+uv run mockyard kubectl -f examples/reference/mockyard.yaml --workspace . target-a -- \
+    get rollouts -n release-app
+uv run mockyard down -f examples/reference/mockyard.yaml --workspace .
+```
+
+The same scenario as tests (three clusters, then single-cluster mode):
+
+```bash
+MOCKYARD_LIVE=1 uv run pytest tests/live/test_live_reference.py
+MOCKYARD_LIVE=1 uv run pytest tests/live/test_live_reference_single.py
+```
+
+The legacy and mixed-version variants: `examples/reference/mockyard-legacy.yaml`,
+`mockyard-legacy-single.yaml`, `mockyard-mixed.yaml` (modern hub, one modern and one legacy
+target) and `mockyard-mixed-legacy-hub.yaml`, with `tests/live/test_live_legacy_reference.py`,
+`test_live_legacy_reference_single.py` and `test_live_mixed.py`.
+
+[docs/reference-scenario.md](docs/reference-scenario.md) walks through the topology, the
+configuration, what the tests assert, the measured numbers, and how to replace the stand-in
+with your own application.
+
+## Documentation
+
+| Topic | Document |
+|---|---|
+| Workflows (start here; also `mockyard docs`) | [docs/workflows/start-here.md](docs/workflows/start-here.md) |
+| The agent skill, `mockyard docs`, `mockyard skill install` | [docs/skill.md](docs/skill.md) |
+| The reference scenario, end to end | [docs/reference-scenario.md](docs/reference-scenario.md) |
+| Topology file, clusters, images, wiring, Spinnaker accounts | [docs/topology.md](docs/topology.md) |
+| The legacy lane (Kubernetes 1.21, Istio 1.10) and mixed versions | [docs/legacy.md](docs/legacy.md) |
+| Tests: the `yard` fixture, backends, reset order | [docs/testing.md](docs/testing.md) |
+| Spinnaker emulator | [docs/spinnaker.md](docs/spinnaker.md), [expressions](docs/spinnaker-expressions.md) |
+| GHES emulator | [docs/ghes.md](docs/ghes.md) |
+| Project mocks (and the workflow) | [docs/mocks.md](docs/mocks.md), [docs/workflows/add-a-mock.md](docs/workflows/add-a-mock.md) |
+| The emulator processes (`mockyard serve`) | [docs/serve.md](docs/serve.md) |
+| State, journal, admin API | [docs/runtime.md](docs/runtime.md) |
+| Jenkins in the hub | [docs/jenkins.md](docs/jenkins.md) |
+| Stand-in release API | [docs/standin.md](docs/standin.md) |
+| Fetching and bundling pinned artifacts | [docs/fetch.md](docs/fetch.md) |
+| Where `up` and a test session spend their time; speed-up options | [docs/performance.md](docs/performance.md) |
+| Offline bundles, `up --offline`, egress report and blocking | [docs/offline.md](docs/offline.md) |
+| Fidelity ledger | [docs/FIDELITY.md](docs/FIDELITY.md) |
+| Plan, decisions, milestones | [docs/plan.md](docs/plan.md) |
+| Proof-of-concept findings | [docs/poc-findings/](docs/poc-findings/) |
+
+## Development
+
+```bash
+uv sync --extra dev
+uv run pytest                      # unit suite, no cluster (about 2.5 min)
+uv run ruff check .
+uv run python scripts/sync_skill_docs.py   # after editing docs/: regenerates skills/mockyard/references/
+MOCKYARD_LIVE=1 uv run pytest -m live tests/live/<module>.py    # one cluster suite at a time
+```
+
+Live suites create Kind clusters named `my-<env>-<cluster>` and delete them at the end. Run
+one at a time: they are memory- and disk-bound.

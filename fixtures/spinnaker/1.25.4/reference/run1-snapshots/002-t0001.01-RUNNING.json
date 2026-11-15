@@ -1,0 +1,1026 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78BTZWKMJKNHHRNNJ44JWDV",
+  "application": "refapp",
+  "name": "ref-parallel",
+  "buildTime": 1794503442324,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78BTZWMB3BRCA9932JB41DA",
+      "refId": "deployA",
+      "type": "deployManifest",
+      "name": "Deploy to account A",
+      "startTime": 1794503442715,
+      "status": "RUNNING",
+      "context": {
+        "deploy.account.name": "target-a",
+        "namespaceOverride": "golden-ref",
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/892a4f94b2579cfce64d91faa27ddf51138376fd/manifests/rollout.yaml",
+          "name": "manifests/rollout.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "892a4f94b2579cfce64d91faa27ddf51138376fd"
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "optionalArtifacts": [],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": true,
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-app",
+              "namespace": "golden-ref",
+              "annotations": {
+                "golden.example/revision": "rev-1"
+              },
+              "labels": {
+                "app.kubernetes.io/name": "golden-app"
+              }
+            },
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app.kubernetes.io/name": "golden-app"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "ports": [
+                        {
+                          "containerPort": 8080
+                        }
+                      ],
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 2,
+              "revisionHistoryLimit": 2,
+              "selector": {
+                "matchLabels": {
+                  "app.kubernetes.io/name": "golden-app"
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "trafficRouting": {
+                    "istio": {
+                      "virtualService": {
+                        "routes": [
+                          "primary"
+                        ],
+                        "name": "golden-app"
+                      }
+                    }
+                  },
+                  "canaryService": "golden-app-canary",
+                  "stableService": "golden-app-stable",
+                  "steps": [
+                    {
+                      "setWeight": 50
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-app-stable",
+              "namespace": "golden-ref"
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "port": 80,
+                  "name": "http",
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-app-canary",
+              "namespace": "golden-ref"
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "port": 80,
+                  "name": "http",
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-app",
+              "namespace": "golden-ref"
+            },
+            "apiVersion": "networking.istio.io/v1beta1",
+            "kind": "VirtualService",
+            "spec": {
+              "gateways": [
+                "harness-system/harness-gateway"
+              ],
+              "hosts": [
+                "golden-app.golden.test"
+              ],
+              "http": [
+                {
+                  "route": [
+                    {
+                      "destination": {
+                        "port": {
+                          "number": 80
+                        },
+                        "host": "golden-app-stable"
+                      },
+                      "weight": 100
+                    },
+                    {
+                      "destination": {
+                        "port": {
+                          "number": 80
+                        },
+                        "host": "golden-app-canary"
+                      },
+                      "weight": 0
+                    }
+                  ],
+                  "name": "primary"
+                }
+              ]
+            }
+          }
+        ],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "manifestArtifactAccount": "no-auth-http-account",
+        "kato.last.task.id": {
+          "id": "50abdeb1-57a3-4e2b-bd5a-ba3357eac17f"
+        },
+        "notifications": [],
+        "account": "target-a",
+        "skipExpressionEvaluation": true,
+        "requiredArtifacts": []
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "metadata": {
+              "name": "golden-app",
+              "namespace": "golden-ref",
+              "labels": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "annotations": {
+                "golden.example/revision": "rev-1"
+              }
+            },
+            "spec": {
+              "replicas": 2,
+              "revisionHistoryLimit": 2,
+              "selector": {
+                "matchLabels": {
+                  "app.kubernetes.io/name": "golden-app"
+                }
+              },
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app.kubernetes.io/name": "golden-app"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "name": "app",
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ],
+                      "ports": [
+                        {
+                          "containerPort": 8080
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "canaryService": "golden-app-canary",
+                  "stableService": "golden-app-stable",
+                  "trafficRouting": {
+                    "istio": {
+                      "virtualService": {
+                        "name": "golden-app",
+                        "routes": [
+                          "primary"
+                        ]
+                      }
+                    }
+                  },
+                  "steps": [
+                    {
+                      "setWeight": 50
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+              "name": "golden-app-stable",
+              "namespace": "golden-ref"
+            },
+            "spec": {
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 80,
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+              "name": "golden-app-canary",
+              "namespace": "golden-ref"
+            },
+            "spec": {
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 80,
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "apiVersion": "networking.istio.io/v1beta1",
+            "kind": "VirtualService",
+            "metadata": {
+              "name": "golden-app",
+              "namespace": "golden-ref"
+            },
+            "spec": {
+              "hosts": [
+                "golden-app.golden.test"
+              ],
+              "gateways": [
+                "harness-system/harness-gateway"
+              ],
+              "http": [
+                {
+                  "name": "primary",
+                  "route": [
+                    {
+                      "destination": {
+                        "host": "golden-app-stable",
+                        "port": {
+                          "number": 80
+                        }
+                      },
+                      "weight": 100
+                    },
+                    {
+                      "destination": {
+                        "host": "golden-app-canary",
+                        "port": {
+                          "number": 80
+                        }
+                      },
+                      "weight": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": []
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794503442765,
+          "endTime": 1794503442927,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794503442980,
+          "endTime": 1794503443375,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "webhook"
+      ]
+    },
+    {
+      "id": "01M78BTZWMNGYE3C492ET1GKSB",
+      "refId": "deployB",
+      "type": "deployManifest",
+      "name": "Deploy to account B",
+      "startTime": 1794503442715,
+      "status": "RUNNING",
+      "context": {
+        "deploy.account.name": "target-b",
+        "namespaceOverride": "golden-ref-b",
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/892a4f94b2579cfce64d91faa27ddf51138376fd/manifests/rollout.yaml",
+          "name": "manifests/rollout.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "892a4f94b2579cfce64d91faa27ddf51138376fd"
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "optionalArtifacts": [],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": true,
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-app",
+              "namespace": "golden-ref",
+              "annotations": {
+                "golden.example/revision": "rev-1"
+              },
+              "labels": {
+                "app.kubernetes.io/name": "golden-app"
+              }
+            },
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app.kubernetes.io/name": "golden-app"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "ports": [
+                        {
+                          "containerPort": 8080
+                        }
+                      ],
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 2,
+              "revisionHistoryLimit": 2,
+              "selector": {
+                "matchLabels": {
+                  "app.kubernetes.io/name": "golden-app"
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "trafficRouting": {
+                    "istio": {
+                      "virtualService": {
+                        "routes": [
+                          "primary"
+                        ],
+                        "name": "golden-app"
+                      }
+                    }
+                  },
+                  "canaryService": "golden-app-canary",
+                  "stableService": "golden-app-stable",
+                  "steps": [
+                    {
+                      "setWeight": 50
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-app-stable",
+              "namespace": "golden-ref"
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "port": 80,
+                  "name": "http",
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-app-canary",
+              "namespace": "golden-ref"
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "port": 80,
+                  "name": "http",
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-app",
+              "namespace": "golden-ref"
+            },
+            "apiVersion": "networking.istio.io/v1beta1",
+            "kind": "VirtualService",
+            "spec": {
+              "gateways": [
+                "harness-system/harness-gateway"
+              ],
+              "hosts": [
+                "golden-app.golden.test"
+              ],
+              "http": [
+                {
+                  "route": [
+                    {
+                      "destination": {
+                        "port": {
+                          "number": 80
+                        },
+                        "host": "golden-app-stable"
+                      },
+                      "weight": 100
+                    },
+                    {
+                      "destination": {
+                        "port": {
+                          "number": 80
+                        },
+                        "host": "golden-app-canary"
+                      },
+                      "weight": 0
+                    }
+                  ],
+                  "name": "primary"
+                }
+              ]
+            }
+          }
+        ],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "manifestArtifactAccount": "no-auth-http-account",
+        "kato.last.task.id": {
+          "id": "968194b0-80c3-47c3-a61c-a3959e12ec45"
+        },
+        "notifications": [],
+        "account": "target-b",
+        "skipExpressionEvaluation": true,
+        "requiredArtifacts": []
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "metadata": {
+              "name": "golden-app",
+              "namespace": "golden-ref",
+              "labels": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "annotations": {
+                "golden.example/revision": "rev-1"
+              }
+            },
+            "spec": {
+              "replicas": 2,
+              "revisionHistoryLimit": 2,
+              "selector": {
+                "matchLabels": {
+                  "app.kubernetes.io/name": "golden-app"
+                }
+              },
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app.kubernetes.io/name": "golden-app"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "name": "app",
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ],
+                      "ports": [
+                        {
+                          "containerPort": 8080
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "canaryService": "golden-app-canary",
+                  "stableService": "golden-app-stable",
+                  "trafficRouting": {
+                    "istio": {
+                      "virtualService": {
+                        "name": "golden-app",
+                        "routes": [
+                          "primary"
+                        ]
+                      }
+                    }
+                  },
+                  "steps": [
+                    {
+                      "setWeight": 50
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+              "name": "golden-app-stable",
+              "namespace": "golden-ref"
+            },
+            "spec": {
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 80,
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+              "name": "golden-app-canary",
+              "namespace": "golden-ref"
+            },
+            "spec": {
+              "selector": {
+                "app.kubernetes.io/name": "golden-app"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 80,
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "apiVersion": "networking.istio.io/v1beta1",
+            "kind": "VirtualService",
+            "metadata": {
+              "name": "golden-app",
+              "namespace": "golden-ref"
+            },
+            "spec": {
+              "hosts": [
+                "golden-app.golden.test"
+              ],
+              "gateways": [
+                "harness-system/harness-gateway"
+              ],
+              "http": [
+                {
+                  "name": "primary",
+                  "route": [
+                    {
+                      "destination": {
+                        "host": "golden-app-stable",
+                        "port": {
+                          "number": 80
+                        }
+                      },
+                      "weight": 100
+                    },
+                    {
+                      "destination": {
+                        "host": "golden-app-canary",
+                        "port": {
+                          "number": 80
+                        }
+                      },
+                      "weight": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": []
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794503442765,
+          "endTime": 1794503442927,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794503442980,
+          "endTime": 1794503443375,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "webhook"
+      ]
+    },
+    {
+      "id": "01M78BTZWKJZT99JZ62EP7M40R",
+      "refId": "webhook",
+      "type": "webhook",
+      "name": "Notify callback",
+      "startTime": 1794503442456,
+      "endTime": 1794503442657,
+      "status": "SUCCEEDED",
+      "context": {
+        "failOnFailedExpressions": false,
+        "webhook": {
+          "headers": {
+            "Server": "golden-sink/1 Python/3.12.16",
+            "Content-Length": "120",
+            "Date": "Thu, 12 Nov 2026 17:10:42 GMT",
+            "Content-Type": "application/json"
+          },
+          "statusCodeValue": 200,
+          "body": {
+            "path": "/hook/reference",
+            "accepted": true,
+            "echo": {
+              "method": "POST",
+              "query": ""
+            },
+            "seq": 235
+          },
+          "statusCode": "OK"
+        },
+        "method": "POST",
+        "payload": {
+          "requester": "alice",
+          "executionId": "01M78BTZWKMJKNHHRNNJ44JWDV",
+          "manifestRef": "892a4f94b2579cfce64d91faa27ddf51138376fd",
+          "application": "refapp",
+          "release": "r-001",
+          "namespace": "golden-ref",
+          "triggerUser": "golden-capture",
+          "accounts": [
+            "target-a",
+            "target-b"
+          ]
+        },
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/reference",
+        "notifications": [],
+        "customHeaders": {
+          "X-Golden-Static": "static-value",
+          "X-Golden-Release": "r-001"
+        }
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794503442495,
+          "endTime": 1794503442603,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794503442390,
+  "status": "RUNNING",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "requester": "alice",
+      "releaseId": "r-001"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "76434fe2-8310-4b4c-ba91-14777786c2a6",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

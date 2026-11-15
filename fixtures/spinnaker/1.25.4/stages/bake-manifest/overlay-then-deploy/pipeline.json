@@ -1,0 +1,95 @@
+{
+  "application": "refapp",
+  "name": "bake-overlay",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "bakeManifest",
+      "name": "Bake overlay",
+      "templateRenderer": "KUSTOMIZE",
+      "inputArtifact": {
+        "account": "gitea",
+        "artifact": {
+          "type": "git/repo",
+          "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+          "version": "b36fc3f4154a9e56df97b9d1c25210a3e86987ef",
+          "artifactAccount": "gitea"
+        }
+      },
+      "kustomizeFilePath": "kustomize/overlays/test/kustomization.yaml",
+      "outputName": "golden-baked",
+      "expectedArtifacts": [
+        {
+          "id": "golden-baked-id",
+          "displayName": "golden-baked",
+          "useDefaultArtifact": false,
+          "usePriorArtifact": false,
+          "defaultArtifact": {},
+          "matchArtifact": {
+            "type": "embedded/base64",
+            "name": "golden-baked",
+            "customKind": false,
+            "artifactAccount": "embedded-artifact"
+          }
+        }
+      ],
+      "overrides": {
+        "ignored": "kustomize ignores overrides"
+      }
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "deployManifest",
+      "name": "Deploy baked manifest",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": true,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "artifact",
+      "manifests": [],
+      "manifestArtifactId": "golden-baked-id",
+      "manifestArtifactAccount": "embedded-artifact"
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [
+        "2"
+      ],
+      "type": "evaluateVariables",
+      "name": "Read bake outputs",
+      "variables": [
+        {
+          "key": "baked_artifacts",
+          "value": "${#stage('Bake overlay').outputs.artifacts}"
+        },
+        {
+          "key": "baked_reference_prefix",
+          "value": "${#stage('Bake overlay').outputs.artifacts[0].reference.substring(0, 20)}"
+        },
+        {
+          "key": "deployed",
+          "value": "${#stage('Deploy baked manifest').context['outputs.manifestNamesByNamespace']}"
+        }
+      ]
+    }
+  ]
+}

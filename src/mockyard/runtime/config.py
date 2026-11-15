@@ -1,0 +1,144 @@
+"""The ``config/`` side of the contract: named sections, explicit reconcile, status entity."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import logging
+import os
+import threading
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from mockyard.runtime.client import EventSink
+from mockyard.runtime.journal import entity_path
+
+log = logging.getLogger(__name__)
+
+GENERATION_FILE = ".generation"
+STATUS_ENTITY = "config-status"
+
+Loader = Callable[[Path], Any]
+"""Called with the section's path (file or directory; it may not exist). Raise to reject.
+A returned mapping is shown as ``detail`` in the status."""
+
+
+@dataclass
+class _Section:
+    name: str
+    rel_path: str
+    loader: Loader
+    seen_hash: str | None = None
+    status: dict[str, Any] | None = None
+
+
+def content_hash(path: Path) -> str:
+    """sha256 over a file, or over a directory's non-hidden files (relative path + bytes)."""
+    if not path.exists():
+        return "absent"
+    h = hashlib.sha256()
+    if path.is_file():
+        h.update(b"file\0" + path.read_bytes())
+        return h.hexdigest()
+    for file in sorted(p for p in path.rglob("*") if p.is_file()):
+        rel = file.relative_to(path)
+        if any(part.startswith(".") for part in rel.parts):
+            continue
+        h.update(rel.as_posix().encode() + b"\0" + file.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+class ConfigRegistry:
+    """Components register sections; :meth:`reconcile` applies changed ones and reports status.
+
+    A section is re-applied when its content hash changes, or for every section when
+    ``config/.generation`` changes. Each process has its own registry for its own sections; the
+    result is emitted as the entity ``config-status/<component>`` (projected to
+    ``state/config-status/<component>.yaml``).
+    """
+
+    def __init__(self, root: str | os.PathLike[str], sink: EventSink, component: str) -> None:
+        self.root = Path(root)
+        self.sink = sink
+        self.component = component
+        self.status_entity = entity_path(STATUS_ENTITY, component)
+        self._sections: dict[str, _Section] = {}
+        self._generation: str | None = None
+        self._lock = threading.Lock()
+
+    def register(self, name: str, rel_path: str, loader: Loader) -> None:
+        """``rel_path`` is relative to the config root, e.g. ``ghes.yaml`` or ``spinnaker/x/``."""
+        pure = PurePosixPath(rel_path)
+        if pure.is_absolute() or ".." in pure.parts or not pure.parts:
+            raise ValueError(f"invalid config section path {rel_path!r}")
+        if name in self._sections:
+            raise ValueError(f"config section {name!r} already registered")
+        self._sections[name] = _Section(name, pure.as_posix(), loader)
+
+    def status(self) -> dict[str, Any]:
+        return {
+            "component": self.component,
+            "generation": self._generation,
+            "sections": {n: s.status for n, s in sorted(self._sections.items())},
+        }
+
+    def reconcile(self, *, force: bool = False) -> dict[str, Any]:
+        """Apply changed sections; emit the status entity if anything changed. Returns status."""
+        with self._lock:
+            gen_file = self.root / GENERATION_FILE
+            generation = gen_file.read_text().strip() if gen_file.exists() else None
+            forced = force or generation != self._generation
+            self._generation = generation
+            changed = False
+            for section in self._sections.values():
+                path = self.root / section.rel_path
+                digest = content_hash(path)
+                if not forced and digest == section.seen_hash:
+                    continue
+                section.seen_hash = digest
+                section.status = self._apply(section, path, digest)
+                changed = True
+            status = self.status()
+            if changed:
+                self.sink.emit(
+                    "control.config.reconciled",
+                    {
+                        "applied": sorted(
+                            n
+                            for n, s in status["sections"].items()
+                            if s and s["status"] == "applied"
+                        ),
+                        "rejected": sorted(
+                            n
+                            for n, s in status["sections"].items()
+                            if s and s["status"] == "rejected"
+                        ),
+                    },
+                    entity=self.status_entity,
+                    state=status,
+                )
+            return status
+
+    @staticmethod
+    def _apply(section: _Section, path: Path, digest: str) -> dict[str, Any]:
+        base: dict[str, Any] = {"path": section.rel_path, "hash": digest}
+        try:
+            detail = section.loader(path)
+        except Exception as exc:
+            log.warning("config section %s rejected: %s", section.name, exc)
+            return {"status": "rejected", **base, "error": f"{type(exc).__name__}: {exc}"}
+        out = {"status": "applied", **base}
+        if isinstance(detail, dict):
+            out["detail"] = detail
+        return out
+
+    async def poll(self, interval: float = 5.0) -> None:
+        """Slow poll loop (cancel to stop). Loaders run on a worker thread."""
+        while True:
+            try:
+                await asyncio.to_thread(self.reconcile)
+            except Exception:
+                log.exception("config reconcile failed")
+            await asyncio.sleep(interval)

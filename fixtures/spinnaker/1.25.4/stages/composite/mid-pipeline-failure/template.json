@@ -1,0 +1,286 @@
+{
+  "schema": "v2",
+  "id": "golden-legacy",
+  "protect": false,
+  "metadata": {
+    "name": "Golden legacy composite",
+    "description": "several stage types in sequence",
+    "owner": "golden@example.invalid",
+    "scopes": [
+      "global"
+    ]
+  },
+  "variables": [
+    {
+      "name": "repoUrl",
+      "type": "string"
+    },
+    {
+      "name": "commit",
+      "type": "string"
+    },
+    {
+      "name": "kustomizePath",
+      "type": "string",
+      "defaultValue": "kustomize/overlays/test/kustomization.yaml"
+    },
+    {
+      "name": "accountA",
+      "type": "string",
+      "defaultValue": "target-a"
+    },
+    {
+      "name": "accountB",
+      "type": "string",
+      "defaultValue": "target-b"
+    },
+    {
+      "name": "namespace",
+      "type": "string",
+      "defaultValue": "golden-legacy"
+    },
+    {
+      "name": "callbackUrl",
+      "type": "string"
+    },
+    {
+      "name": "childPipelineId",
+      "type": "string"
+    },
+    {
+      "name": "waitSeconds",
+      "type": "int",
+      "defaultValue": 2
+    }
+  ],
+  "pipeline": {
+    "keepWaitingPipelines": false,
+    "limitConcurrent": false,
+    "triggers": [],
+    "notifications": [],
+    "parameterConfig": [
+      {
+        "name": "release",
+        "default": "",
+        "required": true
+      }
+    ],
+    "stages": [
+      {
+        "refId": "check",
+        "requisiteStageRefIds": [],
+        "type": "checkPreconditions",
+        "name": "Check inputs",
+        "preconditions": [
+          {
+            "type": "expression",
+            "failPipeline": true,
+            "context": {
+              "expression": "parameters.release != null && parameters.release != ''",
+              "failureMessage": "release parameter is required"
+            }
+          },
+          {
+            "type": "expression",
+            "failPipeline": true,
+            "context": {
+              "expression": "'${ templateVariables.namespace }'.startsWith('golden')",
+              "failureMessage": "namespace must start with golden"
+            }
+          }
+        ]
+      },
+      {
+        "refId": "bake",
+        "requisiteStageRefIds": [
+          "check"
+        ],
+        "type": "bakeManifest",
+        "name": "Bake manifests",
+        "templateRenderer": "KUSTOMIZE",
+        "inputArtifact": {
+          "account": "gitea",
+          "artifact": {
+            "type": "git/repo",
+            "name": "${ templateVariables.repoUrl }",
+            "reference": "${ templateVariables.repoUrl }",
+            "version": "${ templateVariables.commit }",
+            "artifactAccount": "gitea"
+          }
+        },
+        "kustomizeFilePath": "${ templateVariables.kustomizePath }",
+        "outputName": "legacy-baked",
+        "expectedArtifacts": [
+          {
+            "id": "legacy-baked-id",
+            "displayName": "legacy-baked",
+            "useDefaultArtifact": false,
+            "usePriorArtifact": false,
+            "defaultArtifact": {},
+            "matchArtifact": {
+              "type": "embedded/base64",
+              "name": "legacy-baked",
+              "customKind": false,
+              "artifactAccount": "embedded-artifact"
+            }
+          }
+        ]
+      },
+      {
+        "refId": "deployA",
+        "requisiteStageRefIds": [
+          "bake"
+        ],
+        "type": "deployManifest",
+        "name": "Deploy to account A",
+        "account": "${ templateVariables.accountA }",
+        "cloudProvider": "kubernetes",
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "manifestArtifactId": "legacy-baked-id",
+        "manifestArtifactAccount": "embedded-artifact",
+        "skipExpressionEvaluation": true,
+        "namespaceOverride": "${ templateVariables.namespace }",
+        "trafficManagement": {
+          "enabled": false,
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          }
+        }
+      },
+      {
+        "refId": "deployB",
+        "requisiteStageRefIds": [
+          "bake"
+        ],
+        "type": "deployManifest",
+        "name": "Deploy to account B",
+        "account": "${ templateVariables.accountB }",
+        "cloudProvider": "kubernetes",
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "manifestArtifactId": "legacy-baked-id",
+        "manifestArtifactAccount": "embedded-artifact",
+        "skipExpressionEvaluation": true,
+        "namespaceOverride": "${ templateVariables.namespace }-b",
+        "trafficManagement": {
+          "enabled": false,
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          }
+        }
+      },
+      {
+        "refId": "find",
+        "requisiteStageRefIds": [
+          "deployA",
+          "deployB"
+        ],
+        "type": "findArtifactsFromResource",
+        "name": "Find deployed",
+        "account": "${ templateVariables.accountA }",
+        "cloudProvider": "kubernetes",
+        "location": "${ templateVariables.namespace }",
+        "manifestName": "deployment golden-baked",
+        "mode": "static",
+        "app": "refapp"
+      },
+      {
+        "refId": "patch",
+        "requisiteStageRefIds": [
+          "find"
+        ],
+        "type": "patchManifest",
+        "name": "Patch deployed",
+        "account": "${ templateVariables.accountA }",
+        "cloudProvider": "kubernetes",
+        "location": "${ templateVariables.namespace }",
+        "manifestName": "deployment golden-baked",
+        "mode": "static",
+        "app": "refapp",
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "text",
+        "options": {
+          "mergeStrategy": "strategic",
+          "record": true
+        },
+        "patchBody": [
+          {
+            "metadata": {
+              "labels": {
+                "golden.example/release": "${ parameters.release }"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "refId": "notify",
+        "requisiteStageRefIds": [
+          "patch"
+        ],
+        "type": "webhook",
+        "name": "Notify",
+        "url": "${ templateVariables.callbackUrl }",
+        "method": "POST",
+        "waitForCompletion": false,
+        "statusUrlResolution": "getMethod",
+        "payload": {
+          "release": "${ parameters.release }",
+          "image": "${ #stage('Find deployed').outputs.artifacts.?[type == 'docker/image'][0].reference }",
+          "patched": "${ #stage('Patch deployed').context['outputs.manifestNamesByNamespace'] }",
+          "baked": "${ #stage('Bake manifests').outputs.artifacts[0].type }"
+        }
+      },
+      {
+        "refId": "wait",
+        "requisiteStageRefIds": [
+          "notify"
+        ],
+        "type": "wait",
+        "name": "Settle",
+        "waitTime": "${ templateVariables.waitSeconds }"
+      },
+      {
+        "refId": "child",
+        "requisiteStageRefIds": [
+          "wait"
+        ],
+        "type": "pipeline",
+        "name": "Run child",
+        "application": "refapp",
+        "pipeline": "${ templateVariables.childPipelineId }",
+        "pipelineParameters": {
+          "release": "${ parameters.release }-child"
+        },
+        "waitForCompletion": true,
+        "failPipeline": true
+      },
+      {
+        "refId": "cleanup",
+        "requisiteStageRefIds": [
+          "child"
+        ],
+        "type": "deleteManifest",
+        "name": "Clean up config",
+        "account": "${ templateVariables.accountB }",
+        "cloudProvider": "kubernetes",
+        "location": "${ templateVariables.namespace }-b",
+        "manifestName": "configMap golden-baked-cfg-v000",
+        "mode": "static",
+        "app": "refapp",
+        "options": {
+          "cascading": true
+        }
+      }
+    ]
+  }
+}

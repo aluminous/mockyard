@@ -1,0 +1,214 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+  "application": "refapp",
+  "name": "pre-stage-level-flags",
+  "buildTime": 1794555237888,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79X7NPSAW2QAAAGHVDQ4EDD",
+      "refId": "1<1",
+      "type": "checkPreconditions",
+      "name": "Check precondition (expression)",
+      "startTime": 1794555238174,
+      "endTime": 1794555238511,
+      "status": "FAILED_CONTINUE",
+      "context": {
+        "preconditionType": "expression",
+        "context": {
+          "expression": "parameters.go == 'yes'",
+          "failureMessage": "gate closed",
+          "expressionResult": "false"
+        },
+        "failPipeline": true,
+        "type": "checkPreconditions",
+        "continuePipeline": true
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.ExpressionPreconditionTask",
+          "name": "checkPrecondition",
+          "startTime": 1794555238253,
+          "endTime": 1794555238410,
+          "status": "FAILED_CONTINUE",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "syntheticStageOwner": "STAGE_BEFORE",
+      "parentStageId": "01M79X7NG05SFPJG07NN683QQ2",
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79X7NG05SFPJG07NN683QQ2",
+      "refId": "1",
+      "type": "checkPreconditions",
+      "name": "Gate with stage-level continuePipeline",
+      "startTime": 1794555238085,
+      "endTime": 1794555238607,
+      "status": "FAILED_CONTINUE",
+      "context": {
+        "preconditions": [
+          {
+            "context": {
+              "expression": "parameters.go == 'yes'",
+              "failureMessage": "gate closed"
+            },
+            "failPipeline": true,
+            "type": "expression"
+          }
+        ],
+        "failPipeline": false,
+        "continuePipeline": true
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79X7NPNFTN0EAMSSN378NRS",
+      "refId": "2<1",
+      "type": "checkPreconditions",
+      "name": "Check precondition (expression)",
+      "startTime": 1794555238174,
+      "endTime": 1794555238532,
+      "status": "TERMINAL",
+      "context": {
+        "preconditionType": "expression",
+        "context": {
+          "expression": "parameters.go == 'yes'",
+          "failureMessage": "gate closed",
+          "expressionResult": "false"
+        },
+        "completeOtherBranchesThenFail": true,
+        "failPipeline": true,
+        "type": "checkPreconditions"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.ExpressionPreconditionTask",
+          "name": "checkPrecondition",
+          "startTime": 1794555238250,
+          "endTime": 1794555238417,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "syntheticStageOwner": "STAGE_BEFORE",
+      "parentStageId": "01M79X7NG00YRMT43CHPXGT279",
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79X7NG00YRMT43CHPXGT279",
+      "refId": "2",
+      "type": "checkPreconditions",
+      "name": "Gate with stage-level completeOtherBranches",
+      "startTime": 1794555238081,
+      "endTime": 1794555238614,
+      "status": "STOPPED",
+      "context": {
+        "preconditions": [
+          {
+            "context": {
+              "expression": "parameters.go == 'yes'",
+              "failureMessage": "gate closed"
+            },
+            "failPipeline": true,
+            "type": "expression"
+          }
+        ],
+        "completeOtherBranchesThenFail": true,
+        "failPipeline": false
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79X7NG06R07EDQ72JZXYMGK",
+      "refId": "3",
+      "type": "wait",
+      "name": "After 1",
+      "startTime": 1794555238667,
+      "endTime": 1794555239835,
+      "status": "SUCCEEDED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794555238734,
+          "endTime": 1794555239778,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    },
+    {
+      "id": "01M79X7NG0VC1BCTVDV8W2H6GK",
+      "refId": "4",
+      "type": "wait",
+      "name": "After 2",
+      "status": "NOT_STARTED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "2"
+      ]
+    }
+  ],
+  "startTime": 1794555238023,
+  "endTime": 1794555239887,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "go": "no"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "deead42d-bb70-4fd7-b39c-eb152c4d334d",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

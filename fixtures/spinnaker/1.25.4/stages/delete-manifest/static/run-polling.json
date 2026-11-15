@@ -1,0 +1,2048 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 79 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+  "intervalSeconds": 1.0,
+  "totalPolls": 79,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:46:26.058+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "deployManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.004,
+      "at": "2026-11-13T07:46:26.936+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 3,
+      "t": 3.013,
+      "at": "2026-11-13T07:46:28.913+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 24,
+      "t": 24.079,
+      "at": "2026-11-13T07:46:50.142+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "RUNNING"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 25,
+      "t": 25.084,
+      "at": "2026-11-13T07:46:50.981+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "RUNNING"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 38,
+      "t": 38.134,
+      "at": "2026-11-13T07:47:04.084+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "RUNNING"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 43,
+      "t": 43.152,
+      "at": "2026-11-13T07:47:09.072+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 44,
+      "t": 44.155,
+      "at": "2026-11-13T07:47:10.124+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 47,
+      "t": 47.163,
+      "at": "2026-11-13T07:47:13.183+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorDelete",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 50,
+      "t": 50.176,
+      "at": "2026-11-13T07:47:16.171+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 61,
+      "t": 62.138,
+      "at": "2026-11-13T07:47:28.240+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorDelete",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 63,
+      "t": 64.144,
+      "at": "2026-11-13T07:47:30.441+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 69,
+      "t": 70.161,
+      "at": "2026-11-13T07:47:36.195+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "deleteManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorDelete",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 70,
+      "t": 71.162,
+      "at": "2026-11-13T07:47:37.110+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorDelete",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 71,
+      "t": 72.167,
+      "at": "2026-11-13T07:47:38.067+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 77,
+      "t": 78.181,
+      "at": "2026-11-13T07:47:44.316+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 78,
+      "t": 79.182,
+      "at": "2026-11-13T07:47:45.124+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMKSTQSYY3FR603DM8B",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Pause",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Delete deployment",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Delete versioned configmap",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Delete absent",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

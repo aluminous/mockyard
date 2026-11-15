@@ -1,0 +1,39 @@
+# The single-cluster reference scenario on the legacy profile (docs/legacy.md): one Kubernetes
+# 1.21.14 cluster with Argo Rollouts 1.4.1 and Istio 1.10.6 is hub and target. Same files as
+# mockyard-single.yaml.
+#   mockyard up -f examples/reference/mockyard-legacy-single.yaml
+schema: 1
+name: reference-legacy-solo
+clusters:
+  main: {profile: legacy, roles: [hub, target]}
+kubeconfigs:
+  - namespace: app
+    secret: target-kubeconfig
+    contexts: {target-a: main, target-b: main}
+    current_context: target-a
+spinnaker:
+  accounts: {target-a: main, target-b: main}
+app:
+  name: release-api
+  namespace: app
+  service: release-api
+  port: 8080
+  health: /healthz
+  reset: /admin/reset
+  reset_quiet: 2
+expose:
+  - {name: rollouts-sink, namespace: app, service: rollouts-sink, port: 8080, node_port: 30090,
+     hostnames: [rollouts-sink.corp.test]}
+images:
+  - docker.io/library/python:3.12-alpine
+emulators:
+  config: config
+hub_setup:
+  - configmap:
+      name: standin-config
+      namespace: app
+      files: {standin.yaml: standin/standin-single.yaml, template.json: standin/template.json}
+  - k8s/standin.yaml
+target_setup:
+  - setup/namespaces-single.yaml
+  - setup/rollouts-notifications-single.yaml

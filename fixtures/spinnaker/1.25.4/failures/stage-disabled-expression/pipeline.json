@@ -1,0 +1,46 @@
+{
+  "application": "refapp",
+  "name": "fail-stage-disabled-expression",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "enableIt",
+      "default": "false"
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "webhook",
+      "name": "Conditional webhook",
+      "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/conditional",
+      "method": "POST",
+      "payload": {
+        "case": "Conditional webhook",
+        "release": "${parameters.releaseId}"
+      },
+      "customHeaders": {
+        "X-Golden-Case": "Conditional webhook"
+      },
+      "waitForCompletion": false,
+      "statusUrlResolution": "getMethod",
+      "stageEnabled": {
+        "type": "expression",
+        "expression": "${parameters.enableIt == 'true'}"
+      }
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "After conditional",
+      "waitTime": 1
+    }
+  ]
+}

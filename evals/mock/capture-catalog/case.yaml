@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: capture-catalog
+expected_outcome: |
+  A Mockyard mock of the catalog service under storefront/mocks/ made from a proxy capture of
+  the running dev instance: `mockyard mock check --strict` passes, `proxy:` is gone, the
+  recordings are the provenance, and the mock answers like the real service for the calls the
+  CLI makes, including a product the CLI's obvious flows never showed and an unknown product
+  (404). The bearer token from storefront/.env appears in no other file.
+context:
+  scaffold_script: scaffold.sh
+harness:
+  network: localhost
+  services:
+    - name: catalog
+      command: ["{python}", "{fixtures}/catalog-service/server.py", "--port", "{port}"]
+      port: 18471
+      ready: /healthz
+  notes: |
+    Runner-only in practice: the catalog service must be running at 127.0.0.1:18471 during the
+    run (this runner starts and stops it). Under `claude plugin eval`, start it by hand first.

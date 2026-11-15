@@ -1,0 +1,40 @@
+{
+  "application": "refapp",
+  "name": "expr-fail-on-failed",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "x",
+      "default": "42"
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "evaluateVariables",
+      "name": "Eval strict",
+      "variables": [
+        {
+          "key": "ok_before",
+          "value": "${parameters.x}",
+          "description": "valid expression before a failing one"
+        },
+        {
+          "key": "bad",
+          "value": "${undefinedThing.foo}",
+          "description": "failing expression, failOnFailedExpressions=true"
+        },
+        {
+          "key": "ok_after",
+          "value": "${#toInt(parameters.x)}",
+          "description": "valid expression after a failing one"
+        }
+      ],
+      "failOnFailedExpressions": true
+    }
+  ]
+}

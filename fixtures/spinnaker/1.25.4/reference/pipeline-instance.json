@@ -1,0 +1,26 @@
+{
+  "schema": "v2",
+  "application": "refapp",
+  "name": "ref-parallel",
+  "template": {
+    "artifactAccount": "front50ArtifactCredentials",
+    "reference": "spinnaker://golden-reference",
+    "type": "front50/pipelineTemplate"
+  },
+  "variables": {
+    "manifestRepoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests",
+    "manifestRef": "892a4f94b2579cfce64d91faa27ddf51138376fd",
+    "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/reference",
+    "accountA": "target-a",
+    "accountB": "target-b",
+    "namespace": "golden-ref"
+  },
+  "exclude": [],
+  "triggers": [],
+  "parameterConfig": [],
+  "notifications": [],
+  "stages": [],
+  "type": "templatedPipeline",
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false
+}

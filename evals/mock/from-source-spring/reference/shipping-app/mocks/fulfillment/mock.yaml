@@ -1,0 +1,19 @@
+name: fulfillment
+hostnames: [fulfillment.internal]
+description: Fulfillment service (shipments for orders), from its Spring source in ../fulfillment-service.
+client_calls:
+  - {method: POST, path: /api/v1/shipments, source: 'src/main/kotlin/com/acme/shipping/fulfillment/generated/ShipmentsApi.kt:24', note: createShipment}
+  - {method: GET, path: '/api/v1/shipments/{id}', source: 'src/main/kotlin/com/acme/shipping/fulfillment/generated/ShipmentsApi.kt:32', note: getShipment}
+  - {method: GET, path: /api/v1/shipments, source: 'src/main/kotlin/com/acme/shipping/fulfillment/generated/ShipmentsApi.kt:39', note: 'listShipments ?orderId=&page=&size='}
+  - {method: POST, path: '/api/v1/shipments/{id}/cancel', source: 'src/main/kotlin/com/acme/shipping/fulfillment/generated/ShipmentsApi.kt:46', note: cancelShipment}
+upstream:
+  repo: ../fulfillment-service
+  paths:
+    - path: src/main/java/com/acme/fulfillment/api/ShipmentController.java
+      sha256: 77a70328ccbe369fbd15dac42e657d30d5edbdd51f876200bf2c7db78a075ecb
+    - path: src/main/java/com/acme/fulfillment/api/ApiExceptionHandler.java
+      sha256: 73d92c6131c3befc184fc1888e0215e6e164e066aaa89a128af5832031f9babb
+    - path: src/main/java/com/acme/fulfillment/api/dto/ShipmentResponse.java
+      sha256: 58cd210f5515d52c6a3db3bdd7cf97ec49b7abd3ed0022cdcabbc98f24cd195a
+    - path: src/main/java/com/acme/fulfillment/domain/Shipment.java
+      sha256: 7528671fdf411c688cbebe8701532c48f14c3f56a2c20329961910e410aca43d

@@ -1,0 +1,111 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 3 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79Y80TYBP7PKNBEX5VEB8PM",
+  "intervalSeconds": 1.0,
+  "totalPolls": 3,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:51:38.389+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79Y80TZRGN3XXZ46Z67CJ5E",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "Parent reads child",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79Y80V0CBYCVXT9YFJ9YXHK",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.001,
+      "at": "2026-11-13T07:51:39.765+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79Y80TZRGN3XXZ46Z67CJ5E",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "startPipeline",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Parent reads child",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79Y80V0CBYCVXT9YFJ9YXHK",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 2,
+      "t": 2.006,
+      "at": "2026-11-13T07:51:40.391+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79Y80TZRGN3XXZ46Z67CJ5E",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "startPipeline",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Parent reads child",
+          "type": "evaluateVariables",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79Y80V0CBYCVXT9YFJ9YXHK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

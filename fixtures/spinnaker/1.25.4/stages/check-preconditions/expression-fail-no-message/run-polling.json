@@ -1,0 +1,82 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 2 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79X4AAQS12Y55820EPJ7AXB",
+  "intervalSeconds": 1.0,
+  "totalPolls": 2,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:32:08.270+00:00",
+      "http": 200,
+      "status": "NOT_STARTED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Check gate",
+          "type": "checkPreconditions",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X4AAVR67BTYDM4KJC3FQR",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "After gate",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X4AAVBBZJNM4S7E1ZH0D4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.005,
+      "at": "2026-11-13T07:32:09.284+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "1<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "TERMINAL",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79X4AG7X5N4Z7VV8Z7RM1Z1",
+          "parentStageId": "01M79X4AAVR67BTYDM4KJC3FQR",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "TERMINAL"
+            ]
+          ]
+        },
+        {
+          "refId": "1",
+          "name": "Check gate",
+          "type": "checkPreconditions",
+          "status": "TERMINAL",
+          "syntheticStageOwner": null,
+          "id": "01M79X4AAVR67BTYDM4KJC3FQR",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "After gate",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X4AAVBBZJNM4S7E1ZH0D4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

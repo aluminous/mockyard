@@ -1,0 +1,3021 @@
+{
+  "note": "parent and child as listed by Gate (2 most recent per pipeline config)",
+  "startedAt": "2026-11-13T07:53:33.437+00:00",
+  "elapsedMs": 839.8,
+  "request": {
+    "method": "GET",
+    "path": "/applications/refapp/pipelines?limit=2&expand=false",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:50625"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "05de6f6f-1166-48d4-b304-e92898e8e16e"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:53:34 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": [
+      {
+        "type": "PIPELINE",
+        "id": "01M79X0VZZKZJVDKF4CH75G5E3",
+        "application": "refapp",
+        "name": "pre-expression-pass-single",
+        "status": "SUCCEEDED",
+        "startTime": 1794555015796,
+        "endTime": 1794555019697,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "yes",
+            "x": "42"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X0WYYQ0NQBPAMYYF756MW",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555016423,
+            "endTime": 1794555017492
+          },
+          {
+            "id": "01M79X0W2MQDFAJ9TGQBZXT9FM",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555016059,
+            "endTime": 1794555018033
+          },
+          {
+            "id": "01M79X0W2N95NQA71JRN8C7TC7",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555018196,
+            "endTime": 1794555019592
+          }
+        ],
+        "executionSha256": "6964f2b418be9fa83fde6248ee07c21fea5f1c928c4765a239c7f62efb68d2e8"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X1CWYNJJX3XS7CHXC6D0Y",
+        "application": "refapp",
+        "name": "pre-expression-fail-default",
+        "status": "TERMINAL",
+        "startTime": 1794555032927,
+        "endTime": 1794555034564,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X1DF29GN2FTJBNBCQQX5J",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555033226,
+            "endTime": 1794555033900
+          },
+          {
+            "id": "01M79X1CXFYY6CZ1ZGTAW9EGPG",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555033037,
+            "endTime": 1794555034436
+          },
+          {
+            "id": "01M79X1CXF8NBJBY8TBNF0Z63V",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "04876e0a3f884892677fca8f2a090cd31a9023899c8266af573030c86fe5a4f4"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X2894PQF3P9EYH6VWP9TA",
+        "application": "refapp",
+        "name": "pre-expression-pass-single",
+        "status": "SUCCEEDED",
+        "startTime": 1794555061233,
+        "endTime": 1794555064109,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "yes",
+            "x": "42"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X29CS2XCVG9BPXCDN53MQ",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555061888,
+            "endTime": 1794555062378
+          },
+          {
+            "id": "01M79X289EVHBYDHGV63KP0VRA",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555061603,
+            "endTime": 1794555062506
+          },
+          {
+            "id": "01M79X289FMMQ5MNB3K68P5Y7C",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555062675,
+            "endTime": 1794555063963
+          }
+        ],
+        "executionSha256": "e8020bf9ca8223cbb428aa203b88a7503bd749853152f0374e0ccea4ef72c0a1"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X2RF4K53BYHMKF3G8SMXC",
+        "application": "refapp",
+        "name": "pre-expression-pass-several",
+        "status": "SUCCEEDED",
+        "startTime": 1794555077440,
+        "endTime": 1794555084786,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "yes",
+            "x": "42"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X2S007G8Z1FE26WYYMM24",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555077794,
+            "endTime": 1794555078277
+          },
+          {
+            "id": "01M79X2S0C55CX7ZXKDA30RKDM",
+            "refId": "1<2",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555077815,
+            "endTime": 1794555078276
+          },
+          {
+            "id": "01M79X2S0MSFTE273J05Q31RHS",
+            "refId": "1<3",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555077799,
+            "endTime": 1794555078355
+          },
+          {
+            "id": "01M79X2RF5VSB7172AHHEDYRFZ",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555077586,
+            "endTime": 1794555083480
+          },
+          {
+            "id": "01M79X2RF5FRBV089FJ0PZ2N5G",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555083558,
+            "endTime": 1794555084720
+          }
+        ],
+        "executionSha256": "51a163f0cab20726ba7c01bce23236cc8e1459341324b909177fad9bc95a47dc"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X3ANG4MHNPYKFGJ1P815C",
+        "application": "refapp",
+        "name": "pre-expression-fail-default",
+        "status": "TERMINAL",
+        "startTime": 1794555095850,
+        "endTime": 1794555096585,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X3AX8SCYK6Y36Z73Q0PA7",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555096090,
+            "endTime": 1794555096354
+          },
+          {
+            "id": "01M79X3ANG1T0G4EY4H5JXTWRA",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555095950,
+            "endTime": 1794555096443
+          },
+          {
+            "id": "01M79X3ANG7G2QBTNZJK1QGHK7",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "1362c286e75bbcee60c1ce68b712fc120202760e48d5f05759cf1e0fc29b0401"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X3Q53YFP29AW1EBCEJMTR",
+        "application": "refapp",
+        "name": "pre-expression-fail-failpipeline-true",
+        "status": "TERMINAL",
+        "startTime": 1794555108701,
+        "endTime": 1794555109562,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X3QG2ZJ5SEHB5TH110XSE",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555109010,
+            "endTime": 1794555109389
+          },
+          {
+            "id": "01M79X3Q55BHYG770S3VF7EW3D",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555108830,
+            "endTime": 1794555109473
+          },
+          {
+            "id": "01M79X3Q55W7C7BCRQ7T0WJPC2",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "8ef2346af1e2db9887d463eefcec90ba84d670f5f762040b6569f826517bd705"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X40S228EYX1RX4K267JVD",
+        "application": "refapp",
+        "name": "pre-expression-fail-failpipeline-false",
+        "status": "SUCCEEDED",
+        "startTime": 1794555118476,
+        "endTime": 1794555119110,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X40ZTBM7GS2D8YMMVN5V8",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555118652,
+            "endTime": 1794555118938
+          },
+          {
+            "id": "01M79X40S23ZNPTNYV5H6ZPXZJ",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555118572,
+            "endTime": 1794555119023
+          },
+          {
+            "id": "01M79X40S25AS1YTP8H9YNC197",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "b97ea5430b2cd92e08d94b28ec0f0f14212c79a1066617adb116531bca342d23"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X4AAQS12Y55820EPJ7AXB",
+        "application": "refapp",
+        "name": "pre-expression-fail-no-message",
+        "status": "TERMINAL",
+        "startTime": 1794555128264,
+        "endTime": 1794555128745,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X4AG7X5N4Z7VV8Z7RM1Z1",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555128382,
+            "endTime": 1794555128621
+          },
+          {
+            "id": "01M79X4AAVR67BTYDM4KJC3FQR",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555128322,
+            "endTime": 1794555128683
+          },
+          {
+            "id": "01M79X4AAVBBZJNM4S7E1ZH0D4",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "413f500d8e941891422d95c1e82eff638ca4e12b10969f17c95fae18b3f7f780"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X4NGT2712WQNM76Z8F8R5",
+        "application": "refapp",
+        "name": "pre-expression-several-one-fails",
+        "status": "TERMINAL",
+        "startTime": 1794555139847,
+        "endTime": 1794555141024,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": "42"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X4NW6WZYQVF46EBQS2HMX",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555140271,
+            "endTime": 1794555140696
+          },
+          {
+            "id": "01M79X4NWAHMW381KF1G53AAD6",
+            "refId": "1<2",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555140315,
+            "endTime": 1794555140809
+          },
+          {
+            "id": "01M79X4NWB7QWQKCPQ4NY8KHR0",
+            "refId": "1<3",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555140293,
+            "endTime": 1794555140823
+          },
+          {
+            "id": "01M79X4NGVGE884JJVXDD5ADPV",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555139933,
+            "endTime": 1794555140931
+          },
+          {
+            "id": "01M79X4NGVN3F7HV3FAA7BVG7E",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "09ae438a6c4be41cb4b5e812c6bd102afd5ee59c28630e2e7fa02c05eee2e5d3"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X4YW1R6HQWCHM1T13SQFM",
+        "application": "refapp",
+        "name": "pre-expression-delimiters-pass",
+        "status": "SUCCEEDED",
+        "startTime": 1794555149382,
+        "endTime": 1794555151454,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "yes",
+            "x": "42"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X4Z5XYNP5XE2YH7VTJKMH",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555149582,
+            "endTime": 1794555149912
+          },
+          {
+            "id": "01M79X4YW5FHKJQD9W09RRH4P9",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555149484,
+            "endTime": 1794555150066
+          },
+          {
+            "id": "01M79X4YW53G5ZE5R28VDT9BGW",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555150182,
+            "endTime": 1794555151376
+          }
+        ],
+        "executionSha256": "6de4d1c83a93161d10f281f4cf34671ea20d0b144d0f26716f21c5654e8fa274"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X59M5TCCVY6NHF493NGGR",
+        "application": "refapp",
+        "name": "pre-expression-delimiters-fail",
+        "status": "TERMINAL",
+        "startTime": 1794555160282,
+        "endTime": 1794555160728,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X59RK3Z8GD7P92F3YBSCH",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555160390,
+            "endTime": 1794555160609
+          },
+          {
+            "id": "01M79X59M5NHNKPERE45PG02E5",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555160334,
+            "endTime": 1794555160668
+          },
+          {
+            "id": "01M79X59M5HVBA3D1HZ73EYF3G",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "a1ffcbec5e33beefd98287b2dbf765bcc8341fa1660a9f7c80834960c02c9996"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X5NB4BCKP547QTS501NJ5",
+        "application": "refapp",
+        "name": "pre-result-types",
+        "status": "SUCCEEDED",
+        "startTime": 1794555172378,
+        "endTime": 1794555181841,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "x": "42"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X5NRKBX3WJBH3T27Z7XFV",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555173940,
+            "endTime": 1794555177263
+          },
+          {
+            "id": "01M79X5NB7M59XHMW1PDAQS7FT",
+            "refId": "1",
+            "name": "Check bool-true",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555172549,
+            "endTime": 1794555179781
+          },
+          {
+            "id": "01M79X5NS8E8BWVG7JER8H3F3M",
+            "refId": "10<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555174074,
+            "endTime": 1794555177472
+          },
+          {
+            "id": "01M79X5NB7PGZGEBXFPACV05BX",
+            "refId": "10",
+            "name": "Check map",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555172533,
+            "endTime": 1794555179021
+          },
+          {
+            "id": "01M79X5NRKR6CCGCEN84KYPC9P",
+            "refId": "11<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555173875,
+            "endTime": 1794555176212
+          },
+          {
+            "id": "01M79X5NB7ZJNYCWK5483XSRJN",
+            "refId": "11",
+            "name": "Check list",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555172537,
+            "endTime": 1794555177430
+          },
+          {
+            "id": "01M79X5NX5TRPDNGNQMEETM8XV",
+            "refId": "12<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555173813,
+            "endTime": 1794555176866
+          },
+          {
+            "id": "01M79X5NB7XKK58RW8H8WBJXMX",
+            "refId": "12",
+            "name": "Check comparison",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555172598,
+            "endTime": 1794555179691
+          },
+          {
+            "id": "01M79X5NV4XXTG0P6ZXTMS3DD7",
+            "refId": "13<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555173935,
+            "endTime": 1794555177506
+          },
+          {
+            "id": "01M79X5NB7VFW4HM5WNH4361MD",
+            "refId": "13",
+            "name": "Check toBoolean",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555172589,
+            "endTime": 1794555181050
+          },
+          {
+            "id": "01M79X5NY0X8FY8RJ3Z9T8WTDJ",
+            "refId": "14<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555173958,
+            "endTime": 1794555177284
+          },
+          {
+            "id": "01M79X5NB73K9NHRYHXW8FANJV",
+            "refId": "14",
+            "name": "Check delims-true",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555172598,
+            "endTime": 1794555180031
+          },
+          {
+            "id": "01M79X5NVWZTE58ZSME6VTE7PY",
+            "refId": "15<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555173883,
+            "endTime": 1794555176953
+          },
+          {
+            "id": "01M79X5NB74R0TYTS73SMMWTXV",
+            "refId": "15",
+            "name": "Check delims-string-true",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555172628,
+            "endTime": 1794555179027
+          },
+          {
+            "id": "01M79X5NSVC602A90V0MDHEY1T",
+            "refId": "16<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555173704,
+            "endTime": 1794555176214
+          },
+          {
+            "id": "01M79X5NB73BQMY0A5MADEDZRK",
+            "refId": "16",
+            "name": "Check delims-comparison",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555172584,
+            "endTime": 1794555179017
+          },
+          {
+            "id": "01M79X5NWT8FGNHQTJY9W0ZE8S",
+            "refId": "17<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555173874,
+            "endTime": 1794555176165
+          },
+          {
+            "id": "01M79X5NB7Q6PQS0Q857YV00HD",
+            "refId": "17",
+            "name": "Check delims-false",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555172595,
+            "endTime": 1794555177421
+          },
+          {
+            "id": "01M79X5NVM98NMG7ZBJVP2M6YD",
+            "refId": "18<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555173935,
+            "endTime": 1794555178019
+          },
+          {
+            "id": "01M79X5NB8TZXMPXVG3ZKA9KNC",
+            "refId": "18",
+            "name": "Check undefined",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555172587,
+            "endTime": 1794555180280
+          },
+          {
+            "id": "01M79X5NXE0KFDC58SE94F5E4F",
+            "refId": "19<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555174008,
+            "endTime": 1794555177596
+          },
+          {
+            "id": "01M79X5NB865EJQMC4J4TTP9PG",
+            "refId": "19",
+            "name": "Check undefined-root",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555172715,
+            "endTime": 1794555180956
+          },
+          {
+            "id": "01M79X5NXJGE899Y0RMPMR63DV",
+            "refId": "2<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555173901,
+            "endTime": 1794555176162
+          },
+          {
+            "id": "01M79X5NB77CKHERY4N53ABMZG",
+            "refId": "2",
+            "name": "Check bool-false",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555172725,
+            "endTime": 1794555177429
+          },
+          {
+            "id": "01M79X5PFKZ64118YHCFVTYJR1",
+            "refId": "20<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555174086,
+            "endTime": 1794555178026
+          },
+          {
+            "id": "01M79X5NB9X6MNJVBNGS8MDKJW",
+            "refId": "20",
+            "name": "Check syntax-error",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555173049,
+            "endTime": 1794555180628
+          },
+          {
+            "id": "01M79X5P0THGXTQ7CVTVZR2XEM",
+            "refId": "21<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555174007,
+            "endTime": 1794555177994
+          },
+          {
+            "id": "01M79X5NB968YDHPM6FSEXE2A5",
+            "refId": "21",
+            "name": "Check empty",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555172713,
+            "endTime": 1794555180273
+          },
+          {
+            "id": "01M79X5P8SXPPBA8Q6X7PJV76F",
+            "refId": "22<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555174183,
+            "endTime": 1794555177995
+          },
+          {
+            "id": "01M79X5NB9WW86RPFSB774G3VZ",
+            "refId": "22",
+            "name": "Check missing-param",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555172869,
+            "endTime": 1794555180109
+          },
+          {
+            "id": "01M79X5PG0DR5BB27FE7YX7W0Y",
+            "refId": "3<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555174165,
+            "endTime": 1794555177533
+          },
+          {
+            "id": "01M79X5NB7SM247ACJ8FSTVAQ2",
+            "refId": "3",
+            "name": "Check string-true",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555172902,
+            "endTime": 1794555181137
+          },
+          {
+            "id": "01M79X5P67QZ3QFSXAJ0Q0V101",
+            "refId": "4<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555174028,
+            "endTime": 1794555176951
+          },
+          {
+            "id": "01M79X5NB7PPQ0VW3J8JKMACDS",
+            "refId": "4",
+            "name": "Check string-TRUE",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555172899,
+            "endTime": 1794555179971
+          },
+          {
+            "id": "01M79X5P9J1RJKSWMCY5JJR5TV",
+            "refId": "5<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555174217,
+            "endTime": 1794555178019
+          },
+          {
+            "id": "01M79X5NB759YYNZHRA9G06BET",
+            "refId": "5",
+            "name": "Check string-false",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555173079,
+            "endTime": 1794555180629
+          },
+          {
+            "id": "01M79X5P8N4643GJSA51ZTBQKX",
+            "refId": "6<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555174068,
+            "endTime": 1794555177532
+          },
+          {
+            "id": "01M79X5NB7EZ7ET8BTYZNQFKB8",
+            "refId": "6",
+            "name": "Check string-yes",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555172984,
+            "endTime": 1794555179503
+          },
+          {
+            "id": "01M79X5PZDT8BYWDMDWSMEMQ51",
+            "refId": "7<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555174181,
+            "endTime": 1794555177511
+          },
+          {
+            "id": "01M79X5NB7SF5Z24P0EDQ4H1VJ",
+            "refId": "7",
+            "name": "Check int-1",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555173810,
+            "endTime": 1794555179758
+          },
+          {
+            "id": "01M79X5PZQCHB1PAA1XNWQVAG0",
+            "refId": "8<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555175069,
+            "endTime": 1794555181018
+          },
+          {
+            "id": "01M79X5NB7SKP4SEZ14HH1BN0C",
+            "refId": "8",
+            "name": "Check int-0",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555173788,
+            "endTime": 1794555181557
+          },
+          {
+            "id": "01M79X5Q1E9878SSW470FSHESJ",
+            "refId": "9<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555174195,
+            "endTime": 1794555177993
+          },
+          {
+            "id": "01M79X5NB720SK0GAC0S76S0FQ",
+            "refId": "9",
+            "name": "Check null",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555173900,
+            "endTime": 1794555180178
+          },
+          {
+            "id": "01M79X5PYWNNND6N7S4VEWM74T",
+            "refId": "99<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555174305,
+            "endTime": 1794555178923
+          },
+          {
+            "id": "01M79X5NB9ADSASQAFVB6CTZE9",
+            "refId": "99",
+            "name": "Check no expression key",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555173790,
+            "endTime": 1794555181058
+          }
+        ],
+        "executionSha256": "5261f5af9b228f4af4c65492a491d8f8655634ba8a7f9a9060039bcdfaa62682"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X69Z5HVG533F7M71QTD47",
+        "application": "refapp",
+        "name": "pre-contexts",
+        "status": "SUCCEEDED",
+        "startTime": 1794555193461,
+        "endTime": 1794555204990,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "yes"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X69Z64E891VHW5J9BVCQQ",
+            "refId": "1",
+            "name": "Wait first",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555193546,
+            "endTime": 1794555194732
+          },
+          {
+            "id": "01M79X69Z65ZBBZGCCR42PA1ZE",
+            "refId": "2",
+            "name": "Notify sink",
+            "type": "webhook",
+            "status": "SUCCEEDED",
+            "startTime": 1794555194810,
+            "endTime": 1794555197047
+          },
+          {
+            "id": "01M79X6DNZ9HY8ECS0YGEZN64J",
+            "refId": "3<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555197295,
+            "endTime": 1794555198211
+          },
+          {
+            "id": "01M79X6DP2P4VDHRMF0W2YN8K3",
+            "refId": "3<2",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555197300,
+            "endTime": 1794555198215
+          },
+          {
+            "id": "01M79X6DP3JYSRKX4E6WYYK44D",
+            "refId": "3<3",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555197296,
+            "endTime": 1794555198200
+          },
+          {
+            "id": "01M79X6DP371QH0G6B6W3X35A8",
+            "refId": "3<4",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555197295,
+            "endTime": 1794555198284
+          },
+          {
+            "id": "01M79X6DP3SA30NBWFK3DPBHC6",
+            "refId": "3<5",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555197341,
+            "endTime": 1794555198404
+          },
+          {
+            "id": "01M79X6DP3EBVX645KTY0XNJXW",
+            "refId": "3<6",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555197372,
+            "endTime": 1794555198497
+          },
+          {
+            "id": "01M79X6DP3C9WH5YRDJG888SYE",
+            "refId": "3<7",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555197379,
+            "endTime": 1794555198399
+          },
+          {
+            "id": "01M79X69Z652SMG79DJPDQV8V7",
+            "refId": "3",
+            "name": "Check contexts",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555197111,
+            "endTime": 1794555203517
+          },
+          {
+            "id": "01M79X69Z6GWAZ2Y29J06GN74J",
+            "refId": "4",
+            "name": "After",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555203703,
+            "endTime": 1794555204936
+          }
+        ],
+        "executionSha256": "fd63d7dbe66c354a4f0366e9d0ce76c4c24a21e95ad017cb22319933fd02dd74"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X6XGQV21Q19Q0T0BX34G0",
+        "application": "refapp",
+        "name": "pre-stage-enabled-false",
+        "status": "SUCCEEDED",
+        "startTime": 1794555213442,
+        "endTime": 1794555215091,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "yes",
+            "x": "42"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X6XGRBFX2R3X6ZZPSZVTN",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "SKIPPED",
+            "startTime": null,
+            "endTime": 1794555213785
+          },
+          {
+            "id": "01M79X6XGRAA52FWV6QWFZQWFG",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555213849,
+            "endTime": 1794555215024
+          }
+        ],
+        "executionSha256": "dfdfacceb5e3321c588bd6af9b3a8bd027ee0760726fe7bbf2b2930120fb6872"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X791NN93HVFHFBPD624Q6",
+        "application": "refapp",
+        "name": "pre-precondition-continue-pipeline",
+        "status": "SUCCEEDED",
+        "startTime": 1794555225217,
+        "endTime": 1794555227717,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X796HST7MK4WKF0420N2W",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "FAILED_CONTINUE",
+            "startTime": 1794555225853,
+            "endTime": 1794555226296
+          },
+          {
+            "id": "01M79X791N5E2FBGYKEWT2HJKC",
+            "refId": "1",
+            "name": "Check gate",
+            "type": "checkPreconditions",
+            "status": "FAILED_CONTINUE",
+            "startTime": 1794555225290,
+            "endTime": 1794555226357
+          },
+          {
+            "id": "01M79X791NRFHVDBH3R8FB24C0",
+            "refId": "2",
+            "name": "After gate",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555226463,
+            "endTime": 1794555227663
+          }
+        ],
+        "executionSha256": "a5d90f2187ed24ce656c2da7542c85267c458b70962bacceeea08970ed1e7765"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+        "application": "refapp",
+        "name": "pre-stage-level-flags",
+        "status": "TERMINAL",
+        "startTime": 1794555238023,
+        "endTime": 1794555239887,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X7NPSAW2QAAAGHVDQ4EDD",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "FAILED_CONTINUE",
+            "startTime": 1794555238174,
+            "endTime": 1794555238511
+          },
+          {
+            "id": "01M79X7NG05SFPJG07NN683QQ2",
+            "refId": "1",
+            "name": "Gate with stage-level continuePipeline",
+            "type": "checkPreconditions",
+            "status": "FAILED_CONTINUE",
+            "startTime": 1794555238085,
+            "endTime": 1794555238607
+          },
+          {
+            "id": "01M79X7NPNFTN0EAMSSN378NRS",
+            "refId": "2<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555238174,
+            "endTime": 1794555238532
+          },
+          {
+            "id": "01M79X7NG00YRMT43CHPXGT279",
+            "refId": "2",
+            "name": "Gate with stage-level completeOtherBranches",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555238081,
+            "endTime": 1794555238614
+          },
+          {
+            "id": "01M79X7NG06R07EDQ72JZXYMGK",
+            "refId": "3",
+            "name": "After 1",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555238667,
+            "endTime": 1794555239835
+          },
+          {
+            "id": "01M79X7NG0VC1BCTVDV8W2H6GK",
+            "refId": "4",
+            "name": "After 2",
+            "type": "wait",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "ae6050d068cfb0ed55ca3066a1ddbf37e38e1818c372031aa917adaed71e4567"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X7ZZXPQ2D65Z6DB03056W",
+        "application": "refapp",
+        "name": "pre-complete-other",
+        "status": "TERMINAL",
+        "startTime": 1794555248789,
+        "endTime": 1794555259122,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X80764JG9FKGXGWCJMJ6G",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555248947,
+            "endTime": 1794555249329
+          },
+          {
+            "id": "01M79X7ZZY14YZW05PKYN54P6F",
+            "refId": "1",
+            "name": "Failing gate",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555248862,
+            "endTime": 1794555249401
+          },
+          {
+            "id": "01M79X7ZZYJDVVTEQ7CZXJJ9DR",
+            "refId": "2",
+            "name": "Parallel branch",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555248862,
+            "endTime": 1794555259009
+          },
+          {
+            "id": "01M79X7ZZY4YDNGJZGXGKZ00YP",
+            "refId": "3",
+            "name": "Join",
+            "type": "wait",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "fd7fd3d37344d9df8e90e378053a6c686e341f22a158d85cee6ad86f18c4d758"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X8NHVE7TSQWWA1AV631KP",
+        "application": "refapp",
+        "name": "pre-parallel-default",
+        "status": "TERMINAL",
+        "startTime": 1794555271178,
+        "endTime": 1794555271682,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79X8P2M25NFPZAS7HF8TD2H",
+            "refId": "1<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555271314,
+            "endTime": 1794555271552
+          },
+          {
+            "id": "01M79X8NHVCV21V7893C0T9WW6",
+            "refId": "1",
+            "name": "Failing gate",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555271247,
+            "endTime": 1794555271616
+          },
+          {
+            "id": "01M79X8NHVHYSR193N8QYBDVQN",
+            "refId": "2",
+            "name": "Parallel branch",
+            "type": "wait",
+            "status": "CANCELED",
+            "startTime": 1794555271246,
+            "endTime": 1794555271918
+          },
+          {
+            "id": "01M79X8NHVYYBSPW4Z1D9QACEZ",
+            "refId": "3",
+            "name": "Join",
+            "type": "wait",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "10e4c15c5800b5b0474a27c1cd5fef30cdf72e49b85a12f7e53a18d26e38c7cb"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X8ZNTXV578MMTE2SNKM2B",
+        "application": "refapp",
+        "name": "pre-stage-status",
+        "status": "SUCCEEDED",
+        "startTime": 1794555281243,
+        "endTime": 1794555285331,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79X8ZNWRXKVND4F3YAFZDZN",
+            "refId": "1",
+            "name": "Wait first",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555281332,
+            "endTime": 1794555282510
+          },
+          {
+            "id": "01M79X9158BTVQJ3X5B0SAVSWX",
+            "refId": "2<1",
+            "name": "Check precondition (stageStatus)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555282671,
+            "endTime": 1794555283194
+          },
+          {
+            "id": "01M79X8ZNYDAYVX44ZD91WFXZT",
+            "refId": "2",
+            "name": "Check stage status pass",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555282587,
+            "endTime": 1794555284083
+          },
+          {
+            "id": "01M79X9155Q6WRVZ4XEWM4ZXFB",
+            "refId": "3<1",
+            "name": "Check precondition (stageStatus)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555282713,
+            "endTime": 1794555284969
+          },
+          {
+            "id": "01M79X8ZNYXENZTTP807TX8MXM",
+            "refId": "3",
+            "name": "Check stage status fail",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555282589,
+            "endTime": 1794555285260
+          },
+          {
+            "id": "01M79X9156RZD616VT3ZNT3PF1",
+            "refId": "4<1",
+            "name": "Check precondition (stageStatus)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555282718,
+            "endTime": 1794555284951
+          },
+          {
+            "id": "01M79X8ZNYPZP4VRKTZC8VJPHY",
+            "refId": "4",
+            "name": "Check stage status unknown stage",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555282590,
+            "endTime": 1794555285266
+          },
+          {
+            "id": "01M79X8ZNYGB9ST100HRDQD0NQ",
+            "refId": "5",
+            "name": "After",
+            "type": "wait",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "9f575d515a7d7325d5891b91862296b10af164e43f321d8ace8c78870219aebf"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X9C2GAQVF5FSZPT35MWQS",
+        "application": "refapp",
+        "name": "pre-cluster-size",
+        "status": "SUCCEEDED",
+        "startTime": 1794555293860,
+        "endTime": 1794555324396,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79X9C2G8XAZTRCETKXEK47Y",
+            "refId": "1",
+            "name": "Deploy web",
+            "type": "deployManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555293925,
+            "endTime": 1794555322181
+          },
+          {
+            "id": "01M79XA7XMN0DH79MEH95S67YT",
+            "refId": "2<1",
+            "name": "Check precondition (clusterSize)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555322390,
+            "endTime": 1794555323229
+          },
+          {
+            "id": "01M79X9C2GRZ2CFDY7DXSDAVSX",
+            "refId": "2",
+            "name": "Check cluster size",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555322276,
+            "endTime": 1794555323312
+          },
+          {
+            "id": "01M79XA7XKD3D1R4YMY2ST1ZWT",
+            "refId": "3<1",
+            "name": "Check precondition (clusterSize)",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555322390,
+            "endTime": 1794555324252
+          },
+          {
+            "id": "01M79X9C2HXN2P74D4N0QQ6KEC",
+            "refId": "3",
+            "name": "Check cluster size with moniker",
+            "type": "checkPreconditions",
+            "status": "STOPPED",
+            "startTime": 1794555322274,
+            "endTime": 1794555324325
+          },
+          {
+            "id": "01M79X9C2HC7PN7V5E6DFAEWZY",
+            "refId": "4",
+            "name": "After",
+            "type": "wait",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "77317ebdcc24d7c54908ed68830ce094a819a5ac9e38eb58ba2fb961e0afd03f"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XBB8XH4RP5PHPSXMS8Y8S",
+        "application": "refapp",
+        "name": "pre-template-gated",
+        "status": "SUCCEEDED",
+        "startTime": 1794555359131,
+        "endTime": 1794555397262,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "allow": "true"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79XBB95TFZ1W80SHTNQ2APN",
+            "refId": "deployA",
+            "name": "Deploy to account A",
+            "type": "deployManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555362601,
+            "endTime": 1794555395985
+          },
+          {
+            "id": "01M79XBB95904GZPEW26EYXKPX",
+            "refId": "deployB",
+            "name": "Deploy to account B",
+            "type": "deployManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555362616,
+            "endTime": 1794555396122
+          },
+          {
+            "id": "01M79XBCP1SDFVNAZ6DNJ3EY22",
+            "refId": "gate<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555360326,
+            "endTime": 1794555361888
+          },
+          {
+            "id": "01M79XBB93CQCJQNHKSS0ES50K",
+            "refId": "gate",
+            "name": "Gate deploys",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555359675,
+            "endTime": 1794555362166
+          },
+          {
+            "id": "01M79XCG753THH6ERJGSVF3E2A",
+            "refId": "verify<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555396487,
+            "endTime": 1794555396927
+          },
+          {
+            "id": "01M79XBB96D02M3KZK665P8XYR",
+            "refId": "verify",
+            "name": "Verify deploys",
+            "type": "checkPreconditions",
+            "status": "SUCCEEDED",
+            "startTime": 1794555396270,
+            "endTime": 1794555397106
+          }
+        ],
+        "executionSha256": "4f38749ab014db5a38688ac8990691afab00e8cf479b1e89da605dc3142f2009"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XD66VEB7PH47D6QX2GJA1",
+        "application": "refapp",
+        "name": "pre-template-gated",
+        "status": "TERMINAL",
+        "startTime": 1794555419436,
+        "endTime": 1794555420323,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "allow": "false"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79XD674M0XB7DHSQ0M4RCR9",
+            "refId": "deployA",
+            "name": "Deploy to account A",
+            "type": "deployManifest",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          },
+          {
+            "id": "01M79XD67450KETER3QY9SASM6",
+            "refId": "deployB",
+            "name": "Deploy to account B",
+            "type": "deployManifest",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          },
+          {
+            "id": "01M79XD6YH29RGJG7RHGM8DQP8",
+            "refId": "gate<1",
+            "name": "Check precondition (expression)",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555419702,
+            "endTime": 1794555420173
+          },
+          {
+            "id": "01M79XD671Q6QFJFW0XHZ63B1A",
+            "refId": "gate",
+            "name": "Gate deploys",
+            "type": "checkPreconditions",
+            "status": "TERMINAL",
+            "startTime": 1794555419538,
+            "endTime": 1794555420246
+          },
+          {
+            "id": "01M79XD674NV1X487PVH2TSMD4",
+            "refId": "verify",
+            "name": "Verify deploys",
+            "type": "checkPreconditions",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "a6c992c0e33fe06370ce2dd3718ad92f6ce7281ef17cd25366ca0d5655d5612e"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XDJK15V02PJ9W178VPZX9",
+        "application": "refapp",
+        "name": "wait-short",
+        "status": "SUCCEEDED",
+        "startTime": 1794555431720,
+        "endTime": 1794555435181,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79XDJK2DVMZT4G8AG40N81D",
+            "refId": "1",
+            "name": "Short wait",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555431774,
+            "endTime": 1794555435108
+          }
+        ],
+        "executionSha256": "69cbebccdae0b9e7149e443453fc3d2e7a30e4456eef77f14bc3d537ca82d5af"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XDZG3NS58B3P2Q565DT8W",
+        "application": "refapp",
+        "name": "wait-expression",
+        "status": "SUCCEEDED",
+        "startTime": 1794555444881,
+        "endTime": 1794555449573,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "seconds": "2"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79XDZG45MF5NNJMJZ0FG5PS",
+            "refId": "1",
+            "name": "Wait from parameter",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555445021,
+            "endTime": 1794555447186
+          },
+          {
+            "id": "01M79XDZG4CXE81WK4NKVC7GG9",
+            "refId": "2",
+            "name": "Wait from string parameter",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555447332,
+            "endTime": 1794555449516
+          }
+        ],
+        "executionSha256": "f513d08fdc8c9fca3f1a42986c102dd884c30ef1a01b43023f445bd1f429faa3"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XEEFWKWCEBNCY44JFEQVY",
+        "application": "refapp",
+        "name": "wait-skip",
+        "status": "SUCCEEDED",
+        "startTime": 1794555460219,
+        "endTime": 1794555469012,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79XEEFWEKYV858FY35FWKFT",
+            "refId": "1",
+            "name": "Long wait",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555460315,
+            "endTime": 1794555467715
+          },
+          {
+            "id": "01M79XEEFX9X6P9Q9CYMS0T74D",
+            "refId": "2",
+            "name": "After",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555467735,
+            "endTime": 1794555468947
+          }
+        ],
+        "executionSha256": "b2a37f83473d9bcd927ace252b6706229f2718c22c8bc1a3b52d1c542b84b676"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XF0FB03VNCJNAMB3TCSCT",
+        "application": "refapp",
+        "name": "wait-zero",
+        "status": "SUCCEEDED",
+        "startTime": 1794555478650,
+        "endTime": 1794555479549,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79XF0FB90YPKJNAZ1JNRG36",
+            "refId": "1",
+            "name": "Zero wait",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555478713,
+            "endTime": 1794555479040
+          },
+          {
+            "id": "01M79XF0FBYKFHJ2PZK95RZ2ZZ",
+            "refId": "2",
+            "name": "No waitTime",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794555479107,
+            "endTime": 1794555479439
+          }
+        ],
+        "executionSha256": "11140d19b676ff0290db3e03cc90d714bc4776d5658c4ef615f11b0667c9df8a"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XFDJHSV7ZKESW523767JE",
+        "application": "refapp",
+        "name": "mj-continue",
+        "status": "SUCCEEDED",
+        "startTime": 1794555492205,
+        "endTime": 1794555505176,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-mj-1"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79XFDJHR332RF6HWWW1F46F",
+            "refId": "1",
+            "name": "Approve release",
+            "type": "manualJudgment",
+            "status": "SUCCEEDED",
+            "startTime": 1794555494391,
+            "endTime": 1794555502095
+          },
+          {
+            "id": "01M79XFDJQPCMF1QAZ4AE9WYKX",
+            "refId": "2",
+            "name": "Read judgment",
+            "type": "evaluateVariables",
+            "status": "SUCCEEDED",
+            "startTime": 1794555503686,
+            "endTime": 1794555504418
+          },
+          {
+            "id": "01M79XFDJRVM99KAJFCNRWA76J",
+            "refId": "3",
+            "name": "Notify approved",
+            "type": "webhook",
+            "status": "SUCCEEDED",
+            "startTime": 1794555504526,
+            "endTime": 1794555505130
+          }
+        ],
+        "executionSha256": "3378a263164c23cf00393bf3f0e97e371132155734c5a0255512fd2e8d62a046"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XG8HEKE7MPZM6TARCXS07",
+        "application": "refapp",
+        "name": "mj-stop",
+        "status": "TERMINAL",
+        "startTime": 1794555519818,
+        "endTime": 1794555526459,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-mj-2"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79XG8HGB9KS5HN6NF6497PV",
+            "refId": "1",
+            "name": "Approve release",
+            "type": "manualJudgment",
+            "status": "TERMINAL",
+            "startTime": 1794555519890,
+            "endTime": 1794555526331
+          },
+          {
+            "id": "01M79XG8HGKQMX6CXVP2679MTE",
+            "refId": "2",
+            "name": "Read judgment",
+            "type": "evaluateVariables",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          },
+          {
+            "id": "01M79XG8HHWXKDSCRHF6RNSZAP",
+            "refId": "3",
+            "name": "Notify approved",
+            "type": "webhook",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "98eb8745e17e6a5a3ecc12d5d44b9b8c39524622438c4f16a132621bc794693b"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XGV7M3RND43A69S1Z2APR",
+        "application": "refapp",
+        "name": "mj-stop-nofail",
+        "status": "SUCCEEDED",
+        "startTime": 1794555538930,
+        "endTime": 1794555545899,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-mj-3"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79XGV7NTQQXSP31VK0Q9VND",
+            "refId": "1",
+            "name": "Approve release",
+            "type": "manualJudgment",
+            "status": "STOPPED",
+            "startTime": 1794555539034,
+            "endTime": 1794555545827
+          },
+          {
+            "id": "01M79XGV7NZ46Q11CSAXTHF9JC",
+            "refId": "2",
+            "name": "Read judgment",
+            "type": "evaluateVariables",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          },
+          {
+            "id": "01M79XGV7NM02VNV8W692H1N9W",
+            "refId": "3",
+            "name": "Notify approved",
+            "type": "webhook",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "bc739fdae0bb0410f6c659857c6344b682a49e6ee6ebefdc8732c050552e7a9e"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XHF46F27RFQ0EP50G09WX",
+        "application": "refapp",
+        "name": "mj-no-inputs",
+        "status": "SUCCEEDED",
+        "startTime": 1794555559503,
+        "endTime": 1794555570787,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79XHF4ABDJXA06BDYV0XJ5Z",
+            "refId": "1",
+            "name": "Approve release",
+            "type": "manualJudgment",
+            "status": "SUCCEEDED",
+            "startTime": 1794555559772,
+            "endTime": 1794555568132
+          },
+          {
+            "id": "01M79XHF4BW85J37WHVZA0B5F5",
+            "refId": "2",
+            "name": "Read judgment",
+            "type": "evaluateVariables",
+            "status": "SUCCEEDED",
+            "startTime": 1794555568929,
+            "endTime": 1794555570637
+          }
+        ],
+        "executionSha256": "da52fea4dbbf4556671a0408fa585f5806fd749fd5aee3278e07dbf32d2e6830"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XJ6AD81AZBCQR0C9B01FB",
+        "application": "refapp",
+        "name": "mj-cancel",
+        "status": "CANCELED",
+        "startTime": 1794555583323,
+        "endTime": 1794555592632,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-mj-4"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79XJ6AEFV26YZ14H6C3MCWB",
+            "refId": "1",
+            "name": "Approve release",
+            "type": "manualJudgment",
+            "status": "CANCELED",
+            "startTime": 1794555583436,
+            "endTime": 1794555592515
+          },
+          {
+            "id": "01M79XJ6AECCKFVDNXMEF7VYQ7",
+            "refId": "2",
+            "name": "Read judgment",
+            "type": "evaluateVariables",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          },
+          {
+            "id": "01M79XJ6AEZB0NJGVNBD98X94T",
+            "refId": "3",
+            "name": "Notify approved",
+            "type": "webhook",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "e1d83da11044fc729d3efe1b2aff75b8840ff5026b4c309faf05298b492b9658"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XJZAHP0MAGHSW00HTF5XC",
+        "application": "refapp",
+        "name": "find-static",
+        "status": "SUCCEEDED",
+        "startTime": 1794555609081,
+        "endTime": 1794555700913,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+            "refId": "1",
+            "name": "Deploy base",
+            "type": "deployManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555609224,
+            "endTime": 1794555663257
+          },
+          {
+            "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+            "refId": "2",
+            "name": "Find web artifacts",
+            "type": "findArtifactsFromResource",
+            "status": "SUCCEEDED",
+            "startTime": 1794555663383,
+            "endTime": 1794555672402
+          },
+          {
+            "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+            "refId": "3",
+            "name": "Find configmap artifacts",
+            "type": "findArtifactsFromResource",
+            "status": "SUCCEEDED",
+            "startTime": 1794555663385,
+            "endTime": 1794555671836
+          },
+          {
+            "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+            "refId": "4",
+            "name": "Find dynamic newest configmap",
+            "type": "findArtifactsFromResource",
+            "status": "SUCCEEDED",
+            "startTime": 1794555663402,
+            "endTime": 1794555676151
+          },
+          {
+            "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+            "refId": "5",
+            "name": "Read found artifacts",
+            "type": "evaluateVariables",
+            "status": "SUCCEEDED",
+            "startTime": 1794555676619,
+            "endTime": 1794555677114
+          },
+          {
+            "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+            "refId": "6",
+            "name": "Deploy using found image",
+            "type": "deployManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555677289,
+            "endTime": 1794555700861
+          }
+        ],
+        "executionSha256": "4bdfab383ca5da3d1bbfff6f10e04d4b19e99f206c811483233f154407a1dc31"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XP4V6X8VZ114MYZARBDTR",
+        "application": "refapp",
+        "name": "find-missing",
+        "status": "TERMINAL",
+        "startTime": 1794555712895,
+        "endTime": 1794555744834,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79XP4V6KT7RJPZJRAT2APZB",
+            "refId": "1",
+            "name": "Find missing resource",
+            "type": "findArtifactsFromResource",
+            "status": "TERMINAL",
+            "startTime": 1794555713319,
+            "endTime": 1794555744777
+          }
+        ],
+        "executionSha256": "fb13d1a39957b1e22f0e3ed41ee38e84bee1f9ce5ff4fafd057f03c4b6dceddb"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XQG9DH53KZ0YP87JHEX44",
+        "application": "refapp",
+        "name": "patch-strategies",
+        "status": "SUCCEEDED",
+        "startTime": 1794555756998,
+        "endTime": 1794555874114,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "rev": "r-patch-1"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+            "refId": "1",
+            "name": "Deploy base",
+            "type": "deployManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555757068,
+            "endTime": 1794555796527
+          },
+          {
+            "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+            "refId": "2",
+            "name": "Patch strategic",
+            "type": "patchManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555796668,
+            "endTime": 1794555809755
+          },
+          {
+            "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+            "refId": "3",
+            "name": "Patch merge",
+            "type": "patchManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555809819,
+            "endTime": 1794555823224
+          },
+          {
+            "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+            "refId": "4",
+            "name": "Patch json",
+            "type": "patchManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555823461,
+            "endTime": 1794555834655
+          },
+          {
+            "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+            "refId": "5",
+            "name": "Patch legacy map body",
+            "type": "patchManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555834714,
+            "endTime": 1794555848235
+          },
+          {
+            "id": "01M79XQG9E9E0HN052EZ6V7G43",
+            "refId": "6",
+            "name": "Patch from artifact",
+            "type": "patchManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555848359,
+            "endTime": 1794555873033
+          },
+          {
+            "id": "01M79XQG9E2H02GW3489QHGV4D",
+            "refId": "7",
+            "name": "Read patch outputs",
+            "type": "evaluateVariables",
+            "status": "SUCCEEDED",
+            "startTime": 1794555873494,
+            "endTime": 1794555874052
+          }
+        ],
+        "executionSha256": "52293dedd835526f053b28c81110d27547cf5b27a842befb7a46a7c67fdaa33f"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XVFAYB8DS0ZATQXG8CF99",
+        "application": "refapp",
+        "name": "patch-missing",
+        "status": "TERMINAL",
+        "startTime": 1794555887135,
+        "endTime": 1794555894914,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79XVFAZDX7965CEH17QXVXC",
+            "refId": "1",
+            "name": "Patch missing object",
+            "type": "patchManifest",
+            "status": "TERMINAL",
+            "startTime": 1794555887220,
+            "endTime": 1794555894822
+          }
+        ],
+        "executionSha256": "e83e31b330a3c4c6c041da37bd649e2127439770cc6256078652938afe74d909"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XW2CPTS85JGF3GWB3V02B",
+        "application": "refapp",
+        "name": "patch-bad-json",
+        "status": "TERMINAL",
+        "startTime": 1794555906632,
+        "endTime": 1794555973245,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79XW2CPSXMA14QRPYY6WBKY",
+            "refId": "1",
+            "name": "Deploy base",
+            "type": "deployManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555906719,
+            "endTime": 1794555963833
+          },
+          {
+            "id": "01M79XW2CRP1TQDHSFZ3383938",
+            "refId": "2",
+            "name": "Patch json bad path",
+            "type": "patchManifest",
+            "status": "TERMINAL",
+            "startTime": 1794555964042,
+            "endTime": 1794555973191
+          }
+        ],
+        "executionSha256": "e966761ed8e498fa5df38410704da3c15b840810e3572d51eaf86dd34665c8b1"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XYFMJTQJA7XKZ83036P03",
+        "application": "refapp",
+        "name": "delete-static",
+        "status": "SUCCEEDED",
+        "startTime": 1794555985776,
+        "endTime": 1794556064157,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79XYFMKSTQSYY3FR603DM8B",
+            "refId": "1",
+            "name": "Deploy base",
+            "type": "deployManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794555985827,
+            "endTime": 1794556029777
+          },
+          {
+            "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+            "refId": "2",
+            "name": "Pause",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794556029885,
+            "endTime": 1794556032122
+          },
+          {
+            "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+            "refId": "3",
+            "name": "Delete deployment",
+            "type": "deleteManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794556032191,
+            "endTime": 1794556047410
+          },
+          {
+            "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+            "refId": "4",
+            "name": "Delete versioned configmap",
+            "type": "deleteManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794556047489,
+            "endTime": 1794556055977
+          },
+          {
+            "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+            "refId": "5",
+            "name": "Delete absent",
+            "type": "deleteManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794556056068,
+            "endTime": 1794556064010
+          }
+        ],
+        "executionSha256": "4208519fc1a820f5aa9f3ff3c9504dfe946a21eb9abe872d2422d6af4aceb785"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y1ANXXY3GPC77YHXVJNBM",
+        "application": "refapp",
+        "name": "delete-dynamic",
+        "status": "SUCCEEDED",
+        "startTime": 1794556079017,
+        "endTime": 1794556142355,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79Y1ANY6W3NBW23CN1DA0YT",
+            "refId": "1",
+            "name": "Deploy base",
+            "type": "deployManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794556079098,
+            "endTime": 1794556118473
+          },
+          {
+            "id": "01M79Y1ANYCKP40K12G457E8WW",
+            "refId": "2",
+            "name": "Delete by label",
+            "type": "deleteManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794556118530,
+            "endTime": 1794556132291
+          },
+          {
+            "id": "01M79Y1ANYT76A3ZH6DSB3QPAN",
+            "refId": "3",
+            "name": "Delete dynamic newest",
+            "type": "deleteManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794556132406,
+            "endTime": 1794556142313
+          }
+        ],
+        "executionSha256": "86a49fb95e58c82ad115cf9c44ee2c1391ebf44e4f979c5a884f8dceb3d15e2f"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y3S2V7GQFZPY72K04K1K4",
+        "application": "refapp",
+        "name": "bake-overlay",
+        "status": "TERMINAL",
+        "startTime": 1794556159180,
+        "endTime": 1794556180305,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79Y3S2WA263TS6V4G3WPTG7",
+            "refId": "1",
+            "name": "Bake overlay",
+            "type": "bakeManifest",
+            "status": "TERMINAL",
+            "startTime": 1794556159246,
+            "endTime": 1794556180229
+          },
+          {
+            "id": "01M79Y3S2W4NKM5756HF4GKHDD",
+            "refId": "2",
+            "name": "Deploy baked manifest",
+            "type": "deployManifest",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          },
+          {
+            "id": "01M79Y3S2WB3H346AED59MBEMT",
+            "refId": "3",
+            "name": "Read bake outputs",
+            "type": "evaluateVariables",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "5ffde333633ad23fe8f95a308f73ddf3b14216f309c403a377e639b95bde0351"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y4X3XKYMHQ8X64WGCQZ52",
+        "application": "refapp",
+        "name": "bake-base",
+        "status": "SUCCEEDED",
+        "startTime": 1794556196140,
+        "endTime": 1794556202668,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79Y4X3Y68GG6DMVPC6KEC1W",
+            "refId": "1",
+            "name": "Bake base",
+            "type": "bakeManifest",
+            "status": "SUCCEEDED",
+            "startTime": 1794556196967,
+            "endTime": 1794556202606
+          }
+        ],
+        "executionSha256": "8c708ccadcfd20a871a712e6ac4b13db897dfb521f19e1eba91ec423d98ec4c6"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y5HGZ37TXRMKKQMC25DHB",
+        "application": "refapp",
+        "name": "bake-broken",
+        "status": "TERMINAL",
+        "startTime": 1794556216990,
+        "endTime": 1794556221365,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79Y5HH0AVENB8D1F5TSZEQB",
+            "refId": "1",
+            "name": "Bake broken",
+            "type": "bakeManifest",
+            "status": "TERMINAL",
+            "startTime": 1794556217089,
+            "endTime": 1794556221325
+          },
+          {
+            "id": "01M79Y5HH0EYK9FFKG5QX7W99H",
+            "refId": "2",
+            "name": "Deploy never",
+            "type": "deployManifest",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "b28502397a133f49ac82e24511673f9a7e36b9385acec920643adc7c9c075c12"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y641VXFAV4M8WZN2FM727",
+        "application": "refapp",
+        "name": "bake-missing",
+        "status": "TERMINAL",
+        "startTime": 1794556235951,
+        "endTime": 1794556239433,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {}
+        },
+        "stages": [
+          {
+            "id": "01M79Y641W3H4S93WRM76EF67E",
+            "refId": "1",
+            "name": "Bake missing path",
+            "type": "bakeManifest",
+            "status": "TERMINAL",
+            "startTime": 1794556236015,
+            "endTime": 1794556239376
+          }
+        ],
+        "executionSha256": "50aa32b04a30ddf10c4c3abd9fd3252bd2830b250d6367d513d964b4dc3459e7"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y6NH3GAAHJ5GCSJ67E8J0",
+        "application": "refapp",
+        "name": "parent-child-success-wait",
+        "status": "SUCCEEDED",
+        "startTime": 1794556253847,
+        "endTime": 1794556276775,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-child-success-wait"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79Y6NH5HMJXBD43J2BYYE9W",
+            "refId": "1",
+            "name": "Run child",
+            "type": "pipeline",
+            "status": "SUCCEEDED",
+            "startTime": 1794556253905,
+            "endTime": 1794556276269
+          },
+          {
+            "id": "01M79Y6NH5NP3HH9SCNFBHJHFR",
+            "refId": "2",
+            "name": "Parent reads child",
+            "type": "evaluateVariables",
+            "status": "SUCCEEDED",
+            "startTime": 1794556276485,
+            "endTime": 1794556276719
+          }
+        ],
+        "executionSha256": "62ff8975407c4ad1f1169e5a60c95555a62cd280d5c5342fff77678a898c070d"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y6TJVWEAEKK17T0S9N0VB",
+        "application": "refapp",
+        "name": "child-child-success-wait",
+        "status": "SUCCEEDED",
+        "startTime": 1794556259393,
+        "endTime": 1794556263740,
+        "trigger": {
+          "type": "pipeline",
+          "user": "anonymous",
+          "parameters": {
+            "release": "r-child-success-wait-child",
+            "unused": "static"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79Y6TKAR4S4ABB2E79YD7YD",
+            "refId": "1",
+            "name": "Child reads parameters",
+            "type": "evaluateVariables",
+            "status": "SUCCEEDED",
+            "startTime": 1794556259702,
+            "endTime": 1794556260414
+          },
+          {
+            "id": "01M79Y6TKB5JKJ0RZ0NQ3AV454",
+            "refId": "2",
+            "name": "Child wait",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794556260497,
+            "endTime": 1794556263673
+          }
+        ],
+        "executionSha256": "45defd9f6dc1d9c2d7310d625c3641fe5d7330cf2ce572cb26cfc0e8a2587ab0"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y80TYBP7PKNBEX5VEB8PM",
+        "application": "refapp",
+        "name": "parent-child-success-no-wait",
+        "status": "SUCCEEDED",
+        "startTime": 1794556298259,
+        "endTime": 1794556300170,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-child-success-no-wait"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79Y80TZRGN3XXZ46Z67CJ5E",
+            "refId": "1",
+            "name": "Run child",
+            "type": "pipeline",
+            "status": "SUCCEEDED",
+            "startTime": 1794556298330,
+            "endTime": 1794556299005
+          },
+          {
+            "id": "01M79Y80V0CBYCVXT9YFJ9YXHK",
+            "refId": "2",
+            "name": "Parent reads child",
+            "type": "evaluateVariables",
+            "status": "SUCCEEDED",
+            "startTime": 1794556299176,
+            "endTime": 1794556300080
+          }
+        ],
+        "executionSha256": "c75484821369aec8d7f599dcc019bc6cab9c3b88e7861a3f8367e891edec991a"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y81E6M726ZCECS1A6HKKX",
+        "application": "refapp",
+        "name": "child-child-success-no-wait",
+        "status": "SUCCEEDED",
+        "startTime": 1794556298911,
+        "endTime": 1794556310323,
+        "trigger": {
+          "type": "pipeline",
+          "user": "anonymous",
+          "parameters": {
+            "release": "r-child-success-no-wait-child",
+            "unused": "static"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79Y81EETZ3ANHMS92126TK9",
+            "refId": "1",
+            "name": "Child reads parameters",
+            "type": "evaluateVariables",
+            "status": "SUCCEEDED",
+            "startTime": 1794556298962,
+            "endTime": 1794556299944
+          },
+          {
+            "id": "01M79Y81EETT3A73JXHX3AJFG4",
+            "refId": "2",
+            "name": "Child wait",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794556300030,
+            "endTime": 1794556310261
+          }
+        ],
+        "executionSha256": "bf3f61852c8f3505790917d5fbc5854cdf7447bfd9d2d97b4ceb35e60b76afd5"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y8ZW6PEXFNY1VYED315C0",
+        "application": "refapp",
+        "name": "parent-child-failure-default",
+        "status": "TERMINAL",
+        "startTime": 1794556329997,
+        "endTime": 1794556345919,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-child-failure-default"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79Y8ZW7XWCBZK7KNNTJJC0Q",
+            "refId": "1",
+            "name": "Run child",
+            "type": "pipeline",
+            "status": "TERMINAL",
+            "startTime": 1794556330055,
+            "endTime": 1794556345857
+          },
+          {
+            "id": "01M79Y8ZW7BGBYZJZ69VVC5DE8",
+            "refId": "2",
+            "name": "Parent reads child",
+            "type": "evaluateVariables",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "0f4afe7ea9d62eda87a4cdf90bd50da618f94af0addc7aed71798c662eff1a35"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y909RHKS8PYWKDW6R1MW5",
+        "application": "refapp",
+        "name": "child-child-failure-default",
+        "status": "TERMINAL",
+        "startTime": 1794556330407,
+        "endTime": 1794556334949,
+        "trigger": {
+          "type": "pipeline",
+          "user": "anonymous",
+          "parameters": {
+            "release": "r-child-failure-default-child",
+            "unused": "static"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79Y909TDCCCD4Z0V0501R2K",
+            "refId": "1",
+            "name": "Child reads parameters",
+            "type": "evaluateVariables",
+            "status": "SUCCEEDED",
+            "startTime": 1794556330531,
+            "endTime": 1794556330786
+          },
+          {
+            "id": "01M79Y909T2R1SXTZAS59MVEEF",
+            "refId": "2",
+            "name": "Child wait",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794556330858,
+            "endTime": 1794556334015
+          },
+          {
+            "id": "01M79Y909T8FQZKXDFSP6JJ75V",
+            "refId": "3",
+            "name": "Child failing webhook",
+            "type": "webhook",
+            "status": "TERMINAL",
+            "startTime": 1794556334088,
+            "endTime": 1794556334852
+          }
+        ],
+        "executionSha256": "40d54c13e3f289821858f357ec4fb1de86be90b2a34ba1a605c6aaa45d82f00e"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y9X9Z4JJPSTWSNXR4S8FS",
+        "application": "refapp",
+        "name": "parent-child-failure-failpipeline-false",
+        "status": "SUCCEEDED",
+        "startTime": 1794556360080,
+        "endTime": 1794556376205,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-child-failure-failpipeline-false"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79Y9X9ZEWXENB7KM3FQ5EXG",
+            "refId": "1",
+            "name": "Run child",
+            "type": "pipeline",
+            "status": "STOPPED",
+            "startTime": 1794556360156,
+            "endTime": 1794556376139
+          },
+          {
+            "id": "01M79Y9X9ZHQDHWZ2WZD4Q8QH7",
+            "refId": "2",
+            "name": "Parent reads child",
+            "type": "evaluateVariables",
+            "status": "NOT_STARTED",
+            "startTime": null,
+            "endTime": null
+          }
+        ],
+        "executionSha256": "3a984931e0fd2f6ece1d31919ebbca9e3af531f9010148ec87be92786f73f7da"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y9XQN3N2GMX702WTNR94W",
+        "application": "refapp",
+        "name": "child-child-failure-failpipeline-false",
+        "status": "TERMINAL",
+        "startTime": 1794556360589,
+        "endTime": 1794556364767,
+        "trigger": {
+          "type": "pipeline",
+          "user": "anonymous",
+          "parameters": {
+            "release": "r-child-failure-failpipeline-false-child",
+            "unused": "static"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79Y9XQSXJTNB09WD9WDS19E",
+            "refId": "1",
+            "name": "Child reads parameters",
+            "type": "evaluateVariables",
+            "status": "SUCCEEDED",
+            "startTime": 1794556360707,
+            "endTime": 1794556361011
+          },
+          {
+            "id": "01M79Y9XQSQF3ATKS40ZRX5ZCN",
+            "refId": "2",
+            "name": "Child wait",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794556361098,
+            "endTime": 1794556364309
+          },
+          {
+            "id": "01M79Y9XQS8Y7MWHNQWVMQP58D",
+            "refId": "3",
+            "name": "Child failing webhook",
+            "type": "webhook",
+            "status": "TERMINAL",
+            "startTime": 1794556364377,
+            "endTime": 1794556364676
+          }
+        ],
+        "executionSha256": "b9bb3b5eeee52a77d0884b26f1b306ad83915278755e3ced492829b311676f54"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79YATNNQ7XM7MEX1PC0DK7M",
+        "application": "refapp",
+        "name": "parent-child-failure-continue",
+        "status": "SUCCEEDED",
+        "startTime": 1794556390180,
+        "endTime": 1794556406475,
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-child-failure-continue"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79YATNNQ89YJM5QWTS9C5JF",
+            "refId": "1",
+            "name": "Run child",
+            "type": "pipeline",
+            "status": "FAILED_CONTINUE",
+            "startTime": 1794556390237,
+            "endTime": 1794556406167
+          },
+          {
+            "id": "01M79YATNPDW4YD0K8KWV8R3NM",
+            "refId": "2",
+            "name": "Parent reads child",
+            "type": "evaluateVariables",
+            "status": "SUCCEEDED",
+            "startTime": 1794556406255,
+            "endTime": 1794556406420
+          }
+        ],
+        "executionSha256": "60146b31c180abe2853d81048822e10b08af0d324ef5958585d8688b32ae7d4f"
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79YAV19MZ5ACKG45WG4DJSH",
+        "application": "refapp",
+        "name": "child-child-failure-continue",
+        "status": "TERMINAL",
+        "startTime": 1794556390624,
+        "endTime": 1794556394752,
+        "trigger": {
+          "type": "pipeline",
+          "user": "anonymous",
+          "parameters": {
+            "release": "r-child-failure-continue-child",
+            "unused": "static"
+          }
+        },
+        "stages": [
+          {
+            "id": "01M79YAV1GSPSK9RAYXWB5R2PZ",
+            "refId": "1",
+            "name": "Child reads parameters",
+            "type": "evaluateVariables",
+            "status": "SUCCEEDED",
+            "startTime": 1794556390714,
+            "endTime": 1794556391037
+          },
+          {
+            "id": "01M79YAV1GVRMMWYE0FVGCW89T",
+            "refId": "2",
+            "name": "Child wait",
+            "type": "wait",
+            "status": "SUCCEEDED",
+            "startTime": 1794556391100,
+            "endTime": 1794556394335
+          },
+          {
+            "id": "01M79YAV1GXDBQRN74D959H8CZ",
+            "refId": "3",
+            "name": "Child failing webhook",
+            "type": "webhook",
+            "status": "TERMINAL",
+            "startTime": 1794556394396,
+            "endTime": 1794556394702
+          }
+        ],
+        "executionSha256": "582728082c74ddec7f75d38abe46a0e02d557d475b087c83bd9aaf4ed4164649"
+      }
+    ]
+  },
+  "_note": "slimmed by pocs/golden/slim.py: response.body executions -> summary + executionSha256; the complete shape is in stages/pipeline/child-success-wait/04-executions-list.json"
+}

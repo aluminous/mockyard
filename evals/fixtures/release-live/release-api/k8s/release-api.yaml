@@ -1,0 +1,75 @@
+# release-api in the hub (namespace `app`): the release backend with the catalog gate. Its
+# code is the ConfigMap `release-api-code` (app/*.py, built by hub_setup); the runtime is the
+# emulator image, which carries the stand-in release API and its dependencies.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: app
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: release-api
+  namespace: app
+  labels: {app.kubernetes.io/name: release-api}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: release-api}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: release-api}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: release-api
+          image: ${emulators.image}
+          imagePullPolicy: IfNotPresent
+          command: [python, /opt/release-api/main.py]
+          env:
+            - {name: STANDIN_CONFIG, value: /etc/release-api/config/release-api.yaml}
+            - {name: STANDIN_KUBE__KUBECONFIG, value: /etc/release-api/kube/config}
+            - {name: CATALOG_URL, value: "http://catalog.platform.corp.test"}
+            - {name: CATALOG_TOKEN, value: "ctk-release-api-test"}
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+          volumeMounts:
+            - {name: code, mountPath: /opt/release-api, readOnly: true}
+            - {name: config, mountPath: /etc/release-api/config, readOnly: true}
+            - {name: kubeconfig, mountPath: /etc/release-api/kube, readOnly: true}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: code
+          configMap: {name: release-api-code}
+        - name: config
+          configMap: {name: release-api-config}
+        - name: kubeconfig
+          secret:
+            secretName: target-kubeconfig
+            items: [{key: config, path: config}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: release-api
+  namespace: app
+spec:
+  selector: {app.kubernetes.io/name: release-api}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rollouts-sink
+  namespace: app
+spec:
+  selector: {app.kubernetes.io/name: release-api}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

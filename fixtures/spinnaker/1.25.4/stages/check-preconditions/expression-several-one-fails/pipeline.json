@@ -1,0 +1,63 @@
+{
+  "application": "refapp",
+  "name": "pre-expression-several-one-fails",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "go",
+      "default": "",
+      "required": false
+    },
+    {
+      "name": "x",
+      "default": "",
+      "required": false
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "checkPreconditions",
+      "name": "Check gate",
+      "preconditions": [
+        {
+          "type": "expression",
+          "context": {
+            "expression": "parameters.x == '42'",
+            "failureMessage": "x"
+          },
+          "failPipeline": true
+        },
+        {
+          "type": "expression",
+          "context": {
+            "expression": "parameters.go == 'yes'",
+            "failureMessage": "go must be yes"
+          },
+          "failPipeline": true
+        },
+        {
+          "type": "expression",
+          "context": {
+            "expression": "true",
+            "failureMessage": "always"
+          },
+          "failPipeline": true
+        }
+      ]
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "After gate",
+      "waitTime": 1
+    }
+  ]
+}

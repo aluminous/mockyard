@@ -1,0 +1,45 @@
+# Argo Rollouts notifications from each target to the hub (applied by `target_setup`).
+# Dollar-brace names are Mockyard variables (see docs/topology.md); {{...}} are Argo
+# notification templates and pass through untouched.
+# The hub sees every target's calls from the same SNAT address, so the cluster is named in the
+# URL path and in a header.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argo-rollouts-notification-configmap
+  namespace: argo-rollouts
+data:
+  service.webhook.mockyard: |
+    url: ${expose.rollouts-sink.url}/rollouts/${cluster}
+    headers:
+      - name: Content-Type
+        value: application/json
+      - name: X-Mockyard-Cluster
+        value: ${cluster}
+  subscriptions: |
+    - recipients: [mockyard]
+      triggers: [on-rollout-step-completed, on-rollout-completed, on-rollout-aborted]
+  trigger.on-rollout-step-completed: |
+    - send: [mockyard-step-completed]
+  trigger.on-rollout-completed: |
+    - send: [mockyard-completed]
+  trigger.on-rollout-aborted: |
+    - send: [mockyard-aborted]
+  template.mockyard-step-completed: |
+    webhook:
+      mockyard:
+        method: POST
+        body: |
+          {"cluster": "${cluster}", "event": "step-completed", "rollout": "{{.rollout.metadata.name}}", "namespace": "{{.rollout.metadata.namespace}}", "step": "{{.rollout.status.currentStepIndex}}"}
+  template.mockyard-completed: |
+    webhook:
+      mockyard:
+        method: POST
+        body: |
+          {"cluster": "${cluster}", "event": "completed", "rollout": "{{.rollout.metadata.name}}", "namespace": "{{.rollout.metadata.namespace}}"}
+  template.mockyard-aborted: |
+    webhook:
+      mockyard:
+        method: POST
+        body: |
+          {"cluster": "${cluster}", "event": "aborted", "rollout": "{{.rollout.metadata.name}}", "namespace": "{{.rollout.metadata.namespace}}"}

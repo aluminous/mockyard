@@ -1,0 +1,81 @@
+# Static responses (lower priority than handlers in mock.py).
+# `mockyard mock capture invoicing` / `mockyard mock from-spec invoicing` append entries here.
+stubs:
+  # from openapi.yaml: GET /v3/invoices (listInvoices), 200, synthesised from the response schema; schema errors fixed by hand
+  - method: GET
+    path: /v3/invoices
+    response:
+      status: 200
+      json:
+        items:
+        - id: id_123
+          number: string
+          customer_id: cus_123
+          status: DRAFT
+          currency: EUR
+          total:
+            amount_minor: 0
+            currency: EUR
+          amount_due:
+            amount_minor: 0
+            currency: EUR
+          issued_at: '2024-01-01T00:00:00Z'
+          due_date: '2024-01-01'
+          lines:
+          - description: string
+            quantity: 1
+            unit_amount:
+              amount_minor: 0
+              currency: EUR
+        next_cursor: string
+        has_more: false
+  # from openapi.yaml: POST /v3/invoices (createInvoice), 201, synthesised from the response schema; schema errors fixed by hand
+  - method: POST
+    path: /v3/invoices
+    response:
+      status: 201
+      json:
+        id: id_123
+        number: string
+        customer_id: cus_123
+        status: DRAFT
+        currency: EUR
+        total:
+          amount_minor: 0
+          currency: EUR
+        amount_due:
+          amount_minor: 0
+          currency: EUR
+        issued_at: '2024-01-01T00:00:00Z'
+        due_date: '2024-01-01'
+        lines:
+        - description: string
+          quantity: 1
+          unit_amount:
+            amount_minor: 0
+            currency: EUR
+  # from openapi.yaml: GET /v3/invoices/{invoice_id} (getInvoice), 200, synthesised from the response schema; schema errors fixed by hand
+  - method: GET
+    path: /v3/invoices/{invoice_id}
+    response:
+      status: 200
+      json:
+        id: id_123
+        number: string
+        customer_id: cus_123
+        status: DRAFT
+        currency: EUR
+        total:
+          amount_minor: 0
+          currency: EUR
+        amount_due:
+          amount_minor: 0
+          currency: EUR
+        issued_at: '2024-01-01T00:00:00Z'
+        due_date: '2024-01-01'
+        lines:
+        - description: string
+          quantity: 1
+          unit_amount:
+            amount_minor: 0
+            currency: EUR

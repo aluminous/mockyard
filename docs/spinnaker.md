@@ -1,0 +1,330 @@
+# Spinnaker emulator (`mockyard.spinnaker`)
+
+A Gate-shaped API that stores v2 pipeline templates and pipelines, runs a declared subset of
+stages with real side effects (HTTP webhooks, `kubectl apply` to target clusters) and emits
+Echo-shaped REST events. Behaviour follows a recording of real Spinnaker 1.25.4
+(`fixtures/spinnaker/1.25.4/`, write-up `docs/poc-findings/golden.md`); every behaviour has a
+row in `docs/FIDELITY.md`. Expressions are evaluated by `mockyard.spinnaker.spel`
+(`docs/spinnaker-expressions.md`), called only from `expressions.py`.
+
+Code: `model.py` (Orca shapes, ULIDs, Java HashMap order), `store.py` (state + entities),
+`gate.py` (Gate API, admin API), `templates.py` (v2 planning), `executor.py` (DAG),
+`stages/` (`webhook`, `deployManifest`, `evaluateVariables`, `wait`, `checkPreconditions` in
+`preconditions.py`, `manualJudgment` in `judgment.py`, `patchManifest`/`deleteManifest`/
+`findArtifactsFromResource` in `manifest_ops.py`, `pipeline` in `pipeline.py`,
+`bakeManifest` in `bake.py`), `patching.py` (patch semantics of the recording deployer), `manifests.py`
+(Clouddriver's manifest handling), `artifacts.py`, `deployer.py`, `echo.py`, `compat.py`,
+`plugins.py`, `timing.py`, `config.py`, `app.py` (the emulator), `component.py`, `cli.py`.
+
+## Running it
+
+| How | Command |
+|---|---|
+| In the hub / `serve all` | `mockyard serve spinnaker --config <dir> --control <url>` (port 7303); started by `serve all` when `config/spinnaker/` exists |
+| Standalone | `mockyard spinnaker serve --config config [--port 8084] [--scale 0.1]`: Gate at `/`, admin at `/__spinnaker`, journal at `/__admin` |
+| Check a template | `mockyard spinnaker check template.json [--json] [--config config]` (exit 0 supported, 1 not, 2 bad input) |
+| In tests | `yard.spinnaker` (below) |
+
+## What is emulated and what is refused
+
+Emulated: applications, v2 templates (create/update/delete/tags/plan), templated and plain
+pipeline configs, direct and v2 triggers, executions with Orca's status semantics (DAG,
+`stageEnabled`, `failPipeline`, `continuePipeline`, `completeOtherBranchesThenFail`,
+`failOnFailedExpressions`, cancel), synthetic stages (below), the stage types below, Echo REST
+events, skipping a wait through `PATCH /pipelines/{id}/stages/{stageId}`.
+
+Refused by the compatibility report (trigger answers `501` naming them; templates/pipelines
+are still stored, as Gate would): stage types without an implementation (never recorded:
+`runJob`, `runJobManifest`, `scaleManifest`, `undoRolloutManifest`, `jenkins`, ...);
+bakeManifest renderers other than KUSTOMIZE and inputs other than `git/repo`;
+`clusterSize` preconditions (they need Clouddriver's cluster model); patchManifest merge
+strategies other than strategic/merge/json, dynamic targets with criteria other than
+`newest`/`second_newest`/`oldest` (`largest`/`smallest` need replica counts; no recording);
+webhook
+`waitForCompletion` and monitoring options; `deployManifest` with traffic management;
+pipeline-level `expectedArtifacts`; execution windows and stage timeouts; pipeline
+`triggers`, `notifications`, `limitConcurrent`/`keepWaitingPipelines: true`, template
+`exclude`; expressions outside the evaluator's subset. Problems confined to a stage with a
+`stageEnabled` condition do not block the trigger (the stage fails only if it starts).
+`strict: false` (spinnaker.yaml) runs everything anyway. A Python plugin (below) makes a stage
+supported.
+
+## Configuration (`config/spinnaker/`)
+
+```yaml
+# spinnaker.yaml
+timing: {scale: 0.1}          # any Timing field (timing.py) plus the global scale
+strict: true                  # refuse unsupported pipelines at trigger time
+credentials_visible: false    # GET /credentials lists accounts (recorded: [])
+bake:                         # bakeManifest (KUSTOMIZE)
+  kustomize: /path/to/kustomize   # default $MOCKYARD_KUSTOMIZE, kustomize on PATH, kubectl kustomize
+  git_cache: /var/cache/gitrepo   # git/repo clones (default: a temp dir)
+```
+
+Rosco 1.25.4 bundles kustomize **v3.8.5**; the emulator image carries v5.8.3. For the
+recorded kustomizations (base, an overlay with `namespace`/`commonLabels`/`commonAnnotations`,
+an overlay with `patchesStrategicMerge`) v5 renders byte-identical YAML (deprecation warnings
+go to stderr and are dropped); error texts differ. Point `bake.kustomize` at a v3.8.5 binary
+when byte-identical errors (or `bases`, generator suffix and ordering details of other
+kustomizations) matter.
+
+In a Mockyard environment `accounts.yaml` is **generated** from the topology's `spinnaker:`
+section (docs/topology.md, "Spinnaker accounts"): one account per entry, with the accounts
+kubeconfig Mockyard mounts at `/mockyard/spinnaker-kube/config` and context = account name.
+Keep it out of your config folder there; write it yourself only for `serve`/standalone use.
+
+```yaml
+# accounts.yaml
+deployer: kubectl             # or recording; default kubectl when an account has a kubeconfig
+accounts:
+  - name: target-a
+    kubeconfig: ../kube/config   # relative to this file
+    context: target-a
+    kinds: [namespace, service, configMap, secret, deployment, Rollout.argoproj.io]
+                                 # optional; omitted = every kind allowed (deviation)
+artifacts:
+  http: [{name: no-auth-http-account}]       # default, with embedded-artifact
+  github: [{name: ghes, token: ghp_..., useContentAPI: true}]
+```
+
+```yaml
+# echo.yaml
+order: emitted                # or shuffled (seeded jitter within timing.echo_shuffle_window)
+seed: 0
+endpoints:
+  - {url: http://release-api.app:8080/spinnaker/events}   # POSTed to <url>/
+  - {url: http://x/wrap, wrap: true}                       # {payload, eventName}
+  - {url: http://x/flat, flatten: true, retryCount: 3, headers: {X-A: b}}
+```
+
+Seeds (restored on every reset): `applications.yaml` (`applications: [name | {name, email}]`),
+`templates/*.json` (v2 templates), `pipelines/*.json` (configs with `application`, `name`).
+Plugins: `plugins/*.py`. Every file is optional; unknown keys are errors. The whole directory
+is one config section (`config-status/spinnaker`); a change re-applies everything.
+
+### Timing
+
+Defaults are real-time values from the recordings (reference run 31 s, webhook retry 10 s and
+5-minute timeout, read timeout 20 s, artifact retries 100 s, Echo retries 200 ms apart, save
+2.5 s and visibility 0.73 s). `scale` multiplies all of them.
+
+All emulated delays go through one clock (`clock.py`). The default `RealClock` sleeps scaled
+real time. Tests run the emulator on a `VirtualClock` (`SpinnakerEmulator(..., clock=,
+io_timeout=)`): emulated time stands still while anything runs and jumps to the next wake-up
+when the emulator is idle, so outcomes depend only on the order of emulated events, never on
+machine speed. Real I/O freezes emulated time for up to `timing.io_timeout` real seconds; a
+call still pending after that is a blocked call (other branches go on) and times out in
+emulated time (a webhook after `webhook_read_timeout`). Tests synchronise on
+`GET /__spinnaker/executions/{id}/wait?settled=1` (finished, siblings canceled, background
+Clouddriver jobs done, final events emitted) instead of sleeping, and use
+`VirtualClock.limit` to keep emulated time from passing a point while they act.
+
+## Stage reference
+
+| Type | Tasks | Notes |
+|---|---|---|
+| `webhook` | `createWebhook` | synchronous; 2xx ok, 4xx fail, 5xx/unknown host retried every 10 s up to 5 min, refused/dropped/timeout fail at once |
+| `deployManifest` | resolveDeploySourceManifest, deployManifest, monitorDeploy, promoteOutputs, waitForManifestToStabilize, cleanupArtifacts, monitorCleanup, promoteOutputs, bindProducedArtifacts | sources `text` and `artifact` (`http/file`, `github/file`, `embedded/base64`); expressions in manifests; multi-document YAML and `List`; `namespaceOverride`; labels/annotations/moniker; ConfigMap/Secret versioning with reference rewriting; apply through the Deployer |
+| `evaluateVariables` | `evaluateVariables` | outputs `key -> value` |
+| `wait` | `wait` | until `waitTime` seconds (int or string, expressions allowed; missing = 0) after the stage start, checked about every second; `skipRemainingWait` (PATCH below) ends it about a second later; `skipWaitText` is display text |
+| `checkPreconditions` | none on the stage; `checkPrecondition` on each synthetic child | preconditions `expression` and `stageStatus`; see below |
+| `manualJudgment` | `waitForJudgment` | RUNNING until `PATCH /pipelines/{id}/stages/{stageId}` with `judgmentStatus` `continue` (SUCCEEDED) or `stop` (TERMINAL; STOPPED with `failPipeline: false`), `judgmentInput` for `#judgment(...)`; `notifications: []` added; the execution's state entity lists it under `waitingForJudgment` (stage, instructions, inputs, how to answer) |
+| `patchManifest` | resolveTargetManifest, resolvePatchSourceManifest, patchManifest, monitorPatch, promoteOutputs, waitForManifestToStabilize, bindProducedArtifacts | `manifestName`+`location` (static) or `cluster`/`criteria` (dynamic); body from `patchBody` (map or list) or a `manifestArtifact`; `options.mergeStrategy` strategic/merge/json; `options.record` writes `kubernetes.io/change-cause` as Clouddriver's kubectl did (`kubectl patch <kind> <name> --kubeconfig=... --namespace=... --record=true --type=... --patch=...`), `false` keeps the previous one; `allArtifacts` = upstream artifacts; missing object / bad JSON-patch path -> `monitorPatch` TERMINAL with kubectl's text |
+| `deleteManifest` | resolveTargetManifest, deleteManifest, monitorDelete, promoteOutputs | static, `label` (`kinds` + `labelSelectors.selectors[]`) and dynamic modes; `options.cascading` (`false`: orphan) and `gracePeriodSeconds`; deleting an absent object succeeds with an empty name list; deleted objects leave the ledger |
+| `pipeline` | startPipeline, monitorPipeline (only with `waitForCompletion`) | starts the config named by `pipeline` (id) in `application` with trigger `type: pipeline`, `parentExecution`, `parentPipelineStageId`, `correlationId`, `parameters` = evaluated `pipelineParameters` (+ child defaults); context `executionId`, `executionName`, `status` (polled every 15 s); the child's stage outputs become the stage's outputs; child failure -> TERMINAL/STOPPED/FAILED_CONTINUE with `exception.source` naming the failed child stage, and (unless continuing) the child marked `canceled` by `parent pipeline`; canceling the parent (or a reset) cancels the child |
+| `bakeManifest` | createBake, bindProducedArtifacts | `templateRenderer: KUSTOMIZE`, `inputArtifact` `git/repo` (cloned with git at `version` from any smart-HTTP server, e.g. the GHES emulator's `/<owner>/<repo>.git`; cached per repository and commit), `kustomize build` of the directory of `kustomizeFilePath`; produces an `embedded/base64` artifact named `outputName`, bound to the stage's `expectedArtifacts` (`resolvedExpectedArtifacts`) so a later deployManifest/patchManifest can name it by `manifestArtifactId`; kustomize failures -> Rosco's 500 `Bake failed: Error: ...`; a bake longer than `timing.bake_read_timeout` -> `NETWORK timeout` |
+| `findArtifactsFromResource` | resolveTargetManifest, findArtifactsFromResource, bindProducedArtifacts | outputs `manifest` (the live object, numbers as doubles) and `artifacts` (images, then ConfigMaps/Secrets from volumes, env and envFrom); dynamic mode adds `manifestName`; a missing object is retried for ~30 s, then Clouddriver's 404 |
+
+**Synthetic stages.** A stage type can plan stages around itself (`StageType.before_stages`,
+returning `SyntheticStage`s); the executor does the rest, as Orca does for any stage type:
+children are created when the parent starts, from its evaluated context, inserted right
+before it in the stage list with refId `<parent><n` (`<parent>>n` for after-stages),
+`parentStageId`, `syntheticStageOwner` (`STAGE_BEFORE`) and `requisiteStageRefIds: []` (or
+their siblings, for chained ones). They run like any stage (passes, Echo events with
+`isSynthetic: true`, `#stage(name)` lookups, polling), in parallel, but never fail the execution
+themselves: the parent completes after them with Orca's `determineStatus` (a TERMINAL child
+gives the parent its own failure status, then STOPPED, CANCELED, FAILED_CONTINUE, all
+SUCCEEDED). A failed child completes the parent at once; after the last successful one Orca's
+`ContinueParentStage` check comes `timing.continue_parent` (0.1 s) later, and a check that found
+siblings still running is re-queued `timing.continue_parent_retry` (5 s) later. Execution
+status counts top-level stages only; a STOPPED stage with `completeOtherBranchesThenFail`
+(synthetic ones included) still makes it TERMINAL at the end. The stored stage list is sorted
+by refId (all recordings), children before their parent.
+
+**checkPreconditions** (`stages/check-preconditions/`, 20 cases). The parent keeps
+`preconditions` and has no tasks; each entry becomes a child `Check precondition (<type>)`
+whose context is the parent's without `preconditions`, plus the precondition's keys (`type`
+renamed `preconditionType`; its `failPipeline`, `continuePipeline`,
+`completeOtherBranchesThenFail` decide the child's failure status) and
+`type: checkPreconditions`.
+
+* `expression`: the task evaluates `${<expression>}` (default `false`) and passes only if the
+  result's text equals `true` ignoring case; the text is stored as a string in
+  `context.context.expressionResult` (`{a=1}` for a map, `[true]` for a list). An expression
+  written with `${}` was already evaluated when the stage started, so the stored expression is
+  a JSON boolean. Undefined names, `null`, syntax errors and an empty expression fail with
+  `expressionEvaluationSummary` and `exception.details.errors` (`Failed Expression
+  Evaluation`); a plain false leaves no error text anywhere (`failureMessage` stays in the
+  context). The compatibility report checks these expressions as `${<expression>}`.
+* `stageStatus`: `context.stageName` must have `context.stageStatus`; otherwise the recorded
+  `PreconditionFailureException` / `ConfigurationException`.
+* `clusterSize`: refused (it needs Clouddriver's cluster and server-group model; both recorded
+  outcomes depend on it).
+* Statuses: default/`failPipeline: true` -> child and parent TERMINAL, execution TERMINAL,
+  parallel branches CANCELED; `failPipeline: false` -> STOPPED, execution SUCCEEDED, downstream
+  not run; `continuePipeline: true` (precondition or parent) -> FAILED_CONTINUE, downstream
+  runs; `completeOtherBranchesThenFail` -> STOPPED, execution TERMINAL after the other branches;
+  `stageEnabled` false -> parent SKIPPED, no children.
+
+**Deployers.** `KubectlDeployer` (verified on a real cluster in M8,
+`tests/live/test_live_reference_single.py`: multi-document apply and read-back,
+ConfigMap versioning `-v000` reused when unchanged and `-v001` with the Deployment's references
+rewritten when changed, `strategy.spinnaker.io/versioned: "false"`, `namespaceOverride`, the
+missing-namespace failure identical to `failures/deploy-namespace-missing` with the image's
+kubectl v1.31, deletion through the ledger on reset) runs `kubectl --kubeconfig K --context C apply -f - -o json`
+per manifest (time-bounded), reads objects back, lists versions for ConfigMap/Secret
+versioning, deletes on reset. `RecordingDeployer` keeps objects in memory and simulates the
+recorded failures (missing namespace when `namespaces` is given, non-string ConfigMap data,
+Deployment validation, custom `rules`). Stabilisation: with kubectl, Deployments,
+StatefulSets and DaemonSets wait for `observedGeneration` and available replicas (assumed);
+other kinds are stable after the recorded task time.
+
+**Plugins** (`config/spinnaker/plugins/*.py`):
+
+```python
+from mockyard.spinnaker.plugins import override, stage
+
+@stage("runJobManifest")
+async def run_job(ctx):                 # ctx.context, ctx.parameters, ctx.execution
+    await ctx.sleep(1)                  # emulated seconds, cancel-aware
+    return {"outputs": {"jobStatus": "SUCCEEDED"}}
+
+@override(pipeline="deploy-app", stage="Deploy to account B")
+def skip_b(ctx):
+    return {"context": {"note": "skipped"}}      # or {"error": "..."} to fail
+```
+
+## Gate endpoints
+
+| Endpoint | Recording |
+|---|---|
+| `GET /applications`, `GET /applications/{app}` | gate-api/01, 09, 12, 13, 08 |
+| `POST /applications/{app}/tasks`, `GET /tasks/{id}` | gate-api/10, 11 |
+| `POST /v2/pipelineTemplates/create[?tag=]`, `POST /v2/pipelineTemplates/update/{id}` | gate-api/14, 18, 20, 24, 29, 30, 31 |
+| `DELETE /v2/pipelineTemplates/{id}` | gate-api/26 |
+| `GET /v2/pipelineTemplates[?scopes=]`, `GET /pipelineTemplates` | gate-api/15, 16, 32 |
+| `GET /v2/pipelineTemplates/{id}[?tag=]`, `/versions`, `/{id}/dependents` | gate-api/17, 21, 22, 23, 27, 28, 39 |
+| `POST /v2/pipelineTemplates/plan` | gate-api/33, 34, 35; expressions/07 |
+| `POST /pipelines` | gate-api/06, 36, 62-65, 70, 71, visibility-timing.json |
+| `GET /applications/{app}/pipelineConfigs[/{name}]` | gate-api/07, 37, 38, 67 |
+| `DELETE /pipelines/{app}/{name}` | gate-api/68, 69 |
+| `POST /pipelines/{app}/{nameOrId}` | gate-api/40, 41, 43-47, 66 |
+| `POST /pipelines/v2/{app}/{name}` | gate-api/42 |
+| `GET /pipelines/{id}`, `GET /applications/{app}/pipelines` | gate-api/48-55 |
+| `PUT /pipelines/{id}/cancel` | gate-api/59-61 |
+| `PATCH /pipelines/{id}/stages/{stageId}` | stages/wait/skip-remaining-wait/03, 04; stages/manual-judgment/*/04 (same endpoint) |
+| `GET /pipelines/{id}/evaluateExpression` | gate-api/56; expressions/corpus-gate-evaluateExpression.json |
+| `GET /credentials[/{name}]`, `GET /artifacts/credentials` | gate-api/02-05 |
+| anything else | `501` `{error, status, message, mockyard: {unimplemented: n}}`, entity `spinnaker/unimplemented/<n>` |
+
+Admin API (`/__spinnaker`): `GET /healthz`, `POST /reset`, `POST /baseline`,
+`POST /reconcile`, `POST /check` (body: template or pipeline -> report), `GET /applied
+[?account=&execution=]`, `GET /echo[?execution=&type=]`, `POST /echo/drain`, `GET
+/executions/{id}/wait`, `GET /deployer/objects` (recording deployer), `GET|PUT /timing`.
+
+## State files
+
+| Entity | Content |
+|---|---|
+| `spinnaker/applications/<app>` | name, attributes |
+| `spinnaker/templates/<id>` | id, name, tags, the stored template |
+| `spinnaker/applications/<app>/pipelines/<name>` | the stored config |
+| `spinnaker/executions/<id>` | application, pipeline, status, stage table, errors, then `execution` (full Orca JSON); coalesced to one write per 20 ms while running |
+| `spinnaker/tasks/<id>` | application/template orchestrations |
+| `spinnaker/applied/<account>/<namespace>/<kind>/<name>` | the ledger: execution, stage, manifest, `createdNamespace` |
+| `spinnaker/echo/<n>-<type>` | one per delivery attempt: endpoint, event id, status, error, dropped |
+| `spinnaker/unimplemented/<n>`, `spinnaker/accounts`, `config-status/spinnaker` | |
+
+Journal kinds: `spinnaker.execution.*`, `spinnaker.template.*`, `spinnaker.pipeline.*`,
+`spinnaker.application.*`, `spinnaker.applied[.deleted]`, `spinnaker.echo.delivery`
+(correlation = execution id), `spinnaker.reset`.
+
+**Reset** (control's reset protocol, where Spinnaker resets **before** GHES and mocks): cancel
+running executions and interrupt their Clouddriver operations (waiting for them), delete every ledger object
+through the Deployer (namespaces only when the emulator created them), wait (bounded by
+`timing.delete_timeout`), clear executions, re-seed from `config/spinnaker/`; the baseline
+step re-emits accounts, applications, templates and pipelines.
+
+## Stage updates (`PATCH /pipelines/{id}/stages/{stageId}`)
+
+What Deck sends for "Skip remaining wait" (`{"skipRemainingWait": true}`) and for judgments.
+The body is merged into the stage context (appended; the next evaluation pass rebuilds the map
+in HashMap order), `lastModifiedBy: "anonymous"` is added (also with an `X-SPINNAKER-USER`
+header: the capture had no auth) and the stage gets `lastModified {user, allowedAccounts,
+lastModifiedTime}` after `requisiteStageRefIds`; the answer is 200 with the execution. A running
+task sees the new context the next time it looks (a wait: within a second); a stage type can
+react at once through `StageType.on_update` (meant for `manualJudgment`, which is not
+implemented now, see the stage reference). Unknown execution:
+404 `Pipeline not found (id: x)`; unknown stage: the execution unchanged (both assumed).
+
+## `yard.spinnaker`
+
+`Spinnaker(url)` in `mockyard.testing.facades`: `ensure_application`, `save_template`,
+`save_pipeline` (waits until readable), `trigger(app, pipeline, parameters, v2=)` ->
+`SpinnakerExecution`, `execution(id)`, `executions(app, pipeline=, statuses=)`,
+`wait_for_execution(app, pipeline=, excluding=, timeout=, expected_status=)`, `cancel`,
+`update_stage(execution_id, stage_id, values)`, `skip_wait(execution_id, stage_name)`,
+`wait_for_judgment(execution_id, stage=None, timeout=)`, `judge(execution_id, stage,
+"continue"|"stop", input=None)`,
+`check(doc)`, `applied(account=)`, `echo(execution=)`, `url`. An execution has `status`,
+`data`, `refresh()`, `stages(name=, type=)`, `stage(name)`, `assert_stage(name, status=)`,
+`wait()`, `events()` (Echo deliveries), `applied(account=)`.
+
+## Checking a template
+
+```sh
+mockyard spinnaker check examples/standin/template.json
+```
+
+lists each stage and expression as supported or not plus unsupported features and warnings
+(options the emulator ignores). The same report is `POST /__spinnaker/check`.
+
+**Clouddriver operations outlive their stage.** A `deployManifest`'s operation (the kato
+task) is not interrupted when the stage is CANCELED because a parallel branch failed: every
+manifest is still applied and recorded in the ledger, as in
+`failures/deploy-namespace-missing` (deployA CANCELED, all four objects created). Only a reset
+interrupts it.
+
+## Conformance tests
+
+`tests/spinnaker/test_conformance.py` replays every recorded scenario through the emulator on a
+virtual clock and compares the final execution, the per-stage status sequence of the polls,
+webhook requests, Echo events and Gate exchanges after `normalize.py`; waivers (with reasons)
+are only in `conformance.py`. Session-2 groups: every case of `stages/check-preconditions/`
+(except `cluster-size`, refused), `stages/wait/`, `stages/manual-judgment/`,
+`stages/patch-manifest/`, `stages/delete-manifest/`, `stages/find-artifacts-from-resource/`,
+`stages/pipeline/` (parent and child: final JSON, polling, Echo, listing),
+`stages/bake-manifest/` (the kustomize tree served by the GHES emulator over git) and the
+whole `stages/composite/` template, success and mid-pipeline failure
+(`test_stage_case`; the recording deployer starts with the capture's `before-objects`;
+recorded interactions after the trigger, i.e. GET/PATCH/cancel, are replayed and their answers
+compared; objects after the run compared with `run-objects-<ns>.yaml`, the ledger with the
+deployer). `overlay-first-bake-timeout` is a capture artefact (not replayed; see
+`test_bake.py`). Bake cases need `git` and a kustomize (or `kubectl kustomize`).
+`-rA` prints the per-group counts (`test_report`).
+
+## Known deviations
+
+* HTTP clients write `Host` first (h11); OkHttp writes it after the body headers.
+* Java `HashSet<Artifact>` orders (`createdArtifacts`, `boundArtifacts`) and live-object
+  order are not reproduced (insertion order).
+* OkHttp's extra connection retries on dropped Echo connections are not reproduced.
+* `kinds` default: every kind allowed.
+* The recording deployer's apply is a three-way merge for maps (what the previous apply set
+  and the new manifest dropped is removed, other writers' fields stay); lists come whole from
+  the new manifest (kubectl merges named lists item by item). Patch semantics in `patching.py` cover maps, `null` deletes
+  and the common strategic merge keys, not every type's `patchMergeKey`.
+* Orca's race between parallel synthetic stages and `ContinueParentStage` (a parent finishing
+  0.1 s or 5 s after its children) is decided by emulated completion times: identical
+  children finish together, so the parent follows after 0.1 s.
+* Live objects from the RecordingDeployer lack server defaults (`clusterIP`, status, ...).

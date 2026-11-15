@@ -1,0 +1,44 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: one complete, unmodified sink request (raw bodyText) for event type orca:stage:failed on the plain endpoint; smallest such request in failures/webhook-500-default/run-echo-events.json",
+  "source": "failures/webhook-500-default/run-echo-events.json",
+  "request": {
+    "seq": 2723,
+    "receivedAt": 1794504181.0897152,
+    "receivedAtIso": "2026-11-12T17:23:01.089+00:00",
+    "client": "10.244.0.27",
+    "httpVersion": "HTTP/1.1",
+    "method": "POST",
+    "path": "/echo/plain/",
+    "query": "",
+    "headers": [
+      [
+        "Content-Type",
+        "application/json; charset=UTF-8"
+      ],
+      [
+        "Content-Length",
+        "6557"
+      ],
+      [
+        "Host",
+        "golden-sink.golden.svc.cluster.local:8080"
+      ],
+      [
+        "Connection",
+        "Keep-Alive"
+      ],
+      [
+        "Accept-Encoding",
+        "gzip"
+      ],
+      [
+        "User-Agent",
+        "okhttp/3.14.9"
+      ]
+    ],
+    "bodyText": "{\"details\":{\"source\":\"orca\",\"type\":\"orca:stage:failed\",\"created\":\"1794504181084\",\"application\":\"refapp\",\"requestHeaders\":{}},\"content\":{\"standalone\":false,\"canceled\":false,\"context\":{\"exception\":{\"details\":{\"errors\":[\"CreateWebhookTask of stage Notify callback timed out after 5 minutes 1 second. pausedDuration: 0 seconds, elapsedTime: 5 minutes 1 second, timeoutValue: 5 minutes\",\"Failed to evaluate [requester] : parameters.requester not found\"]}},\"failOnFailedExpressions\":false,\"expressionEvaluationSummary\":{\"parameters.requester\":[{\"description\":\"Failed to evaluate [requester] : parameters.requester not found\",\"timestamp\":1794504181073,\"level\":\"INFO\"}]},\"webhook\":{\"headers\":{\"Server\":\"golden-sink/1 Python/3.12.16\",\"Content-Length\":\"61\",\"Date\":\"Thu, 12 Nov 2026 17:22:50 GMT\",\"Content-Type\":\"application/json\"},\"statusCodeValue\":500,\"body\":{\"error\":\"golden sink forced status 500\",\"seq\":2717},\"error\":\"Error submitting webhook for pipeline 01M78C8A59T2CKCB26BTRSM1V0 to http://golden-sink.golden.svc.cluster.local:8080/hook/status/500/default with status code 500, will retry.\",\"statusCode\":\"INTERNAL_SERVER_ERROR\"},\"method\":\"POST\",\"payload\":{\"requester\":\"${ parameters.requester }\",\"executionId\":\"01M78C8A59T2CKCB26BTRSM1V0\",\"manifestRef\":\"7ef1496e08a1f1ede3039b1895016fd1e5e02853\",\"application\":\"refapp\",\"release\":\"r-webhook-500-default\",\"namespace\":\"golden-ref\",\"triggerUser\":\"golden-capture\",\"accounts\":[\"target-a\",\"target-b\"]},\"statusUrlResolution\":\"getMethod\",\"waitForCompletion\":false,\"url\":\"http://golden-sink.golden.svc.cluster.local:8080/hook/status/500/default\",\"notifications\":[],\"customHeaders\":{\"X-Golden-Static\":\"static-value\",\"X-Golden-Release\":\"r-webhook-500-default\"}},\"startTime\":1794503878991,\"endTime\":1794504181064,\"executionId\":\"01M78C8A59T2CKCB26BTRSM1V0\",\"stageId\":\"01M78C8A5AHBXK0BH8AHGH4A48\",\"isSynthetic\":false,\"name\":\"Notify callback\",\"execution\":{\"type\":\"PIPELINE\",\"id\":\"01M78C8A59T2CKCB26BTRSM1V0\",\"application\":\"refapp\",\"name\":\"fail-webhook-500-default\",\"buildTime\":1794503878826,\"canceled\":false,\"limitConcurrent\":false,\"keepWaitingPipelines\":false,\"stages\":[{\"id\":\"01M78C8A5AWTM4YXJXZA3A7SRE\",\"refId\":\"deployA\",\"type\":\"deployManifest\",\"name\":\"Deploy to account A\",\"status\":\"NOT_STARTED\",\"context\":{\"namespaceOverride\":\"golden-ref\",\"manifestArtifact\":{\"reference\":\"http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/7ef1496e08a1f1ede3039b1895016fd1e5e02853/manifests/rollout.yaml\",\"name\":\"manifests/rollout.yaml\",\"artifactAccount\":\"no-auth-http-account\",\"type\":\"http/file\",\"version\":\"7ef1496e08a1f1ede3039b1895016fd1e5e02853\"},\"cloudProvider\":\"kubernetes\",\"trafficManagement\":{\"options\":{\"enableTraffic\":false,\"services\":[]},\"enabled\":false},\"moniker\":{\"app\":\"refapp\"},\"source\":\"artifact\",\"manifestArtifactAccount\":\"no-auth-http-account\",\"notifications\":[],\"account\":\"target-a\",\"skipExpressionEvaluation\":true},\"outputs\":{},\"tasks\":[],\"requisiteStageRefIds\":[\"webhook\"]},{\"id\":\"01M78C8A5APNGAVF2K8AC9JR4Y\",\"refId\":\"deployB\",\"type\":\"deployManifest\",\"name\":\"Deploy to account B\",\"status\":\"NOT_STARTED\",\"context\":{\"namespaceOverride\":\"golden-ref-b\",\"manifestArtifact\":{\"reference\":\"http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/7ef1496e08a1f1ede3039b1895016fd1e5e02853/manifests/rollout.yaml\",\"name\":\"manifests/rollout.yaml\",\"artifactAccount\":\"no-auth-http-account\",\"type\":\"http/file\",\"version\":\"7ef1496e08a1f1ede3039b1895016fd1e5e02853\"},\"cloudProvider\":\"kubernetes\",\"trafficManagement\":{\"options\":{\"enableTraffic\":false,\"services\":[]},\"enabled\":false},\"moniker\":{\"app\":\"refapp\"},\"source\":\"artifact\",\"manifestArtifactAccount\":\"no-auth-http-account\",\"notifications\":[],\"account\":\"target-b\",\"skipExpressionEvaluation\":true},\"outputs\":{},\"tasks\":[],\"requisiteStageRefIds\":[\"webhook\"]},{\"id\":\"01M78C8A5AHBXK0BH8AHGH4A48\",\"refId\":\"webhook\",\"type\":\"webhook\",\"name\":\"Notify callback\",\"startTime\":1794503878991,\"endTime\":1794504181064,\"status\":\"TERMINAL\",\"context\":{\"exception\":{\"details\":{\"errors\":[\"CreateWebhookTask of stage Notify callback timed out after 5 minutes 1 second. pausedDuration: 0 seconds, elapsedTime: 5 minutes 1 second, timeoutValue: 5 minutes\",\"Failed to evaluate [requester] : parameters.requester not found\"]}},\"failOnFailedExpressions\":false,\"expressionEvaluationSummary\":{\"parameters.requester\":[{\"description\":\"Failed to evaluate [requester] : parameters.requester not found\",\"timestamp\":1794504181006,\"level\":\"INFO\"}]},\"webhook\":{\"headers\":{\"Server\":\"golden-sink/1 Python/3.12.16\",\"Content-Length\":\"61\",\"Date\":\"Thu, 12 Nov 2026 17:22:50 GMT\",\"Content-Type\":\"application/json\"},\"statusCodeValue\":500,\"body\":{\"error\":\"golden sink forced status 500\",\"seq\":2717},\"error\":\"Error submitting webhook for pipeline 01M78C8A59T2CKCB26BTRSM1V0 to http://golden-sink.golden.svc.cluster.local:8080/hook/status/500/default with status code 500, will retry.\",\"statusCode\":\"INTERNAL_SERVER_ERROR\"},\"method\":\"POST\",\"payload\":{\"requester\":\"${ parameters.requester }\",\"executionId\":\"01M78C8A59T2CKCB26BTRSM1V0\",\"manifestRef\":\"7ef1496e08a1f1ede3039b1895016fd1e5e02853\",\"application\":\"refapp\",\"release\":\"r-webhook-500-default\",\"namespace\":\"golden-ref\",\"triggerUser\":\"golden-capture\",\"accounts\":[\"target-a\",\"target-b\"]},\"statusUrlResolution\":\"getMethod\",\"waitForCompletion\":false,\"url\":\"http://golden-sink.golden.svc.cluster.local:8080/hook/status/500/default\",\"notifications\":[],\"customHeaders\":{\"X-Golden-Static\":\"static-value\",\"X-Golden-Release\":\"r-webhook-500-default\"}},\"outputs\":{},\"tasks\":[{\"id\":\"1\",\"implementingClass\":\"com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask\",\"name\":\"createWebhook\",\"startTime\":1794503879059,\"endTime\":1794504181005,\"status\":\"TERMINAL\",\"stageStart\":true,\"stageEnd\":true,\"loopStart\":false,\"loopEnd\":false}],\"requisiteStageRefIds\":[]}],\"startTime\":1794503878933,\"status\":\"RUNNING\",\"authentication\":{\"user\":\"anonymous\",\"allowedAccounts\":[\"target-b\",\"target-a\"]},\"origin\":\"api\",\"trigger\":{\"other\":{\"type\":\"manual\",\"user\":\"golden-capture\",\"parameters\":{\"releaseId\":\"r-webhook-500-default\"},\"artifacts\":[],\"notifications\":[],\"rebake\":false,\"dryRun\":false,\"strategy\":false,\"resolvedExpectedArtifacts\":[],\"expectedArtifacts\":[]},\"resolvedExpectedArtifacts\":[],\"type\":\"manual\",\"user\":\"golden-capture\",\"parameters\":{\"releaseId\":\"r-webhook-500-default\"},\"artifacts\":[],\"notifications\":[],\"strategy\":false,\"dryRun\":false,\"rebake\":false},\"pipelineConfigId\":\"368c3101-5f5d-4880-88b6-bec7ee46a8b1\",\"notifications\":[],\"initialConfig\":{},\"systemNotifications\":[]}},\"eventId\":\"5335173a-5c70-4b18-9c9b-ffd375880cc7\"}",
+    "bodyIsJson": true,
+    "responseMode": "ok",
+    "responseStatus": 200
+  }
+}

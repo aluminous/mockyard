@@ -1,0 +1,47 @@
+# Single-cluster variant (mockyard-single.yaml): both accounts deploy into one cluster, in
+# namespaces release-app-a and release-app-b, so a notification names its target by namespace:
+# POST <sink>/rollouts/<namespace> (the template's `path` is appended to the service URL), and
+# the stand-in's targets use those names as their `cluster`.
+# Dollar-brace names are Mockyard variables (see docs/topology.md); {{...}} are Argo
+# notification templates and pass through untouched.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argo-rollouts-notification-configmap
+  namespace: argo-rollouts
+data:
+  service.webhook.mockyard: |
+    url: ${expose.rollouts-sink.url}/rollouts
+    headers:
+      - name: Content-Type
+        value: application/json
+  subscriptions: |
+    - recipients: [mockyard]
+      triggers: [on-rollout-step-completed, on-rollout-completed, on-rollout-aborted]
+  trigger.on-rollout-step-completed: |
+    - send: [mockyard-step-completed]
+  trigger.on-rollout-completed: |
+    - send: [mockyard-completed]
+  trigger.on-rollout-aborted: |
+    - send: [mockyard-aborted]
+  template.mockyard-step-completed: |
+    webhook:
+      mockyard:
+        method: POST
+        path: /{{.rollout.metadata.namespace}}
+        body: |
+          {"cluster": "{{.rollout.metadata.namespace}}", "event": "step-completed", "rollout": "{{.rollout.metadata.name}}", "namespace": "{{.rollout.metadata.namespace}}", "step": "{{.rollout.status.currentStepIndex}}"}
+  template.mockyard-completed: |
+    webhook:
+      mockyard:
+        method: POST
+        path: /{{.rollout.metadata.namespace}}
+        body: |
+          {"cluster": "{{.rollout.metadata.namespace}}", "event": "completed", "rollout": "{{.rollout.metadata.name}}", "namespace": "{{.rollout.metadata.namespace}}"}
+  template.mockyard-aborted: |
+    webhook:
+      mockyard:
+        method: POST
+        path: /{{.rollout.metadata.namespace}}
+        body: |
+          {"cluster": "{{.rollout.metadata.namespace}}", "event": "aborted", "rollout": "{{.rollout.metadata.name}}", "namespace": "{{.rollout.metadata.namespace}}"}

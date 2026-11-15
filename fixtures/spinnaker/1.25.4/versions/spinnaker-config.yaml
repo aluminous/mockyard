@@ -1,0 +1,287 @@
+apiVersion: v1
+data:
+  clouddriver-local.yml: |
+    services:
+      redis:
+        baseUrl: redis://spin-redis.spinnaker.svc.cluster.local:6379
+      front50:
+        baseUrl: http://spin-front50.spinnaker.svc.cluster.local:8080
+      fiat:
+        enabled: false
+        baseUrl: http://fiat-disabled.spinnaker.svc.cluster.local:7003
+    redis:
+      enabled: true
+      connection: redis://spin-redis.spinnaker.svc.cluster.local:6379
+      cache:
+        enabled: true
+      scheduler:
+        enabled: true
+      taskRepository:
+        enabled: true
+    sql:
+      enabled: false
+    fiat:
+      enabled: false
+    kubernetes:
+      enabled: true
+      primaryAccount: target-a
+      # Golden capture: two accounts; both point at this same Kind cluster.
+      accounts:
+        - name: target-a
+          environment: test
+          accountType: test
+          providerVersion: V2
+          kubeconfigFile: /opt/spinnaker/kubeconfig/config
+          cacheThreads: 1
+          cacheIntervalSeconds: 15
+          checkPermissionsOnStartup: false
+          onlySpinnakerManaged: false
+          metrics: false
+          requiredGroupMembership: []
+          permissions: {}
+          dockerRegistries: []
+          configureImagePullSecrets: false
+          # Golden capture: the kinds list also gates deploy validation in 7.3.3.
+          kinds:
+            - namespace
+            - pod
+            - replicaSet
+            - service
+            - configMap
+            - secret
+            - deployment
+            - Rollout.argoproj.io
+            - VirtualService.networking.istio.io
+          customResources: []
+          cachingPolicies: []
+        - name: target-b
+          environment: test
+          accountType: test
+          providerVersion: V2
+          kubeconfigFile: /opt/spinnaker/kubeconfig/config
+          cacheThreads: 1
+          cacheIntervalSeconds: 15
+          checkPermissionsOnStartup: false
+          onlySpinnakerManaged: false
+          metrics: false
+          requiredGroupMembership: []
+          permissions: {}
+          dockerRegistries: []
+          configureImagePullSecrets: false
+          # Golden capture: the kinds list also gates deploy validation in 7.3.3.
+          kinds:
+            - namespace
+            - pod
+            - replicaSet
+            - service
+            - configMap
+            - secret
+            - deployment
+            - Rollout.argoproj.io
+            - VirtualService.networking.istio.io
+          customResources: []
+          cachingPolicies: []
+    artifacts:
+      http:
+        enabled: true
+        accounts: []
+      # Golden capture: github/file artifacts (reference = contents API URL,
+      # version = ref). Two variants: metadata+download_url, and raw content API.
+      github:
+        enabled: true
+        accounts:
+          - name: ghes
+            # Test token from mockyard fixtures/ghes/config/ghes.yaml (user alice).
+            token: ghp_alice_token_0002
+          - name: ghes-raw
+            # Test token from mockyard fixtures/ghes/config/ghes.yaml (user alice).
+            token: ghp_alice_token_0002
+            useContentAPI: true
+      git-repo:
+        enabled: true
+        accounts:
+          - name: gitea
+            username: harness
+            password: harness-password
+            sshTrustUnknownHosts: true
+  echo-local.yml: |
+    services:
+      front50:
+        baseUrl: http://spin-front50.spinnaker.svc.cluster.local:8080
+      orca:
+        enabled: true
+        baseUrl: http://spin-orca.spinnaker.svc.cluster.local:8083
+      igor:
+        enabled: false
+      deck:
+        baseUrl: http://deck.invalid
+      echo:
+        cron:
+          enabled: false
+      redis:
+        enabled: false
+      fiat:
+        enabled: false
+        baseUrl: http://fiat-disabled.spinnaker.svc.cluster.local:7003
+    fiat:
+      enabled: false
+    scheduler:
+      enabled: false
+    stats:
+      enabled: false
+    telemetry:
+      enabled: false
+    retrofit:
+      log-level: BASIC
+    # Golden capture: Echo REST event forwarding (echo-rest RestProperties:
+    # url, wrap, flatten, eventName, fieldName, template, headers, retryCount).
+    rest:
+      enabled: true
+      endpoints:
+        - url: http://golden-sink.golden.svc.cluster.local:8080/echo/plain
+          wrap: false
+          flatten: false
+        - url: http://golden-sink.golden.svc.cluster.local:8080/echo/wrap
+          wrap: true
+        - url: http://golden-sink.golden.svc.cluster.local:8080/echo/flatten
+          flatten: true
+        - url: http://golden-sink.golden.svc.cluster.local:8080/echo/toggle
+          retryCount: 3
+  front50-local.yml: |
+    services:
+      fiat:
+        enabled: false
+        baseUrl: http://fiat-disabled.spinnaker.svc.cluster.local:7003
+    fiat:
+      enabled: false
+    # Front50 defaults to roughly 200 cache threads. Two workers per object
+    # type are ample for an ephemeral harness and substantially reduce native
+    # thread-stack memory.
+    storage-service:
+      application: {threadPool: 2, shouldWarmCache: false}
+      applicationPermission: {threadPool: 2, shouldWarmCache: false}
+      serviceAccount: {threadPool: 2, shouldWarmCache: false}
+      project: {threadPool: 2, shouldWarmCache: false}
+      notification: {threadPool: 2, shouldWarmCache: false}
+      pipelineStrategy: {threadPool: 2, shouldWarmCache: false}
+      pipeline: {threadPool: 2, shouldWarmCache: false}
+      pipelineTemplate: {threadPool: 2, shouldWarmCache: false}
+      snapshot: {threadPool: 2, shouldWarmCache: false}
+      deliveryConfig: {threadPool: 2, shouldWarmCache: false}
+      pluginInfo: {threadPool: 2, shouldWarmCache: false}
+      entityTags: {threadPool: 2, shouldWarmCache: false}
+    spinnaker:
+      redis:
+        enabled: false
+      s3:
+        enabled: true
+        bucket: spinnaker-front50
+        endpoint: http://spin-minio.spinnaker.svc.cluster.local:9000
+        region: us-east-1
+        regionOverride: us-east-1
+        pathStyleAccess: true
+        versioning: false
+        rootFolder: front50
+        eventing:
+          enabled: false
+  gate-local.yml: |
+    services:
+      redis:
+        baseUrl: redis://spin-redis.spinnaker.svc.cluster.local:6379
+      orca:
+        baseUrl: http://spin-orca.spinnaker.svc.cluster.local:8083
+      front50:
+        baseUrl: http://spin-front50.spinnaker.svc.cluster.local:8080
+      clouddriver:
+        baseUrl: http://spin-clouddriver.spinnaker.svc.cluster.local:7002
+      rosco:
+        enabled: false
+      # Golden capture: Gate's POST /pipelines/v2/{app}/{name} trigger goes via Echo.
+      echo:
+        enabled: true
+        baseUrl: http://spin-echo.spinnaker.svc.cluster.local:8089
+      keel:
+        enabled: false
+      fiat:
+        enabled: false
+        baseUrl: http://fiat-disabled.spinnaker.svc.cluster.local:7003
+      igor:
+        enabled: false
+      kayenta:
+        enabled: false
+  kubeconfig: |
+    apiVersion: v1
+    kind: Config
+    clusters:
+      - name: in-cluster
+        cluster:
+          server: https://kubernetes.default.svc
+          certificate-authority: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    users:
+      - name: clouddriver
+        user:
+          tokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+    contexts:
+      - name: in-cluster
+        context:
+          cluster: in-cluster
+          user: clouddriver
+          namespace: spinnaker-poc
+    current-context: in-cluster
+  orca-local.yml: |
+    services:
+      redis:
+        baseUrl: redis://spin-redis.spinnaker.svc.cluster.local:6379
+      front50:
+        baseUrl: http://spin-front50.spinnaker.svc.cluster.local:8080
+      clouddriver:
+        baseUrl: http://spin-clouddriver.spinnaker.svc.cluster.local:7002
+      rosco:
+        enabled: false
+      echo:
+        enabled: true
+        baseUrl: http://spin-echo.spinnaker.svc.cluster.local:8089
+      igor:
+        enabled: false
+      kayenta:
+        enabled: false
+      fiat:
+        enabled: false
+        baseUrl: http://fiat-disabled.spinnaker.svc.cluster.local:7003
+    # Golden capture: Orca publishes execution/stage/task events to Echo
+    # (orca-echo EchoConfiguration: @ConditionalOnExpression('${echo.enabled:true}'),
+    # @Value('${echo.base-url}')).
+    echo:
+      enabled: true
+      baseUrl: http://spin-echo.spinnaker.svc.cluster.local:8089
+    igor:
+      enabled: false
+    fiat:
+      enabled: false
+    bakery:
+      enabled: false
+    # Golden capture: managed pipeline templates. Orca gates PipelineTemplateConfiguration
+    # and V2PipelineTemplateController on ${pipeline-templates.enabled:true}; Halyard's
+    # `features.pipelineTemplates` writes both keys below (OrcaProfileFactory).
+    pipelineTemplates:
+      enabled: true
+    pipelineTemplate:
+      enabled: true
+  rosco-local.yml: |
+    services:
+      redis:
+        baseUrl: redis://spin-redis.spinnaker.svc.cluster.local:6379
+      clouddriver:
+        baseUrl: http://spin-clouddriver.spinnaker.svc.cluster.local:7002
+    redis:
+      connection: redis://spin-redis.spinnaker.svc.cluster.local:6379
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"clouddriver-local.yml":"services:\n  redis:\n    baseUrl: redis://spin-redis.spinnaker.svc.cluster.local:6379\n  front50:\n    baseUrl: http://spin-front50.spinnaker.svc.cluster.local:8080\n  fiat:\n    enabled: false\n    baseUrl: http://fiat-disabled.spinnaker.svc.cluster.local:7003\nredis:\n  enabled: true\n  connection: redis://spin-redis.spinnaker.svc.cluster.local:6379\n  cache:\n    enabled: true\n  scheduler:\n    enabled: true\n  taskRepository:\n    enabled: true\nsql:\n  enabled: false\nfiat:\n  enabled: false\nkubernetes:\n  enabled: true\n  primaryAccount: target-a\n  # Golden capture: two accounts; both point at this same Kind cluster.\n  accounts:\n    - name: target-a\n      environment: test\n      accountType: test\n      providerVersion: V2\n      kubeconfigFile: /opt/spinnaker/kubeconfig/config\n      cacheThreads: 1\n      cacheIntervalSeconds: 15\n      checkPermissionsOnStartup: false\n      onlySpinnakerManaged: false\n      metrics: false\n      requiredGroupMembership: []\n      permissions: {}\n      dockerRegistries: []\n      configureImagePullSecrets: false\n      # Golden capture: the kinds list also gates deploy validation in 7.3.3.\n      kinds:\n        - namespace\n        - pod\n        - replicaSet\n        - service\n        - configMap\n        - secret\n        - deployment\n        - Rollout.argoproj.io\n        - VirtualService.networking.istio.io\n      customResources: []\n      cachingPolicies: []\n    - name: target-b\n      environment: test\n      accountType: test\n      providerVersion: V2\n      kubeconfigFile: /opt/spinnaker/kubeconfig/config\n      cacheThreads: 1\n      cacheIntervalSeconds: 15\n      checkPermissionsOnStartup: false\n      onlySpinnakerManaged: false\n      metrics: false\n      requiredGroupMembership: []\n      permissions: {}\n      dockerRegistries: []\n      configureImagePullSecrets: false\n      # Golden capture: the kinds list also gates deploy validation in 7.3.3.\n      kinds:\n        - namespace\n        - pod\n        - replicaSet\n        - service\n        - configMap\n        - secret\n        - deployment\n        - Rollout.argoproj.io\n        - VirtualService.networking.istio.io\n      customResources: []\n      cachingPolicies: []\nartifacts:\n  http:\n    enabled: true\n    accounts: []\n  # Golden capture: github/file artifacts (reference = contents API URL,\n  # version = ref). Two variants: metadata+download_url, and raw content API.\n  github:\n    enabled: true\n    accounts:\n      - name: ghes\n        # Test token from mockyard fixtures/ghes/config/ghes.yaml (user alice).\n        token: ghp_alice_token_0002\n      - name: ghes-raw\n        # Test token from mockyard fixtures/ghes/config/ghes.yaml (user alice).\n        token: ghp_alice_token_0002\n        useContentAPI: true\n  git-repo:\n    enabled: true\n    accounts:\n      - name: gitea\n        username: harness\n        password: harness-password\n        sshTrustUnknownHosts: true\n","echo-local.yml":"services:\n  front50:\n    baseUrl: http://spin-front50.spinnaker.svc.cluster.local:8080\n  orca:\n    enabled: true\n    baseUrl: http://spin-orca.spinnaker.svc.cluster.local:8083\n  igor:\n    enabled: false\n  deck:\n    baseUrl: http://deck.invalid\n  echo:\n    cron:\n      enabled: false\n  redis:\n    enabled: false\n  fiat:\n    enabled: false\n    baseUrl: http://fiat-disabled.spinnaker.svc.cluster.local:7003\nfiat:\n  enabled: false\nscheduler:\n  enabled: false\nstats:\n  enabled: false\ntelemetry:\n  enabled: false\nretrofit:\n  log-level: BASIC\n# Golden capture: Echo REST event forwarding (echo-rest RestProperties:\n# url, wrap, flatten, eventName, fieldName, template, headers, retryCount).\nrest:\n  enabled: true\n  endpoints:\n    - url: http://golden-sink.golden.svc.cluster.local:8080/echo/plain\n      wrap: false\n      flatten: false\n    - url: http://golden-sink.golden.svc.cluster.local:8080/echo/wrap\n      wrap: true\n    - url: http://golden-sink.golden.svc.cluster.local:8080/echo/flatten\n      flatten: true\n    - url: http://golden-sink.golden.svc.cluster.local:8080/echo/toggle\n      retryCount: 3\n","front50-local.yml":"services:\n  fiat:\n    enabled: false\n    baseUrl: http://fiat-disabled.spinnaker.svc.cluster.local:7003\nfiat:\n  enabled: false\n# Front50 defaults to roughly 200 cache threads. Two workers per object\n# type are ample for an ephemeral harness and substantially reduce native\n# thread-stack memory.\nstorage-service:\n  application: {threadPool: 2, shouldWarmCache: false}\n  applicationPermission: {threadPool: 2, shouldWarmCache: false}\n  serviceAccount: {threadPool: 2, shouldWarmCache: false}\n  project: {threadPool: 2, shouldWarmCache: false}\n  notification: {threadPool: 2, shouldWarmCache: false}\n  pipelineStrategy: {threadPool: 2, shouldWarmCache: false}\n  pipeline: {threadPool: 2, shouldWarmCache: false}\n  pipelineTemplate: {threadPool: 2, shouldWarmCache: false}\n  snapshot: {threadPool: 2, shouldWarmCache: false}\n  deliveryConfig: {threadPool: 2, shouldWarmCache: false}\n  pluginInfo: {threadPool: 2, shouldWarmCache: false}\n  entityTags: {threadPool: 2, shouldWarmCache: false}\nspinnaker:\n  redis:\n    enabled: false\n  s3:\n    enabled: true\n    bucket: spinnaker-front50\n    endpoint: http://spin-minio.spinnaker.svc.cluster.local:9000\n    region: us-east-1\n    regionOverride: us-east-1\n    pathStyleAccess: true\n    versioning: false\n    rootFolder: front50\n    eventing:\n      enabled: false\n","gate-local.yml":"services:\n  redis:\n    baseUrl: redis://spin-redis.spinnaker.svc.cluster.local:6379\n  orca:\n    baseUrl: http://spin-orca.spinnaker.svc.cluster.local:8083\n  front50:\n    baseUrl: http://spin-front50.spinnaker.svc.cluster.local:8080\n  clouddriver:\n    baseUrl: http://spin-clouddriver.spinnaker.svc.cluster.local:7002\n  rosco:\n    enabled: false\n  # Golden capture: Gate's POST /pipelines/v2/{app}/{name} trigger goes via Echo.\n  echo:\n    enabled: true\n    baseUrl: http://spin-echo.spinnaker.svc.cluster.local:8089\n  keel:\n    enabled: false\n  fiat:\n    enabled: false\n    baseUrl: http://fiat-disabled.spinnaker.svc.cluster.local:7003\n  igor:\n    enabled: false\n  kayenta:\n    enabled: false\n","kubeconfig":"apiVersion: v1\nkind: Config\nclusters:\n  - name: in-cluster\n    cluster:\n      server: https://kubernetes.default.svc\n      certificate-authority: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt\nusers:\n  - name: clouddriver\n    user:\n      tokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token\ncontexts:\n  - name: in-cluster\n    context:\n      cluster: in-cluster\n      user: clouddriver\n      namespace: spinnaker-poc\ncurrent-context: in-cluster\n","orca-local.yml":"services:\n  redis:\n    baseUrl: redis://spin-redis.spinnaker.svc.cluster.local:6379\n  front50:\n    baseUrl: http://spin-front50.spinnaker.svc.cluster.local:8080\n  clouddriver:\n    baseUrl: http://spin-clouddriver.spinnaker.svc.cluster.local:7002\n  rosco:\n    enabled: false\n  echo:\n    enabled: true\n    baseUrl: http://spin-echo.spinnaker.svc.cluster.local:8089\n  igor:\n    enabled: false\n  kayenta:\n    enabled: false\n  fiat:\n    enabled: false\n    baseUrl: http://fiat-disabled.spinnaker.svc.cluster.local:7003\n# Golden capture: Orca publishes execution/stage/task events to Echo\n# (orca-echo EchoConfiguration: @ConditionalOnExpression('${echo.enabled:true}'),\n# @Value('${echo.base-url}')).\necho:\n  enabled: true\n  baseUrl: http://spin-echo.spinnaker.svc.cluster.local:8089\nigor:\n  enabled: false\nfiat:\n  enabled: false\nbakery:\n  enabled: false\n# Golden capture: managed pipeline templates. Orca gates PipelineTemplateConfiguration\n# and V2PipelineTemplateController on ${pipeline-templates.enabled:true}; Halyard's\n# `features.pipelineTemplates` writes both keys below (OrcaProfileFactory).\npipelineTemplates:\n  enabled: true\npipelineTemplate:\n  enabled: true\n","rosco-local.yml":"services:\n  redis:\n    baseUrl: redis://spin-redis.spinnaker.svc.cluster.local:6379\n  clouddriver:\n    baseUrl: http://spin-clouddriver.spinnaker.svc.cluster.local:7002\nredis:\n  connection: redis://spin-redis.spinnaker.svc.cluster.local:6379\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"spinnaker-config","namespace":"spinnaker"}}
+  creationTimestamp: "2026-11-12T16:33:48Z"
+  name: spinnaker-config
+  namespace: spinnaker
+  resourceVersion: "5659"
+  uid: aea1b7b8-37f1-48fc-8eca-52eaf0f18f0e

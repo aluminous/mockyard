@@ -1,0 +1,39 @@
+# billing-e2e: the billing services in a hub, and two targets standing in for the prod
+# clusters the payments gateway runs in (prod west is still Kubernetes 1.21).
+schema: 1
+name: billing-e2e
+clusters:
+  hub:  {profile: modern, roles: [hub]}
+  east: {profile: modern, roles: [target]}
+  west: {profile: legacy, roles: [target]}
+kubeconfigs:
+  - namespace: billing
+    secret: release-kubeconfig
+    contexts: {prod-east: east, prod-west: west}
+    current_context: prod-east
+expose:
+  - name: billing-api
+    namespace: billing
+    service: billing-api
+    port: 8080
+    node_port: 30080
+    hostnames: [billing-api.corp.test]
+images:
+  # billing-api is built from this repository: podman build -t localhost/billing-api:dev .
+  - {ref: registry.corp.example/billing/billing-api:2.8.0, local: localhost/billing-api:dev, roles: [hub]}
+  - {ref: docker.io/library/postgres:16.4, roles: [hub]}
+  - {ref: registry.corp.example/billing/invoice-worker:3.4.0, roles: [target]}   # k8s/invoice-worker.yaml
+  - {ref: registry.corp.example/payments/payments-gateway:5.1.2, roles: [target]}
+  - {ref: docker.io/library/busybox:1.36, roles: [target]}
+egress:
+  mode: report
+mounts:
+  mocks: mocks
+emulators:
+  expose_to_targets: [ledger]
+hub_setup:
+  - k8s/postgres.yaml
+  - k8s/billing-api.yaml
+  - k8s/invoice-worker.yaml
+target_setup:
+  - setup/payments-gateway.yaml

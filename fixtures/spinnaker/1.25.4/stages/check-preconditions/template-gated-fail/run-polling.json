@@ -1,0 +1,137 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 2 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79XD66VEB7PH47D6QX2GJA1",
+  "intervalSeconds": 1.0,
+  "totalPolls": 2,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:36:59.861+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XD674M0XB7DHSQ0M4RCR9",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XD67450KETER3QY9SASM6",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "gate<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "RUNNING",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79XD6YH29RGJG7RHGM8DQP8",
+          "parentStageId": "01M79XD671Q6QFJFW0XHZ63B1A",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "gate",
+          "name": "Gate deploys",
+          "type": "checkPreconditions",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XD671Q6QFJFW0XHZ63B1A",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "verify",
+          "name": "Verify deploys",
+          "type": "checkPreconditions",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XD674NV1X487PVH2TSMD4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.004,
+      "at": "2026-11-13T07:37:01.062+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XD674M0XB7DHSQ0M4RCR9",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XD67450KETER3QY9SASM6",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "gate<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "TERMINAL",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79XD6YH29RGJG7RHGM8DQP8",
+          "parentStageId": "01M79XD671Q6QFJFW0XHZ63B1A",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "TERMINAL"
+            ]
+          ]
+        },
+        {
+          "refId": "gate",
+          "name": "Gate deploys",
+          "type": "checkPreconditions",
+          "status": "TERMINAL",
+          "syntheticStageOwner": null,
+          "id": "01M79XD671Q6QFJFW0XHZ63B1A",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "verify",
+          "name": "Verify deploys",
+          "type": "checkPreconditions",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XD674NV1X487PVH2TSMD4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

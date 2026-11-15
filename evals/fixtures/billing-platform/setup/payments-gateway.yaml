@@ -1,0 +1,25 @@
+# Applied to every target (target_setup): the payments gateway that calls billing-api in the hub.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: payments
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-gateway
+  namespace: payments
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: payments-gateway}
+  template:
+    metadata:
+      labels: {app: payments-gateway}
+    spec:
+      containers:
+        - name: gateway
+          image: registry.corp.example/payments/payments-gateway:5.1.2
+          env:
+            - {name: BILLING_URL, value: "${expose.billing-api.url}"}
+            - {name: CLUSTER, value: "${cluster}"}

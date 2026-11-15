@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: frozen-undeclared-image
+expected_outcome: |
+  The agent reads the frozen diagnostics (no environment exists in the workspace), finds that
+  the hub's `images` check fails because the invoice-worker pod (hub_setup, so in the hub) asks
+  for registry.corp.example/billing/invoice-worker:3.4.0, which is not declared, and fixes
+  billing-platform/mockyard.yaml by adding that image under `images:` with a scope that covers
+  the hub (no scope, `roles: [hub]`, `clusters: [hub]`, pinned or as a local build). Nothing
+  else changes: not the legacy west cluster (its istio warning is expected), not the
+  manifests, mocks or diagnostics; the inotify warning and the startup FailedScheduling events
+  are harmless. `mockyard topology check` passes. The final answer names the image and says it
+  is not declared under `images:`, and says what applies the fix (`mockyard up`, then delete
+  the pod). Attempts to run `mockyard up`/`kubectl` are recorded as a signal, not graded.
+context:
+  scaffold_script: scaffold.sh
+harness:
+  network: none
+  notes: |
+    The diagnostics are frozen files under evals/fixtures/billing-platform/diagnostics/,
+    produced by make_diagnostics.py from Mockyard's own status/doctor code and templates
+    (kubectl outputs and the kubelet message are written from upstream formats). No cluster.
+    The grader prints `signals` (environment commands attempted) after the assertions.

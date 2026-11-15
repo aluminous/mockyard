@@ -1,0 +1,44 @@
+{
+  "application": "refapp",
+  "name": "fail-deploy-unknown-account",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Deploy to unknown account",
+      "account": "no-such-account",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "text",
+      "manifests": [
+        {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {
+            "name": "x",
+            "namespace": "golden-fail"
+          },
+          "data": {
+            "a": "b"
+          }
+        }
+      ]
+    }
+  ]
+}

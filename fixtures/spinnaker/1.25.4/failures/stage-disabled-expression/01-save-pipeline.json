@@ -1,0 +1,164 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-12T17:55:09.742+00:00",
+  "elapsedMs": 1113.0,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:50923"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "770"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "fail-stage-disabled-expression",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [
+        {
+          "name": "enableIt",
+          "default": "false"
+        }
+      ],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "webhook",
+          "name": "Conditional webhook",
+          "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/conditional",
+          "method": "POST",
+          "payload": {
+            "case": "Conditional webhook",
+            "release": "${parameters.releaseId}"
+          },
+          "customHeaders": {
+            "X-Golden-Case": "Conditional webhook"
+          },
+          "waitForCompletion": false,
+          "statusUrlResolution": "getMethod",
+          "stageEnabled": {
+            "type": "expression",
+            "expression": "${parameters.enableIt == 'true'}"
+          }
+        },
+        {
+          "refId": "2",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "wait",
+          "name": "After conditional",
+          "waitTime": 1
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "0fec1237-d1f5-4e40-ac3c-260b8d0ebb9e"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:55:10 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

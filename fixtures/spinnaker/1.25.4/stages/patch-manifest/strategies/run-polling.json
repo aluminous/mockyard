@@ -1,0 +1,6473 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 113 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79XQG9DH53KZ0YP87JHEX44",
+  "intervalSeconds": 1.0,
+  "totalPolls": 113,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:42:37.276+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.006,
+      "at": "2026-11-13T07:42:38.081+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 3,
+      "t": 3.017,
+      "at": "2026-11-13T07:42:40.151+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 25,
+      "t": 25.792,
+      "at": "2026-11-13T07:43:03.171+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "RUNNING"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 36,
+      "t": 36.851,
+      "at": "2026-11-13T07:43:13.989+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "RUNNING"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 38,
+      "t": 38.86,
+      "at": "2026-11-13T07:43:16.100+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 39,
+      "t": 39.862,
+      "at": "2026-11-13T07:43:17.419+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "patchManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 40,
+      "t": 40.872,
+      "at": "2026-11-13T07:43:18.155+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 42,
+      "t": 42.888,
+      "at": "2026-11-13T07:43:20.000+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 43,
+      "t": 43.896,
+      "at": "2026-11-13T07:43:20.951+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 48,
+      "t": 48.922,
+      "at": "2026-11-13T07:43:26.217+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 52,
+      "t": 52.952,
+      "at": "2026-11-13T07:43:30.228+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "RUNNING"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "patchManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 53,
+      "t": 53.96,
+      "at": "2026-11-13T07:43:31.141+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 56,
+      "t": 56.979,
+      "at": "2026-11-13T07:43:34.078+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 62,
+      "t": 63.02,
+      "at": "2026-11-13T07:43:40.201+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "RUNNING"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 63,
+      "t": 64.02,
+      "at": "2026-11-13T07:43:41.086+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 65,
+      "t": 66.037,
+      "at": "2026-11-13T07:43:43.131+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 66,
+      "t": 67.046,
+      "at": "2026-11-13T07:43:44.212+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 67,
+      "t": 68.055,
+      "at": "2026-11-13T07:43:45.434+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 68,
+      "t": 69.065,
+      "at": "2026-11-13T07:43:46.345+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 74,
+      "t": 75.09,
+      "at": "2026-11-13T07:43:52.166+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 77,
+      "t": 78.104,
+      "at": "2026-11-13T07:43:55.559+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "RUNNING"
+            ],
+            [
+              "patchManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 78,
+      "t": 79.108,
+      "at": "2026-11-13T07:43:56.205+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 79,
+      "t": 80.117,
+      "at": "2026-11-13T07:43:58.599+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 85,
+      "t": 87.05,
+      "at": "2026-11-13T07:44:04.669+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 86,
+      "t": 88.058,
+      "at": "2026-11-13T07:44:06.091+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 89,
+      "t": 91.146,
+      "at": "2026-11-13T07:44:08.369+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 90,
+      "t": 92.154,
+      "at": "2026-11-13T07:44:09.228+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "RUNNING"
+            ],
+            [
+              "patchManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 93,
+      "t": 95.164,
+      "at": "2026-11-13T07:44:12.287+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 95,
+      "t": 97.176,
+      "at": "2026-11-13T07:44:14.303+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 102,
+      "t": 107.158,
+      "at": "2026-11-13T07:44:24.696+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "RUNNING"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 103,
+      "t": 108.161,
+      "at": "2026-11-13T07:44:25.702+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 111,
+      "t": 116.185,
+      "at": "2026-11-13T07:44:33.781+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 112,
+      "t": 117.187,
+      "at": "2026-11-13T07:44:34.587+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Patch strategic",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Patch merge",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Patch json",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Patch legacy map body",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Patch from artifact",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E9E0HN052EZ6V7G43",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "7",
+          "name": "Read patch outputs",
+          "type": "evaluateVariables",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XQG9E2H02GW3489QHGV4D",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

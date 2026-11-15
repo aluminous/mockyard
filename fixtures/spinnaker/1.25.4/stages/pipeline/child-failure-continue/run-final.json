@@ -1,0 +1,170 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79YATNNQ7XM7MEX1PC0DK7M",
+  "application": "refapp",
+  "name": "parent-child-failure-continue",
+  "buildTime": 1794556390071,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79YATNNQ89YJM5QWTS9C5JF",
+      "refId": "1",
+      "type": "pipeline",
+      "name": "Run child",
+      "startTime": 1794556390237,
+      "endTime": 1794556406167,
+      "status": "FAILED_CONTINUE",
+      "context": {
+        "pipeline": "69f0586c-2d2d-4e0e-a021-640bd5ed635c",
+        "exception": {
+          "details": {
+            "errors": []
+          },
+          "source": {
+            "executionId": "01M79YAV19MZ5ACKG45WG4DJSH",
+            "stageIndex": 2,
+            "stageName": "Child failing webhook",
+            "stageId": "01M79YAV1GXDBQRN74D959H8CZ"
+          }
+        },
+        "executionId": "01M79YAV19MZ5ACKG45WG4DJSH",
+        "executionName": "child-child-failure-continue",
+        "application": "refapp",
+        "pipelineParameters": {
+          "release": "r-child-failure-continue-child",
+          "unused": "static"
+        },
+        "failPipeline": false,
+        "waitForCompletion": true,
+        "continuePipeline": true,
+        "status": "TERMINAL"
+      },
+      "outputs": {
+        "child_param": "r-child-failure-continue-child",
+        "child_parent_id": "01M79YATNNQ7XM7MEX1PC0DK7M",
+        "child_trigger_type": "pipeline",
+        "child_parent_stage": "01M79YATNNQ89YJM5QWTS9C5JF"
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.front50.tasks.StartPipelineTask",
+          "name": "startPipeline",
+          "startTime": 1794556390303,
+          "endTime": 1794556390620,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.front50.tasks.MonitorPipelineTask",
+          "name": "monitorPipeline",
+          "startTime": 1794556390708,
+          "endTime": 1794556406106,
+          "status": "FAILED_CONTINUE",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79YATNPDW4YD0K8KWV8R3NM",
+      "refId": "2",
+      "type": "evaluateVariables",
+      "name": "Parent reads child",
+      "startTime": 1794556406255,
+      "endTime": 1794556406420,
+      "status": "SUCCEEDED",
+      "context": {
+        "variables": [
+          {
+            "value": "01M79YAV19MZ5ACKG45WG4DJSH",
+            "key": "child_execution_id"
+          },
+          {
+            "value": "child-child-failure-continue",
+            "key": "child_execution_name"
+          },
+          {
+            "value": "TERMINAL",
+            "key": "child_status"
+          },
+          {
+            "value": {
+              "child_param": "r-child-failure-continue-child",
+              "child_parent_id": "01M79YATNNQ7XM7MEX1PC0DK7M",
+              "child_trigger_type": "pipeline",
+              "child_parent_stage": "01M79YATNNQ89YJM5QWTS9C5JF"
+            },
+            "key": "child_outputs"
+          }
+        ]
+      },
+      "outputs": {
+        "child_execution_id": "01M79YAV19MZ5ACKG45WG4DJSH",
+        "child_outputs": {
+          "child_param": "r-child-failure-continue-child",
+          "child_parent_id": "01M79YATNNQ7XM7MEX1PC0DK7M",
+          "child_trigger_type": "pipeline",
+          "child_parent_stage": "01M79YATNNQ89YJM5QWTS9C5JF"
+        },
+        "child_status": "TERMINAL",
+        "child_execution_name": "child-child-failure-continue"
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1794556406284,
+          "endTime": 1794556406352,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794556390180,
+  "endTime": 1794556406475,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "release": "r-child-failure-continue"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "4c4c3710-b01c-43b2-a20c-d3fb97889015",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

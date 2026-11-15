@@ -1,0 +1,33 @@
+# Stand-in release API (docs/standin.md) for the reference scenario, three-cluster topology.
+# Everything is reached by in-hub names: GHES by its enterprise hostname, Gate by `gate` (the
+# Spinnaker emulator's alias), the targets through the kubeconfig Secret's contexts.
+listen: {host: 0.0.0.0, port: 8080}
+public_url: http://release-api.app.svc.cluster.local:8080          # as Spinnaker reaches us
+public_url_targets: http://rollouts-sink.corp.test:30090            # as the targets reach us
+github:
+  api_url: http://ghes.acme.test/api/v3
+  web_url: http://ghes.acme.test                                    # manifest URLs for Spinnaker
+  app_id: 301
+  private_key_path: null
+  webhook_secret: whsec-reference
+  release_on_push: false
+  comment_on_finish: true
+gate:
+  url: http://gate
+  application: release-app
+  template_id: standin-release
+  template_path: template.json
+  visibility_timeout: 60
+  poll_interval: 0.5
+kube:
+  kubeconfig: /etc/standin/kube/config   # Secret app/target-kubeconfig (topology `kubeconfigs`)
+  namespace: release-app
+  rollouts: [release-app]
+  targets:
+    - {account: target-a, context: target-a}
+    - {account: target-b, context: target-b}
+manifest_path: manifests/rollout.yaml
+http: {timeout: 10, retries: 2, backoff: 0.2}
+reconcile_interval: 1
+release_timeout: 600
+webhook_stage: {fail: false, status: 400}

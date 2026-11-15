@@ -1,0 +1,84 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 5 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79YQ6NC14WRS6BACB37HX3R",
+  "intervalSeconds": 1.0,
+  "totalPolls": 5,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:59:55.753+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake missing path",
+          "type": "bakeManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YQ6NCZYVSF4MMP482A1V4",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.003,
+      "at": "2026-11-13T07:59:56.728+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake missing path",
+          "type": "bakeManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YQ6NCZYVSF4MMP482A1V4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 4,
+      "t": 4.009,
+      "at": "2026-11-13T07:59:59.733+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake missing path",
+          "type": "bakeManifest",
+          "status": "TERMINAL",
+          "syntheticStageOwner": null,
+          "id": "01M79YQ6NCZYVSF4MMP482A1V4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "TERMINAL"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

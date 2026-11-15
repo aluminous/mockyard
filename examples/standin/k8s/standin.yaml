@@ -1,0 +1,80 @@
+# The stand-in release API in the hub, namespace `app` (matches examples/topologies/
+# hub-emulators.yaml: Secret app/target-kubeconfig with contexts target-a and target-b, and the
+# exposes `release-api` and `rollouts-sink`, both served by this one Deployment).
+#
+# Applied by `mockyard up` as a `hub_setup` entry, after the emulators are healthy; the
+# ConfigMap `standin-config` (standin.yaml + template.json) is the hub_setup entry before it.
+# The image is the emulator image (the mockyard package is baked in), pulled by the hub node;
+# the dollar-brace variable below is filled in by mockyard (docs/topology.md, "Hub setup").
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: app
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: release-api
+  namespace: app
+  labels: {app.kubernetes.io/name: release-api}
+spec:
+  replicas: 1                     # state is in memory: exactly one replica
+  selector:
+    matchLabels: {app.kubernetes.io/name: release-api}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: release-api}
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: standin
+          image: ${emulators.image}
+          imagePullPolicy: IfNotPresent
+          command: [python, -m, mockyard.standin]
+          args: [--config, /etc/standin/config/standin.yaml]
+          env:
+            - {name: STANDIN_KUBE__KUBECONFIG, value: /etc/standin/kube/config}
+            # Example override; the YAML file is the main source:
+            - {name: STANDIN_RECONCILE_INTERVAL, value: "2"}
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: config, mountPath: /etc/standin/config, readOnly: true}
+            - {name: kubeconfig, mountPath: /etc/standin/kube, readOnly: true}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: config
+          configMap: {name: standin-config}
+        - name: kubeconfig
+          secret:
+            secretName: target-kubeconfig     # created by `mockyard up` (kubeconfigs:)
+            items: [{key: config, path: config}]
+---
+# What Spinnaker's webhook stage, Echo and GHES call (in-hub DNS), and the source of the
+# `release-api` expose.
+apiVersion: v1
+kind: Service
+metadata:
+  name: release-api
+  namespace: app
+spec:
+  selector: {app.kubernetes.io/name: release-api}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+---
+# Source of the `rollouts-sink` expose: the targets' Argo Rollouts notifications
+# (examples/topologies/setup/rollouts-notifications.yaml posts to /rollouts/<cluster>).
+apiVersion: v1
+kind: Service
+metadata:
+  name: rollouts-sink
+  namespace: app
+spec:
+  selector: {app.kubernetes.io/name: release-api}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

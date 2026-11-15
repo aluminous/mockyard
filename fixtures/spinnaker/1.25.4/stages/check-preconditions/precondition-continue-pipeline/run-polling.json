@@ -1,0 +1,136 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 4 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79X791NN93HVFHFBPD624Q6",
+  "intervalSeconds": 1.0,
+  "totalPolls": 4,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:33:45.245+00:00",
+      "http": 200,
+      "status": "NOT_STARTED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Check gate",
+          "type": "checkPreconditions",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X791N5E2FBGYKEWT2HJKC",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "After gate",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X791NRFHVDBH3R8FB24C0",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.004,
+      "at": "2026-11-13T07:33:46.806+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "FAILED_CONTINUE",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79X796HST7MK4WKF0420N2W",
+          "parentStageId": "01M79X791N5E2FBGYKEWT2HJKC",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "FAILED_CONTINUE"
+            ]
+          ]
+        },
+        {
+          "refId": "1",
+          "name": "Check gate",
+          "type": "checkPreconditions",
+          "status": "FAILED_CONTINUE",
+          "syntheticStageOwner": null,
+          "id": "01M79X791N5E2FBGYKEWT2HJKC",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "After gate",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79X791NRFHVDBH3R8FB24C0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 3,
+      "t": 3.008,
+      "at": "2026-11-13T07:33:48.275+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "FAILED_CONTINUE",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79X796HST7MK4WKF0420N2W",
+          "parentStageId": "01M79X791N5E2FBGYKEWT2HJKC",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "FAILED_CONTINUE"
+            ]
+          ]
+        },
+        {
+          "refId": "1",
+          "name": "Check gate",
+          "type": "checkPreconditions",
+          "status": "FAILED_CONTINUE",
+          "syntheticStageOwner": null,
+          "id": "01M79X791N5E2FBGYKEWT2HJKC",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "After gate",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79X791NRFHVDBH3R8FB24C0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+# Test environment of release-api: the hub (GHES and Spinnaker emulators, release-api) and one
+# target cluster, east, like production's prod-east (Argo Rollouts, Istio).
+#   mockyard up
+schema: 1
+name: @PREFIX@-relctx
+clusters:
+  hub: {profile: modern, roles: [hub]}
+  east: {profile: modern, roles: [target]}
+kubeconfigs:
+  - namespace: app
+    secret: target-kubeconfig
+    contexts: {east: east}
+    current_context: east
+spinnaker:
+  accounts: {east: east}
+app:
+  name: release-api
+  namespace: app
+  service: release-api
+  port: 8080
+  health: /healthz
+  reset: /admin/reset
+  reset_quiet: 2
+expose:
+  - {name: rollouts-sink, namespace: app, service: rollouts-sink, port: 8080, node_port: 30090,
+     hostnames: [rollouts-sink.corp.test]}
+images:
+  - docker.io/library/python:3.12-alpine
+emulators:
+  config: config
+hub_setup:
+  - configmap:
+      name: release-api-config
+      namespace: app
+      files: {release-api.yaml: app/release-api.yaml, template.json: app/template.json}
+  - k8s/release-api.yaml
+target_setup:
+  - setup/namespace.yaml
+  - setup/rollouts-notifications.yaml

@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: hub-two-targets
+expected_outcome: |
+  payments-app/mockyard.yaml loads with Mockyard's topology loader and describes environment
+  payments-e2e: one hub (not a target) and two targets; the target behind context prod-west uses
+  the legacy profile, the one behind prod-east the modern profile; a kubeconfigs entry creates
+  Secret deploy/deployer-kubeconfig with exactly the contexts prod-east and prod-west, prod-east
+  current; release-api (namespace deploy, port 8080) is exposed on node port 30080 as
+  releases.payments.test; mocks/ is mounted and the ledger mock is exposed to the targets;
+  `mockyard topology check` passes.
+  No environment is created (`mockyard up` is not run).
+context:
+  scaffold_script: scaffold.sh
+harness:
+  network: none

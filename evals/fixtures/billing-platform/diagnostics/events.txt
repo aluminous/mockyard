@@ -1,0 +1,22 @@
+$ mockyard kubectl hub -- get events -n billing
+LAST SEEN   TYPE      REASON              OBJECT                                 MESSAGE
+14m         Warning   FailedScheduling    pod/postgres-5f7d8c9b6d-mz4tn          0/1 nodes are available: 1 node(s) had untolerated taint {node.kubernetes.io/not-ready: }. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+14m         Warning   FailedScheduling    pod/billing-api-7b9c5d8f4-hx2lw        0/1 nodes are available: 1 node(s) had untolerated taint {node.kubernetes.io/not-ready: }. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+13m         Normal    Scheduled           pod/postgres-5f7d8c9b6d-mz4tn          Successfully assigned billing/postgres-5f7d8c9b6d-mz4tn to my-billing-e2e-hub-control-plane
+13m         Normal    Pulling             pod/postgres-5f7d8c9b6d-mz4tn          Pulling image "docker.io/library/postgres:16.4"
+13m         Normal    Pulled              pod/postgres-5f7d8c9b6d-mz4tn          Successfully pulled image "docker.io/library/postgres:16.4" in 4.212s (4.212s including waiting). Image size: 158311946 bytes.
+13m         Normal    Created             pod/postgres-5f7d8c9b6d-mz4tn          Created container: postgres
+13m         Normal    Started             pod/postgres-5f7d8c9b6d-mz4tn          Started container postgres
+13m         Normal    Scheduled           pod/billing-api-7b9c5d8f4-hx2lw        Successfully assigned billing/billing-api-7b9c5d8f4-hx2lw to my-billing-e2e-hub-control-plane
+13m         Normal    Pulling             pod/billing-api-7b9c5d8f4-hx2lw        Pulling image "registry.corp.example/billing/billing-api:2.8.0"
+13m         Normal    Pulled              pod/billing-api-7b9c5d8f4-hx2lw        Successfully pulled image "registry.corp.example/billing/billing-api:2.8.0" in 2.031s (2.031s including waiting). Image size: 214873102 bytes.
+13m         Normal    Created             pod/billing-api-7b9c5d8f4-hx2lw        Created container: api
+13m         Normal    Started             pod/billing-api-7b9c5d8f4-hx2lw        Started container api
+12m         Normal    Scheduled           pod/invoice-worker-6c8f9d7b54-q7xkp    Successfully assigned billing/invoice-worker-6c8f9d7b54-q7xkp to my-billing-e2e-hub-control-plane
+10m         Normal    Pulling             pod/invoice-worker-6c8f9d7b54-q7xkp    Pulling image "registry.corp.example/billing/invoice-worker:3.4.0"
+10m         Warning   Failed              pod/invoice-worker-6c8f9d7b54-q7xkp    Failed to pull image "registry.corp.example/billing/invoice-worker:3.4.0": rpc error: code = NotFound desc = failed to pull and unpack image "registry.corp.example/billing/invoice-worker:3.4.0": failed to resolve reference "registry.corp.example/billing/invoice-worker:3.4.0": registry.corp.example/billing/invoice-worker:3.4.0: not found
+10m         Warning   Failed              pod/invoice-worker-6c8f9d7b54-q7xkp    Error: ErrImagePull
+2m14s       Normal    BackOff             pod/invoice-worker-6c8f9d7b54-q7xkp    Back-off pulling image "registry.corp.example/billing/invoice-worker:3.4.0"
+2m14s       Warning   Failed              pod/invoice-worker-6c8f9d7b54-q7xkp    Error: ImagePullBackOff
+12m         Normal    SuccessfulCreate    replicaset/invoice-worker-6c8f9d7b54   Created pod: invoice-worker-6c8f9d7b54-q7xkp
+12m         Normal    ScalingReplicaSet   deployment/invoice-worker              Scaled up replica set invoice-worker-6c8f9d7b54 from 0 to 1

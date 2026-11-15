@@ -1,0 +1,76 @@
+# The application under test in the hub: the stand-in release API (docs/standin.md), namespace
+# `app`. Applied by `mockyard up` as a hub_setup entry after the emulators are healthy; the
+# ConfigMap `standin-config` (standin.yaml + template.json) is the hub_setup entry before it.
+# Image: the emulator image (the mockyard package is baked in), already in the hub node.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: app
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: release-api
+  namespace: app
+  labels: {app.kubernetes.io/name: release-api}
+spec:
+  replicas: 1                     # state is in memory: exactly one replica
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: release-api}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: release-api}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: standin
+          image: ${emulators.image}
+          imagePullPolicy: IfNotPresent
+          command: [python, -m, mockyard.standin]
+          # Configuration by environment, as the owner's application does it: paths name the
+          # mounts below (`mockyard dev` rewrites them to local copies on the laptop).
+          env:
+            - {name: STANDIN_CONFIG, value: /etc/standin/config/standin.yaml}
+            - {name: STANDIN_KUBE__KUBECONFIG, value: /etc/standin/kube/config}
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+          volumeMounts:
+            - {name: config, mountPath: /etc/standin/config, readOnly: true}
+            - {name: kubeconfig, mountPath: /etc/standin/kube, readOnly: true}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: config
+          configMap: {name: standin-config}
+        - name: kubeconfig
+          secret:
+            secretName: target-kubeconfig     # created by `mockyard up` (kubeconfigs:)
+            items: [{key: config, path: config}]
+---
+# GHES webhooks, the pipeline's webhook stage and Echo call this Service (in-hub DNS); it is
+# also the topology's `app:` Service (yard.app) and the source of the `release-api` expose.
+apiVersion: v1
+kind: Service
+metadata:
+  name: release-api
+  namespace: app
+spec:
+  selector: {app.kubernetes.io/name: release-api}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+---
+# Source of the `rollouts-sink` expose: the targets' Argo Rollouts notifications.
+apiVersion: v1
+kind: Service
+metadata:
+  name: rollouts-sink
+  namespace: app
+spec:
+  selector: {app.kubernetes.io/name: release-api}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

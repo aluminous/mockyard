@@ -1,0 +1,8 @@
+name: inventory
+hostnames: [inventory.orders.test]
+description: Stock levels; orders-api reserves stock before it confirms an order.
+client_calls:
+  - method: POST
+    path: /v2/reservations
+    source: recorded
+    note: one reservation per order line

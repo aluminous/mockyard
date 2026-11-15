@@ -1,0 +1,496 @@
+{
+  "generated": "index of recorded Gate exchanges in this folder",
+  "exchanges": [
+    {
+      "file": "01-applications-initial.json",
+      "method": "GET",
+      "path": "/applications",
+      "status": 200,
+      "note": "no application created yet"
+    },
+    {
+      "file": "02-credentials.json",
+      "method": "GET",
+      "path": "/credentials",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "03-credentials-expand.json",
+      "method": "GET",
+      "path": "/credentials?expand=true",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "04-credential-target-a.json",
+      "method": "GET",
+      "path": "/credentials/target-a",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "05-artifact-credentials.json",
+      "method": "GET",
+      "path": "/artifacts/credentials",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "06-save-pipeline-unknown-application.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 200,
+      "note": "save pipeline config"
+    },
+    {
+      "file": "07-pipeline-configs-unknown-application.json",
+      "method": "GET",
+      "path": "/applications/refapp-noapp/pipelineConfigs",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "08-application-unknown.json",
+      "method": "GET",
+      "path": "/applications/refapp-noapp",
+      "status": 404,
+      "note": null
+    },
+    {
+      "file": "09-applications-after-orphan-save.json",
+      "method": "GET",
+      "path": "/applications",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "10-create-application.json",
+      "method": "POST",
+      "path": "/applications/refapp/tasks",
+      "status": 200,
+      "note": "application create task"
+    },
+    {
+      "file": "11-create-application-task.json",
+      "method": "GET",
+      "path": "/tasks/01M78BJ6YWYD0S53CJY2P0PTGX",
+      "status": 200,
+      "note": "task at completion"
+    },
+    {
+      "file": "12-application.json",
+      "method": "GET",
+      "path": "/applications/refapp",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "13-applications.json",
+      "method": "GET",
+      "path": "/applications",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "14-template-create.json",
+      "method": "POST",
+      "path": "/v2/pipelineTemplates/create",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "15-template-list.json",
+      "method": "GET",
+      "path": "/v2/pipelineTemplates",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "16-template-list-scopes.json",
+      "method": "GET",
+      "path": "/v2/pipelineTemplates?scopes=global",
+      "status": 500,
+      "note": null
+    },
+    {
+      "file": "17-template-get.json",
+      "method": "GET",
+      "path": "/v2/pipelineTemplates/golden-reference",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "18-template-update.json",
+      "method": "POST",
+      "path": "/v2/pipelineTemplates/update/golden-reference",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "19-template-get-after-update.json",
+      "method": "GET",
+      "path": "/v2/pipelineTemplates/golden-reference",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "20-template-create-tagged.json",
+      "method": "POST",
+      "path": "/v2/pipelineTemplates/create?tag=stable",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "21-template-get-tag.json",
+      "method": "GET",
+      "path": "/v2/pipelineTemplates/golden-reference?tag=stable",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "22-template-versions.json",
+      "method": "GET",
+      "path": "/v2/pipelineTemplates/versions",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "23-template-dependents-before.json",
+      "method": "GET",
+      "path": "/v2/pipelineTemplates/golden-reference/dependents",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "24-template-create-duplicate.json",
+      "method": "POST",
+      "path": "/v2/pipelineTemplates/create",
+      "status": 200,
+      "note": "create again with the same id"
+    },
+    {
+      "file": "25-template-create-throwaway.json",
+      "method": "POST",
+      "path": "/v2/pipelineTemplates/create",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "26-template-delete.json",
+      "method": "DELETE",
+      "path": "/v2/pipelineTemplates/golden-throwaway",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "27-template-get-deleted.json",
+      "method": "GET",
+      "path": "/v2/pipelineTemplates/golden-throwaway",
+      "status": 404,
+      "note": null
+    },
+    {
+      "file": "28-template-get-unknown.json",
+      "method": "GET",
+      "path": "/v2/pipelineTemplates/no-such-template",
+      "status": 404,
+      "note": null
+    },
+    {
+      "file": "29-template-create-wrong-schema.json",
+      "method": "POST",
+      "path": "/v2/pipelineTemplates/create",
+      "status": 500,
+      "note": null
+    },
+    {
+      "file": "30-template-create-malformed-json.json",
+      "method": "POST",
+      "path": "/v2/pipelineTemplates/create",
+      "status": 400,
+      "note": null
+    },
+    {
+      "file": "31-template-create-missing-id.json",
+      "method": "POST",
+      "path": "/v2/pipelineTemplates/create",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "32-template-v1-list.json",
+      "method": "GET",
+      "path": "/pipelineTemplates",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "33-plan.json",
+      "method": "POST",
+      "path": "/v2/pipelineTemplates/plan",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "34-plan-missing-variable.json",
+      "method": "POST",
+      "path": "/v2/pipelineTemplates/plan",
+      "status": 400,
+      "note": null
+    },
+    {
+      "file": "35-plan-unknown-template.json",
+      "method": "POST",
+      "path": "/v2/pipelineTemplates/plan",
+      "status": 400,
+      "note": null
+    },
+    {
+      "file": "36-save-templated-pipeline.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 200,
+      "note": "save pipeline config"
+    },
+    {
+      "file": "37-pipeline-configs.json",
+      "method": "GET",
+      "path": "/applications/refapp/pipelineConfigs",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "38-pipeline-config.json",
+      "method": "GET",
+      "path": "/applications/refapp/pipelineConfigs/ref-api",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "39-template-dependents-after.json",
+      "method": "GET",
+      "path": "/v2/pipelineTemplates/golden-reference/dependents",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "40-trigger-by-name.json",
+      "method": "POST",
+      "path": "/pipelines/refapp/ref-api",
+      "status": 202,
+      "note": "trigger by name or id"
+    },
+    {
+      "file": "41-trigger-by-id.json",
+      "method": "POST",
+      "path": "/pipelines/refapp/f8db5dc7-e4a2-4a33-af2d-7e3d5946f911",
+      "status": 202,
+      "note": "trigger by name or id"
+    },
+    {
+      "file": "42-trigger-v2.json",
+      "method": "POST",
+      "path": "/pipelines/v2/refapp/ref-api",
+      "status": 202,
+      "note": "v2 trigger via Echo"
+    },
+    {
+      "file": "43-trigger-missing-required-parameter.json",
+      "method": "POST",
+      "path": "/pipelines/refapp/ref-api",
+      "status": 202,
+      "note": null
+    },
+    {
+      "file": "44-trigger-no-body.json",
+      "method": "POST",
+      "path": "/pipelines/refapp/ref-api",
+      "status": 202,
+      "note": null
+    },
+    {
+      "file": "45-trigger-unknown-pipeline.json",
+      "method": "POST",
+      "path": "/pipelines/refapp/no-such-pipeline",
+      "status": 404,
+      "note": null
+    },
+    {
+      "file": "46-trigger-unknown-application.json",
+      "method": "POST",
+      "path": "/pipelines/no-such-app/ref-api",
+      "status": 404,
+      "note": null
+    },
+    {
+      "file": "47-trigger-malformed-body.json",
+      "method": "POST",
+      "path": "/pipelines/refapp/ref-api",
+      "status": 400,
+      "note": null
+    },
+    {
+      "file": "48-executions-list.json",
+      "method": "GET",
+      "path": "/applications/refapp/pipelines",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "49-executions-limit-1.json",
+      "method": "GET",
+      "path": "/applications/refapp/pipelines?limit=1",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "50-executions-statuses-succeeded.json",
+      "method": "GET",
+      "path": "/applications/refapp/pipelines?limit=5&statuses=SUCCEEDED",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "51-executions-statuses-terminal-running.json",
+      "method": "GET",
+      "path": "/applications/refapp/pipelines?limit=5&statuses=TERMINAL%2CRUNNING",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "52-executions-expand-false.json",
+      "method": "GET",
+      "path": "/applications/refapp/pipelines?limit=1&expand=false",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "53-executions-unknown-application.json",
+      "method": "GET",
+      "path": "/applications/no-such-app/pipelines",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "54-execution-get.json",
+      "method": "GET",
+      "path": "/pipelines/01M78BK42JTHBK6SDAKVP2FN94",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "55-execution-get-unknown.json",
+      "method": "GET",
+      "path": "/pipelines/01ZZZZZZZZZZZZZZZZZZZZZZZZ",
+      "status": 404,
+      "note": null
+    },
+    {
+      "file": "56-evaluate-expression.json",
+      "method": "GET",
+      "path": "/pipelines/01M78BK42JTHBK6SDAKVP2FN94/evaluateExpression?expression=%24%7Btrigger.parameters.releaseId%7D",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "57-save-slow-pipeline.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 200,
+      "note": "save pipeline config"
+    },
+    {
+      "file": "58-trigger-slow.json",
+      "method": "POST",
+      "path": "/pipelines/refapp/ref-api-slow",
+      "status": 202,
+      "note": "trigger by name or id"
+    },
+    {
+      "file": "59-cancel.json",
+      "method": "PUT",
+      "path": "/pipelines/01M78BN9MZ0883W3QF8G8YWPS0/cancel?reason=golden+capture+cancel",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "60-cancel-again-after-terminal.json",
+      "method": "PUT",
+      "path": "/pipelines/01M78BN9MZ0883W3QF8G8YWPS0/cancel",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "61-cancel-unknown.json",
+      "method": "PUT",
+      "path": "/pipelines/01ZZZZZZZZZZZZZZZZZZZZZZZZ/cancel",
+      "status": 404,
+      "note": null
+    },
+    {
+      "file": "62-save-unknown-template.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 400,
+      "note": "save pipeline config"
+    },
+    {
+      "file": "63-save-missing-variable.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 200,
+      "note": "save pipeline config"
+    },
+    {
+      "file": "64-save-malformed-body.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 400,
+      "note": null
+    },
+    {
+      "file": "65-save-no-name.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 400,
+      "note": null
+    },
+    {
+      "file": "66-trigger-ref-api-missing-var.json",
+      "method": "POST",
+      "path": "/pipelines/refapp/ref-api-missing-var",
+      "status": 400,
+      "note": "trigger by name or id"
+    },
+    {
+      "file": "67-pipeline-configs-final.json",
+      "method": "GET",
+      "path": "/applications/refapp/pipelineConfigs",
+      "status": 200,
+      "note": null
+    },
+    {
+      "file": "68-pipeline-delete.json",
+      "method": "DELETE",
+      "path": "/pipelines/refapp/ref-api-unknown-template",
+      "status": 404,
+      "note": null
+    },
+    {
+      "file": "69-pipeline-delete-unknown.json",
+      "method": "DELETE",
+      "path": "/pipelines/refapp/never-existed",
+      "status": 404,
+      "note": null
+    }
+  ],
+  "visibility": {
+    "saveRequestSeconds": 2.546,
+    "visibleAfterSaveReturnedSeconds": 0.73
+  },
+  "executions": {
+    "byName": "01M78BK42JTHBK6SDAKVP2FN94",
+    "byId": "01M78BKV471S81FEVX0R0SKESX"
+  }
+}

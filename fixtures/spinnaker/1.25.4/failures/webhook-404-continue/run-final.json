@@ -1,0 +1,126 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78D548FM747YZ7C9DZBB53C",
+  "application": "refapp",
+  "name": "fail-webhook-404-continue",
+  "buildTime": 1794504823055,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78D548FNVX3CC7CYJZPT067",
+      "refId": "1",
+      "type": "webhook",
+      "name": "Failing webhook",
+      "startTime": 1794504823153,
+      "endTime": 1794504823367,
+      "status": "FAILED_CONTINUE",
+      "context": {
+        "webhook": {
+          "headers": {
+            "Server": "golden-sink/1 Python/3.12.16",
+            "Content-Length": "61",
+            "Date": "Thu, 12 Nov 2026 17:33:43 GMT",
+            "Content-Type": "application/json"
+          },
+          "statusCodeValue": 404,
+          "body": {
+            "error": "golden sink forced status 404",
+            "seq": 3337
+          },
+          "error": "Error submitting webhook for pipeline 01M78D548FM747YZ7C9DZBB53C to http://golden-sink.golden.svc.cluster.local:8080/hook/status/404/continue with status code 404.",
+          "statusCode": "NOT_FOUND"
+        },
+        "method": "POST",
+        "payload": {
+          "release": "r-webhook-404-continue",
+          "case": "Failing webhook"
+        },
+        "statusUrlResolution": "getMethod",
+        "failPipeline": false,
+        "waitForCompletion": false,
+        "customHeaders": {
+          "X-Golden-Case": "Failing webhook"
+        },
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/status/404/continue",
+        "continuePipeline": true
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794504823205,
+          "endTime": 1794504823312,
+          "status": "FAILED_CONTINUE",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78D548FNXGD9773PDA48T5Q",
+      "refId": "2",
+      "type": "wait",
+      "name": "After webhook",
+      "startTime": 1794504823420,
+      "endTime": 1794504824549,
+      "status": "SUCCEEDED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794504823472,
+          "endTime": 1794504824494,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794504823095,
+  "endTime": 1794504824601,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-webhook-404-continue"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "e9809685-21b2-49a2-ac1d-ac2c996fa912",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

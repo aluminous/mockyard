@@ -1,0 +1,24 @@
+# Static responses (lower priority than handlers in mock.py).
+# `mockyard mock capture catalog` / `mockyard mock from-spec catalog` append entries here.
+stubs:
+  # captured: recordings.yaml #1 (2026-11-14 from http://127.0.0.1:18471)
+  - method: GET
+    path: /healthz
+    response:
+      status: 200
+      json:
+        status: ok
+        version: 2.14.1
+  # captured: recordings.yaml #2 (2026-11-14 from http://127.0.0.1:18471)
+  - method: GET
+    path: /v2/categories
+    response:
+      status: 200
+      json:
+        categories:
+        - name: garden
+          title: Garden & outdoor
+        - name: kitchen
+          title: Kitchen
+        - name: tools
+          title: Tools & hardware

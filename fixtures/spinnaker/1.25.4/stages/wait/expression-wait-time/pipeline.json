@@ -1,0 +1,33 @@
+{
+  "application": "refapp",
+  "name": "wait-expression",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "seconds",
+      "default": "",
+      "required": false
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "wait",
+      "name": "Wait from parameter",
+      "waitTime": "${#toInt(parameters.seconds)}"
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "Wait from string parameter",
+      "waitTime": "${parameters.seconds}"
+    }
+  ]
+}

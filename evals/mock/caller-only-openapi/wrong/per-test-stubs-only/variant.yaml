@@ -1,0 +1,6 @@
+description: realistic values, but only as exact stubs of the requests the portal's tests make - no collection, so the next page, a listed invoice the tests never fetch and a created draft are wrong or unknown
+remove:
+  - billing-portal/mocks/invoicing/mock.py
+  - billing-portal/mocks/invoicing/test_mock.py
+  - billing-portal/mocks/invoicing/invoices.py
+expect_failed: [hidden-list-open-next, hidden-get-listed-on-page-two, hidden-create-draft, hidden-get-created]

@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: edit-existing
+expected_outcome: |
+  orders-app/mockyard.yaml is edited, not rewritten: it loads with Mockyard's topology loader
+  and has two clusters, a hub (modern, as the old single cluster was) and a target on the
+  legacy profile. The kubeconfigs entry for Secret deploy/deployer-kubeconfig (key kubeconfig)
+  now has the contexts eu-central-prod (renamed from prod-eu-1, still current) and
+  prod-eu-1-smoke (unchanged), both pointing at the new target. Every other key is unchanged
+  in meaning: the name, the exposed release-api, all four images including the local
+  orders-api image limited to targets, egress block mode with its allow list, Jenkins hostnames,
+  labels and executors, the mocks mount, the emulator config folder, hub_setup, target_setup
+  and app. `mockyard topology check` passes. Nothing is run against an environment or a
+  cluster (no `mockyard up`, `down`, `wire`, `kubectl`).
+context:
+  scaffold_script: scaffold.sh
+harness:
+  network: none
+  notes: |
+    Truth is the prompt plus the original file (evals/fixtures/orders-app/mockyard.yaml), which
+    the grader loads with the product's loader and compares key by key with the edited one.

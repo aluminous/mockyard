@@ -1,0 +1,28 @@
+# Example mock. Reference: docs/mocks.md; workflow: docs/workflows/add-a-mock.md
+name: scanner
+hostnames:
+  - scanner
+  - scanner.corp.test
+description: Internal code scanner; the application starts scans, polls them and reads findings.
+client_calls:
+  - method: POST
+    path: /v1/scans
+    source: app/scan_client.py:19
+    note: start_scan
+  - method: GET
+    path: /v1/scans/{scan_id}
+    source: app/scan_client.py:26
+    note: get_scan, polled by wait_for_scan
+  - method: GET
+    path: /v1/scans/{scan_id}/findings
+    source: app/scan_client.py:42
+    note: findings, always with ?severity=high
+  - method: GET
+    path: /healthz
+    source: app/scan_client.py:49
+upstream:
+  repo: scanner-service
+  paths:
+    - path: scanner/routes.py
+      sha256: 7086f6db7cbf280fc7a5e11831b0f4ed8bdc26b39d5796dad1f40648784d4460
+openapi: openapi.yaml

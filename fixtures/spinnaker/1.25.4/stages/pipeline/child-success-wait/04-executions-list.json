@@ -1,0 +1,4732 @@
+{
+  "note": "parent and child as listed by Gate (2 most recent per pipeline config)",
+  "startedAt": "2026-11-13T07:51:23.641+00:00",
+  "elapsedMs": 6134.7,
+  "request": {
+    "method": "GET",
+    "path": "/applications/refapp/pipelines?limit=2&expand=false",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:50421"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "223ab297-3b7a-45e5-bf3d-fab3ac998e45"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:51:29 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": [
+      {
+        "type": "PIPELINE",
+        "id": "01M79X0VZZKZJVDKF4CH75G5E3",
+        "application": "refapp",
+        "name": "pre-expression-pass-single",
+        "buildTime": 1794555015254,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X0WYYQ0NQBPAMYYF756MW",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555016423,
+            "endTime": 1794555017492,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X0W2MQDFAJ9TGQBZXT9FM",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X0W2MQDFAJ9TGQBZXT9FM",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "startTime": 1794555016059,
+            "endTime": 1794555018033,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X0W2N95NQA71JRN8C7TC7",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "startTime": 1794555018196,
+            "endTime": 1794555019592,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555015796,
+        "endTime": 1794555019697,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": []
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "yes",
+            "x": "42"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "885e39dc-bd4f-4db6-9f6a-ec42a886ba16",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X1CWYNJJX3XS7CHXC6D0Y",
+        "application": "refapp",
+        "name": "pre-expression-fail-default",
+        "buildTime": 1794555032496,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X1DF29GN2FTJBNBCQQX5J",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555033226,
+            "endTime": 1794555033900,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X1CXFYY6CZ1ZGTAW9EGPG",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X1CXFYY6CZ1ZGTAW9EGPG",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "startTime": 1794555033037,
+            "endTime": 1794555034436,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X1CXF8NBJBY8TBNF0Z63V",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555032927,
+        "endTime": 1794555034564,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "630aa711-b10d-4895-b7a8-e38460835690",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X2894PQF3P9EYH6VWP9TA",
+        "application": "refapp",
+        "name": "pre-expression-pass-single",
+        "buildTime": 1794555060527,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X29CS2XCVG9BPXCDN53MQ",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555061888,
+            "endTime": 1794555062378,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X289EVHBYDHGV63KP0VRA",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X289EVHBYDHGV63KP0VRA",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "startTime": 1794555061603,
+            "endTime": 1794555062506,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X289FMMQ5MNB3K68P5Y7C",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "startTime": 1794555062675,
+            "endTime": 1794555063963,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555061233,
+        "endTime": 1794555064109,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "yes",
+            "x": "42"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "885e39dc-bd4f-4db6-9f6a-ec42a886ba16",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X2RF4K53BYHMKF3G8SMXC",
+        "application": "refapp",
+        "name": "pre-expression-pass-several",
+        "buildTime": 1794555077093,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X2S007G8Z1FE26WYYMM24",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555077794,
+            "endTime": 1794555078277,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X2RF5VSB7172AHHEDYRFZ",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X2S0C55CX7ZXKDA30RKDM",
+            "refId": "1<2",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555077815,
+            "endTime": 1794555078276,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X2RF5VSB7172AHHEDYRFZ",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X2S0MSFTE273J05Q31RHS",
+            "refId": "1<3",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555077799,
+            "endTime": 1794555078355,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X2RF5VSB7172AHHEDYRFZ",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X2RF5VSB7172AHHEDYRFZ",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "startTime": 1794555077586,
+            "endTime": 1794555083480,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X2RF5FRBV089FJ0PZ2N5G",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "startTime": 1794555083558,
+            "endTime": 1794555084720,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555077440,
+        "endTime": 1794555084786,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "yes",
+            "x": "42"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "5f238251-2419-4d81-92ea-2644edba6aa5",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X3ANG4MHNPYKFGJ1P815C",
+        "application": "refapp",
+        "name": "pre-expression-fail-default",
+        "buildTime": 1794555095728,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X3AX8SCYK6Y36Z73Q0PA7",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555096090,
+            "endTime": 1794555096354,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X3ANG1T0G4EY4H5JXTWRA",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X3ANG1T0G4EY4H5JXTWRA",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "startTime": 1794555095950,
+            "endTime": 1794555096443,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X3ANG7G2QBTNZJK1QGHK7",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555095850,
+        "endTime": 1794555096585,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "630aa711-b10d-4895-b7a8-e38460835690",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X3Q53YFP29AW1EBCEJMTR",
+        "application": "refapp",
+        "name": "pre-expression-fail-failpipeline-true",
+        "buildTime": 1794555108517,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X3QG2ZJ5SEHB5TH110XSE",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555109010,
+            "endTime": 1794555109389,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X3Q55BHYG770S3VF7EW3D",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X3Q55BHYG770S3VF7EW3D",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "startTime": 1794555108830,
+            "endTime": 1794555109473,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X3Q55W7C7BCRQ7T0WJPC2",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555108701,
+        "endTime": 1794555109562,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "5185049a-7442-447a-aa73-34ba68cbd621",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X40S228EYX1RX4K267JVD",
+        "application": "refapp",
+        "name": "pre-expression-fail-failpipeline-false",
+        "buildTime": 1794555118370,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X40ZTBM7GS2D8YMMVN5V8",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555118652,
+            "endTime": 1794555118938,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X40S23ZNPTNYV5H6ZPXZJ",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X40S23ZNPTNYV5H6ZPXZJ",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "startTime": 1794555118572,
+            "endTime": 1794555119023,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X40S25AS1YTP8H9YNC197",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555118476,
+        "endTime": 1794555119110,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "92ac5f26-2ffd-4d0d-8b99-f87e6a1cdb25",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X4AAQS12Y55820EPJ7AXB",
+        "application": "refapp",
+        "name": "pre-expression-fail-no-message",
+        "buildTime": 1794555128155,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X4AG7X5N4Z7VV8Z7RM1Z1",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555128382,
+            "endTime": 1794555128621,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X4AAVR67BTYDM4KJC3FQR",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X4AAVR67BTYDM4KJC3FQR",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "startTime": 1794555128322,
+            "endTime": 1794555128683,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X4AAVBBZJNM4S7E1ZH0D4",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555128264,
+        "endTime": 1794555128745,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "ec54f233-fa36-48c7-ad7a-c316b6ffdcaa",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X4NGT2712WQNM76Z8F8R5",
+        "application": "refapp",
+        "name": "pre-expression-several-one-fails",
+        "buildTime": 1794555139612,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X4NW6WZYQVF46EBQS2HMX",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555140271,
+            "endTime": 1794555140696,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X4NGVGE884JJVXDD5ADPV",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X4NWAHMW381KF1G53AAD6",
+            "refId": "1<2",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555140315,
+            "endTime": 1794555140809,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X4NGVGE884JJVXDD5ADPV",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X4NWB7QWQKCPQ4NY8KHR0",
+            "refId": "1<3",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555140293,
+            "endTime": 1794555140823,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X4NGVGE884JJVXDD5ADPV",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X4NGVGE884JJVXDD5ADPV",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "startTime": 1794555139933,
+            "endTime": 1794555140931,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X4NGVN3F7HV3FAA7BVG7E",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555139847,
+        "endTime": 1794555141024,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": "42"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "ba128256-47b7-4671-996c-cc04ec078859",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X4YW1R6HQWCHM1T13SQFM",
+        "application": "refapp",
+        "name": "pre-expression-delimiters-pass",
+        "buildTime": 1794555149189,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X4Z5XYNP5XE2YH7VTJKMH",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555149582,
+            "endTime": 1794555149912,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X4YW5FHKJQD9W09RRH4P9",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X4YW5FHKJQD9W09RRH4P9",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "startTime": 1794555149484,
+            "endTime": 1794555150066,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X4YW53G5ZE5R28VDT9BGW",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "startTime": 1794555150182,
+            "endTime": 1794555151376,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555149382,
+        "endTime": 1794555151454,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "yes",
+            "x": "42"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "1d7b7946-90f0-4c29-99f3-4debf95237ef",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X59M5TCCVY6NHF493NGGR",
+        "application": "refapp",
+        "name": "pre-expression-delimiters-fail",
+        "buildTime": 1794555160197,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X59RK3Z8GD7P92F3YBSCH",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555160390,
+            "endTime": 1794555160609,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X59M5NHNKPERE45PG02E5",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X59M5NHNKPERE45PG02E5",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "startTime": 1794555160334,
+            "endTime": 1794555160668,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X59M5HVBA3D1HZ73EYF3G",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555160282,
+        "endTime": 1794555160728,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "07476d85-bd0d-413f-bbcf-904bd8de9ffe",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X5NB4BCKP547QTS501NJ5",
+        "application": "refapp",
+        "name": "pre-result-types",
+        "buildTime": 1794555172202,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X5NRKBX3WJBH3T27Z7XFV",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555173940,
+            "endTime": 1794555177263,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB7M59XHMW1PDAQS7FT",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB7M59XHMW1PDAQS7FT",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check bool-true",
+            "startTime": 1794555172549,
+            "endTime": 1794555179781,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NS8E8BWVG7JER8H3F3M",
+            "refId": "10<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555174074,
+            "endTime": 1794555177472,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB7PGZGEBXFPACV05BX",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB7PGZGEBXFPACV05BX",
+            "refId": "10",
+            "type": "checkPreconditions",
+            "name": "Check map",
+            "startTime": 1794555172533,
+            "endTime": 1794555179021,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NRKR6CCGCEN84KYPC9P",
+            "refId": "11<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555173875,
+            "endTime": 1794555176212,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB7ZJNYCWK5483XSRJN",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB7ZJNYCWK5483XSRJN",
+            "refId": "11",
+            "type": "checkPreconditions",
+            "name": "Check list",
+            "startTime": 1794555172537,
+            "endTime": 1794555177430,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NX5TRPDNGNQMEETM8XV",
+            "refId": "12<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555173813,
+            "endTime": 1794555176866,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB7XKK58RW8H8WBJXMX",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB7XKK58RW8H8WBJXMX",
+            "refId": "12",
+            "type": "checkPreconditions",
+            "name": "Check comparison",
+            "startTime": 1794555172598,
+            "endTime": 1794555179691,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NV4XXTG0P6ZXTMS3DD7",
+            "refId": "13<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555173935,
+            "endTime": 1794555177506,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB7VFW4HM5WNH4361MD",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB7VFW4HM5WNH4361MD",
+            "refId": "13",
+            "type": "checkPreconditions",
+            "name": "Check toBoolean",
+            "startTime": 1794555172589,
+            "endTime": 1794555181050,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NY0X8FY8RJ3Z9T8WTDJ",
+            "refId": "14<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555173958,
+            "endTime": 1794555177284,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB73K9NHRYHXW8FANJV",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB73K9NHRYHXW8FANJV",
+            "refId": "14",
+            "type": "checkPreconditions",
+            "name": "Check delims-true",
+            "startTime": 1794555172598,
+            "endTime": 1794555180031,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NVWZTE58ZSME6VTE7PY",
+            "refId": "15<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555173883,
+            "endTime": 1794555176953,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB74R0TYTS73SMMWTXV",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB74R0TYTS73SMMWTXV",
+            "refId": "15",
+            "type": "checkPreconditions",
+            "name": "Check delims-string-true",
+            "startTime": 1794555172628,
+            "endTime": 1794555179027,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NSVC602A90V0MDHEY1T",
+            "refId": "16<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555173704,
+            "endTime": 1794555176214,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB73BQMY0A5MADEDZRK",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB73BQMY0A5MADEDZRK",
+            "refId": "16",
+            "type": "checkPreconditions",
+            "name": "Check delims-comparison",
+            "startTime": 1794555172584,
+            "endTime": 1794555179017,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NWT8FGNHQTJY9W0ZE8S",
+            "refId": "17<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555173874,
+            "endTime": 1794555176165,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB7Q6PQS0Q857YV00HD",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB7Q6PQS0Q857YV00HD",
+            "refId": "17",
+            "type": "checkPreconditions",
+            "name": "Check delims-false",
+            "startTime": 1794555172595,
+            "endTime": 1794555177421,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NVM98NMG7ZBJVP2M6YD",
+            "refId": "18<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555173935,
+            "endTime": 1794555178019,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB8TZXMPXVG3ZKA9KNC",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB8TZXMPXVG3ZKA9KNC",
+            "refId": "18",
+            "type": "checkPreconditions",
+            "name": "Check undefined",
+            "startTime": 1794555172587,
+            "endTime": 1794555180280,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NXE0KFDC58SE94F5E4F",
+            "refId": "19<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555174008,
+            "endTime": 1794555177596,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB865EJQMC4J4TTP9PG",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB865EJQMC4J4TTP9PG",
+            "refId": "19",
+            "type": "checkPreconditions",
+            "name": "Check undefined-root",
+            "startTime": 1794555172715,
+            "endTime": 1794555180956,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NXJGE899Y0RMPMR63DV",
+            "refId": "2<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555173901,
+            "endTime": 1794555176162,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB77CKHERY4N53ABMZG",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB77CKHERY4N53ABMZG",
+            "refId": "2",
+            "type": "checkPreconditions",
+            "name": "Check bool-false",
+            "startTime": 1794555172725,
+            "endTime": 1794555177429,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5PFKZ64118YHCFVTYJR1",
+            "refId": "20<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555174086,
+            "endTime": 1794555178026,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB9X6MNJVBNGS8MDKJW",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB9X6MNJVBNGS8MDKJW",
+            "refId": "20",
+            "type": "checkPreconditions",
+            "name": "Check syntax-error",
+            "startTime": 1794555173049,
+            "endTime": 1794555180628,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5P0THGXTQ7CVTVZR2XEM",
+            "refId": "21<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555174007,
+            "endTime": 1794555177994,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB968YDHPM6FSEXE2A5",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB968YDHPM6FSEXE2A5",
+            "refId": "21",
+            "type": "checkPreconditions",
+            "name": "Check empty",
+            "startTime": 1794555172713,
+            "endTime": 1794555180273,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5P8SXPPBA8Q6X7PJV76F",
+            "refId": "22<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555174183,
+            "endTime": 1794555177995,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB9WW86RPFSB774G3VZ",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB9WW86RPFSB774G3VZ",
+            "refId": "22",
+            "type": "checkPreconditions",
+            "name": "Check missing-param",
+            "startTime": 1794555172869,
+            "endTime": 1794555180109,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5PG0DR5BB27FE7YX7W0Y",
+            "refId": "3<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555174165,
+            "endTime": 1794555177533,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB7SM247ACJ8FSTVAQ2",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB7SM247ACJ8FSTVAQ2",
+            "refId": "3",
+            "type": "checkPreconditions",
+            "name": "Check string-true",
+            "startTime": 1794555172902,
+            "endTime": 1794555181137,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5P67QZ3QFSXAJ0Q0V101",
+            "refId": "4<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555174028,
+            "endTime": 1794555176951,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB7PPQ0VW3J8JKMACDS",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB7PPQ0VW3J8JKMACDS",
+            "refId": "4",
+            "type": "checkPreconditions",
+            "name": "Check string-TRUE",
+            "startTime": 1794555172899,
+            "endTime": 1794555179971,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5P9J1RJKSWMCY5JJR5TV",
+            "refId": "5<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555174217,
+            "endTime": 1794555178019,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB759YYNZHRA9G06BET",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB759YYNZHRA9G06BET",
+            "refId": "5",
+            "type": "checkPreconditions",
+            "name": "Check string-false",
+            "startTime": 1794555173079,
+            "endTime": 1794555180629,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5P8N4643GJSA51ZTBQKX",
+            "refId": "6<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555174068,
+            "endTime": 1794555177532,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB7EZ7ET8BTYZNQFKB8",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB7EZ7ET8BTYZNQFKB8",
+            "refId": "6",
+            "type": "checkPreconditions",
+            "name": "Check string-yes",
+            "startTime": 1794555172984,
+            "endTime": 1794555179503,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5PZDT8BYWDMDWSMEMQ51",
+            "refId": "7<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555174181,
+            "endTime": 1794555177511,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB7SF5Z24P0EDQ4H1VJ",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB7SF5Z24P0EDQ4H1VJ",
+            "refId": "7",
+            "type": "checkPreconditions",
+            "name": "Check int-1",
+            "startTime": 1794555173810,
+            "endTime": 1794555179758,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5PZQCHB1PAA1XNWQVAG0",
+            "refId": "8<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555175069,
+            "endTime": 1794555181018,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB7SKP4SEZ14HH1BN0C",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB7SKP4SEZ14HH1BN0C",
+            "refId": "8",
+            "type": "checkPreconditions",
+            "name": "Check int-0",
+            "startTime": 1794555173788,
+            "endTime": 1794555181557,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5Q1E9878SSW470FSHESJ",
+            "refId": "9<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555174195,
+            "endTime": 1794555177993,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB720SK0GAC0S76S0FQ",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB720SK0GAC0S76S0FQ",
+            "refId": "9",
+            "type": "checkPreconditions",
+            "name": "Check null",
+            "startTime": 1794555173900,
+            "endTime": 1794555180178,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5PYWNNND6N7S4VEWM74T",
+            "refId": "99<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555174305,
+            "endTime": 1794555178923,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X5NB9ADSASQAFVB6CTZE9",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X5NB9ADSASQAFVB6CTZE9",
+            "refId": "99",
+            "type": "checkPreconditions",
+            "name": "Check no expression key",
+            "startTime": 1794555173790,
+            "endTime": 1794555181058,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1794555172378,
+        "endTime": 1794555181841,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "x": "42"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "542c9490-f3e1-464e-857b-283dcbad95a9",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X69Z5HVG533F7M71QTD47",
+        "application": "refapp",
+        "name": "pre-contexts",
+        "buildTime": 1794555193318,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X69Z64E891VHW5J9BVCQQ",
+            "refId": "1",
+            "type": "wait",
+            "name": "Wait first",
+            "startTime": 1794555193546,
+            "endTime": 1794555194732,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X69Z65ZBBZGCCR42PA1ZE",
+            "refId": "2",
+            "type": "webhook",
+            "name": "Notify sink",
+            "startTime": 1794555194810,
+            "endTime": 1794555197047,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79X6DNZ9HY8ECS0YGEZN64J",
+            "refId": "3<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555197295,
+            "endTime": 1794555198211,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X69Z652SMG79DJPDQV8V7",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X6DP2P4VDHRMF0W2YN8K3",
+            "refId": "3<2",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555197300,
+            "endTime": 1794555198215,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X69Z652SMG79DJPDQV8V7",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X6DP3JYSRKX4E6WYYK44D",
+            "refId": "3<3",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555197296,
+            "endTime": 1794555198200,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X69Z652SMG79DJPDQV8V7",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X6DP371QH0G6B6W3X35A8",
+            "refId": "3<4",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555197295,
+            "endTime": 1794555198284,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X69Z652SMG79DJPDQV8V7",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X6DP3SA30NBWFK3DPBHC6",
+            "refId": "3<5",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555197341,
+            "endTime": 1794555198404,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X69Z652SMG79DJPDQV8V7",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X6DP3EBVX645KTY0XNJXW",
+            "refId": "3<6",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555197372,
+            "endTime": 1794555198497,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X69Z652SMG79DJPDQV8V7",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X6DP3C9WH5YRDJG888SYE",
+            "refId": "3<7",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555197379,
+            "endTime": 1794555198399,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X69Z652SMG79DJPDQV8V7",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X69Z652SMG79DJPDQV8V7",
+            "refId": "3",
+            "type": "checkPreconditions",
+            "name": "Check contexts",
+            "startTime": 1794555197111,
+            "endTime": 1794555203517,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2"
+            ]
+          },
+          {
+            "id": "01M79X69Z6GWAZ2Y29J06GN74J",
+            "refId": "4",
+            "type": "wait",
+            "name": "After",
+            "startTime": 1794555203703,
+            "endTime": 1794555204936,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "3"
+            ]
+          }
+        ],
+        "startTime": 1794555193461,
+        "endTime": 1794555204990,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "yes"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "c8c4734f-1673-4c57-8f63-b93ff8d93508",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X6XGQV21Q19Q0T0BX34G0",
+        "application": "refapp",
+        "name": "pre-stage-enabled-false",
+        "buildTime": 1794555213336,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X6XGRBFX2R3X6ZZPSZVTN",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "endTime": 1794555213785,
+            "status": "SKIPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X6XGRAA52FWV6QWFZQWFG",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "startTime": 1794555213849,
+            "endTime": 1794555215024,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555213442,
+        "endTime": 1794555215091,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "yes",
+            "x": "42"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "172cb477-da52-417a-9b94-a975545f10c6",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X791NN93HVFHFBPD624Q6",
+        "application": "refapp",
+        "name": "pre-precondition-continue-pipeline",
+        "buildTime": 1794555225141,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X796HST7MK4WKF0420N2W",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555225853,
+            "endTime": 1794555226296,
+            "status": "FAILED_CONTINUE",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X791N5E2FBGYKEWT2HJKC",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X791N5E2FBGYKEWT2HJKC",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Check gate",
+            "startTime": 1794555225290,
+            "endTime": 1794555226357,
+            "status": "FAILED_CONTINUE",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X791NRFHVDBH3R8FB24C0",
+            "refId": "2",
+            "type": "wait",
+            "name": "After gate",
+            "startTime": 1794555226463,
+            "endTime": 1794555227663,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555225217,
+        "endTime": 1794555227717,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no",
+            "x": ""
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "e7e42689-5fe8-49a5-a194-414175f0f5a9",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+        "application": "refapp",
+        "name": "pre-stage-level-flags",
+        "buildTime": 1794555237888,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X7NPSAW2QAAAGHVDQ4EDD",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555238174,
+            "endTime": 1794555238511,
+            "status": "FAILED_CONTINUE",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X7NG05SFPJG07NN683QQ2",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X7NG05SFPJG07NN683QQ2",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Gate with stage-level continuePipeline",
+            "startTime": 1794555238085,
+            "endTime": 1794555238607,
+            "status": "FAILED_CONTINUE",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X7NPNFTN0EAMSSN378NRS",
+            "refId": "2<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555238174,
+            "endTime": 1794555238532,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X7NG00YRMT43CHPXGT279",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X7NG00YRMT43CHPXGT279",
+            "refId": "2",
+            "type": "checkPreconditions",
+            "name": "Gate with stage-level completeOtherBranches",
+            "startTime": 1794555238081,
+            "endTime": 1794555238614,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X7NG06R07EDQ72JZXYMGK",
+            "refId": "3",
+            "type": "wait",
+            "name": "After 1",
+            "startTime": 1794555238667,
+            "endTime": 1794555239835,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79X7NG0VC1BCTVDV8W2H6GK",
+            "refId": "4",
+            "type": "wait",
+            "name": "After 2",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2"
+            ]
+          }
+        ],
+        "startTime": 1794555238023,
+        "endTime": 1794555239887,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "deead42d-bb70-4fd7-b39c-eb152c4d334d",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X7ZZXPQ2D65Z6DB03056W",
+        "application": "refapp",
+        "name": "pre-complete-other",
+        "buildTime": 1794555248638,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X80764JG9FKGXGWCJMJ6G",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555248947,
+            "endTime": 1794555249329,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X7ZZY14YZW05PKYN54P6F",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X7ZZY14YZW05PKYN54P6F",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Failing gate",
+            "startTime": 1794555248862,
+            "endTime": 1794555249401,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X7ZZYJDVVTEQ7CZXJJ9DR",
+            "refId": "2",
+            "type": "wait",
+            "name": "Parallel branch",
+            "startTime": 1794555248862,
+            "endTime": 1794555259009,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X7ZZY4YDNGJZGXGKZ00YP",
+            "refId": "3",
+            "type": "wait",
+            "name": "Join",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "startTime": 1794555248789,
+        "endTime": 1794555259122,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "c1397afc-74e0-45c9-ab86-57a8cbeba91b",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X8NHVE7TSQWWA1AV631KP",
+        "application": "refapp",
+        "name": "pre-parallel-default",
+        "buildTime": 1794555270715,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X8P2M25NFPZAS7HF8TD2H",
+            "refId": "1<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555271314,
+            "endTime": 1794555271552,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X8NHVCV21V7893C0T9WW6",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X8NHVCV21V7893C0T9WW6",
+            "refId": "1",
+            "type": "checkPreconditions",
+            "name": "Failing gate",
+            "startTime": 1794555271247,
+            "endTime": 1794555271616,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X8NHVHYSR193N8QYBDVQN",
+            "refId": "2",
+            "type": "wait",
+            "name": "Parallel branch",
+            "startTime": 1794555271246,
+            "endTime": 1794555271918,
+            "status": "CANCELED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X8NHVYYBSPW4Z1D9QACEZ",
+            "refId": "3",
+            "type": "wait",
+            "name": "Join",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "startTime": 1794555271178,
+        "endTime": 1794555271682,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "go": "no"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "1068adba-7d4d-4c84-af98-67639a3176b8",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X8ZNTXV578MMTE2SNKM2B",
+        "application": "refapp",
+        "name": "pre-stage-status",
+        "buildTime": 1794555281086,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X8ZNWRXKVND4F3YAFZDZN",
+            "refId": "1",
+            "type": "wait",
+            "name": "Wait first",
+            "startTime": 1794555281332,
+            "endTime": 1794555282510,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X9158BTVQJ3X5B0SAVSWX",
+            "refId": "2<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (stageStatus)",
+            "startTime": 1794555282671,
+            "endTime": 1794555283194,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X8ZNYDAYVX44ZD91WFXZT",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X8ZNYDAYVX44ZD91WFXZT",
+            "refId": "2",
+            "type": "checkPreconditions",
+            "name": "Check stage status pass",
+            "startTime": 1794555282587,
+            "endTime": 1794555284083,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79X9155Q6WRVZ4XEWM4ZXFB",
+            "refId": "3<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (stageStatus)",
+            "startTime": 1794555282713,
+            "endTime": 1794555284969,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X8ZNYXENZTTP807TX8MXM",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X8ZNYXENZTTP807TX8MXM",
+            "refId": "3",
+            "type": "checkPreconditions",
+            "name": "Check stage status fail",
+            "startTime": 1794555282589,
+            "endTime": 1794555285260,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79X9156RZD616VT3ZNT3PF1",
+            "refId": "4<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (stageStatus)",
+            "startTime": 1794555282718,
+            "endTime": 1794555284951,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X8ZNYPZP4VRKTZC8VJPHY",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X8ZNYPZP4VRKTZC8VJPHY",
+            "refId": "4",
+            "type": "checkPreconditions",
+            "name": "Check stage status unknown stage",
+            "startTime": 1794555282590,
+            "endTime": 1794555285266,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79X8ZNYGB9ST100HRDQD0NQ",
+            "refId": "5",
+            "type": "wait",
+            "name": "After",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2",
+              "3",
+              "4"
+            ]
+          }
+        ],
+        "startTime": 1794555281243,
+        "endTime": 1794555285331,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "51a2758a-e984-488f-9c81-74ca5eedf735",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79X9C2GAQVF5FSZPT35MWQS",
+        "application": "refapp",
+        "name": "pre-cluster-size",
+        "buildTime": 1794555293778,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79X9C2G8XAZTRCETKXEK47Y",
+            "refId": "1",
+            "type": "deployManifest",
+            "name": "Deploy web",
+            "startTime": 1794555293925,
+            "endTime": 1794555322181,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XA7XMN0DH79MEH95S67YT",
+            "refId": "2<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (clusterSize)",
+            "startTime": 1794555322390,
+            "endTime": 1794555323229,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X9C2GRZ2CFDY7DXSDAVSX",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X9C2GRZ2CFDY7DXSDAVSX",
+            "refId": "2",
+            "type": "checkPreconditions",
+            "name": "Check cluster size",
+            "startTime": 1794555322276,
+            "endTime": 1794555323312,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79XA7XKD3D1R4YMY2ST1ZWT",
+            "refId": "3<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (clusterSize)",
+            "startTime": 1794555322390,
+            "endTime": 1794555324252,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79X9C2HXN2P74D4N0QQ6KEC",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79X9C2HXN2P74D4N0QQ6KEC",
+            "refId": "3",
+            "type": "checkPreconditions",
+            "name": "Check cluster size with moniker",
+            "startTime": 1794555322274,
+            "endTime": 1794555324325,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79X9C2HC7PN7V5E6DFAEWZY",
+            "refId": "4",
+            "type": "wait",
+            "name": "After",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2",
+              "3"
+            ]
+          }
+        ],
+        "startTime": 1794555293860,
+        "endTime": 1794555324396,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "45d480a0-3537-4d95-8288-82bfa2d8fb6e",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XBB8XH4RP5PHPSXMS8Y8S",
+        "application": "refapp",
+        "name": "pre-template-gated",
+        "buildTime": 1794555358503,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XBB95TFZ1W80SHTNQ2APN",
+            "refId": "deployA",
+            "type": "deployManifest",
+            "name": "Deploy to account A",
+            "startTime": 1794555362601,
+            "endTime": 1794555395985,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "gate"
+            ]
+          },
+          {
+            "id": "01M79XBB95904GZPEW26EYXKPX",
+            "refId": "deployB",
+            "type": "deployManifest",
+            "name": "Deploy to account B",
+            "startTime": 1794555362616,
+            "endTime": 1794555396122,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "gate"
+            ]
+          },
+          {
+            "id": "01M79XBCP1SDFVNAZ6DNJ3EY22",
+            "refId": "gate<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555360326,
+            "endTime": 1794555361888,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79XBB93CQCJQNHKSS0ES50K",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XBB93CQCJQNHKSS0ES50K",
+            "refId": "gate",
+            "type": "checkPreconditions",
+            "name": "Gate deploys",
+            "startTime": 1794555359675,
+            "endTime": 1794555362166,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XCG753THH6ERJGSVF3E2A",
+            "refId": "verify<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555396487,
+            "endTime": 1794555396927,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79XBB96D02M3KZK665P8XYR",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XBB96D02M3KZK665P8XYR",
+            "refId": "verify",
+            "type": "checkPreconditions",
+            "name": "Verify deploys",
+            "startTime": 1794555396270,
+            "endTime": 1794555397106,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "deployB",
+              "deployA"
+            ]
+          }
+        ],
+        "startTime": 1794555359131,
+        "endTime": 1794555397262,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "allow": "true"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "c8250cf6-144e-4390-bc1e-164899a6117a",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XD66VEB7PH47D6QX2GJA1",
+        "application": "refapp",
+        "name": "pre-template-gated",
+        "buildTime": 1794555418853,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XD674M0XB7DHSQ0M4RCR9",
+            "refId": "deployA",
+            "type": "deployManifest",
+            "name": "Deploy to account A",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "gate"
+            ]
+          },
+          {
+            "id": "01M79XD67450KETER3QY9SASM6",
+            "refId": "deployB",
+            "type": "deployManifest",
+            "name": "Deploy to account B",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "gate"
+            ]
+          },
+          {
+            "id": "01M79XD6YH29RGJG7RHGM8DQP8",
+            "refId": "gate<1",
+            "type": "checkPreconditions",
+            "name": "Check precondition (expression)",
+            "startTime": 1794555419702,
+            "endTime": 1794555420173,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "syntheticStageOwner": "STAGE_BEFORE",
+            "parentStageId": "01M79XD671Q6QFJFW0XHZ63B1A",
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XD671Q6QFJFW0XHZ63B1A",
+            "refId": "gate",
+            "type": "checkPreconditions",
+            "name": "Gate deploys",
+            "startTime": 1794555419538,
+            "endTime": 1794555420246,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XD674NV1X487PVH2TSMD4",
+            "refId": "verify",
+            "type": "checkPreconditions",
+            "name": "Verify deploys",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "deployB",
+              "deployA"
+            ]
+          }
+        ],
+        "startTime": 1794555419436,
+        "endTime": 1794555420323,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "allow": "false"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "c8250cf6-144e-4390-bc1e-164899a6117a",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XDJK15V02PJ9W178VPZX9",
+        "application": "refapp",
+        "name": "wait-short",
+        "buildTime": 1794555431522,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XDJK2DVMZT4G8AG40N81D",
+            "refId": "1",
+            "type": "wait",
+            "name": "Short wait",
+            "startTime": 1794555431774,
+            "endTime": 1794555435108,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1794555431720,
+        "endTime": 1794555435181,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "a5246f69-9943-4417-9e04-6da2ff52bca9",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XDZG3NS58B3P2Q565DT8W",
+        "application": "refapp",
+        "name": "wait-expression",
+        "buildTime": 1794555444740,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XDZG45MF5NNJMJZ0FG5PS",
+            "refId": "1",
+            "type": "wait",
+            "name": "Wait from parameter",
+            "startTime": 1794555445021,
+            "endTime": 1794555447186,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XDZG4CXE81WK4NKVC7GG9",
+            "refId": "2",
+            "type": "wait",
+            "name": "Wait from string parameter",
+            "startTime": 1794555447332,
+            "endTime": 1794555449516,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555444881,
+        "endTime": 1794555449573,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "seconds": "2"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "b71c2a8a-ee3f-4e54-8907-0d615ed84e71",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XEEFWKWCEBNCY44JFEQVY",
+        "application": "refapp",
+        "name": "wait-skip",
+        "buildTime": 1794555460095,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XEEFWEKYV858FY35FWKFT",
+            "refId": "1",
+            "type": "wait",
+            "name": "Long wait",
+            "startTime": 1794555460315,
+            "endTime": 1794555467715,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [],
+            "lastModified": {
+              "user": "anonymous",
+              "allowedAccounts": [
+                "target-b",
+                "target-a"
+              ],
+              "lastModifiedTime": 1794555466379
+            }
+          },
+          {
+            "id": "01M79XEEFX9X6P9Q9CYMS0T74D",
+            "refId": "2",
+            "type": "wait",
+            "name": "After",
+            "startTime": 1794555467735,
+            "endTime": 1794555468947,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555460219,
+        "endTime": 1794555469012,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "85725a89-1cb3-4608-9d53-e058570f9b90",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XF0FB03VNCJNAMB3TCSCT",
+        "application": "refapp",
+        "name": "wait-zero",
+        "buildTime": 1794555478511,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XF0FB90YPKJNAZ1JNRG36",
+            "refId": "1",
+            "type": "wait",
+            "name": "Zero wait",
+            "startTime": 1794555478713,
+            "endTime": 1794555479040,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XF0FBYKFHJ2PZK95RZ2ZZ",
+            "refId": "2",
+            "type": "wait",
+            "name": "No waitTime",
+            "startTime": 1794555479107,
+            "endTime": 1794555479439,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555478650,
+        "endTime": 1794555479549,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "bae652d2-19fd-4aea-8b8f-a1ecf4efc796",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XFDJHSV7ZKESW523767JE",
+        "application": "refapp",
+        "name": "mj-continue",
+        "buildTime": 1794555491928,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XFDJHR332RF6HWWW1F46F",
+            "refId": "1",
+            "type": "manualJudgment",
+            "name": "Approve release",
+            "startTime": 1794555494391,
+            "endTime": 1794555502095,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [],
+            "lastModified": {
+              "user": "anonymous",
+              "allowedAccounts": [
+                "target-b",
+                "target-a"
+              ],
+              "lastModifiedTime": 1794555501150
+            }
+          },
+          {
+            "id": "01M79XFDJQPCMF1QAZ4AE9WYKX",
+            "refId": "2",
+            "type": "evaluateVariables",
+            "name": "Read judgment",
+            "startTime": 1794555503686,
+            "endTime": 1794555504418,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79XFDJRVM99KAJFCNRWA76J",
+            "refId": "3",
+            "type": "webhook",
+            "name": "Notify approved",
+            "startTime": 1794555504526,
+            "endTime": 1794555505130,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2"
+            ]
+          }
+        ],
+        "startTime": 1794555492205,
+        "endTime": 1794555505176,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-mj-1"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "07daf849-7274-43c2-b43d-9451d41672f7",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XG8HEKE7MPZM6TARCXS07",
+        "application": "refapp",
+        "name": "mj-stop",
+        "buildTime": 1794555519537,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XG8HGB9KS5HN6NF6497PV",
+            "refId": "1",
+            "type": "manualJudgment",
+            "name": "Approve release",
+            "startTime": 1794555519890,
+            "endTime": 1794555526331,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [],
+            "lastModified": {
+              "user": "anonymous",
+              "allowedAccounts": [
+                "target-b",
+                "target-a"
+              ],
+              "lastModifiedTime": 1794555525472
+            }
+          },
+          {
+            "id": "01M79XG8HGKQMX6CXVP2679MTE",
+            "refId": "2",
+            "type": "evaluateVariables",
+            "name": "Read judgment",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79XG8HHWXKDSCRHF6RNSZAP",
+            "refId": "3",
+            "type": "webhook",
+            "name": "Notify approved",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2"
+            ]
+          }
+        ],
+        "startTime": 1794555519818,
+        "endTime": 1794555526459,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-mj-2"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "be2547b7-7e8c-4318-b3b4-5168e5f31d46",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XGV7M3RND43A69S1Z2APR",
+        "application": "refapp",
+        "name": "mj-stop-nofail",
+        "buildTime": 1794555538677,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XGV7NTQQXSP31VK0Q9VND",
+            "refId": "1",
+            "type": "manualJudgment",
+            "name": "Approve release",
+            "startTime": 1794555539034,
+            "endTime": 1794555545827,
+            "status": "STOPPED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [],
+            "lastModified": {
+              "user": "anonymous",
+              "allowedAccounts": [
+                "target-b",
+                "target-a"
+              ],
+              "lastModifiedTime": 1794555545578
+            }
+          },
+          {
+            "id": "01M79XGV7NZ46Q11CSAXTHF9JC",
+            "refId": "2",
+            "type": "evaluateVariables",
+            "name": "Read judgment",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79XGV7NM02VNV8W692H1N9W",
+            "refId": "3",
+            "type": "webhook",
+            "name": "Notify approved",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2"
+            ]
+          }
+        ],
+        "startTime": 1794555538930,
+        "endTime": 1794555545899,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-mj-3"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "15f91efe-214c-4beb-b9d8-42fe700ba156",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XHF46F27RFQ0EP50G09WX",
+        "application": "refapp",
+        "name": "mj-no-inputs",
+        "buildTime": 1794555559051,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XHF4ABDJXA06BDYV0XJ5Z",
+            "refId": "1",
+            "type": "manualJudgment",
+            "name": "Approve release",
+            "startTime": 1794555559772,
+            "endTime": 1794555568132,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [],
+            "lastModified": {
+              "user": "anonymous",
+              "allowedAccounts": [
+                "target-b",
+                "target-a"
+              ],
+              "lastModifiedTime": 1794555567810
+            }
+          },
+          {
+            "id": "01M79XHF4BW85J37WHVZA0B5F5",
+            "refId": "2",
+            "type": "evaluateVariables",
+            "name": "Read judgment",
+            "startTime": 1794555568929,
+            "endTime": 1794555570637,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555559503,
+        "endTime": 1794555570787,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "a44ddb4e-5f96-46e6-b111-07f183b7ffff",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XJ6AD81AZBCQR0C9B01FB",
+        "application": "refapp",
+        "name": "mj-cancel",
+        "buildTime": 1794555582799,
+        "canceled": true,
+        "canceledBy": "anonymous",
+        "cancellationReason": "golden capture: cancel judgment",
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XJ6AEFV26YZ14H6C3MCWB",
+            "refId": "1",
+            "type": "manualJudgment",
+            "name": "Approve release",
+            "startTime": 1794555583436,
+            "endTime": 1794555592515,
+            "status": "CANCELED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XJ6AECCKFVDNXMEF7VYQ7",
+            "refId": "2",
+            "type": "evaluateVariables",
+            "name": "Read judgment",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79XJ6AEZB0NJGVNBD98X94T",
+            "refId": "3",
+            "type": "webhook",
+            "name": "Notify approved",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2"
+            ]
+          }
+        ],
+        "startTime": 1794555583323,
+        "endTime": 1794555592632,
+        "status": "CANCELED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-mj-4"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "1c853d9c-9d30-4ec4-a105-c6cf0e46c8ff",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XJZAHP0MAGHSW00HTF5XC",
+        "application": "refapp",
+        "name": "find-static",
+        "buildTime": 1794555608412,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+            "refId": "1",
+            "type": "deployManifest",
+            "name": "Deploy base",
+            "startTime": 1794555609224,
+            "endTime": 1794555663257,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+            "refId": "2",
+            "type": "findArtifactsFromResource",
+            "name": "Find web artifacts",
+            "startTime": 1794555663383,
+            "endTime": 1794555672402,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+            "refId": "3",
+            "type": "findArtifactsFromResource",
+            "name": "Find configmap artifacts",
+            "startTime": 1794555663385,
+            "endTime": 1794555671836,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+            "refId": "4",
+            "type": "findArtifactsFromResource",
+            "name": "Find dynamic newest configmap",
+            "startTime": 1794555663402,
+            "endTime": 1794555676151,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+            "refId": "5",
+            "type": "evaluateVariables",
+            "name": "Read found artifacts",
+            "startTime": 1794555676619,
+            "endTime": 1794555677114,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2",
+              "3",
+              "4"
+            ]
+          },
+          {
+            "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+            "refId": "6",
+            "type": "deployManifest",
+            "name": "Deploy using found image",
+            "startTime": 1794555677289,
+            "endTime": 1794555700861,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "5"
+            ]
+          }
+        ],
+        "startTime": 1794555609081,
+        "endTime": 1794555700913,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "b3603f82-1c5f-4b9e-a769-a8a6db3e553f",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XP4V6X8VZ114MYZARBDTR",
+        "application": "refapp",
+        "name": "find-missing",
+        "buildTime": 1794555712360,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XP4V6KT7RJPZJRAT2APZB",
+            "refId": "1",
+            "type": "findArtifactsFromResource",
+            "name": "Find missing resource",
+            "startTime": 1794555713319,
+            "endTime": 1794555744777,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1794555712895,
+        "endTime": 1794555744834,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "47b91911-e33d-4f9a-b3eb-1314b95e3dec",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XQG9DH53KZ0YP87JHEX44",
+        "application": "refapp",
+        "name": "patch-strategies",
+        "buildTime": 1794555756847,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XQG9EHZRCSAMHDNJNMJ6T",
+            "refId": "1",
+            "type": "deployManifest",
+            "name": "Deploy base",
+            "startTime": 1794555757068,
+            "endTime": 1794555796527,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XQG9EZNEZ9ZG0BYDP5Q4W",
+            "refId": "2",
+            "type": "patchManifest",
+            "name": "Patch strategic",
+            "startTime": 1794555796668,
+            "endTime": 1794555809755,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79XQG9ER8JQ5ECYPP9J4HC8",
+            "refId": "3",
+            "type": "patchManifest",
+            "name": "Patch merge",
+            "startTime": 1794555809819,
+            "endTime": 1794555823224,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2"
+            ]
+          },
+          {
+            "id": "01M79XQG9E3HKAJ3GBHTSGCPQ1",
+            "refId": "4",
+            "type": "patchManifest",
+            "name": "Patch json",
+            "startTime": 1794555823461,
+            "endTime": 1794555834655,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "3"
+            ]
+          },
+          {
+            "id": "01M79XQG9E6DVJ0HMZ4P5ZHEAK",
+            "refId": "5",
+            "type": "patchManifest",
+            "name": "Patch legacy map body",
+            "startTime": 1794555834714,
+            "endTime": 1794555848235,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "4"
+            ]
+          },
+          {
+            "id": "01M79XQG9E9E0HN052EZ6V7G43",
+            "refId": "6",
+            "type": "patchManifest",
+            "name": "Patch from artifact",
+            "startTime": 1794555848359,
+            "endTime": 1794555873033,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "5"
+            ]
+          },
+          {
+            "id": "01M79XQG9E2H02GW3489QHGV4D",
+            "refId": "7",
+            "type": "evaluateVariables",
+            "name": "Read patch outputs",
+            "startTime": 1794555873494,
+            "endTime": 1794555874052,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "6"
+            ]
+          }
+        ],
+        "startTime": 1794555756998,
+        "endTime": 1794555874114,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "rev": "r-patch-1"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "a44a577b-b3a9-4c33-a7b3-c06a824fd161",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XVFAYB8DS0ZATQXG8CF99",
+        "application": "refapp",
+        "name": "patch-missing",
+        "buildTime": 1794555886943,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XVFAZDX7965CEH17QXVXC",
+            "refId": "1",
+            "type": "patchManifest",
+            "name": "Patch missing object",
+            "startTime": 1794555887220,
+            "endTime": 1794555894822,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1794555887135,
+        "endTime": 1794555894914,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "5f88d5e1-f74b-4264-a557-485f34ecc4f6",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XW2CPTS85JGF3GWB3V02B",
+        "application": "refapp",
+        "name": "patch-bad-json",
+        "buildTime": 1794555906456,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XW2CPSXMA14QRPYY6WBKY",
+            "refId": "1",
+            "type": "deployManifest",
+            "name": "Deploy base",
+            "startTime": 1794555906719,
+            "endTime": 1794555963833,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XW2CRP1TQDHSFZ3383938",
+            "refId": "2",
+            "type": "patchManifest",
+            "name": "Patch json bad path",
+            "startTime": 1794555964042,
+            "endTime": 1794555973191,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794555906632,
+        "endTime": 1794555973245,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "65c21362-082a-43f1-977a-8105b5632bcf",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79XYFMJTQJA7XKZ83036P03",
+        "application": "refapp",
+        "name": "delete-static",
+        "buildTime": 1794555985560,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79XYFMKSTQSYY3FR603DM8B",
+            "refId": "1",
+            "type": "deployManifest",
+            "name": "Deploy base",
+            "startTime": 1794555985827,
+            "endTime": 1794556029777,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79XYFMK0R2GJKD41C1J4VWN",
+            "refId": "2",
+            "type": "wait",
+            "name": "Pause",
+            "startTime": 1794556029885,
+            "endTime": 1794556032122,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79XYFMNXMF3ENMBXD604TKJ",
+            "refId": "3",
+            "type": "deleteManifest",
+            "name": "Delete deployment",
+            "startTime": 1794556032191,
+            "endTime": 1794556047410,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2"
+            ]
+          },
+          {
+            "id": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+            "refId": "4",
+            "type": "deleteManifest",
+            "name": "Delete versioned configmap",
+            "startTime": 1794556047489,
+            "endTime": 1794556055977,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "3"
+            ]
+          },
+          {
+            "id": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+            "refId": "5",
+            "type": "deleteManifest",
+            "name": "Delete absent",
+            "startTime": 1794556056068,
+            "endTime": 1794556064010,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "4"
+            ]
+          }
+        ],
+        "startTime": 1794555985776,
+        "endTime": 1794556064157,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "2ddfbbf9-98a1-4b07-8a53-92d9890193ef",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y1ANXXY3GPC77YHXVJNBM",
+        "application": "refapp",
+        "name": "delete-dynamic",
+        "buildTime": 1794556078785,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79Y1ANY6W3NBW23CN1DA0YT",
+            "refId": "1",
+            "type": "deployManifest",
+            "name": "Deploy base",
+            "startTime": 1794556079098,
+            "endTime": 1794556118473,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79Y1ANYCKP40K12G457E8WW",
+            "refId": "2",
+            "type": "deleteManifest",
+            "name": "Delete by label",
+            "startTime": 1794556118530,
+            "endTime": 1794556132291,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79Y1ANYT76A3ZH6DSB3QPAN",
+            "refId": "3",
+            "type": "deleteManifest",
+            "name": "Delete dynamic newest",
+            "startTime": 1794556132406,
+            "endTime": 1794556142313,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2"
+            ]
+          }
+        ],
+        "startTime": 1794556079017,
+        "endTime": 1794556142355,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "35bffd22-28a8-46b1-9121-366ca1ad7471",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y3S2V7GQFZPY72K04K1K4",
+        "application": "refapp",
+        "name": "bake-overlay",
+        "buildTime": 1794556159068,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79Y3S2WA263TS6V4G3WPTG7",
+            "refId": "1",
+            "type": "bakeManifest",
+            "name": "Bake overlay",
+            "startTime": 1794556159246,
+            "endTime": 1794556180229,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79Y3S2W4NKM5756HF4GKHDD",
+            "refId": "2",
+            "type": "deployManifest",
+            "name": "Deploy baked manifest",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          },
+          {
+            "id": "01M79Y3S2WB3H346AED59MBEMT",
+            "refId": "3",
+            "type": "evaluateVariables",
+            "name": "Read bake outputs",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "2"
+            ]
+          }
+        ],
+        "startTime": 1794556159180,
+        "endTime": 1794556180305,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "905607dd-dc9e-42fb-933c-9860c6231dc7",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y4X3XKYMHQ8X64WGCQZ52",
+        "application": "refapp",
+        "name": "bake-base",
+        "buildTime": 1794556195966,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79Y4X3Y68GG6DMVPC6KEC1W",
+            "refId": "1",
+            "type": "bakeManifest",
+            "name": "Bake base",
+            "startTime": 1794556196967,
+            "endTime": 1794556202606,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1794556196140,
+        "endTime": 1794556202668,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "d1a11bdd-7991-496b-92ce-1a6537bb257b",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y5HGZ37TXRMKKQMC25DHB",
+        "application": "refapp",
+        "name": "bake-broken",
+        "buildTime": 1794556216864,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79Y5HH0AVENB8D1F5TSZEQB",
+            "refId": "1",
+            "type": "bakeManifest",
+            "name": "Bake broken",
+            "startTime": 1794556217089,
+            "endTime": 1794556221325,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79Y5HH0EYK9FFKG5QX7W99H",
+            "refId": "2",
+            "type": "deployManifest",
+            "name": "Deploy never",
+            "status": "NOT_STARTED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794556216990,
+        "endTime": 1794556221365,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "f5549895-5e4f-4b57-9f90-a88d0c9f30b4",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y641VXFAV4M8WZN2FM727",
+        "application": "refapp",
+        "name": "bake-missing",
+        "buildTime": 1794556235836,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79Y641W3H4S93WRM76EF67E",
+            "refId": "1",
+            "type": "bakeManifest",
+            "name": "Bake missing path",
+            "startTime": 1794556236015,
+            "endTime": 1794556239376,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1794556235951,
+        "endTime": 1794556239433,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "da3604f4-60af-45d6-821c-406c583907d3",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y6NH3GAAHJ5GCSJ67E8J0",
+        "application": "refapp",
+        "name": "parent-child-success-wait",
+        "buildTime": 1794556253733,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79Y6NH5HMJXBD43J2BYYE9W",
+            "refId": "1",
+            "type": "pipeline",
+            "name": "Run child",
+            "startTime": 1794556253905,
+            "endTime": 1794556276269,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79Y6NH5NP3HH9SCNFBHJHFR",
+            "refId": "2",
+            "type": "evaluateVariables",
+            "name": "Parent reads child",
+            "startTime": 1794556276485,
+            "endTime": 1794556276719,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794556253847,
+        "endTime": 1794556276775,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "release": "r-child-success-wait"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "afb814ec-7eef-4118-a793-ea47fcccde63",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M79Y6TJVWEAEKK17T0S9N0VB",
+        "application": "refapp",
+        "name": "child-child-success-wait",
+        "buildTime": 1794556258924,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M79Y6TKAR4S4ABB2E79YD7YD",
+            "refId": "1",
+            "type": "evaluateVariables",
+            "name": "Child reads parameters",
+            "startTime": 1794556259702,
+            "endTime": 1794556260414,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M79Y6TKB5JKJ0RZ0NQ3AV454",
+            "refId": "2",
+            "type": "wait",
+            "name": "Child wait",
+            "startTime": 1794556260497,
+            "endTime": 1794556263673,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1794556259393,
+        "endTime": 1794556263740,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "trigger": {
+          "type": "pipeline",
+          "correlationId": "01M79Y6NH3GAAHJ5GCSJ67E8J0_01M79Y6NH5HMJXBD43J2BYYE9W_56ede134-7c6c-45f0-b86a-f8faacb15847_1794556253847",
+          "user": "anonymous",
+          "parameters": {
+            "release": "r-child-success-wait-child",
+            "unused": "static"
+          },
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "parentExecution": {
+            "type": "PIPELINE",
+            "id": "01M79Y6NH3GAAHJ5GCSJ67E8J0",
+            "application": "refapp",
+            "name": "parent-child-success-wait",
+            "buildTime": 1794556253733,
+            "canceled": false,
+            "limitConcurrent": false,
+            "keepWaitingPipelines": false,
+            "stages": [],
+            "startTime": 1794556253847,
+            "status": "RUNNING",
+            "authentication": {
+              "user": "anonymous",
+              "allowedAccounts": [
+                "target-b",
+                "target-a"
+              ]
+            },
+            "origin": "api",
+            "trigger": {
+              "type": "manual",
+              "user": "golden-capture",
+              "parameters": {
+                "release": "r-child-success-wait"
+              },
+              "artifacts": [],
+              "notifications": [],
+              "rebake": false,
+              "dryRun": false,
+              "strategy": false,
+              "resolvedExpectedArtifacts": [],
+              "expectedArtifacts": []
+            },
+            "pipelineConfigId": "afb814ec-7eef-4118-a793-ea47fcccde63",
+            "notifications": [],
+            "initialConfig": {},
+            "systemNotifications": []
+          },
+          "parentPipelineStageId": "01M79Y6NH5HMJXBD43J2BYYE9W",
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "56ede134-7c6c-45f0-b86a-f8faacb15847",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78E8PE659HB5MZ3TWWVE8QN",
+  "application": "refapp",
+  "name": "fail-deploy-artifact-404",
+  "buildTime": 1794505988550,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78E8PE6NKVKRMMD4F1XQZN4",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Deploy missing artifact",
+      "startTime": 1794505988651,
+      "endTime": 1794506092451,
+      "status": "TERMINAL",
+      "context": {
+        "exception": {
+          "exceptionType": "RetrofitError",
+          "shouldRetry": false,
+          "details": {
+            "responseBody": "{\"error\":\"Internal Server Error\",\"message\":\"Unable to download the contents of artifact Artifact(type=http/file, customKind=false, name=nope.yaml, version=0000000000000000000000000000000000000000, location=null, reference=http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/0000000000000000000000000000000000000000/nope.yaml, metadata={}, artifactAccount=no-auth-http-account, provenance=null, uuid=null): Received 404 status code from gitea.harness-system.svc.cluster.local\",\"status\":500,\"timestamp\":\"2026-11-12T17:54:51.737+00:00\"}",
+            "kind": "HTTP",
+            "error": "Internal Server Error",
+            "errors": [
+              "Unable to download the contents of artifact Artifact(type=http/file, customKind=false, name=nope.yaml, version=0000000000000000000000000000000000000000, location=null, reference=http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/0000000000000000000000000000000000000000/nope.yaml, metadata={}, artifactAccount=no-auth-http-account, provenance=null, uuid=null): Received 404 status code from gitea.harness-system.svc.cluster.local"
+            ],
+            "url": "http://spin-clouddriver.spinnaker.svc.cluster.local:7002/artifacts/fetch/",
+            "status": 500
+          },
+          "operation": "resolveDeploySourceManifest",
+          "timestamp": 1794506092144
+        },
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/0000000000000000000000000000000000000000/nope.yaml",
+          "name": "nope.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "0000000000000000000000000000000000000000"
+        },
+        "cloudProvider": "kubernetes",
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "manifestArtifactAccount": "no-auth-http-account",
+        "account": "target-a",
+        "skipExpressionEvaluation": false
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794505988702,
+          "endTime": 1794506092327,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794505988595,
+  "endTime": 1794506092507,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-deploy-artifact-404"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "563488c2-c079-470b-bb03-64116ea177fb",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

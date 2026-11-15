@@ -1,0 +1,45 @@
+{
+  "application": "refapp",
+  "name": "fail-webhook-500-parallel-default",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "webhook",
+      "name": "Failing webhook",
+      "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/status/500/pdefault",
+      "method": "POST",
+      "payload": {
+        "case": "Failing webhook",
+        "release": "${parameters.releaseId}"
+      },
+      "customHeaders": {
+        "X-Golden-Case": "Failing webhook"
+      },
+      "waitForCompletion": false,
+      "statusUrlResolution": "getMethod"
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [],
+      "type": "wait",
+      "name": "Parallel branch",
+      "waitTime": 15
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [
+        "1",
+        "2"
+      ],
+      "type": "wait",
+      "name": "Join",
+      "waitTime": 1
+    }
+  ]
+}

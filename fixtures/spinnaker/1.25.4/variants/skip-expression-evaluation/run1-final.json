@@ -1,0 +1,1135 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78C5R41HT406T990JKC81BJ",
+  "application": "refapp",
+  "name": "skip-expr",
+  "buildTime": 1794503794818,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78C5R42TT1F4SVZNWGAMW9E",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Artifact skip=True",
+      "startTime": 1794503795011,
+      "endTime": 1794503807617,
+      "status": "CANCELED",
+      "context": {
+        "deploy.account.name": "target-a",
+        "expressionEvaluationSummary": {
+          "parameters.nope.missing": [
+            {
+              "description": "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794503807558,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-expr/raw/commit/7c34c5f06cbad0d35e1e5190965abb8f7641e949/manifests/cm-artifact-skip-true.yaml",
+          "name": "manifests/cm-artifact-skip-true.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "7c34c5f06cbad0d35e1e5190965abb8f7641e949"
+        },
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "kato.task.firstNotFoundRetry": -1,
+        "optionalArtifacts": [],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": true,
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm-artifact-skip-true",
+              "namespace": "golden-expr",
+              "annotations": {
+                "golden.example/release": "r-expr-1"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "number": 8,
+              "release": "r-expr-1",
+              "mixed": "release-r-expr-1-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "kato.tasks": [
+          {
+            "resultObjects": [],
+            "id": "c5c7e528-ef0a-47a5-87f0-357a29ad5114",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm-artifact-skip-true from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap cm-artifact-skip-true"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap cm-artifact-skip-true with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm-artifact-skip-true-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap cm-artifact-skip-true-v000 to kubernetes master..."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": false,
+              "failed": false
+            }
+          }
+        ],
+        "manifestArtifactAccount": "no-auth-http-account",
+        "kato.last.task.id": {
+          "id": "c5c7e528-ef0a-47a5-87f0-357a29ad5114"
+        },
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": true,
+        "requiredArtifacts": [],
+        "kato.task.lastStatus": "RUNNING",
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "apiVersion": "v1",
+            "kind": "ConfigMap",
+            "metadata": {
+              "name": "cm-artifact-skip-true",
+              "namespace": "golden-expr",
+              "annotations": {
+                "golden.example/release": "${parameters.releaseId}"
+              }
+            },
+            "data": {
+              "release": "${parameters.releaseId}",
+              "mixed": "release-${parameters.releaseId}-${execution.application}",
+              "number": "${#toInt('7') + 1}",
+              "undefined": "${parameters.nope.missing}"
+            }
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": []
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794503795089,
+          "endTime": 1794503796873,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794503796928,
+          "endTime": 1794503797810,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1794503797881,
+          "endTime": 1794503807556,
+          "status": "CANCELED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78C5R42J6PXNZ6ZMJ9PQ2EG",
+      "refId": "2",
+      "type": "deployManifest",
+      "name": "Artifact skip=False",
+      "startTime": 1794503795008,
+      "endTime": 1794503807675,
+      "status": "CANCELED",
+      "context": {
+        "deploy.account.name": "target-a",
+        "expressionEvaluationSummary": {
+          "parameters.nope.missing": [
+            {
+              "description": "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794503807618,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-expr/raw/commit/1bc1d10767d2475b743cde099fbd7a9717fa4d6f/manifests/cm-artifact-skip-false.yaml",
+          "name": "manifests/cm-artifact-skip-false.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "1bc1d10767d2475b743cde099fbd7a9717fa4d6f"
+        },
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "kato.task.firstNotFoundRetry": -1,
+        "optionalArtifacts": [],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": true,
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm-artifact-skip-false",
+              "namespace": "golden-expr",
+              "annotations": {
+                "golden.example/release": "r-expr-1"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "number": 8,
+              "release": "r-expr-1",
+              "mixed": "release-r-expr-1-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "kato.tasks": [
+          {
+            "resultObjects": [],
+            "id": "7fe8ca54-7de1-4fad-ae55-9e4f6b35444b",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm-artifact-skip-false from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap cm-artifact-skip-false"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap cm-artifact-skip-false with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm-artifact-skip-false-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap cm-artifact-skip-false-v000 to kubernetes master..."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": false,
+              "failed": false
+            }
+          }
+        ],
+        "manifestArtifactAccount": "no-auth-http-account",
+        "kato.last.task.id": {
+          "id": "7fe8ca54-7de1-4fad-ae55-9e4f6b35444b"
+        },
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "requiredArtifacts": [],
+        "kato.task.lastStatus": "RUNNING",
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm-artifact-skip-false",
+              "namespace": "golden-expr",
+              "annotations": {
+                "golden.example/release": "r-expr-1"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "number": 8,
+              "release": "r-expr-1",
+              "mixed": "release-r-expr-1-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": []
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794503795093,
+          "endTime": 1794503796934,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794503796981,
+          "endTime": 1794503797745,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1794503797812,
+          "endTime": 1794503807615,
+          "status": "CANCELED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78C5R429YQWQVVQJX7QXDQB",
+      "refId": "3",
+      "type": "deployManifest",
+      "name": "Text skip=True",
+      "startTime": 1794503795036,
+      "endTime": 1794503807378,
+      "status": "TERMINAL",
+      "context": {
+        "deploy.account.name": "target-a",
+        "expressionEvaluationSummary": {
+          "parameters.nope.missing": [
+            {
+              "description": "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794503807326,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "text",
+        "kato.task.firstNotFoundRetry": -1,
+        "optionalArtifacts": [],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": true,
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm-text-skip-true",
+              "namespace": "golden-expr",
+              "annotations": {
+                "golden.example/release": "r-expr-1"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "number": 8,
+              "release": "r-expr-1",
+              "mixed": "release-r-expr-1-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "kato.tasks": [
+          {
+            "exception": {
+              "cause": "Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n",
+              "details": [
+                {
+                  "message": "Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n"
+                }
+              ],
+              "message": "Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n",
+              "type": "EXCEPTION",
+              "operation": "KubernetesDeployManifestOperation"
+            },
+            "resultObjects": [
+              {
+                "cause": "Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n",
+                "details": [
+                  {
+                    "message": "Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n"
+                  }
+                ],
+                "message": "Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n",
+                "type": "EXCEPTION",
+                "operation": "KubernetesDeployManifestOperation"
+              }
+            ],
+            "id": "d67b74b6-1e4a-4209-be2e-4dc63a10db7d",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm-text-skip-true from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap cm-text-skip-true"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap cm-text-skip-true with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm-text-skip-true-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap cm-text-skip-true-v000 to kubernetes master..."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration failed: KubernetesDeployManifestOperation | KubectlException: [Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n]"
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": true
+            }
+          }
+        ],
+        "kato.last.task.id": {
+          "id": "d67b74b6-1e4a-4209-be2e-4dc63a10db7d"
+        },
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": true,
+        "requiredArtifacts": [],
+        "kato.task.lastStatus": "TERMINAL",
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm-text-skip-true",
+              "namespace": "golden-expr",
+              "annotations": {
+                "golden.example/release": "r-expr-1"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "number": 8,
+              "release": "r-expr-1",
+              "mixed": "release-r-expr-1-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": []
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794503795106,
+          "endTime": 1794503795287,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794503795379,
+          "endTime": 1794503796686,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1794503796746,
+          "endTime": 1794503807324,
+          "status": "TERMINAL",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78C5R421NMR0GYZJX903JPR",
+      "refId": "4",
+      "type": "deployManifest",
+      "name": "Text skip=False",
+      "startTime": 1794503795037,
+      "endTime": 1794503807379,
+      "status": "TERMINAL",
+      "context": {
+        "deploy.account.name": "target-a",
+        "expressionEvaluationSummary": {
+          "parameters.nope.missing": [
+            {
+              "description": "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794503807326,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "text",
+        "kato.task.firstNotFoundRetry": -1,
+        "optionalArtifacts": [],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": true,
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm-text-skip-false",
+              "namespace": "golden-expr",
+              "annotations": {
+                "golden.example/release": "r-expr-1"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "number": 8,
+              "release": "r-expr-1",
+              "mixed": "release-r-expr-1-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "kato.tasks": [
+          {
+            "exception": {
+              "cause": "Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n",
+              "details": [
+                {
+                  "message": "Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n"
+                }
+              ],
+              "message": "Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n",
+              "type": "EXCEPTION",
+              "operation": "KubernetesDeployManifestOperation"
+            },
+            "resultObjects": [
+              {
+                "cause": "Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n",
+                "details": [
+                  {
+                    "message": "Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n"
+                  }
+                ],
+                "message": "Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n",
+                "type": "EXCEPTION",
+                "operation": "KubernetesDeployManifestOperation"
+              }
+            ],
+            "id": "df7e185e-9676-40d3-a1ab-18623ec9649e",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm-text-skip-false from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap cm-text-skip-false"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap cm-text-skip-false with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm-text-skip-false-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap cm-text-skip-false-v000 to kubernetes master..."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration failed: KubernetesDeployManifestOperation | KubectlException: [Deploy failed: Error from server (BadRequest): error when creating \"STDIN\": ConfigMap in version \"v1\" cannot be handled as a ConfigMap: json: cannot unmarshal number into Go struct field ConfigMap.data of type string\n]"
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": true
+            }
+          }
+        ],
+        "kato.last.task.id": {
+          "id": "df7e185e-9676-40d3-a1ab-18623ec9649e"
+        },
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "requiredArtifacts": [],
+        "kato.task.lastStatus": "TERMINAL",
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm-text-skip-false",
+              "namespace": "golden-expr",
+              "annotations": {
+                "golden.example/release": "r-expr-1"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "number": 8,
+              "release": "r-expr-1",
+              "mixed": "release-r-expr-1-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": []
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794503795090,
+          "endTime": 1794503795285,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794503795379,
+          "endTime": 1794503796630,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1794503796680,
+          "endTime": 1794503807324,
+          "status": "TERMINAL",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794503794941,
+  "endTime": 1794503807431,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-expr-1"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "8ab89644-d51e-49d5-9d38-ea089f9891e4",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

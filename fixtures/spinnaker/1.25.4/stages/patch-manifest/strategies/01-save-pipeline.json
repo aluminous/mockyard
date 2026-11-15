@@ -1,0 +1,439 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-13T07:42:32.981+00:00",
+  "elapsedMs": 1227.8,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:64826"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "4250"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "patch-strategies",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [
+        {
+          "name": "rev",
+          "default": "r1"
+        }
+      ],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "deployManifest",
+          "name": "Deploy base",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "moniker": {
+            "app": "refapp"
+          },
+          "source": "text",
+          "manifests": [
+            {
+              "apiVersion": "apps/v1",
+              "kind": "Deployment",
+              "metadata": {
+                "name": "golden-web",
+                "namespace": "golden-patch",
+                "labels": {
+                  "tier": "web"
+                }
+              },
+              "spec": {
+                "replicas": 1,
+                "selector": {
+                  "matchLabels": {
+                    "app": "golden-web"
+                  }
+                },
+                "template": {
+                  "metadata": {
+                    "labels": {
+                      "app": "golden-web"
+                    }
+                  },
+                  "spec": {
+                    "containers": [
+                      {
+                        "name": "web",
+                        "image": "docker.io/library/python:3.12-alpine",
+                        "imagePullPolicy": "IfNotPresent",
+                        "command": [
+                          "python",
+                          "-m",
+                          "http.server",
+                          "8080"
+                        ],
+                        "envFrom": [
+                          {
+                            "configMapRef": {
+                              "name": "golden-cfg"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "apiVersion": "v1",
+              "kind": "Service",
+              "metadata": {
+                "name": "golden-web",
+                "namespace": "golden-patch",
+                "labels": {
+                  "tier": "web"
+                }
+              },
+              "spec": {
+                "selector": {
+                  "app": "golden-web"
+                },
+                "ports": [
+                  {
+                    "port": 80,
+                    "targetPort": 8080
+                  }
+                ]
+              }
+            },
+            {
+              "apiVersion": "v1",
+              "kind": "ConfigMap",
+              "metadata": {
+                "name": "golden-cfg",
+                "namespace": "golden-patch",
+                "labels": {
+                  "tier": "web"
+                }
+              },
+              "data": {
+                "greeting": "hello"
+              }
+            },
+            {
+              "apiVersion": "v1",
+              "kind": "ConfigMap",
+              "metadata": {
+                "name": "golden-plain",
+                "namespace": "golden-patch",
+                "labels": {
+                  "tier": "web"
+                },
+                "annotations": {
+                  "strategy.spinnaker.io/versioned": "false"
+                }
+              },
+              "data": {
+                "a": "b"
+              }
+            }
+          ],
+          "skipExpressionEvaluation": false,
+          "trafficManagement": {
+            "enabled": false,
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            }
+          }
+        },
+        {
+          "refId": "2",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "patchManifest",
+          "name": "Patch strategic",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "location": "golden-patch",
+          "manifestName": "deployment golden-web",
+          "mode": "static",
+          "app": "refapp",
+          "moniker": {
+            "app": "refapp"
+          },
+          "options": {
+            "mergeStrategy": "strategic",
+            "record": true
+          },
+          "source": "text",
+          "patchBody": [
+            {
+              "metadata": {
+                "labels": {
+                  "patched-strategic": "yes"
+                }
+              },
+              "spec": {
+                "template": {
+                  "metadata": {
+                    "labels": {
+                      "rev": "${parameters.rev}"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "refId": "3",
+          "requisiteStageRefIds": [
+            "2"
+          ],
+          "type": "patchManifest",
+          "name": "Patch merge",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "location": "golden-patch",
+          "manifestName": "deployment golden-web",
+          "mode": "static",
+          "app": "refapp",
+          "moniker": {
+            "app": "refapp"
+          },
+          "options": {
+            "mergeStrategy": "merge",
+            "record": true
+          },
+          "source": "text",
+          "patchBody": [
+            {
+              "metadata": {
+                "annotations": {
+                  "golden.example/merge": "yes"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "refId": "4",
+          "requisiteStageRefIds": [
+            "3"
+          ],
+          "type": "patchManifest",
+          "name": "Patch json",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "location": "golden-patch",
+          "manifestName": "deployment golden-web",
+          "mode": "static",
+          "app": "refapp",
+          "moniker": {
+            "app": "refapp"
+          },
+          "options": {
+            "mergeStrategy": "json",
+            "record": true
+          },
+          "source": "text",
+          "patchBody": [
+            {
+              "op": "add",
+              "path": "/metadata/labels/patched-json",
+              "value": "yes"
+            },
+            {
+              "op": "replace",
+              "path": "/spec/replicas",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "refId": "5",
+          "requisiteStageRefIds": [
+            "4"
+          ],
+          "type": "patchManifest",
+          "name": "Patch legacy map body",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "location": "golden-patch",
+          "manifestName": "service golden-web",
+          "mode": "static",
+          "app": "refapp",
+          "moniker": {
+            "app": "refapp"
+          },
+          "options": {
+            "mergeStrategy": "strategic",
+            "record": true
+          },
+          "source": "text",
+          "patchBody": {
+            "metadata": {
+              "labels": {
+                "patched-map": "yes"
+              }
+            }
+          }
+        },
+        {
+          "refId": "6",
+          "requisiteStageRefIds": [
+            "5"
+          ],
+          "type": "patchManifest",
+          "name": "Patch from artifact",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "location": "golden-patch",
+          "manifestName": "deployment golden-web",
+          "mode": "static",
+          "app": "refapp",
+          "moniker": {
+            "app": "refapp"
+          },
+          "options": {
+            "mergeStrategy": "strategic",
+            "record": false
+          },
+          "source": "artifact",
+          "manifestArtifact": {
+            "type": "http/file",
+            "name": "patches/labels.yaml",
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-patch/raw/commit/4914481e1017f025e5e303ed0c66f437d4e57a09/patches/labels.yaml",
+            "version": "4914481e1017f025e5e303ed0c66f437d4e57a09",
+            "artifactAccount": "no-auth-http-account"
+          },
+          "manifestArtifactAccount": "no-auth-http-account"
+        },
+        {
+          "refId": "7",
+          "requisiteStageRefIds": [
+            "6"
+          ],
+          "type": "evaluateVariables",
+          "name": "Read patch outputs",
+          "variables": [
+            {
+              "key": "strategic_outputs",
+              "value": "${#stage('Patch strategic').outputs}"
+            },
+            {
+              "key": "json_manifests",
+              "value": "${#stage('Patch json').outputs['outputs.manifests'].size()}"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "12bcd2e3-209c-4821-b1b4-4356a88fed36"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:42:34 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

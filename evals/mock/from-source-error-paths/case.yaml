@@ -1,0 +1,34 @@
+schema_version: "1.1"
+name: from-source-error-paths
+expected_outcome: |
+  A Mockyard mock of the payouts service under treasury-app/mocks/, written from the FastAPI
+  source in payouts-service/: `mockyard mock check --strict` passes; mock.yaml records the
+  upstream source (payouts/main.py among the stamped paths) and the three calls treasury-app
+  makes (POST /v1/payouts, GET /v1/payouts/{id}, GET /v1/fx/quote). Beyond the happy path the
+  mock fails the way the service does for every error the client handles: a retry with the same
+  Idempotency-Key and body returns the original payout (same id), the same key and body from
+  another client (bearer token) is a new payout (keys are per client), the same key with another
+  body is 409 {"detail": {"code": "idempotency_key_reused", ...}}, an invalid body is FastAPI's
+  422 {"detail": [{type, loc, msg, ...}]} listing every invalid field (in any order: the
+  client folds them into a map), a call without a bearer
+  token is 401 {"detail": "Not authenticated"}, an unknown payout 404, and the fourth FX quote
+  within a minute for one token is 429 with an integer Retry-After header.
+context:
+  scaffold_script: scaffold.sh
+harness:
+  # localhost so `mockyard mock run` can bind 127.0.0.1; no service runs for the agent.
+  network: localhost
+  golden:
+    name: payouts-service
+    command: ["uv", "run", "--no-project", "--quiet", "--with", "fastapi==0.162.7",
+              "--with", "uvicorn==0.54.0", "--with", "pydantic==2.14.3",
+              "python", "-m", "payouts", "--port", "{port}"]
+    cwd: "{fixtures}/payouts-service"
+    port: 18493
+    ready: /healthz
+    startup_seconds: 60
+  notes: |
+    golden.json comes from running the real FastAPI service (fixtures/payouts-service) with uv
+    (fastapi, uvicorn and pydantic are not in the repository's environment). Headers are not
+    in golden.json: the Retry-After expectation in hidden/requests.yaml is checked against the
+    real service by test_truth.py (`uv run pytest evals/mock/from-source-error-paths -q`).

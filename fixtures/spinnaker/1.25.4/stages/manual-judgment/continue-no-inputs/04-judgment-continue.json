@@ -1,0 +1,225 @@
+{
+  "note": "Gate stage update used by Deck's judgment buttons",
+  "startedAt": "2026-11-13T07:39:26.616+00:00",
+  "elapsedMs": 1410.4,
+  "request": {
+    "method": "PATCH",
+    "path": "/pipelines/01M79XHF46F27RFQ0EP50G09WX/stages/01M79XHF4ABDJXA06BDYV0XJ5Z",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:62336"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "x-spinnaker-user",
+        "judge@example.invalid"
+      ],
+      [
+        "content-length",
+        "29"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "judgmentStatus": "continue"
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "13094fde-fd17-4fbc-b719-12feae2e20a0"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "content-length",
+        "1650"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:39:28 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "type": "PIPELINE",
+      "id": "01M79XHF46F27RFQ0EP50G09WX",
+      "application": "refapp",
+      "name": "mj-no-inputs",
+      "buildTime": 1794555559051,
+      "canceled": false,
+      "limitConcurrent": false,
+      "keepWaitingPipelines": false,
+      "stages": [
+        {
+          "id": "01M79XHF4ABDJXA06BDYV0XJ5Z",
+          "refId": "1",
+          "type": "manualJudgment",
+          "name": "Approve release",
+          "startTime": 1794555559772,
+          "status": "RUNNING",
+          "context": {
+            "instructions": "Plain approval",
+            "judgmentInputs": [],
+            "failPipeline": true,
+            "notifications": [],
+            "judgmentStatus": "continue",
+            "lastModifiedBy": "anonymous"
+          },
+          "outputs": {},
+          "tasks": [
+            {
+              "id": "1",
+              "implementingClass": "com.netflix.spinnaker.orca.echo.pipeline.ManualJudgmentStage.WaitForManualJudgmentTask",
+              "name": "waitForJudgment",
+              "startTime": 1794555559933,
+              "status": "RUNNING",
+              "stageStart": true,
+              "stageEnd": true,
+              "loopStart": false,
+              "loopEnd": false
+            }
+          ],
+          "requisiteStageRefIds": [],
+          "lastModified": {
+            "user": "anonymous",
+            "allowedAccounts": [
+              "target-b",
+              "target-a"
+            ],
+            "lastModifiedTime": 1794555567810
+          }
+        },
+        {
+          "id": "01M79XHF4BW85J37WHVZA0B5F5",
+          "refId": "2",
+          "type": "evaluateVariables",
+          "name": "Read judgment",
+          "status": "NOT_STARTED",
+          "context": {
+            "variables": [
+              {
+                "value": "${#judgment('Approve release')}",
+                "key": "judgment"
+              }
+            ]
+          },
+          "outputs": {},
+          "tasks": [],
+          "requisiteStageRefIds": [
+            "1"
+          ]
+        }
+      ],
+      "startTime": 1794555559503,
+      "status": "RUNNING",
+      "authentication": {
+        "user": "anonymous",
+        "allowedAccounts": [
+          "target-b",
+          "target-a"
+        ]
+      },
+      "origin": "api",
+      "trigger": {
+        "type": "manual",
+        "user": "golden-capture",
+        "parameters": {},
+        "artifacts": [],
+        "notifications": [],
+        "rebake": false,
+        "dryRun": false,
+        "strategy": false,
+        "resolvedExpectedArtifacts": [],
+        "expectedArtifacts": []
+      },
+      "pipelineConfigId": "a44ddb4e-5f96-46e6-b111-07f183b7ffff",
+      "notifications": [],
+      "initialConfig": {},
+      "systemNotifications": []
+    }
+  }
+}

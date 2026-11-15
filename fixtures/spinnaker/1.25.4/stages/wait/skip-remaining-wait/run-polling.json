@@ -1,0 +1,121 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 3 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79XEEFWKWCEBNCY44JFEQVY",
+  "intervalSeconds": 1.0,
+  "totalPolls": 3,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:37:47.560+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Long wait",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XEEFWEKYV858FY35FWKFT",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XEEFX9X6P9Q9CYMS0T74D",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.001,
+      "at": "2026-11-13T07:37:48.518+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Long wait",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XEEFWEKYV858FY35FWKFT",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XEEFX9X6P9Q9CYMS0T74D",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 2,
+      "t": 2.006,
+      "at": "2026-11-13T07:37:49.472+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Long wait",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XEEFWEKYV858FY35FWKFT",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XEEFX9X6P9Q9CYMS0T74D",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

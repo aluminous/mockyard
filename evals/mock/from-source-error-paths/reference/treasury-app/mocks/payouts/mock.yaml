@@ -1,0 +1,22 @@
+name: payouts
+hostnames: [payouts.internal]
+description: "Payouts service (payouts and FX quotes), from its FastAPI source in ../payouts-service."
+client_calls:
+  - {method: POST, path: /v1/payouts, source: 'src/payouts/client.js:10', note: 'createPayout, Idempotency-Key payout-<invoice id>'}
+  - {method: GET, path: '/v1/payouts/{payout_id}', source: 'src/payouts/client.js:23', note: getPayout}
+  - {method: GET, path: /v1/fx/quote, source: 'src/payouts/client.js:27', note: 'getQuote ?sell=&buy= (retried after 429 Retry-After)'}
+upstream:
+  repo: ../payouts-service
+  paths:
+    - path: payouts/main.py
+      sha256: 98453ef46e42f37c41d0017b207a8374bca176e341434f6e00e6d74eba89482f
+    - path: payouts/models.py
+      sha256: 36de2a7a56167154d1e37135dc158e2d88752519967f9dc6856baa65797c1f27
+    - path: payouts/auth.py
+      sha256: 3a3bbe2dbe27e241d91b8799f25d492bc3566a48cb3f47e9c7233809120c61f3
+    - path: payouts/idempotency.py
+      sha256: 3344301d41c2bda5d5a352a1fe7f0c094ef74c086fffeadc1ecb6bd4cb01b09d
+    - path: payouts/ratelimit.py
+      sha256: 3c29572131234c73ecdadd02f1327b906c9f13108c405fa72b492d04231c151a
+    - path: tests/test_api.py
+      sha256: 2a0e92bf87a3dc463763bc32fa3504d750b61b00ece9a7886e5af9337b739f57

@@ -1,0 +1,247 @@
+apiVersion: v1
+items:
+- apiVersion: v1
+  data:
+    greeting: base
+  kind: ConfigMap
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-legacy
+      artifact.spinnaker.io/name: golden-baked-cfg
+      artifact.spinnaker.io/type: kubernetes/configMap
+      artifact.spinnaker.io/version: v000
+      golden.example/overlay: test
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"greeting":"base"},"kind":"ConfigMap","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-legacy","artifact.spinnaker.io/name":"golden-baked-cfg","artifact.spinnaker.io/type":"kubernetes/configMap","artifact.spinnaker.io/version":"v000","golden.example/overlay":"test","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"configMap golden-baked-cfg","moniker.spinnaker.io/sequence":"0"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","golden.example/baked-by":"rosco","moniker.spinnaker.io/sequence":"0"},"name":"golden-baked-cfg-v000","namespace":"golden-legacy"}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: configMap golden-baked-cfg
+      moniker.spinnaker.io/sequence: "0"
+    creationTimestamp: "2026-11-13T08:00:37Z"
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      golden.example/baked-by: rosco
+      moniker.spinnaker.io/sequence: "0"
+    name: golden-baked-cfg-v000
+    namespace: golden-legacy
+    resourceVersion: "4559"
+    uid: 23cb1cfd-85b8-424a-b10b-9a7cdf700050
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIAmhThzPnayYwDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjExMTMwNzEzNDdaFw0zNjExMTAwNzE4NDdaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQDY4BoOzi6EApywAx85ii0dTix5N3NyU1OGUP4eQWEI7NaiipfE867X5aib
+      HK/TgRvoIihLtDAWt/zVKWlY3YhAyC9KU7u2yT3k297/idqrjwPD/gCyzzkZU1QW
+      J9+GnDibpfwvgBhX+lFWdxJm085qdXvYESPoNHACRkLczGcY0MXOi3Xp95pXfhaM
+      X5h00BDAe8Yh3D9boy1b4dKrcay9nR959d0ClnsNVOKRskziaLjUyMizpWCa9pV5
+      Fy6IeSxbQmiQLKGqPlrzCRzWlVyiiovu8hAzQf95ZnKN7kR7OCC784mA+5HjpzEO
+      BD6zbKPYmCICpjPHPHyGMGOF68hnAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTS0J753H5br+OL+vovRiEiyIN/vDAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQC6EJeiUupP
+      DyDcFAHfZ4Fi+MSldxpF/00FVcfjsOwUl2vKlWR4wiIZGcF/WYxVZm1040wzqXax
+      L4mksxafdekjlLa9g5W5EBxNy1+s9bHDUHP78RpLemQauyfYtfY4HR/Ocg+GgIMf
+      NwkF4NzfPCXkd+Oia+5lLdFGoZFeMI8VVHHvNT39lwzjk2z7Pxt2a87Kjjw2WJZY
+      /NuXnNuJwq7IxjxQr+G0DsQKx3xoZQD+WMDqr2/UOLEVR20TiADFgdQOfsG31SFD
+      dtC4BEgaGO+rmurzIU4DUwjP/3OafPRA6Hwv6fvulosm89DeLMa92X8dLyOntA6/
+      ebR6ZIUUf8Dh
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-11-13T07:54:08Z"
+    name: kube-root-ca.crt
+    namespace: golden-legacy
+    resourceVersion: "4006"
+    uid: 81b4478f-82c3-4f39-9579-b3047f47405e
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-legacy
+      artifact.spinnaker.io/name: golden-baked
+      artifact.spinnaker.io/type: kubernetes/deployment
+      artifact.spinnaker.io/version: ""
+      deployment.kubernetes.io/revision: "1"
+      golden.example/overlay: test
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-legacy","artifact.spinnaker.io/name":"golden-baked","artifact.spinnaker.io/type":"kubernetes/deployment","artifact.spinnaker.io/version":"","golden.example/overlay":"test","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"deployment golden-baked"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","golden.example/baked-by":"rosco"},"name":"golden-baked","namespace":"golden-legacy"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"golden-baked","golden.example/baked-by":"rosco"}},"template":{"metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-legacy","artifact.spinnaker.io/name":"golden-baked","artifact.spinnaker.io/type":"kubernetes/deployment","artifact.spinnaker.io/version":"","golden.example/overlay":"test","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"deployment golden-baked"},"labels":{"app":"golden-baked","app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","golden.example/baked-by":"rosco"}},"spec":{"containers":[{"command":["python","-m","http.server","8080"],"envFrom":[{"configMapRef":{"name":"golden-baked-cfg-v000"}}],"image":"docker.io/library/python:3.12-alpine","imagePullPolicy":"IfNotPresent","name":"web"}]}}}}
+      kubernetes.io/change-cause: kubectl patch deployment golden-baked --kubeconfig=/opt/spinnaker/kubeconfig/config
+        --namespace=golden-legacy --record=true --type=strategic --patch={"metadata":{"labels":{"golden.example/release":"r-mid-pipeline-failure"}}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: deployment golden-baked
+    creationTimestamp: "2026-11-13T08:00:42Z"
+    generation: 3
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      golden.example/baked-by: rosco
+      golden.example/release: r-mid-pipeline-failure
+    name: golden-baked
+    namespace: golden-legacy
+    resourceVersion: "4804"
+    uid: 9d8801f5-cb4b-4316-a0bf-94aa7699a673
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: golden-baked
+        golden.example/baked-by: rosco
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-legacy
+          artifact.spinnaker.io/name: golden-baked
+          artifact.spinnaker.io/type: kubernetes/deployment
+          artifact.spinnaker.io/version: ""
+          golden.example/overlay: test
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: deployment golden-baked
+        creationTimestamp: null
+        labels:
+          app: golden-baked
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: refapp
+          golden.example/baked-by: rosco
+      spec:
+        containers:
+        - command:
+          - python
+          - -m
+          - http.server
+          - "8080"
+          envFrom:
+          - configMapRef:
+              name: golden-baked-cfg-v000
+          image: docker.io/library/python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          name: web
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-13T08:00:45Z"
+      lastUpdateTime: "2026-11-13T08:00:45Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-13T08:00:42Z"
+      lastUpdateTime: "2026-11-13T08:00:45Z"
+      message: ReplicaSet "golden-baked-85cb9696fd" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 3
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-legacy
+      artifact.spinnaker.io/name: golden-baked
+      artifact.spinnaker.io/type: kubernetes/deployment
+      artifact.spinnaker.io/version: ""
+      deployment.kubernetes.io/desired-replicas: "1"
+      deployment.kubernetes.io/max-replicas: "2"
+      deployment.kubernetes.io/revision: "1"
+      golden.example/overlay: test
+      kubernetes.io/change-cause: kubectl patch deployment golden-baked --kubeconfig=/opt/spinnaker/kubeconfig/config
+        --namespace=golden-legacy --record=true --type=strategic --patch={"metadata":{"labels":{"golden.example/release":"r-mid-pipeline-failure"}}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: deployment golden-baked
+    creationTimestamp: "2026-11-13T08:00:42Z"
+    generation: 1
+    labels:
+      app: golden-baked
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      golden.example/baked-by: rosco
+      pod-template-hash: 85cb9696fd
+    name: golden-baked-85cb9696fd
+    namespace: golden-legacy
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: golden-baked
+      uid: 9d8801f5-cb4b-4316-a0bf-94aa7699a673
+    resourceVersion: "4803"
+    uid: 4934f56f-9656-490e-ae99-02e9a80bc095
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app: golden-baked
+        golden.example/baked-by: rosco
+        pod-template-hash: 85cb9696fd
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-legacy
+          artifact.spinnaker.io/name: golden-baked
+          artifact.spinnaker.io/type: kubernetes/deployment
+          artifact.spinnaker.io/version: ""
+          golden.example/overlay: test
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: deployment golden-baked
+        creationTimestamp: null
+        labels:
+          app: golden-baked
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: refapp
+          golden.example/baked-by: rosco
+          pod-template-hash: 85cb9696fd
+      spec:
+        containers:
+        - command:
+          - python
+          - -m
+          - http.server
+          - "8080"
+          envFrom:
+          - configMapRef:
+              name: golden-baked-cfg-v000
+          image: docker.io/library/python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          name: web
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    fullyLabeledReplicas: 1
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+kind: List
+metadata:
+  resourceVersion: ""

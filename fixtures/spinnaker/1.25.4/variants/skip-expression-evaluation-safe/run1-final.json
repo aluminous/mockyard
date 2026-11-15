@@ -1,0 +1,2537 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78EKH6930CTF4JDG8RWZC59",
+  "application": "refapp",
+  "name": "skip-expr-safe",
+  "buildTime": 1794506343627,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78EKH6BWP8J0QWK88RKKCX2",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Artifact skip=True",
+      "startTime": 1794506343808,
+      "endTime": 1794506361798,
+      "status": "SUCCEEDED",
+      "context": {
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "cm2-artifact-skip-true-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "cm2-artifact-skip-true",
+            "location": "golden-expr2",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          }
+        ],
+        "expressionEvaluationSummary": {
+          "parameters.nope.missing": [
+            {
+              "description": "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506361725,
+              "level": "ERROR"
+            }
+          ],
+          "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"parameters.nope.missing\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-artifact-skip-true\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-artifact-skip-true\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-artifact-skip-true-v000\",\"namespace\":\"golden-expr2\"}}\n": [
+            {
+              "description": "Failed to evaluate [kubectl.kubernetes.io/last-applied-configuration] EL1007E: Property or field 'missing' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506361729,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-expr/raw/commit/c0092ca0e7946331bb30952f35db09ada9d80fb7/manifests/cm2-artifact-skip-true.yaml",
+          "name": "manifests/cm2-artifact-skip-true.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "c0092ca0e7946331bb30952f35db09ada9d80fb7"
+        },
+        "source": "artifact",
+        "stableManifests": [
+          {
+            "manifestName": "configMap cm2-artifact-skip-true-v000",
+            "location": "golden-expr2"
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": false,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "033c24da-2fd5-4e17-964d-725a171edd3c"
+        },
+        "requiredArtifacts": [],
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "cm2-artifact-skip-true-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "cm2-artifact-skip-true",
+            "location": "golden-expr2",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-expr2": [
+            "configMap cm2-artifact-skip-true-v000"
+          ]
+        },
+        "optionalArtifacts": [],
+        "outputs.boundArtifacts": [],
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm2-artifact-skip-true",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "golden.example/release": "r-expr-2"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "messages": [],
+        "failedManifests": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "cm2-artifact-skip-true-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "cm2-artifact-skip-true",
+                    "location": "golden-expr2",
+                    "type": "kubernetes/configMap",
+                    "version": "v000"
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "uid": "4608a712-6c67-4643-a36e-2a46287e96c5",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:data": {
+                              "f:mixed": {},
+                              "f:release": {},
+                              ".": {},
+                              "f:undefined": {}
+                            },
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:golden.example/release": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-12T17:59:13Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "9357",
+                      "creationTimestamp": "2026-11-12T17:59:13Z",
+                      "name": "cm2-artifact-skip-true-v000",
+                      "namespace": "golden-expr2",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "v000",
+                        "artifact.spinnaker.io/name": "cm2-artifact-skip-true",
+                        "golden.example/release": "r-expr-2",
+                        "artifact.spinnaker.io/location": "golden-expr2",
+                        "artifact.spinnaker.io/type": "kubernetes/configMap",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"${parameters.nope.missing}\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-artifact-skip-true\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-artifact-skip-true\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-artifact-skip-true-v000\",\"namespace\":\"golden-expr2\"}}\n",
+                        "moniker.spinnaker.io/cluster": "configMap cm2-artifact-skip-true",
+                        "moniker.spinnaker.io/sequence": "0",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "moniker.spinnaker.io/sequence": "0"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "data": {
+                      "release": "r-expr-2",
+                      "mixed": "release-r-expr-2-refapp",
+                      "undefined": "${parameters.nope.missing}"
+                    },
+                    "kind": "ConfigMap"
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-expr2": [
+                    "configMap cm2-artifact-skip-true-v000"
+                  ]
+                },
+                "boundArtifacts": []
+              }
+            ],
+            "id": "734cfc90-6b9f-4c7a-9e23-1670e0b5c6b9",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm2-artifact-skip-true from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap cm2-artifact-skip-true"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap cm2-artifact-skip-true with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm2-artifact-skip-true-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap cm2-artifact-skip-true-v000 to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          },
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [],
+                "manifestNamesByNamespace": {},
+                "boundArtifacts": []
+              }
+            ],
+            "id": "033c24da-2fd5-4e17-964d-725a171edd3c",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesCleanupArtifactsOperation"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "4608a712-6c67-4643-a36e-2a46287e96c5",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      "f:mixed": {},
+                      "f:release": {},
+                      ".": {},
+                      "f:undefined": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:golden.example/release": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:59:13Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "9357",
+              "creationTimestamp": "2026-11-12T17:59:13Z",
+              "name": "cm2-artifact-skip-true-v000",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "cm2-artifact-skip-true",
+                "golden.example/release": "r-expr-2",
+                "artifact.spinnaker.io/location": "golden-expr2",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"${parameters.nope.missing}\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-artifact-skip-true\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-artifact-skip-true\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-artifact-skip-true-v000\",\"namespace\":\"golden-expr2\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap cm2-artifact-skip-true",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "manifestArtifactAccount": "no-auth-http-account",
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": true,
+        "kato.task.lastStatus": "SUCCEEDED",
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null",
+              "Failed to evaluate [kubectl.kubernetes.io/last-applied-configuration] EL1007E: Property or field 'missing' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "apiVersion": "v1",
+            "kind": "ConfigMap",
+            "metadata": {
+              "name": "cm2-artifact-skip-true",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "golden.example/release": "${parameters.releaseId}"
+              }
+            },
+            "data": {
+              "release": "${parameters.releaseId}",
+              "mixed": "release-${parameters.releaseId}-${execution.application}",
+              "undefined": "${parameters.nope.missing}"
+            }
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "cm2-artifact-skip-true",
+            "version": "v000",
+            "location": "golden-expr2",
+            "reference": "cm2-artifact-skip-true-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-expr2": [
+            "configMap cm2-artifact-skip-true-v000"
+          ]
+        },
+        "outputs.boundArtifacts": [],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "4608a712-6c67-4643-a36e-2a46287e96c5",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      "f:mixed": {},
+                      "f:release": {},
+                      ".": {},
+                      "f:undefined": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:golden.example/release": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:59:13Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "9357",
+              "creationTimestamp": "2026-11-12T17:59:13Z",
+              "name": "cm2-artifact-skip-true-v000",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "cm2-artifact-skip-true",
+                "golden.example/release": "r-expr-2",
+                "artifact.spinnaker.io/location": "golden-expr2",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"${parameters.nope.missing}\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-artifact-skip-true\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-artifact-skip-true\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-artifact-skip-true-v000\",\"namespace\":\"golden-expr2\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap cm2-artifact-skip-true",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "cm2-artifact-skip-true",
+            "version": "v000",
+            "location": "golden-expr2",
+            "reference": "cm2-artifact-skip-true-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794506343870,
+          "endTime": 1794506345908,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794506345974,
+          "endTime": 1794506348634,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1794506348706,
+          "endTime": 1794506354458,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794506354574,
+          "endTime": 1794506354810,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1794506355233,
+          "endTime": 1794506359109,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "startTime": 1794506359194,
+          "endTime": 1794506360506,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "startTime": 1794506360615,
+          "endTime": 1794506361043,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794506361091,
+          "endTime": 1794506361266,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1794506361383,
+          "endTime": 1794506361718,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78EKH6BBCQJXK3ADD9QJ76Q",
+      "refId": "2",
+      "type": "deployManifest",
+      "name": "Artifact skip=False",
+      "startTime": 1794506343807,
+      "endTime": 1794506361487,
+      "status": "SUCCEEDED",
+      "context": {
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "cm2-artifact-skip-false-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "cm2-artifact-skip-false",
+            "location": "golden-expr2",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          }
+        ],
+        "expressionEvaluationSummary": {
+          "parameters.nope.missing": [
+            {
+              "description": "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506361362,
+              "level": "ERROR"
+            }
+          ],
+          "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"parameters.nope.missing\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-artifact-skip-false\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-artifact-skip-false\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-artifact-skip-false-v000\",\"namespace\":\"golden-expr2\"}}\n": [
+            {
+              "description": "Failed to evaluate [kubectl.kubernetes.io/last-applied-configuration] EL1007E: Property or field 'missing' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506361362,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-expr/raw/commit/071bb74b3ce8c02655687c44e2f24601de158c28/manifests/cm2-artifact-skip-false.yaml",
+          "name": "manifests/cm2-artifact-skip-false.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "071bb74b3ce8c02655687c44e2f24601de158c28"
+        },
+        "source": "artifact",
+        "stableManifests": [
+          {
+            "manifestName": "configMap cm2-artifact-skip-false-v000",
+            "location": "golden-expr2"
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": false,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "68ce6103-8c72-4368-9336-1279430a25c6"
+        },
+        "requiredArtifacts": [],
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "cm2-artifact-skip-false-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "cm2-artifact-skip-false",
+            "location": "golden-expr2",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-expr2": [
+            "configMap cm2-artifact-skip-false-v000"
+          ]
+        },
+        "optionalArtifacts": [],
+        "outputs.boundArtifacts": [],
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm2-artifact-skip-false",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "golden.example/release": "r-expr-2"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "messages": [],
+        "failedManifests": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "cm2-artifact-skip-false-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "cm2-artifact-skip-false",
+                    "location": "golden-expr2",
+                    "type": "kubernetes/configMap",
+                    "version": "v000"
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "uid": "cd2fadea-021d-451d-8a3d-6e63b6797a75",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:data": {
+                              "f:mixed": {},
+                              "f:release": {},
+                              ".": {},
+                              "f:undefined": {}
+                            },
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:golden.example/release": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-12T17:59:13Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "9358",
+                      "creationTimestamp": "2026-11-12T17:59:13Z",
+                      "name": "cm2-artifact-skip-false-v000",
+                      "namespace": "golden-expr2",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "v000",
+                        "artifact.spinnaker.io/name": "cm2-artifact-skip-false",
+                        "golden.example/release": "r-expr-2",
+                        "artifact.spinnaker.io/location": "golden-expr2",
+                        "artifact.spinnaker.io/type": "kubernetes/configMap",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"${parameters.nope.missing}\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-artifact-skip-false\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-artifact-skip-false\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-artifact-skip-false-v000\",\"namespace\":\"golden-expr2\"}}\n",
+                        "moniker.spinnaker.io/cluster": "configMap cm2-artifact-skip-false",
+                        "moniker.spinnaker.io/sequence": "0",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "moniker.spinnaker.io/sequence": "0"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "data": {
+                      "release": "r-expr-2",
+                      "mixed": "release-r-expr-2-refapp",
+                      "undefined": "${parameters.nope.missing}"
+                    },
+                    "kind": "ConfigMap"
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-expr2": [
+                    "configMap cm2-artifact-skip-false-v000"
+                  ]
+                },
+                "boundArtifacts": []
+              }
+            ],
+            "id": "1ced48ea-ee6b-450b-b89b-5a6274ed7306",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm2-artifact-skip-false from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap cm2-artifact-skip-false"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap cm2-artifact-skip-false with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm2-artifact-skip-false-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap cm2-artifact-skip-false-v000 to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          },
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [],
+                "manifestNamesByNamespace": {},
+                "boundArtifacts": []
+              }
+            ],
+            "id": "68ce6103-8c72-4368-9336-1279430a25c6",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesCleanupArtifactsOperation"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "cd2fadea-021d-451d-8a3d-6e63b6797a75",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      "f:mixed": {},
+                      "f:release": {},
+                      ".": {},
+                      "f:undefined": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:golden.example/release": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:59:13Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "9358",
+              "creationTimestamp": "2026-11-12T17:59:13Z",
+              "name": "cm2-artifact-skip-false-v000",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "cm2-artifact-skip-false",
+                "golden.example/release": "r-expr-2",
+                "artifact.spinnaker.io/location": "golden-expr2",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"${parameters.nope.missing}\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-artifact-skip-false\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-artifact-skip-false\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-artifact-skip-false-v000\",\"namespace\":\"golden-expr2\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap cm2-artifact-skip-false",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "manifestArtifactAccount": "no-auth-http-account",
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "kato.task.lastStatus": "SUCCEEDED",
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null",
+              "Failed to evaluate [kubectl.kubernetes.io/last-applied-configuration] EL1007E: Property or field 'missing' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm2-artifact-skip-false",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "golden.example/release": "r-expr-2"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "cm2-artifact-skip-false",
+            "version": "v000",
+            "location": "golden-expr2",
+            "reference": "cm2-artifact-skip-false-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-expr2": [
+            "configMap cm2-artifact-skip-false-v000"
+          ]
+        },
+        "outputs.boundArtifacts": [],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "cd2fadea-021d-451d-8a3d-6e63b6797a75",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      "f:mixed": {},
+                      "f:release": {},
+                      ".": {},
+                      "f:undefined": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:golden.example/release": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:59:13Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "9358",
+              "creationTimestamp": "2026-11-12T17:59:13Z",
+              "name": "cm2-artifact-skip-false-v000",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "cm2-artifact-skip-false",
+                "golden.example/release": "r-expr-2",
+                "artifact.spinnaker.io/location": "golden-expr2",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"${parameters.nope.missing}\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-artifact-skip-false\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-artifact-skip-false\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-artifact-skip-false-v000\",\"namespace\":\"golden-expr2\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap cm2-artifact-skip-false",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "cm2-artifact-skip-false",
+            "version": "v000",
+            "location": "golden-expr2",
+            "reference": "cm2-artifact-skip-false-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794506343866,
+          "endTime": 1794506345974,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794506346046,
+          "endTime": 1794506348630,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1794506348712,
+          "endTime": 1794506354457,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794506354567,
+          "endTime": 1794506354779,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1794506355235,
+          "endTime": 1794506359107,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "startTime": 1794506359203,
+          "endTime": 1794506360505,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "startTime": 1794506360602,
+          "endTime": 1794506360873,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794506360941,
+          "endTime": 1794506361086,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1794506361187,
+          "endTime": 1794506361355,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78EKH6BZZANR0G6P0DV68KZ",
+      "refId": "3",
+      "type": "deployManifest",
+      "name": "Text skip=True",
+      "startTime": 1794506343781,
+      "endTime": 1794506361492,
+      "status": "SUCCEEDED",
+      "context": {
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "cm2-text-skip-true-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "cm2-text-skip-true",
+            "location": "golden-expr2",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          }
+        ],
+        "expressionEvaluationSummary": {
+          "parameters.nope.missing": [
+            {
+              "description": "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506361378,
+              "level": "ERROR"
+            }
+          ],
+          "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"parameters.nope.missing\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-text-skip-true\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-text-skip-true\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-text-skip-true-v000\",\"namespace\":\"golden-expr2\"}}\n": [
+            {
+              "description": "Failed to evaluate [kubectl.kubernetes.io/last-applied-configuration] EL1007E: Property or field 'missing' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506361380,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "source": "text",
+        "stableManifests": [
+          {
+            "manifestName": "configMap cm2-text-skip-true-v000",
+            "location": "golden-expr2"
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": false,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "854d1823-efdd-4f73-9346-18b82461d9a5"
+        },
+        "requiredArtifacts": [],
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "cm2-text-skip-true-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "cm2-text-skip-true",
+            "location": "golden-expr2",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-expr2": [
+            "configMap cm2-text-skip-true-v000"
+          ]
+        },
+        "optionalArtifacts": [],
+        "outputs.boundArtifacts": [],
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm2-text-skip-true",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "golden.example/release": "r-expr-2"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "messages": [],
+        "failedManifests": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "cm2-text-skip-true-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "cm2-text-skip-true",
+                    "location": "golden-expr2",
+                    "type": "kubernetes/configMap",
+                    "version": "v000"
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "uid": "57f341b8-120b-4272-907a-7966daba917d",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:data": {
+                              "f:mixed": {},
+                              "f:release": {},
+                              ".": {},
+                              "f:undefined": {}
+                            },
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:golden.example/release": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-12T17:59:13Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "9359",
+                      "creationTimestamp": "2026-11-12T17:59:13Z",
+                      "name": "cm2-text-skip-true-v000",
+                      "namespace": "golden-expr2",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "v000",
+                        "artifact.spinnaker.io/name": "cm2-text-skip-true",
+                        "golden.example/release": "r-expr-2",
+                        "artifact.spinnaker.io/location": "golden-expr2",
+                        "artifact.spinnaker.io/type": "kubernetes/configMap",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"${parameters.nope.missing}\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-text-skip-true\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-text-skip-true\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-text-skip-true-v000\",\"namespace\":\"golden-expr2\"}}\n",
+                        "moniker.spinnaker.io/cluster": "configMap cm2-text-skip-true",
+                        "moniker.spinnaker.io/sequence": "0",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "moniker.spinnaker.io/sequence": "0"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "data": {
+                      "release": "r-expr-2",
+                      "mixed": "release-r-expr-2-refapp",
+                      "undefined": "${parameters.nope.missing}"
+                    },
+                    "kind": "ConfigMap"
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-expr2": [
+                    "configMap cm2-text-skip-true-v000"
+                  ]
+                },
+                "boundArtifacts": []
+              }
+            ],
+            "id": "9b7a31a1-991f-4257-a894-30280b8d6ed1",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm2-text-skip-true from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap cm2-text-skip-true"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap cm2-text-skip-true with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm2-text-skip-true-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap cm2-text-skip-true-v000 to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          },
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [],
+                "manifestNamesByNamespace": {},
+                "boundArtifacts": []
+              }
+            ],
+            "id": "854d1823-efdd-4f73-9346-18b82461d9a5",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesCleanupArtifactsOperation"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "57f341b8-120b-4272-907a-7966daba917d",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      "f:mixed": {},
+                      "f:release": {},
+                      ".": {},
+                      "f:undefined": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:golden.example/release": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:59:13Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "9359",
+              "creationTimestamp": "2026-11-12T17:59:13Z",
+              "name": "cm2-text-skip-true-v000",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "cm2-text-skip-true",
+                "golden.example/release": "r-expr-2",
+                "artifact.spinnaker.io/location": "golden-expr2",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"${parameters.nope.missing}\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-text-skip-true\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-text-skip-true\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-text-skip-true-v000\",\"namespace\":\"golden-expr2\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap cm2-text-skip-true",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": true,
+        "kato.task.lastStatus": "SUCCEEDED",
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null",
+              "Failed to evaluate [kubectl.kubernetes.io/last-applied-configuration] EL1007E: Property or field 'missing' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm2-text-skip-true",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "golden.example/release": "r-expr-2"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "cm2-text-skip-true",
+            "version": "v000",
+            "location": "golden-expr2",
+            "reference": "cm2-text-skip-true-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-expr2": [
+            "configMap cm2-text-skip-true-v000"
+          ]
+        },
+        "outputs.boundArtifacts": [],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "57f341b8-120b-4272-907a-7966daba917d",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      "f:mixed": {},
+                      "f:release": {},
+                      ".": {},
+                      "f:undefined": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:golden.example/release": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:59:13Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "9359",
+              "creationTimestamp": "2026-11-12T17:59:13Z",
+              "name": "cm2-text-skip-true-v000",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "cm2-text-skip-true",
+                "golden.example/release": "r-expr-2",
+                "artifact.spinnaker.io/location": "golden-expr2",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"${parameters.nope.missing}\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-text-skip-true\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-text-skip-true\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-text-skip-true-v000\",\"namespace\":\"golden-expr2\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap cm2-text-skip-true",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "cm2-text-skip-true",
+            "version": "v000",
+            "location": "golden-expr2",
+            "reference": "cm2-text-skip-true-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794506343869,
+          "endTime": 1794506344025,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794506344056,
+          "endTime": 1794506348633,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1794506348717,
+          "endTime": 1794506354453,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794506354568,
+          "endTime": 1794506354809,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1794506355256,
+          "endTime": 1794506359279,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "startTime": 1794506359350,
+          "endTime": 1794506360494,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "startTime": 1794506360605,
+          "endTime": 1794506360871,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794506360940,
+          "endTime": 1794506361088,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1794506361179,
+          "endTime": 1794506361365,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78EKH6BKXWPP27DEBZV7JSX",
+      "refId": "4",
+      "type": "deployManifest",
+      "name": "Text skip=False",
+      "startTime": 1794506343820,
+      "endTime": 1794506361787,
+      "status": "SUCCEEDED",
+      "context": {
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "cm2-text-skip-false-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "cm2-text-skip-false",
+            "location": "golden-expr2",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          }
+        ],
+        "expressionEvaluationSummary": {
+          "parameters.nope.missing": [
+            {
+              "description": "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506361670,
+              "level": "ERROR"
+            }
+          ],
+          "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"parameters.nope.missing\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-text-skip-false\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-text-skip-false\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-text-skip-false-v000\",\"namespace\":\"golden-expr2\"}}\n": [
+            {
+              "description": "Failed to evaluate [kubectl.kubernetes.io/last-applied-configuration] EL1007E: Property or field 'missing' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506361672,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "source": "text",
+        "stableManifests": [
+          {
+            "manifestName": "configMap cm2-text-skip-false-v000",
+            "location": "golden-expr2"
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": false,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "8cd87953-a84e-49e4-b176-60bf20777620"
+        },
+        "requiredArtifacts": [],
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "cm2-text-skip-false-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "cm2-text-skip-false",
+            "location": "golden-expr2",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-expr2": [
+            "configMap cm2-text-skip-false-v000"
+          ]
+        },
+        "optionalArtifacts": [],
+        "outputs.boundArtifacts": [],
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm2-text-skip-false",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "golden.example/release": "r-expr-2"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "messages": [],
+        "failedManifests": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "cm2-text-skip-false-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "cm2-text-skip-false",
+                    "location": "golden-expr2",
+                    "type": "kubernetes/configMap",
+                    "version": "v000"
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "uid": "5cda2e52-7d19-466f-bbe6-d3b127eb203a",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:data": {
+                              "f:mixed": {},
+                              "f:release": {},
+                              ".": {},
+                              "f:undefined": {}
+                            },
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:golden.example/release": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-12T17:59:13Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "9360",
+                      "creationTimestamp": "2026-11-12T17:59:13Z",
+                      "name": "cm2-text-skip-false-v000",
+                      "namespace": "golden-expr2",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "v000",
+                        "artifact.spinnaker.io/name": "cm2-text-skip-false",
+                        "golden.example/release": "r-expr-2",
+                        "artifact.spinnaker.io/location": "golden-expr2",
+                        "artifact.spinnaker.io/type": "kubernetes/configMap",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"${parameters.nope.missing}\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-text-skip-false\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-text-skip-false\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-text-skip-false-v000\",\"namespace\":\"golden-expr2\"}}\n",
+                        "moniker.spinnaker.io/cluster": "configMap cm2-text-skip-false",
+                        "moniker.spinnaker.io/sequence": "0",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "moniker.spinnaker.io/sequence": "0"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "data": {
+                      "release": "r-expr-2",
+                      "mixed": "release-r-expr-2-refapp",
+                      "undefined": "${parameters.nope.missing}"
+                    },
+                    "kind": "ConfigMap"
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-expr2": [
+                    "configMap cm2-text-skip-false-v000"
+                  ]
+                },
+                "boundArtifacts": []
+              }
+            ],
+            "id": "4215ea77-7c7a-4d9d-8962-0a57321eda10",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm2-text-skip-false from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap cm2-text-skip-false"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap cm2-text-skip-false with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap cm2-text-skip-false-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap cm2-text-skip-false-v000 to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          },
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [],
+                "manifestNamesByNamespace": {},
+                "boundArtifacts": []
+              }
+            ],
+            "id": "8cd87953-a84e-49e4-b176-60bf20777620",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesCleanupArtifactsOperation"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "5cda2e52-7d19-466f-bbe6-d3b127eb203a",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      "f:mixed": {},
+                      "f:release": {},
+                      ".": {},
+                      "f:undefined": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:golden.example/release": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:59:13Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "9360",
+              "creationTimestamp": "2026-11-12T17:59:13Z",
+              "name": "cm2-text-skip-false-v000",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "cm2-text-skip-false",
+                "golden.example/release": "r-expr-2",
+                "artifact.spinnaker.io/location": "golden-expr2",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"${parameters.nope.missing}\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-text-skip-false\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-text-skip-false\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-text-skip-false-v000\",\"namespace\":\"golden-expr2\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap cm2-text-skip-false",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "kato.task.lastStatus": "SUCCEEDED",
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [undefined] EL1007E: Property or field 'missing' cannot be found on null",
+              "Failed to evaluate [kubectl.kubernetes.io/last-applied-configuration] EL1007E: Property or field 'missing' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "cm2-text-skip-false",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "golden.example/release": "r-expr-2"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "cm2-text-skip-false",
+            "version": "v000",
+            "location": "golden-expr2",
+            "reference": "cm2-text-skip-false-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-expr2": [
+            "configMap cm2-text-skip-false-v000"
+          ]
+        },
+        "outputs.boundArtifacts": [],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "5cda2e52-7d19-466f-bbe6-d3b127eb203a",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      "f:mixed": {},
+                      "f:release": {},
+                      ".": {},
+                      "f:undefined": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:golden.example/release": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:59:13Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "9360",
+              "creationTimestamp": "2026-11-12T17:59:13Z",
+              "name": "cm2-text-skip-false-v000",
+              "namespace": "golden-expr2",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "cm2-text-skip-false",
+                "golden.example/release": "r-expr-2",
+                "artifact.spinnaker.io/location": "golden-expr2",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"mixed\":\"release-r-expr-2-refapp\",\"release\":\"r-expr-2\",\"undefined\":\"${parameters.nope.missing}\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-expr2\",\"artifact.spinnaker.io/name\":\"cm2-text-skip-false\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"golden.example/release\":\"r-expr-2\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap cm2-text-skip-false\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"cm2-text-skip-false-v000\",\"namespace\":\"golden-expr2\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap cm2-text-skip-false",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "release": "r-expr-2",
+              "mixed": "release-r-expr-2-refapp",
+              "undefined": "${parameters.nope.missing}"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "cm2-text-skip-false",
+            "version": "v000",
+            "location": "golden-expr2",
+            "reference": "cm2-text-skip-false-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794506343874,
+          "endTime": 1794506344029,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794506344082,
+          "endTime": 1794506348629,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1794506348708,
+          "endTime": 1794506354458,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794506354558,
+          "endTime": 1794506354777,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1794506355225,
+          "endTime": 1794506359098,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "startTime": 1794506359195,
+          "endTime": 1794506360638,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "startTime": 1794506360705,
+          "endTime": 1794506361042,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794506361084,
+          "endTime": 1794506361239,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1794506361363,
+          "endTime": 1794506361641,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794506343717,
+  "endTime": 1794506361912,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-expr-2"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "171a7bb7-e270-4d28-a077-a6f66722736b",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

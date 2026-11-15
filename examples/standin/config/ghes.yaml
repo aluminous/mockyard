@@ -1,0 +1,34 @@
+# GHES emulator config for the stand-in (docs/ghes.md). Copy this folder to the environment's
+# share/config/ (or pass it as --mockyard-config); the seed tree is under ghes/repos/.
+enterprise: {slug: acme-ent, hostname: ghes.acme.test}
+users:
+  - login: admin
+    site_admin: true
+    tokens: [ghp_admin_standin_0001]
+  - login: dev
+    name: A Developer
+    tokens: [ghp_dev_standin_0002]
+organizations:
+  - login: acme
+    members: [admin, dev]
+repositories:
+  - owner: acme
+    name: release-app
+    default_branch: main
+    description: Manifests released by the stand-in API
+    seed: repos/acme/release-app
+apps:
+  - id: 301
+    slug: release-bot
+    name: Release Bot
+    owner: acme
+    # In the hub the stand-in's Service; tests point it elsewhere with set_app_webhook.
+    webhook:
+      url: http://release-api.app.svc.cluster.local:8080/github/webhook
+      secret: whsec-standin
+    events: [push, pull_request]
+    permissions: {metadata: read, contents: read, pull_requests: write, issues: write,
+                  checks: write}
+    installations:
+      - id: 401
+        account: acme

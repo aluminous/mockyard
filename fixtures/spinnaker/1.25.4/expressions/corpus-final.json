@@ -1,0 +1,4322 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78EDCQ7QFVP026DGVT6SYRQ",
+  "application": "refapp",
+  "name": "expr-corpus",
+  "buildTime": 1794506142446,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78EDCQDC73T5RTN0ANW3VMW",
+      "refId": "1",
+      "type": "webhook",
+      "name": "Notify sink",
+      "startTime": 1794506142853,
+      "endTime": 1794506143197,
+      "status": "SUCCEEDED",
+      "context": {
+        "expressionEvaluationSummary": {
+          "undefinedThing": [
+            {
+              "description": "Failed to evaluate [undefined] : undefinedThing not found",
+              "timestamp": 1794506143140,
+              "level": "INFO"
+            }
+          ],
+          "payload=trigger.payload": [
+            {
+              "description": "Failed to evaluate [mixedMap] No converter found capable of converting from type [java.util.LinkedHashMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.LinkedHashMap<?, ?> to java.lang.String",
+              "exceptionType": "org.springframework.core.convert.ConverterNotFoundException",
+              "timestamp": 1794506143139,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "webhook": {
+          "headers": {
+            "Server": "golden-sink/1 Python/3.12.16",
+            "Content-Length": "132",
+            "Date": "Thu, 12 Nov 2026 17:55:43 GMT",
+            "Content-Type": "application/json"
+          },
+          "statusCodeValue": 200,
+          "body": {
+            "path": "/hook/expr/first",
+            "accepted": true,
+            "echo": {
+              "method": "POST",
+              "query": "release=42"
+            },
+            "seq": 4702
+          },
+          "statusCode": "OK"
+        },
+        "method": "POST",
+        "payload": {
+          "mixedMap": "payload=${trigger.payload}",
+          "toInt": 42,
+          "bool": true,
+          "param": "42",
+          "list": [
+            "a",
+            "b",
+            "c"
+          ],
+          "map": {
+            "flag": true,
+            "k": "v",
+            "list": [
+              1,
+              2
+            ],
+            "n": 3
+          },
+          "undefined": "${undefinedThing}"
+        },
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "customHeaders": {
+          "X-Expr-Int": 43,
+          "X-Expr-Param": "42",
+          "X-Expr-Mixed": "app=refapp"
+        },
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/expr/first?release=42",
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [undefined] : undefinedThing not found",
+              "Failed to evaluate [mixedMap] No converter found capable of converting from type [java.util.LinkedHashMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.LinkedHashMap<?, ?> to java.lang.String"
+            ]
+          }
+        }
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794506142965,
+          "endTime": 1794506143137,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78EDCQDH0N5K3W5NMWWFEAK",
+      "refId": "2",
+      "type": "evaluateVariables",
+      "name": "Eval core",
+      "startTime": 1794506143336,
+      "endTime": 1794506143763,
+      "status": "SUCCEEDED",
+      "context": {
+        "variables": [
+          {
+            "description": "trigger parameter, dot access",
+            "value": "42",
+            "key": "p_x"
+          },
+          {
+            "description": "trigger parameter, bracket access",
+            "value": "42",
+            "key": "p_x_bracket"
+          },
+          {
+            "description": "parameter with a space",
+            "value": "Golden App",
+            "key": "p_name"
+          },
+          {
+            "description": "missing parameter key",
+            "value": "${parameters.nope}",
+            "key": "p_missing"
+          },
+          {
+            "description": "whitespace inside delimiters",
+            "value": "42",
+            "key": "p_whitespace"
+          },
+          {
+            "description": "trigger field",
+            "value": "manual",
+            "key": "trig_type"
+          },
+          {
+            "description": "trigger user",
+            "value": "golden-capture",
+            "key": "trig_user"
+          },
+          {
+            "description": "trigger.parameters",
+            "value": "42",
+            "key": "trig_params_x"
+          },
+          {
+            "description": "custom map field on a manual trigger",
+            "value": {
+              "flag": true,
+              "k": "v",
+              "list": [
+                1,
+                2
+              ],
+              "n": 3
+            },
+            "key": "trig_payload"
+          },
+          {
+            "description": "number inside custom trigger map",
+            "value": 3,
+            "key": "trig_payload_n"
+          },
+          {
+            "description": "list inside custom trigger map",
+            "value": [
+              1,
+              2
+            ],
+            "key": "trig_payload_list"
+          },
+          {
+            "description": "custom string field on trigger",
+            "value": "custom",
+            "key": "trig_custom"
+          },
+          {
+            "description": "custom trigger field, bracket",
+            "value": "custom",
+            "key": "trig_custom_bracket"
+          },
+          {
+            "description": "execution id",
+            "value": "01M78EDCQ7QFVP026DGVT6SYRQ",
+            "key": "exec_id"
+          },
+          {
+            "description": "execution application",
+            "value": "refapp",
+            "key": "exec_app"
+          },
+          {
+            "description": "execution (pipeline) name",
+            "value": "expr-corpus",
+            "key": "exec_name"
+          },
+          {
+            "description": "execution status while running",
+            "value": "RUNNING",
+            "key": "exec_status"
+          },
+          {
+            "description": "execution type",
+            "value": "${execution.type}",
+            "key": "exec_type"
+          },
+          {
+            "description": "execution bracket access",
+            "value": "refapp",
+            "key": "exec_bracket"
+          },
+          {
+            "description": "method call on execution stages",
+            "value": 5,
+            "key": "exec_stage_count"
+          },
+          {
+            "description": "execution.trigger",
+            "value": "golden-capture",
+            "key": "exec_trigger_user"
+          },
+          {
+            "description": "map of parameters (whole-string)",
+            "value": {
+              "flag": "true",
+              "csv": "a,b,c",
+              "x": "42",
+              "name": "Golden App",
+              "ratio": "2.5",
+              "empty": ""
+            },
+            "key": "exec_params"
+          },
+          {
+            "description": "int literal",
+            "value": 42,
+            "key": "int_literal"
+          },
+          {
+            "description": "float literal",
+            "value": 2.5,
+            "key": "float_literal"
+          },
+          {
+            "description": "boolean literal",
+            "value": true,
+            "key": "bool_literal"
+          },
+          {
+            "description": "string literal",
+            "value": "hi",
+            "key": "string_literal"
+          },
+          {
+            "description": "null literal",
+            "value": "${null}",
+            "key": "null_literal"
+          },
+          {
+            "description": "inline list",
+            "value": [
+              1,
+              2,
+              3
+            ],
+            "key": "list_literal"
+          },
+          {
+            "description": "inline map",
+            "value": {
+              "a": 1,
+              "b": "two"
+            },
+            "key": "map_literal"
+          },
+          {
+            "description": "#toInt",
+            "value": 42,
+            "key": "toInt"
+          },
+          {
+            "description": "#toInt arithmetic",
+            "value": 43,
+            "key": "toInt_plus"
+          },
+          {
+            "description": "#toInt on non-number",
+            "value": "${#toInt('abc')}",
+            "key": "toInt_bad"
+          },
+          {
+            "description": "#toFloat",
+            "value": 2.5,
+            "key": "toFloat"
+          },
+          {
+            "description": "#toFloat arithmetic",
+            "value": 5.0,
+            "key": "toFloat_mul"
+          },
+          {
+            "description": "#toBoolean true",
+            "value": true,
+            "key": "toBoolean"
+          },
+          {
+            "description": "#toBoolean non-boolean string",
+            "value": false,
+            "key": "toBoolean_other"
+          },
+          {
+            "description": "#toJson of map",
+            "value": "{\"k\":\"v\",\"n\":3,\"list\":[1,2],\"flag\":true}",
+            "key": "toJson_map"
+          },
+          {
+            "description": "#toJson of parameters",
+            "value": "{\"x\":\"42\",\"name\":\"Golden App\",\"flag\":\"true\",\"csv\":\"a,b,c\",\"ratio\":\"2.5\",\"empty\":\"\"}",
+            "key": "toJson_params"
+          },
+          {
+            "description": "#toJson of list",
+            "value": "[1,2]",
+            "key": "toJson_list"
+          },
+          {
+            "description": "#toJson of string",
+            "value": "\"s\"",
+            "key": "toJson_string"
+          },
+          {
+            "description": "#readJson",
+            "value": {
+              "a": 1,
+              "b": [
+                true,
+                null
+              ]
+            },
+            "key": "readJson"
+          },
+          {
+            "description": "#fromUrl against the sink",
+            "value": "{\n  \"accepted\": true,\n  \"seq\": 4687,\n  \"path\": \"/hook/fromurl\",\n  \"echo\": {\n    \"method\": \"GET\",\n    \"query\": \"\"\n  }\n}",
+            "key": "fromUrl"
+          },
+          {
+            "description": "#jsonFromUrl against the sink",
+            "value": {
+              "path": "/hook/fromurl",
+              "accepted": true,
+              "echo": {
+                "method": "GET",
+                "query": ""
+              },
+              "seq": 4688
+            },
+            "key": "jsonFromUrl"
+          },
+          {
+            "description": "#toBase64",
+            "value": "aGVsbG8=",
+            "key": "toBase64"
+          },
+          {
+            "description": "#fromBase64",
+            "value": "hello",
+            "key": "fromBase64"
+          },
+          {
+            "description": "#alphanumerical",
+            "value": "GoldenApp",
+            "key": "alphanumerical"
+          },
+          {
+            "description": "#judgment with no such stage",
+            "value": "${#judgment('Manual Judgment')}",
+            "key": "judgment_missing"
+          },
+          {
+            "description": "#judgement alias, no such stage",
+            "value": "${#judgement('Manual Judgment')}",
+            "key": "judgment_alias"
+          },
+          {
+            "description": "#stage with unknown name",
+            "value": "${#stage('No such stage').name}",
+            "key": "stage_missing"
+          },
+          {
+            "description": "text + expression",
+            "value": "release-42-final",
+            "key": "mixed_text"
+          },
+          {
+            "description": "two expressions in one string",
+            "value": "Golden App/42",
+            "key": "two_exprs"
+          },
+          {
+            "description": "string concatenation operator",
+            "value": "Golden App-42",
+            "key": "concat_op"
+          },
+          {
+            "description": "string + int",
+            "value": "n42",
+            "key": "concat_int"
+          },
+          {
+            "description": "int + string",
+            "value": "12",
+            "key": "int_plus_string"
+          },
+          {
+            "description": "boolean inside mixed string",
+            "value": "flag is true",
+            "key": "mixed_bool"
+          },
+          {
+            "description": "list inside mixed string",
+            "value": "list is 1,2",
+            "key": "mixed_list"
+          },
+          {
+            "description": "map inside mixed string",
+            "value": "map is ${ {'a':1,'b':'two'} }",
+            "key": "mixed_map"
+          },
+          {
+            "description": "null inside mixed string",
+            "value": "value is ${null}",
+            "key": "mixed_null"
+          },
+          {
+            "description": "float inside mixed string",
+            "value": "ratio 2.5",
+            "key": "mixed_float"
+          },
+          {
+            "description": "computed double inside mixed string",
+            "value": "half 3.5",
+            "key": "mixed_double_calc"
+          },
+          {
+            "description": "map from context inside mixed string",
+            "value": "payload=${trigger.payload}",
+            "key": "mixed_trigger_map"
+          },
+          {
+            "description": "ternary",
+            "value": "yes",
+            "key": "ternary"
+          },
+          {
+            "description": "ternary returning int",
+            "value": 1,
+            "key": "ternary_types"
+          },
+          {
+            "description": "Elvis on missing",
+            "value": "fallback",
+            "key": "elvis_missing"
+          },
+          {
+            "description": "Elvis on present",
+            "value": "42",
+            "key": "elvis_present"
+          },
+          {
+            "description": "Elvis on empty string",
+            "value": "fallback",
+            "key": "elvis_empty"
+          },
+          {
+            "description": "safe navigation on missing",
+            "value": "${trigger.nothere?.deeper}",
+            "key": "safe_nav_missing"
+          },
+          {
+            "description": "safe navigation on present",
+            "value": "golden-capture",
+            "key": "safe_nav_present"
+          },
+          {
+            "description": "property of null without ?.",
+            "value": "${trigger.nothere.deeper}",
+            "key": "unsafe_nav_missing"
+          },
+          {
+            "description": "==",
+            "value": true,
+            "key": "eq"
+          },
+          {
+            "description": "!=",
+            "value": false,
+            "key": "ne"
+          },
+          {
+            "description": "string == int",
+            "value": false,
+            "key": "eq_int_string"
+          },
+          {
+            "description": "<",
+            "value": true,
+            "key": "lt"
+          },
+          {
+            "description": ">=",
+            "value": true,
+            "key": "ge"
+          },
+          {
+            "description": "string > int",
+            "value": "${parameters.x > 5}",
+            "key": "gt_string_int"
+          },
+          {
+            "description": "and/or words",
+            "value": true,
+            "key": "and_or"
+          },
+          {
+            "description": "&&",
+            "value": false,
+            "key": "and_sym"
+          },
+          {
+            "description": "||",
+            "value": true,
+            "key": "or_sym"
+          },
+          {
+            "description": "!",
+            "value": false,
+            "key": "not_sym"
+          },
+          {
+            "description": "not",
+            "value": false,
+            "key": "not_word"
+          },
+          {
+            "description": "int add",
+            "value": 3,
+            "key": "arith_add"
+          },
+          {
+            "description": "int division",
+            "value": 3,
+            "key": "arith_div_int"
+          },
+          {
+            "description": "modulo",
+            "value": 1,
+            "key": "arith_mod"
+          },
+          {
+            "description": "float division",
+            "value": 3.5,
+            "key": "arith_div_float"
+          },
+          {
+            "description": "power",
+            "value": 1024,
+            "key": "arith_pow"
+          },
+          {
+            "description": "unary minus",
+            "value": -3,
+            "key": "arith_neg"
+          },
+          {
+            "description": "int overflow",
+            "value": -2147483648,
+            "key": "arith_long"
+          },
+          {
+            "description": "division by zero",
+            "value": "${1 / 0}",
+            "key": "arith_div_zero"
+          },
+          {
+            "description": "String.contains",
+            "value": true,
+            "key": "str_contains"
+          },
+          {
+            "description": "toUpperCase",
+            "value": "GOLDEN APP",
+            "key": "str_upper"
+          },
+          {
+            "description": "toLowerCase",
+            "value": "golden app",
+            "key": "str_lower"
+          },
+          {
+            "description": "split -> array",
+            "value": [
+              "a",
+              "b",
+              "c"
+            ],
+            "key": "str_split"
+          },
+          {
+            "description": "split + index",
+            "value": "b",
+            "key": "str_split_index"
+          },
+          {
+            "description": "array length",
+            "value": 3,
+            "key": "str_split_length"
+          },
+          {
+            "description": "length()",
+            "value": 10,
+            "key": "str_length"
+          },
+          {
+            "description": "substring",
+            "value": "Golden",
+            "key": "str_substring"
+          },
+          {
+            "description": "replace",
+            "value": "Golden_App",
+            "key": "str_replace"
+          },
+          {
+            "description": "startsWith",
+            "value": true,
+            "key": "str_startsWith"
+          },
+          {
+            "description": "matches operator",
+            "value": true,
+            "key": "str_matches"
+          },
+          {
+            "description": "isEmpty",
+            "value": true,
+            "key": "str_isEmpty"
+          },
+          {
+            "description": "trim",
+            "value": "pad",
+            "key": "str_trim"
+          },
+          {
+            "description": "string indexing",
+            "value": "G",
+            "key": "str_index"
+          },
+          {
+            "description": "list size()",
+            "value": 3,
+            "key": "list_size"
+          },
+          {
+            "description": "list index",
+            "value": "a",
+            "key": "list_index"
+          },
+          {
+            "description": "list index out of range",
+            "value": "${ {'a','b'}[5] }",
+            "key": "list_index_oob"
+          },
+          {
+            "description": "list contains",
+            "value": true,
+            "key": "list_contains"
+          },
+          {
+            "description": "map bracket",
+            "value": "v",
+            "key": "map_key"
+          },
+          {
+            "description": "map dot",
+            "value": "v",
+            "key": "map_dot"
+          },
+          {
+            "description": "map missing key",
+            "value": "${ {'k':'v'}['zz'] }",
+            "key": "map_missing_key"
+          },
+          {
+            "description": "collection projection",
+            "value": [
+              2,
+              4,
+              6
+            ],
+            "key": "projection"
+          },
+          {
+            "description": "collection selection",
+            "value": [
+              3,
+              4
+            ],
+            "key": "selection"
+          },
+          {
+            "description": "map keySet",
+            "value": [
+              "x",
+              "name",
+              "flag",
+              "csv",
+              "ratio",
+              "empty"
+            ],
+            "key": "params_keys"
+          },
+          {
+            "description": "map size",
+            "value": 6,
+            "key": "params_size"
+          },
+          {
+            "description": "reference to an earlier variable of the same stage",
+            "value": "42",
+            "key": "earlier_var"
+          },
+          {
+            "description": "earlier int variable arithmetic",
+            "value": 43,
+            "key": "earlier_var_typed"
+          },
+          {
+            "description": "earlier list variable indexing",
+            "value": 2,
+            "key": "earlier_list"
+          },
+          {
+            "description": "computed key",
+            "value": "Golden App",
+            "key": "nested_concat_key"
+          },
+          {
+            "description": "expression inside a string literal",
+            "value": "42",
+            "key": "nested_template"
+          },
+          {
+            "description": "adjacent expressions",
+            "value": "42true",
+            "key": "nested_delims"
+          },
+          {
+            "description": "dollar without brace",
+            "value": "$parameters.x",
+            "key": "dollar_no_brace"
+          },
+          {
+            "description": "backslash before ${",
+            "value": "\\42",
+            "key": "escaped_like"
+          },
+          {
+            "description": "empty expression",
+            "value": "${}",
+            "key": "empty_expression"
+          },
+          {
+            "description": "undefined root variable",
+            "value": "${undefinedThing}",
+            "key": "undefined_var"
+          },
+          {
+            "description": "undefined method",
+            "value": "${parameters.x.noSuchMethod()}",
+            "key": "undefined_method"
+          },
+          {
+            "description": "method on null",
+            "value": "${parameters.nope.toUpperCase()}",
+            "key": "null_method"
+          },
+          {
+            "description": "safe method on null",
+            "value": "${parameters.nope?.toUpperCase()}",
+            "key": "null_safe_method"
+          },
+          {
+            "description": "syntax error",
+            "value": "${parameters.x ==}",
+            "key": "syntax_error"
+          },
+          {
+            "description": "unclosed expression",
+            "value": "${parameters.x",
+            "key": "unclosed"
+          },
+          {
+            "description": "T() type reference (Math)",
+            "value": 2,
+            "key": "type_ref_math"
+          },
+          {
+            "description": "T() type reference (String)",
+            "value": "1",
+            "key": "type_ref_string"
+          },
+          {
+            "description": "T() forbidden type",
+            "value": "${T(java.lang.Runtime).getRuntime()}",
+            "key": "type_ref_runtime"
+          },
+          {
+            "description": "constructor call",
+            "value": "x",
+            "key": "new_object"
+          },
+          {
+            "description": "constructor of collection",
+            "value": "${new java.util.ArrayList()}",
+            "key": "new_list"
+          },
+          {
+            "description": "assignment",
+            "value": "changed",
+            "key": "assignment"
+          },
+          {
+            "description": "#currentStage helper (may not exist)",
+            "value": {
+              "outputs": {},
+              "requisiteStageRefIds": [
+                "1"
+              ],
+              "name": "Eval core",
+              "context": {
+                "variables": [
+                  {
+                    "description": "trigger parameter, dot access",
+                    "value": "42",
+                    "key": "p_x"
+                  },
+                  {
+                    "description": "trigger parameter, bracket access",
+                    "value": "42",
+                    "key": "p_x_bracket"
+                  },
+                  {
+                    "description": "parameter with a space",
+                    "value": "Golden App",
+                    "key": "p_name"
+                  },
+                  {
+                    "description": "missing parameter key",
+                    "value": "${parameters.nope}",
+                    "key": "p_missing"
+                  },
+                  {
+                    "description": "whitespace inside delimiters",
+                    "value": "42",
+                    "key": "p_whitespace"
+                  },
+                  {
+                    "description": "trigger field",
+                    "value": "manual",
+                    "key": "trig_type"
+                  },
+                  {
+                    "description": "trigger user",
+                    "value": "golden-capture",
+                    "key": "trig_user"
+                  },
+                  {
+                    "description": "trigger.parameters",
+                    "value": "42",
+                    "key": "trig_params_x"
+                  },
+                  {
+                    "description": "custom map field on a manual trigger",
+                    "value": {
+                      "flag": true,
+                      "k": "v",
+                      "list": [
+                        1,
+                        2
+                      ],
+                      "n": 3
+                    },
+                    "key": "trig_payload"
+                  },
+                  {
+                    "description": "number inside custom trigger map",
+                    "value": 3,
+                    "key": "trig_payload_n"
+                  },
+                  {
+                    "description": "list inside custom trigger map",
+                    "value": [
+                      1,
+                      2
+                    ],
+                    "key": "trig_payload_list"
+                  },
+                  {
+                    "description": "custom string field on trigger",
+                    "value": "custom",
+                    "key": "trig_custom"
+                  },
+                  {
+                    "description": "custom trigger field, bracket",
+                    "value": "custom",
+                    "key": "trig_custom_bracket"
+                  },
+                  {
+                    "description": "execution id",
+                    "value": "01M78EDCQ7QFVP026DGVT6SYRQ",
+                    "key": "exec_id"
+                  },
+                  {
+                    "description": "execution application",
+                    "value": "refapp",
+                    "key": "exec_app"
+                  },
+                  {
+                    "description": "execution (pipeline) name",
+                    "value": "expr-corpus",
+                    "key": "exec_name"
+                  },
+                  {
+                    "description": "execution status while running",
+                    "value": "RUNNING",
+                    "key": "exec_status"
+                  },
+                  {
+                    "description": "execution type",
+                    "value": "${execution.type}",
+                    "key": "exec_type"
+                  },
+                  {
+                    "description": "execution bracket access",
+                    "value": "refapp",
+                    "key": "exec_bracket"
+                  },
+                  {
+                    "description": "method call on execution stages",
+                    "value": 5,
+                    "key": "exec_stage_count"
+                  },
+                  {
+                    "description": "execution.trigger",
+                    "value": "golden-capture",
+                    "key": "exec_trigger_user"
+                  },
+                  {
+                    "description": "map of parameters (whole-string)",
+                    "value": {
+                      "flag": "true",
+                      "csv": "a,b,c",
+                      "x": "42",
+                      "name": "Golden App",
+                      "ratio": "2.5",
+                      "empty": ""
+                    },
+                    "key": "exec_params"
+                  },
+                  {
+                    "description": "int literal",
+                    "value": 42,
+                    "key": "int_literal"
+                  },
+                  {
+                    "description": "float literal",
+                    "value": 2.5,
+                    "key": "float_literal"
+                  },
+                  {
+                    "description": "boolean literal",
+                    "value": true,
+                    "key": "bool_literal"
+                  },
+                  {
+                    "description": "string literal",
+                    "value": "hi",
+                    "key": "string_literal"
+                  },
+                  {
+                    "description": "null literal",
+                    "value": "${null}",
+                    "key": "null_literal"
+                  },
+                  {
+                    "description": "inline list",
+                    "value": [
+                      1,
+                      2,
+                      3
+                    ],
+                    "key": "list_literal"
+                  },
+                  {
+                    "description": "inline map",
+                    "value": {
+                      "a": 1,
+                      "b": "two"
+                    },
+                    "key": "map_literal"
+                  },
+                  {
+                    "description": "#toInt",
+                    "value": 42,
+                    "key": "toInt"
+                  },
+                  {
+                    "description": "#toInt arithmetic",
+                    "value": 43,
+                    "key": "toInt_plus"
+                  },
+                  {
+                    "description": "#toInt on non-number",
+                    "value": "${#toInt('abc')}",
+                    "key": "toInt_bad"
+                  },
+                  {
+                    "description": "#toFloat",
+                    "value": 2.5,
+                    "key": "toFloat"
+                  },
+                  {
+                    "description": "#toFloat arithmetic",
+                    "value": 5.0,
+                    "key": "toFloat_mul"
+                  },
+                  {
+                    "description": "#toBoolean true",
+                    "value": true,
+                    "key": "toBoolean"
+                  },
+                  {
+                    "description": "#toBoolean non-boolean string",
+                    "value": false,
+                    "key": "toBoolean_other"
+                  },
+                  {
+                    "description": "#toJson of map",
+                    "value": "{\"k\":\"v\",\"n\":3,\"list\":[1,2],\"flag\":true}",
+                    "key": "toJson_map"
+                  },
+                  {
+                    "description": "#toJson of parameters",
+                    "value": "{\"x\":\"42\",\"name\":\"Golden App\",\"flag\":\"true\",\"csv\":\"a,b,c\",\"ratio\":\"2.5\",\"empty\":\"\"}",
+                    "key": "toJson_params"
+                  },
+                  {
+                    "description": "#toJson of list",
+                    "value": "[1,2]",
+                    "key": "toJson_list"
+                  },
+                  {
+                    "description": "#toJson of string",
+                    "value": "\"s\"",
+                    "key": "toJson_string"
+                  },
+                  {
+                    "description": "#readJson",
+                    "value": {
+                      "a": 1,
+                      "b": [
+                        true,
+                        null
+                      ]
+                    },
+                    "key": "readJson"
+                  },
+                  {
+                    "description": "#fromUrl against the sink",
+                    "value": "{\n  \"accepted\": true,\n  \"seq\": 4687,\n  \"path\": \"/hook/fromurl\",\n  \"echo\": {\n    \"method\": \"GET\",\n    \"query\": \"\"\n  }\n}",
+                    "key": "fromUrl"
+                  },
+                  {
+                    "description": "#jsonFromUrl against the sink",
+                    "value": {
+                      "path": "/hook/fromurl",
+                      "accepted": true,
+                      "echo": {
+                        "method": "GET",
+                        "query": ""
+                      },
+                      "seq": 4688
+                    },
+                    "key": "jsonFromUrl"
+                  },
+                  {
+                    "description": "#toBase64",
+                    "value": "aGVsbG8=",
+                    "key": "toBase64"
+                  },
+                  {
+                    "description": "#fromBase64",
+                    "value": "hello",
+                    "key": "fromBase64"
+                  },
+                  {
+                    "description": "#alphanumerical",
+                    "value": "GoldenApp",
+                    "key": "alphanumerical"
+                  },
+                  {
+                    "description": "#judgment with no such stage",
+                    "value": "${#judgment('Manual Judgment')}",
+                    "key": "judgment_missing"
+                  },
+                  {
+                    "description": "#judgement alias, no such stage",
+                    "value": "${#judgement('Manual Judgment')}",
+                    "key": "judgment_alias"
+                  },
+                  {
+                    "description": "#stage with unknown name",
+                    "value": "${#stage('No such stage').name}",
+                    "key": "stage_missing"
+                  },
+                  {
+                    "description": "text + expression",
+                    "value": "release-42-final",
+                    "key": "mixed_text"
+                  },
+                  {
+                    "description": "two expressions in one string",
+                    "value": "Golden App/42",
+                    "key": "two_exprs"
+                  },
+                  {
+                    "description": "string concatenation operator",
+                    "value": "Golden App-42",
+                    "key": "concat_op"
+                  },
+                  {
+                    "description": "string + int",
+                    "value": "n42",
+                    "key": "concat_int"
+                  },
+                  {
+                    "description": "int + string",
+                    "value": "12",
+                    "key": "int_plus_string"
+                  },
+                  {
+                    "description": "boolean inside mixed string",
+                    "value": "flag is true",
+                    "key": "mixed_bool"
+                  },
+                  {
+                    "description": "list inside mixed string",
+                    "value": "list is 1,2",
+                    "key": "mixed_list"
+                  },
+                  {
+                    "description": "map inside mixed string",
+                    "value": "map is ${ {'a':1,'b':'two'} }",
+                    "key": "mixed_map"
+                  },
+                  {
+                    "description": "null inside mixed string",
+                    "value": "value is ${null}",
+                    "key": "mixed_null"
+                  },
+                  {
+                    "description": "float inside mixed string",
+                    "value": "ratio 2.5",
+                    "key": "mixed_float"
+                  },
+                  {
+                    "description": "computed double inside mixed string",
+                    "value": "half 3.5",
+                    "key": "mixed_double_calc"
+                  },
+                  {
+                    "description": "map from context inside mixed string",
+                    "value": "payload=${trigger.payload}",
+                    "key": "mixed_trigger_map"
+                  },
+                  {
+                    "description": "ternary",
+                    "value": "yes",
+                    "key": "ternary"
+                  },
+                  {
+                    "description": "ternary returning int",
+                    "value": 1,
+                    "key": "ternary_types"
+                  },
+                  {
+                    "description": "Elvis on missing",
+                    "value": "fallback",
+                    "key": "elvis_missing"
+                  },
+                  {
+                    "description": "Elvis on present",
+                    "value": "42",
+                    "key": "elvis_present"
+                  },
+                  {
+                    "description": "Elvis on empty string",
+                    "value": "fallback",
+                    "key": "elvis_empty"
+                  },
+                  {
+                    "description": "safe navigation on missing",
+                    "value": "${trigger.nothere?.deeper}",
+                    "key": "safe_nav_missing"
+                  },
+                  {
+                    "description": "safe navigation on present",
+                    "value": "golden-capture",
+                    "key": "safe_nav_present"
+                  },
+                  {
+                    "description": "property of null without ?.",
+                    "value": "${trigger.nothere.deeper}",
+                    "key": "unsafe_nav_missing"
+                  },
+                  {
+                    "description": "==",
+                    "value": true,
+                    "key": "eq"
+                  },
+                  {
+                    "description": "!=",
+                    "value": false,
+                    "key": "ne"
+                  },
+                  {
+                    "description": "string == int",
+                    "value": false,
+                    "key": "eq_int_string"
+                  },
+                  {
+                    "description": "<",
+                    "value": true,
+                    "key": "lt"
+                  },
+                  {
+                    "description": ">=",
+                    "value": true,
+                    "key": "ge"
+                  },
+                  {
+                    "description": "string > int",
+                    "value": "${parameters.x > 5}",
+                    "key": "gt_string_int"
+                  },
+                  {
+                    "description": "and/or words",
+                    "value": true,
+                    "key": "and_or"
+                  },
+                  {
+                    "description": "&&",
+                    "value": false,
+                    "key": "and_sym"
+                  },
+                  {
+                    "description": "||",
+                    "value": true,
+                    "key": "or_sym"
+                  },
+                  {
+                    "description": "!",
+                    "value": false,
+                    "key": "not_sym"
+                  },
+                  {
+                    "description": "not",
+                    "value": false,
+                    "key": "not_word"
+                  },
+                  {
+                    "description": "int add",
+                    "value": 3,
+                    "key": "arith_add"
+                  },
+                  {
+                    "description": "int division",
+                    "value": 3,
+                    "key": "arith_div_int"
+                  },
+                  {
+                    "description": "modulo",
+                    "value": 1,
+                    "key": "arith_mod"
+                  },
+                  {
+                    "description": "float division",
+                    "value": 3.5,
+                    "key": "arith_div_float"
+                  },
+                  {
+                    "description": "power",
+                    "value": 1024,
+                    "key": "arith_pow"
+                  },
+                  {
+                    "description": "unary minus",
+                    "value": -3,
+                    "key": "arith_neg"
+                  },
+                  {
+                    "description": "int overflow",
+                    "value": -2147483648,
+                    "key": "arith_long"
+                  },
+                  {
+                    "description": "division by zero",
+                    "value": "${1 / 0}",
+                    "key": "arith_div_zero"
+                  },
+                  {
+                    "description": "String.contains",
+                    "value": true,
+                    "key": "str_contains"
+                  },
+                  {
+                    "description": "toUpperCase",
+                    "value": "GOLDEN APP",
+                    "key": "str_upper"
+                  },
+                  {
+                    "description": "toLowerCase",
+                    "value": "golden app",
+                    "key": "str_lower"
+                  },
+                  {
+                    "description": "split -> array",
+                    "value": [
+                      "a",
+                      "b",
+                      "c"
+                    ],
+                    "key": "str_split"
+                  },
+                  {
+                    "description": "split + index",
+                    "value": "b",
+                    "key": "str_split_index"
+                  },
+                  {
+                    "description": "array length",
+                    "value": 3,
+                    "key": "str_split_length"
+                  },
+                  {
+                    "description": "length()",
+                    "value": 10,
+                    "key": "str_length"
+                  },
+                  {
+                    "description": "substring",
+                    "value": "Golden",
+                    "key": "str_substring"
+                  },
+                  {
+                    "description": "replace",
+                    "value": "Golden_App",
+                    "key": "str_replace"
+                  },
+                  {
+                    "description": "startsWith",
+                    "value": true,
+                    "key": "str_startsWith"
+                  },
+                  {
+                    "description": "matches operator",
+                    "value": true,
+                    "key": "str_matches"
+                  },
+                  {
+                    "description": "isEmpty",
+                    "value": true,
+                    "key": "str_isEmpty"
+                  },
+                  {
+                    "description": "trim",
+                    "value": "pad",
+                    "key": "str_trim"
+                  },
+                  {
+                    "description": "string indexing",
+                    "value": "G",
+                    "key": "str_index"
+                  },
+                  {
+                    "description": "list size()",
+                    "value": 3,
+                    "key": "list_size"
+                  },
+                  {
+                    "description": "list index",
+                    "value": "a",
+                    "key": "list_index"
+                  },
+                  {
+                    "description": "list index out of range",
+                    "value": "${ {'a','b'}[5] }",
+                    "key": "list_index_oob"
+                  },
+                  {
+                    "description": "list contains",
+                    "value": true,
+                    "key": "list_contains"
+                  },
+                  {
+                    "description": "map bracket",
+                    "value": "v",
+                    "key": "map_key"
+                  },
+                  {
+                    "description": "map dot",
+                    "value": "v",
+                    "key": "map_dot"
+                  },
+                  {
+                    "description": "map missing key",
+                    "value": "${ {'k':'v'}['zz'] }",
+                    "key": "map_missing_key"
+                  },
+                  {
+                    "description": "collection projection",
+                    "value": [
+                      2,
+                      4,
+                      6
+                    ],
+                    "key": "projection"
+                  },
+                  {
+                    "description": "collection selection",
+                    "value": [
+                      3,
+                      4
+                    ],
+                    "key": "selection"
+                  },
+                  {
+                    "description": "map keySet",
+                    "value": [
+                      "x",
+                      "name",
+                      "flag",
+                      "csv",
+                      "ratio",
+                      "empty"
+                    ],
+                    "key": "params_keys"
+                  },
+                  {
+                    "description": "map size",
+                    "value": 6,
+                    "key": "params_size"
+                  },
+                  {
+                    "description": "reference to an earlier variable of the same stage",
+                    "value": "42",
+                    "key": "earlier_var"
+                  },
+                  {
+                    "description": "earlier int variable arithmetic",
+                    "value": 43,
+                    "key": "earlier_var_typed"
+                  },
+                  {
+                    "description": "earlier list variable indexing",
+                    "value": 2,
+                    "key": "earlier_list"
+                  },
+                  {
+                    "description": "computed key",
+                    "value": "Golden App",
+                    "key": "nested_concat_key"
+                  },
+                  {
+                    "description": "expression inside a string literal",
+                    "value": "42",
+                    "key": "nested_template"
+                  },
+                  {
+                    "description": "adjacent expressions",
+                    "value": "42true",
+                    "key": "nested_delims"
+                  },
+                  {
+                    "description": "dollar without brace",
+                    "value": "$parameters.x",
+                    "key": "dollar_no_brace"
+                  },
+                  {
+                    "description": "backslash before ${",
+                    "value": "\\42",
+                    "key": "escaped_like"
+                  },
+                  {
+                    "description": "empty expression",
+                    "value": "${}",
+                    "key": "empty_expression"
+                  },
+                  {
+                    "description": "undefined root variable",
+                    "value": "${undefinedThing}",
+                    "key": "undefined_var"
+                  },
+                  {
+                    "description": "undefined method",
+                    "value": "${parameters.x.noSuchMethod()}",
+                    "key": "undefined_method"
+                  },
+                  {
+                    "description": "method on null",
+                    "value": "${parameters.nope.toUpperCase()}",
+                    "key": "null_method"
+                  },
+                  {
+                    "description": "safe method on null",
+                    "value": "${parameters.nope?.toUpperCase()}",
+                    "key": "null_safe_method"
+                  },
+                  {
+                    "description": "syntax error",
+                    "value": "${parameters.x ==}",
+                    "key": "syntax_error"
+                  },
+                  {
+                    "description": "unclosed expression",
+                    "value": "${parameters.x",
+                    "key": "unclosed"
+                  },
+                  {
+                    "description": "T() type reference (Math)",
+                    "value": 2,
+                    "key": "type_ref_math"
+                  },
+                  {
+                    "description": "T() type reference (String)",
+                    "value": "1",
+                    "key": "type_ref_string"
+                  },
+                  {
+                    "description": "T() forbidden type",
+                    "value": "${T(java.lang.Runtime).getRuntime()}",
+                    "key": "type_ref_runtime"
+                  },
+                  {
+                    "description": "constructor call",
+                    "value": "x",
+                    "key": "new_object"
+                  },
+                  {
+                    "description": "constructor of collection",
+                    "value": "${new java.util.ArrayList()}",
+                    "key": "new_list"
+                  },
+                  {
+                    "description": "assignment",
+                    "value": "changed",
+                    "key": "assignment"
+                  },
+                  {
+                    "description": "#currentStage helper (may not exist)",
+                    "value": "01M78EDCQDH0N5K3W5NMWWFEAK",
+                    "key": "current_stage"
+                  },
+                  {
+                    "description": "#stage on the current stage",
+                    "value": "Eval core",
+                    "key": "stage_self_name"
+                  },
+                  {
+                    "description": "webhook stage statusCode",
+                    "value": "OK",
+                    "key": "stage_webhook_status"
+                  },
+                  {
+                    "description": "webhook stage response body",
+                    "value": {
+                      "path": "/hook/expr/first",
+                      "accepted": true,
+                      "echo": {
+                        "method": "POST",
+                        "query": "release=42"
+                      },
+                      "seq": 4702
+                    },
+                    "key": "stage_webhook_body"
+                  },
+                  {
+                    "description": "field of webhook body",
+                    "value": true,
+                    "key": "stage_webhook_body_field"
+                  },
+                  {
+                    "description": "webhook stage outputs",
+                    "value": {},
+                    "key": "stage_webhook_outputs"
+                  },
+                  {
+                    "description": "stage status",
+                    "value": "SUCCEEDED",
+                    "key": "stage_status"
+                  },
+                  {
+                    "description": "bracket access on stage",
+                    "value": "OK",
+                    "key": "stage_bracket"
+                  },
+                  {
+                    "description": "selection over stages",
+                    "value": 2,
+                    "key": "stages_selection"
+                  },
+                  {
+                    "description": "projection of stage names",
+                    "value": [
+                      "Notify sink",
+                      "Eval core",
+                      "Eval refs",
+                      "Send typed values",
+                      "Wait with expression"
+                    ],
+                    "key": "stages_projection"
+                  },
+                  {
+                    "description": "containsKey",
+                    "value": true,
+                    "key": "has_key"
+                  },
+                  {
+                    "description": "instanceof",
+                    "value": true,
+                    "key": "instanceof"
+                  },
+                  {
+                    "description": "between operator",
+                    "value": true,
+                    "key": "between"
+                  }
+                ],
+                "expressionEvaluationSummary": {
+                  "": [
+                    {
+                      "exceptionType": "org.springframework.expression.ParseException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] Expression [{}] @0: No expression defined within delimiter '{}' at character 0",
+                      "timestamp": 1794506143358
+                    }
+                  ],
+                  "T(java.lang.Runtime).getRuntime()": [
+                    {
+                      "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] EL1021E: A problem occurred whilst attempting to access the property 'java.lang.Runtime': '{1}'",
+                      "timestamp": 1794506143361
+                    }
+                  ],
+                  "value is null": [
+                    {
+                      "level": "INFO",
+                      "description": "Failed to evaluate [value] : value is null not found",
+                      "timestamp": 1794506143352
+                    }
+                  ],
+                  "#stage( #root.execution, 'No such stage').name": [
+                    {
+                      "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] Unable to locate [No such stage] using #stage(No such stage) in execution 01M78EDCQ7QFVP026DGVT6SYRQ - EL1023E: A problem occurred whilst attempting to invoke the function 'stage': 'null'",
+                      "timestamp": 1794506143349
+                    }
+                  ],
+                  "{parameters.x": [
+                    {
+                      "exceptionType": "org.springframework.expression.ParseException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] Expression [{parameters.x] @0: No ending suffix '}' for expression starting at character 0: {parameters.x",
+                      "timestamp": 1794506143360
+                    }
+                  ],
+                  "{'k':'v'}['zz']": [
+                    {
+                      "level": "INFO",
+                      "description": "Failed to evaluate [value] : {'k':'v'}['zz'] not found",
+                      "timestamp": 1794506143356
+                    }
+                  ],
+                  "backslash before {": [
+                    {
+                      "exceptionType": "org.springframework.expression.ParseException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [description] Expression [backslash before {] @17: No ending suffix '}' for expression starting at character 17: {",
+                      "timestamp": 1794506143358
+                    }
+                  ],
+                  "1 / 0": [
+                    {
+                      "exceptionType": "java.lang.ArithmeticException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] / by zero",
+                      "timestamp": 1794506143355
+                    }
+                  ],
+                  "trigger.nothere.deeper": [
+                    {
+                      "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] EL1007E: Property or field 'deeper' cannot be found on null",
+                      "timestamp": 1794506143353
+                    }
+                  ],
+                  "undefinedThing": [
+                    {
+                      "level": "INFO",
+                      "description": "Failed to evaluate [value] : undefinedThing not found",
+                      "timestamp": 1794506143358
+                    }
+                  ],
+                  "parameters.nope": [
+                    {
+                      "level": "INFO",
+                      "description": "Failed to evaluate [value] : parameters.nope not found",
+                      "timestamp": 1794506143340
+                    }
+                  ],
+                  "trigger.nothere?.deeper": [
+                    {
+                      "level": "INFO",
+                      "description": "Failed to evaluate [value] : trigger.nothere?.deeper not found",
+                      "timestamp": 1794506143353
+                    }
+                  ],
+                  "#judgement( #root.execution, 'Manual Judgment')": [
+                    {
+                      "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] Unable to locate manual Judgment stage [Manual Judgment] using #judgment(Manual Judgment) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgement': 'null'",
+                      "timestamp": 1794506143349
+                    }
+                  ],
+                  "list_literal[1]": [
+                    {
+                      "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] EL1012E: Cannot index into a null value",
+                      "timestamp": 1794506143357
+                    }
+                  ],
+                  "p_x": [
+                    {
+                      "level": "INFO",
+                      "description": "Failed to evaluate [value] : p_x not found",
+                      "timestamp": 1794506143356
+                    }
+                  ],
+                  "parameters.x.noSuchMethod()": [
+                    {
+                      "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] EL1004E: Method call: Method noSuchMethod() cannot be found on type java.lang.String",
+                      "timestamp": 1794506143359
+                    }
+                  ],
+                  "#toInt('abc')": [
+                    {
+                      "exceptionType": "java.lang.NumberFormatException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] For input string: \"abc\" - EL1023E: A problem occurred whilst attempting to invoke the function 'toInt': 'null'",
+                      "timestamp": 1794506143347
+                    }
+                  ],
+                  "parameters.nope?.toUpperCase()": [
+                    {
+                      "level": "INFO",
+                      "description": "Failed to evaluate [value] : parameters.nope?.toUpperCase() not found",
+                      "timestamp": 1794506143360
+                    }
+                  ],
+                  "parameters.x ==": [
+                    {
+                      "exceptionType": "org.springframework.expression.spel.SpelParseException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] Expression [parameters.x ==] @13: EL1042E: Problem parsing right operand",
+                      "timestamp": 1794506143360
+                    }
+                  ],
+                  "#judgment( #root.execution, 'Manual Judgment')": [
+                    {
+                      "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] Unable to locate manual Judgment stage [Manual Judgment] using #judgment(Manual Judgment) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgment': 'null'",
+                      "timestamp": 1794506143348
+                    }
+                  ],
+                  "{'a','b'}[5]": [
+                    {
+                      "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] EL1025E: The collection has '2' elements, index '5' is invalid",
+                      "timestamp": 1794506143356
+                    }
+                  ],
+                  "new java.util.ArrayList()": [
+                    {
+                      "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] EL1021E: A problem occurred whilst attempting to access the property 'java.util.ArrayList': '{1}' - EL1003E: A problem occurred whilst attempting to construct an object of type 'java.util.ArrayList' using arguments '()'",
+                      "timestamp": 1794506143361
+                    }
+                  ],
+                  "int_literal + 1": [
+                    {
+                      "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] EL1030E: The operator 'ADD' is not supported between objects of type 'null' and 'java.lang.Integer'",
+                      "timestamp": 1794506143357
+                    }
+                  ],
+                  "payload=trigger.payload": [
+                    {
+                      "exceptionType": "org.springframework.core.convert.ConverterNotFoundException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] No converter found capable of converting from type [java.util.LinkedHashMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.LinkedHashMap<?, ?> to java.lang.String",
+                      "timestamp": 1794506143352
+                    }
+                  ],
+                  "parameters.nope.toUpperCase()": [
+                    {
+                      "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] EL1011E: Method call: Attempted to call method toUpperCase() on null context object",
+                      "timestamp": 1794506143359
+                    }
+                  ],
+                  "null": [
+                    {
+                      "level": "INFO",
+                      "description": "Failed to evaluate [value] : null not found",
+                      "timestamp": 1794506143346
+                    }
+                  ],
+                  "execution.type": [
+                    {
+                      "exceptionType": "java.lang.IllegalArgumentException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] found getter for requested type but rejected due to return type class com.netflix.spinnaker.orca.api.pipeline.models.ExecutionType - EL1021E: A problem occurred whilst attempting to access the property 'type': 'found getter for requested type but rejected due to return type class com.netflix.spinnaker.orca.api.pipeline.models.ExecutionType'",
+                      "timestamp": 1794506143342
+                    }
+                  ],
+                  "parameters.x > 5": [
+                    {
+                      "exceptionType": "java.lang.ClassCastException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap') - EL1013E: Cannot compare instances of class java.lang.String and class java.lang.Integer",
+                      "timestamp": 1794506143354
+                    }
+                  ],
+                  "map is {'a':1,'b':'two'}": [
+                    {
+                      "exceptionType": "org.springframework.core.convert.ConverterNotFoundException",
+                      "level": "ERROR",
+                      "description": "Failed to evaluate [value] No converter found capable of converting from type [java.util.CollectionsUnmodifiableMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.CollectionsUnmodifiableMap<?, ?> to java.lang.String",
+                      "timestamp": 1794506143351
+                    }
+                  ]
+                }
+              },
+              "startTime": 1794506143336,
+              "id": "01M78EDCQDH0N5K3W5NMWWFEAK",
+              "refId": "2",
+              "type": "evaluateVariables",
+              "tasks": [
+                {
+                  "stageStart": true,
+                  "loopStart": false,
+                  "stageEnd": true,
+                  "name": "evaluateVariables",
+                  "id": "1",
+                  "loopEnd": false,
+                  "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+                  "status": "NOT_STARTED"
+                }
+              ],
+              "status": "RUNNING"
+            },
+            "key": "current_stage"
+          },
+          {
+            "description": "#stage on the current stage",
+            "value": "Eval core",
+            "key": "stage_self_name"
+          },
+          {
+            "description": "webhook stage statusCode",
+            "value": "OK",
+            "key": "stage_webhook_status"
+          },
+          {
+            "description": "webhook stage response body",
+            "value": {
+              "path": "/hook/expr/first",
+              "accepted": true,
+              "echo": {
+                "method": "POST",
+                "query": "release=42"
+              },
+              "seq": 4702
+            },
+            "key": "stage_webhook_body"
+          },
+          {
+            "description": "field of webhook body",
+            "value": true,
+            "key": "stage_webhook_body_field"
+          },
+          {
+            "description": "webhook stage outputs",
+            "value": {},
+            "key": "stage_webhook_outputs"
+          },
+          {
+            "description": "stage status",
+            "value": "SUCCEEDED",
+            "key": "stage_status"
+          },
+          {
+            "description": "bracket access on stage",
+            "value": "OK",
+            "key": "stage_bracket"
+          },
+          {
+            "description": "selection over stages",
+            "value": 2,
+            "key": "stages_selection"
+          },
+          {
+            "description": "projection of stage names",
+            "value": [
+              "Notify sink",
+              "Eval core",
+              "Eval refs",
+              "Send typed values",
+              "Wait with expression"
+            ],
+            "key": "stages_projection"
+          },
+          {
+            "description": "containsKey",
+            "value": true,
+            "key": "has_key"
+          },
+          {
+            "description": "instanceof",
+            "value": true,
+            "key": "instanceof"
+          },
+          {
+            "description": "between operator",
+            "value": true,
+            "key": "between"
+          }
+        ],
+        "expressionEvaluationSummary": {
+          "": [
+            {
+              "description": "Failed to evaluate [value] Expression [{}] @0: No expression defined within delimiter '{}' at character 0",
+              "exceptionType": "org.springframework.expression.ParseException",
+              "timestamp": 1794506143651,
+              "level": "ERROR"
+            }
+          ],
+          "T(java.lang.Runtime).getRuntime()": [
+            {
+              "description": "Failed to evaluate [value] EL1021E: A problem occurred whilst attempting to access the property 'java.lang.Runtime': '{1}'",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506143656,
+              "level": "ERROR"
+            }
+          ],
+          "value is null": [
+            {
+              "description": "Failed to evaluate [value] : value is null not found",
+              "timestamp": 1794506143637,
+              "level": "INFO"
+            }
+          ],
+          "#stage( #root.execution, 'No such stage').name": [
+            {
+              "description": "Failed to evaluate [value] Unable to locate [No such stage] using #stage(No such stage) in execution 01M78EDCQ7QFVP026DGVT6SYRQ - EL1023E: A problem occurred whilst attempting to invoke the function 'stage': 'null'",
+              "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+              "timestamp": 1794506143636,
+              "level": "ERROR"
+            }
+          ],
+          "{parameters.x": [
+            {
+              "description": "Failed to evaluate [value] Expression [{parameters.x] @0: No ending suffix '}' for expression starting at character 0: {parameters.x",
+              "exceptionType": "org.springframework.expression.ParseException",
+              "timestamp": 1794506143655,
+              "level": "ERROR"
+            }
+          ],
+          "{'k':'v'}['zz']": [
+            {
+              "description": "Failed to evaluate [value] : {'k':'v'}['zz'] not found",
+              "timestamp": 1794506143640,
+              "level": "INFO"
+            }
+          ],
+          "backslash before {": [
+            {
+              "description": "Failed to evaluate [description] Expression [backslash before {] @17: No ending suffix '}' for expression starting at character 17: {",
+              "exceptionType": "org.springframework.expression.ParseException",
+              "timestamp": 1794506143651,
+              "level": "ERROR"
+            }
+          ],
+          "1 / 0": [
+            {
+              "description": "Failed to evaluate [value] / by zero",
+              "exceptionType": "java.lang.ArithmeticException",
+              "timestamp": 1794506143640,
+              "level": "ERROR"
+            }
+          ],
+          "trigger.nothere.deeper": [
+            {
+              "description": "Failed to evaluate [value] EL1007E: Property or field 'deeper' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506143638,
+              "level": "ERROR"
+            }
+          ],
+          "undefinedThing": [
+            {
+              "description": "Failed to evaluate [value] : undefinedThing not found",
+              "timestamp": 1794506143652,
+              "level": "INFO"
+            }
+          ],
+          "parameters.nope": [
+            {
+              "description": "Failed to evaluate [value] : parameters.nope not found",
+              "timestamp": 1794506143632,
+              "level": "INFO"
+            }
+          ],
+          "trigger.nothere?.deeper": [
+            {
+              "description": "Failed to evaluate [value] : trigger.nothere?.deeper not found",
+              "timestamp": 1794506143638,
+              "level": "INFO"
+            }
+          ],
+          "#judgement( #root.execution, 'Manual Judgment')": [
+            {
+              "description": "Failed to evaluate [value] Unable to locate manual Judgment stage [Manual Judgment] using #judgment(Manual Judgment) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgement': 'null'",
+              "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+              "timestamp": 1794506143635,
+              "level": "ERROR"
+            }
+          ],
+          "parameters.x.noSuchMethod()": [
+            {
+              "description": "Failed to evaluate [value] EL1004E: Method call: Method noSuchMethod() cannot be found on type java.lang.String",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506143654,
+              "level": "ERROR"
+            }
+          ],
+          "#toInt('abc')": [
+            {
+              "description": "Failed to evaluate [value] For input string: \"abc\" - EL1023E: A problem occurred whilst attempting to invoke the function 'toInt': 'null'",
+              "exceptionType": "java.lang.NumberFormatException",
+              "timestamp": 1794506143634,
+              "level": "ERROR"
+            }
+          ],
+          "parameters.nope?.toUpperCase()": [
+            {
+              "description": "Failed to evaluate [value] : parameters.nope?.toUpperCase() not found",
+              "timestamp": 1794506143655,
+              "level": "INFO"
+            }
+          ],
+          "parameters.x ==": [
+            {
+              "description": "Failed to evaluate [value] Expression [parameters.x ==] @13: EL1042E: Problem parsing right operand",
+              "exceptionType": "org.springframework.expression.spel.SpelParseException",
+              "timestamp": 1794506143655,
+              "level": "ERROR"
+            }
+          ],
+          "#judgment( #root.execution, 'Manual Judgment')": [
+            {
+              "description": "Failed to evaluate [value] Unable to locate manual Judgment stage [Manual Judgment] using #judgment(Manual Judgment) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgment': 'null'",
+              "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+              "timestamp": 1794506143635,
+              "level": "ERROR"
+            }
+          ],
+          "{'a','b'}[5]": [
+            {
+              "description": "Failed to evaluate [value] EL1025E: The collection has '2' elements, index '5' is invalid",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506143640,
+              "level": "ERROR"
+            }
+          ],
+          "new java.util.ArrayList()": [
+            {
+              "description": "Failed to evaluate [value] EL1021E: A problem occurred whilst attempting to access the property 'java.util.ArrayList': '{1}' - EL1003E: A problem occurred whilst attempting to construct an object of type 'java.util.ArrayList' using arguments '()'",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506143656,
+              "level": "ERROR"
+            }
+          ],
+          "payload=trigger.payload": [
+            {
+              "description": "Failed to evaluate [value] No converter found capable of converting from type [java.util.LinkedHashMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.LinkedHashMap<?, ?> to java.lang.String",
+              "exceptionType": "org.springframework.core.convert.ConverterNotFoundException",
+              "timestamp": 1794506143638,
+              "level": "ERROR"
+            }
+          ],
+          "parameters.nope.toUpperCase()": [
+            {
+              "description": "Failed to evaluate [value] EL1011E: Method call: Attempted to call method toUpperCase() on null context object",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506143654,
+              "level": "ERROR"
+            }
+          ],
+          "null": [
+            {
+              "description": "Failed to evaluate [value] : null not found",
+              "timestamp": 1794506143633,
+              "level": "INFO"
+            }
+          ],
+          "execution.type": [
+            {
+              "description": "Failed to evaluate [value] found getter for requested type but rejected due to return type class com.netflix.spinnaker.orca.api.pipeline.models.ExecutionType - EL1021E: A problem occurred whilst attempting to access the property 'type': 'found getter for requested type but rejected due to return type class com.netflix.spinnaker.orca.api.pipeline.models.ExecutionType'",
+              "exceptionType": "java.lang.IllegalArgumentException",
+              "timestamp": 1794506143633,
+              "level": "ERROR"
+            }
+          ],
+          "parameters.x > 5": [
+            {
+              "description": "Failed to evaluate [value] class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap') - EL1013E: Cannot compare instances of class java.lang.String and class java.lang.Integer",
+              "exceptionType": "java.lang.ClassCastException",
+              "timestamp": 1794506143639,
+              "level": "ERROR"
+            }
+          ],
+          "map is {'a':1,'b':'two'}": [
+            {
+              "description": "Failed to evaluate [value] No converter found capable of converting from type [java.util.CollectionsUnmodifiableMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.CollectionsUnmodifiableMap<?, ?> to java.lang.String",
+              "exceptionType": "org.springframework.core.convert.ConverterNotFoundException",
+              "timestamp": 1794506143637,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [value] Expression [{}] @0: No expression defined within delimiter '{}' at character 0",
+              "Failed to evaluate [value] EL1021E: A problem occurred whilst attempting to access the property 'java.lang.Runtime': '{1}'",
+              "Failed to evaluate [value] : value is null not found",
+              "Failed to evaluate [value] Unable to locate [No such stage] using #stage(No such stage) in execution 01M78EDCQ7QFVP026DGVT6SYRQ - EL1023E: A problem occurred whilst attempting to invoke the function 'stage': 'null'",
+              "Failed to evaluate [value] Expression [{parameters.x] @0: No ending suffix '}' for expression starting at character 0: {parameters.x",
+              "Failed to evaluate [value] : {'k':'v'}['zz'] not found",
+              "Failed to evaluate [description] Expression [backslash before {] @17: No ending suffix '}' for expression starting at character 17: {",
+              "Failed to evaluate [value] / by zero",
+              "Failed to evaluate [value] EL1007E: Property or field 'deeper' cannot be found on null",
+              "Failed to evaluate [value] : undefinedThing not found",
+              "Failed to evaluate [value] : parameters.nope not found",
+              "Failed to evaluate [value] : trigger.nothere?.deeper not found",
+              "Failed to evaluate [value] Unable to locate manual Judgment stage [Manual Judgment] using #judgment(Manual Judgment) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgement': 'null'",
+              "Failed to evaluate [value] EL1004E: Method call: Method noSuchMethod() cannot be found on type java.lang.String",
+              "Failed to evaluate [value] For input string: \"abc\" - EL1023E: A problem occurred whilst attempting to invoke the function 'toInt': 'null'",
+              "Failed to evaluate [value] : parameters.nope?.toUpperCase() not found",
+              "Failed to evaluate [value] Expression [parameters.x ==] @13: EL1042E: Problem parsing right operand",
+              "Failed to evaluate [value] Unable to locate manual Judgment stage [Manual Judgment] using #judgment(Manual Judgment) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgment': 'null'",
+              "Failed to evaluate [value] EL1025E: The collection has '2' elements, index '5' is invalid",
+              "Failed to evaluate [value] EL1021E: A problem occurred whilst attempting to access the property 'java.util.ArrayList': '{1}' - EL1003E: A problem occurred whilst attempting to construct an object of type 'java.util.ArrayList' using arguments '()'",
+              "Failed to evaluate [value] No converter found capable of converting from type [java.util.LinkedHashMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.LinkedHashMap<?, ?> to java.lang.String",
+              "Failed to evaluate [value] EL1011E: Method call: Attempted to call method toUpperCase() on null context object",
+              "Failed to evaluate [value] : null not found",
+              "Failed to evaluate [value] found getter for requested type but rejected due to return type class com.netflix.spinnaker.orca.api.pipeline.models.ExecutionType - EL1021E: A problem occurred whilst attempting to access the property 'type': 'found getter for requested type but rejected due to return type class com.netflix.spinnaker.orca.api.pipeline.models.ExecutionType'",
+              "Failed to evaluate [value] class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap') - EL1013E: Cannot compare instances of class java.lang.String and class java.lang.Integer",
+              "Failed to evaluate [value] No converter found capable of converting from type [java.util.CollectionsUnmodifiableMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.CollectionsUnmodifiableMap<?, ?> to java.lang.String"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "safe_nav_missing": "${trigger.nothere?.deeper}",
+        "map_dot": "v",
+        "str_trim": "pad",
+        "toJson_list": "[1,2]",
+        "gt_string_int": "${parameters.x > 5}",
+        "stage_webhook_status": "OK",
+        "bool_literal": true,
+        "fromBase64": "hello",
+        "list_size": 3,
+        "stage_webhook_outputs": {},
+        "safe_nav_present": "golden-capture",
+        "two_exprs": "Golden App/42",
+        "str_matches": true,
+        "not_word": false,
+        "arith_div_float": 3.5,
+        "new_object": "x",
+        "elvis_present": "42",
+        "map_key": "v",
+        "list_contains": true,
+        "mixed_trigger_map": "payload=${trigger.payload}",
+        "eq_int_string": false,
+        "str_upper": "GOLDEN APP",
+        "stage_webhook_body_field": true,
+        "nested_delims": "42true",
+        "between": true,
+        "arith_pow": 1024,
+        "list_literal": [
+          1,
+          2,
+          3
+        ],
+        "str_index": "G",
+        "exec_trigger_user": "golden-capture",
+        "stages_projection": [
+          "Notify sink",
+          "Eval core",
+          "Eval refs",
+          "Send typed values",
+          "Wait with expression"
+        ],
+        "exec_params": {
+          "flag": "true",
+          "csv": "a,b,c",
+          "x": "42",
+          "name": "Golden App",
+          "ratio": "2.5",
+          "empty": ""
+        },
+        "undefined_method": "${parameters.x.noSuchMethod()}",
+        "stage_bracket": "OK",
+        "toInt_bad": "${#toInt('abc')}",
+        "type_ref_runtime": "${T(java.lang.Runtime).getRuntime()}",
+        "toFloat_mul": 5.0,
+        "arith_div_int": 3,
+        "selection": [
+          3,
+          4
+        ],
+        "trig_payload_n": 3,
+        "syntax_error": "${parameters.x ==}",
+        "toJson_map": "{\"k\":\"v\",\"n\":3,\"list\":[1,2],\"flag\":true}",
+        "str_split_length": 3,
+        "mixed_text": "release-42-final",
+        "stage_self_name": "Eval core",
+        "exec_stage_count": 5,
+        "toJson_params": "{\"x\":\"42\",\"name\":\"Golden App\",\"flag\":\"true\",\"csv\":\"a,b,c\",\"ratio\":\"2.5\",\"empty\":\"\"}",
+        "toBoolean_other": false,
+        "earlier_list": "${list_literal[1]}",
+        "params_keys": [
+          "x",
+          "name",
+          "flag",
+          "csv",
+          "ratio",
+          "empty"
+        ],
+        "int_plus_string": "12",
+        "judgment_missing": "${#judgment('Manual Judgment')}",
+        "stage_webhook_body": {
+          "path": "/hook/expr/first",
+          "accepted": true,
+          "echo": {
+            "method": "POST",
+            "query": "release=42"
+          },
+          "seq": 4702
+        },
+        "map_literal": {
+          "a": 1,
+          "b": "two"
+        },
+        "float_literal": 2.5,
+        "type_ref_string": "1",
+        "mixed_float": "ratio 2.5",
+        "trig_payload_list": [
+          1,
+          2
+        ],
+        "p_x": "42",
+        "toFloat": 2.5,
+        "mixed_bool": "flag is true",
+        "mixed_map": "map is ${ {'a':1,'b':'two'} }",
+        "earlier_var": "${p_x}",
+        "concat_op": "Golden App-42",
+        "list_index": "a",
+        "nested_template": "42",
+        "unsafe_nav_missing": "${trigger.nothere.deeper}",
+        "str_length": 10,
+        "null_method": "${parameters.nope.toUpperCase()}",
+        "arith_mod": 1,
+        "p_name": "Golden App",
+        "params_size": 6,
+        "elvis_missing": "fallback",
+        "nested_concat_key": "Golden App",
+        "dollar_no_brace": "$parameters.x",
+        "stages_selection": 2,
+        "str_split": [
+          "a",
+          "b",
+          "c"
+        ],
+        "exec_bracket": "refapp",
+        "str_isEmpty": true,
+        "null_safe_method": "${parameters.nope?.toUpperCase()}",
+        "earlier_var_typed": "${int_literal + 1}",
+        "mixed_null": "value is ${null}",
+        "lt": true,
+        "and_or": true,
+        "str_split_index": "b",
+        "ternary_types": 1,
+        "stage_status": "SUCCEEDED",
+        "int_literal": 42,
+        "toBoolean": true,
+        "trig_type": "manual",
+        "mixed_double_calc": "half 3.5",
+        "trig_custom_bracket": "custom",
+        "exec_status": "RUNNING",
+        "current_stage": {
+          "outputs": {},
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "name": "Eval core",
+          "context": {
+            "variables": [
+              {
+                "description": "trigger parameter, dot access",
+                "value": "42",
+                "key": "p_x"
+              },
+              {
+                "description": "trigger parameter, bracket access",
+                "value": "42",
+                "key": "p_x_bracket"
+              },
+              {
+                "description": "parameter with a space",
+                "value": "Golden App",
+                "key": "p_name"
+              },
+              {
+                "description": "missing parameter key",
+                "value": "${parameters.nope}",
+                "key": "p_missing"
+              },
+              {
+                "description": "whitespace inside delimiters",
+                "value": "42",
+                "key": "p_whitespace"
+              },
+              {
+                "description": "trigger field",
+                "value": "manual",
+                "key": "trig_type"
+              },
+              {
+                "description": "trigger user",
+                "value": "golden-capture",
+                "key": "trig_user"
+              },
+              {
+                "description": "trigger.parameters",
+                "value": "42",
+                "key": "trig_params_x"
+              },
+              {
+                "description": "custom map field on a manual trigger",
+                "value": {
+                  "flag": true,
+                  "k": "v",
+                  "list": [
+                    1,
+                    2
+                  ],
+                  "n": 3
+                },
+                "key": "trig_payload"
+              },
+              {
+                "description": "number inside custom trigger map",
+                "value": 3,
+                "key": "trig_payload_n"
+              },
+              {
+                "description": "list inside custom trigger map",
+                "value": [
+                  1,
+                  2
+                ],
+                "key": "trig_payload_list"
+              },
+              {
+                "description": "custom string field on trigger",
+                "value": "custom",
+                "key": "trig_custom"
+              },
+              {
+                "description": "custom trigger field, bracket",
+                "value": "custom",
+                "key": "trig_custom_bracket"
+              },
+              {
+                "description": "execution id",
+                "value": "01M78EDCQ7QFVP026DGVT6SYRQ",
+                "key": "exec_id"
+              },
+              {
+                "description": "execution application",
+                "value": "refapp",
+                "key": "exec_app"
+              },
+              {
+                "description": "execution (pipeline) name",
+                "value": "expr-corpus",
+                "key": "exec_name"
+              },
+              {
+                "description": "execution status while running",
+                "value": "RUNNING",
+                "key": "exec_status"
+              },
+              {
+                "description": "execution type",
+                "value": "${execution.type}",
+                "key": "exec_type"
+              },
+              {
+                "description": "execution bracket access",
+                "value": "refapp",
+                "key": "exec_bracket"
+              },
+              {
+                "description": "method call on execution stages",
+                "value": 5,
+                "key": "exec_stage_count"
+              },
+              {
+                "description": "execution.trigger",
+                "value": "golden-capture",
+                "key": "exec_trigger_user"
+              },
+              {
+                "description": "map of parameters (whole-string)",
+                "value": {
+                  "flag": "true",
+                  "csv": "a,b,c",
+                  "x": "42",
+                  "name": "Golden App",
+                  "ratio": "2.5",
+                  "empty": ""
+                },
+                "key": "exec_params"
+              },
+              {
+                "description": "int literal",
+                "value": 42,
+                "key": "int_literal"
+              },
+              {
+                "description": "float literal",
+                "value": 2.5,
+                "key": "float_literal"
+              },
+              {
+                "description": "boolean literal",
+                "value": true,
+                "key": "bool_literal"
+              },
+              {
+                "description": "string literal",
+                "value": "hi",
+                "key": "string_literal"
+              },
+              {
+                "description": "null literal",
+                "value": "${null}",
+                "key": "null_literal"
+              },
+              {
+                "description": "inline list",
+                "value": [
+                  1,
+                  2,
+                  3
+                ],
+                "key": "list_literal"
+              },
+              {
+                "description": "inline map",
+                "value": {
+                  "a": 1,
+                  "b": "two"
+                },
+                "key": "map_literal"
+              },
+              {
+                "description": "#toInt",
+                "value": 42,
+                "key": "toInt"
+              },
+              {
+                "description": "#toInt arithmetic",
+                "value": 43,
+                "key": "toInt_plus"
+              },
+              {
+                "description": "#toInt on non-number",
+                "value": "${#toInt('abc')}",
+                "key": "toInt_bad"
+              },
+              {
+                "description": "#toFloat",
+                "value": 2.5,
+                "key": "toFloat"
+              },
+              {
+                "description": "#toFloat arithmetic",
+                "value": 5.0,
+                "key": "toFloat_mul"
+              },
+              {
+                "description": "#toBoolean true",
+                "value": true,
+                "key": "toBoolean"
+              },
+              {
+                "description": "#toBoolean non-boolean string",
+                "value": false,
+                "key": "toBoolean_other"
+              },
+              {
+                "description": "#toJson of map",
+                "value": "{\"k\":\"v\",\"n\":3,\"list\":[1,2],\"flag\":true}",
+                "key": "toJson_map"
+              },
+              {
+                "description": "#toJson of parameters",
+                "value": "{\"x\":\"42\",\"name\":\"Golden App\",\"flag\":\"true\",\"csv\":\"a,b,c\",\"ratio\":\"2.5\",\"empty\":\"\"}",
+                "key": "toJson_params"
+              },
+              {
+                "description": "#toJson of list",
+                "value": "[1,2]",
+                "key": "toJson_list"
+              },
+              {
+                "description": "#toJson of string",
+                "value": "\"s\"",
+                "key": "toJson_string"
+              },
+              {
+                "description": "#readJson",
+                "value": {
+                  "a": 1,
+                  "b": [
+                    true,
+                    null
+                  ]
+                },
+                "key": "readJson"
+              },
+              {
+                "description": "#fromUrl against the sink",
+                "value": "{\n  \"accepted\": true,\n  \"seq\": 4687,\n  \"path\": \"/hook/fromurl\",\n  \"echo\": {\n    \"method\": \"GET\",\n    \"query\": \"\"\n  }\n}",
+                "key": "fromUrl"
+              },
+              {
+                "description": "#jsonFromUrl against the sink",
+                "value": {
+                  "path": "/hook/fromurl",
+                  "accepted": true,
+                  "echo": {
+                    "method": "GET",
+                    "query": ""
+                  },
+                  "seq": 4688
+                },
+                "key": "jsonFromUrl"
+              },
+              {
+                "description": "#toBase64",
+                "value": "aGVsbG8=",
+                "key": "toBase64"
+              },
+              {
+                "description": "#fromBase64",
+                "value": "hello",
+                "key": "fromBase64"
+              },
+              {
+                "description": "#alphanumerical",
+                "value": "GoldenApp",
+                "key": "alphanumerical"
+              },
+              {
+                "description": "#judgment with no such stage",
+                "value": "${#judgment('Manual Judgment')}",
+                "key": "judgment_missing"
+              },
+              {
+                "description": "#judgement alias, no such stage",
+                "value": "${#judgement('Manual Judgment')}",
+                "key": "judgment_alias"
+              },
+              {
+                "description": "#stage with unknown name",
+                "value": "${#stage('No such stage').name}",
+                "key": "stage_missing"
+              },
+              {
+                "description": "text + expression",
+                "value": "release-42-final",
+                "key": "mixed_text"
+              },
+              {
+                "description": "two expressions in one string",
+                "value": "Golden App/42",
+                "key": "two_exprs"
+              },
+              {
+                "description": "string concatenation operator",
+                "value": "Golden App-42",
+                "key": "concat_op"
+              },
+              {
+                "description": "string + int",
+                "value": "n42",
+                "key": "concat_int"
+              },
+              {
+                "description": "int + string",
+                "value": "12",
+                "key": "int_plus_string"
+              },
+              {
+                "description": "boolean inside mixed string",
+                "value": "flag is true",
+                "key": "mixed_bool"
+              },
+              {
+                "description": "list inside mixed string",
+                "value": "list is 1,2",
+                "key": "mixed_list"
+              },
+              {
+                "description": "map inside mixed string",
+                "value": "map is ${ {'a':1,'b':'two'} }",
+                "key": "mixed_map"
+              },
+              {
+                "description": "null inside mixed string",
+                "value": "value is ${null}",
+                "key": "mixed_null"
+              },
+              {
+                "description": "float inside mixed string",
+                "value": "ratio 2.5",
+                "key": "mixed_float"
+              },
+              {
+                "description": "computed double inside mixed string",
+                "value": "half 3.5",
+                "key": "mixed_double_calc"
+              },
+              {
+                "description": "map from context inside mixed string",
+                "value": "payload=${trigger.payload}",
+                "key": "mixed_trigger_map"
+              },
+              {
+                "description": "ternary",
+                "value": "yes",
+                "key": "ternary"
+              },
+              {
+                "description": "ternary returning int",
+                "value": 1,
+                "key": "ternary_types"
+              },
+              {
+                "description": "Elvis on missing",
+                "value": "fallback",
+                "key": "elvis_missing"
+              },
+              {
+                "description": "Elvis on present",
+                "value": "42",
+                "key": "elvis_present"
+              },
+              {
+                "description": "Elvis on empty string",
+                "value": "fallback",
+                "key": "elvis_empty"
+              },
+              {
+                "description": "safe navigation on missing",
+                "value": "${trigger.nothere?.deeper}",
+                "key": "safe_nav_missing"
+              },
+              {
+                "description": "safe navigation on present",
+                "value": "golden-capture",
+                "key": "safe_nav_present"
+              },
+              {
+                "description": "property of null without ?.",
+                "value": "${trigger.nothere.deeper}",
+                "key": "unsafe_nav_missing"
+              },
+              {
+                "description": "==",
+                "value": true,
+                "key": "eq"
+              },
+              {
+                "description": "!=",
+                "value": false,
+                "key": "ne"
+              },
+              {
+                "description": "string == int",
+                "value": false,
+                "key": "eq_int_string"
+              },
+              {
+                "description": "<",
+                "value": true,
+                "key": "lt"
+              },
+              {
+                "description": ">=",
+                "value": true,
+                "key": "ge"
+              },
+              {
+                "description": "string > int",
+                "value": "${parameters.x > 5}",
+                "key": "gt_string_int"
+              },
+              {
+                "description": "and/or words",
+                "value": true,
+                "key": "and_or"
+              },
+              {
+                "description": "&&",
+                "value": false,
+                "key": "and_sym"
+              },
+              {
+                "description": "||",
+                "value": true,
+                "key": "or_sym"
+              },
+              {
+                "description": "!",
+                "value": false,
+                "key": "not_sym"
+              },
+              {
+                "description": "not",
+                "value": false,
+                "key": "not_word"
+              },
+              {
+                "description": "int add",
+                "value": 3,
+                "key": "arith_add"
+              },
+              {
+                "description": "int division",
+                "value": 3,
+                "key": "arith_div_int"
+              },
+              {
+                "description": "modulo",
+                "value": 1,
+                "key": "arith_mod"
+              },
+              {
+                "description": "float division",
+                "value": 3.5,
+                "key": "arith_div_float"
+              },
+              {
+                "description": "power",
+                "value": 1024,
+                "key": "arith_pow"
+              },
+              {
+                "description": "unary minus",
+                "value": -3,
+                "key": "arith_neg"
+              },
+              {
+                "description": "int overflow",
+                "value": -2147483648,
+                "key": "arith_long"
+              },
+              {
+                "description": "division by zero",
+                "value": "${1 / 0}",
+                "key": "arith_div_zero"
+              },
+              {
+                "description": "String.contains",
+                "value": true,
+                "key": "str_contains"
+              },
+              {
+                "description": "toUpperCase",
+                "value": "GOLDEN APP",
+                "key": "str_upper"
+              },
+              {
+                "description": "toLowerCase",
+                "value": "golden app",
+                "key": "str_lower"
+              },
+              {
+                "description": "split -> array",
+                "value": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "key": "str_split"
+              },
+              {
+                "description": "split + index",
+                "value": "b",
+                "key": "str_split_index"
+              },
+              {
+                "description": "array length",
+                "value": 3,
+                "key": "str_split_length"
+              },
+              {
+                "description": "length()",
+                "value": 10,
+                "key": "str_length"
+              },
+              {
+                "description": "substring",
+                "value": "Golden",
+                "key": "str_substring"
+              },
+              {
+                "description": "replace",
+                "value": "Golden_App",
+                "key": "str_replace"
+              },
+              {
+                "description": "startsWith",
+                "value": true,
+                "key": "str_startsWith"
+              },
+              {
+                "description": "matches operator",
+                "value": true,
+                "key": "str_matches"
+              },
+              {
+                "description": "isEmpty",
+                "value": true,
+                "key": "str_isEmpty"
+              },
+              {
+                "description": "trim",
+                "value": "pad",
+                "key": "str_trim"
+              },
+              {
+                "description": "string indexing",
+                "value": "G",
+                "key": "str_index"
+              },
+              {
+                "description": "list size()",
+                "value": 3,
+                "key": "list_size"
+              },
+              {
+                "description": "list index",
+                "value": "a",
+                "key": "list_index"
+              },
+              {
+                "description": "list index out of range",
+                "value": "${ {'a','b'}[5] }",
+                "key": "list_index_oob"
+              },
+              {
+                "description": "list contains",
+                "value": true,
+                "key": "list_contains"
+              },
+              {
+                "description": "map bracket",
+                "value": "v",
+                "key": "map_key"
+              },
+              {
+                "description": "map dot",
+                "value": "v",
+                "key": "map_dot"
+              },
+              {
+                "description": "map missing key",
+                "value": "${ {'k':'v'}['zz'] }",
+                "key": "map_missing_key"
+              },
+              {
+                "description": "collection projection",
+                "value": [
+                  2,
+                  4,
+                  6
+                ],
+                "key": "projection"
+              },
+              {
+                "description": "collection selection",
+                "value": [
+                  3,
+                  4
+                ],
+                "key": "selection"
+              },
+              {
+                "description": "map keySet",
+                "value": [
+                  "x",
+                  "name",
+                  "flag",
+                  "csv",
+                  "ratio",
+                  "empty"
+                ],
+                "key": "params_keys"
+              },
+              {
+                "description": "map size",
+                "value": 6,
+                "key": "params_size"
+              },
+              {
+                "description": "reference to an earlier variable of the same stage",
+                "value": "${p_x}",
+                "key": "earlier_var"
+              },
+              {
+                "description": "earlier int variable arithmetic",
+                "value": "${int_literal + 1}",
+                "key": "earlier_var_typed"
+              },
+              {
+                "description": "earlier list variable indexing",
+                "value": "${list_literal[1]}",
+                "key": "earlier_list"
+              },
+              {
+                "description": "computed key",
+                "value": "Golden App",
+                "key": "nested_concat_key"
+              },
+              {
+                "description": "expression inside a string literal",
+                "value": "42",
+                "key": "nested_template"
+              },
+              {
+                "description": "adjacent expressions",
+                "value": "42true",
+                "key": "nested_delims"
+              },
+              {
+                "description": "dollar without brace",
+                "value": "$parameters.x",
+                "key": "dollar_no_brace"
+              },
+              {
+                "description": "backslash before ${",
+                "value": "\\42",
+                "key": "escaped_like"
+              },
+              {
+                "description": "empty expression",
+                "value": "${}",
+                "key": "empty_expression"
+              },
+              {
+                "description": "undefined root variable",
+                "value": "${undefinedThing}",
+                "key": "undefined_var"
+              },
+              {
+                "description": "undefined method",
+                "value": "${parameters.x.noSuchMethod()}",
+                "key": "undefined_method"
+              },
+              {
+                "description": "method on null",
+                "value": "${parameters.nope.toUpperCase()}",
+                "key": "null_method"
+              },
+              {
+                "description": "safe method on null",
+                "value": "${parameters.nope?.toUpperCase()}",
+                "key": "null_safe_method"
+              },
+              {
+                "description": "syntax error",
+                "value": "${parameters.x ==}",
+                "key": "syntax_error"
+              },
+              {
+                "description": "unclosed expression",
+                "value": "${parameters.x",
+                "key": "unclosed"
+              },
+              {
+                "description": "T() type reference (Math)",
+                "value": 2,
+                "key": "type_ref_math"
+              },
+              {
+                "description": "T() type reference (String)",
+                "value": "1",
+                "key": "type_ref_string"
+              },
+              {
+                "description": "T() forbidden type",
+                "value": "${T(java.lang.Runtime).getRuntime()}",
+                "key": "type_ref_runtime"
+              },
+              {
+                "description": "constructor call",
+                "value": "x",
+                "key": "new_object"
+              },
+              {
+                "description": "constructor of collection",
+                "value": "${new java.util.ArrayList()}",
+                "key": "new_list"
+              },
+              {
+                "description": "assignment",
+                "value": "changed",
+                "key": "assignment"
+              },
+              {
+                "description": "#currentStage helper (may not exist)",
+                "value": "01M78EDCQDH0N5K3W5NMWWFEAK",
+                "key": "current_stage"
+              },
+              {
+                "description": "#stage on the current stage",
+                "value": "Eval core",
+                "key": "stage_self_name"
+              },
+              {
+                "description": "webhook stage statusCode",
+                "value": "OK",
+                "key": "stage_webhook_status"
+              },
+              {
+                "description": "webhook stage response body",
+                "value": {
+                  "path": "/hook/expr/first",
+                  "accepted": true,
+                  "echo": {
+                    "method": "POST",
+                    "query": "release=42"
+                  },
+                  "seq": 4702
+                },
+                "key": "stage_webhook_body"
+              },
+              {
+                "description": "field of webhook body",
+                "value": true,
+                "key": "stage_webhook_body_field"
+              },
+              {
+                "description": "webhook stage outputs",
+                "value": {},
+                "key": "stage_webhook_outputs"
+              },
+              {
+                "description": "stage status",
+                "value": "SUCCEEDED",
+                "key": "stage_status"
+              },
+              {
+                "description": "bracket access on stage",
+                "value": "OK",
+                "key": "stage_bracket"
+              },
+              {
+                "description": "selection over stages",
+                "value": 2,
+                "key": "stages_selection"
+              },
+              {
+                "description": "projection of stage names",
+                "value": [
+                  "Notify sink",
+                  "Eval core",
+                  "Eval refs",
+                  "Send typed values",
+                  "Wait with expression"
+                ],
+                "key": "stages_projection"
+              },
+              {
+                "description": "containsKey",
+                "value": true,
+                "key": "has_key"
+              },
+              {
+                "description": "instanceof",
+                "value": true,
+                "key": "instanceof"
+              },
+              {
+                "description": "between operator",
+                "value": true,
+                "key": "between"
+              }
+            ],
+            "expressionEvaluationSummary": {
+              "": [
+                {
+                  "exceptionType": "org.springframework.expression.ParseException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] Expression [{}] @0: No expression defined within delimiter '{}' at character 0",
+                  "timestamp": 1794506143358
+                }
+              ],
+              "T(java.lang.Runtime).getRuntime()": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1021E: A problem occurred whilst attempting to access the property 'java.lang.Runtime': '{1}'",
+                  "timestamp": 1794506143361
+                }
+              ],
+              "value is null": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : value is null not found",
+                  "timestamp": 1794506143352
+                }
+              ],
+              "#stage( #root.execution, 'No such stage').name": [
+                {
+                  "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] Unable to locate [No such stage] using #stage(No such stage) in execution 01M78EDCQ7QFVP026DGVT6SYRQ - EL1023E: A problem occurred whilst attempting to invoke the function 'stage': 'null'",
+                  "timestamp": 1794506143349
+                }
+              ],
+              "{parameters.x": [
+                {
+                  "exceptionType": "org.springframework.expression.ParseException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] Expression [{parameters.x] @0: No ending suffix '}' for expression starting at character 0: {parameters.x",
+                  "timestamp": 1794506143360
+                }
+              ],
+              "{'k':'v'}['zz']": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : {'k':'v'}['zz'] not found",
+                  "timestamp": 1794506143356
+                }
+              ],
+              "backslash before {": [
+                {
+                  "exceptionType": "org.springframework.expression.ParseException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [description] Expression [backslash before {] @17: No ending suffix '}' for expression starting at character 17: {",
+                  "timestamp": 1794506143358
+                }
+              ],
+              "1 / 0": [
+                {
+                  "exceptionType": "java.lang.ArithmeticException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] / by zero",
+                  "timestamp": 1794506143355
+                }
+              ],
+              "trigger.nothere.deeper": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1007E: Property or field 'deeper' cannot be found on null",
+                  "timestamp": 1794506143353
+                }
+              ],
+              "undefinedThing": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : undefinedThing not found",
+                  "timestamp": 1794506143358
+                }
+              ],
+              "parameters.nope": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : parameters.nope not found",
+                  "timestamp": 1794506143340
+                }
+              ],
+              "trigger.nothere?.deeper": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : trigger.nothere?.deeper not found",
+                  "timestamp": 1794506143353
+                }
+              ],
+              "#judgement( #root.execution, 'Manual Judgment')": [
+                {
+                  "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] Unable to locate manual Judgment stage [Manual Judgment] using #judgment(Manual Judgment) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgement': 'null'",
+                  "timestamp": 1794506143349
+                }
+              ],
+              "list_literal[1]": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1012E: Cannot index into a null value",
+                  "timestamp": 1794506143357
+                }
+              ],
+              "p_x": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : p_x not found",
+                  "timestamp": 1794506143356
+                }
+              ],
+              "parameters.x.noSuchMethod()": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1004E: Method call: Method noSuchMethod() cannot be found on type java.lang.String",
+                  "timestamp": 1794506143359
+                }
+              ],
+              "#toInt('abc')": [
+                {
+                  "exceptionType": "java.lang.NumberFormatException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] For input string: \"abc\" - EL1023E: A problem occurred whilst attempting to invoke the function 'toInt': 'null'",
+                  "timestamp": 1794506143347
+                }
+              ],
+              "parameters.nope?.toUpperCase()": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : parameters.nope?.toUpperCase() not found",
+                  "timestamp": 1794506143360
+                }
+              ],
+              "parameters.x ==": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelParseException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] Expression [parameters.x ==] @13: EL1042E: Problem parsing right operand",
+                  "timestamp": 1794506143360
+                }
+              ],
+              "#judgment( #root.execution, 'Manual Judgment')": [
+                {
+                  "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] Unable to locate manual Judgment stage [Manual Judgment] using #judgment(Manual Judgment) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgment': 'null'",
+                  "timestamp": 1794506143348
+                }
+              ],
+              "{'a','b'}[5]": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1025E: The collection has '2' elements, index '5' is invalid",
+                  "timestamp": 1794506143356
+                }
+              ],
+              "new java.util.ArrayList()": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1021E: A problem occurred whilst attempting to access the property 'java.util.ArrayList': '{1}' - EL1003E: A problem occurred whilst attempting to construct an object of type 'java.util.ArrayList' using arguments '()'",
+                  "timestamp": 1794506143361
+                }
+              ],
+              "int_literal + 1": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1030E: The operator 'ADD' is not supported between objects of type 'null' and 'java.lang.Integer'",
+                  "timestamp": 1794506143357
+                }
+              ],
+              "payload=trigger.payload": [
+                {
+                  "exceptionType": "org.springframework.core.convert.ConverterNotFoundException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] No converter found capable of converting from type [java.util.LinkedHashMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.LinkedHashMap<?, ?> to java.lang.String",
+                  "timestamp": 1794506143352
+                }
+              ],
+              "parameters.nope.toUpperCase()": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1011E: Method call: Attempted to call method toUpperCase() on null context object",
+                  "timestamp": 1794506143359
+                }
+              ],
+              "null": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : null not found",
+                  "timestamp": 1794506143346
+                }
+              ],
+              "execution.type": [
+                {
+                  "exceptionType": "java.lang.IllegalArgumentException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] found getter for requested type but rejected due to return type class com.netflix.spinnaker.orca.api.pipeline.models.ExecutionType - EL1021E: A problem occurred whilst attempting to access the property 'type': 'found getter for requested type but rejected due to return type class com.netflix.spinnaker.orca.api.pipeline.models.ExecutionType'",
+                  "timestamp": 1794506143342
+                }
+              ],
+              "parameters.x > 5": [
+                {
+                  "exceptionType": "java.lang.ClassCastException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap') - EL1013E: Cannot compare instances of class java.lang.String and class java.lang.Integer",
+                  "timestamp": 1794506143354
+                }
+              ],
+              "map is {'a':1,'b':'two'}": [
+                {
+                  "exceptionType": "org.springframework.core.convert.ConverterNotFoundException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] No converter found capable of converting from type [java.util.CollectionsUnmodifiableMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.CollectionsUnmodifiableMap<?, ?> to java.lang.String",
+                  "timestamp": 1794506143351
+                }
+              ]
+            }
+          },
+          "startTime": 1794506143336,
+          "id": "01M78EDCQDH0N5K3W5NMWWFEAK",
+          "refId": "2",
+          "type": "evaluateVariables",
+          "tasks": [
+            {
+              "stageStart": true,
+              "loopStart": false,
+              "stageEnd": true,
+              "name": "evaluateVariables",
+              "id": "1",
+              "loopEnd": false,
+              "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+              "status": "NOT_STARTED"
+            }
+          ],
+          "status": "RUNNING"
+        },
+        "toBase64": "aGVsbG8=",
+        "judgment_alias": "${#judgement('Manual Judgment')}",
+        "undefined_var": "${undefinedThing}",
+        "p_missing": "${parameters.nope}",
+        "mixed_list": "list is 1,2",
+        "unclosed": "${parameters.x",
+        "eq": true,
+        "p_whitespace": "42",
+        "alphanumerical": "GoldenApp",
+        "jsonFromUrl": {
+          "path": "/hook/fromurl",
+          "accepted": true,
+          "echo": {
+            "method": "GET",
+            "query": ""
+          },
+          "seq": 4688
+        },
+        "has_key": true,
+        "concat_int": "n42",
+        "or_sym": true,
+        "map_missing_key": "${ {'k':'v'}['zz'] }",
+        "ne": false,
+        "exec_name": "expr-corpus",
+        "not_sym": false,
+        "and_sym": false,
+        "trig_payload": {
+          "flag": true,
+          "k": "v",
+          "list": [
+            1,
+            2
+          ],
+          "n": 3
+        },
+        "escaped_like": "\\42",
+        "type_ref_math": 2,
+        "str_startsWith": true,
+        "exec_app": "refapp",
+        "new_list": "${new java.util.ArrayList()}",
+        "trig_params_x": "42",
+        "elvis_empty": "fallback",
+        "exec_id": "01M78EDCQ7QFVP026DGVT6SYRQ",
+        "str_substring": "Golden",
+        "null_literal": "${null}",
+        "arith_add": 3,
+        "list_index_oob": "${ {'a','b'}[5] }",
+        "str_contains": true,
+        "readJson": {
+          "a": 1,
+          "b": [
+            true,
+            null
+          ]
+        },
+        "projection": [
+          2,
+          4,
+          6
+        ],
+        "ge": true,
+        "toInt": 42,
+        "trig_user": "golden-capture",
+        "assignment": "changed",
+        "arith_neg": -3,
+        "arith_div_zero": "${1 / 0}",
+        "exec_type": "${execution.type}",
+        "arith_long": -2147483648,
+        "str_replace": "Golden_App",
+        "instanceof": true,
+        "p_x_bracket": "42",
+        "string_literal": "hi",
+        "trig_custom": "custom",
+        "fromUrl": "{\n  \"accepted\": true,\n  \"seq\": 4687,\n  \"path\": \"/hook/fromurl\",\n  \"echo\": {\n    \"method\": \"GET\",\n    \"query\": \"\"\n  }\n}",
+        "stage_missing": "${#stage('No such stage').name}",
+        "empty_expression": "${}",
+        "toJson_string": "\"s\"",
+        "str_lower": "golden app",
+        "toInt_plus": 43,
+        "ternary": "yes"
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1794506143413,
+          "endTime": 1794506143630,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    },
+    {
+      "id": "01M78EDCQEHF1CW4XA6RJVFAA6",
+      "refId": "3",
+      "type": "evaluateVariables",
+      "name": "Eval refs",
+      "startTime": 1794506143900,
+      "endTime": 1794506144161,
+      "status": "SUCCEEDED",
+      "context": {
+        "variables": [
+          {
+            "description": "#stage of upstream evaluateVariables",
+            "value": "SUCCEEDED",
+            "key": "ref_core_status"
+          },
+          {
+            "description": "upstream variables count",
+            "value": 147,
+            "key": "ref_core_var_count"
+          },
+          {
+            "description": "upstream outputs",
+            "value": "42",
+            "key": "ref_core_output"
+          },
+          {
+            "description": "upstream int output",
+            "value": 42,
+            "key": "ref_core_output_int"
+          },
+          {
+            "description": "upstream map output",
+            "value": {
+              "a": 1,
+              "b": "two"
+            },
+            "key": "ref_core_output_map"
+          },
+          {
+            "description": "upstream evaluateVariables output as top-level variable",
+            "value": "42",
+            "key": "ref_outputs_flattened"
+          },
+          {
+            "description": "upstream int output arithmetic",
+            "value": 84,
+            "key": "ref_outputs_flattened_int"
+          },
+          {
+            "description": "upstream list output",
+            "value": [
+              1,
+              2,
+              3
+            ],
+            "key": "ref_outputs_flattened_list"
+          },
+          {
+            "description": "upstream expressionEvaluationSummary",
+            "value": {
+              "": [
+                {
+                  "exceptionType": "org.springframework.expression.ParseException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] Expression [{}] @0: No expression defined within delimiter '{}' at character 0",
+                  "timestamp": 1794506143651
+                }
+              ],
+              "T(java.lang.Runtime).getRuntime()": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1021E: A problem occurred whilst attempting to access the property 'java.lang.Runtime': '{1}'",
+                  "timestamp": 1794506143656
+                }
+              ],
+              "value is null": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : value is null not found",
+                  "timestamp": 1794506143637
+                }
+              ],
+              "#stage( #root.execution, 'No such stage').name": [
+                {
+                  "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] Unable to locate [No such stage] using #stage(No such stage) in execution 01M78EDCQ7QFVP026DGVT6SYRQ - EL1023E: A problem occurred whilst attempting to invoke the function 'stage': 'null'",
+                  "timestamp": 1794506143636
+                }
+              ],
+              "{parameters.x": [
+                {
+                  "exceptionType": "org.springframework.expression.ParseException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] Expression [{parameters.x] @0: No ending suffix '}' for expression starting at character 0: {parameters.x",
+                  "timestamp": 1794506143655
+                }
+              ],
+              "{'k':'v'}['zz']": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : {'k':'v'}['zz'] not found",
+                  "timestamp": 1794506143640
+                }
+              ],
+              "backslash before {": [
+                {
+                  "exceptionType": "org.springframework.expression.ParseException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [description] Expression [backslash before {] @17: No ending suffix '}' for expression starting at character 17: {",
+                  "timestamp": 1794506143651
+                }
+              ],
+              "1 / 0": [
+                {
+                  "exceptionType": "java.lang.ArithmeticException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] / by zero",
+                  "timestamp": 1794506143640
+                }
+              ],
+              "trigger.nothere.deeper": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1007E: Property or field 'deeper' cannot be found on null",
+                  "timestamp": 1794506143638
+                }
+              ],
+              "undefinedThing": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : undefinedThing not found",
+                  "timestamp": 1794506143652
+                }
+              ],
+              "parameters.nope": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : parameters.nope not found",
+                  "timestamp": 1794506143632
+                }
+              ],
+              "trigger.nothere?.deeper": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : trigger.nothere?.deeper not found",
+                  "timestamp": 1794506143638
+                }
+              ],
+              "#judgement( #root.execution, 'Manual Judgment')": [
+                {
+                  "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] Unable to locate manual Judgment stage [Manual Judgment] using #judgment(Manual Judgment) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgement': 'null'",
+                  "timestamp": 1794506143635
+                }
+              ],
+              "parameters.x.noSuchMethod()": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1004E: Method call: Method noSuchMethod() cannot be found on type java.lang.String",
+                  "timestamp": 1794506143654
+                }
+              ],
+              "#toInt('abc')": [
+                {
+                  "exceptionType": "java.lang.NumberFormatException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] For input string: \"abc\" - EL1023E: A problem occurred whilst attempting to invoke the function 'toInt': 'null'",
+                  "timestamp": 1794506143634
+                }
+              ],
+              "parameters.nope?.toUpperCase()": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : parameters.nope?.toUpperCase() not found",
+                  "timestamp": 1794506143655
+                }
+              ],
+              "parameters.x ==": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelParseException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] Expression [parameters.x ==] @13: EL1042E: Problem parsing right operand",
+                  "timestamp": 1794506143655
+                }
+              ],
+              "#judgment( #root.execution, 'Manual Judgment')": [
+                {
+                  "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] Unable to locate manual Judgment stage [Manual Judgment] using #judgment(Manual Judgment) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgment': 'null'",
+                  "timestamp": 1794506143635
+                }
+              ],
+              "{'a','b'}[5]": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1025E: The collection has '2' elements, index '5' is invalid",
+                  "timestamp": 1794506143640
+                }
+              ],
+              "new java.util.ArrayList()": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1021E: A problem occurred whilst attempting to access the property 'java.util.ArrayList': '{1}' - EL1003E: A problem occurred whilst attempting to construct an object of type 'java.util.ArrayList' using arguments '()'",
+                  "timestamp": 1794506143656
+                }
+              ],
+              "payload=trigger.payload": [
+                {
+                  "exceptionType": "org.springframework.core.convert.ConverterNotFoundException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] No converter found capable of converting from type [java.util.LinkedHashMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.LinkedHashMap<?, ?> to java.lang.String",
+                  "timestamp": 1794506143638
+                }
+              ],
+              "parameters.nope.toUpperCase()": [
+                {
+                  "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] EL1011E: Method call: Attempted to call method toUpperCase() on null context object",
+                  "timestamp": 1794506143654
+                }
+              ],
+              "null": [
+                {
+                  "level": "INFO",
+                  "description": "Failed to evaluate [value] : null not found",
+                  "timestamp": 1794506143633
+                }
+              ],
+              "execution.type": [
+                {
+                  "exceptionType": "java.lang.IllegalArgumentException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] found getter for requested type but rejected due to return type class com.netflix.spinnaker.orca.api.pipeline.models.ExecutionType - EL1021E: A problem occurred whilst attempting to access the property 'type': 'found getter for requested type but rejected due to return type class com.netflix.spinnaker.orca.api.pipeline.models.ExecutionType'",
+                  "timestamp": 1794506143633
+                }
+              ],
+              "parameters.x > 5": [
+                {
+                  "exceptionType": "java.lang.ClassCastException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap') - EL1013E: Cannot compare instances of class java.lang.String and class java.lang.Integer",
+                  "timestamp": 1794506143639
+                }
+              ],
+              "map is {'a':1,'b':'two'}": [
+                {
+                  "exceptionType": "org.springframework.core.convert.ConverterNotFoundException",
+                  "level": "ERROR",
+                  "description": "Failed to evaluate [value] No converter found capable of converting from type [java.util.CollectionsUnmodifiableMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.CollectionsUnmodifiableMap<?, ?> to java.lang.String",
+                  "timestamp": 1794506143637
+                }
+              ]
+            },
+            "key": "ref_summary"
+          },
+          {
+            "description": "summary keys",
+            "value": [
+              "",
+              "T(java.lang.Runtime).getRuntime()",
+              "value is null",
+              "#stage( #root.execution, 'No such stage').name",
+              "{parameters.x",
+              "{'k':'v'}['zz']",
+              "backslash before {",
+              "1 / 0",
+              "trigger.nothere.deeper",
+              "undefinedThing",
+              "parameters.nope",
+              "trigger.nothere?.deeper",
+              "#judgement( #root.execution, 'Manual Judgment')",
+              "parameters.x.noSuchMethod()",
+              "#toInt('abc')",
+              "parameters.nope?.toUpperCase()",
+              "parameters.x ==",
+              "#judgment( #root.execution, 'Manual Judgment')",
+              "{'a','b'}[5]",
+              "new java.util.ArrayList()",
+              "payload=trigger.payload",
+              "parameters.nope.toUpperCase()",
+              "null",
+              "execution.type",
+              "parameters.x > 5",
+              "map is {'a':1,'b':'two'}"
+            ],
+            "key": "ref_summary_keys"
+          },
+          {
+            "description": "#judgment on a non-manual stage",
+            "value": "${#judgment('Notify sink')}",
+            "key": "ref_judgment_on_webhook"
+          },
+          {
+            "description": "#toJson upstream map",
+            "value": "{\"a\":1,\"b\":\"two\"}",
+            "key": "ref_tojson_stage_outputs"
+          },
+          {
+            "description": "value kept for a failed upstream expression",
+            "value": "${undefinedThing}",
+            "key": "ref_failed_kept"
+          }
+        ],
+        "expressionEvaluationSummary": {
+          "#judgment( #root.execution, 'Notify sink')": [
+            {
+              "description": "Failed to evaluate [value] Unable to locate manual Judgment stage [Notify sink] using #judgment(Notify sink) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgment': 'null'",
+              "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+              "timestamp": 1794506144103,
+              "level": "ERROR"
+            }
+          ],
+          "undefinedThing": [
+            {
+              "description": "Failed to evaluate [value] : undefinedThing not found",
+              "timestamp": 1794506144104,
+              "level": "INFO"
+            }
+          ]
+        },
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [value] Unable to locate manual Judgment stage [Notify sink] using #judgment(Notify sink) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgment': 'null'",
+              "Failed to evaluate [value] : undefinedThing not found"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "ref_core_output_int": 42,
+        "ref_core_output": "42",
+        "ref_judgment_on_webhook": "${#judgment('Notify sink')}",
+        "ref_summary_keys": [
+          "",
+          "T(java.lang.Runtime).getRuntime()",
+          "value is null",
+          "#stage( #root.execution, 'No such stage').name",
+          "{parameters.x",
+          "{'k':'v'}['zz']",
+          "backslash before {",
+          "1 / 0",
+          "trigger.nothere.deeper",
+          "undefinedThing",
+          "parameters.nope",
+          "trigger.nothere?.deeper",
+          "#judgement( #root.execution, 'Manual Judgment')",
+          "parameters.x.noSuchMethod()",
+          "#toInt('abc')",
+          "parameters.nope?.toUpperCase()",
+          "parameters.x ==",
+          "#judgment( #root.execution, 'Manual Judgment')",
+          "{'a','b'}[5]",
+          "new java.util.ArrayList()",
+          "payload=trigger.payload",
+          "parameters.nope.toUpperCase()",
+          "null",
+          "execution.type",
+          "parameters.x > 5",
+          "map is {'a':1,'b':'two'}"
+        ],
+        "ref_outputs_flattened_int": 84,
+        "ref_core_status": "SUCCEEDED",
+        "ref_outputs_flattened": "42",
+        "ref_outputs_flattened_list": [
+          1,
+          2,
+          3
+        ],
+        "ref_summary": {
+          "": [
+            {
+              "exceptionType": "org.springframework.expression.ParseException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] Expression [{}] @0: No expression defined within delimiter '{}' at character 0",
+              "timestamp": 1794506143651
+            }
+          ],
+          "T(java.lang.Runtime).getRuntime()": [
+            {
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] EL1021E: A problem occurred whilst attempting to access the property 'java.lang.Runtime': '{1}'",
+              "timestamp": 1794506143656
+            }
+          ],
+          "value is null": [
+            {
+              "level": "INFO",
+              "description": "Failed to evaluate [value] : value is null not found",
+              "timestamp": 1794506143637
+            }
+          ],
+          "#stage( #root.execution, 'No such stage').name": [
+            {
+              "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] Unable to locate [No such stage] using #stage(No such stage) in execution 01M78EDCQ7QFVP026DGVT6SYRQ - EL1023E: A problem occurred whilst attempting to invoke the function 'stage': 'null'",
+              "timestamp": 1794506143636
+            }
+          ],
+          "{parameters.x": [
+            {
+              "exceptionType": "org.springframework.expression.ParseException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] Expression [{parameters.x] @0: No ending suffix '}' for expression starting at character 0: {parameters.x",
+              "timestamp": 1794506143655
+            }
+          ],
+          "{'k':'v'}['zz']": [
+            {
+              "level": "INFO",
+              "description": "Failed to evaluate [value] : {'k':'v'}['zz'] not found",
+              "timestamp": 1794506143640
+            }
+          ],
+          "backslash before {": [
+            {
+              "exceptionType": "org.springframework.expression.ParseException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [description] Expression [backslash before {] @17: No ending suffix '}' for expression starting at character 17: {",
+              "timestamp": 1794506143651
+            }
+          ],
+          "1 / 0": [
+            {
+              "exceptionType": "java.lang.ArithmeticException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] / by zero",
+              "timestamp": 1794506143640
+            }
+          ],
+          "trigger.nothere.deeper": [
+            {
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] EL1007E: Property or field 'deeper' cannot be found on null",
+              "timestamp": 1794506143638
+            }
+          ],
+          "undefinedThing": [
+            {
+              "level": "INFO",
+              "description": "Failed to evaluate [value] : undefinedThing not found",
+              "timestamp": 1794506143652
+            }
+          ],
+          "parameters.nope": [
+            {
+              "level": "INFO",
+              "description": "Failed to evaluate [value] : parameters.nope not found",
+              "timestamp": 1794506143632
+            }
+          ],
+          "trigger.nothere?.deeper": [
+            {
+              "level": "INFO",
+              "description": "Failed to evaluate [value] : trigger.nothere?.deeper not found",
+              "timestamp": 1794506143638
+            }
+          ],
+          "#judgement( #root.execution, 'Manual Judgment')": [
+            {
+              "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] Unable to locate manual Judgment stage [Manual Judgment] using #judgment(Manual Judgment) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgement': 'null'",
+              "timestamp": 1794506143635
+            }
+          ],
+          "parameters.x.noSuchMethod()": [
+            {
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] EL1004E: Method call: Method noSuchMethod() cannot be found on type java.lang.String",
+              "timestamp": 1794506143654
+            }
+          ],
+          "#toInt('abc')": [
+            {
+              "exceptionType": "java.lang.NumberFormatException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] For input string: \"abc\" - EL1023E: A problem occurred whilst attempting to invoke the function 'toInt': 'null'",
+              "timestamp": 1794506143634
+            }
+          ],
+          "parameters.nope?.toUpperCase()": [
+            {
+              "level": "INFO",
+              "description": "Failed to evaluate [value] : parameters.nope?.toUpperCase() not found",
+              "timestamp": 1794506143655
+            }
+          ],
+          "parameters.x ==": [
+            {
+              "exceptionType": "org.springframework.expression.spel.SpelParseException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] Expression [parameters.x ==] @13: EL1042E: Problem parsing right operand",
+              "timestamp": 1794506143655
+            }
+          ],
+          "#judgment( #root.execution, 'Manual Judgment')": [
+            {
+              "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] Unable to locate manual Judgment stage [Manual Judgment] using #judgment(Manual Judgment) in execution 01M78EDCQ7QFVP026DGVT6SYRQ. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgment': 'null'",
+              "timestamp": 1794506143635
+            }
+          ],
+          "{'a','b'}[5]": [
+            {
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] EL1025E: The collection has '2' elements, index '5' is invalid",
+              "timestamp": 1794506143640
+            }
+          ],
+          "new java.util.ArrayList()": [
+            {
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] EL1021E: A problem occurred whilst attempting to access the property 'java.util.ArrayList': '{1}' - EL1003E: A problem occurred whilst attempting to construct an object of type 'java.util.ArrayList' using arguments '()'",
+              "timestamp": 1794506143656
+            }
+          ],
+          "payload=trigger.payload": [
+            {
+              "exceptionType": "org.springframework.core.convert.ConverterNotFoundException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] No converter found capable of converting from type [java.util.LinkedHashMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.LinkedHashMap<?, ?> to java.lang.String",
+              "timestamp": 1794506143638
+            }
+          ],
+          "parameters.nope.toUpperCase()": [
+            {
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] EL1011E: Method call: Attempted to call method toUpperCase() on null context object",
+              "timestamp": 1794506143654
+            }
+          ],
+          "null": [
+            {
+              "level": "INFO",
+              "description": "Failed to evaluate [value] : null not found",
+              "timestamp": 1794506143633
+            }
+          ],
+          "execution.type": [
+            {
+              "exceptionType": "java.lang.IllegalArgumentException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] found getter for requested type but rejected due to return type class com.netflix.spinnaker.orca.api.pipeline.models.ExecutionType - EL1021E: A problem occurred whilst attempting to access the property 'type': 'found getter for requested type but rejected due to return type class com.netflix.spinnaker.orca.api.pipeline.models.ExecutionType'",
+              "timestamp": 1794506143633
+            }
+          ],
+          "parameters.x > 5": [
+            {
+              "exceptionType": "java.lang.ClassCastException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap') - EL1013E: Cannot compare instances of class java.lang.String and class java.lang.Integer",
+              "timestamp": 1794506143639
+            }
+          ],
+          "map is {'a':1,'b':'two'}": [
+            {
+              "exceptionType": "org.springframework.core.convert.ConverterNotFoundException",
+              "level": "ERROR",
+              "description": "Failed to evaluate [value] No converter found capable of converting from type [java.util.CollectionsUnmodifiableMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.CollectionsUnmodifiableMap<?, ?> to java.lang.String",
+              "timestamp": 1794506143637
+            }
+          ]
+        },
+        "ref_core_output_map": {
+          "a": 1,
+          "b": "two"
+        },
+        "ref_failed_kept": "${undefinedThing}",
+        "ref_core_var_count": 147,
+        "ref_tojson_stage_outputs": "{\"a\":1,\"b\":\"two\"}"
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1794506143982,
+          "endTime": 1794506144097,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "2"
+      ]
+    },
+    {
+      "id": "01M78EDCQEHENCBBMJGN5ZZBFT",
+      "refId": "4",
+      "type": "webhook",
+      "name": "Send typed values",
+      "startTime": 1794506144233,
+      "endTime": 1794506144518,
+      "status": "SUCCEEDED",
+      "context": {
+        "expressionEvaluationSummary": {
+          "null": [
+            {
+              "description": "Failed to evaluate [wholeNull] : null not found",
+              "timestamp": 1794506144466,
+              "level": "INFO"
+            }
+          ],
+          "undefinedThing": [
+            {
+              "description": "Failed to evaluate [failed] : undefinedThing not found",
+              "timestamp": 1794506144469,
+              "level": "INFO"
+            }
+          ],
+          "m=map_literal": [
+            {
+              "description": "Failed to evaluate [mixedMap] No converter found capable of converting from type [java.util.LinkedHashMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.LinkedHashMap<?, ?> to java.lang.String",
+              "exceptionType": "org.springframework.core.convert.ConverterNotFoundException",
+              "timestamp": 1794506144470,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "webhook": {
+          "headers": {
+            "Server": "golden-sink/1 Python/3.12.16",
+            "Content-Length": "122",
+            "Date": "Thu, 12 Nov 2026 17:55:44 GMT",
+            "Content-Type": "application/json"
+          },
+          "statusCodeValue": 200,
+          "body": {
+            "path": "/hook/expr/typed",
+            "accepted": true,
+            "echo": {
+              "method": "POST",
+              "query": ""
+            },
+            "seq": 4749
+          },
+          "statusCode": "OK"
+        },
+        "method": "POST",
+        "payload": {
+          "wholeNull": "${null}",
+          "toIntParam": 42,
+          "mixedInt": "n=42",
+          "wholeInt": 42,
+          "wholeList": [
+            1,
+            2,
+            3
+          ],
+          "failed": "${undefinedThing}",
+          "nested": {
+            "flag": true,
+            "list": [
+              "changed",
+              42,
+              "lit"
+            ]
+          },
+          "mixedList": "l=1,2,3",
+          "mixedMap": "m=${map_literal}",
+          "param": "changed",
+          "wholeBool": true,
+          "wholeMap": {
+            "a": 1,
+            "b": "two"
+          },
+          "wholeFloat": 2.5
+        },
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/expr/typed",
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [wholeNull] : null not found",
+              "Failed to evaluate [failed] : undefinedThing not found",
+              "Failed to evaluate [mixedMap] No converter found capable of converting from type [java.util.LinkedHashMap<?, ?>] to type [java.lang.String] - EL1001E: Type conversion problem, cannot convert from java.util.LinkedHashMap<?, ?> to java.lang.String"
+            ]
+          }
+        }
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794506144301,
+          "endTime": 1794506144459,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "3"
+      ]
+    },
+    {
+      "id": "01M78EDCQETJJCKK7K7X6DEX27",
+      "refId": "5",
+      "type": "wait",
+      "name": "Wait with expression",
+      "startTime": 1794506144234,
+      "endTime": 1794506146534,
+      "status": "SUCCEEDED",
+      "context": {
+        "comments": "waited 2s for Golden App",
+        "waitTime": 2
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794506144296,
+          "endTime": 1794506146473,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "3"
+      ]
+    }
+  ],
+  "startTime": 1794506142685,
+  "endTime": 1794506146581,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "flag": "true",
+      "csv": "a,b,c",
+      "x": "42",
+      "name": "Golden App",
+      "ratio": "2.5",
+      "empty": ""
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": [],
+    "payload": {
+      "flag": true,
+      "k": "v",
+      "list": [
+        1,
+        2
+      ],
+      "n": 3
+    },
+    "customField": "custom"
+  },
+  "pipelineConfigId": "f06aeac8-dde7-4432-ae0a-e77363471c20",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

@@ -1,0 +1,31 @@
+# Legacy profile (Kubernetes 1.21, Argo Rollouts 1.4.1). Needs rootful Podman or Docker.
+# Istio 1.10 is not installable yet, so the targets list their components explicitly.
+schema: 1
+name: legacy
+clusters:
+  hub:      {profile: legacy, roles: [hub]}
+  target-a: {profile: legacy, roles: [target], components: [argo-rollouts]}
+  target-b: {profile: legacy, roles: [target], components: [argo-rollouts]}
+kubeconfigs:
+  - namespace: app
+    secret: target-kubeconfig
+    contexts: {target-a: target-a, target-b: target-b}
+    current_context: target-a
+expose:
+  - name: release-api
+    namespace: app
+    service: release-api
+    port: 8080
+    node_port: 30080
+    hostnames: [release-api.corp.test]
+  - name: rollouts-sink
+    namespace: app
+    service: rollouts-sink
+    port: 8080
+    node_port: 30090
+    hostnames: [rollouts-sink.corp.test]
+images:
+  - docker.io/library/python:3.12-alpine
+  - {ref: registry.k8s.io/kubectl:v1.31.14, roles: [hub]}
+target_setup:
+  - setup/rollouts-notifications.yaml

@@ -1,0 +1,12 @@
+# Billing's test environment: the hub runs the invoice worker, `east` runs the ledger probe.
+#   mockyard up
+#   mockyard kubectl hub -- apply -f k8s/invoice-worker.yaml
+schema: 1
+name: @PREFIX@-billing
+clusters:
+  hub: {profile: modern, roles: [hub], components: []}
+  east: {profile: modern, roles: [target], components: []}
+images:
+  - {ref: docker.io/library/python:3.12-alpine, clusters: [east]}
+target_setup:
+  - k8s/ledger-probe.yaml

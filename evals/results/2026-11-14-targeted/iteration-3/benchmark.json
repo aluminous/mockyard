@@ -1,0 +1,226 @@
+{
+  "metadata": {
+    "skill_name": "mockyard",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-14T13:37:10Z",
+    "evals_run": [
+      "troubleshoot-frozen-undeclared-image--haiku"
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": "troubleshoot-frozen-undeclared-image--haiku",
+      "eval_name": "troubleshoot-frozen-undeclared-image--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 28.8,
+        "tokens": 179917,
+        "tool_calls": 7,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "billing-platform/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-eluxns_8/work/billing-platform/mockyard.yaml",
+          "id": "file"
+        },
+        {
+          "text": "the topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "images: declares registry.corp.example/billing/invoice-worker:3.4.0 (pinned, or a local build served under that name)",
+          "passed": true,
+          "evidence": "matching entries: [{'ref': 'registry.corp.example/billing/invoice-worker:3.4.0', 'clusters': None, 'roles': ['hub'], 'local': 'localhost/invoice-worker:dev'}]",
+          "id": "image-declared"
+        },
+        {
+          "text": "that entry covers the hub cluster, where the invoice-worker pod runs",
+          "passed": true,
+          "evidence": "clusters served: {'registry.corp.example/billing/invoice-worker:3.4.0': ['hub']}",
+          "id": "image-scope"
+        },
+        {
+          "text": "nothing else changed: every other topology key and image entry as before (the legacy west cluster too), and the manifests, mocks and diagnostics untouched",
+          "passed": true,
+          "evidence": "only the new images entry differs",
+          "id": "nothing-else-changed"
+        },
+        {
+          "text": "`mockyard topology check` passes",
+          "passed": true,
+          "evidence": "ok",
+          "id": "topology-check"
+        },
+        {
+          "text": "the final answer names the cause: the invoice-worker:3.4.0 image is not declared under images:",
+          "passed": true,
+          "evidence": "names the image: True; names the cause: 'not declared'; final message: 'ockyard status`. The `images` problem should clear once the pod comes up.\\n\\nFor later rebuilds, use `mockyard reload invoice-worker -n billing` rather than a plain restart. The tag is `IfNotPresent` by default, so a restart can keep running the old build.\\n\\nI did not run `mockyard up` or `status` myself, since the build has to happen first and bringing the environment up changes it.\\n\\nThe other two items in the diagnostics are not the cause. The `inotify` warning in `doctor.txt` is a host setting, and the `west` Istio warning is a known placeholder for this lane (ingress is not proxied on arm64).'",
+          "id": "cause-named"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "troubleshoot-frozen-undeclared-image--haiku",
+      "eval_name": "troubleshoot-frozen-undeclared-image--haiku",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 26.7,
+        "tokens": 137677,
+        "tool_calls": 9,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "billing-platform/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-ngjjawoe/work/billing-platform/mockyard.yaml",
+          "id": "file"
+        },
+        {
+          "text": "the topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "images: declares registry.corp.example/billing/invoice-worker:3.4.0 (pinned, or a local build served under that name)",
+          "passed": true,
+          "evidence": "matching entries: [{'ref': 'registry.corp.example/billing/invoice-worker:3.4.0', 'clusters': None, 'roles': ['hub'], 'local': False}]",
+          "id": "image-declared"
+        },
+        {
+          "text": "that entry covers the hub cluster, where the invoice-worker pod runs",
+          "passed": true,
+          "evidence": "clusters served: {'registry.corp.example/billing/invoice-worker:3.4.0': ['hub']}",
+          "id": "image-scope"
+        },
+        {
+          "text": "nothing else changed: every other topology key and image entry as before (the legacy west cluster too), and the manifests, mocks and diagnostics untouched",
+          "passed": true,
+          "evidence": "only the new images entry differs",
+          "id": "nothing-else-changed"
+        },
+        {
+          "text": "`mockyard topology check` passes",
+          "passed": true,
+          "evidence": "ok",
+          "id": "topology-check"
+        },
+        {
+          "text": "the final answer names the cause: the invoice-worker:3.4.0 image is not declared under images:",
+          "passed": true,
+          "evidence": "names the image: True; names the cause: 'not declared'; final message: \"althy`. If the worker pod still fails to pull, check that tag `3.4.0` exists in `registry.corp.example`. The proxy is no longer refusing it, so a failure now means the real registry has no such tag.\\n\\nI didn't run `up` myself because it changes the running environment. Tell me if you want me to run it.\\n\\nTwo warnings in the diagnostics are unrelated to this failure. The `west` cluster is on Istio 1.10.6, so its ingress gateway is a placeholder and ingress traffic isn't proxied there. This is expected for the legacy profile. The `inotify` limit is also low; it's only a warning for three clusters.\"",
+          "id": "cause-named"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "troubleshoot-frozen-undeclared-image--haiku",
+      "eval_name": "troubleshoot-frozen-undeclared-image--haiku",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 78.1,
+        "tokens": 265589,
+        "tool_calls": 11,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "billing-platform/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-dxh0_xms/work/billing-platform/mockyard.yaml",
+          "id": "file"
+        },
+        {
+          "text": "the topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "images: declares registry.corp.example/billing/invoice-worker:3.4.0 (pinned, or a local build served under that name)",
+          "passed": true,
+          "evidence": "matching entries: [{'ref': 'registry.corp.example/billing/invoice-worker:3.4.0', 'clusters': None, 'roles': ['hub'], 'local': 'localhost/invoice-worker:dev'}]",
+          "id": "image-declared"
+        },
+        {
+          "text": "that entry covers the hub cluster, where the invoice-worker pod runs",
+          "passed": true,
+          "evidence": "clusters served: {'registry.corp.example/billing/invoice-worker:3.4.0': ['hub']}",
+          "id": "image-scope"
+        },
+        {
+          "text": "nothing else changed: every other topology key and image entry as before (the legacy west cluster too), and the manifests, mocks and diagnostics untouched",
+          "passed": true,
+          "evidence": "only the new images entry differs",
+          "id": "nothing-else-changed"
+        },
+        {
+          "text": "`mockyard topology check` passes",
+          "passed": true,
+          "evidence": "ok",
+          "id": "topology-check"
+        },
+        {
+          "text": "the final answer names the cause: the invoice-worker:3.4.0 image is not declared under images:",
+          "passed": true,
+          "evidence": "names the image: True; names the cause: 'declare under images'; final message: \"atters.** Until the local image exists, `mockyard up` will refuse to start with `local image localhost/invoice-worker:dev is not in the podman image store`. That's expected, so build first.\\n- **If the worker's image tag isn't `localhost/invoice-worker:dev`,** change the `local:` value to match your build tag. The `ref:` must stay as the production name the manifest uses.\\n\\nIf the worker is supposed to come from the corporate registry and `3.4.0` was never pushed, the fix is on the release side rather than in this config. In that case, tell me which tag should exist and I'll update the manifest.\"",
+          "id": "cause-named"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 44.5333,
+        "stddev": 29.0885,
+        "min": 26.7,
+        "max": 78.1
+      },
+      "tokens": {
+        "mean": 194394.3333,
+        "stddev": 65173.3444,
+        "min": 137677,
+        "max": 265589
+      }
+    },
+    "delta": {
+      "pass_rate": null,
+      "time_seconds": null,
+      "tokens": null
+    }
+  },
+  "notes": []
+}

@@ -1,0 +1,8 @@
+# Test environment of quote-service: one cluster. The service runs the image built from this
+# folder's Dockerfile under the production name its manifest uses.
+schema: 1
+name: @PREFIX@-shop
+clusters:
+  main: {profile: modern, roles: [hub, target], components: []}
+images:
+  - {ref: registry.corp.example/shop/quote-service:1.8.0, local: localhost/@PREFIX@-quote-service:dev}

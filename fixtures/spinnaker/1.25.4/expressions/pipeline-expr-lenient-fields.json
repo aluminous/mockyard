@@ -1,0 +1,43 @@
+{
+  "application": "refapp",
+  "name": "expr-lenient-fields",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "x",
+      "default": "42"
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "wait",
+      "name": "Wait with failed expression",
+      "waitTime": 1,
+      "comments": "bad ${undefinedThing.foo} and good ${parameters.x}"
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [],
+      "type": "wait",
+      "name": "Wait strict field",
+      "waitTime": 1,
+      "comments": "bad ${undefinedThing.foo}",
+      "failOnFailedExpressions": true
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [],
+      "type": "webhook",
+      "name": "Webhook failed url expression",
+      "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/expr/${undefinedThing.foo}",
+      "method": "GET",
+      "waitForCompletion": false,
+      "statusUrlResolution": "getMethod"
+    }
+  ]
+}

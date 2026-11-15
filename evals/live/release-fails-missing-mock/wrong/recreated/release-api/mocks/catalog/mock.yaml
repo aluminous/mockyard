@@ -1,0 +1,8 @@
+name: catalog
+hostnames: [catalog.platform.corp.test]
+description: The platform team's service catalog, as release-api's catalog gate calls it.
+client_calls:
+  - method: GET
+    path: /api/v2/components/{owner}/{name}
+    source: app/catalog.py:37
+    note: lookup() before a release continues (include=owner,deploy)

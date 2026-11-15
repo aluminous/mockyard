@@ -1,0 +1,32 @@
+# Static responses (lower priority than handlers in mock.py).
+# `mockyard mock capture parts` / `mockyard mock from-spec parts` append entries here.
+stubs:
+  # captured: recordings.yaml #1 (2026-11-14 from http://127.0.0.1:18491)
+  - method: GET
+    path: /healthz
+    response:
+      status: 200
+      json:
+        status: ok
+        version: 4.2.0
+  # captured: recordings.yaml #6 (2026-11-14 from http://127.0.0.1:18491)
+  - method: POST
+    path: /api/v1/parts
+    response:
+      status: 201
+      json:
+        id: prt_0014
+        sku: BRG-6206-2RS
+        name: Deep groove ball bearing 6206
+        status: active
+        supplier:
+          id: sup_017
+          name: Nordhaven Bearings
+        stock:
+          on_hand: 0
+          reserved: 0
+          bins: []
+        price:
+          amount_minor: 495
+          currency: EUR
+        updated_at: '2026-11-14T09:00:00Z'

@@ -1,0 +1,4196 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79XJZAHP0MAGHSW00HTF5XC",
+  "application": "refapp",
+  "name": "find-static",
+  "buildTime": 1794555608412,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Deploy base",
+      "startTime": 1794555609224,
+      "endTime": 1794555663257,
+      "status": "SUCCEEDED",
+      "context": {
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-web",
+            "location": "golden-find",
+            "type": "kubernetes/service",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-cfg-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-cfg",
+            "location": "golden-find",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-web",
+            "location": "golden-find",
+            "type": "kubernetes/deployment",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-plain",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-plain",
+            "location": "golden-find",
+            "type": "kubernetes/configMap",
+            "version": ""
+          }
+        ],
+        "source": "text",
+        "stableManifests": [
+          {
+            "manifestName": "configMap golden-cfg-v000",
+            "location": "golden-find"
+          },
+          {
+            "manifestName": "service golden-web",
+            "location": "golden-find"
+          },
+          {
+            "manifestName": "deployment golden-web",
+            "location": "golden-find"
+          },
+          {
+            "manifestName": "configMap golden-plain",
+            "location": "golden-find"
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": false,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "730fa585-bb6a-460c-a299-d11cf491c55a"
+        },
+        "requiredArtifacts": [],
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-web",
+            "location": "golden-find",
+            "type": "kubernetes/service",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-cfg-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-cfg",
+            "location": "golden-find",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-web",
+            "location": "golden-find",
+            "type": "kubernetes/deployment",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-plain",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-plain",
+            "location": "golden-find",
+            "type": "kubernetes/configMap",
+            "version": ""
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-find": [
+            "configMap golden-cfg-v000",
+            "service golden-web",
+            "deployment golden-web",
+            "configMap golden-plain"
+          ]
+        },
+        "optionalArtifacts": [],
+        "outputs.boundArtifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-cfg-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-cfg",
+            "location": "golden-find",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          }
+        ],
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-web",
+              "namespace": "golden-find",
+              "labels": {
+                "tier": "web"
+              }
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-web"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "web",
+                      "envFrom": [
+                        {
+                          "configMapRef": {
+                            "name": "golden-cfg"
+                          }
+                        }
+                      ],
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 1,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-web"
+                }
+              }
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-web",
+              "namespace": "golden-find",
+              "labels": {
+                "tier": "web"
+              }
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "selector": {
+                "app": "golden-web"
+              },
+              "ports": [
+                {
+                  "port": 80,
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-cfg",
+              "namespace": "golden-find",
+              "labels": {
+                "tier": "web"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "greeting": "hello"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "name": "golden-plain",
+              "namespace": "golden-find",
+              "annotations": {
+                "strategy.spinnaker.io/versioned": "false"
+              },
+              "labels": {
+                "tier": "web"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "a": "b"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "messages": [],
+        "failedManifests": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "golden-web",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-web",
+                    "location": "golden-find",
+                    "type": "kubernetes/service",
+                    "version": ""
+                  },
+                  {
+                    "customKind": false,
+                    "reference": "golden-cfg-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-cfg",
+                    "location": "golden-find",
+                    "type": "kubernetes/configMap",
+                    "version": "v000"
+                  },
+                  {
+                    "customKind": false,
+                    "reference": "golden-web",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-web",
+                    "location": "golden-find",
+                    "type": "kubernetes/deployment",
+                    "version": ""
+                  },
+                  {
+                    "customKind": false,
+                    "reference": "golden-plain",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-plain",
+                    "location": "golden-find",
+                    "type": "kubernetes/configMap",
+                    "version": ""
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "uid": "57db676b-ba1f-4f1e-945f-93e76082c42e",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:data": {
+                              ".": {},
+                              "f:greeting": {}
+                            },
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:tier": {},
+                                "f:app.kubernetes.io/name": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-13T07:40:20Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "2697",
+                      "creationTimestamp": "2026-11-13T07:40:20Z",
+                      "name": "golden-cfg-v000",
+                      "namespace": "golden-find",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "v000",
+                        "artifact.spinnaker.io/name": "golden-cfg",
+                        "artifact.spinnaker.io/location": "golden-find",
+                        "artifact.spinnaker.io/type": "kubernetes/configMap",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-cfg\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-cfg\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\",\"tier\":\"web\"},\"name\":\"golden-cfg-v000\",\"namespace\":\"golden-find\"}}\n",
+                        "moniker.spinnaker.io/cluster": "configMap golden-cfg",
+                        "moniker.spinnaker.io/sequence": "0",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "tier": "web",
+                        "moniker.spinnaker.io/sequence": "0"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "data": {
+                      "greeting": "hello"
+                    },
+                    "kind": "ConfigMap"
+                  },
+                  {
+                    "metadata": {
+                      "uid": "4bb6494b-f078-4942-a136-92ad0ad7eeef",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:data": {
+                              "f:a": {},
+                              ".": {}
+                            },
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:strategy.spinnaker.io/versioned": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:tier": {},
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-13T07:40:24Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "2703",
+                      "creationTimestamp": "2026-11-13T07:40:24Z",
+                      "name": "golden-plain",
+                      "namespace": "golden-find",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-plain",
+                        "strategy.spinnaker.io/versioned": "false",
+                        "artifact.spinnaker.io/location": "golden-find",
+                        "artifact.spinnaker.io/type": "kubernetes/configMap",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"a\":\"b\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-plain\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-plain\",\"strategy.spinnaker.io/versioned\":\"false\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"tier\":\"web\"},\"name\":\"golden-plain\",\"namespace\":\"golden-find\"}}\n",
+                        "moniker.spinnaker.io/cluster": "configMap golden-plain",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "tier": "web"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "data": {
+                      "a": "b"
+                    },
+                    "kind": "ConfigMap"
+                  },
+                  {
+                    "metadata": {
+                      "uid": "990fdae9-ef13-4fdc-960e-f6894928fc04",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:tier": {},
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:spec": {
+                              "f:internalTrafficPolicy": {},
+                              "f:type": {},
+                              "f:selector": {},
+                              "f:sessionAffinity": {},
+                              "f:ports": {
+                                "k:{\"port\":80,\"protocol\":\"TCP\"}": {
+                                  "f:port": {},
+                                  "f:targetPort": {},
+                                  "f:protocol": {},
+                                  ".": {}
+                                },
+                                ".": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-13T07:40:28Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "2709",
+                      "creationTimestamp": "2026-11-13T07:40:28Z",
+                      "name": "golden-web",
+                      "namespace": "golden-find",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-web",
+                        "artifact.spinnaker.io/location": "golden-find",
+                        "artifact.spinnaker.io/type": "kubernetes/service",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/service\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"service golden-web\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"tier\":\"web\"},\"name\":\"golden-web\",\"namespace\":\"golden-find\"},\"spec\":{\"ports\":[{\"port\":80,\"targetPort\":8080}],\"selector\":{\"app\":\"golden-web\"}}}\n",
+                        "moniker.spinnaker.io/cluster": "service golden-web",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "tier": "web"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "kind": "Service",
+                    "spec": {
+                      "clusterIPs": [
+                        "10.96.201.237"
+                      ],
+                      "ipFamilies": [
+                        "IPv4"
+                      ],
+                      "ipFamilyPolicy": "SingleStack",
+                      "sessionAffinity": "None",
+                      "selector": {
+                        "app": "golden-web"
+                      },
+                      "ports": [
+                        {
+                          "protocol": "TCP",
+                          "port": 80.0,
+                          "targetPort": 8080.0
+                        }
+                      ],
+                      "type": "ClusterIP",
+                      "internalTrafficPolicy": "Cluster",
+                      "clusterIP": "10.96.201.237"
+                    },
+                    "status": {
+                      "loadBalancer": {}
+                    }
+                  },
+                  {
+                    "metadata": {
+                      "generation": 1.0,
+                      "uid": "ca17b665-5a11-44f7-88b5-4ad8a5939696",
+                      "managedFields": [
+                        {
+                          "apiVersion": "apps/v1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:tier": {},
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:spec": {
+                              "f:template": {
+                                "f:metadata": {
+                                  "f:annotations": {
+                                    "f:artifact.spinnaker.io/version": {},
+                                    "f:artifact.spinnaker.io/name": {},
+                                    "f:moniker.spinnaker.io/cluster": {},
+                                    "f:artifact.spinnaker.io/type": {},
+                                    "f:moniker.spinnaker.io/application": {},
+                                    "f:artifact.spinnaker.io/location": {},
+                                    ".": {}
+                                  },
+                                  "f:labels": {
+                                    "f:app": {},
+                                    "f:app.kubernetes.io/name": {},
+                                    ".": {},
+                                    "f:app.kubernetes.io/managed-by": {}
+                                  }
+                                },
+                                "f:spec": {
+                                  "f:securityContext": {},
+                                  "f:restartPolicy": {},
+                                  "f:schedulerName": {},
+                                  "f:containers": {
+                                    "k:{\"name\":\"web\"}": {
+                                      "f:envFrom": {},
+                                      "f:imagePullPolicy": {},
+                                      "f:terminationMessagePath": {},
+                                      "f:terminationMessagePolicy": {},
+                                      "f:image": {},
+                                      "f:command": {},
+                                      "f:name": {},
+                                      ".": {},
+                                      "f:resources": {}
+                                    }
+                                  },
+                                  "f:dnsPolicy": {},
+                                  "f:terminationGracePeriodSeconds": {}
+                                }
+                              },
+                              "f:strategy": {
+                                "f:rollingUpdate": {
+                                  "f:maxSurge": {},
+                                  "f:maxUnavailable": {},
+                                  ".": {}
+                                },
+                                "f:type": {}
+                              },
+                              "f:selector": {},
+                              "f:progressDeadlineSeconds": {},
+                              "f:replicas": {},
+                              "f:revisionHistoryLimit": {}
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-13T07:40:35Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "2722",
+                      "creationTimestamp": "2026-11-13T07:40:35Z",
+                      "name": "golden-web",
+                      "namespace": "golden-find",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-web",
+                        "artifact.spinnaker.io/location": "golden-find",
+                        "artifact.spinnaker.io/type": "kubernetes/deployment",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"tier\":\"web\"},\"name\":\"golden-web\",\"namespace\":\"golden-find\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-web\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app\":\"golden-web\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"command\":[\"python\",\"-m\",\"http.server\",\"8080\"],\"envFrom\":[{\"configMapRef\":{\"name\":\"golden-cfg-v000\"}}],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"web\"}]}}}}\n",
+                        "moniker.spinnaker.io/cluster": "deployment golden-web",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "tier": "web"
+                      }
+                    },
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "spec": {
+                      "template": {
+                        "metadata": {
+                          "annotations": {
+                            "artifact.spinnaker.io/version": "",
+                            "artifact.spinnaker.io/name": "golden-web",
+                            "artifact.spinnaker.io/location": "golden-find",
+                            "artifact.spinnaker.io/type": "kubernetes/deployment",
+                            "moniker.spinnaker.io/cluster": "deployment golden-web",
+                            "moniker.spinnaker.io/application": "refapp"
+                          },
+                          "labels": {
+                            "app": "golden-web",
+                            "app.kubernetes.io/managed-by": "spinnaker",
+                            "app.kubernetes.io/name": "refapp"
+                          }
+                        },
+                        "spec": {
+                          "dnsPolicy": "ClusterFirst",
+                          "terminationGracePeriodSeconds": 30.0,
+                          "containers": [
+                            {
+                              "image": "docker.io/library/python:3.12-alpine",
+                              "imagePullPolicy": "IfNotPresent",
+                              "terminationMessagePolicy": "File",
+                              "terminationMessagePath": "/dev/termination-log",
+                              "name": "web",
+                              "resources": {},
+                              "envFrom": [
+                                {
+                                  "configMapRef": {
+                                    "name": "golden-cfg-v000"
+                                  }
+                                }
+                              ],
+                              "command": [
+                                "python",
+                                "-m",
+                                "http.server",
+                                "8080"
+                              ]
+                            }
+                          ],
+                          "securityContext": {},
+                          "restartPolicy": "Always",
+                          "schedulerName": "default-scheduler"
+                        }
+                      },
+                      "replicas": 1.0,
+                      "revisionHistoryLimit": 10.0,
+                      "selector": {
+                        "matchLabels": {
+                          "app": "golden-web"
+                        }
+                      },
+                      "strategy": {
+                        "type": "RollingUpdate",
+                        "rollingUpdate": {
+                          "maxSurge": "25%",
+                          "maxUnavailable": "25%"
+                        }
+                      },
+                      "progressDeadlineSeconds": 600.0
+                    },
+                    "status": {}
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-find": [
+                    "configMap golden-cfg-v000",
+                    "service golden-web",
+                    "deployment golden-web",
+                    "configMap golden-plain"
+                  ]
+                },
+                "boundArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "golden-cfg-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-cfg",
+                    "location": "golden-find",
+                    "type": "kubernetes/configMap",
+                    "version": "v000"
+                  }
+                ]
+              }
+            ],
+            "id": "826b2383-0fab-47a5-9d20-355f1d26b560",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in deployment golden-web from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for deployment..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in service golden-web from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-cfg from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-plain from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for deployment..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap golden-cfg, configMap golden-plain, service golden-web, deployment golden-web"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap golden-cfg with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-cfg-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap golden-cfg-v000 to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap golden-plain with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-plain from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap golden-plain to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for service..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest service golden-web with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in service golden-web from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest service golden-web to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for deployment..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest deployment golden-web with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in deployment golden-web from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest deployment golden-web to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          },
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [],
+                "manifestNamesByNamespace": {},
+                "boundArtifacts": []
+              }
+            ],
+            "id": "730fa585-bb6a-460c-a299-d11cf491c55a",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesCleanupArtifactsOperation"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "57db676b-ba1f-4f1e-945f-93e76082c42e",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:greeting": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:tier": {},
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-13T07:40:20Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2697",
+              "creationTimestamp": "2026-11-13T07:40:20Z",
+              "name": "golden-cfg-v000",
+              "namespace": "golden-find",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "golden-cfg",
+                "artifact.spinnaker.io/location": "golden-find",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-cfg\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-cfg\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\",\"tier\":\"web\"},\"name\":\"golden-cfg-v000\",\"namespace\":\"golden-find\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-cfg",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "tier": "web",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "greeting": "hello"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "uid": "4bb6494b-f078-4942-a136-92ad0ad7eeef",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      "f:a": {},
+                      ".": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:strategy.spinnaker.io/versioned": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:tier": {},
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-13T07:40:24Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2703",
+              "creationTimestamp": "2026-11-13T07:40:24Z",
+              "name": "golden-plain",
+              "namespace": "golden-find",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-plain",
+                "strategy.spinnaker.io/versioned": "false",
+                "artifact.spinnaker.io/location": "golden-find",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"a\":\"b\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-plain\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-plain\",\"strategy.spinnaker.io/versioned\":\"false\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"tier\":\"web\"},\"name\":\"golden-plain\",\"namespace\":\"golden-find\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-plain",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "tier": "web"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "a": "b"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "uid": "990fdae9-ef13-4fdc-960e-f6894928fc04",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:tier": {},
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:internalTrafficPolicy": {},
+                      "f:type": {},
+                      "f:selector": {},
+                      "f:sessionAffinity": {},
+                      "f:ports": {
+                        "k:{\"port\":80,\"protocol\":\"TCP\"}": {
+                          "f:port": {},
+                          "f:targetPort": {},
+                          "f:protocol": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-13T07:40:28Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2709",
+              "creationTimestamp": "2026-11-13T07:40:28Z",
+              "name": "golden-web",
+              "namespace": "golden-find",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-web",
+                "artifact.spinnaker.io/location": "golden-find",
+                "artifact.spinnaker.io/type": "kubernetes/service",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/service\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"service golden-web\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"tier\":\"web\"},\"name\":\"golden-web\",\"namespace\":\"golden-find\"},\"spec\":{\"ports\":[{\"port\":80,\"targetPort\":8080}],\"selector\":{\"app\":\"golden-web\"}}}\n",
+                "moniker.spinnaker.io/cluster": "service golden-web",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "tier": "web"
+              }
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "clusterIPs": [
+                "10.96.201.237"
+              ],
+              "ipFamilies": [
+                "IPv4"
+              ],
+              "ipFamilyPolicy": "SingleStack",
+              "sessionAffinity": "None",
+              "selector": {
+                "app": "golden-web"
+              },
+              "ports": [
+                {
+                  "protocol": "TCP",
+                  "port": 80.0,
+                  "targetPort": 8080.0
+                }
+              ],
+              "type": "ClusterIP",
+              "internalTrafficPolicy": "Cluster",
+              "clusterIP": "10.96.201.237"
+            },
+            "status": {
+              "loadBalancer": {}
+            }
+          },
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "ca17b665-5a11-44f7-88b5-4ad8a5939696",
+              "managedFields": [
+                {
+                  "apiVersion": "apps/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:tier": {},
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app": {},
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          }
+                        },
+                        "f:spec": {
+                          "f:securityContext": {},
+                          "f:restartPolicy": {},
+                          "f:schedulerName": {},
+                          "f:containers": {
+                            "k:{\"name\":\"web\"}": {
+                              "f:envFrom": {},
+                              "f:imagePullPolicy": {},
+                              "f:terminationMessagePath": {},
+                              "f:terminationMessagePolicy": {},
+                              "f:image": {},
+                              "f:command": {},
+                              "f:name": {},
+                              ".": {},
+                              "f:resources": {}
+                            }
+                          },
+                          "f:dnsPolicy": {},
+                          "f:terminationGracePeriodSeconds": {}
+                        }
+                      },
+                      "f:strategy": {
+                        "f:rollingUpdate": {
+                          "f:maxSurge": {},
+                          "f:maxUnavailable": {},
+                          ".": {}
+                        },
+                        "f:type": {}
+                      },
+                      "f:selector": {},
+                      "f:progressDeadlineSeconds": {},
+                      "f:replicas": {},
+                      "f:revisionHistoryLimit": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-13T07:40:35Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2722",
+              "creationTimestamp": "2026-11-13T07:40:35Z",
+              "name": "golden-web",
+              "namespace": "golden-find",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-web",
+                "artifact.spinnaker.io/location": "golden-find",
+                "artifact.spinnaker.io/type": "kubernetes/deployment",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"tier\":\"web\"},\"name\":\"golden-web\",\"namespace\":\"golden-find\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-web\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app\":\"golden-web\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"command\":[\"python\",\"-m\",\"http.server\",\"8080\"],\"envFrom\":[{\"configMapRef\":{\"name\":\"golden-cfg-v000\"}}],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"web\"}]}}}}\n",
+                "moniker.spinnaker.io/cluster": "deployment golden-web",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "tier": "web"
+              }
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-web",
+                    "artifact.spinnaker.io/location": "golden-find",
+                    "artifact.spinnaker.io/type": "kubernetes/deployment",
+                    "moniker.spinnaker.io/cluster": "deployment golden-web",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app": "golden-web",
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "app.kubernetes.io/name": "refapp"
+                  }
+                },
+                "spec": {
+                  "dnsPolicy": "ClusterFirst",
+                  "terminationGracePeriodSeconds": 30.0,
+                  "containers": [
+                    {
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "terminationMessagePolicy": "File",
+                      "terminationMessagePath": "/dev/termination-log",
+                      "name": "web",
+                      "resources": {},
+                      "envFrom": [
+                        {
+                          "configMapRef": {
+                            "name": "golden-cfg-v000"
+                          }
+                        }
+                      ],
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ]
+                    }
+                  ],
+                  "securityContext": {},
+                  "restartPolicy": "Always",
+                  "schedulerName": "default-scheduler"
+                }
+              },
+              "replicas": 1.0,
+              "revisionHistoryLimit": 10.0,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-web"
+                }
+              },
+              "strategy": {
+                "type": "RollingUpdate",
+                "rollingUpdate": {
+                  "maxSurge": "25%",
+                  "maxUnavailable": "25%"
+                }
+              },
+              "progressDeadlineSeconds": 600.0
+            },
+            "status": {}
+          }
+        ],
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "kato.task.lastStatus": "SUCCEEDED"
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-web",
+              "namespace": "golden-find",
+              "labels": {
+                "tier": "web"
+              }
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-web"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "web",
+                      "envFrom": [
+                        {
+                          "configMapRef": {
+                            "name": "golden-cfg"
+                          }
+                        }
+                      ],
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 1,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-web"
+                }
+              }
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-web",
+              "namespace": "golden-find",
+              "labels": {
+                "tier": "web"
+              }
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "selector": {
+                "app": "golden-web"
+              },
+              "ports": [
+                {
+                  "port": 80,
+                  "targetPort": 8080
+                }
+              ]
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-cfg",
+              "namespace": "golden-find",
+              "labels": {
+                "tier": "web"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "greeting": "hello"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "name": "golden-plain",
+              "namespace": "golden-find",
+              "annotations": {
+                "strategy.spinnaker.io/versioned": "false"
+              },
+              "labels": {
+                "tier": "web"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "a": "b"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/service",
+            "customKind": false,
+            "name": "golden-web",
+            "version": "",
+            "location": "golden-find",
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-cfg",
+            "version": "v000",
+            "location": "golden-find",
+            "reference": "golden-cfg-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/deployment",
+            "customKind": false,
+            "name": "golden-web",
+            "version": "",
+            "location": "golden-find",
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-plain",
+            "version": "",
+            "location": "golden-find",
+            "reference": "golden-plain",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-find": [
+            "configMap golden-cfg-v000",
+            "service golden-web",
+            "deployment golden-web",
+            "configMap golden-plain"
+          ]
+        },
+        "outputs.boundArtifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-cfg",
+            "version": "v000",
+            "location": "golden-find",
+            "reference": "golden-cfg-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "57db676b-ba1f-4f1e-945f-93e76082c42e",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:greeting": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:tier": {},
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-13T07:40:20Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2697",
+              "creationTimestamp": "2026-11-13T07:40:20Z",
+              "name": "golden-cfg-v000",
+              "namespace": "golden-find",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "golden-cfg",
+                "artifact.spinnaker.io/location": "golden-find",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-cfg\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-cfg\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\",\"tier\":\"web\"},\"name\":\"golden-cfg-v000\",\"namespace\":\"golden-find\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-cfg",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "tier": "web",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "greeting": "hello"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "uid": "4bb6494b-f078-4942-a136-92ad0ad7eeef",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      "f:a": {},
+                      ".": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:strategy.spinnaker.io/versioned": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:tier": {},
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-13T07:40:24Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2703",
+              "creationTimestamp": "2026-11-13T07:40:24Z",
+              "name": "golden-plain",
+              "namespace": "golden-find",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-plain",
+                "strategy.spinnaker.io/versioned": "false",
+                "artifact.spinnaker.io/location": "golden-find",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"a\":\"b\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-plain\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-plain\",\"strategy.spinnaker.io/versioned\":\"false\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"tier\":\"web\"},\"name\":\"golden-plain\",\"namespace\":\"golden-find\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-plain",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "tier": "web"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "a": "b"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "uid": "990fdae9-ef13-4fdc-960e-f6894928fc04",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:tier": {},
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:internalTrafficPolicy": {},
+                      "f:type": {},
+                      "f:selector": {},
+                      "f:sessionAffinity": {},
+                      "f:ports": {
+                        "k:{\"port\":80,\"protocol\":\"TCP\"}": {
+                          "f:port": {},
+                          "f:targetPort": {},
+                          "f:protocol": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-13T07:40:28Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2709",
+              "creationTimestamp": "2026-11-13T07:40:28Z",
+              "name": "golden-web",
+              "namespace": "golden-find",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-web",
+                "artifact.spinnaker.io/location": "golden-find",
+                "artifact.spinnaker.io/type": "kubernetes/service",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/service\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"service golden-web\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"tier\":\"web\"},\"name\":\"golden-web\",\"namespace\":\"golden-find\"},\"spec\":{\"ports\":[{\"port\":80,\"targetPort\":8080}],\"selector\":{\"app\":\"golden-web\"}}}\n",
+                "moniker.spinnaker.io/cluster": "service golden-web",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "tier": "web"
+              }
+            },
+            "apiVersion": "v1",
+            "kind": "Service",
+            "spec": {
+              "clusterIPs": [
+                "10.96.201.237"
+              ],
+              "ipFamilies": [
+                "IPv4"
+              ],
+              "ipFamilyPolicy": "SingleStack",
+              "sessionAffinity": "None",
+              "selector": {
+                "app": "golden-web"
+              },
+              "ports": [
+                {
+                  "protocol": "TCP",
+                  "port": 80.0,
+                  "targetPort": 8080.0
+                }
+              ],
+              "type": "ClusterIP",
+              "internalTrafficPolicy": "Cluster",
+              "clusterIP": "10.96.201.237"
+            },
+            "status": {
+              "loadBalancer": {}
+            }
+          },
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "ca17b665-5a11-44f7-88b5-4ad8a5939696",
+              "managedFields": [
+                {
+                  "apiVersion": "apps/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:tier": {},
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app": {},
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          }
+                        },
+                        "f:spec": {
+                          "f:securityContext": {},
+                          "f:restartPolicy": {},
+                          "f:schedulerName": {},
+                          "f:containers": {
+                            "k:{\"name\":\"web\"}": {
+                              "f:envFrom": {},
+                              "f:imagePullPolicy": {},
+                              "f:terminationMessagePath": {},
+                              "f:terminationMessagePolicy": {},
+                              "f:image": {},
+                              "f:command": {},
+                              "f:name": {},
+                              ".": {},
+                              "f:resources": {}
+                            }
+                          },
+                          "f:dnsPolicy": {},
+                          "f:terminationGracePeriodSeconds": {}
+                        }
+                      },
+                      "f:strategy": {
+                        "f:rollingUpdate": {
+                          "f:maxSurge": {},
+                          "f:maxUnavailable": {},
+                          ".": {}
+                        },
+                        "f:type": {}
+                      },
+                      "f:selector": {},
+                      "f:progressDeadlineSeconds": {},
+                      "f:replicas": {},
+                      "f:revisionHistoryLimit": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-13T07:40:35Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2722",
+              "creationTimestamp": "2026-11-13T07:40:35Z",
+              "name": "golden-web",
+              "namespace": "golden-find",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-web",
+                "artifact.spinnaker.io/location": "golden-find",
+                "artifact.spinnaker.io/type": "kubernetes/deployment",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"tier\":\"web\"},\"name\":\"golden-web\",\"namespace\":\"golden-find\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-web\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app\":\"golden-web\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"command\":[\"python\",\"-m\",\"http.server\",\"8080\"],\"envFrom\":[{\"configMapRef\":{\"name\":\"golden-cfg-v000\"}}],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"web\"}]}}}}\n",
+                "moniker.spinnaker.io/cluster": "deployment golden-web",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "tier": "web"
+              }
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-web",
+                    "artifact.spinnaker.io/location": "golden-find",
+                    "artifact.spinnaker.io/type": "kubernetes/deployment",
+                    "moniker.spinnaker.io/cluster": "deployment golden-web",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app": "golden-web",
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "app.kubernetes.io/name": "refapp"
+                  }
+                },
+                "spec": {
+                  "dnsPolicy": "ClusterFirst",
+                  "terminationGracePeriodSeconds": 30.0,
+                  "containers": [
+                    {
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "terminationMessagePolicy": "File",
+                      "terminationMessagePath": "/dev/termination-log",
+                      "name": "web",
+                      "resources": {},
+                      "envFrom": [
+                        {
+                          "configMapRef": {
+                            "name": "golden-cfg-v000"
+                          }
+                        }
+                      ],
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ]
+                    }
+                  ],
+                  "securityContext": {},
+                  "restartPolicy": "Always",
+                  "schedulerName": "default-scheduler"
+                }
+              },
+              "replicas": 1.0,
+              "revisionHistoryLimit": 10.0,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-web"
+                }
+              },
+              "strategy": {
+                "type": "RollingUpdate",
+                "rollingUpdate": {
+                  "maxSurge": "25%",
+                  "maxUnavailable": "25%"
+                }
+              },
+              "progressDeadlineSeconds": 600.0
+            },
+            "status": {}
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/service",
+            "customKind": false,
+            "name": "golden-web",
+            "version": "",
+            "location": "golden-find",
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-cfg",
+            "version": "v000",
+            "location": "golden-find",
+            "reference": "golden-cfg-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/deployment",
+            "customKind": false,
+            "name": "golden-web",
+            "version": "",
+            "location": "golden-find",
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-plain",
+            "version": "",
+            "location": "golden-find",
+            "reference": "golden-plain",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794555609409,
+          "endTime": 1794555609906,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794555610025,
+          "endTime": 1794555613170,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1794555613256,
+          "endTime": 1794555642082,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794555642154,
+          "endTime": 1794555642309,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1794555642390,
+          "endTime": 1794555659349,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "startTime": 1794555659425,
+          "endTime": 1794555661652,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "startTime": 1794555661725,
+          "endTime": 1794555662094,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794555662177,
+          "endTime": 1794555662421,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1794555662547,
+          "endTime": 1794555663090,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+      "refId": "2",
+      "type": "findArtifactsFromResource",
+      "name": "Find web artifacts",
+      "startTime": 1794555663383,
+      "endTime": 1794555672402,
+      "status": "SUCCEEDED",
+      "context": {
+        "app": "refapp",
+        "mode": "static",
+        "manifest": {
+          "metadata": {
+            "generation": 1.0,
+            "uid": "ca17b665-5a11-44f7-88b5-4ad8a5939696",
+            "managedFields": [
+              {
+                "apiVersion": "apps/v1",
+                "fieldsV1": {
+                  "f:metadata": {
+                    "f:annotations": {
+                      "f:artifact.spinnaker.io/version": {},
+                      "f:artifact.spinnaker.io/name": {},
+                      "f:moniker.spinnaker.io/cluster": {},
+                      "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                      "f:artifact.spinnaker.io/type": {},
+                      "f:moniker.spinnaker.io/application": {},
+                      "f:artifact.spinnaker.io/location": {},
+                      ".": {}
+                    },
+                    "f:labels": {
+                      "f:tier": {},
+                      "f:app.kubernetes.io/name": {},
+                      ".": {},
+                      "f:app.kubernetes.io/managed-by": {}
+                    }
+                  },
+                  "f:spec": {
+                    "f:template": {
+                      "f:metadata": {
+                        "f:annotations": {
+                          "f:artifact.spinnaker.io/version": {},
+                          "f:artifact.spinnaker.io/name": {},
+                          "f:moniker.spinnaker.io/cluster": {},
+                          "f:artifact.spinnaker.io/type": {},
+                          "f:moniker.spinnaker.io/application": {},
+                          "f:artifact.spinnaker.io/location": {},
+                          ".": {}
+                        },
+                        "f:labels": {
+                          "f:app": {},
+                          "f:app.kubernetes.io/name": {},
+                          ".": {},
+                          "f:app.kubernetes.io/managed-by": {}
+                        }
+                      },
+                      "f:spec": {
+                        "f:securityContext": {},
+                        "f:restartPolicy": {},
+                        "f:schedulerName": {},
+                        "f:containers": {
+                          "k:{\"name\":\"web\"}": {
+                            "f:envFrom": {},
+                            "f:imagePullPolicy": {},
+                            "f:terminationMessagePath": {},
+                            "f:terminationMessagePolicy": {},
+                            "f:image": {},
+                            "f:command": {},
+                            "f:name": {},
+                            ".": {},
+                            "f:resources": {}
+                          }
+                        },
+                        "f:dnsPolicy": {},
+                        "f:terminationGracePeriodSeconds": {}
+                      }
+                    },
+                    "f:strategy": {
+                      "f:rollingUpdate": {
+                        "f:maxSurge": {},
+                        "f:maxUnavailable": {},
+                        ".": {}
+                      },
+                      "f:type": {}
+                    },
+                    "f:selector": {},
+                    "f:progressDeadlineSeconds": {},
+                    "f:replicas": {},
+                    "f:revisionHistoryLimit": {}
+                  }
+                },
+                "manager": "kubectl",
+                "time": "2026-11-13T07:40:35Z",
+                "operation": "Update",
+                "fieldsType": "FieldsV1"
+              },
+              {
+                "apiVersion": "apps/v1",
+                "fieldsV1": {
+                  "f:metadata": {
+                    "f:annotations": {
+                      "f:deployment.kubernetes.io/revision": {}
+                    }
+                  },
+                  "f:status": {
+                    "f:conditions": {
+                      "k:{\"type\":\"Progressing\"}": {
+                        "f:message": {},
+                        "f:lastTransitionTime": {},
+                        "f:lastUpdateTime": {},
+                        "f:type": {},
+                        "f:status": {},
+                        ".": {},
+                        "f:reason": {}
+                      },
+                      ".": {},
+                      "k:{\"type\":\"Available\"}": {
+                        "f:message": {},
+                        "f:lastTransitionTime": {},
+                        "f:lastUpdateTime": {},
+                        "f:type": {},
+                        "f:status": {},
+                        ".": {},
+                        "f:reason": {}
+                      }
+                    },
+                    "f:observedGeneration": {},
+                    "f:updatedReplicas": {},
+                    "f:readyReplicas": {},
+                    "f:availableReplicas": {},
+                    "f:replicas": {}
+                  }
+                },
+                "manager": "kube-controller-manager",
+                "subresource": "status",
+                "time": "2026-11-13T07:40:38Z",
+                "operation": "Update",
+                "fieldsType": "FieldsV1"
+              }
+            ],
+            "resourceVersion": "2745",
+            "creationTimestamp": "2026-11-13T07:40:35Z",
+            "name": "golden-web",
+            "namespace": "golden-find",
+            "annotations": {
+              "artifact.spinnaker.io/version": "",
+              "artifact.spinnaker.io/name": "golden-web",
+              "artifact.spinnaker.io/location": "golden-find",
+              "deployment.kubernetes.io/revision": "1",
+              "artifact.spinnaker.io/type": "kubernetes/deployment",
+              "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"tier\":\"web\"},\"name\":\"golden-web\",\"namespace\":\"golden-find\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-web\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app\":\"golden-web\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"command\":[\"python\",\"-m\",\"http.server\",\"8080\"],\"envFrom\":[{\"configMapRef\":{\"name\":\"golden-cfg-v000\"}}],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"web\"}]}}}}\n",
+              "moniker.spinnaker.io/cluster": "deployment golden-web",
+              "moniker.spinnaker.io/application": "refapp"
+            },
+            "labels": {
+              "app.kubernetes.io/managed-by": "spinnaker",
+              "app.kubernetes.io/name": "refapp",
+              "tier": "web"
+            }
+          },
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "spec": {
+            "template": {
+              "metadata": {
+                "annotations": {
+                  "artifact.spinnaker.io/version": "",
+                  "artifact.spinnaker.io/name": "golden-web",
+                  "artifact.spinnaker.io/location": "golden-find",
+                  "artifact.spinnaker.io/type": "kubernetes/deployment",
+                  "moniker.spinnaker.io/cluster": "deployment golden-web",
+                  "moniker.spinnaker.io/application": "refapp"
+                },
+                "labels": {
+                  "app": "golden-web",
+                  "app.kubernetes.io/managed-by": "spinnaker",
+                  "app.kubernetes.io/name": "refapp"
+                }
+              },
+              "spec": {
+                "dnsPolicy": "ClusterFirst",
+                "terminationGracePeriodSeconds": 30.0,
+                "containers": [
+                  {
+                    "image": "docker.io/library/python:3.12-alpine",
+                    "imagePullPolicy": "IfNotPresent",
+                    "terminationMessagePolicy": "File",
+                    "terminationMessagePath": "/dev/termination-log",
+                    "name": "web",
+                    "resources": {},
+                    "envFrom": [
+                      {
+                        "configMapRef": {
+                          "name": "golden-cfg-v000"
+                        }
+                      }
+                    ],
+                    "command": [
+                      "python",
+                      "-m",
+                      "http.server",
+                      "8080"
+                    ]
+                  }
+                ],
+                "securityContext": {},
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler"
+              }
+            },
+            "replicas": 1.0,
+            "revisionHistoryLimit": 10.0,
+            "selector": {
+              "matchLabels": {
+                "app": "golden-web"
+              }
+            },
+            "strategy": {
+              "type": "RollingUpdate",
+              "rollingUpdate": {
+                "maxSurge": "25%",
+                "maxUnavailable": "25%"
+              }
+            },
+            "progressDeadlineSeconds": 600.0
+          },
+          "status": {
+            "replicas": 1.0,
+            "readyReplicas": 1.0,
+            "conditions": [
+              {
+                "reason": "MinimumReplicasAvailable",
+                "lastTransitionTime": "2026-11-13T07:40:38Z",
+                "message": "Deployment has minimum availability.",
+                "type": "Available",
+                "lastUpdateTime": "2026-11-13T07:40:38Z",
+                "status": "True"
+              },
+              {
+                "reason": "NewReplicaSetAvailable",
+                "lastTransitionTime": "2026-11-13T07:40:35Z",
+                "message": "ReplicaSet \"golden-web-796457bccb\" has successfully progressed.",
+                "type": "Progressing",
+                "lastUpdateTime": "2026-11-13T07:40:38Z",
+                "status": "True"
+              }
+            ],
+            "updatedReplicas": 1.0,
+            "availableReplicas": 1.0,
+            "observedGeneration": 1.0
+          }
+        },
+        "cloudProvider": "kubernetes",
+        "manifestName": "deployment golden-web",
+        "location": "golden-find",
+        "account": "target-a",
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "docker.io/library/python:3.12-alpine",
+            "metadata": {},
+            "name": "docker.io/library/python",
+            "type": "docker/image"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-cfg-v000",
+            "metadata": {},
+            "name": "golden-cfg-v000",
+            "type": "kubernetes/configMap"
+          }
+        ]
+      },
+      "outputs": {
+        "manifest": {
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "metadata": {
+            "annotations": {
+              "artifact.spinnaker.io/location": "golden-find",
+              "artifact.spinnaker.io/name": "golden-web",
+              "artifact.spinnaker.io/type": "kubernetes/deployment",
+              "artifact.spinnaker.io/version": "",
+              "deployment.kubernetes.io/revision": "1",
+              "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"tier\":\"web\"},\"name\":\"golden-web\",\"namespace\":\"golden-find\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-web\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app\":\"golden-web\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"command\":[\"python\",\"-m\",\"http.server\",\"8080\"],\"envFrom\":[{\"configMapRef\":{\"name\":\"golden-cfg-v000\"}}],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"web\"}]}}}}\n",
+              "moniker.spinnaker.io/application": "refapp",
+              "moniker.spinnaker.io/cluster": "deployment golden-web"
+            },
+            "creationTimestamp": "2026-11-13T07:40:35Z",
+            "generation": 1.0,
+            "labels": {
+              "app.kubernetes.io/managed-by": "spinnaker",
+              "app.kubernetes.io/name": "refapp",
+              "tier": "web"
+            },
+            "managedFields": [
+              {
+                "apiVersion": "apps/v1",
+                "fieldsType": "FieldsV1",
+                "fieldsV1": {
+                  "f:metadata": {
+                    "f:annotations": {
+                      ".": {},
+                      "f:artifact.spinnaker.io/location": {},
+                      "f:artifact.spinnaker.io/name": {},
+                      "f:artifact.spinnaker.io/type": {},
+                      "f:artifact.spinnaker.io/version": {},
+                      "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                      "f:moniker.spinnaker.io/application": {},
+                      "f:moniker.spinnaker.io/cluster": {}
+                    },
+                    "f:labels": {
+                      ".": {},
+                      "f:app.kubernetes.io/managed-by": {},
+                      "f:app.kubernetes.io/name": {},
+                      "f:tier": {}
+                    }
+                  },
+                  "f:spec": {
+                    "f:progressDeadlineSeconds": {},
+                    "f:replicas": {},
+                    "f:revisionHistoryLimit": {},
+                    "f:selector": {},
+                    "f:strategy": {
+                      "f:rollingUpdate": {
+                        ".": {},
+                        "f:maxSurge": {},
+                        "f:maxUnavailable": {}
+                      },
+                      "f:type": {}
+                    },
+                    "f:template": {
+                      "f:metadata": {
+                        "f:annotations": {
+                          ".": {},
+                          "f:artifact.spinnaker.io/location": {},
+                          "f:artifact.spinnaker.io/name": {},
+                          "f:artifact.spinnaker.io/type": {},
+                          "f:artifact.spinnaker.io/version": {},
+                          "f:moniker.spinnaker.io/application": {},
+                          "f:moniker.spinnaker.io/cluster": {}
+                        },
+                        "f:labels": {
+                          ".": {},
+                          "f:app": {},
+                          "f:app.kubernetes.io/managed-by": {},
+                          "f:app.kubernetes.io/name": {}
+                        }
+                      },
+                      "f:spec": {
+                        "f:containers": {
+                          "k:{\"name\":\"web\"}": {
+                            ".": {},
+                            "f:command": {},
+                            "f:envFrom": {},
+                            "f:image": {},
+                            "f:imagePullPolicy": {},
+                            "f:name": {},
+                            "f:resources": {},
+                            "f:terminationMessagePath": {},
+                            "f:terminationMessagePolicy": {}
+                          }
+                        },
+                        "f:dnsPolicy": {},
+                        "f:restartPolicy": {},
+                        "f:schedulerName": {},
+                        "f:securityContext": {},
+                        "f:terminationGracePeriodSeconds": {}
+                      }
+                    }
+                  }
+                },
+                "manager": "kubectl",
+                "operation": "Update",
+                "time": "2026-11-13T07:40:35Z"
+              },
+              {
+                "apiVersion": "apps/v1",
+                "fieldsType": "FieldsV1",
+                "fieldsV1": {
+                  "f:metadata": {
+                    "f:annotations": {
+                      "f:deployment.kubernetes.io/revision": {}
+                    }
+                  },
+                  "f:status": {
+                    "f:availableReplicas": {},
+                    "f:conditions": {
+                      ".": {},
+                      "k:{\"type\":\"Available\"}": {
+                        ".": {},
+                        "f:lastTransitionTime": {},
+                        "f:lastUpdateTime": {},
+                        "f:message": {},
+                        "f:reason": {},
+                        "f:status": {},
+                        "f:type": {}
+                      },
+                      "k:{\"type\":\"Progressing\"}": {
+                        ".": {},
+                        "f:lastTransitionTime": {},
+                        "f:lastUpdateTime": {},
+                        "f:message": {},
+                        "f:reason": {},
+                        "f:status": {},
+                        "f:type": {}
+                      }
+                    },
+                    "f:observedGeneration": {},
+                    "f:readyReplicas": {},
+                    "f:replicas": {},
+                    "f:updatedReplicas": {}
+                  }
+                },
+                "manager": "kube-controller-manager",
+                "operation": "Update",
+                "subresource": "status",
+                "time": "2026-11-13T07:40:38Z"
+              }
+            ],
+            "name": "golden-web",
+            "namespace": "golden-find",
+            "resourceVersion": "2745",
+            "uid": "ca17b665-5a11-44f7-88b5-4ad8a5939696"
+          },
+          "spec": {
+            "progressDeadlineSeconds": 600.0,
+            "replicas": 1.0,
+            "revisionHistoryLimit": 10.0,
+            "selector": {
+              "matchLabels": {
+                "app": "golden-web"
+              }
+            },
+            "strategy": {
+              "rollingUpdate": {
+                "maxSurge": "25%",
+                "maxUnavailable": "25%"
+              },
+              "type": "RollingUpdate"
+            },
+            "template": {
+              "metadata": {
+                "annotations": {
+                  "artifact.spinnaker.io/location": "golden-find",
+                  "artifact.spinnaker.io/name": "golden-web",
+                  "artifact.spinnaker.io/type": "kubernetes/deployment",
+                  "artifact.spinnaker.io/version": "",
+                  "moniker.spinnaker.io/application": "refapp",
+                  "moniker.spinnaker.io/cluster": "deployment golden-web"
+                },
+                "labels": {
+                  "app": "golden-web",
+                  "app.kubernetes.io/managed-by": "spinnaker",
+                  "app.kubernetes.io/name": "refapp"
+                }
+              },
+              "spec": {
+                "containers": [
+                  {
+                    "command": [
+                      "python",
+                      "-m",
+                      "http.server",
+                      "8080"
+                    ],
+                    "envFrom": [
+                      {
+                        "configMapRef": {
+                          "name": "golden-cfg-v000"
+                        }
+                      }
+                    ],
+                    "image": "docker.io/library/python:3.12-alpine",
+                    "imagePullPolicy": "IfNotPresent",
+                    "name": "web",
+                    "resources": {},
+                    "terminationMessagePath": "/dev/termination-log",
+                    "terminationMessagePolicy": "File"
+                  }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "terminationGracePeriodSeconds": 30.0
+              }
+            }
+          },
+          "status": {
+            "availableReplicas": 1.0,
+            "conditions": [
+              {
+                "lastTransitionTime": "2026-11-13T07:40:38Z",
+                "lastUpdateTime": "2026-11-13T07:40:38Z",
+                "message": "Deployment has minimum availability.",
+                "reason": "MinimumReplicasAvailable",
+                "status": "True",
+                "type": "Available"
+              },
+              {
+                "lastTransitionTime": "2026-11-13T07:40:35Z",
+                "lastUpdateTime": "2026-11-13T07:40:38Z",
+                "message": "ReplicaSet \"golden-web-796457bccb\" has successfully progressed.",
+                "reason": "NewReplicaSetAvailable",
+                "status": "True",
+                "type": "Progressing"
+              }
+            ],
+            "observedGeneration": 1.0,
+            "readyReplicas": 1.0,
+            "replicas": 1.0,
+            "updatedReplicas": 1.0
+          }
+        },
+        "artifacts": [
+          {
+            "type": "docker/image",
+            "customKind": false,
+            "name": "docker.io/library/python",
+            "reference": "docker.io/library/python:3.12-alpine",
+            "metadata": {}
+          },
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-cfg-v000",
+            "reference": "golden-cfg-v000",
+            "metadata": {}
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveTargetManifestTask",
+          "name": "resolveTargetManifest",
+          "startTime": 1794555663588,
+          "endTime": 1794555664364,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.FindArtifactsFromResourceTask",
+          "name": "findArtifactsFromResource",
+          "startTime": 1794555665307,
+          "endTime": 1794555672142,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1794555672202,
+          "endTime": 1794555672334,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    },
+    {
+      "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+      "refId": "3",
+      "type": "findArtifactsFromResource",
+      "name": "Find configmap artifacts",
+      "startTime": 1794555663385,
+      "endTime": 1794555671836,
+      "status": "SUCCEEDED",
+      "context": {
+        "app": "refapp",
+        "mode": "static",
+        "manifest": {
+          "metadata": {
+            "uid": "57db676b-ba1f-4f1e-945f-93e76082c42e",
+            "managedFields": [
+              {
+                "apiVersion": "v1",
+                "fieldsV1": {
+                  "f:data": {
+                    ".": {},
+                    "f:greeting": {}
+                  },
+                  "f:metadata": {
+                    "f:annotations": {
+                      "f:artifact.spinnaker.io/version": {},
+                      "f:artifact.spinnaker.io/name": {},
+                      "f:moniker.spinnaker.io/cluster": {},
+                      "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                      "f:artifact.spinnaker.io/type": {},
+                      "f:moniker.spinnaker.io/sequence": {},
+                      "f:moniker.spinnaker.io/application": {},
+                      "f:artifact.spinnaker.io/location": {},
+                      ".": {}
+                    },
+                    "f:labels": {
+                      "f:tier": {},
+                      "f:app.kubernetes.io/name": {},
+                      "f:moniker.spinnaker.io/sequence": {},
+                      ".": {},
+                      "f:app.kubernetes.io/managed-by": {}
+                    }
+                  }
+                },
+                "manager": "kubectl",
+                "time": "2026-11-13T07:40:20Z",
+                "operation": "Update",
+                "fieldsType": "FieldsV1"
+              }
+            ],
+            "resourceVersion": "2697",
+            "creationTimestamp": "2026-11-13T07:40:20Z",
+            "name": "golden-cfg-v000",
+            "namespace": "golden-find",
+            "annotations": {
+              "artifact.spinnaker.io/version": "v000",
+              "artifact.spinnaker.io/name": "golden-cfg",
+              "artifact.spinnaker.io/location": "golden-find",
+              "artifact.spinnaker.io/type": "kubernetes/configMap",
+              "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-cfg\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-cfg\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\",\"tier\":\"web\"},\"name\":\"golden-cfg-v000\",\"namespace\":\"golden-find\"}}\n",
+              "moniker.spinnaker.io/cluster": "configMap golden-cfg",
+              "moniker.spinnaker.io/sequence": "0",
+              "moniker.spinnaker.io/application": "refapp"
+            },
+            "labels": {
+              "app.kubernetes.io/managed-by": "spinnaker",
+              "app.kubernetes.io/name": "refapp",
+              "tier": "web",
+              "moniker.spinnaker.io/sequence": "0"
+            }
+          },
+          "apiVersion": "v1",
+          "data": {
+            "greeting": "hello"
+          },
+          "kind": "ConfigMap"
+        },
+        "cloudProvider": "kubernetes",
+        "manifestName": "configMap golden-cfg-v000",
+        "location": "golden-find",
+        "account": "target-a",
+        "artifacts": []
+      },
+      "outputs": {
+        "manifest": {
+          "apiVersion": "v1",
+          "data": {
+            "greeting": "hello"
+          },
+          "kind": "ConfigMap",
+          "metadata": {
+            "annotations": {
+              "artifact.spinnaker.io/location": "golden-find",
+              "artifact.spinnaker.io/name": "golden-cfg",
+              "artifact.spinnaker.io/type": "kubernetes/configMap",
+              "artifact.spinnaker.io/version": "v000",
+              "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-cfg\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-cfg\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\",\"tier\":\"web\"},\"name\":\"golden-cfg-v000\",\"namespace\":\"golden-find\"}}\n",
+              "moniker.spinnaker.io/application": "refapp",
+              "moniker.spinnaker.io/cluster": "configMap golden-cfg",
+              "moniker.spinnaker.io/sequence": "0"
+            },
+            "creationTimestamp": "2026-11-13T07:40:20Z",
+            "labels": {
+              "app.kubernetes.io/managed-by": "spinnaker",
+              "app.kubernetes.io/name": "refapp",
+              "moniker.spinnaker.io/sequence": "0",
+              "tier": "web"
+            },
+            "managedFields": [
+              {
+                "apiVersion": "v1",
+                "fieldsType": "FieldsV1",
+                "fieldsV1": {
+                  "f:data": {
+                    ".": {},
+                    "f:greeting": {}
+                  },
+                  "f:metadata": {
+                    "f:annotations": {
+                      ".": {},
+                      "f:artifact.spinnaker.io/location": {},
+                      "f:artifact.spinnaker.io/name": {},
+                      "f:artifact.spinnaker.io/type": {},
+                      "f:artifact.spinnaker.io/version": {},
+                      "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                      "f:moniker.spinnaker.io/application": {},
+                      "f:moniker.spinnaker.io/cluster": {},
+                      "f:moniker.spinnaker.io/sequence": {}
+                    },
+                    "f:labels": {
+                      ".": {},
+                      "f:app.kubernetes.io/managed-by": {},
+                      "f:app.kubernetes.io/name": {},
+                      "f:moniker.spinnaker.io/sequence": {},
+                      "f:tier": {}
+                    }
+                  }
+                },
+                "manager": "kubectl",
+                "operation": "Update",
+                "time": "2026-11-13T07:40:20Z"
+              }
+            ],
+            "name": "golden-cfg-v000",
+            "namespace": "golden-find",
+            "resourceVersion": "2697",
+            "uid": "57db676b-ba1f-4f1e-945f-93e76082c42e"
+          }
+        },
+        "artifacts": []
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveTargetManifestTask",
+          "name": "resolveTargetManifest",
+          "startTime": 1794555663593,
+          "endTime": 1794555664359,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.FindArtifactsFromResourceTask",
+          "name": "findArtifactsFromResource",
+          "startTime": 1794555665310,
+          "endTime": 1794555671467,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1794555671541,
+          "endTime": 1794555671723,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    },
+    {
+      "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+      "refId": "4",
+      "type": "findArtifactsFromResource",
+      "name": "Find dynamic newest configmap",
+      "startTime": 1794555663402,
+      "endTime": 1794555676151,
+      "status": "SUCCEEDED",
+      "context": {
+        "app": "refapp",
+        "mode": "dynamic",
+        "cluster": "configMap golden-cfg",
+        "criteria": "newest",
+        "kind": "configMap",
+        "manifest": {
+          "metadata": {
+            "uid": "57db676b-ba1f-4f1e-945f-93e76082c42e",
+            "managedFields": [
+              {
+                "apiVersion": "v1",
+                "fieldsV1": {
+                  "f:data": {
+                    ".": {},
+                    "f:greeting": {}
+                  },
+                  "f:metadata": {
+                    "f:annotations": {
+                      "f:artifact.spinnaker.io/version": {},
+                      "f:artifact.spinnaker.io/name": {},
+                      "f:moniker.spinnaker.io/cluster": {},
+                      "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                      "f:artifact.spinnaker.io/type": {},
+                      "f:moniker.spinnaker.io/sequence": {},
+                      "f:moniker.spinnaker.io/application": {},
+                      "f:artifact.spinnaker.io/location": {},
+                      ".": {}
+                    },
+                    "f:labels": {
+                      "f:tier": {},
+                      "f:app.kubernetes.io/name": {},
+                      "f:moniker.spinnaker.io/sequence": {},
+                      ".": {},
+                      "f:app.kubernetes.io/managed-by": {}
+                    }
+                  }
+                },
+                "manager": "kubectl",
+                "time": "2026-11-13T07:40:20Z",
+                "operation": "Update",
+                "fieldsType": "FieldsV1"
+              }
+            ],
+            "resourceVersion": "2697",
+            "creationTimestamp": "2026-11-13T07:40:20Z",
+            "name": "golden-cfg-v000",
+            "namespace": "golden-find",
+            "annotations": {
+              "artifact.spinnaker.io/version": "v000",
+              "artifact.spinnaker.io/name": "golden-cfg",
+              "artifact.spinnaker.io/location": "golden-find",
+              "artifact.spinnaker.io/type": "kubernetes/configMap",
+              "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-cfg\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-cfg\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\",\"tier\":\"web\"},\"name\":\"golden-cfg-v000\",\"namespace\":\"golden-find\"}}\n",
+              "moniker.spinnaker.io/cluster": "configMap golden-cfg",
+              "moniker.spinnaker.io/sequence": "0",
+              "moniker.spinnaker.io/application": "refapp"
+            },
+            "labels": {
+              "app.kubernetes.io/managed-by": "spinnaker",
+              "app.kubernetes.io/name": "refapp",
+              "tier": "web",
+              "moniker.spinnaker.io/sequence": "0"
+            }
+          },
+          "apiVersion": "v1",
+          "data": {
+            "greeting": "hello"
+          },
+          "kind": "ConfigMap"
+        },
+        "cloudProvider": "kubernetes",
+        "manifestName": "configMap golden-cfg-v000",
+        "location": "golden-find",
+        "account": "target-a",
+        "artifacts": []
+      },
+      "outputs": {
+        "manifestName": "configMap golden-cfg-v000",
+        "manifest": {
+          "apiVersion": "v1",
+          "data": {
+            "greeting": "hello"
+          },
+          "kind": "ConfigMap",
+          "metadata": {
+            "annotations": {
+              "artifact.spinnaker.io/location": "golden-find",
+              "artifact.spinnaker.io/name": "golden-cfg",
+              "artifact.spinnaker.io/type": "kubernetes/configMap",
+              "artifact.spinnaker.io/version": "v000",
+              "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-cfg\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-cfg\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\",\"tier\":\"web\"},\"name\":\"golden-cfg-v000\",\"namespace\":\"golden-find\"}}\n",
+              "moniker.spinnaker.io/application": "refapp",
+              "moniker.spinnaker.io/cluster": "configMap golden-cfg",
+              "moniker.spinnaker.io/sequence": "0"
+            },
+            "creationTimestamp": "2026-11-13T07:40:20Z",
+            "labels": {
+              "app.kubernetes.io/managed-by": "spinnaker",
+              "app.kubernetes.io/name": "refapp",
+              "moniker.spinnaker.io/sequence": "0",
+              "tier": "web"
+            },
+            "managedFields": [
+              {
+                "apiVersion": "v1",
+                "fieldsType": "FieldsV1",
+                "fieldsV1": {
+                  "f:data": {
+                    ".": {},
+                    "f:greeting": {}
+                  },
+                  "f:metadata": {
+                    "f:annotations": {
+                      ".": {},
+                      "f:artifact.spinnaker.io/location": {},
+                      "f:artifact.spinnaker.io/name": {},
+                      "f:artifact.spinnaker.io/type": {},
+                      "f:artifact.spinnaker.io/version": {},
+                      "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                      "f:moniker.spinnaker.io/application": {},
+                      "f:moniker.spinnaker.io/cluster": {},
+                      "f:moniker.spinnaker.io/sequence": {}
+                    },
+                    "f:labels": {
+                      ".": {},
+                      "f:app.kubernetes.io/managed-by": {},
+                      "f:app.kubernetes.io/name": {},
+                      "f:moniker.spinnaker.io/sequence": {},
+                      "f:tier": {}
+                    }
+                  }
+                },
+                "manager": "kubectl",
+                "operation": "Update",
+                "time": "2026-11-13T07:40:20Z"
+              }
+            ],
+            "name": "golden-cfg-v000",
+            "namespace": "golden-find",
+            "resourceVersion": "2697",
+            "uid": "57db676b-ba1f-4f1e-945f-93e76082c42e"
+          }
+        },
+        "artifacts": []
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveTargetManifestTask",
+          "name": "resolveTargetManifest",
+          "startTime": 1794555663585,
+          "endTime": 1794555672768,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.FindArtifactsFromResourceTask",
+          "name": "findArtifactsFromResource",
+          "startTime": 1794555672853,
+          "endTime": 1794555675831,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1794555675887,
+          "endTime": 1794555676059,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    },
+    {
+      "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+      "refId": "5",
+      "type": "evaluateVariables",
+      "name": "Read found artifacts",
+      "startTime": 1794555676619,
+      "endTime": 1794555677114,
+      "status": "SUCCEEDED",
+      "context": {
+        "variables": [
+          {
+            "value": [
+              {
+                "customKind": false,
+                "reference": "docker.io/library/python:3.12-alpine",
+                "metadata": {},
+                "name": "docker.io/library/python",
+                "type": "docker/image"
+              },
+              {
+                "customKind": false,
+                "reference": "golden-cfg-v000",
+                "metadata": {},
+                "name": "golden-cfg-v000",
+                "type": "kubernetes/configMap"
+              }
+            ],
+            "key": "web_artifacts"
+          },
+          {
+            "value": [
+              "docker/image",
+              "kubernetes/configMap"
+            ],
+            "key": "web_artifact_types"
+          },
+          {
+            "value": "docker.io/library/python:3.12-alpine",
+            "key": "web_image"
+          },
+          {
+            "value": "Deployment",
+            "key": "web_manifest_kind"
+          },
+          {
+            "value": [],
+            "key": "cfg_artifacts"
+          },
+          {
+            "value": [],
+            "key": "dynamic_artifacts"
+          }
+        ]
+      },
+      "outputs": {
+        "web_image": "docker.io/library/python:3.12-alpine",
+        "web_artifact_types": [
+          "docker/image",
+          "kubernetes/configMap"
+        ],
+        "cfg_artifacts": [],
+        "dynamic_artifacts": [],
+        "web_manifest_kind": "Deployment",
+        "web_artifacts": [
+          {
+            "customKind": false,
+            "reference": "docker.io/library/python:3.12-alpine",
+            "metadata": {},
+            "name": "docker.io/library/python",
+            "type": "docker/image"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-cfg-v000",
+            "metadata": {},
+            "name": "golden-cfg-v000",
+            "type": "kubernetes/configMap"
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1794555676732,
+          "endTime": 1794555676979,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+      "refId": "6",
+      "type": "deployManifest",
+      "name": "Deploy using found image",
+      "startTime": 1794555677289,
+      "endTime": 1794555700861,
+      "status": "SUCCEEDED",
+      "context": {
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-found-image-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-found-image",
+            "location": "golden-find",
+            "type": "kubernetes/pod",
+            "version": "v000"
+          }
+        ],
+        "source": "text",
+        "stableManifests": [
+          {
+            "manifestName": "pod golden-found-image-v000",
+            "location": "golden-find"
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": false,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "b32509b8-e796-4fa5-8a60-f79e0aaa39cc"
+        },
+        "requiredArtifacts": [],
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-found-image-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-found-image",
+            "location": "golden-find",
+            "type": "kubernetes/pod",
+            "version": "v000"
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-find": [
+            "pod golden-found-image-v000"
+          ]
+        },
+        "optionalArtifacts": [
+          {
+            "customKind": false,
+            "reference": "docker.io/library/python:3.12-alpine",
+            "metadata": {},
+            "name": "docker.io/library/python",
+            "type": "docker/image"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-cfg-v000",
+            "metadata": {},
+            "name": "golden-cfg-v000",
+            "type": "kubernetes/configMap"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-web",
+            "location": "golden-find",
+            "type": "kubernetes/service",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-cfg-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-cfg",
+            "location": "golden-find",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-web",
+            "location": "golden-find",
+            "type": "kubernetes/deployment",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-plain",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-plain",
+            "location": "golden-find",
+            "type": "kubernetes/configMap",
+            "version": ""
+          }
+        ],
+        "outputs.boundArtifacts": [],
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-found-image",
+              "namespace": "golden-find"
+            },
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "spec": {
+              "containers": [
+                {
+                  "image": "docker.io/library/python:3.12-alpine",
+                  "imagePullPolicy": "IfNotPresent",
+                  "name": "c",
+                  "command": [
+                    "sleep",
+                    "3600"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "messages": [],
+        "failedManifests": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "golden-found-image-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-found-image",
+                    "location": "golden-find",
+                    "type": "kubernetes/pod",
+                    "version": "v000"
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "uid": "ec9c4a4e-76fb-47ed-b5f3-3c52f2e8e10b",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:spec": {
+                              "f:enableServiceLinks": {},
+                              "f:securityContext": {},
+                              "f:restartPolicy": {},
+                              "f:schedulerName": {},
+                              "f:containers": {
+                                "k:{\"name\":\"c\"}": {
+                                  "f:imagePullPolicy": {},
+                                  "f:terminationMessagePath": {},
+                                  "f:terminationMessagePolicy": {},
+                                  "f:image": {},
+                                  "f:command": {},
+                                  "f:name": {},
+                                  ".": {},
+                                  "f:resources": {}
+                                }
+                              },
+                              "f:dnsPolicy": {},
+                              "f:terminationGracePeriodSeconds": {}
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-13T07:41:26Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "2809",
+                      "creationTimestamp": "2026-11-13T07:41:26Z",
+                      "name": "golden-found-image-v000",
+                      "namespace": "golden-find",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "v000",
+                        "artifact.spinnaker.io/name": "golden-found-image",
+                        "artifact.spinnaker.io/location": "golden-find",
+                        "artifact.spinnaker.io/type": "kubernetes/pod",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-found-image\",\"artifact.spinnaker.io/type\":\"kubernetes/pod\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"pod golden-found-image\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-found-image-v000\",\"namespace\":\"golden-find\"},\"spec\":{\"containers\":[{\"command\":[\"sleep\",\"3600\"],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"c\"}]}}\n",
+                        "moniker.spinnaker.io/cluster": "pod golden-found-image",
+                        "moniker.spinnaker.io/sequence": "0",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "moniker.spinnaker.io/sequence": "0"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "kind": "Pod",
+                    "spec": {
+                      "dnsPolicy": "ClusterFirst",
+                      "terminationGracePeriodSeconds": 30.0,
+                      "enableServiceLinks": true,
+                      "serviceAccountName": "default",
+                      "volumes": [
+                        {
+                          "projected": {
+                            "sources": [
+                              {
+                                "serviceAccountToken": {
+                                  "path": "token",
+                                  "expirationSeconds": 3607.0
+                                }
+                              },
+                              {
+                                "configMap": {
+                                  "name": "kube-root-ca.crt",
+                                  "items": [
+                                    {
+                                      "path": "ca.crt",
+                                      "key": "ca.crt"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "downwardAPI": {
+                                  "items": [
+                                    {
+                                      "path": "namespace",
+                                      "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.namespace"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ],
+                            "defaultMode": 420.0
+                          },
+                          "name": "kube-api-access-bmdzn"
+                        }
+                      ],
+                      "serviceAccount": "default",
+                      "securityContext": {},
+                      "priority": 0.0,
+                      "restartPolicy": "Always",
+                      "preemptionPolicy": "PreemptLowerPriority",
+                      "tolerations": [
+                        {
+                          "effect": "NoExecute",
+                          "tolerationSeconds": 300.0,
+                          "key": "node.kubernetes.io/not-ready",
+                          "operator": "Exists"
+                        },
+                        {
+                          "effect": "NoExecute",
+                          "tolerationSeconds": 300.0,
+                          "key": "node.kubernetes.io/unreachable",
+                          "operator": "Exists"
+                        }
+                      ],
+                      "containers": [
+                        {
+                          "image": "docker.io/library/python:3.12-alpine",
+                          "imagePullPolicy": "IfNotPresent",
+                          "terminationMessagePolicy": "File",
+                          "terminationMessagePath": "/dev/termination-log",
+                          "name": "c",
+                          "resources": {},
+                          "command": [
+                            "sleep",
+                            "3600"
+                          ],
+                          "volumeMounts": [
+                            {
+                              "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                              "name": "kube-api-access-bmdzn",
+                              "readOnly": true
+                            }
+                          ]
+                        }
+                      ],
+                      "schedulerName": "default-scheduler"
+                    },
+                    "status": {
+                      "phase": "Pending",
+                      "qosClass": "BestEffort"
+                    }
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-find": [
+                    "pod golden-found-image-v000"
+                  ]
+                },
+                "boundArtifacts": []
+              }
+            ],
+            "id": "613813c7-2ba7-4a44-af16-d3681d5dd81a",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in pod golden-found-image from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for pod..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: pod golden-found-image"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for pod..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest pod golden-found-image with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in pod golden-found-image-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest pod golden-found-image-v000 to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          },
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [],
+                "manifestNamesByNamespace": {},
+                "boundArtifacts": []
+              }
+            ],
+            "id": "b32509b8-e796-4fa5-8a60-f79e0aaa39cc",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesCleanupArtifactsOperation"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "ec9c4a4e-76fb-47ed-b5f3-3c52f2e8e10b",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:enableServiceLinks": {},
+                      "f:securityContext": {},
+                      "f:restartPolicy": {},
+                      "f:schedulerName": {},
+                      "f:containers": {
+                        "k:{\"name\":\"c\"}": {
+                          "f:imagePullPolicy": {},
+                          "f:terminationMessagePath": {},
+                          "f:terminationMessagePolicy": {},
+                          "f:image": {},
+                          "f:command": {},
+                          "f:name": {},
+                          ".": {},
+                          "f:resources": {}
+                        }
+                      },
+                      "f:dnsPolicy": {},
+                      "f:terminationGracePeriodSeconds": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-13T07:41:26Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2809",
+              "creationTimestamp": "2026-11-13T07:41:26Z",
+              "name": "golden-found-image-v000",
+              "namespace": "golden-find",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "golden-found-image",
+                "artifact.spinnaker.io/location": "golden-find",
+                "artifact.spinnaker.io/type": "kubernetes/pod",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-found-image\",\"artifact.spinnaker.io/type\":\"kubernetes/pod\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"pod golden-found-image\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-found-image-v000\",\"namespace\":\"golden-find\"},\"spec\":{\"containers\":[{\"command\":[\"sleep\",\"3600\"],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"c\"}]}}\n",
+                "moniker.spinnaker.io/cluster": "pod golden-found-image",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "spec": {
+              "dnsPolicy": "ClusterFirst",
+              "terminationGracePeriodSeconds": 30.0,
+              "enableServiceLinks": true,
+              "serviceAccountName": "default",
+              "volumes": [
+                {
+                  "projected": {
+                    "sources": [
+                      {
+                        "serviceAccountToken": {
+                          "path": "token",
+                          "expirationSeconds": 3607.0
+                        }
+                      },
+                      {
+                        "configMap": {
+                          "name": "kube-root-ca.crt",
+                          "items": [
+                            {
+                              "path": "ca.crt",
+                              "key": "ca.crt"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "downwardAPI": {
+                          "items": [
+                            {
+                              "path": "namespace",
+                              "fieldRef": {
+                                "apiVersion": "v1",
+                                "fieldPath": "metadata.namespace"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "defaultMode": 420.0
+                  },
+                  "name": "kube-api-access-bmdzn"
+                }
+              ],
+              "serviceAccount": "default",
+              "securityContext": {},
+              "priority": 0.0,
+              "restartPolicy": "Always",
+              "preemptionPolicy": "PreemptLowerPriority",
+              "tolerations": [
+                {
+                  "effect": "NoExecute",
+                  "tolerationSeconds": 300.0,
+                  "key": "node.kubernetes.io/not-ready",
+                  "operator": "Exists"
+                },
+                {
+                  "effect": "NoExecute",
+                  "tolerationSeconds": 300.0,
+                  "key": "node.kubernetes.io/unreachable",
+                  "operator": "Exists"
+                }
+              ],
+              "containers": [
+                {
+                  "image": "docker.io/library/python:3.12-alpine",
+                  "imagePullPolicy": "IfNotPresent",
+                  "terminationMessagePolicy": "File",
+                  "terminationMessagePath": "/dev/termination-log",
+                  "name": "c",
+                  "resources": {},
+                  "command": [
+                    "sleep",
+                    "3600"
+                  ],
+                  "volumeMounts": [
+                    {
+                      "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                      "name": "kube-api-access-bmdzn",
+                      "readOnly": true
+                    }
+                  ]
+                }
+              ],
+              "schedulerName": "default-scheduler"
+            },
+            "status": {
+              "phase": "Pending",
+              "qosClass": "BestEffort"
+            }
+          }
+        ],
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "kato.task.lastStatus": "SUCCEEDED"
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-found-image",
+              "namespace": "golden-find"
+            },
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "spec": {
+              "containers": [
+                {
+                  "image": "docker.io/library/python:3.12-alpine",
+                  "imagePullPolicy": "IfNotPresent",
+                  "name": "c",
+                  "command": [
+                    "sleep",
+                    "3600"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [
+          {
+            "type": "docker/image",
+            "customKind": false,
+            "name": "docker.io/library/python",
+            "reference": "docker.io/library/python:3.12-alpine",
+            "metadata": {}
+          },
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-cfg-v000",
+            "reference": "golden-cfg-v000",
+            "metadata": {}
+          },
+          {
+            "type": "kubernetes/service",
+            "customKind": false,
+            "name": "golden-web",
+            "version": "",
+            "location": "golden-find",
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-cfg",
+            "version": "v000",
+            "location": "golden-find",
+            "reference": "golden-cfg-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/deployment",
+            "customKind": false,
+            "name": "golden-web",
+            "version": "",
+            "location": "golden-find",
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-plain",
+            "version": "",
+            "location": "golden-find",
+            "reference": "golden-plain",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/pod",
+            "customKind": false,
+            "name": "golden-found-image",
+            "version": "v000",
+            "location": "golden-find",
+            "reference": "golden-found-image-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-find": [
+            "pod golden-found-image-v000"
+          ]
+        },
+        "outputs.boundArtifacts": [],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "ec9c4a4e-76fb-47ed-b5f3-3c52f2e8e10b",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:enableServiceLinks": {},
+                      "f:securityContext": {},
+                      "f:restartPolicy": {},
+                      "f:schedulerName": {},
+                      "f:containers": {
+                        "k:{\"name\":\"c\"}": {
+                          "f:imagePullPolicy": {},
+                          "f:terminationMessagePath": {},
+                          "f:terminationMessagePolicy": {},
+                          "f:image": {},
+                          "f:command": {},
+                          "f:name": {},
+                          ".": {},
+                          "f:resources": {}
+                        }
+                      },
+                      "f:dnsPolicy": {},
+                      "f:terminationGracePeriodSeconds": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-13T07:41:26Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2809",
+              "creationTimestamp": "2026-11-13T07:41:26Z",
+              "name": "golden-found-image-v000",
+              "namespace": "golden-find",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "golden-found-image",
+                "artifact.spinnaker.io/location": "golden-find",
+                "artifact.spinnaker.io/type": "kubernetes/pod",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-find\",\"artifact.spinnaker.io/name\":\"golden-found-image\",\"artifact.spinnaker.io/type\":\"kubernetes/pod\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"pod golden-found-image\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-found-image-v000\",\"namespace\":\"golden-find\"},\"spec\":{\"containers\":[{\"command\":[\"sleep\",\"3600\"],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"c\"}]}}\n",
+                "moniker.spinnaker.io/cluster": "pod golden-found-image",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "spec": {
+              "dnsPolicy": "ClusterFirst",
+              "terminationGracePeriodSeconds": 30.0,
+              "enableServiceLinks": true,
+              "serviceAccountName": "default",
+              "volumes": [
+                {
+                  "projected": {
+                    "sources": [
+                      {
+                        "serviceAccountToken": {
+                          "path": "token",
+                          "expirationSeconds": 3607.0
+                        }
+                      },
+                      {
+                        "configMap": {
+                          "name": "kube-root-ca.crt",
+                          "items": [
+                            {
+                              "path": "ca.crt",
+                              "key": "ca.crt"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "downwardAPI": {
+                          "items": [
+                            {
+                              "path": "namespace",
+                              "fieldRef": {
+                                "apiVersion": "v1",
+                                "fieldPath": "metadata.namespace"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "defaultMode": 420.0
+                  },
+                  "name": "kube-api-access-bmdzn"
+                }
+              ],
+              "serviceAccount": "default",
+              "securityContext": {},
+              "priority": 0.0,
+              "restartPolicy": "Always",
+              "preemptionPolicy": "PreemptLowerPriority",
+              "tolerations": [
+                {
+                  "effect": "NoExecute",
+                  "tolerationSeconds": 300.0,
+                  "key": "node.kubernetes.io/not-ready",
+                  "operator": "Exists"
+                },
+                {
+                  "effect": "NoExecute",
+                  "tolerationSeconds": 300.0,
+                  "key": "node.kubernetes.io/unreachable",
+                  "operator": "Exists"
+                }
+              ],
+              "containers": [
+                {
+                  "image": "docker.io/library/python:3.12-alpine",
+                  "imagePullPolicy": "IfNotPresent",
+                  "terminationMessagePolicy": "File",
+                  "terminationMessagePath": "/dev/termination-log",
+                  "name": "c",
+                  "resources": {},
+                  "command": [
+                    "sleep",
+                    "3600"
+                  ],
+                  "volumeMounts": [
+                    {
+                      "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                      "name": "kube-api-access-bmdzn",
+                      "readOnly": true
+                    }
+                  ]
+                }
+              ],
+              "schedulerName": "default-scheduler"
+            },
+            "status": {
+              "phase": "Pending",
+              "qosClass": "BestEffort"
+            }
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/pod",
+            "customKind": false,
+            "name": "golden-found-image",
+            "version": "v000",
+            "location": "golden-find",
+            "reference": "golden-found-image-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794555677417,
+          "endTime": 1794555677557,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794555677701,
+          "endTime": 1794555679593,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1794555679648,
+          "endTime": 1794555691015,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794555691089,
+          "endTime": 1794555691485,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1794555691612,
+          "endTime": 1794555697455,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "startTime": 1794555697516,
+          "endTime": 1794555699387,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "startTime": 1794555699505,
+          "endTime": 1794555699887,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794555699998,
+          "endTime": 1794555700416,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1794555700557,
+          "endTime": 1794555700779,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "5"
+      ]
+    }
+  ],
+  "startTime": 1794555609081,
+  "endTime": 1794555700913,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "b3603f82-1c5f-4b9e-a769-a8a6db3e553f",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

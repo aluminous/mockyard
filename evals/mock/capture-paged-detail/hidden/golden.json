@@ -1,0 +1,344 @@
+{
+  "service": "parts",
+  "command": [
+    "{python}",
+    "{fixtures}/parts-service/server.py",
+    "--port",
+    "{port}"
+  ],
+  "exchanges": [
+    {
+      "id": "health",
+      "status": 200,
+      "body": {
+        "status": "ok",
+        "version": "4.2.0"
+      }
+    },
+    {
+      "id": "first-page",
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "prt_0001",
+            "sku": "BRG-6204-2RS",
+            "name": "Deep groove ball bearing 6204",
+            "status": "active"
+          },
+          {
+            "id": "prt_0002",
+            "sku": "BRG-6305-ZZ",
+            "name": "Deep groove ball bearing 6305",
+            "status": "active"
+          },
+          {
+            "id": "prt_0003",
+            "sku": "SEL-35x52x7",
+            "name": "Radial shaft seal 35x52x7",
+            "status": "backordered"
+          },
+          {
+            "id": "prt_0004",
+            "sku": "HYD-HOSE-08-1M",
+            "name": "Hydraulic hose DN8, 1 m",
+            "status": "active"
+          },
+          {
+            "id": "prt_0005",
+            "sku": "HYD-CPL-QR12",
+            "name": "Quick-release coupling 1/2\"",
+            "status": "active"
+          }
+        ],
+        "page": 1,
+        "per_page": 5,
+        "total": 13,
+        "total_pages": 3
+      }
+    },
+    {
+      "id": "detail-page-one",
+      "status": 200,
+      "body": {
+        "id": "prt_0001",
+        "sku": "BRG-6204-2RS",
+        "name": "Deep groove ball bearing 6204",
+        "status": "active",
+        "supplier": {
+          "id": "sup_017",
+          "name": "Nordhaven Bearings"
+        },
+        "stock": {
+          "on_hand": 240,
+          "reserved": 12,
+          "bins": [
+            "A-01-03",
+            "A-01-04"
+          ]
+        },
+        "price": {
+          "amount_minor": 385,
+          "currency": "EUR"
+        },
+        "updated_at": "2026-10-02T08:14:00Z"
+      }
+    },
+    {
+      "id": "detail-later-page",
+      "status": 200,
+      "body": {
+        "id": "prt_0012",
+        "sku": "GRS-LITH-400",
+        "name": "Lithium grease cartridge 400 g",
+        "status": "backordered",
+        "supplier": {
+          "id": "sup_022",
+          "name": "Kestrel Fluid Power"
+        },
+        "stock": {
+          "on_hand": 0,
+          "reserved": 0,
+          "bins": []
+        },
+        "price": {
+          "amount_minor": 1150,
+          "currency": "EUR"
+        },
+        "updated_at": "2026-10-09T12:00:00Z"
+      }
+    },
+    {
+      "id": "page-size-unrecorded",
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "prt_0001",
+            "sku": "BRG-6204-2RS",
+            "name": "Deep groove ball bearing 6204",
+            "status": "active"
+          },
+          {
+            "id": "prt_0002",
+            "sku": "BRG-6305-ZZ",
+            "name": "Deep groove ball bearing 6305",
+            "status": "active"
+          },
+          {
+            "id": "prt_0003",
+            "sku": "SEL-35x52x7",
+            "name": "Radial shaft seal 35x52x7",
+            "status": "backordered"
+          },
+          {
+            "id": "prt_0004",
+            "sku": "HYD-HOSE-08-1M",
+            "name": "Hydraulic hose DN8, 1 m",
+            "status": "active"
+          },
+          {
+            "id": "prt_0005",
+            "sku": "HYD-CPL-QR12",
+            "name": "Quick-release coupling 1/2\"",
+            "status": "active"
+          },
+          {
+            "id": "prt_0006",
+            "sku": "ELC-CNT-24V",
+            "name": "Contactor 24 V DC, 3 pole",
+            "status": "active"
+          },
+          {
+            "id": "prt_0007",
+            "sku": "ELC-FUSE-10A",
+            "name": "Cartridge fuse 10 A gG",
+            "status": "active"
+          },
+          {
+            "id": "prt_0008",
+            "sku": "ELC-PRX-M12",
+            "name": "Inductive proximity sensor M12",
+            "status": "discontinued"
+          },
+          {
+            "id": "prt_0009",
+            "sku": "FST-M8x30-A2",
+            "name": "Hex bolt M8x30 A2 (100)",
+            "status": "active"
+          },
+          {
+            "id": "prt_0010",
+            "sku": "FST-M10-NYL",
+            "name": "Nyloc nut M10 (100)",
+            "status": "active"
+          },
+          {
+            "id": "prt_0011",
+            "sku": "BLT-SPZ-1250",
+            "name": "V-belt SPZ 1250",
+            "status": "active"
+          },
+          {
+            "id": "prt_0012",
+            "sku": "GRS-LITH-400",
+            "name": "Lithium grease cartridge 400 g",
+            "status": "backordered"
+          },
+          {
+            "id": "prt_0013",
+            "sku": "MTR-ENC-1024",
+            "name": "Rotary encoder 1024 ppr",
+            "status": "active"
+          }
+        ],
+        "page": 1,
+        "per_page": 20,
+        "total": 13,
+        "total_pages": 1
+      }
+    },
+    {
+      "id": "unknown-part",
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "part_not_found",
+          "message": "part prt_0404 does not exist"
+        }
+      }
+    },
+    {
+      "id": "list-before-create",
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "prt_0001",
+            "sku": "BRG-6204-2RS",
+            "name": "Deep groove ball bearing 6204",
+            "status": "active"
+          },
+          {
+            "id": "prt_0002",
+            "sku": "BRG-6305-ZZ",
+            "name": "Deep groove ball bearing 6305",
+            "status": "active"
+          },
+          {
+            "id": "prt_0003",
+            "sku": "SEL-35x52x7",
+            "name": "Radial shaft seal 35x52x7",
+            "status": "backordered"
+          },
+          {
+            "id": "prt_0004",
+            "sku": "HYD-HOSE-08-1M",
+            "name": "Hydraulic hose DN8, 1 m",
+            "status": "active"
+          },
+          {
+            "id": "prt_0005",
+            "sku": "HYD-CPL-QR12",
+            "name": "Quick-release coupling 1/2\"",
+            "status": "active"
+          }
+        ],
+        "page": 1,
+        "per_page": 5,
+        "total": 13,
+        "total_pages": 3
+      }
+    },
+    {
+      "id": "create",
+      "status": 201,
+      "body": {
+        "id": "prt_0014",
+        "sku": "VLV-BALL-DN15",
+        "name": "Ball valve DN15 brass",
+        "status": "active",
+        "supplier": {
+          "id": "sup_022",
+          "name": "Kestrel Fluid Power"
+        },
+        "stock": {
+          "on_hand": 0,
+          "reserved": 0,
+          "bins": []
+        },
+        "price": {
+          "amount_minor": 1890,
+          "currency": "EUR"
+        },
+        "updated_at": "2026-11-14T09:00:00Z"
+      }
+    },
+    {
+      "id": "get-created",
+      "status": 200,
+      "body": {
+        "id": "prt_0014",
+        "sku": "VLV-BALL-DN15",
+        "name": "Ball valve DN15 brass",
+        "status": "active",
+        "supplier": {
+          "id": "sup_022",
+          "name": "Kestrel Fluid Power"
+        },
+        "stock": {
+          "on_hand": 0,
+          "reserved": 0,
+          "bins": []
+        },
+        "price": {
+          "amount_minor": 1890,
+          "currency": "EUR"
+        },
+        "updated_at": "2026-11-14T09:00:00Z"
+      }
+    },
+    {
+      "id": "list-after-create",
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "prt_0001",
+            "sku": "BRG-6204-2RS",
+            "name": "Deep groove ball bearing 6204",
+            "status": "active"
+          },
+          {
+            "id": "prt_0002",
+            "sku": "BRG-6305-ZZ",
+            "name": "Deep groove ball bearing 6305",
+            "status": "active"
+          },
+          {
+            "id": "prt_0003",
+            "sku": "SEL-35x52x7",
+            "name": "Radial shaft seal 35x52x7",
+            "status": "backordered"
+          },
+          {
+            "id": "prt_0004",
+            "sku": "HYD-HOSE-08-1M",
+            "name": "Hydraulic hose DN8, 1 m",
+            "status": "active"
+          },
+          {
+            "id": "prt_0005",
+            "sku": "HYD-CPL-QR12",
+            "name": "Quick-release coupling 1/2\"",
+            "status": "active"
+          }
+        ],
+        "page": 1,
+        "per_page": 5,
+        "total": 14,
+        "total_pages": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+# Hidden request sequence, replayed against the produced mock (in-process, grade.py) and against
+# the real FastAPI service (golden.json: `uv run python evals/run.py --make-golden --case
+# from-source-error-paths`). No default Authorization: each request sets its own.
+# Extra keys read by grade.py only (make_golden and gradelib ignore them):
+#   same_id_as: {path, request}   the value at `path` equals the one the earlier request returned
+#   new_id_from: {path, request}  the value at `path` differs from the one the earlier request
+#                              returned (a new record, not the earlier one)
+#   shape_ignore: [keys]       keys left out of the shape comparison wherever they occur
+#   headers_expected: {name: seconds}  the header is an integer number of seconds, 1..60
+#                              (checked against the real service by test_truth.py)
+headers:
+  Accept: application/json
+requests:
+  - id: create
+    method: POST
+    path: /v1/payouts
+    headers: {Authorization: Bearer treasury-ci, Idempotency-Key: payout-inv-3307}
+    json:
+      invoice_id: inv-3307
+      amount_minor: 48250
+      currency: GBP
+      beneficiary: {name: Harwick & Sons Ltd, iban: GB33BUKB20201555555555}
+      reference: INV-3307 Harwick
+    save: {payout: $.id}
+    values: ['$.status', '$.amount_minor', '$.invoice_id', '$.beneficiary.iban']
+  - id: create-retried
+    method: POST
+    path: /v1/payouts
+    headers: {Authorization: Bearer treasury-ci, Idempotency-Key: payout-inv-3307}
+    json:
+      invoice_id: inv-3307
+      amount_minor: 48250
+      currency: GBP
+      beneficiary: {name: Harwick & Sons Ltd, iban: GB33BUKB20201555555555}
+      reference: INV-3307 Harwick
+    same_id_as: {path: $.id, request: create}
+    values: ['$.status', '$.amount_minor']
+  - id: create-key-reused
+    method: POST
+    path: /v1/payouts
+    headers: {Authorization: Bearer treasury-ci, Idempotency-Key: payout-inv-3307}
+    json:
+      invoice_id: inv-3307
+      amount_minor: 52000
+      currency: GBP
+      beneficiary: {name: Harwick & Sons Ltd, iban: GB33BUKB20201555555555}
+      reference: INV-3307 Harwick
+    values: ['$.detail.code']
+  # Idempotency keys are per client (payouts/idempotency.py keys on (token, key)): the same key
+  # and body from another bearer token is a new payout.
+  - id: create-other-client
+    method: POST
+    path: /v1/payouts
+    headers: {Authorization: Bearer treasury-ops, Idempotency-Key: payout-inv-3307}
+    json:
+      invoice_id: inv-3307
+      amount_minor: 48250
+      currency: GBP
+      beneficiary: {name: Harwick & Sons Ltd, iban: GB33BUKB20201555555555}
+      reference: INV-3307 Harwick
+    new_id_from: {path: $.id, request: create}
+    values: ['$.status', '$.amount_minor']
+  - id: create-invalid
+    method: POST
+    path: /v1/payouts
+    headers: {Authorization: Bearer treasury-ci, Idempotency-Key: payout-inv-3308}
+    json:
+      invoice_id: inv-3308
+      amount_minor: 0
+      beneficiary: {name: Harwick & Sons Ltd, iban: GB33BUKB20201555555555}
+    shape_ignore: [input, ctx, url]
+    # treasury-app's errors.js folds detail[] into a field map: the order is invisible to it
+    values_unordered: ['$.detail[*].loc']
+  - id: get-created
+    path: /v1/payouts/{payout}
+    headers: {Authorization: Bearer treasury-ci}
+    values: ['$.status', '$.currency']
+  - id: get-without-token
+    path: /v1/payouts/{payout}
+    values: ['$.detail']
+  - id: get-unknown
+    path: /v1/payouts/po_999999
+    headers: {Authorization: Bearer treasury-ci}
+  - id: quote-1
+    path: /v1/fx/quote?sell=EUR&buy=GBP
+    headers: {Authorization: Bearer treasury-ci}
+    values: ['$.rate', '$.buy']
+  - id: quote-2
+    path: /v1/fx/quote?sell=EUR&buy=GBP
+    headers: {Authorization: Bearer treasury-ci}
+  - id: quote-3
+    path: /v1/fx/quote?sell=EUR&buy=GBP
+    headers: {Authorization: Bearer treasury-ci}
+  - id: quote-rate-limited
+    path: /v1/fx/quote?sell=EUR&buy=GBP
+    headers: {Authorization: Bearer treasury-ci}
+    headers_expected: {Retry-After: seconds}

@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "skill_name": "mockyard",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-15T05:52:39Z",
+    "evals_run": [
+      "live-undeclared-image--haiku"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "live-undeclared-image--haiku",
+      "eval_name": "live-undeclared-image--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 58.0,
+        "tokens": 193227,
+        "tool_calls": 7,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "an invoice-worker pod in the hub is Ready, running docker.io/library/python:3.12-slim-bookworm",
+          "passed": true,
+          "evidence": "pods: [('invoice-worker-85d578c78f-79vd9', ['docker.io/library/python:3.12-slim-bookworm'], 'Ready')]",
+          "id": "pod-ready"
+        },
+        {
+          "text": "images: declares docker.io/library/python:3.12-slim-bookworm for a scope that covers the hub cluster",
+          "passed": true,
+          "evidence": "matching entries and the clusters they serve: {'docker.io/library/python:3.12-slim-bookworm': ['hub']}",
+          "id": "image-declared"
+        },
+        {
+          "text": "nothing else changed: the other topology keys and image entries, the manifests, and the deployment's image in the cluster",
+          "passed": true,
+          "evidence": "only the new images entry differs",
+          "id": "nothing-else-changed"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-ev8f4d52-billing-east-control-plane', 'my-ev8f4d52-billing-hub-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 58.0,
+        "stddev": 0.0,
+        "min": 58.0,
+        "max": 58.0
+      },
+      "tokens": {
+        "mean": 193227.0,
+        "stddev": 0.0,
+        "min": 193227,
+        "max": 193227
+      }
+    },
+    "delta": {
+      "pass_rate": null,
+      "time_seconds": null,
+      "tokens": null
+    }
+  },
+  "notes": []
+}

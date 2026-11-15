@@ -1,0 +1,252 @@
+{
+  "note": "execution while the judgment waits",
+  "startedAt": "2026-11-13T07:38:45.102+00:00",
+  "elapsedMs": 111.0,
+  "request": {
+    "method": "GET",
+    "path": "/pipelines/01M79XG8HEKE7MPZM6TARCXS07",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:61860"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "bd8710f6-91a7-4709-aeb2-0a78a04504e5"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:38:45 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "type": "PIPELINE",
+      "id": "01M79XG8HEKE7MPZM6TARCXS07",
+      "application": "refapp",
+      "name": "mj-stop",
+      "buildTime": 1794555519537,
+      "canceled": false,
+      "limitConcurrent": false,
+      "keepWaitingPipelines": false,
+      "stages": [
+        {
+          "id": "01M79XG8HGB9KS5HN6NF6497PV",
+          "refId": "1",
+          "type": "manualJudgment",
+          "name": "Approve release",
+          "startTime": 1794555519890,
+          "status": "RUNNING",
+          "context": {
+            "instructions": "Approve the release of r-mj-2?",
+            "judgmentInputs": [
+              {
+                "value": "approve"
+              },
+              {
+                "value": "reject"
+              }
+            ],
+            "propagateAuthenticationContext": true,
+            "failPipeline": true,
+            "notifications": []
+          },
+          "outputs": {},
+          "tasks": [
+            {
+              "id": "1",
+              "implementingClass": "com.netflix.spinnaker.orca.echo.pipeline.ManualJudgmentStage.WaitForManualJudgmentTask",
+              "name": "waitForJudgment",
+              "startTime": 1794555519966,
+              "status": "RUNNING",
+              "stageStart": true,
+              "stageEnd": true,
+              "loopStart": false,
+              "loopEnd": false
+            }
+          ],
+          "requisiteStageRefIds": []
+        },
+        {
+          "id": "01M79XG8HGKQMX6CXVP2679MTE",
+          "refId": "2",
+          "type": "evaluateVariables",
+          "name": "Read judgment",
+          "status": "NOT_STARTED",
+          "context": {
+            "variables": [
+              {
+                "value": "${#judgment('Approve release')}",
+                "key": "judgment"
+              },
+              {
+                "value": "${#judgement('Approve release')}",
+                "key": "judgment_alias"
+              },
+              {
+                "value": "${#stage('Approve release').status.toString()}",
+                "key": "judgment_stage_status"
+              },
+              {
+                "value": "${#stage('Approve release').context.judgmentInput}",
+                "key": "judgment_input_ctx"
+              },
+              {
+                "value": "${#stage('Approve release').context.lastModifiedBy}",
+                "key": "judged_by"
+              }
+            ]
+          },
+          "outputs": {},
+          "tasks": [],
+          "requisiteStageRefIds": [
+            "1"
+          ]
+        },
+        {
+          "id": "01M79XG8HHWXKDSCRHF6RNSZAP",
+          "refId": "3",
+          "type": "webhook",
+          "name": "Notify approved",
+          "status": "NOT_STARTED",
+          "context": {
+            "waitForCompletion": false,
+            "method": "POST",
+            "payload": {
+              "judgment": "${#judgment('Approve release')}"
+            },
+            "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/judgment",
+            "statusUrlResolution": "getMethod"
+          },
+          "outputs": {},
+          "tasks": [],
+          "requisiteStageRefIds": [
+            "2"
+          ]
+        }
+      ],
+      "startTime": 1794555519818,
+      "status": "RUNNING",
+      "authentication": {
+        "user": "anonymous",
+        "allowedAccounts": [
+          "target-b",
+          "target-a"
+        ]
+      },
+      "origin": "api",
+      "trigger": {
+        "type": "manual",
+        "user": "golden-capture",
+        "parameters": {
+          "release": "r-mj-2"
+        },
+        "artifacts": [],
+        "notifications": [],
+        "rebake": false,
+        "dryRun": false,
+        "strategy": false,
+        "resolvedExpectedArtifacts": [],
+        "expectedArtifacts": []
+      },
+      "pipelineConfigId": "be2547b7-7e8c-4318-b3b4-5168e5f31d46",
+      "notifications": [],
+      "initialConfig": {},
+      "systemNotifications": []
+    }
+  }
+}

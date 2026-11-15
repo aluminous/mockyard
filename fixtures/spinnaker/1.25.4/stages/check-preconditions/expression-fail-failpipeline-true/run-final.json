@@ -1,0 +1,118 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79X3Q53YFP29AW1EBCEJMTR",
+  "application": "refapp",
+  "name": "pre-expression-fail-failpipeline-true",
+  "buildTime": 1794555108517,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79X3QG2ZJ5SEHB5TH110XSE",
+      "refId": "1<1",
+      "type": "checkPreconditions",
+      "name": "Check precondition (expression)",
+      "startTime": 1794555109010,
+      "endTime": 1794555109389,
+      "status": "TERMINAL",
+      "context": {
+        "preconditionType": "expression",
+        "context": {
+          "expression": "parameters.go == 'yes'",
+          "failureMessage": "gate closed",
+          "expressionResult": "false"
+        },
+        "failPipeline": true,
+        "type": "checkPreconditions"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.ExpressionPreconditionTask",
+          "name": "checkPrecondition",
+          "startTime": 1794555109099,
+          "endTime": 1794555109317,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "syntheticStageOwner": "STAGE_BEFORE",
+      "parentStageId": "01M79X3Q55BHYG770S3VF7EW3D",
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79X3Q55BHYG770S3VF7EW3D",
+      "refId": "1",
+      "type": "checkPreconditions",
+      "name": "Check gate",
+      "startTime": 1794555108830,
+      "endTime": 1794555109473,
+      "status": "TERMINAL",
+      "context": {
+        "preconditions": [
+          {
+            "context": {
+              "expression": "parameters.go == 'yes'",
+              "failureMessage": "gate closed"
+            },
+            "failPipeline": true,
+            "type": "expression"
+          }
+        ]
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79X3Q55W7C7BCRQ7T0WJPC2",
+      "refId": "2",
+      "type": "wait",
+      "name": "After gate",
+      "status": "NOT_STARTED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794555108701,
+  "endTime": 1794555109562,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "go": "no",
+      "x": ""
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "5185049a-7442-447a-aa73-34ba68cbd621",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

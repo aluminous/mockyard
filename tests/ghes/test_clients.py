@@ -1,0 +1,96 @@
+"""Real client programs (``gh``) and the ``GhesAdmin`` helper client."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from mockyard.ghes.client import GhesAdmin, GhesError
+
+from .conftest import ALICE_TOKEN, Server, git
+from .openapi import validate
+
+GH = shutil.which("gh")
+
+
+def gh(ghes: Server, tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    host = f"127.0.0.1:{ghes.port}"
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GH_", "GITHUB_"))}
+    env.update(
+        {
+            "GH_CONFIG_DIR": str(tmp_path / "gh-config"),
+            "GH_HOST": host,
+            "GH_ENTERPRISE_TOKEN": ALICE_TOKEN,
+            "GH_PROMPT_DISABLED": "1",
+            "GH_NO_UPDATE_NOTIFIER": "1",
+            "NO_COLOR": "1",
+        }
+    )
+    return subprocess.run([GH or "gh", *args], env=env, capture_output=True, text=True,
+                          timeout=60)
+
+
+@pytest.mark.skipif(GH is None, reason="gh not installed")
+def test_gh_api_over_plain_http(ghes: Server, tmp_path: Path) -> None:
+    """``gh api`` with an absolute ``http://`` URL; GH_HOST matches so the token is sent."""
+    seq = ghes.last_seq()
+    res = gh(ghes, tmp_path, "api", ghes.api("/repos/acme/app"))
+    assert res.returncode == 0, res.stderr
+    assert json.loads(res.stdout)["full_name"] == "acme/app"
+    req = [e.data for e in ghes.events("ghes.api.request", after=seq)]
+    assert req[-1]["identity"]["login"] == "alice" and req[-1]["identity"]["matched"] == "token"
+    res = gh(ghes, tmp_path, "api", "--method", "PUT", ghes.api("/repos/acme/app/contents/gh.txt"),
+             "-f", "message=via gh", "-f", "content=aGVsbG8K")
+    assert res.returncode == 0, res.stderr
+    assert json.loads(res.stdout)["commit"]["message"] == "via gh"
+    assert ghes.domain_events("push")[-1].actor.login == "alice"
+
+
+@pytest.mark.skipif(GH is None, reason="gh not installed")
+def test_gh_api_paginate_follows_link_headers(ghes: Server, tmp_path: Path, admin) -> None:  # noqa: ANN001
+    for i in range(4):
+        admin.create_repo("acme", f"pg-{i}")
+    res = gh(ghes, tmp_path, "api", "--paginate",
+             ghes.api("/orgs/acme/repos?per_page=2&sort=full_name"), "--jq", ".[].name")
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.split() == ["app", "empty", "pg-0", "pg-1", "pg-2", "pg-3", "secret"]
+
+
+def test_admin_client_repo_lifecycle(ghes: Server, admin: GhesAdmin, tmp_path: Path) -> None:
+    tree = tmp_path / "tree"
+    (tree / "k8s").mkdir(parents=True)
+    (tree / "k8s" / "deploy.yaml").write_text("kind: Deployment\n")
+    (tree / "README.md").write_text("# svc\n")
+    repo = admin.create_repo("acme", "svc", files=tree, description="from a tree")
+    assert repo["full_name"] == "acme/svc"
+    first = admin.branch_sha("acme", "svc", "main")
+    assert first is not None
+    result = admin.commit_files("acme", "svc", {"k8s/deploy.yaml": "kind: Rollout\n",
+                                                "README.md": None}, message="switch")
+    assert admin.branch_sha("acme", "svc", "main") == result.sha
+    sha = admin.create_branch("acme", "svc", "release", from_ref="main")
+    assert sha == result.sha
+    admin.commit_files("acme", "svc", {"new.txt": b"\x00bin"}, branch="topic")
+    work = tmp_path / "w"
+    git("clone", "-q", ghes.remote("acme/svc"), str(work))
+    assert (work / "k8s" / "deploy.yaml").read_text() == "kind: Rollout\n"
+    assert not (work / "README.md").exists()
+    git("fetch", "-q", "origin", "topic", cwd=work)
+    assert git("show", "origin/topic:new.txt", cwd=work).stdout == "\x00bin"
+    with pytest.raises(GhesError) as err:
+        admin.create_repo("acme", "svc")
+    assert err.value.status == 422
+    names = [r["full_name"] for r in admin.repos()]
+    assert "acme/svc" in names and admin.healthz()["ok"]
+    pushes = [p for p in ghes.domain_events("push") if p.repo.name == "svc"]
+    assert [p.ref for p in pushes] == [
+        "refs/heads/main", "refs/heads/main", "refs/heads/release", "refs/heads/topic"
+    ]
+    admin.delete_repo("acme", "svc")
+    with ghes.http() as http:
+        validate(http.get("/api/v3/repos/acme/svc"), "repos/get")

@@ -1,0 +1,21 @@
+# The invoice worker: renders invoices from the billing database and posts them to the ledger.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invoice-worker
+  namespace: billing
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: invoice-worker}
+  template:
+    metadata:
+      labels: {app: invoice-worker}
+    spec:
+      containers:
+        - name: worker
+          image: registry.corp.example/billing/invoice-worker:3.4.0
+          args: ["--queue", "invoices", "--concurrency", "2"]
+          env:
+            - {name: DATABASE_URL, value: "postgresql://billing:billing-e2e@postgres.billing.svc:5432/billing"}
+            - {name: LEDGER_URL, value: "http://ledger"}

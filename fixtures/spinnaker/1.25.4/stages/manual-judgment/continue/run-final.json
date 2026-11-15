@@ -1,0 +1,203 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79XFDJHSV7ZKESW523767JE",
+  "application": "refapp",
+  "name": "mj-continue",
+  "buildTime": 1794555491928,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79XFDJHR332RF6HWWW1F46F",
+      "refId": "1",
+      "type": "manualJudgment",
+      "name": "Approve release",
+      "startTime": 1794555494391,
+      "endTime": 1794555502095,
+      "status": "SUCCEEDED",
+      "context": {
+        "instructions": "Approve the release of r-mj-1?",
+        "judgmentStatus": "continue",
+        "lastModifiedBy": "anonymous",
+        "judgmentInputs": [
+          {
+            "value": "approve"
+          },
+          {
+            "value": "reject"
+          }
+        ],
+        "propagateAuthenticationContext": true,
+        "failPipeline": true,
+        "judgmentInput": "approve",
+        "notifications": []
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.echo.pipeline.ManualJudgmentStage.WaitForManualJudgmentTask",
+          "name": "waitForJudgment",
+          "startTime": 1794555494529,
+          "endTime": 1794555501749,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [],
+      "lastModified": {
+        "user": "anonymous",
+        "allowedAccounts": [
+          "target-b",
+          "target-a"
+        ],
+        "lastModifiedTime": 1794555501150
+      }
+    },
+    {
+      "id": "01M79XFDJQPCMF1QAZ4AE9WYKX",
+      "refId": "2",
+      "type": "evaluateVariables",
+      "name": "Read judgment",
+      "startTime": 1794555503686,
+      "endTime": 1794555504418,
+      "status": "SUCCEEDED",
+      "context": {
+        "variables": [
+          {
+            "value": "approve",
+            "key": "judgment"
+          },
+          {
+            "value": "approve",
+            "key": "judgment_alias"
+          },
+          {
+            "value": "SUCCEEDED",
+            "key": "judgment_stage_status"
+          },
+          {
+            "value": "approve",
+            "key": "judgment_input_ctx"
+          },
+          {
+            "value": "anonymous",
+            "key": "judged_by"
+          }
+        ]
+      },
+      "outputs": {
+        "judgment_alias": "approve",
+        "judgment": "approve",
+        "judgment_stage_status": "SUCCEEDED",
+        "judged_by": "anonymous",
+        "judgment_input_ctx": "approve"
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1794555503862,
+          "endTime": 1794555504358,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    },
+    {
+      "id": "01M79XFDJRVM99KAJFCNRWA76J",
+      "refId": "3",
+      "type": "webhook",
+      "name": "Notify approved",
+      "startTime": 1794555504526,
+      "endTime": 1794555505130,
+      "status": "SUCCEEDED",
+      "context": {
+        "webhook": {
+          "headers": {
+            "Server": "golden-sink/1 Python/3.12.16",
+            "Content-Length": "120",
+            "Date": "Fri, 13 Nov 2026 07:38:24 GMT",
+            "Content-Type": "application/json"
+          },
+          "statusCodeValue": 200,
+          "body": {
+            "path": "/hook/judgment",
+            "accepted": true,
+            "echo": {
+              "method": "POST",
+              "query": ""
+            },
+            "seq": 3066
+          },
+          "statusCode": "OK"
+        },
+        "method": "POST",
+        "payload": {
+          "judgment": "approve"
+        },
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/judgment"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794555504601,
+          "endTime": 1794555505054,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "2"
+      ]
+    }
+  ],
+  "startTime": 1794555492205,
+  "endTime": 1794555505176,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "release": "r-mj-1"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "07daf849-7274-43c2-b43d-9451d41672f7",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

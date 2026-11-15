@@ -1,0 +1,151 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79YPMQ8MMA7JFTNP9QSSA4X",
+  "application": "refapp",
+  "name": "bake-broken",
+  "buildTime": 1794556777192,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79YPMQ8CFE5GXGECKP4KZWB",
+      "refId": "1",
+      "type": "bakeManifest",
+      "name": "Bake broken",
+      "startTime": 1794556777379,
+      "endTime": 1794556781418,
+      "status": "TERMINAL",
+      "context": {
+        "expectedArtifacts": [
+          {
+            "usePriorArtifact": false,
+            "displayName": "golden-baked-broken",
+            "useDefaultArtifact": false,
+            "defaultArtifact": {},
+            "id": "golden-baked-broken-id",
+            "matchArtifact": {
+              "customKind": false,
+              "name": "golden-baked-broken",
+              "artifactAccount": "embedded-artifact",
+              "type": "embedded/base64"
+            }
+          }
+        ],
+        "exception": {
+          "exceptionType": "RetrofitError",
+          "shouldRetry": false,
+          "details": {
+            "responseBody": "{\"timestamp\":\"2026-11-13T07:59:41.094+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"Bake failed: Error: accumulating resources: accumulateFile \\\"accumulating resources from 'does-not-exist.yaml': evalsymlink failure on '/tmp/rosco-9959353909375234330/kustomize/broken/does-not-exist.yaml' : lstat /tmp/rosco-9959353909375234330/kustomize/broken/does-not-exist.yaml: no such file or directory\\\", loader.New \\\"error loading does-not-exist.yaml with git: url lacks orgRepo: does-not-exist.yaml, dir: evalsymlink failure on '/tmp/rosco-9959353909375234330/kustomize/broken/does-not-exist.yaml' : lstat /tmp/rosco-9959353909375234330/kustomize/broken/does-not-exist.yaml: no such file or directory, get: invalid source string: does-not-exist.yaml\\\"\\n\"}",
+            "kind": "HTTP",
+            "error": "Internal Server Error",
+            "errors": [
+              "Bake failed: Error: accumulating resources: accumulateFile \"accumulating resources from 'does-not-exist.yaml': evalsymlink failure on '/tmp/rosco-9959353909375234330/kustomize/broken/does-not-exist.yaml' : lstat /tmp/rosco-9959353909375234330/kustomize/broken/does-not-exist.yaml: no such file or directory\", loader.New \"error loading does-not-exist.yaml with git: url lacks orgRepo: does-not-exist.yaml, dir: evalsymlink failure on '/tmp/rosco-9959353909375234330/kustomize/broken/does-not-exist.yaml' : lstat /tmp/rosco-9959353909375234330/kustomize/broken/does-not-exist.yaml: no such file or directory, get: invalid source string: does-not-exist.yaml\"\n"
+            ],
+            "url": "http://rosco-proxy.golden.svc.cluster.local:8080/api/v2/manifest/bake/KUSTOMIZE",
+            "status": 500
+          },
+          "operation": "createBake",
+          "timestamp": 1794556781294
+        },
+        "outputName": "golden-baked-broken",
+        "kustomizeFilePath": "kustomize/broken/kustomization.yaml",
+        "templateRenderer": "KUSTOMIZE",
+        "inputArtifact": {
+          "artifact": {
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+            "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+            "artifactAccount": "gitea",
+            "type": "git/repo",
+            "version": "b36fc3f4154a9e56df97b9d1c25210a3e86987ef"
+          },
+          "account": "gitea"
+        }
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.bakery.tasks.manifests.CreateBakeManifestTask",
+          "name": "createBake",
+          "startTime": 1794556777440,
+          "endTime": 1794556781355,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79YPMQ8F0BZQ38TJYV95680",
+      "refId": "2",
+      "type": "deployManifest",
+      "name": "Deploy never",
+      "status": "NOT_STARTED",
+      "context": {
+        "manifestArtifactId": "golden-baked-broken-id",
+        "cloudProvider": "kubernetes",
+        "manifests": [],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "manifestArtifactAccount": "embedded-artifact",
+        "account": "target-a",
+        "skipExpressionEvaluation": false
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794556777290,
+  "endTime": 1794556781512,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "f5549895-5e4f-4b57-9f90-a88d0c9f30b4",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

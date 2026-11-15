@@ -1,0 +1,164 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-13T07:59:52.170+00:00",
+  "elapsedMs": 1075.0,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:51401"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "1044"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "bake-missing",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "bakeManifest",
+          "name": "Bake missing path",
+          "templateRenderer": "KUSTOMIZE",
+          "inputArtifact": {
+            "account": "gitea",
+            "artifact": {
+              "type": "git/repo",
+              "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+              "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+              "version": "b36fc3f4154a9e56df97b9d1c25210a3e86987ef",
+              "artifactAccount": "gitea"
+            }
+          },
+          "kustomizeFilePath": "kustomize/nope/kustomization.yaml",
+          "outputName": "golden-baked-missing",
+          "expectedArtifacts": [
+            {
+              "id": "golden-baked-missing-id",
+              "displayName": "golden-baked-missing",
+              "useDefaultArtifact": false,
+              "usePriorArtifact": false,
+              "defaultArtifact": {},
+              "matchArtifact": {
+                "type": "embedded/base64",
+                "name": "golden-baked-missing",
+                "customKind": false,
+                "artifactAccount": "embedded-artifact"
+              }
+            }
+          ]
+        }
+      ],
+      "id": "da3604f4-60af-45d6-821c-406c583907d3"
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "3985dc5a-2181-42f9-b7e7-6f88d10a0718"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:59:53 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 302 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M78DEX6ZWFH2SAEAXWZNKWZR",
+  "intervalSeconds": 1.0,
+  "totalPolls": 302,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-12T17:39:03.548+00:00",
+      "http": 200,
+      "status": "NOT_STARTED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Failing webhook",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "Parallel branch",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Join",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.008,
+      "at": "2026-11-12T17:39:04.558+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Failing webhook",
+          "type": "webhook",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Parallel branch",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Join",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 16,
+      "t": 16.104,
+      "at": "2026-11-12T17:39:19.697+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Failing webhook",
+          "type": "webhook",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Parallel branch",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Join",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 301,
+      "t": 302.972,
+      "at": "2026-11-12T17:44:06.539+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Failing webhook",
+          "type": "webhook",
+          "status": "TERMINAL",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "TERMINAL"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Parallel branch",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Join",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

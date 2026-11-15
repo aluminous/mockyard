@@ -1,0 +1,70 @@
+{
+  "application": "refapp",
+  "name": "child-child-failure-continue",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "release",
+      "default": "",
+      "required": false
+    },
+    {
+      "name": "unused",
+      "default": "",
+      "required": false
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "evaluateVariables",
+      "name": "Child reads parameters",
+      "variables": [
+        {
+          "key": "child_param",
+          "value": "${parameters.release}"
+        },
+        {
+          "key": "child_trigger_type",
+          "value": "${trigger.type}"
+        },
+        {
+          "key": "child_parent_id",
+          "value": "${trigger.parentExecution.id}"
+        },
+        {
+          "key": "child_parent_stage",
+          "value": "${trigger.parentPipelineStageId}"
+        }
+      ]
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "Child wait",
+      "waitTime": 3
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [
+        "2"
+      ],
+      "type": "webhook",
+      "name": "Child failing webhook",
+      "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/status/404/child",
+      "method": "POST",
+      "payload": {
+        "stage": "Child failing webhook"
+      },
+      "waitForCompletion": false,
+      "statusUrlResolution": "getMethod"
+    }
+  ]
+}

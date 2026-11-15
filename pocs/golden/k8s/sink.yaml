@@ -1,0 +1,154 @@
+# Recording sink (webhook stage target + Echo REST receiver) and target namespaces.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: golden
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: golden-sink
+  namespace: golden
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: golden-sink
+  template:
+    metadata:
+      labels:
+        app: golden-sink
+    spec:
+      containers:
+        - name: sink
+          image: docker.io/library/python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-u", "/code/sink.py", "8080"]
+          ports:
+            - containerPort: 8080
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 512Mi}
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 2
+          volumeMounts:
+            - name: code
+              mountPath: /code
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: code
+          configMap:
+            name: golden-sink-code
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: golden-sink
+  namespace: golden
+spec:
+  selector:
+    app: golden-sink
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+# A Service with no endpoints: connections are refused (webhook "unreachable" case).
+apiVersion: v1
+kind: Service
+metadata:
+  name: golden-sink-down
+  namespace: golden
+spec:
+  selector:
+    app: nothing-matches-this
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+# Session 2: recording reverse proxies (same code as the sink, UPSTREAM set).
+# Orca -> rosco-proxy -> spin-rosco; Rosco -> clouddriver-proxy -> spin-clouddriver.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rosco-proxy
+  namespace: golden
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: rosco-proxy}
+  template:
+    metadata:
+      labels: {app: rosco-proxy}
+    spec:
+      containers:
+        - name: proxy
+          image: docker.io/library/python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-u", "/code/sink.py", "8080"]
+          env:
+            - {name: UPSTREAM, value: "http://spin-rosco.spinnaker.svc.cluster.local:8087"}
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 256Mi}
+          readinessProbe: {tcpSocket: {port: 8080}, periodSeconds: 2}
+          volumeMounts:
+            - {name: code, mountPath: /code}
+            - {name: data, mountPath: /data}
+      volumes:
+        - {name: code, configMap: {name: golden-sink-code}}
+        - {name: data, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rosco-proxy
+  namespace: golden
+spec:
+  selector: {app: rosco-proxy}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clouddriver-proxy
+  namespace: golden
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: clouddriver-proxy}
+  template:
+    metadata:
+      labels: {app: clouddriver-proxy}
+    spec:
+      containers:
+        - name: proxy
+          image: docker.io/library/python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-u", "/code/sink.py", "8080"]
+          env:
+            - {name: UPSTREAM, value: "http://spin-clouddriver.spinnaker.svc.cluster.local:7002"}
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 256Mi}
+          readinessProbe: {tcpSocket: {port: 8080}, periodSeconds: 2}
+          volumeMounts:
+            - {name: code, mountPath: /code}
+            - {name: data, mountPath: /data}
+      volumes:
+        - {name: code, configMap: {name: golden-sink-code}}
+        - {name: data, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clouddriver-proxy
+  namespace: golden
+spec:
+  selector: {app: clouddriver-proxy}
+  ports: [{port: 8080, targetPort: 8080}]

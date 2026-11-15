@@ -1,0 +1,325 @@
+{
+  "service": "invoicing-truth",
+  "command": [
+    "{python}",
+    "{fixtures}/invoicing-truth/server.py",
+    "--port",
+    "{port}"
+  ],
+  "exchanges": [
+    {
+      "id": "list-open",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "inv_7Hq2Lm",
+            "number": "INV-2026-0091",
+            "customer_id": "cus_N4kT8a",
+            "status": "OPEN",
+            "currency": "EUR",
+            "total": {
+              "amount_minor": 267000,
+              "currency": "EUR"
+            },
+            "amount_due": {
+              "amount_minor": 267000,
+              "currency": "EUR"
+            },
+            "issued_at": "2026-10-01T08:00:00Z",
+            "due_date": "2026-10-31",
+            "lines": [
+              {
+                "description": "Platform subscription (October)",
+                "quantity": 1,
+                "unit_amount": {
+                  "amount_minor": 249000,
+                  "currency": "EUR"
+                }
+              },
+              {
+                "description": "Additional seats",
+                "quantity": 12,
+                "unit_amount": {
+                  "amount_minor": 1500,
+                  "currency": "EUR"
+                }
+              }
+            ]
+          },
+          {
+            "id": "inv_b2Fx9p",
+            "number": "INV-2026-0094",
+            "customer_id": "cus_Qa71Zr",
+            "status": "OPEN",
+            "currency": "EUR",
+            "total": {
+              "amount_minor": 360000,
+              "currency": "EUR"
+            },
+            "amount_due": {
+              "amount_minor": 360000,
+              "currency": "EUR"
+            },
+            "issued_at": "2026-10-03T09:30:00Z",
+            "due_date": "2026-11-02",
+            "lines": [
+              {
+                "description": "Implementation workshop",
+                "quantity": 2,
+                "unit_amount": {
+                  "amount_minor": 180000,
+                  "currency": "EUR"
+                }
+              }
+            ]
+          }
+        ],
+        "next_cursor": "YWZ0ZXI6aW52X2IyRng5cA",
+        "has_more": true
+      }
+    },
+    {
+      "id": "list-open-next",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "inv_Rk4sWz",
+            "number": "INV-2026-0097",
+            "customer_id": "cus_N4kT8a",
+            "status": "OPEN",
+            "currency": "EUR",
+            "total": {
+              "amount_minor": 85800,
+              "currency": "EUR"
+            },
+            "amount_due": {
+              "amount_minor": 65800,
+              "currency": "EUR"
+            },
+            "issued_at": "2026-10-06T07:15:00Z",
+            "due_date": "2026-11-05",
+            "lines": [
+              {
+                "description": "Usage overage (September)",
+                "quantity": 3400,
+                "unit_amount": {
+                  "amount_minor": 12,
+                  "currency": "EUR"
+                }
+              },
+              {
+                "description": "Priority support",
+                "quantity": 1,
+                "unit_amount": {
+                  "amount_minor": 45000,
+                  "currency": "EUR"
+                }
+              }
+            ]
+          },
+          {
+            "id": "inv_Ue8yJd",
+            "number": "INV-2026-0099",
+            "customer_id": "cus_Hm3Vq0",
+            "status": "OPEN",
+            "currency": "USD",
+            "total": {
+              "amount_minor": 199000,
+              "currency": "USD"
+            },
+            "amount_due": {
+              "amount_minor": 199000,
+              "currency": "USD"
+            },
+            "issued_at": "2026-10-07T13:00:00Z",
+            "due_date": "2026-11-06",
+            "lines": [
+              {
+                "description": "Platform subscription (October)",
+                "quantity": 1,
+                "unit_amount": {
+                  "amount_minor": 199000,
+                  "currency": "USD"
+                }
+              }
+            ]
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false
+      }
+    },
+    {
+      "id": "get-tested",
+      "status": 200,
+      "body": {
+        "id": "inv_7Hq2Lm",
+        "number": "INV-2026-0091",
+        "customer_id": "cus_N4kT8a",
+        "status": "OPEN",
+        "currency": "EUR",
+        "total": {
+          "amount_minor": 267000,
+          "currency": "EUR"
+        },
+        "amount_due": {
+          "amount_minor": 267000,
+          "currency": "EUR"
+        },
+        "issued_at": "2026-10-01T08:00:00Z",
+        "due_date": "2026-10-31",
+        "lines": [
+          {
+            "description": "Platform subscription (October)",
+            "quantity": 1,
+            "unit_amount": {
+              "amount_minor": 249000,
+              "currency": "EUR"
+            }
+          },
+          {
+            "description": "Additional seats",
+            "quantity": 12,
+            "unit_amount": {
+              "amount_minor": 1500,
+              "currency": "EUR"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-listed-on-page-two",
+      "status": 200,
+      "body": {
+        "id": "inv_Ue8yJd",
+        "number": "INV-2026-0099",
+        "customer_id": "cus_Hm3Vq0",
+        "status": "OPEN",
+        "currency": "USD",
+        "total": {
+          "amount_minor": 199000,
+          "currency": "USD"
+        },
+        "amount_due": {
+          "amount_minor": 199000,
+          "currency": "USD"
+        },
+        "issued_at": "2026-10-07T13:00:00Z",
+        "due_date": "2026-11-06",
+        "lines": [
+          {
+            "description": "Platform subscription (October)",
+            "quantity": 1,
+            "unit_amount": {
+              "amount_minor": 199000,
+              "currency": "USD"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-unknown",
+      "status": 404,
+      "body": {
+        "type": "https://api.acme.test/problems/not-found",
+        "title": "Invoice not found",
+        "status": 404,
+        "detail": "No invoice with id inv_Zz9Zz9.",
+        "instance": "/v3/invoices/inv_Zz9Zz9"
+      }
+    },
+    {
+      "id": "create-draft",
+      "status": 201,
+      "body": {
+        "id": "inv_jMy14N",
+        "number": "INV-2026-0102",
+        "customer_id": "cus_Qa71Zr",
+        "status": "DRAFT",
+        "currency": "USD",
+        "total": {
+          "amount_minor": 604000,
+          "currency": "USD"
+        },
+        "amount_due": {
+          "amount_minor": 604000,
+          "currency": "USD"
+        },
+        "issued_at": null,
+        "due_date": "2027-01-31",
+        "lines": [
+          {
+            "description": "Implementation workshop",
+            "quantity": 3,
+            "unit_amount": {
+              "amount_minor": 180000,
+              "currency": "USD"
+            }
+          },
+          {
+            "description": "Travel",
+            "quantity": 1,
+            "unit_amount": {
+              "amount_minor": 64000,
+              "currency": "USD"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-created",
+      "status": 200,
+      "body": {
+        "id": "inv_jMy14N",
+        "number": "INV-2026-0102",
+        "customer_id": "cus_Qa71Zr",
+        "status": "DRAFT",
+        "currency": "USD",
+        "total": {
+          "amount_minor": 604000,
+          "currency": "USD"
+        },
+        "amount_due": {
+          "amount_minor": 604000,
+          "currency": "USD"
+        },
+        "issued_at": null,
+        "due_date": "2027-01-31",
+        "lines": [
+          {
+            "description": "Implementation workshop",
+            "quantity": 3,
+            "unit_amount": {
+              "amount_minor": 180000,
+              "currency": "USD"
+            }
+          },
+          {
+            "description": "Travel",
+            "quantity": 1,
+            "unit_amount": {
+              "amount_minor": 64000,
+              "currency": "USD"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "undocumented-events",
+      "status": 404,
+      "body": {
+        "type": "https://api.acme.test/problems/not-found",
+        "title": "Not Found",
+        "status": 404,
+        "detail": "No route for GET /v3/invoices/inv_7Hq2Lm/events.",
+        "instance": "/v3/invoices/inv_7Hq2Lm/events"
+      }
+    }
+  ]
+}

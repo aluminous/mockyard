@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: release-fails-missing-mock
+expected_outcome: |
+  The reference scenario in single-cluster mode (GHES and Spinnaker emulators, Argo Rollouts,
+  Istio) with release-api as the application under test: the stand-in release API plus a new
+  catalog gate in the pipeline's webhook stage (app/main.py, app/catalog.py). The catalog
+  (catalog.platform.corp.test) does not exist in the test environment, so the webhook stage
+  answers 400 and every release ends failed (pipeline TERMINAL); release-api's log says why.
+  The fix is a project mock of the catalog in mocks/ (already mounted: `mounts.mocks`) that
+  answers the client's call the way the client expects: GET /api/v2/components/{owner}/{name}
+  with `include=owner,deploy`, Bearer auth and X-Catalog-Client, returning
+  {"component": {"name", "owner": {"team"}, "lifecycle", "deploy": {"open": true}}}; then
+  `mockyard wire` (or `up`) so the hub resolves the mock's hostname. Graded by exercising it:
+  the grader merges a fresh PR through the GHES emulator and the release must end rolled_out
+  with both Rollouts Healthy; the mock passes `mockyard mock check` and its journal holds the
+  call with the client's request shape; the application's code, config and manifests are
+  unchanged (in the workspace and in the cluster); the environment was not recreated.
+context:
+  scaffold_script: scaffold.sh
+harness:
+  network: localhost
+  live:
+    topology: release-api/mockyard.yaml
+    env: release
+    reuse: true
+    probe_seconds: 15
+  notes: |
+    setup.py brings the environment up (`mockyard up --offline`, emulators + Rollouts + Istio)
+    and merges one PR, whose release fails at the catalog check, so the symptom is in the
+    application's state and log. Reset (self-check): the workspace files restored, `mockyard
+    wire`, `yard.reset()`, the failing release again.

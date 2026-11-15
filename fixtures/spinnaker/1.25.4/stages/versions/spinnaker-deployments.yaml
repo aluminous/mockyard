@@ -1,0 +1,741 @@
+apiVersion: v1
+items:
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"spin-clouddriver","namespace":"spinnaker"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"spin-clouddriver"}},"strategy":{"type":"Recreate"},"template":{"metadata":{"labels":{"app":"spin-clouddriver"}},"spec":{"containers":[{"env":[{"name":"JAVA_OPTS","value":"-Xms192m -Xmx640m -XX:MaxMetaspaceSize=256m"}],"image":"us-docker.pkg.dev/spinnaker-community/docker/clouddriver:7.3.3-20210322155326","imagePullPolicy":"Never","name":"clouddriver","ports":[{"containerPort":7002}],"readinessProbe":{"failureThreshold":90,"initialDelaySeconds":15,"periodSeconds":5,"tcpSocket":{"port":7002}},"resources":{"limits":{"memory":"2560Mi"},"requests":{"cpu":"50m","memory":"512Mi"}},"volumeMounts":[{"mountPath":"/opt/spinnaker/config/clouddriver-local.yml","name":"config","subPath":"clouddriver-local.yml"},{"mountPath":"/opt/spinnaker/kubeconfig/config","name":"config","subPath":"kubeconfig"}]}],"hostAliases":[{"hostnames":["raw.githubusercontent.com"],"ip":"127.0.0.1"}],"serviceAccountName":"clouddriver","volumes":[{"configMap":{"name":"spinnaker-config"},"name":"config"}]}}}}
+    creationTimestamp: "2026-11-13T07:23:45Z"
+    generation: 1
+    name: spin-clouddriver
+    namespace: spinnaker
+    resourceVersion: "1691"
+    uid: 7c25d7f0-5564-45dd-832a-9f829e3e37b4
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: spin-clouddriver
+    strategy:
+      type: Recreate
+    template:
+      metadata:
+        creationTimestamp: null
+        labels:
+          app: spin-clouddriver
+      spec:
+        containers:
+        - env:
+          - name: JAVA_OPTS
+            value: -Xms192m -Xmx640m -XX:MaxMetaspaceSize=256m
+          image: us-docker.pkg.dev/spinnaker-community/docker/clouddriver:7.3.3-20210322155326
+          imagePullPolicy: Never
+          name: clouddriver
+          ports:
+          - containerPort: 7002
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 90
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            successThreshold: 1
+            tcpSocket:
+              port: 7002
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 2560Mi
+            requests:
+              cpu: 50m
+              memory: 512Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /opt/spinnaker/config/clouddriver-local.yml
+            name: config
+            subPath: clouddriver-local.yml
+          - mountPath: /opt/spinnaker/kubeconfig/config
+            name: config
+            subPath: kubeconfig
+        dnsPolicy: ClusterFirst
+        hostAliases:
+        - hostnames:
+          - raw.githubusercontent.com
+          ip: 127.0.0.1
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        serviceAccount: clouddriver
+        serviceAccountName: clouddriver
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: spinnaker-config
+          name: config
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-13T07:28:05Z"
+      lastUpdateTime: "2026-11-13T07:28:05Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-13T07:23:45Z"
+      lastUpdateTime: "2026-11-13T07:28:05Z"
+      message: ReplicaSet "spin-clouddriver-78b85bfcd8" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"spin-echo","namespace":"spinnaker"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"spin-echo"}},"strategy":{"type":"Recreate"},"template":{"metadata":{"labels":{"app":"spin-echo"}},"spec":{"containers":[{"env":[{"name":"JAVA_OPTS","value":"-Xms128m -Xmx512m -Xss512k -XX:MaxMetaspaceSize=192m"}],"image":"gcr.io/spinnaker-marketplace/echo:2.15.0-20201009170017","imagePullPolicy":"Never","name":"echo","ports":[{"containerPort":8089}],"readinessProbe":{"failureThreshold":90,"initialDelaySeconds":10,"periodSeconds":5,"tcpSocket":{"port":8089}},"resources":{"limits":{"memory":"1280Mi"},"requests":{"cpu":"25m","memory":"256Mi"}},"volumeMounts":[{"mountPath":"/opt/spinnaker/config/echo-local.yml","name":"config","subPath":"echo-local.yml"}]}],"hostAliases":[{"hostnames":["raw.githubusercontent.com","stats.spinnaker.io"],"ip":"127.0.0.1"}],"volumes":[{"configMap":{"name":"spinnaker-config"},"name":"config"}]}}}}
+    creationTimestamp: "2026-11-13T07:23:45Z"
+    generation: 1
+    name: spin-echo
+    namespace: spinnaker
+    resourceVersion: "1781"
+    uid: 4b64b1f3-6d4b-4f3b-93aa-b0a314b96262
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: spin-echo
+    strategy:
+      type: Recreate
+    template:
+      metadata:
+        creationTimestamp: null
+        labels:
+          app: spin-echo
+      spec:
+        containers:
+        - env:
+          - name: JAVA_OPTS
+            value: -Xms128m -Xmx512m -Xss512k -XX:MaxMetaspaceSize=192m
+          image: gcr.io/spinnaker-marketplace/echo:2.15.0-20201009170017
+          imagePullPolicy: Never
+          name: echo
+          ports:
+          - containerPort: 8089
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 90
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            successThreshold: 1
+            tcpSocket:
+              port: 8089
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 1280Mi
+            requests:
+              cpu: 25m
+              memory: 256Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /opt/spinnaker/config/echo-local.yml
+            name: config
+            subPath: echo-local.yml
+        dnsPolicy: ClusterFirst
+        hostAliases:
+        - hostnames:
+          - raw.githubusercontent.com
+          - stats.spinnaker.io
+          ip: 127.0.0.1
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: spinnaker-config
+          name: config
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-13T07:29:05Z"
+      lastUpdateTime: "2026-11-13T07:29:05Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-13T07:23:45Z"
+      lastUpdateTime: "2026-11-13T07:29:05Z"
+      message: ReplicaSet "spin-echo-d4b7f59d7" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"spin-front50","namespace":"spinnaker"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"spin-front50"}},"strategy":{"type":"Recreate"},"template":{"metadata":{"labels":{"app":"spin-front50"}},"spec":{"containers":[{"env":[{"name":"JAVA_OPTS","value":"-Xms96m -Xmx384m -Xss512k -XX:MaxMetaspaceSize=160m"},{"name":"AWS_ACCESS_KEY_ID","value":"harness-minio"},{"name":"AWS_SECRET_ACCESS_KEY","value":"harness-minio-password"}],"image":"us-docker.pkg.dev/spinnaker-community/docker/front50:0.26.2-20210216140019","imagePullPolicy":"Never","name":"front50","ports":[{"containerPort":8080}],"readinessProbe":{"failureThreshold":60,"initialDelaySeconds":10,"periodSeconds":5,"tcpSocket":{"port":8080}},"resources":{"limits":{"memory":"1Gi"},"requests":{"cpu":"25m","memory":"192Mi"}},"volumeMounts":[{"mountPath":"/opt/spinnaker/config/front50-local.yml","name":"config","subPath":"front50-local.yml"}]}],"hostAliases":[{"hostnames":["raw.githubusercontent.com"],"ip":"127.0.0.1"}],"volumes":[{"configMap":{"name":"spinnaker-config"},"name":"config"}]}}}}
+    creationTimestamp: "2026-11-13T07:23:45Z"
+    generation: 1
+    name: spin-front50
+    namespace: spinnaker
+    resourceVersion: "1726"
+    uid: 209113a4-8f96-49d4-9412-4eb12cb0e633
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: spin-front50
+    strategy:
+      type: Recreate
+    template:
+      metadata:
+        creationTimestamp: null
+        labels:
+          app: spin-front50
+      spec:
+        containers:
+        - env:
+          - name: JAVA_OPTS
+            value: -Xms96m -Xmx384m -Xss512k -XX:MaxMetaspaceSize=160m
+          - name: AWS_ACCESS_KEY_ID
+            value: harness-minio
+          - name: AWS_SECRET_ACCESS_KEY
+            value: harness-minio-password
+          image: us-docker.pkg.dev/spinnaker-community/docker/front50:0.26.2-20210216140019
+          imagePullPolicy: Never
+          name: front50
+          ports:
+          - containerPort: 8080
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 60
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            successThreshold: 1
+            tcpSocket:
+              port: 8080
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 1Gi
+            requests:
+              cpu: 25m
+              memory: 192Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /opt/spinnaker/config/front50-local.yml
+            name: config
+            subPath: front50-local.yml
+        dnsPolicy: ClusterFirst
+        hostAliases:
+        - hostnames:
+          - raw.githubusercontent.com
+          ip: 127.0.0.1
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: spinnaker-config
+          name: config
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-13T07:28:30Z"
+      lastUpdateTime: "2026-11-13T07:28:30Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-13T07:23:45Z"
+      lastUpdateTime: "2026-11-13T07:28:30Z"
+      message: ReplicaSet "spin-front50-55fb75c876" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"spin-gate","namespace":"spinnaker"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"spin-gate"}},"strategy":{"type":"Recreate"},"template":{"metadata":{"labels":{"app":"spin-gate"}},"spec":{"containers":[{"env":[{"name":"JAVA_OPTS","value":"-Xms96m -Xmx288m -Xss512k -XX:MaxMetaspaceSize=192m"}],"image":"us-docker.pkg.dev/spinnaker-community/docker/gate:1.21.0-20210215200018","imagePullPolicy":"Never","name":"gate","ports":[{"containerPort":8084}],"readinessProbe":{"failureThreshold":60,"initialDelaySeconds":10,"periodSeconds":5,"tcpSocket":{"port":8084}},"resources":{"limits":{"memory":"768Mi"},"requests":{"cpu":"25m","memory":"192Mi"}},"volumeMounts":[{"mountPath":"/opt/spinnaker/config/gate-local.yml","name":"config","subPath":"gate-local.yml"}]}],"hostAliases":[{"hostnames":["raw.githubusercontent.com"],"ip":"127.0.0.1"}],"volumes":[{"configMap":{"name":"spinnaker-config"},"name":"config"}]}}}}
+    creationTimestamp: "2026-11-13T07:23:45Z"
+    generation: 1
+    name: spin-gate
+    namespace: spinnaker
+    resourceVersion: "1811"
+    uid: 6ba12beb-202d-4e97-be20-a80b95ef65e8
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: spin-gate
+    strategy:
+      type: Recreate
+    template:
+      metadata:
+        creationTimestamp: null
+        labels:
+          app: spin-gate
+      spec:
+        containers:
+        - env:
+          - name: JAVA_OPTS
+            value: -Xms96m -Xmx288m -Xss512k -XX:MaxMetaspaceSize=192m
+          image: us-docker.pkg.dev/spinnaker-community/docker/gate:1.21.0-20210215200018
+          imagePullPolicy: Never
+          name: gate
+          ports:
+          - containerPort: 8084
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 60
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            successThreshold: 1
+            tcpSocket:
+              port: 8084
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 768Mi
+            requests:
+              cpu: 25m
+              memory: 192Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /opt/spinnaker/config/gate-local.yml
+            name: config
+            subPath: gate-local.yml
+        dnsPolicy: ClusterFirst
+        hostAliases:
+        - hostnames:
+          - raw.githubusercontent.com
+          ip: 127.0.0.1
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: spinnaker-config
+          name: config
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-13T07:29:25Z"
+      lastUpdateTime: "2026-11-13T07:29:25Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-13T07:23:45Z"
+      lastUpdateTime: "2026-11-13T07:29:25Z"
+      message: ReplicaSet "spin-gate-7b79884f5b" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"spin-minio","namespace":"spinnaker"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"spin-minio"}},"template":{"metadata":{"labels":{"app":"spin-minio"}},"spec":{"containers":[{"args":["server","/data"],"env":[{"name":"MINIO_ROOT_USER","value":"harness-minio"},{"name":"MINIO_ROOT_PASSWORD","value":"harness-minio-password"},{"name":"MINIO_UPDATE","value":"off"},{"name":"MINIO_CALLHOME_ENABLE","value":"off"},{"name":"MINIO_BROWSER","value":"off"}],"image":"docker.io/minio/minio:RELEASE.2024-10-29T16-01-48Z","name":"minio","ports":[{"containerPort":9000}],"readinessProbe":{"httpGet":{"path":"/minio/health/ready","port":9000},"periodSeconds":2},"resources":{"limits":{"memory":"192Mi"},"requests":{"cpu":"10m","memory":"64Mi"}}}]}}}}
+    creationTimestamp: "2026-11-13T07:23:44Z"
+    generation: 1
+    name: spin-minio
+    namespace: spinnaker
+    resourceVersion: "1194"
+    uid: 7c5ad128-8181-4adf-94a5-511ad1756283
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: spin-minio
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        creationTimestamp: null
+        labels:
+          app: spin-minio
+      spec:
+        containers:
+        - args:
+          - server
+          - /data
+          env:
+          - name: MINIO_ROOT_USER
+            value: harness-minio
+          - name: MINIO_ROOT_PASSWORD
+            value: harness-minio-password
+          - name: MINIO_UPDATE
+            value: "off"
+          - name: MINIO_CALLHOME_ENABLE
+            value: "off"
+          - name: MINIO_BROWSER
+            value: "off"
+          image: docker.io/minio/minio:RELEASE.2024-10-29T16-01-48Z
+          imagePullPolicy: IfNotPresent
+          name: minio
+          ports:
+          - containerPort: 9000
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /minio/health/ready
+              port: 9000
+              scheme: HTTP
+            periodSeconds: 2
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 192Mi
+            requests:
+              cpu: 10m
+              memory: 64Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-13T07:23:46Z"
+      lastUpdateTime: "2026-11-13T07:23:46Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-13T07:23:45Z"
+      lastUpdateTime: "2026-11-13T07:23:46Z"
+      message: ReplicaSet "spin-minio-7d457f9fd7" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"spin-orca","namespace":"spinnaker"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"spin-orca"}},"strategy":{"type":"Recreate"},"template":{"metadata":{"labels":{"app":"spin-orca"}},"spec":{"containers":[{"env":[{"name":"JAVA_OPTS","value":"-Xms128m -Xmx576m -Xss512k -XX:MaxMetaspaceSize=224m"}],"image":"us-docker.pkg.dev/spinnaker-community/docker/orca:2.19.0-20210209140018","imagePullPolicy":"Never","name":"orca","ports":[{"containerPort":8083}],"readinessProbe":{"failureThreshold":90,"initialDelaySeconds":15,"periodSeconds":5,"tcpSocket":{"port":8083}},"resources":{"limits":{"memory":"1280Mi"},"requests":{"cpu":"50m","memory":"384Mi"}},"volumeMounts":[{"mountPath":"/opt/spinnaker/config/orca-local.yml","name":"config","subPath":"orca-local.yml"}]}],"hostAliases":[{"hostnames":["raw.githubusercontent.com"],"ip":"127.0.0.1"}],"volumes":[{"configMap":{"name":"spinnaker-config"},"name":"config"}]}}}}
+    creationTimestamp: "2026-11-13T07:23:45Z"
+    generation: 1
+    name: spin-orca
+    namespace: spinnaker
+    resourceVersion: "1659"
+    uid: 830b8250-69a2-4533-b5a3-02b943ae8aea
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: spin-orca
+    strategy:
+      type: Recreate
+    template:
+      metadata:
+        creationTimestamp: null
+        labels:
+          app: spin-orca
+      spec:
+        containers:
+        - env:
+          - name: JAVA_OPTS
+            value: -Xms128m -Xmx576m -Xss512k -XX:MaxMetaspaceSize=224m
+          image: us-docker.pkg.dev/spinnaker-community/docker/orca:2.19.0-20210209140018
+          imagePullPolicy: Never
+          name: orca
+          ports:
+          - containerPort: 8083
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 90
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            successThreshold: 1
+            tcpSocket:
+              port: 8083
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 1280Mi
+            requests:
+              cpu: 50m
+              memory: 384Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /opt/spinnaker/config/orca-local.yml
+            name: config
+            subPath: orca-local.yml
+        dnsPolicy: ClusterFirst
+        hostAliases:
+        - hostnames:
+          - raw.githubusercontent.com
+          ip: 127.0.0.1
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: spinnaker-config
+          name: config
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-13T07:27:50Z"
+      lastUpdateTime: "2026-11-13T07:27:50Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-13T07:23:45Z"
+      lastUpdateTime: "2026-11-13T07:27:50Z"
+      message: ReplicaSet "spin-orca-5545c7fbdc" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"spin-redis","namespace":"spinnaker"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"spin-redis"}},"template":{"metadata":{"labels":{"app":"spin-redis"}},"spec":{"containers":[{"args":["redis-server","--save","","--appendonly","no","--maxmemory","128mb"],"image":"redis:7.2.7-alpine","name":"redis","ports":[{"containerPort":6379}],"readinessProbe":{"exec":{"command":["redis-cli","ping"]},"periodSeconds":2},"resources":{"limits":{"memory":"160Mi"},"requests":{"cpu":"10m","memory":"32Mi"}}}]}}}}
+    creationTimestamp: "2026-11-13T07:23:44Z"
+    generation: 1
+    name: spin-redis
+    namespace: spinnaker
+    resourceVersion: "1212"
+    uid: 6dae8949-33c6-4f8f-a49c-8a59bfa1acd2
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: spin-redis
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        creationTimestamp: null
+        labels:
+          app: spin-redis
+      spec:
+        containers:
+        - args:
+          - redis-server
+          - --save
+          - ""
+          - --appendonly
+          - "no"
+          - --maxmemory
+          - 128mb
+          image: redis:7.2.7-alpine
+          imagePullPolicy: IfNotPresent
+          name: redis
+          ports:
+          - containerPort: 6379
+            protocol: TCP
+          readinessProbe:
+            exec:
+              command:
+              - redis-cli
+              - ping
+            failureThreshold: 3
+            periodSeconds: 2
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 160Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-13T07:23:51Z"
+      lastUpdateTime: "2026-11-13T07:23:51Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-13T07:23:44Z"
+      lastUpdateTime: "2026-11-13T07:23:51Z"
+      message: ReplicaSet "spin-redis-864b4846c9" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"spin-rosco","namespace":"spinnaker"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"spin-rosco"}},"strategy":{"type":"Recreate"},"template":{"metadata":{"labels":{"app":"spin-rosco"}},"spec":{"containers":[{"env":[{"name":"JAVA_OPTS","value":"-Xms96m -Xmx320m -Xss512k -XX:MaxMetaspaceSize=192m"}],"image":"us-docker.pkg.dev/spinnaker-community/docker/rosco:0.24.0-20210210110018","imagePullPolicy":"Never","name":"rosco","ports":[{"containerPort":8087}],"readinessProbe":{"failureThreshold":60,"initialDelaySeconds":10,"periodSeconds":5,"tcpSocket":{"port":8087}},"resources":{"limits":{"memory":"768Mi"},"requests":{"cpu":"25m","memory":"256Mi"}},"volumeMounts":[{"mountPath":"/opt/spinnaker/config/rosco-local.yml","name":"config","subPath":"rosco-local.yml"}]}],"hostAliases":[{"hostnames":["raw.githubusercontent.com"],"ip":"127.0.0.1"}],"volumes":[{"configMap":{"name":"spinnaker-config"},"name":"config"}]}}}}
+    creationTimestamp: "2026-11-13T07:23:45Z"
+    generation: 1
+    name: spin-rosco
+    namespace: spinnaker
+    resourceVersion: "1664"
+    uid: c6e99fa8-dd57-4876-8df7-6ab1cc518653
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: spin-rosco
+    strategy:
+      type: Recreate
+    template:
+      metadata:
+        creationTimestamp: null
+        labels:
+          app: spin-rosco
+      spec:
+        containers:
+        - env:
+          - name: JAVA_OPTS
+            value: -Xms96m -Xmx320m -Xss512k -XX:MaxMetaspaceSize=192m
+          image: us-docker.pkg.dev/spinnaker-community/docker/rosco:0.24.0-20210210110018
+          imagePullPolicy: Never
+          name: rosco
+          ports:
+          - containerPort: 8087
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 60
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            successThreshold: 1
+            tcpSocket:
+              port: 8087
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 768Mi
+            requests:
+              cpu: 25m
+              memory: 256Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /opt/spinnaker/config/rosco-local.yml
+            name: config
+            subPath: rosco-local.yml
+        dnsPolicy: ClusterFirst
+        hostAliases:
+        - hostnames:
+          - raw.githubusercontent.com
+          ip: 127.0.0.1
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: spinnaker-config
+          name: config
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-13T07:27:50Z"
+      lastUpdateTime: "2026-11-13T07:27:50Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-13T07:23:45Z"
+      lastUpdateTime: "2026-11-13T07:27:50Z"
+      message: ReplicaSet "spin-rosco-f46bb4c98" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+kind: List
+metadata:
+  resourceVersion: ""

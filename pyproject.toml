@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mockyard"
+version = "0.0.1"
+description = "Mock-first, multi-cluster CI/CD test environment: real Kubernetes, Argo Rollouts, Istio and Jenkins with emulated Spinnaker and GitHub Enterprise Server."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "httpx>=0.28,<1",
+  "pydantic>=2.10,<3",
+  "PyYAML>=6,<7",
+  "starlette>=0.41,<1",
+  "uvicorn>=0.32,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "jsonschema>=4.18,<5",
+  "pytest>=8.3,<9",
+  "pytest-timeout>=2.3,<3",
+  "ruff>=0.8",
+]
+validate = [
+  "jsonschema>=4.18,<5",
+]
+
+[project.scripts]
+mockyard = "mockyard.cli:main"
+
+[project.entry-points.pytest11]
+mockyard = "mockyard.testing.plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mockyard"]
+
+# The docs and the skill ship inside the wheel without a second copy in the repository:
+# `mockyard docs` and `mockyard skill install` read mockyard/_docs and mockyard/_skill when
+# installed, and the repository's docs/ and skills/mockyard/ in a source checkout.
+[tool.hatch.build.targets.wheel.force-include]
+"docs" = "mockyard/_docs"
+"skills/mockyard/SKILL.md" = "mockyard/_skill/SKILL.md"
+# Mockyard's own uv.lock pins the emulator image's Python dependencies (fetch/recipes.py).
+"uv.lock" = "mockyard/_uv.lock"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "live: needs container runtime and creates Kind clusters (opt in with MOCKYARD_LIVE=1)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".tools", "vendor", "fixtures", "pocs",
+                  # eval solutions stand for agent output (evals/README.md)
+                  "evals/*/*/reference", "evals/*/*/wrong", "evals/results"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

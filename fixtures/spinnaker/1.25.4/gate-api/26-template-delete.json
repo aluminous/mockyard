@@ -1,0 +1,225 @@
+{
+  "note": null,
+  "startedAt": "2026-11-12T17:06:12.495+00:00",
+  "elapsedMs": 1458.7,
+  "request": {
+    "method": "DELETE",
+    "path": "/v2/pipelineTemplates/golden-throwaway",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:62739"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "5a66e7e3-5748-4e65-ade7-8ac8ba5c2c35"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:06:13 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "id": "01M78BJREZQ0VJYQ3YT4PW7WTQ",
+      "name": "Delete pipeline template 'golden-throwaway'",
+      "application": "spinnaker",
+      "status": "SUCCEEDED",
+      "variables": [
+        {
+          "key": "notification.type",
+          "value": "deletepipelinetemplate"
+        },
+        {
+          "key": "pipeline.id",
+          "value": "golden-throwaway"
+        },
+        {
+          "key": "pipelineTemplateId",
+          "value": "golden-throwaway"
+        },
+        {
+          "key": "user",
+          "value": "anonymous"
+        }
+      ],
+      "steps": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipelinetemplate.tasks.v2.DeleteV2PipelineTemplateTask",
+          "name": "deletePipelineTemplate",
+          "startTime": 1794503172751,
+          "endTime": 1794503173418,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "buildTime": 1794503172580,
+      "startTime": 1794503172624,
+      "endTime": 1794503173584,
+      "execution": {
+        "type": "ORCHESTRATION",
+        "id": "01M78BJREZQ0VJYQ3YT4PW7WTQ",
+        "application": "spinnaker",
+        "buildTime": 1794503172580,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M78BJRF1X56NS4RH8Z0ZHSVE",
+            "refId": "0",
+            "type": "deleteV2PipelineTemplate",
+            "name": "deleteV2PipelineTemplate",
+            "startTime": 1794503172699,
+            "endTime": 1794503173500,
+            "status": "SUCCEEDED",
+            "context": {
+              "notification.type": "deletepipelinetemplate",
+              "pipeline.id": "golden-throwaway",
+              "pipelineTemplateId": "golden-throwaway",
+              "user": "anonymous"
+            },
+            "outputs": {},
+            "tasks": [
+              {
+                "id": "1",
+                "implementingClass": "com.netflix.spinnaker.orca.pipelinetemplate.tasks.v2.DeleteV2PipelineTemplateTask",
+                "name": "deletePipelineTemplate",
+                "startTime": 1794503172751,
+                "endTime": 1794503173418,
+                "status": "SUCCEEDED",
+                "stageStart": true,
+                "stageEnd": true,
+                "loopStart": false,
+                "loopEnd": false
+              }
+            ],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1794503172624,
+        "endTime": 1794503173584,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": []
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "anonymous",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "description": "Delete pipeline template 'golden-throwaway'",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      }
+    }
+  }
+}

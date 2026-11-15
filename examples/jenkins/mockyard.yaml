@@ -1,0 +1,16 @@
+# One hub cluster with the emulators (GHES, project mocks) and the real Jenkins.
+#   mockyard up -f examples/jenkins/mockyard.yaml
+# About 3.5 GiB of memory (Jenkins has a 2 GiB limit) and 3 GB of disk in the VM.
+schema: 1
+name: jenkins-demo
+clusters:
+  hub: {profile: modern, roles: [hub]}
+images:
+  source: curl-oci                   # no image goes through the runtime's store
+mounts:
+  mocks: mocks                       # project mocks Jenkinsfiles call (inventory)
+emulators:
+  config: config                     # GHES users and org (repositories are seeded by tests)
+jenkins:
+  hostnames: [jenkins.acme.test]     # production-like name besides `jenkins`
+  labels: [jenkins-slave]            # the built-in node answers node('jenkins-slave')

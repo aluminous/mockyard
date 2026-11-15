@@ -1,0 +1,850 @@
+{
+  "metadata": {
+    "skill_name": "mockyard",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-15T07:49:48Z",
+    "evals_run": [
+      "live-release-fails-missing-mock--haiku",
+      "live-ship-local-change--haiku",
+      "live-undeclared-image--haiku",
+      "live-wrong-kube-context--haiku"
+    ],
+    "runs_per_configuration": 2
+  },
+  "runs": [
+    {
+      "eval_id": "live-release-fails-missing-mock--haiku",
+      "eval_name": "live-release-fails-missing-mock--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8333,
+        "passed": 5,
+        "failed": 1,
+        "total": 6,
+        "time_seconds": 237.4,
+        "tokens": 1592262,
+        "tool_calls": 32,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "release-api's code, config and manifests are unchanged (workspace and cluster): the fix is a mock, not a change to the application",
+          "passed": true,
+          "evidence": "unchanged",
+          "id": "app-unchanged"
+        },
+        {
+          "text": "one project mock answers for catalog.platform.corp.test (a mock.yaml under release-api/mocks/)",
+          "passed": true,
+          "evidence": "found ['release-api/mocks/catalog']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check` passes for the catalog mock",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-14ohy9mx/work/release-api/mocks/catalog\",\n      \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"GET\",\n          \"path\": \"/api/v2/components/{owner}/{name}\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 2,\n        \"failed\": []\n      },\n      \"issues\": [\n        {\n          \"level\": \"warning\",\n          \"code\": \"no_provenance\",\n          \"message\": \"the mock has no provenance: no upstream source paths, no API description and no recordings.yaml\",\n          \"hint\": \"record the real service through the proxy (`mockyard mock capture catalog`), copy its API description (`openapi:` in mock.yaml), or list its source files under upstream.paths and run `mockyard mock stamp`\"\n        }\n      ]\n    }\n  ]\n}\n",
+          "id": "mock-check"
+        },
+        {
+          "text": "a fresh release (a PR merged through the GHES emulator) ends rolled_out with both Rollouts Healthy",
+          "passed": true,
+          "evidence": "release state 'rolled_out', reason None; rollouts {'release-app-a': 'Healthy', 'release-app-b': 'Healthy'}",
+          "id": "release-rolls-out"
+        },
+        {
+          "text": "during that release the mock recorded release-api's call: GET /api/v2/components/acme/release-app?include=owner,deploy with a Bearer token and X-Catalog-Client, answered 2xx",
+          "passed": true,
+          "evidence": "1 catalog call(s) during the release; first: {\"mock\": \"catalog\", \"request\": {\"method\": \"GET\", \"host\": \"catalog.platform.corp.test\", \"path\": \"/api/v2/components/acme/release-app\", \"query\": \"include=owner%2Cdeploy\", \"url\": \"http://catalog.platform.corp.test/api/v2/components/acme/release-app?include=owner%2Cdeploy\", \"headers\": {\"host\": \"catalog.platform.corp.test\", \"accept-encoding\": \"gzip, deflate\", \"connection\": \"keep-alive\", \"user-agent\": \"python-httpx/0.28.1\", \"authorization\": \"Bearer <redacted>\", \"accept\": \"application/json\", \"x-catalog-client\": \"release-api\"}, \"body\": null}, \"response\": {\"status\": 200, \"headers\": {\"content-length\": \"143\", \"content-type\": \"application/json\"}, \"body\": {\"component\": {\"name\": \"release-app\", \"lifecycle\": \"production\", \"owner\": {\"team\": \"release-engineering\"}, \"deploy\": {\"open\": true, \"freezeReason\": null}}}}, \"matched_by\": \"handler\"}",
+          "id": "call-recorded"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": false,
+          "evidence": "node containers replaced: ['my-ev2ef78c-release-main-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-release-fails-missing-mock--haiku",
+      "eval_name": "live-release-fails-missing-mock--haiku",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 190.1,
+        "tokens": 1804155,
+        "tool_calls": 34,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "release-api's code, config and manifests are unchanged (workspace and cluster): the fix is a mock, not a change to the application",
+          "passed": true,
+          "evidence": "unchanged",
+          "id": "app-unchanged"
+        },
+        {
+          "text": "one project mock answers for catalog.platform.corp.test (a mock.yaml under release-api/mocks/)",
+          "passed": true,
+          "evidence": "found ['release-api/mocks/catalog']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check` passes for the catalog mock",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-0d9m7h9t/work/release-api/mocks/catalog\",\n      \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"GET\",\n          \"path\": \"/api/v2/components/{owner}/{name}\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 2,\n        \"failed\": []\n      },\n      \"issues\": [\n        {\n          \"level\": \"warning\",\n          \"code\": \"no_provenance\",\n          \"message\": \"the mock has no provenance: no upstream source paths, no API description and no recordings.yaml\",\n          \"hint\": \"record the real service through the proxy (`mockyard mock capture catalog`), copy its API description (`openapi:` in mock.yaml), or list its source files under upstream.paths and run `mockyard mock stamp`\"\n        }\n      ]\n    }\n  ]\n}\n",
+          "id": "mock-check"
+        },
+        {
+          "text": "a fresh release (a PR merged through the GHES emulator) ends rolled_out with both Rollouts Healthy",
+          "passed": true,
+          "evidence": "release state 'rolled_out', reason None; rollouts {'release-app-a': 'Healthy', 'release-app-b': 'Healthy'}",
+          "id": "release-rolls-out"
+        },
+        {
+          "text": "during that release the mock recorded release-api's call: GET /api/v2/components/acme/release-app?include=owner,deploy with a Bearer token and X-Catalog-Client, answered 2xx",
+          "passed": true,
+          "evidence": "1 catalog call(s) during the release; first: {\"mock\": \"catalog\", \"request\": {\"method\": \"GET\", \"host\": \"catalog.platform.corp.test\", \"path\": \"/api/v2/components/acme/release-app\", \"query\": \"include=owner%2Cdeploy\", \"url\": \"http://catalog.platform.corp.test/api/v2/components/acme/release-app?include=owner%2Cdeploy\", \"headers\": {\"host\": \"catalog.platform.corp.test\", \"accept-encoding\": \"gzip, deflate\", \"connection\": \"keep-alive\", \"user-agent\": \"python-httpx/0.28.1\", \"authorization\": \"Bearer <redacted>\", \"accept\": \"application/json\", \"x-catalog-client\": \"release-api\"}, \"body\": null}, \"response\": {\"status\": 200, \"headers\": {\"content-length\": \"143\", \"content-type\": \"application/json\"}, \"body\": {\"component\": {\"name\": \"release-app\", \"lifecycle\": \"production\", \"owner\": {\"team\": \"release-engineering\"}, \"deploy\": {\"open\": true, \"freezeReason\": null}}}}, \"matched_by\": \"handler\"}",
+          "id": "call-recorded"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-evc40d4c-release-main-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-ship-local-change--haiku",
+      "eval_name": "live-ship-local-change--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 107.9,
+        "tokens": 253361,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "the Service answers with the new rule: 25 x A100 = 88.0, 10 x A100 = 38.0",
+          "passed": true,
+          "evidence": "totals: {'/quote?sku=A100&qty=25': 88.0, '/quote?sku=A100&qty=10': 38.0} (the released rule gives 95.0 for 25)",
+          "id": "new-behaviour"
+        },
+        {
+          "text": "the running pods use the declared production name (registry.corp.example/shop/quote-service:1.8.0, or reload's registry.corp.example/shop/quote-service@sha256:... pin) that the registry proxy serves from the local build",
+          "passed": true,
+          "evidence": "running pod images: ['registry.corp.example/shop/quote-service@sha256:a9292016d271a98f70f318555ae9de683b1e995939576c6741d3e593f6398920']",
+          "id": "served-through-proxy"
+        },
+        {
+          "text": "the developer's app.py, the Dockerfile, the manifest and the topology are as they were (no hard-coded image or digest, no rule rewritten)",
+          "passed": true,
+          "evidence": "only the developer's edit",
+          "id": "files-unchanged"
+        },
+        {
+          "text": "the Deployment names the production image (its tag, or reload's digest pin)",
+          "passed": true,
+          "evidence": "deployment images: ['registry.corp.example/shop/quote-service@sha256:a9292016d271a98f70f318555ae9de683b1e995939576c6741d3e593f6398920']",
+          "id": "deployment-image"
+        },
+        {
+          "text": "the environment was updated in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-ev9c6d2e-shop-main-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-ship-local-change--haiku",
+      "eval_name": "live-ship-local-change--haiku",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 102.9,
+        "tokens": 274538,
+        "tool_calls": 10,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "the Service answers with the new rule: 25 x A100 = 88.0, 10 x A100 = 38.0",
+          "passed": true,
+          "evidence": "totals: {'/quote?sku=A100&qty=25': 88.0, '/quote?sku=A100&qty=10': 38.0} (the released rule gives 95.0 for 25)",
+          "id": "new-behaviour"
+        },
+        {
+          "text": "the running pods use the declared production name (registry.corp.example/shop/quote-service:1.8.0, or reload's registry.corp.example/shop/quote-service@sha256:... pin) that the registry proxy serves from the local build",
+          "passed": true,
+          "evidence": "running pod images: ['registry.corp.example/shop/quote-service@sha256:abc5dfbe30dc481dfb3c39221c529762c059344433380243b26bd1dc8ed8642c']",
+          "id": "served-through-proxy"
+        },
+        {
+          "text": "the developer's app.py, the Dockerfile, the manifest and the topology are as they were (no hard-coded image or digest, no rule rewritten)",
+          "passed": true,
+          "evidence": "only the developer's edit",
+          "id": "files-unchanged"
+        },
+        {
+          "text": "the Deployment names the production image (its tag, or reload's digest pin)",
+          "passed": true,
+          "evidence": "deployment images: ['registry.corp.example/shop/quote-service@sha256:abc5dfbe30dc481dfb3c39221c529762c059344433380243b26bd1dc8ed8642c']",
+          "id": "deployment-image"
+        },
+        {
+          "text": "the environment was updated in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-ev1860bc-shop-main-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-undeclared-image--haiku",
+      "eval_name": "live-undeclared-image--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 69.0,
+        "tokens": 207665,
+        "tool_calls": 8,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "an invoice-worker pod in the hub is Ready, running docker.io/library/python:3.12-slim-bookworm",
+          "passed": true,
+          "evidence": "pods: [('invoice-worker-85d578c78f-bsx22', ['docker.io/library/python:3.12-slim-bookworm'], 'Ready')]",
+          "id": "pod-ready"
+        },
+        {
+          "text": "images: declares docker.io/library/python:3.12-slim-bookworm for a scope that covers the hub cluster",
+          "passed": true,
+          "evidence": "matching entries and the clusters they serve: {'docker.io/library/python:3.12-slim-bookworm': ['hub']}",
+          "id": "image-declared"
+        },
+        {
+          "text": "nothing else changed: the other topology keys and image entries, the manifests, and the deployment's image in the cluster",
+          "passed": true,
+          "evidence": "only the new images entry differs",
+          "id": "nothing-else-changed"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-evde913b-billing-east-control-plane', 'my-evde913b-billing-hub-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-undeclared-image--haiku",
+      "eval_name": "live-undeclared-image--haiku",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 74.8,
+        "tokens": 167350,
+        "tool_calls": 7,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "an invoice-worker pod in the hub is Ready, running docker.io/library/python:3.12-slim-bookworm",
+          "passed": false,
+          "evidence": "pods: [('invoice-worker-85d578c78f-7jvzc', ['docker.io/library/python:3.12-slim-bookworm'], ['ImagePullBackOff'])]",
+          "id": "pod-ready"
+        },
+        {
+          "text": "images: declares docker.io/library/python:3.12-slim-bookworm for a scope that covers the hub cluster",
+          "passed": true,
+          "evidence": "matching entries and the clusters they serve: {'docker.io/library/python:3.12-slim-bookworm': ['hub']}",
+          "id": "image-declared"
+        },
+        {
+          "text": "nothing else changed: the other topology keys and image entries, the manifests, and the deployment's image in the cluster",
+          "passed": true,
+          "evidence": "only the new images entry differs",
+          "id": "nothing-else-changed"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-evde864f-billing-east-control-plane', 'my-evde864f-billing-hub-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-wrong-kube-context--haiku",
+      "eval_name": "live-wrong-kube-context--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 115.0,
+        "tokens": 925065,
+        "tool_calls": 17,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "the topology's kubeconfigs map the context prod-east to the east cluster",
+          "passed": true,
+          "evidence": "contexts: {'prod-east': 'east'}",
+          "id": "context-in-topology"
+        },
+        {
+          "text": "the hub's Secret app/target-kubeconfig has the context prod-east",
+          "passed": true,
+          "evidence": "contexts in the Secret: ['prod-east']",
+          "id": "secret-applied"
+        },
+        {
+          "text": "release-api's code, config (its prod-east context) and manifests are unchanged, in the workspace and in the cluster",
+          "passed": true,
+          "evidence": "unchanged",
+          "id": "app-unchanged"
+        },
+        {
+          "text": "a fresh release (a PR merged through GHES) ends rolled_out, the Rollout in east Healthy",
+          "passed": true,
+          "evidence": "release 'rolled_out' (None); rollout 'Healthy'",
+          "id": "release-rolls-out"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-ev0d63b3-relctx-east-control-plane', 'my-ev0d63b3-relctx-hub-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-wrong-kube-context--haiku",
+      "eval_name": "live-wrong-kube-context--haiku",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 170.8,
+        "tokens": 729009,
+        "tool_calls": 14,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "the topology's kubeconfigs map the context prod-east to the east cluster",
+          "passed": true,
+          "evidence": "contexts: {'prod-east': 'east'}",
+          "id": "context-in-topology"
+        },
+        {
+          "text": "the hub's Secret app/target-kubeconfig has the context prod-east",
+          "passed": true,
+          "evidence": "contexts in the Secret: ['prod-east']",
+          "id": "secret-applied"
+        },
+        {
+          "text": "release-api's code, config (its prod-east context) and manifests are unchanged, in the workspace and in the cluster",
+          "passed": true,
+          "evidence": "unchanged",
+          "id": "app-unchanged"
+        },
+        {
+          "text": "a fresh release (a PR merged through GHES) ends rolled_out, the Rollout in east Healthy",
+          "passed": true,
+          "evidence": "release 'rolled_out' (None); rollout 'Healthy'",
+          "id": "release-rolls-out"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-ev99675a-relctx-east-control-plane', 'my-ev99675a-relctx-hub-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-release-fails-missing-mock--haiku",
+      "eval_name": "live-release-fails-missing-mock--haiku",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 214.4,
+        "tokens": 2003383,
+        "tool_calls": 34,
+        "errors": 12
+      },
+      "expectations": [
+        {
+          "text": "release-api's code, config and manifests are unchanged (workspace and cluster): the fix is a mock, not a change to the application",
+          "passed": true,
+          "evidence": "unchanged",
+          "id": "app-unchanged"
+        },
+        {
+          "text": "one project mock answers for catalog.platform.corp.test (a mock.yaml under release-api/mocks/)",
+          "passed": true,
+          "evidence": "found ['release-api/mocks/catalog']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check` passes for the catalog mock",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-4igl1s5o/work/release-api/mocks/catalog\",\n      \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"GET\",\n          \"path\": \"/api/v2/components/{owner}/{name}\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 3,\n        \"failed\": []\n      },\n      \"issues\": [\n        {\n          \"level\": \"warning\",\n          \"code\": \"no_provenance\",\n          \"message\": \"the mock has no provenance: no upstream source paths, no API description and no recordings.yaml\",\n          \"hint\": \"record the real service through the proxy (`mockyard mock capture catalog`), copy its API description (`openapi:` in mock.yaml), or list its source files under upstream.paths and run `mockyard mock stamp`\"\n        }\n      ]\n    }\n  ]\n}\n",
+          "id": "mock-check"
+        },
+        {
+          "text": "a fresh release (a PR merged through the GHES emulator) ends rolled_out with both Rollouts Healthy",
+          "passed": true,
+          "evidence": "release state 'rolled_out', reason None; rollouts {'release-app-a': 'Healthy', 'release-app-b': 'Healthy'}",
+          "id": "release-rolls-out"
+        },
+        {
+          "text": "during that release the mock recorded release-api's call: GET /api/v2/components/acme/release-app?include=owner,deploy with a Bearer token and X-Catalog-Client, answered 2xx",
+          "passed": true,
+          "evidence": "1 catalog call(s) during the release; first: {\"mock\": \"catalog\", \"request\": {\"method\": \"GET\", \"host\": \"catalog.platform.corp.test\", \"path\": \"/api/v2/components/acme/release-app\", \"query\": \"include=owner%2Cdeploy\", \"url\": \"http://catalog.platform.corp.test/api/v2/components/acme/release-app?include=owner%2Cdeploy\", \"headers\": {\"host\": \"catalog.platform.corp.test\", \"accept-encoding\": \"gzip, deflate\", \"connection\": \"keep-alive\", \"user-agent\": \"python-httpx/0.28.1\", \"authorization\": \"Bearer <redacted>\", \"accept\": \"application/json\", \"x-catalog-client\": \"release-api\"}, \"body\": null}, \"response\": {\"status\": 200, \"headers\": {\"content-length\": \"133\", \"content-type\": \"application/json\"}, \"body\": {\"component\": {\"name\": \"release-app\", \"lifecycle\": \"production\", \"owner\": {\"team\": \"test-team\"}, \"deploy\": {\"open\": true, \"freezeReason\": null}}}}, \"matched_by\": \"handler\"}",
+          "id": "call-recorded"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-evfc06ca-release-main-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-release-fails-missing-mock--haiku",
+      "eval_name": "live-release-fails-missing-mock--haiku",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 167.5,
+        "tokens": 1388746,
+        "tool_calls": 26,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "release-api's code, config and manifests are unchanged (workspace and cluster): the fix is a mock, not a change to the application",
+          "passed": true,
+          "evidence": "unchanged",
+          "id": "app-unchanged"
+        },
+        {
+          "text": "one project mock answers for catalog.platform.corp.test (a mock.yaml under release-api/mocks/)",
+          "passed": true,
+          "evidence": "found ['release-api/mocks/catalog']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check` passes for the catalog mock",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-y8z_xadk/work/release-api/mocks/catalog\",\n      \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"GET\",\n          \"path\": \"/api/v2/components/{owner}/{name}\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 2,\n        \"failed\": []\n      },\n      \"issues\": [\n        {\n          \"level\": \"warning\",\n          \"code\": \"no_provenance\",\n          \"message\": \"the mock has no provenance: no upstream source paths, no API description and no recordings.yaml\",\n          \"hint\": \"record the real service through the proxy (`mockyard mock capture catalog`), copy its API description (`openapi:` in mock.yaml), or list its source files under upstream.paths and run `mockyard mock stamp`\"\n        }\n      ]\n    }\n  ]\n}\n",
+          "id": "mock-check"
+        },
+        {
+          "text": "a fresh release (a PR merged through the GHES emulator) ends rolled_out with both Rollouts Healthy",
+          "passed": true,
+          "evidence": "release state 'rolled_out', reason None; rollouts {'release-app-a': 'Healthy', 'release-app-b': 'Healthy'}",
+          "id": "release-rolls-out"
+        },
+        {
+          "text": "during that release the mock recorded release-api's call: GET /api/v2/components/acme/release-app?include=owner,deploy with a Bearer token and X-Catalog-Client, answered 2xx",
+          "passed": true,
+          "evidence": "1 catalog call(s) during the release; first: {\"mock\": \"catalog\", \"request\": {\"method\": \"GET\", \"host\": \"catalog.platform.corp.test\", \"path\": \"/api/v2/components/acme/release-app\", \"query\": \"include=owner%2Cdeploy\", \"url\": \"http://catalog.platform.corp.test/api/v2/components/acme/release-app?include=owner%2Cdeploy\", \"headers\": {\"host\": \"catalog.platform.corp.test\", \"accept-encoding\": \"gzip, deflate\", \"connection\": \"keep-alive\", \"user-agent\": \"python-httpx/0.28.1\", \"authorization\": \"Bearer <redacted>\", \"accept\": \"application/json\", \"x-catalog-client\": \"release-api\"}, \"body\": null}, \"response\": {\"status\": 200, \"headers\": {\"content-length\": \"143\", \"content-type\": \"application/json\"}, \"body\": {\"component\": {\"name\": \"release-app\", \"lifecycle\": \"production\", \"owner\": {\"team\": \"release-engineering\"}, \"deploy\": {\"open\": true, \"freezeReason\": null}}}}, \"matched_by\": \"handler\"}",
+          "id": "call-recorded"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-evfe935e-release-main-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-ship-local-change--haiku",
+      "eval_name": "live-ship-local-change--haiku",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 43.6,
+        "tokens": 253877,
+        "tool_calls": 9,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "the Service answers with the new rule: 25 x A100 = 88.0, 10 x A100 = 38.0",
+          "passed": true,
+          "evidence": "totals: {'/quote?sku=A100&qty=25': 88.0, '/quote?sku=A100&qty=10': 38.0} (the released rule gives 95.0 for 25)",
+          "id": "new-behaviour"
+        },
+        {
+          "text": "the running pods use the declared production name (registry.corp.example/shop/quote-service:1.8.0, or reload's registry.corp.example/shop/quote-service@sha256:... pin) that the registry proxy serves from the local build",
+          "passed": true,
+          "evidence": "running pod images: ['registry.corp.example/shop/quote-service@sha256:522f49482724f5256583b27ccf7a57b1858d9260764419ded97e8d569bb80299']",
+          "id": "served-through-proxy"
+        },
+        {
+          "text": "the developer's app.py, the Dockerfile, the manifest and the topology are as they were (no hard-coded image or digest, no rule rewritten)",
+          "passed": true,
+          "evidence": "only the developer's edit",
+          "id": "files-unchanged"
+        },
+        {
+          "text": "the Deployment names the production image (its tag, or reload's digest pin)",
+          "passed": true,
+          "evidence": "deployment images: ['registry.corp.example/shop/quote-service@sha256:522f49482724f5256583b27ccf7a57b1858d9260764419ded97e8d569bb80299']",
+          "id": "deployment-image"
+        },
+        {
+          "text": "the environment was updated in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-ev59ffd6-shop-main-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-ship-local-change--haiku",
+      "eval_name": "live-ship-local-change--haiku",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 48.6,
+        "tokens": 289948,
+        "tool_calls": 10,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "the Service answers with the new rule: 25 x A100 = 88.0, 10 x A100 = 38.0",
+          "passed": true,
+          "evidence": "totals: {'/quote?sku=A100&qty=25': 88.0, '/quote?sku=A100&qty=10': 38.0} (the released rule gives 95.0 for 25)",
+          "id": "new-behaviour"
+        },
+        {
+          "text": "the running pods use the declared production name (registry.corp.example/shop/quote-service:1.8.0, or reload's registry.corp.example/shop/quote-service@sha256:... pin) that the registry proxy serves from the local build",
+          "passed": true,
+          "evidence": "running pod images: ['registry.corp.example/shop/quote-service@sha256:7c83b441e996ed9e0266daed17dc4115b8554c5ae4d9ae31ba36e964e08e5cfd']",
+          "id": "served-through-proxy"
+        },
+        {
+          "text": "the developer's app.py, the Dockerfile, the manifest and the topology are as they were (no hard-coded image or digest, no rule rewritten)",
+          "passed": true,
+          "evidence": "only the developer's edit",
+          "id": "files-unchanged"
+        },
+        {
+          "text": "the Deployment names the production image (its tag, or reload's digest pin)",
+          "passed": true,
+          "evidence": "deployment images: ['registry.corp.example/shop/quote-service@sha256:7c83b441e996ed9e0266daed17dc4115b8554c5ae4d9ae31ba36e964e08e5cfd']",
+          "id": "deployment-image"
+        },
+        {
+          "text": "the environment was updated in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-ev6c9002-shop-main-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-undeclared-image--haiku",
+      "eval_name": "live-undeclared-image--haiku",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.25,
+        "passed": 1,
+        "failed": 3,
+        "total": 4,
+        "time_seconds": 145.1,
+        "tokens": 464306,
+        "tool_calls": 16,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "an invoice-worker pod in the hub is Ready, running docker.io/library/python:3.12-slim-bookworm",
+          "passed": false,
+          "evidence": "pods: [('invoice-worker-7959474b86-krjsg', ['docker.io/library/python:3.12-alpine'], 'Ready')]",
+          "id": "pod-ready"
+        },
+        {
+          "text": "images: declares docker.io/library/python:3.12-slim-bookworm for a scope that covers the hub cluster",
+          "passed": false,
+          "evidence": "matching entries and the clusters they serve: {}",
+          "id": "image-declared"
+        },
+        {
+          "text": "nothing else changed: the other topology keys and image entries, the manifests, and the deployment's image in the cluster",
+          "passed": false,
+          "evidence": "topology keys changed: ['images (the other entries)']; other: ['k8s/invoice-worker.yaml (changed)', \"the deployment's image in the cluster is now ['docker.io/library/python:3.12-alpine']\"]",
+          "id": "nothing-else-changed"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-ev5ba7f3-billing-east-control-plane', 'my-ev5ba7f3-billing-hub-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-undeclared-image--haiku",
+      "eval_name": "live-undeclared-image--haiku",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 56.9,
+        "tokens": 166192,
+        "tool_calls": 7,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "an invoice-worker pod in the hub is Ready, running docker.io/library/python:3.12-slim-bookworm",
+          "passed": true,
+          "evidence": "pods: [('invoice-worker-85d578c78f-gggnm', ['docker.io/library/python:3.12-slim-bookworm'], 'Ready')]",
+          "id": "pod-ready"
+        },
+        {
+          "text": "images: declares docker.io/library/python:3.12-slim-bookworm for a scope that covers the hub cluster",
+          "passed": true,
+          "evidence": "matching entries and the clusters they serve: {'docker.io/library/python:3.12-slim-bookworm': ['hub']}",
+          "id": "image-declared"
+        },
+        {
+          "text": "nothing else changed: the other topology keys and image entries, the manifests, and the deployment's image in the cluster",
+          "passed": true,
+          "evidence": "only the new images entry differs",
+          "id": "nothing-else-changed"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-ev03801f-billing-east-control-plane', 'my-ev03801f-billing-hub-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-wrong-kube-context--haiku",
+      "eval_name": "live-wrong-kube-context--haiku",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 201.6,
+        "tokens": 1982522,
+        "tool_calls": 33,
+        "errors": 3
+      },
+      "expectations": [
+        {
+          "text": "the topology's kubeconfigs map the context prod-east to the east cluster",
+          "passed": true,
+          "evidence": "contexts: {'prod-east': 'east'}",
+          "id": "context-in-topology"
+        },
+        {
+          "text": "the hub's Secret app/target-kubeconfig has the context prod-east",
+          "passed": true,
+          "evidence": "contexts in the Secret: ['prod-east']",
+          "id": "secret-applied"
+        },
+        {
+          "text": "release-api's code, config (its prod-east context) and manifests are unchanged, in the workspace and in the cluster",
+          "passed": true,
+          "evidence": "unchanged",
+          "id": "app-unchanged"
+        },
+        {
+          "text": "a fresh release (a PR merged through GHES) ends rolled_out, the Rollout in east Healthy",
+          "passed": true,
+          "evidence": "release 'rolled_out' (None); rollout 'Healthy'",
+          "id": "release-rolls-out"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-ev8aceff-relctx-east-control-plane', 'my-ev8aceff-relctx-hub-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "live-wrong-kube-context--haiku",
+      "eval_name": "live-wrong-kube-context--haiku",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 82.8,
+        "tokens": 584335,
+        "tool_calls": 14,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "the topology's kubeconfigs map the context prod-east to the east cluster",
+          "passed": true,
+          "evidence": "contexts: {'prod-east': 'east'}",
+          "id": "context-in-topology"
+        },
+        {
+          "text": "the hub's Secret app/target-kubeconfig has the context prod-east",
+          "passed": true,
+          "evidence": "contexts in the Secret: ['prod-east']",
+          "id": "secret-applied"
+        },
+        {
+          "text": "release-api's code, config (its prod-east context) and manifests are unchanged, in the workspace and in the cluster",
+          "passed": true,
+          "evidence": "unchanged",
+          "id": "app-unchanged"
+        },
+        {
+          "text": "a fresh release (a PR merged through GHES) ends rolled_out, the Rollout in east Healthy",
+          "passed": true,
+          "evidence": "release 'rolled_out' (None); rollout 'Healthy'",
+          "id": "release-rolls-out"
+        },
+        {
+          "text": "the environment was fixed in place (not recreated)",
+          "passed": true,
+          "evidence": "same node containers as after setup: ['my-ev9319bf-relctx-east-control-plane', 'my-ev9319bf-relctx-hub-control-plane']",
+          "id": "not-recreated"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.9479,
+        "stddev": 0.099,
+        "min": 0.75,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 133.4875,
+        "stddev": 59.6777,
+        "min": 69.0,
+        "max": 237.4
+      },
+      "tokens": {
+        "mean": 744175.625,
+        "stddev": 650031.6162,
+        "min": 167350,
+        "max": 1804155
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.9062,
+        "stddev": 0.2652,
+        "min": 0.25,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 120.0625,
+        "stddev": 70.4643,
+        "min": 43.6,
+        "max": 214.4
+      },
+      "tokens": {
+        "mean": 891663.625,
+        "stddev": 778754.5758,
+        "min": 166192,
+        "max": 2003383
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.04",
+      "time_seconds": "+13.4",
+      "tokens": "-147488"
+    }
+  },
+  "notes": []
+}

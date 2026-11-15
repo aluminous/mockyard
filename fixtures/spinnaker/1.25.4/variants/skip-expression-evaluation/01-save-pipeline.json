@@ -1,0 +1,269 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-12T17:16:31.716+00:00",
+  "elapsedMs": 1189.0,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:63606"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "3010"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "skip-expr",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [
+        {
+          "name": "releaseId",
+          "default": "r-default"
+        }
+      ],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "deployManifest",
+          "name": "Artifact skip=True",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "moniker": {
+            "app": "refapp"
+          },
+          "skipExpressionEvaluation": true,
+          "trafficManagement": {
+            "enabled": false,
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            }
+          },
+          "source": "artifact",
+          "manifestArtifact": {
+            "type": "http/file",
+            "name": "manifests/cm-artifact-skip-true.yaml",
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-expr/raw/commit/7c34c5f06cbad0d35e1e5190965abb8f7641e949/manifests/cm-artifact-skip-true.yaml",
+            "version": "7c34c5f06cbad0d35e1e5190965abb8f7641e949",
+            "artifactAccount": "no-auth-http-account"
+          },
+          "manifestArtifactAccount": "no-auth-http-account"
+        },
+        {
+          "refId": "2",
+          "requisiteStageRefIds": [],
+          "type": "deployManifest",
+          "name": "Artifact skip=False",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "moniker": {
+            "app": "refapp"
+          },
+          "skipExpressionEvaluation": false,
+          "trafficManagement": {
+            "enabled": false,
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            }
+          },
+          "source": "artifact",
+          "manifestArtifact": {
+            "type": "http/file",
+            "name": "manifests/cm-artifact-skip-false.yaml",
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-expr/raw/commit/1bc1d10767d2475b743cde099fbd7a9717fa4d6f/manifests/cm-artifact-skip-false.yaml",
+            "version": "1bc1d10767d2475b743cde099fbd7a9717fa4d6f",
+            "artifactAccount": "no-auth-http-account"
+          },
+          "manifestArtifactAccount": "no-auth-http-account"
+        },
+        {
+          "refId": "3",
+          "requisiteStageRefIds": [],
+          "type": "deployManifest",
+          "name": "Text skip=True",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "moniker": {
+            "app": "refapp"
+          },
+          "skipExpressionEvaluation": true,
+          "trafficManagement": {
+            "enabled": false,
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            }
+          },
+          "source": "text",
+          "manifests": [
+            {
+              "apiVersion": "v1",
+              "kind": "ConfigMap",
+              "metadata": {
+                "name": "cm-text-skip-true",
+                "namespace": "golden-expr",
+                "annotations": {
+                  "golden.example/release": "${parameters.releaseId}"
+                }
+              },
+              "data": {
+                "release": "${parameters.releaseId}",
+                "mixed": "release-${parameters.releaseId}-${execution.application}",
+                "number": "${#toInt('7') + 1}",
+                "undefined": "${parameters.nope.missing}"
+              }
+            }
+          ]
+        },
+        {
+          "refId": "4",
+          "requisiteStageRefIds": [],
+          "type": "deployManifest",
+          "name": "Text skip=False",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "moniker": {
+            "app": "refapp"
+          },
+          "skipExpressionEvaluation": false,
+          "trafficManagement": {
+            "enabled": false,
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            }
+          },
+          "source": "text",
+          "manifests": [
+            {
+              "apiVersion": "v1",
+              "kind": "ConfigMap",
+              "metadata": {
+                "name": "cm-text-skip-false",
+                "namespace": "golden-expr",
+                "annotations": {
+                  "golden.example/release": "${parameters.releaseId}"
+                }
+              },
+              "data": {
+                "release": "${parameters.releaseId}",
+                "mixed": "release-${parameters.releaseId}-${execution.application}",
+                "number": "${#toInt('7') + 1}",
+                "undefined": "${parameters.nope.missing}"
+              }
+            }
+          ]
+        }
+      ],
+      "id": "8ab89644-d51e-49d5-9d38-ea089f9891e4"
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "1dd59858-44a0-4210-b985-8a037338b68c"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:16:32 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78EC4GDZM6Q7FKT3XTV8KGQ",
+  "application": "refapp",
+  "name": "fail-deploy-unknown-account",
+  "buildTime": 1794506101263,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78EC4GEV2KXFN0WKT9WE4WB",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Deploy to unknown account",
+      "startTime": 1794506101417,
+      "endTime": 1794506104034,
+      "status": "TERMINAL",
+      "context": {
+        "exception": {
+          "exceptionType": "RetrofitError",
+          "shouldRetry": false,
+          "details": {
+            "responseBody": "{\"error\":\"Bad Request\",\"message\":\"credentials not found (name: no-such-account, names: target-b,target-a)\",\"status\":400,\"timestamp\":\"2026-11-12T17:55:03.921+00:00\"}",
+            "kind": "HTTP",
+            "error": "Bad Request",
+            "errors": [
+              "credentials not found (name: no-such-account, names: target-b,target-a)"
+            ],
+            "url": "http://spin-clouddriver.spinnaker.svc.cluster.local:7002/kubernetes/ops?clientRequestId=9830b48a0bfbe8774046a25894403c5f5b9d8df51791035127b60a116043f216",
+            "status": 400
+          },
+          "operation": "deployManifest",
+          "timestamp": 1794506103965
+        },
+        "optionalArtifacts": [],
+        "cloudProvider": "kubernetes",
+        "manifests": [
+          {
+            "metadata": {
+              "name": "x",
+              "namespace": "golden-fail"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "a": "b"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "text",
+        "account": "no-such-account",
+        "skipExpressionEvaluation": false,
+        "requiredArtifacts": []
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "x",
+              "namespace": "golden-fail"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "a": "b"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": []
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794506101468,
+          "endTime": 1794506101574,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794506101627,
+          "endTime": 1794506103982,
+          "status": "TERMINAL",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794506101364,
+  "endTime": 1794506104087,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-deploy-unknown-account"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "d94f0ca7-d6e4-42cd-adda-18994be5678d",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

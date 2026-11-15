@@ -1,0 +1,8 @@
+name: ledger
+hostnames: [ledger.payments.test]
+description: The general ledger; payments services in the production clusters post entries to it.
+client_calls:
+  - method: POST
+    path: /v1/entries
+    source: recorded
+    note: payments services post one entry per settled payment

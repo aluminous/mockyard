@@ -1,0 +1,67 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79XDJK15V02PJ9W178VPZX9",
+  "application": "refapp",
+  "name": "wait-short",
+  "buildTime": 1794555431522,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79XDJK2DVMZT4G8AG40N81D",
+      "refId": "1",
+      "type": "wait",
+      "name": "Short wait",
+      "startTime": 1794555431774,
+      "endTime": 1794555435108,
+      "status": "SUCCEEDED",
+      "context": {
+        "waitTime": 3
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794555431832,
+          "endTime": 1794555435009,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794555431720,
+  "endTime": 1794555435181,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "a5246f69-9943-4417-9e04-6da2ff52bca9",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

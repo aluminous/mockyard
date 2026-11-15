@@ -1,0 +1,63 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 1 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79YAV19MZ5ACKG45WG4DJSH",
+  "intervalSeconds": 1.0,
+  "totalPolls": 1,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:53:27.364+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Child reads parameters",
+          "type": "evaluateVariables",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YAV1GSPSK9RAYXWB5R2PZ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Child wait",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YAV1GVRMMWYE0FVGCW89T",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Child failing webhook",
+          "type": "webhook",
+          "status": "TERMINAL",
+          "syntheticStageOwner": null,
+          "id": "01M79YAV1GXDBQRN74D959H8CZ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "TERMINAL"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

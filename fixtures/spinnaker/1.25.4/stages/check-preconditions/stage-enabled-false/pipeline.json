@@ -1,0 +1,51 @@
+{
+  "application": "refapp",
+  "name": "pre-stage-enabled-false",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "go",
+      "default": "",
+      "required": false
+    },
+    {
+      "name": "x",
+      "default": "",
+      "required": false
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "checkPreconditions",
+      "name": "Check gate",
+      "preconditions": [
+        {
+          "type": "expression",
+          "context": {
+            "expression": "false",
+            "failureMessage": "never evaluated"
+          },
+          "failPipeline": true
+        }
+      ],
+      "stageEnabled": {
+        "type": "expression",
+        "expression": "parameters.go == 'run'"
+      }
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "After gate",
+      "waitTime": 1
+    }
+  ]
+}

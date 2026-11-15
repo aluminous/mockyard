@@ -1,0 +1,34 @@
+{
+  "application": "refapp",
+  "name": "mj-no-inputs",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "manualJudgment",
+      "name": "Approve release",
+      "instructions": "Plain approval",
+      "judgmentInputs": [],
+      "failPipeline": true
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "evaluateVariables",
+      "name": "Read judgment",
+      "variables": [
+        {
+          "key": "judgment",
+          "value": "${#judgment('Approve release')}"
+        }
+      ]
+    }
+  ]
+}

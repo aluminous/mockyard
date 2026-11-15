@@ -1,0 +1,148 @@
+{
+  "application": "refapp",
+  "name": "skip-expr-safe",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "releaseId",
+      "default": "r-default"
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Artifact skip=True",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": true,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "artifact",
+      "manifestArtifact": {
+        "type": "http/file",
+        "name": "manifests/cm2-artifact-skip-true.yaml",
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-expr/raw/commit/c0092ca0e7946331bb30952f35db09ada9d80fb7/manifests/cm2-artifact-skip-true.yaml",
+        "version": "c0092ca0e7946331bb30952f35db09ada9d80fb7",
+        "artifactAccount": "no-auth-http-account"
+      },
+      "manifestArtifactAccount": "no-auth-http-account"
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Artifact skip=False",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "artifact",
+      "manifestArtifact": {
+        "type": "http/file",
+        "name": "manifests/cm2-artifact-skip-false.yaml",
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-expr/raw/commit/071bb74b3ce8c02655687c44e2f24601de158c28/manifests/cm2-artifact-skip-false.yaml",
+        "version": "071bb74b3ce8c02655687c44e2f24601de158c28",
+        "artifactAccount": "no-auth-http-account"
+      },
+      "manifestArtifactAccount": "no-auth-http-account"
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Text skip=True",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": true,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "text",
+      "manifests": [
+        {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {
+            "name": "cm2-text-skip-true",
+            "namespace": "golden-expr2",
+            "annotations": {
+              "golden.example/release": "${parameters.releaseId}"
+            }
+          },
+          "data": {
+            "release": "${parameters.releaseId}",
+            "mixed": "release-${parameters.releaseId}-${execution.application}",
+            "undefined": "${parameters.nope.missing}"
+          }
+        }
+      ]
+    },
+    {
+      "refId": "4",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Text skip=False",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "text",
+      "manifests": [
+        {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {
+            "name": "cm2-text-skip-false",
+            "namespace": "golden-expr2",
+            "annotations": {
+              "golden.example/release": "${parameters.releaseId}"
+            }
+          },
+          "data": {
+            "release": "${parameters.releaseId}",
+            "mixed": "release-${parameters.releaseId}-${execution.application}",
+            "undefined": "${parameters.nope.missing}"
+          }
+        }
+      ]
+    }
+  ]
+}

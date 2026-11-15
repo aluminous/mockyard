@@ -1,0 +1,97 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78DRCQEQ3WRV751S54VGZ00",
+  "application": "refapp",
+  "name": "fail-webhook-connection-refused",
+  "buildTime": 1794505454319,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78DRCQFVXV0XG665RSTFJET",
+      "refId": "1",
+      "type": "webhook",
+      "name": "Unreachable webhook",
+      "startTime": 1794505454413,
+      "endTime": 1794505454627,
+      "status": "TERMINAL",
+      "context": {
+        "webhook": {
+          "error": "An exception occurred for pipeline 01M78DRCQEQ3WRV751S54VGZ00 performing a request to http://golden-sink-down.golden.svc.cluster.local:8080/hook/ok. org.springframework.web.client.ResourceAccessException: I/O error on POST request for \"http://golden-sink-down.golden.svc.cluster.local:8080/hook/ok\": Failed to connect to golden-sink-down.golden.svc.cluster.local/10.96.99.71:8080; nested exception is java.net.ConnectException: Failed to connect to golden-sink-down.golden.svc.cluster.local/10.96.99.71:8080"
+        },
+        "method": "POST",
+        "payload": {
+          "release": "r-webhook-connection-refused",
+          "case": "Unreachable webhook"
+        },
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "customHeaders": {
+          "X-Golden-Case": "Unreachable webhook"
+        },
+        "url": "http://golden-sink-down.golden.svc.cluster.local:8080/hook/ok"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794505454466,
+          "endTime": 1794505454572,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78DRCQFXPMT2VC3CZPCDSHQ",
+      "refId": "2",
+      "type": "wait",
+      "name": "After",
+      "status": "NOT_STARTED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794505454359,
+  "endTime": 1794505454680,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-webhook-connection-refused"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "f3206aed-7256-4b1e-b9b9-1c54b56cc080",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

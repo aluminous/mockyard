@@ -1,0 +1,198 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-13T07:39:38.063+00:00",
+  "elapsedMs": 1547.7,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:62783"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "1282"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "mj-cancel",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [
+        {
+          "name": "release",
+          "default": "",
+          "required": false
+        }
+      ],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "manualJudgment",
+          "name": "Approve release",
+          "instructions": "Approve the release of ${parameters.release}?",
+          "judgmentInputs": [
+            {
+              "value": "approve"
+            },
+            {
+              "value": "reject"
+            }
+          ],
+          "failPipeline": true,
+          "propagateAuthenticationContext": true,
+          "notifications": []
+        },
+        {
+          "refId": "2",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "evaluateVariables",
+          "name": "Read judgment",
+          "variables": [
+            {
+              "key": "judgment",
+              "value": "${#judgment('Approve release')}"
+            },
+            {
+              "key": "judgment_alias",
+              "value": "${#judgement('Approve release')}"
+            },
+            {
+              "key": "judgment_stage_status",
+              "value": "${#stage('Approve release').status.toString()}"
+            },
+            {
+              "key": "judgment_input_ctx",
+              "value": "${#stage('Approve release').context.judgmentInput}"
+            },
+            {
+              "key": "judged_by",
+              "value": "${#stage('Approve release').context.lastModifiedBy}"
+            }
+          ]
+        },
+        {
+          "refId": "3",
+          "requisiteStageRefIds": [
+            "2"
+          ],
+          "type": "webhook",
+          "name": "Notify approved",
+          "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/judgment",
+          "method": "POST",
+          "payload": {
+            "judgment": "${#judgment('Approve release')}"
+          },
+          "waitForCompletion": false,
+          "statusUrlResolution": "getMethod"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "46d10065-f512-4d68-92a7-e2c339f36a6e"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:39:39 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

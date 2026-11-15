@@ -1,0 +1,128 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78E7898VPDQBYDPQHGF3A1A",
+  "application": "refapp",
+  "name": "fail-webhook-slow-10s",
+  "buildTime": 1794505941289,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78E7899ZYFAP2K9PXR1S5SV",
+      "refId": "1",
+      "type": "webhook",
+      "name": "Slow webhook",
+      "startTime": 1794505941452,
+      "endTime": 1794505951654,
+      "status": "SUCCEEDED",
+      "context": {
+        "webhook": {
+          "headers": {
+            "Server": "golden-sink/1 Python/3.12.16",
+            "Content-Length": "119",
+            "Date": "Thu, 12 Nov 2026 17:52:31 GMT",
+            "Content-Type": "application/json"
+          },
+          "statusCodeValue": 200,
+          "body": {
+            "path": "/hook/slow/10",
+            "accepted": true,
+            "echo": {
+              "method": "POST",
+              "query": ""
+            },
+            "seq": 4239
+          },
+          "statusCode": "OK"
+        },
+        "method": "POST",
+        "payload": {
+          "release": "r-webhook-slow-10s",
+          "case": "Slow webhook"
+        },
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "customHeaders": {
+          "X-Golden-Case": "Slow webhook"
+        },
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/slow/10"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794505941501,
+          "endTime": 1794505951601,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78E7899PQ91QAPA9KPAHXP7",
+      "refId": "2",
+      "type": "wait",
+      "name": "After",
+      "startTime": 1794505951712,
+      "endTime": 1794505952854,
+      "status": "SUCCEEDED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794505951763,
+          "endTime": 1794505952800,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794505941394,
+  "endTime": 1794505952908,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-webhook-slow-10s"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "1717341a-1b86-47c1-8d50-6a7ff17378a0",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

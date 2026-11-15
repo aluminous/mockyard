@@ -1,0 +1,312 @@
+"""Hub-side extras of `Environment`: the emulator Pod, its names, config sync and hub_setup."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from mockyard.cluster import dns, spinnaker_accounts
+from mockyard.cluster.components import jenkins as jenkins_component
+from mockyard.cluster.emulators import (
+    NAMESPACE,
+    EmulatorPlan,
+    control_health,
+    control_post,
+    emulator_variables,
+    mock_hostnames,
+    plan,
+    service_fqdn,
+    sync_config,
+    target_alias,
+)
+from mockyard.cluster.env_base import EnvironmentBase, log
+from mockyard.cluster.handle import ClusterHandle
+from mockyard.cluster.setup import apply_setup, render_hub_setup, wait_workloads
+from mockyard.cluster.status import Check
+from mockyard.cluster.topology import ExposeSpec, JenkinsSpec
+from mockyard.core import timing
+from mockyard.core.errors import MockyardError
+from mockyard.jenkins.manifests import JenkinsPlan
+
+CONTROL_PORT = 7300
+
+
+class HubMixin(EnvironmentBase):
+    _emulator_built: Any = None
+    _emulator_plan: EmulatorPlan | None = None
+    _jenkins_built: Any = None
+
+    @property
+    def emulators_enabled(self) -> bool:
+        e = self.topology.emulators
+        return bool(e and e.enabled)
+
+    # -- image and plan ----------------------------------------------------------------------
+    def emulator_build(self) -> Any:
+        """The emulator image for the node platform (built from the fetch cache; memoized)."""
+        if self._emulator_built is None:
+            self._emulator_built = self._recipe_build("emulators")
+        return self._emulator_built
+
+    def _recipe_build(self, recipe: str) -> Any:
+        """Build a derived image from cached inputs through the environment's fetcher (so
+        offline mode holds) and check it against the digest the lock recorded."""
+        from mockyard.fetch.lock import packaged_lock
+        from mockyard.fetch.recipes import BuildContext, build
+
+        lock = self.lock if self.lock is not None and (
+            recipe != "jenkins" or self.lock.files_for("jenkins-plugin")) else packaged_lock()
+        platform = self.node_platform()
+        ctx = BuildContext(client=self.client, lock=lock)
+        with timing.span("derived image", recipe=recipe, platform=platform) as s:
+            built = build(ctx, recipe, platform)
+            s.detail.update(image=built.name, bytes=built.size)
+        log.info("%s image %s (%.1fs)", recipe, built.name, built.seconds)
+        recorded = self.lock.derived_for(recipe, platform) if self.lock is not None else None
+        if recorded is not None:
+            if recorded.name == built.name and recorded.manifest_digest != built.manifest_digest:
+                raise MockyardError(
+                    f"{recipe} image {built.name} ({platform}) has digest "
+                    f"{built.manifest_digest}, but the lock recorded "
+                    f"{recorded.manifest_digest} for the same inputs",
+                    hint="the build is not reproducible here (another zlib/Python build?); "
+                    "re-run `mockyard lock update` on this machine",
+                )
+            if recorded.name != built.name:
+                log.warning("%s: the lock recorded %s, building %s (its inputs changed since "
+                            "`mockyard lock update`)", recipe, recorded.name, built.name)
+            else:
+                log.info("%s image digest %s matches the lock", recipe, built.manifest_digest)
+        return built
+
+    # -- the published Istio 1.10 pilot (arm64 nodes) -------------------------------------------
+    def published_pilot_clusters(self) -> dict[str, str]:
+        """Cluster key -> the published pilot image it runs (Istio 1.10 on a platform its
+        official images do not support); empty when no cluster does."""
+        out: dict[str, str] = {}
+        for h in self.clusters.values():
+            if h.profile.istio is None or h.profile.istio.native_pilot is None:
+                continue
+            for c in self.components[h.key]:
+                plan_fn = getattr(c, "plan", None)
+                if plan_fn is not None:
+                    p = plan_fn(h.profile, self.node_platform())
+                    if p.pilot == "published" and p.pilot_image:
+                        out[h.key] = p.pilot_image
+        return out
+
+    # -- Jenkins (docs/jenkins.md) -------------------------------------------------------------
+    @property
+    def jenkins_enabled(self) -> bool:
+        return "jenkins" in self.hub.components
+
+    def jenkins_build(self) -> Any:
+        """The Jenkins image (stock LTS + pinned plugins) for the node platform (memoized)."""
+        if self._jenkins_built is None:
+            self._jenkins_built = self._recipe_build("jenkins")
+        return self._jenkins_built
+
+    def jenkins_plan(self, *, image: bool = True) -> JenkinsPlan:
+        """What the Jenkins manifests depend on; `image=False` skips the recipe build (for
+        health checks and URLs)."""
+        spec = self.topology.jenkins or JenkinsSpec()
+        own = {"jenkins", *spec.hostnames}
+        needed = [r.hostname for r in self._emulator_aliases() if r.hostname not in own]
+        return JenkinsPlan(
+            image=self.jenkins_build().name if image else "",
+            hostnames=("jenkins", *spec.hostnames),
+            wait_for=tuple(dict.fromkeys(needed)),
+            executors=spec.executors,
+            heap=spec.heap,
+            memory_limit=spec.memory_limit,
+            plugins=jenkins_component.pinned_plugins(),
+            labels=tuple(spec.labels),
+        )
+
+    def jenkins_checks(self) -> list[Check]:
+        if not self.jenkins_enabled:
+            return []
+        return jenkins_component.checks(self.hub.kubectl, self.jenkins_plan(image=False))
+
+    def emulator_plan(self) -> EmulatorPlan:
+        if self._emulator_plan is None:
+            options: dict[str, Any] = {}
+            if self.topology.spinnaker is not None:
+                options[spinnaker_accounts.SECRET_OPTION] = self.topology.spinnaker.secret
+            self._emulator_plan = plan(
+                self.emulator_build().name,
+                self.layout.share_config,
+                self.topology.mounts.mocks,
+                options,
+            )
+            for name, why in self._emulator_plan.skipped.items():
+                log.info("emulators: %s not deployed (%s)", name, why)
+        return self._emulator_plan
+
+    def sync_emulator_config(self) -> bool:
+        """Mirror `emulators.config` into `share/config` (the pod polls it)."""
+        e = self.topology.emulators
+        generated = spinnaker_accounts.generated_files(self.topology.spinnaker)
+        if not self.emulators_enabled or e is None or (e.config is None and not generated):
+            return False
+        with timing.span("sync emulator config") as s:
+            changed = sync_config(e.config, self.layout.share_config, generated)
+            s.detail["changed"] = changed
+        if changed:
+            self._emulator_plan = None  # hostnames may have changed
+            log.info("config synced from %s", e.config or "the topology")
+        return changed
+
+    def push_config(self, *, reconcile: bool = True) -> dict[str, Any]:
+        """`mockyard config push`: sync now and, if the pod runs, reconcile at once (instead
+        of waiting for its poll)."""
+        e = self.topology.emulators
+        if not self.emulators_enabled or e is None or (
+            e.config is None and self.topology.spinnaker is None
+        ):
+            raise MockyardError(
+                "nothing to push: the topology sets no emulators.config folder",
+                hint="add `emulators: {config: <folder>}` to the topology",
+            )
+        changed = self.sync_emulator_config()
+        result: dict[str, Any] = {
+            "changed": changed,
+            "source": str(e.config),
+            "dest": str(self.layout.share_config),
+        }
+        if reconcile and self.hub.kubeconfig.is_file():
+            with timing.span("reconcile"):
+                result["reconcile"] = control_post(self.hub.kubectl, "/__admin/reconcile")
+        return result
+
+    # -- names -------------------------------------------------------------------------------
+    def exposed_to_targets(self) -> dict[str, tuple[int, list[str]]]:
+        """Component -> (hub NodePort, hostnames targets resolve to it)."""
+        e = self.topology.emulators
+        if not self.emulators_enabled or e is None or not e.expose_to_targets:
+            return {}
+        p = self.emulator_plan()
+        mocks = mock_hostnames(self.topology.mounts.mocks)
+        out: dict[str, tuple[int, list[str]]] = {}
+        for entry in e.expose_to_targets:
+            comp = p.component(entry)
+            if comp is not None and entry != "mocks":
+                out[entry] = (e.node_port_base + comp.port - CONTROL_PORT, list(comp.hostnames))
+                continue
+            mc = p.component("mocks")
+            if mc is None:
+                raise MockyardError(f"emulators.expose_to_targets: {entry!r}: mocks not deployed")
+            if entry == "mocks":
+                hosts = list(mc.hostnames)
+            elif entry in mocks:
+                hosts = mocks[entry]
+            else:
+                known = ", ".join([*p.names, *mocks]) or "none"
+                raise MockyardError(
+                    f"emulators.expose_to_targets: unknown component or mock {entry!r} "
+                    f"(known: {known})"
+                )
+            port = e.node_port_base + mc.port - CONTROL_PORT
+            prev = out.get("mocks", (port, []))[1]
+            out["mocks"] = (port, list(dict.fromkeys(prev + hosts)))
+        return out
+
+    def effective_exposes(self) -> list[ExposeSpec]:
+        """`expose:` plus a NodePort alias for every emulator Service reachable from targets."""
+        extra = [
+            ExposeSpec(name=name, namespace=NAMESPACE, service=name, port=80, node_port=port)
+            for name, (port, _) in self.exposed_to_targets().items()
+        ]
+        return [*self.topology.expose, *extra]
+
+    def _emulator_aliases(self) -> list[dns.AliasRule]:
+        if not self.emulators_enabled:
+            return []
+        return [
+            dns.AliasRule(h, service_fqdn(c.name))
+            for c in self.emulator_plan().components
+            for h in c.hostnames
+        ]
+
+    def aliases(self) -> dict[str, list[dns.AliasRule]]:
+        """CoreDNS aliases per cluster: hub hostnames -> emulator Services (and Jenkins);
+        target hostnames -> the local alias Services that forward to the hub."""
+        hub_rules = self._emulator_aliases()
+        if self.jenkins_enabled:
+            hub_rules += jenkins_component.aliases(self.jenkins_plan(image=False))
+        if not hub_rules:
+            return {}
+        out: dict[str, list[dns.AliasRule]] = {self.hub.key: hub_rules}
+        if not self.emulators_enabled:
+            return out
+        exposed = self.exposed_to_targets()
+        for h in self.clusters.values():
+            if h.is_hub:
+                continue
+            out[h.key] = [
+                dns.AliasRule(host, service_fqdn(name))
+                for name, (_, hosts) in exposed.items()
+                for host in hosts
+            ]
+        return out
+
+    def alias_hostnames(self, h: ClusterHandle) -> list[str]:
+        return [r.hostname for r in self.aliases().get(h.key, [])]
+
+    def emulator_variables(self) -> dict[str, str]:
+        if not self.emulators_enabled:
+            return {}
+        return emulator_variables(self.emulator_plan(), mock_hostnames(self.topology.mounts.mocks))
+
+    # -- applying ----------------------------------------------------------------------------
+    def apply_target_aliases(self) -> None:
+        exposed = self.exposed_to_targets()
+        if not exposed:
+            return
+        with timing.span("hub node ip"):
+            hub_ip = self.engine.node_ip(self.hub.node_name, self.network)
+        if not hub_ip:
+            raise MockyardError(f"cannot find the IP of {self.hub.node_name} on {self.network}")
+        objs = [o for name, (port, _) in exposed.items() for o in target_alias(name, hub_ip, port)]
+        self._parallel(
+            lambda h: h.kubectl.apply(objs, server_side=True),
+            [h for h in self.clusters.values() if not h.is_hub],
+            "target aliases",
+        )
+
+    def apply_hub_setup(self) -> int:
+        """Render and apply `hub_setup` in the hub, then wait for its workloads."""
+        if not self.topology.hub_setup:
+            return 0
+        with timing.span("hub_setup") as s:
+            objs = render_hub_setup(self.topology.hub_setup, self.setup_variables(self.hub))
+            s.detail["objects"] = len(objs)
+            with timing.span("apply"):
+                apply_setup(self.hub.kubectl, objs)
+            wait_workloads(self.hub.kubectl, objs)
+        return len(objs)
+
+    def emulator_checks(self) -> list[Check]:
+        if not self.emulators_enabled:
+            return []
+        health = control_health(self.hub.kubectl)
+        checks = [
+            Check(
+                "emulators",
+                "ok" if health.get("ok") else "fail",
+                "healthy"
+                if health.get("ok")
+                else f"missing: {health.get('missing') or []} {health.get('error', '')}",
+            )
+        ]
+        for name, comp in sorted((health.get("components") or {}).items()):
+            ok = bool(comp.get("ok"))
+            checks.append(
+                Check(
+                    f"emulator {name}", "ok" if ok else "fail", "healthy" if ok else str(comp)[:200]
+                )
+            )
+        spin = self.topology.spinnaker
+        if spin is not None and self.emulator_plan().component("spinnaker") is not None:
+            servers = {k: f"https://{self.clusters[k].node_name}:6443" for k in self.clusters}
+            checks += spinnaker_accounts.account_checks(self.hub.kubectl, spin, servers)
+        return checks

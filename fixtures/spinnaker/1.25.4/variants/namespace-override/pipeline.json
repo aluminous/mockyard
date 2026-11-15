@@ -1,0 +1,40 @@
+{
+  "application": "refapp",
+  "name": "ns-override",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Deploy with override",
+      "account": "target-b",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": true,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "artifact",
+      "manifestArtifact": {
+        "type": "http/file",
+        "name": "manifests/rollout.yaml",
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/606feed875f7ed56c69c587a28805f2634cbf213/manifests/rollout.yaml",
+        "version": "606feed875f7ed56c69c587a28805f2634cbf213",
+        "artifactAccount": "no-auth-http-account"
+      },
+      "manifestArtifactAccount": "no-auth-http-account",
+      "namespaceOverride": "golden-ovr"
+    }
+  ]
+}

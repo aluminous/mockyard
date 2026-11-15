@@ -1,0 +1,113 @@
+"""`mockyard mock run --detach`: a host that keeps serving after the command returns."""
+
+from __future__ import annotations
+
+import json
+import os
+import signal
+import socket
+import time
+from pathlib import Path
+
+import httpx
+import pytest
+
+from mockyard.mocks.cli import main
+from mockyard.runtime.app import free_port
+
+from .conftest import write_mock
+
+
+def run_json(capsys: pytest.CaptureFixture[str], *argv: str) -> tuple[int, dict]:
+    capsys.readouterr()
+    code = main([*argv, "--json"])
+    return code, json.loads(capsys.readouterr().out)
+
+
+def _kill(pid: int) -> None:
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+
+
+def test_detach_returns_once_ready_reloads_refuses_a_second_and_pairs_with_stop(
+        tmp_path: Path, capsys) -> None:
+    mocks = tmp_path / "mocks"
+    folder = write_mock(mocks, "real", stubs=[{"method": "GET", "path": "/ping",
+                                               "response": {"json": {"pong": 1}}}])
+    port = str(free_port())
+    state = tmp_path / "state"
+    started = time.monotonic()
+    code, out = run_json(capsys, "run", "--detach", "--reload", "--poll", "0.1", "--dir",
+                         str(mocks), "--port", port, "--state-dir", str(state))
+    pid = out.get("pid", 0)
+    try:
+        assert code == 0, out
+        assert time.monotonic() - started < 30
+        url = f"http://127.0.0.1:{port}"
+        assert out["url"] == url and out["mocks"] == ["real"] and out["reload"]
+        assert out["stop"] == f"mockyard mock stop --port {port}"
+        assert Path(out["log"]) == (state / f"host-{port}.log").resolve()
+        assert (state / f"host-{port}.pid").read_text().strip() == str(pid)
+        assert httpx.get(url + "/_/real/ping").json() == {"pong": 1}  # served after return
+
+        # --reload works in the background
+        (folder / "stubs.yaml").write_text(
+            "stubs:\n  - {method: GET, path: /ping, response: {json: {pong: 2}}}\n")
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            if httpx.get(url + "/_/real/ping").json() == {"pong": 2}:
+                break
+            time.sleep(0.1)
+        else:
+            raise AssertionError("the detached host did not reload")
+
+        # a second one on the same port is refused, naming the stop command
+        code, again = run_json(capsys, "run", "--detach", "--dir", str(mocks), "--port", port,
+                               "--state-dir", str(state))
+        assert code == 1 and "already serves" in again["error"]
+        assert f"mockyard mock stop --port {port}" in again["error"]
+
+        code, stopped = run_json(capsys, "stop", "--port", port)
+        assert code == 0 and stopped["stopped"]
+    finally:
+        if pid:
+            _kill(pid)
+
+
+def test_detach_text_output_and_a_port_held_by_another_program(tmp_path: Path, capsys) -> None:
+    mocks = tmp_path / "mocks"
+    write_mock(mocks, "real", stubs=[{"method": "GET", "path": "/ping",
+                                      "response": {"json": {}}}])
+    with socket.socket() as other:
+        other.bind(("127.0.0.1", 0))
+        other.listen()
+        busy = str(other.getsockname()[1])
+        capsys.readouterr()
+        code = main(["run", "--detach", "--dir", str(mocks), "--port", busy, "--state-dir",
+                     str(tmp_path / "state")])
+        assert code == 1
+        assert "in use by another program" in capsys.readouterr().err
+    port = str(free_port())
+    capsys.readouterr()
+    code = main(["run", "--detach", "--dir", str(mocks), "--port", port, "--state-dir",
+                 str(tmp_path / "state")])
+    text = capsys.readouterr().out
+    pid = int(text.split("(pid ", 1)[1].split(",", 1)[0]) if "(pid " in text else 0
+    try:
+        assert code == 0, text
+        assert f"on http://127.0.0.1:{port} (pid {pid}, in the background)" in text
+        assert "  log: " in text and f"  stop it: mockyard mock stop --port {port}" in text
+    finally:
+        if pid:
+            assert main(["stop", "--port", port]) == 0
+            _kill(pid)
+
+
+def test_unknown_mock_fails_before_starting_anything(tmp_path: Path, capsys) -> None:
+    write_mock(tmp_path / "mocks", "real", stubs=[])
+    code, out = run_json(capsys, "run", "nope", "--detach", "--dir", str(tmp_path / "mocks"),
+                         "--port", str(free_port()), "--state-dir", str(tmp_path / "state"))
+    assert code == 2 and "no mock folder nope" in out["error"]
+    assert not (tmp_path / "state").exists()

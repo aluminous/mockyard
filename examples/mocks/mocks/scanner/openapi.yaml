@@ -1,0 +1,84 @@
+openapi: 3.1.0
+info: {title: scanner, version: "1"}
+paths:
+  /healthz:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties: {status: {type: string}}
+  /v1/scans:
+    post:
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [scanId, status]
+                properties:
+                  scanId: {type: string}
+                  status: {$ref: "#/components/schemas/Status"}
+        "422":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+  /v1/scans/{scanId}:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Scan"}
+        "404":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+  /v1/scans/{scanId}/findings:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: "#/components/schemas/Finding"}}
+        "404":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+components:
+  schemas:
+    Status: {type: string, enum: [queued, running, completed, failed]}
+    Error:
+      type: object
+      required: [error]
+      properties: {error: {type: string}}
+    Scan:
+      type: object
+      required: [id, repository, ref, status]
+      additionalProperties: false
+      properties:
+        id: {type: string}
+        repository: {type: string}
+        ref: {type: string}
+        status: {$ref: "#/components/schemas/Status"}
+    Finding:
+      type: object
+      required: [id, severity, rule]
+      properties:
+        id: {type: string}
+        severity: {type: string, enum: [low, medium, high]}
+        rule: {type: string}
+        file: {type: string}
+        line: {type: integer}

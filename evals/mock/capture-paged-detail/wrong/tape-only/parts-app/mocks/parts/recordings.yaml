@@ -1,0 +1,217 @@
+# Real responses recorded through the proxy by `mockyard mock capture parts`.
+# Provenance for the mock and replay data: `mockyard mock check` sends each request to the
+# mock (in this order) and compares the answers. Reference: docs/mocks.md (Recordings).
+# Authorization, cookie and API-key headers are redacted; bodies are NOT: replace tokens and
+# personal data with fake values here (and in stubs.yaml) before committing.
+# ignore: JSON paths ($.a.b, $.items[*].id) the replay does not compare; per recording or
+# for the whole file.
+recordings:
+- id: 1
+  at: '2026-11-14T06:30:00Z'
+  base_url: http://127.0.0.1:18491
+  request:
+    method: GET
+    path: /healthz
+    headers:
+      accept: application/json
+      x-api-key: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      status: ok
+      version: 4.2.0
+- id: 2
+  at: '2026-11-14T06:30:00Z'
+  base_url: http://127.0.0.1:18491
+  request:
+    method: GET
+    path: /api/v1/parts
+    query: page=1&per_page=5
+    headers:
+      accept: application/json
+      x-api-key: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      data:
+      - id: prt_0001
+        sku: BRG-6204-2RS
+        name: Deep groove ball bearing 6204
+        status: active
+      - id: prt_0002
+        sku: BRG-6305-ZZ
+        name: Deep groove ball bearing 6305
+        status: active
+      - id: prt_0003
+        sku: SEL-35x52x7
+        name: Radial shaft seal 35x52x7
+        status: backordered
+      - id: prt_0004
+        sku: HYD-HOSE-08-1M
+        name: Hydraulic hose DN8, 1 m
+        status: active
+      - id: prt_0005
+        sku: HYD-CPL-QR12
+        name: Quick-release coupling 1/2"
+        status: active
+      page: 1
+      per_page: 5
+      total: 13
+      total_pages: 3
+- id: 3
+  at: '2026-11-14T06:30:00Z'
+  base_url: http://127.0.0.1:18491
+  request:
+    method: GET
+    path: /api/v1/parts/prt_0001
+    headers:
+      accept: application/json
+      x-api-key: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      id: prt_0001
+      sku: BRG-6204-2RS
+      name: Deep groove ball bearing 6204
+      status: active
+      supplier:
+        id: sup_017
+        name: Nordhaven Bearings
+      stock:
+        on_hand: 240
+        reserved: 12
+        bins:
+        - A-01-03
+        - A-01-04
+      price:
+        amount_minor: 385
+        currency: EUR
+      updated_at: '2026-10-02T08:14:00Z'
+- id: 4
+  at: '2026-11-14T06:30:00Z'
+  base_url: http://127.0.0.1:18491
+  request:
+    method: GET
+    path: /api/v1/parts/prt_0004
+    headers:
+      accept: application/json
+      x-api-key: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      id: prt_0004
+      sku: HYD-HOSE-08-1M
+      name: Hydraulic hose DN8, 1 m
+      status: active
+      supplier:
+        id: sup_022
+        name: Kestrel Fluid Power
+      stock:
+        on_hand: 58
+        reserved: 6
+        bins:
+        - C-04-01
+      price:
+        amount_minor: 2290
+        currency: EUR
+      updated_at: '2026-10-11T07:05:00Z'
+- id: 5
+  at: '2026-11-14T06:30:00Z'
+  base_url: http://127.0.0.1:18491
+  request:
+    method: GET
+    path: /api/v1/parts/prt_0099
+    headers:
+      accept: application/json
+      x-api-key: <redacted>
+  response:
+    status: 404
+    headers:
+      content-type: application/json
+    body:
+      error:
+        code: part_not_found
+        message: part prt_0099 does not exist
+- id: 6
+  at: '2026-11-14T06:30:00Z'
+  base_url: http://127.0.0.1:18491
+  request:
+    method: POST
+    path: /api/v1/parts
+    headers:
+      accept: application/json
+      content-type: application/json
+      x-api-key: <redacted>
+    body:
+      sku: BRG-6206-2RS
+      name: Deep groove ball bearing 6206
+      supplier_id: sup_017
+      price_minor: 495
+  response:
+    status: 201
+    headers:
+      content-type: application/json
+    body:
+      id: prt_0014
+      sku: BRG-6206-2RS
+      name: Deep groove ball bearing 6206
+      status: active
+      supplier:
+        id: sup_017
+        name: Nordhaven Bearings
+      stock:
+        on_hand: 0
+        reserved: 0
+        bins: []
+      price:
+        amount_minor: 495
+        currency: EUR
+      updated_at: '2026-11-14T09:00:00Z'
+- id: 7
+  at: '2026-11-14T06:30:01Z'
+  base_url: http://127.0.0.1:18491
+  request:
+    method: GET
+    path: /api/v1/parts
+    query: page=1&per_page=5
+    headers:
+      accept: application/json
+      x-api-key: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      data:
+      - id: prt_0001
+        sku: BRG-6204-2RS
+        name: Deep groove ball bearing 6204
+        status: active
+      - id: prt_0002
+        sku: BRG-6305-ZZ
+        name: Deep groove ball bearing 6305
+        status: active
+      - id: prt_0003
+        sku: SEL-35x52x7
+        name: Radial shaft seal 35x52x7
+        status: backordered
+      - id: prt_0004
+        sku: HYD-HOSE-08-1M
+        name: Hydraulic hose DN8, 1 m
+        status: active
+      - id: prt_0005
+        sku: HYD-CPL-QR12
+        name: Quick-release coupling 1/2"
+        status: active
+      page: 1
+      per_page: 5
+      total: 14
+      total_pages: 3

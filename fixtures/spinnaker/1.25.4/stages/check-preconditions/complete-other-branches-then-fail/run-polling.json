@@ -1,0 +1,181 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 12 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79X7ZZXPQ2D65Z6DB03056W",
+  "intervalSeconds": 1.0,
+  "totalPolls": 12,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:34:09.035+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79X80764JG9FKGXGWCJMJ6G",
+          "parentStageId": "01M79X7ZZY14YZW05PKYN54P6F",
+          "tasks": []
+        },
+        {
+          "refId": "1",
+          "name": "Failing gate",
+          "type": "checkPreconditions",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79X7ZZY14YZW05PKYN54P6F",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "Parallel branch",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79X7ZZYJDVVTEQ7CZXJJ9DR",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Join",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7ZZY4YDNGJZGXGKZ00YP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.004,
+      "at": "2026-11-13T07:34:09.942+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "STOPPED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79X80764JG9FKGXGWCJMJ6G",
+          "parentStageId": "01M79X7ZZY14YZW05PKYN54P6F",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "STOPPED"
+            ]
+          ]
+        },
+        {
+          "refId": "1",
+          "name": "Failing gate",
+          "type": "checkPreconditions",
+          "status": "STOPPED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7ZZY14YZW05PKYN54P6F",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "Parallel branch",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79X7ZZYJDVVTEQ7CZXJJ9DR",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Join",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7ZZY4YDNGJZGXGKZ00YP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 11,
+      "t": 11.03,
+      "at": "2026-11-13T07:34:19.906+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "1<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "STOPPED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79X80764JG9FKGXGWCJMJ6G",
+          "parentStageId": "01M79X7ZZY14YZW05PKYN54P6F",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "STOPPED"
+            ]
+          ]
+        },
+        {
+          "refId": "1",
+          "name": "Failing gate",
+          "type": "checkPreconditions",
+          "status": "STOPPED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7ZZY14YZW05PKYN54P6F",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "Parallel branch",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7ZZYJDVVTEQ7CZXJJ9DR",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Join",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79X7ZZY4YDNGJZGXGKZ00YP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

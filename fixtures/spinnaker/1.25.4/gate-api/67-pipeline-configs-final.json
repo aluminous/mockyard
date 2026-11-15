@@ -1,0 +1,209 @@
+{
+  "note": null,
+  "startedAt": "2026-11-12T17:08:09.489+00:00",
+  "elapsedMs": 90.3,
+  "request": {
+    "method": "GET",
+    "path": "/applications/refapp/pipelineConfigs",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:62739"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "1b93ad39-5c47-472e-ab65-4f3b1170c1d4"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:08:08 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": [
+      {
+        "schema": "v2",
+        "template": {
+          "artifactAccount": "front50ArtifactCredentials",
+          "reference": "spinnaker://golden-reference",
+          "type": "front50/pipelineTemplate"
+        },
+        "keepWaitingPipelines": false,
+        "variables": {
+          "accountA": "target-a",
+          "accountB": "target-b",
+          "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/ok",
+          "manifestRef": "a9052384fc3d7e2a2261ce1e89d612618110ca7c",
+          "manifestRepoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests",
+          "namespace": "golden-ref"
+        },
+        "parameterConfig": [],
+        "lastModifiedBy": "anonymous",
+        "index": 0,
+        "triggers": [],
+        "type": "templatedPipeline",
+        "limitConcurrent": false,
+        "application": "refapp",
+        "name": "ref-api",
+        "stages": [],
+        "exclude": [],
+        "id": "f8db5dc7-e4a2-4a33-af2d-7e3d5946f911",
+        "updateTs": "1794503179000",
+        "notifications": []
+      },
+      {
+        "schema": "v2",
+        "template": {
+          "artifactAccount": "front50ArtifactCredentials",
+          "reference": "spinnaker://golden-reference",
+          "type": "front50/pipelineTemplate"
+        },
+        "keepWaitingPipelines": false,
+        "variables": {
+          "accountA": "target-a",
+          "accountB": "target-b",
+          "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/ok",
+          "manifestRepoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests",
+          "namespace": "golden-ref"
+        },
+        "parameterConfig": [],
+        "lastModifiedBy": "anonymous",
+        "index": 1,
+        "triggers": [],
+        "type": "templatedPipeline",
+        "limitConcurrent": false,
+        "application": "refapp",
+        "name": "ref-api-missing-var",
+        "stages": [],
+        "exclude": [],
+        "id": "4309cb26-d98b-4e32-91ef-dd623aed9739",
+        "updateTs": "1794503283000",
+        "notifications": []
+      },
+      {
+        "schema": "v2",
+        "template": {
+          "artifactAccount": "front50ArtifactCredentials",
+          "reference": "spinnaker://golden-reference",
+          "type": "front50/pipelineTemplate"
+        },
+        "keepWaitingPipelines": false,
+        "variables": {
+          "accountA": "target-a",
+          "accountB": "target-b",
+          "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/slow/90",
+          "manifestRef": "a9052384fc3d7e2a2261ce1e89d612618110ca7c",
+          "manifestRepoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests",
+          "namespace": "golden-ref"
+        },
+        "parameterConfig": [],
+        "lastModifiedBy": "anonymous",
+        "index": 2,
+        "triggers": [],
+        "type": "templatedPipeline",
+        "limitConcurrent": false,
+        "application": "refapp",
+        "name": "ref-api-slow",
+        "stages": [],
+        "exclude": [],
+        "id": "7f192a36-858c-49d5-9259-db9b808c09a9",
+        "updateTs": "1794503254000",
+        "notifications": []
+      }
+    ]
+  }
+}

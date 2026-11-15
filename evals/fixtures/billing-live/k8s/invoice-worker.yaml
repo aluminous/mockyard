@@ -1,0 +1,64 @@
+# The invoice worker: renders invoices from the queue. Deployed into the hub by hand:
+#   mockyard kubectl hub -- apply -f k8s/invoice-worker.yaml
+apiVersion: v1
+kind: Namespace
+metadata: {name: billing}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: invoice-worker-code, namespace: billing}
+data:
+  worker.py: |
+    """Invoice worker (test build): serves /healthz while it polls the queue."""
+    import json
+    import threading
+    import time
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    STATE = {"polls": 0}
+
+
+    def poll() -> None:
+        while True:
+            STATE["polls"] += 1
+            time.sleep(5)
+
+
+    class Health(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            body = json.dumps({"ok": True, **STATE}).encode()
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+
+    threading.Thread(target=poll, daemon=True).start()
+    HTTPServer(("", 8080), Health).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: invoice-worker, namespace: billing, labels: {app: invoice-worker}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: invoice-worker}}
+  template:
+    metadata: {labels: {app: invoice-worker}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: worker
+          image: docker.io/library/python:3.12-slim-bookworm
+          command: [python, /app/worker.py]
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+          volumeMounts: [{name: code, mountPath: /app}]
+          resources: {requests: {cpu: 10m, memory: 32Mi}}
+      volumes:
+        - name: code
+          configMap: {name: invoice-worker-code}

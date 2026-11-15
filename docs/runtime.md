@@ -1,0 +1,258 @@
+# Runtime and state contract (`mockyard.runtime`)
+
+This is the interface emulators, the `yard` fixture and the CLI code against. Emulators keep their
+own truth in memory and report everything observable as **events** to one **journal** owned by the
+`control` process. The journal gives a single ordered timeline; a **store** derived from it answers
+the admin API; a write-behind **projector** turns it into files under `state/` for people, agents
+and post-mortems.
+
+```
+emulator --EventSink--> control: Journal --listener--> StateStore --> admin API (/__admin)
+                                    \--follow()--> Projector --> state/   (mount transport)
+                    host: StateSync --GET /events--> Projector --> state/ (sync transport)
+```
+
+Modules: `journal.py` (Event, Journal, redaction, path validation), `store.py`, `projector.py`,
+`admin.py`, `client.py` (admin clients, `EventSink`), `sync.py`, `config.py`, `app.py`.
+Nothing is global: construct everything explicitly; several instances can share a process.
+
+## Events
+
+| Field | Type | Set by | Meaning |
+|---|---|---|---|
+| `seq` | int | journal | Monotonic from 1, no gaps, across epochs. |
+| `epoch` | int | journal | Starts at 1; `POST /epoch` increments it. |
+| `ts` | str | journal | RFC 3339 UTC with milliseconds: `2026-11-12T10:00:00.123Z`. |
+| `source` | str | emitter | `ghes`, `spinnaker`, `mocks`, `control`, `cluster:target-a` (`[a-z0-9][a-z0-9_.:-]*`). |
+| `kind` | str | emitter | Dotted words, prefixed by the component: `ghes.pull_request.opened`. |
+| `data` | object | emitter | JSON-able payload (str keys, finite floats). Redacted. |
+| `entity` | str? | emitter | Entity path (below) when the event changes an entity. |
+| `state` | object? | emitter | Full current snapshot of `entity` (not a patch). Redacted. |
+| `deleted` | bool | emitter | `true` instead of `state` when the entity is gone. |
+| `test` | str? | journal | Current test id (`PUT /test`). |
+| `correlation` | str? | emitter | Free-form id tying related events (delivery id, execution id). |
+
+Wire/file form: one compact JSON object, keys in the order above (`test`/`correlation` after
+`kind`, then `data`, then `entity` + `state`/`deleted`); absent optional fields are omitted.
+Treat `Event.data`/`Event.state` as read-only (they are shared, not copied, on read).
+
+Journal-generated events: `control.epoch.bumped` (`data.previous`; it is the first event of the new
+epoch), `control.test.started` (`data.test`), `control.test.cleared` (`data.previous`),
+`control.config.reconciled` (entity `config-status/<component>`).
+
+## Entity paths
+
+An entity path is a relative POSIX path without extension; it becomes `state/<path>.yaml`.
+Segments consist of `[A-Za-z0-9_.-]` and `%XX` escapes (uppercase hex), do not start with `.`,
+and are at most 128 characters (whole path max 512): no `.`/`..`, no hidden files, no empty
+segments, no absolute paths. `history` and `bodies` are reserved as the first segment.
+
+Build paths with `entity_path(*parts)`, passing **raw** values (str or int): each part is
+percent-quoted into one segment (`quote_segment`): bytes outside `[A-Za-z0-9_.-]` become `%XX`
+(non-ASCII as UTF-8 escapes) and a leading `.` becomes `%2E`, so
+`entity_path("ghes", "repos", "acme", "app", "branches", "feature/x")` is
+`ghes/repos/acme/app/branches/feature%2Fx`. Do not pre-quote: `%` is quoted too (`50%` ->
+`50%25`). `unquote_segment()` reverses it. A part that is empty, or longer than 128 characters
+once quoted, raises `ValueError` (shorten or hash it yourself). `validate_entity_path()` checks a
+complete, already-quoted path. Paths differing only in case collide on macOS; do not rely on case.
+
+Proposed tree:
+
+| Prefix | Owner | Examples |
+|---|---|---|
+| `ghes/` | GHES | `ghes/repos/<org>/<repo>`, `ghes/repos/<org>/<repo>/pulls/<n>`, `ghes/deliveries/<seq>-<event>` |
+| `spinnaker/` | Spinnaker | `spinnaker/executions/<id>`, `spinnaker/applications/<name>` |
+| `mocks/<name>/` | mocks | `mocks/<name>/unmatched/<seq>`, `mocks/<name>/expectations/<id>` |
+| `clusters/<name>/` | cluster watchers | `clusters/<name>/rollouts/<namespace>/<rollout>` |
+| `config-status/<component>` | each process's config registry | `config-status/ghes`, `config-status/control` |
+
+Snapshots: a mapping; the top-level key `meta` is reserved (the projector adds it). Keys keep
+their insertion order in every view (store, API, YAML), so emit them in a reader-friendly order.
+
+## Emitting: `EventSink`
+
+Emulators depend only on the `EventSink` protocol (`mockyard.runtime.client`):
+
+```python
+from mockyard.runtime import EventSink, entity_path
+
+class PullRequests:
+    def __init__(self, sink: EventSink) -> None:
+        self.sink = sink
+
+    def open(self, org: str, repo: str, pr: dict) -> None:
+        self.sink.emit(
+            "ghes.pull_request.opened",
+            {"number": pr["number"], "headers": request_headers},   # redacted for you
+            entity=entity_path("ghes", "repos", org, repo, "pulls", pr["number"]),
+            state=pr,
+            correlation=delivery_id,
+        )
+
+    def close_repo(self, org: str, repo: str) -> None:
+        self.sink.emit("ghes.repo.deleted", entity=entity_path("ghes", "repos", org, repo),
+                       deleted=True)
+```
+
+* `InProcessEventSink(journal, source)`: appends directly (local all-in-one, unit tests;
+  `ControlRuntime.sink("ghes")`).
+* `HttpEventSink(base_url, source)`: in-pod; posts to `http://<control>/__admin/events` from a
+  background thread in batches (up to 100 events, 10 ms linger). A failed batch is retried
+  indefinitely with capped exponential backoff (0.1 s doubling to 2 s), keeping its `batch_id`,
+  so a batch that was applied but whose response was lost is not duplicated. Events emitted
+  before control is reachable are delivered in order once it comes up. The queue is bounded
+  (`max_queue`, default 10,000 events); when full, the **oldest** queued events are dropped and
+  counted. `healthy` is false while a failing backlog exists or once anything was dropped
+  (also: a batch control rejects with 4xx is dropped; `close()` drops what it could not deliver
+  within its timeout). `emit` never blocks on the network and never raises for transport
+  problems.
+* Both raise `ValueError`/`TypeError` at `emit` for programming errors (bad kind, bad entity path,
+  `state` without `entity`, non-JSON values), so they fail in unit tests.
+* `sink.register_secret("ghp_...")`: scrub that literal from every later event of this sink
+  (the HTTP sink scrubs before sending, so the secret never leaves the process).
+* `exempt_keys=[...]` on either sink: extra key names never redacted by key (see Redaction);
+  the HTTP sink sends them with each batch so control applies the same exemptions.
+* `sink.flush(timeout)`, `sink.close()`, `sink.stats()` (`sent`, `dropped`, `failed_attempts`,
+  `queued`, `last_error`, `healthy`). Expose the stats on the emulator's own health endpoint:
+  `healthz_route(sink=sink.stats)` from `mockyard.runtime.admin`.
+
+## Admin API (`/__admin`)
+
+All bodies are JSON. Errors: `{"error": "..."}` with 400 (not JSON), 404, 422 (invalid).
+
+| Method and path | Request | Response |
+|---|---|---|
+| `POST /events` | one draft, a list, or `{"events": [...], "batch_id": "...", "exempt_keys": [...]}`; draft = `{source, kind, data?, entity?, state?, deleted?, correlation?}`; max 1000 | `{"seqs": [..]}` (+ `"seq"` for a single draft); all-or-nothing, consecutive seqs |
+| `GET /events?after=0&limit=1000&wait=0` | `wait` seconds of long-poll (max 60) when nothing is newer than `after`; `limit` max 5000 | `{"events": [...], "last_seq": n, "epoch": e}` |
+| `GET /entities?prefix=ghes/repos` | segment-wise prefix (`ghes/rep` does not match) | `{"entities": [{path, state, seq, epoch, updated}], "seq": s, "epoch": e}` sorted by path, consistent as of `seq` |
+| `GET /entities/<path>` | | one record, or 404 |
+| `GET /watermark` | | `{"journal": last_seq, "projected": seq or null}` (null: no projector in this process) |
+| `POST /epoch` | | `{"epoch": new, "seq": seq of the bump event}` |
+| `PUT /test` | `{"test": "id"}` or `{"test": null}` | `{"test": ..., "seq": ...}` |
+| `POST /reconcile` | | config status (404 if no registry) |
+| `GET /healthz` | | `{"ok": bool, "control": {seq, epoch, test, projector: {...}}}` |
+
+Clients: `AdminClient(base_url)` (sync) and `AsyncAdminClient(base_url)` with the same methods:
+`append`, `events`, `entities`, `entity`, `watermark`, `bump_epoch`, `set_test`, `reconcile`,
+`healthz`. Both accept an httpx `transport` (e.g. `httpx.ASGITransport`) for in-process tests.
+
+## The `state/` directory
+
+```
+state/
+  .mockyard-state            sentinel; the projector refuses a non-empty dir without it
+  .watermark                 "<seq>\n": last seq whose effects are all on disk (written last)
+  events.jsonl               events of the current epoch, one JSON object per line
+  config-status/ghes.yaml
+  ghes/repos/acme/app/pulls/1.yaml
+  bodies/<sha256>            string values over 64 KiB (UTF-8), stored once, raw
+  history/epoch-<n>/         previous epochs, same layout (last 5 kept)
+```
+
+Entity YAML: the snapshot in insertion order, block style, multi-line strings as literal blocks
+(`|`) where YAML allows it (a line with trailing spaces falls back to a quoted string), lines not
+folded, written with the libyaml C emitter when available; then a trailing `meta:` with `seq`,
+`epoch` and `updated` (the event's `ts`). Large strings appear as
+`{body_ref: bodies/<sha256>, bytes: <n>}` in YAML and in `events.jsonl`; the admin API always has
+the full value. Files are written to a dot-prefixed temp file in the same directory and renamed,
+so a reader never sees a partial entity file; skip dot files when listing. Deleting an entity
+removes its file and prunes directories left empty.
+
+The tree is a deterministic function of the events: the same events give byte-identical trees
+whatever the batching, debounce timing or transport. The projector adds no timestamps of its own.
+
+## Transports
+
+* **mount**: `control` runs a `Projector` fed by `journal.follow()` writing straight into a
+  mounted directory (`ControlRuntime.create(state_dir=...)`).
+* **sync**: on the host, `StateSync(AsyncAdminClient(url), Projector(dir))` follows
+  `GET /events` (long-poll) and drives a local projector, resuming from the local `.watermark`.
+  `catch_up()` projects what is there now; `run()` follows until cancelled.
+
+If the journal behind a state directory restarted below its watermark (a new control pod with a
+fresh journal), the projection is wiped (`history/` included) and rebuilt from the journal.
+
+## Consistency
+
+* **Admin API: strongly consistent.** The store is updated synchronously inside the journal
+  append, so once `POST /events` (or an in-process `emit`) returns, `GET /entities` reflects it.
+  Tests assert here.
+* **Files: eventually consistent, with a watermark.** The projector flushes at most `debounce`
+  (200 ms) after the first unflushed event, coalescing repeated updates of an entity into one
+  write. Once `.watermark` (or `GET /watermark` `projected`) is `>= N`, every file reflects every
+  event up to `N`. To read files consistently: take `last_seq` from the API (or a seq returned to
+  you), wait until the watermark reaches it, then read. `Projector.wait_projected(seq, timeout)`
+  does this in-process.
+* **HTTP sinks** add their own lag (batching, retries) before an event has a seq; call
+  `sink.flush()` in the emitting process when ordering against the API matters.
+* `events.jsonl` is appended before entity files and the watermark; its last line may be
+  incomplete while it is being written.
+
+## Epochs
+
+`POST /epoch` (from the `yard` reset) records `control.epoch.bumped` with the new epoch; every
+later event carries it. The store and the current `state/` tree start **empty** in the new
+epoch; the previous tree (entities, `events.jsonl`, `bodies/`) moves to `history/epoch-<n>/`.
+Entities are **not** carried over. The test id is independent of the epoch.
+
+### Reset protocol
+
+1. The `yard` fixture calls every component's `reset()`, then waits for quiescence.
+2. It calls `POST /epoch`; the new epoch's store and tree are empty.
+3. Each component then restores its seed state and **re-emits a snapshot for every baseline
+   entity** (seeded repos, applications, accounts, loaded mocks) with an ordinary `emit`, so the
+   new epoch's tree is complete on its own and never needs `history/` to be understood.
+   (In practice: `reset()` restores the seed, and a `publish_baseline()` step, called after the
+   bump, emits the snapshots; the fixture waits for the sinks to flush before the test starts.)
+
+## Redaction
+
+Applied when an event is appended (and in `HttpEventSink` before sending), to `data` and `state`,
+on a copy (the caller's objects are never mutated or retained):
+
+* A mapping value is replaced with `"<redacted>"` when its key, compared case-insensitively, is
+  one of `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `x-api-key`,
+  `x-hub-signature`, `x-hub-signature-256`, `token`, `password`, `secret`, `private_key`, or (with
+  `-` treated as `_`) ends in `_token`, `_password`, `_secret`, `_private_key`. `null` and `""`
+  are kept so absence stays visible.
+* What says which kind of credential it was is kept, the credential is not: an
+  `authorization` / `proxy-authorization` value with a known scheme becomes `Bearer
+  <redacted>` (also `Basic`, `token`, `Digest`, ...; an unknown scheme is dropped), a `cookie` /
+  `set-cookie` value keeps its cookie names (`sid=<redacted>; theme=<redacted>`), anything else
+  becomes `"<redacted>"`. A value already in one of these forms is kept as it is.
+* Exempt key names are never redacted by key (same normalization). Default: `next_page_token`,
+  `page_token`, `next_token`, `continuation_token`, `sync_token`; extend with
+  `Redactor(exempt_keys=...)` or a sink's `exempt_keys=`. Registered secrets are still scrubbed
+  inside exempt values.
+* Header lists of `[name, value]` pairs get the value redacted for the same names.
+* Literal secrets registered with `register_secret` (at least 4 characters) are replaced inside
+  every string value.
+
+Event `source`, `kind`, `entity` and `correlation` are not redacted: never put secrets there.
+
+## Config (`config/`)
+
+`ConfigRegistry(config_dir, sink, component)`, one per process for its own sections:
+`register(name, "ghes.yaml" | "spinnaker/templates/", loader)`.
+`reconcile()` hashes each section (file bytes, or a directory's non-hidden files), calls the
+loader for changed sections (all of them when `config/.generation` changes), and emits the entity
+`config-status/<component>` (`state/config-status/<component>.yaml`): `{component, generation,
+sections: {name: {status: applied|rejected, path, hash, error?, detail?}}}`. A loader rejects by raising; a returned mapping becomes `detail`. No file watching:
+`POST /reconcile` or `registry.poll(interval)`.
+
+## Running
+
+```python
+from mockyard.runtime.app import ControlRuntime, build_control_app, BackgroundServer, serve
+
+runtime = ControlRuntime.create(journal_path=".mockyard/dev/journal.jsonl",
+                                state_dir=".mockyard/dev/state",
+                                config_dir=".mockyard/dev/config")
+ghes = build_ghes_app(runtime.sink("ghes"))           # each emulator gets its own sink
+app = build_control_app(runtime, mounts={"/ghes": ghes})
+serve(app, port=8080)                                 # or: with BackgroundServer(app) as srv: ...
+```
+
+`run_local(root)` does the same with `<root>/journal.jsonl`, `<root>/state`, `<root>/config`.
+In the pod, `control` runs `build_control_app` alone; the other containers build their own
+Starlette app with an `HttpEventSink` pointing at `control`.

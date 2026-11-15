@@ -1,0 +1,110 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79XP4V6X8VZ114MYZARBDTR",
+  "application": "refapp",
+  "name": "find-missing",
+  "buildTime": 1794555712360,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79XP4V6KT7RJPZJRAT2APZB",
+      "refId": "1",
+      "type": "findArtifactsFromResource",
+      "name": "Find missing resource",
+      "startTime": 1794555713319,
+      "endTime": 1794555744777,
+      "status": "TERMINAL",
+      "context": {
+        "app": "refapp",
+        "mode": "static",
+        "exception": {
+          "exceptionType": "RetrofitError",
+          "shouldRetry": false,
+          "details": {
+            "responseBody": "{\"error\":\"Not Found\",\"message\":\"Manifest (account: target-a, location: golden-find, name: deployment golden-nope) not found\",\"status\":404,\"timestamp\":\"2026-11-13T07:42:23.486+00:00\"}",
+            "kind": "HTTP",
+            "error": "Not Found",
+            "errors": [
+              "Manifest (account: target-a, location: golden-find, name: deployment golden-nope) not found"
+            ],
+            "url": "http://spin-clouddriver.spinnaker.svc.cluster.local:7002/manifests/target-a/golden-find/deployment%20golden-nope?includeEvents=false",
+            "status": 404
+          },
+          "operation": "findArtifactsFromResource",
+          "timestamp": 1794555744619
+        },
+        "cloudProvider": "kubernetes",
+        "manifestName": "deployment golden-nope",
+        "location": "golden-find",
+        "account": "target-a"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveTargetManifestTask",
+          "name": "resolveTargetManifest",
+          "startTime": 1794555713524,
+          "endTime": 1794555713825,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.FindArtifactsFromResourceTask",
+          "name": "findArtifactsFromResource",
+          "startTime": 1794555713908,
+          "endTime": 1794555744712,
+          "status": "TERMINAL",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794555712895,
+  "endTime": 1794555744834,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "47b91911-e33d-4f9a-b3eb-1314b95e3dec",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

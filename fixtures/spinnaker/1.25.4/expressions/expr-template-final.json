@@ -1,0 +1,248 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78EE3QD03B57XJDH66XY860",
+  "application": "refapp",
+  "name": "expr-template",
+  "buildTime": 1794506165997,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78EE3QD00QDW6WFR0EFZP7G",
+      "refId": "hook",
+      "type": "webhook",
+      "name": "Template webhook",
+      "startTime": 1794506166256,
+      "endTime": 1794506166472,
+      "status": "SUCCEEDED",
+      "context": {
+        "webhook": {
+          "headers": {
+            "Server": "golden-sink/1 Python/3.12.16",
+            "Content-Length": "128",
+            "Date": "Thu, 12 Nov 2026 17:56:06 GMT",
+            "Content-Type": "application/json"
+          },
+          "statusCodeValue": 200,
+          "body": {
+            "path": "/hook/expr/template/hi",
+            "accepted": true,
+            "echo": {
+              "method": "POST",
+              "query": ""
+            },
+            "seq": 5016
+          },
+          "statusCode": "OK"
+        },
+        "method": "POST",
+        "payload": {
+          "param": "42",
+          "obj": {
+            "a": 1,
+            "b": "two"
+          },
+          "count": 5,
+          "mixed": "c=5"
+        },
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "notifications": [],
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/expr/template/hi"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794506166305,
+          "endTime": 1794506166411,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "tv"
+      ]
+    },
+    {
+      "id": "01M78EE3QDV52WPW27207F2N8R",
+      "refId": "tv",
+      "type": "evaluateVariables",
+      "name": "Eval template vars",
+      "startTime": 1794506166044,
+      "endTime": 1794506166201,
+      "status": "SUCCEEDED",
+      "context": {
+        "variables": [
+          {
+            "description": "string template variable",
+            "value": "hi",
+            "key": "tv_greeting"
+          },
+          {
+            "description": "int template variable",
+            "value": 5,
+            "key": "tv_count"
+          },
+          {
+            "description": "int template variable arithmetic",
+            "value": 6,
+            "key": "tv_count_plus"
+          },
+          {
+            "description": "float template variable",
+            "value": 1.5,
+            "key": "tv_ratio"
+          },
+          {
+            "description": "boolean template variable",
+            "value": true,
+            "key": "tv_enabled"
+          },
+          {
+            "description": "object template variable",
+            "value": {
+              "a": 1,
+              "b": "two"
+            },
+            "key": "tv_obj"
+          },
+          {
+            "description": "object template variable field",
+            "value": 1,
+            "key": "tv_obj_a"
+          },
+          {
+            "description": "list template variable",
+            "value": [
+              1,
+              "two"
+            ],
+            "key": "tv_lst"
+          },
+          {
+            "description": "template variable defaulting to an expression",
+            "value": "golden-capture",
+            "key": "tv_from_trigger"
+          },
+          {
+            "description": "template variable + runtime parameter",
+            "value": "x-hi-42",
+            "key": "tv_mixed"
+          },
+          {
+            "description": "method on template variable",
+            "value": "HI",
+            "key": "tv_upper"
+          },
+          {
+            "description": "unknown template variable",
+            "value": "${templateVariables.nope}",
+            "key": "tv_missing"
+          },
+          {
+            "description": "runtime parameter",
+            "value": "42",
+            "key": "rt_param"
+          },
+          {
+            "description": "runtime execution id",
+            "value": "01M78EE3QD03B57XJDH66XY860",
+            "key": "rt_exec"
+          }
+        ],
+        "expressionEvaluationSummary": {
+          "templateVariables.nope": [
+            {
+              "description": "Failed to evaluate [value] EL1007E: Property or field 'nope' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506166149,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "notifications": [],
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [value] EL1007E: Property or field 'nope' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "tv_from_trigger": "golden-capture",
+        "tv_obj": {
+          "a": 1,
+          "b": "two"
+        },
+        "tv_greeting": "hi",
+        "tv_missing": "${templateVariables.nope}",
+        "tv_mixed": "x-hi-42",
+        "tv_upper": "HI",
+        "rt_exec": "01M78EE3QD03B57XJDH66XY860",
+        "tv_count_plus": 6,
+        "tv_lst": [
+          1,
+          "two"
+        ],
+        "tv_obj_a": 1,
+        "tv_enabled": true,
+        "tv_ratio": 1.5,
+        "tv_count": 5,
+        "rt_param": "42"
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1794506166087,
+          "endTime": 1794506166147,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794506166031,
+  "endTime": 1794506166525,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "x": "42"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "cdc993a7-884e-4fbe-adf4-e2d222e6fc67",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

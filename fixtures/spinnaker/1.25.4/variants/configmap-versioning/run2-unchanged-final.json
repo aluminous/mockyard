@@ -1,0 +1,2583 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78BX6WFCYDMP3E6SVKKZPSY",
+  "application": "refapp",
+  "name": "cm-versioning",
+  "buildTime": 1794503515024,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78BX6WFXNXD69RDR06HVZ64",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Deploy app with config",
+      "startTime": 1794503515140,
+      "endTime": 1794503524445,
+      "status": "SUCCEEDED",
+      "context": {
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-config-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-config",
+            "location": "golden-cm",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-secret-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-secret",
+            "location": "golden-cm",
+            "type": "kubernetes/secret",
+            "version": "v000"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-config-unversioned",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-config-unversioned",
+            "location": "golden-cm",
+            "type": "kubernetes/configMap",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-web",
+            "location": "golden-cm",
+            "type": "kubernetes/deployment",
+            "version": ""
+          }
+        ],
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-cm/raw/commit/dfdabc3e015cb8be82fbd2c04756332b0ec361e4/manifests/app.yaml",
+          "name": "manifests/app.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "dfdabc3e015cb8be82fbd2c04756332b0ec361e4"
+        },
+        "source": "artifact",
+        "stableManifests": [
+          {
+            "manifestName": "configMap golden-config-v000",
+            "location": "golden-cm"
+          },
+          {
+            "manifestName": "secret golden-secret-v000",
+            "location": "golden-cm"
+          },
+          {
+            "manifestName": "deployment golden-web",
+            "location": "golden-cm"
+          },
+          {
+            "manifestName": "configMap golden-config-unversioned",
+            "location": "golden-cm"
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": false,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "d0cd577f-45fc-46b6-b2f7-9c0c42c999c7"
+        },
+        "requiredArtifacts": [],
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-config-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-config",
+            "location": "golden-cm",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-secret-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-secret",
+            "location": "golden-cm",
+            "type": "kubernetes/secret",
+            "version": "v000"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-config-unversioned",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-config-unversioned",
+            "location": "golden-cm",
+            "type": "kubernetes/configMap",
+            "version": ""
+          },
+          {
+            "customKind": false,
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-web",
+            "location": "golden-cm",
+            "type": "kubernetes/deployment",
+            "version": ""
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-cm": [
+            "configMap golden-config-v000",
+            "secret golden-secret-v000",
+            "deployment golden-web",
+            "configMap golden-config-unversioned"
+          ]
+        },
+        "optionalArtifacts": [],
+        "outputs.boundArtifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-config-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-config",
+            "location": "golden-cm",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-secret-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-secret",
+            "location": "golden-cm",
+            "type": "kubernetes/secret",
+            "version": "v000"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-config-unversioned",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-config-unversioned",
+            "location": "golden-cm",
+            "type": "kubernetes/configMap",
+            "version": ""
+          }
+        ],
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-config",
+              "namespace": "golden-cm"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "greeting": "hello"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "name": "golden-config-unversioned",
+              "namespace": "golden-cm",
+              "annotations": {
+                "strategy.spinnaker.io/versioned": "false"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "greeting": "hello"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "name": "golden-secret",
+              "namespace": "golden-cm"
+            },
+            "apiVersion": "v1",
+            "kind": "Secret",
+            "type": "Opaque",
+            "stringData": {
+              "token": "hello-token"
+            }
+          },
+          {
+            "metadata": {
+              "name": "golden-web",
+              "namespace": "golden-cm"
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-web"
+                  }
+                },
+                "spec": {
+                  "volumes": [
+                    {
+                      "configMap": {
+                        "name": "golden-config"
+                      },
+                      "name": "cfg"
+                    }
+                  ],
+                  "containers": [
+                    {
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "web",
+                      "env": [
+                        {
+                          "name": "hello",
+                          "valueFrom": {
+                            "configMapKeyRef": {
+                              "name": "golden-config",
+                              "key": "greeting"
+                            }
+                          }
+                        },
+                        {
+                          "name": "hello_UNVERSIONED",
+                          "valueFrom": {
+                            "configMapKeyRef": {
+                              "name": "golden-config-unversioned",
+                              "key": "greeting"
+                            }
+                          }
+                        },
+                        {
+                          "name": "TOKEN",
+                          "valueFrom": {
+                            "secretKeyRef": {
+                              "name": "golden-secret",
+                              "key": "token"
+                            }
+                          }
+                        }
+                      ],
+                      "envFrom": [
+                        {
+                          "configMapRef": {
+                            "name": "golden-config"
+                          }
+                        }
+                      ],
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ],
+                      "volumeMounts": [
+                        {
+                          "mountPath": "/cfg",
+                          "name": "cfg"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 1,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-web"
+                }
+              }
+            }
+          }
+        ],
+        "messages": [],
+        "failedManifests": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "golden-config-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-config",
+                    "location": "golden-cm",
+                    "type": "kubernetes/configMap",
+                    "version": "v000"
+                  },
+                  {
+                    "customKind": false,
+                    "reference": "golden-secret-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-secret",
+                    "location": "golden-cm",
+                    "type": "kubernetes/secret",
+                    "version": "v000"
+                  },
+                  {
+                    "customKind": false,
+                    "reference": "golden-config-unversioned",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-config-unversioned",
+                    "location": "golden-cm",
+                    "type": "kubernetes/configMap",
+                    "version": ""
+                  },
+                  {
+                    "customKind": false,
+                    "reference": "golden-web",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-web",
+                    "location": "golden-cm",
+                    "type": "kubernetes/deployment",
+                    "version": ""
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "uid": "203e58a1-788c-40d0-b9bc-5adb70cfc188",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:data": {
+                              ".": {},
+                              "f:token": {}
+                            },
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:type": {}
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-12T17:11:44Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "5359",
+                      "creationTimestamp": "2026-11-12T17:11:44Z",
+                      "name": "golden-secret-v000",
+                      "namespace": "golden-cm",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "v000",
+                        "artifact.spinnaker.io/name": "golden-secret",
+                        "artifact.spinnaker.io/location": "golden-cm",
+                        "artifact.spinnaker.io/type": "kubernetes/secret",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Secret\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-secret\",\"artifact.spinnaker.io/type\":\"kubernetes/secret\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"secret golden-secret\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-secret-v000\",\"namespace\":\"golden-cm\"},\"stringData\":{\"token\":\"hello-token\"},\"type\":\"Opaque\"}\n",
+                        "moniker.spinnaker.io/cluster": "secret golden-secret",
+                        "moniker.spinnaker.io/sequence": "0",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "moniker.spinnaker.io/sequence": "0"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "kind": "Secret",
+                    "type": "Opaque"
+                  },
+                  {
+                    "metadata": {
+                      "generation": 1.0,
+                      "uid": "ed97dc6a-602f-4a66-8a06-0ada1cfebd4b",
+                      "managedFields": [
+                        {
+                          "apiVersion": "apps/v1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:spec": {
+                              "f:template": {
+                                "f:metadata": {
+                                  "f:annotations": {
+                                    "f:artifact.spinnaker.io/version": {},
+                                    "f:artifact.spinnaker.io/name": {},
+                                    "f:moniker.spinnaker.io/cluster": {},
+                                    "f:artifact.spinnaker.io/type": {},
+                                    "f:moniker.spinnaker.io/application": {},
+                                    "f:artifact.spinnaker.io/location": {},
+                                    ".": {}
+                                  },
+                                  "f:labels": {
+                                    "f:app": {},
+                                    "f:app.kubernetes.io/name": {},
+                                    ".": {},
+                                    "f:app.kubernetes.io/managed-by": {}
+                                  }
+                                },
+                                "f:spec": {
+                                  "f:securityContext": {},
+                                  "f:restartPolicy": {},
+                                  "f:schedulerName": {},
+                                  "f:containers": {
+                                    "k:{\"name\":\"web\"}": {
+                                      "f:env": {
+                                        "k:{\"name\":\"hello_UNVERSIONED\"}": {
+                                          "f:name": {},
+                                          ".": {},
+                                          "f:valueFrom": {
+                                            "f:configMapKeyRef": {},
+                                            ".": {}
+                                          }
+                                        },
+                                        "k:{\"name\":\"hello\"}": {
+                                          "f:name": {},
+                                          ".": {},
+                                          "f:valueFrom": {
+                                            "f:configMapKeyRef": {},
+                                            ".": {}
+                                          }
+                                        },
+                                        ".": {},
+                                        "k:{\"name\":\"TOKEN\"}": {
+                                          "f:name": {},
+                                          ".": {},
+                                          "f:valueFrom": {
+                                            "f:secretKeyRef": {},
+                                            ".": {}
+                                          }
+                                        }
+                                      },
+                                      "f:envFrom": {},
+                                      "f:imagePullPolicy": {},
+                                      "f:volumeMounts": {
+                                        "k:{\"mountPath\":\"/cfg\"}": {
+                                          "f:mountPath": {},
+                                          "f:name": {},
+                                          ".": {}
+                                        },
+                                        ".": {}
+                                      },
+                                      "f:terminationMessagePath": {},
+                                      "f:terminationMessagePolicy": {},
+                                      "f:image": {},
+                                      "f:command": {},
+                                      "f:name": {},
+                                      ".": {},
+                                      "f:resources": {}
+                                    }
+                                  },
+                                  "f:dnsPolicy": {},
+                                  "f:terminationGracePeriodSeconds": {},
+                                  "f:volumes": {
+                                    "k:{\"name\":\"cfg\"}": {
+                                      "f:configMap": {
+                                        "f:defaultMode": {},
+                                        "f:name": {},
+                                        ".": {}
+                                      },
+                                      "f:name": {},
+                                      ".": {}
+                                    },
+                                    ".": {}
+                                  }
+                                }
+                              },
+                              "f:strategy": {
+                                "f:rollingUpdate": {
+                                  "f:maxSurge": {},
+                                  "f:maxUnavailable": {},
+                                  ".": {}
+                                },
+                                "f:type": {}
+                              },
+                              "f:selector": {},
+                              "f:progressDeadlineSeconds": {},
+                              "f:replicas": {},
+                              "f:revisionHistoryLimit": {}
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-12T17:11:45Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        },
+                        {
+                          "apiVersion": "apps/v1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:deployment.kubernetes.io/revision": {}
+                              }
+                            },
+                            "f:status": {
+                              "f:conditions": {
+                                "k:{\"type\":\"Progressing\"}": {
+                                  "f:message": {},
+                                  "f:lastTransitionTime": {},
+                                  "f:lastUpdateTime": {},
+                                  "f:type": {},
+                                  "f:status": {},
+                                  ".": {},
+                                  "f:reason": {}
+                                },
+                                ".": {},
+                                "k:{\"type\":\"Available\"}": {
+                                  "f:message": {},
+                                  "f:lastTransitionTime": {},
+                                  "f:lastUpdateTime": {},
+                                  "f:type": {},
+                                  "f:status": {},
+                                  ".": {},
+                                  "f:reason": {}
+                                }
+                              },
+                              "f:observedGeneration": {},
+                              "f:updatedReplicas": {},
+                              "f:readyReplicas": {},
+                              "f:availableReplicas": {},
+                              "f:replicas": {}
+                            }
+                          },
+                          "manager": "kube-controller-manager",
+                          "subresource": "status",
+                          "time": "2026-11-12T17:11:46Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "5382",
+                      "creationTimestamp": "2026-11-12T17:11:45Z",
+                      "name": "golden-web",
+                      "namespace": "golden-cm",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-web",
+                        "artifact.spinnaker.io/location": "golden-cm",
+                        "deployment.kubernetes.io/revision": "1",
+                        "artifact.spinnaker.io/type": "kubernetes/deployment",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-web\",\"namespace\":\"golden-cm\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-web\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app\":\"golden-web\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"command\":[\"python\",\"-m\",\"http.server\",\"8080\"],\"env\":[{\"name\":\"hello\",\"valueFrom\":{\"configMapKeyRef\":{\"key\":\"greeting\",\"name\":\"golden-config-v000\"}}},{\"name\":\"hello_UNVERSIONED\",\"valueFrom\":{\"configMapKeyRef\":{\"key\":\"greeting\",\"name\":\"golden-config-unversioned\"}}},{\"name\":\"TOKEN\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"token\",\"name\":\"golden-secret-v000\"}}}],\"envFrom\":[{\"configMapRef\":{\"name\":\"golden-config-v000\"}}],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"web\",\"volumeMounts\":[{\"mountPath\":\"/cfg\",\"name\":\"cfg\"}]}],\"volumes\":[{\"configMap\":{\"name\":\"golden-config-v000\"},\"name\":\"cfg\"}]}}}}\n",
+                        "moniker.spinnaker.io/cluster": "deployment golden-web",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp"
+                      }
+                    },
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "spec": {
+                      "template": {
+                        "metadata": {
+                          "annotations": {
+                            "artifact.spinnaker.io/version": "",
+                            "artifact.spinnaker.io/name": "golden-web",
+                            "artifact.spinnaker.io/location": "golden-cm",
+                            "artifact.spinnaker.io/type": "kubernetes/deployment",
+                            "moniker.spinnaker.io/cluster": "deployment golden-web",
+                            "moniker.spinnaker.io/application": "refapp"
+                          },
+                          "labels": {
+                            "app": "golden-web",
+                            "app.kubernetes.io/managed-by": "spinnaker",
+                            "app.kubernetes.io/name": "refapp"
+                          }
+                        },
+                        "spec": {
+                          "dnsPolicy": "ClusterFirst",
+                          "terminationGracePeriodSeconds": 30.0,
+                          "volumes": [
+                            {
+                              "configMap": {
+                                "defaultMode": 420.0,
+                                "name": "golden-config-v000"
+                              },
+                              "name": "cfg"
+                            }
+                          ],
+                          "containers": [
+                            {
+                              "image": "docker.io/library/python:3.12-alpine",
+                              "imagePullPolicy": "IfNotPresent",
+                              "terminationMessagePolicy": "File",
+                              "terminationMessagePath": "/dev/termination-log",
+                              "name": "web",
+                              "resources": {},
+                              "env": [
+                                {
+                                  "name": "hello",
+                                  "valueFrom": {
+                                    "configMapKeyRef": {
+                                      "name": "golden-config-v000",
+                                      "key": "greeting"
+                                    }
+                                  }
+                                },
+                                {
+                                  "name": "hello_UNVERSIONED",
+                                  "valueFrom": {
+                                    "configMapKeyRef": {
+                                      "name": "golden-config-unversioned",
+                                      "key": "greeting"
+                                    }
+                                  }
+                                },
+                                {
+                                  "name": "TOKEN",
+                                  "valueFrom": {
+                                    "secretKeyRef": {
+                                      "name": "golden-secret-v000",
+                                      "key": "token"
+                                    }
+                                  }
+                                }
+                              ],
+                              "envFrom": [
+                                {
+                                  "configMapRef": {
+                                    "name": "golden-config-v000"
+                                  }
+                                }
+                              ],
+                              "command": [
+                                "python",
+                                "-m",
+                                "http.server",
+                                "8080"
+                              ],
+                              "volumeMounts": [
+                                {
+                                  "mountPath": "/cfg",
+                                  "name": "cfg"
+                                }
+                              ]
+                            }
+                          ],
+                          "securityContext": {},
+                          "restartPolicy": "Always",
+                          "schedulerName": "default-scheduler"
+                        }
+                      },
+                      "replicas": 1.0,
+                      "revisionHistoryLimit": 10.0,
+                      "selector": {
+                        "matchLabels": {
+                          "app": "golden-web"
+                        }
+                      },
+                      "strategy": {
+                        "type": "RollingUpdate",
+                        "rollingUpdate": {
+                          "maxSurge": "25%",
+                          "maxUnavailable": "25%"
+                        }
+                      },
+                      "progressDeadlineSeconds": 600.0
+                    },
+                    "status": {
+                      "replicas": 1.0,
+                      "readyReplicas": 1.0,
+                      "conditions": [
+                        {
+                          "reason": "MinimumReplicasAvailable",
+                          "lastTransitionTime": "2026-11-12T17:11:46Z",
+                          "message": "Deployment has minimum availability.",
+                          "type": "Available",
+                          "lastUpdateTime": "2026-11-12T17:11:46Z",
+                          "status": "True"
+                        },
+                        {
+                          "reason": "NewReplicaSetAvailable",
+                          "lastTransitionTime": "2026-11-12T17:11:45Z",
+                          "message": "ReplicaSet \"golden-web-65f956f5d8\" has successfully progressed.",
+                          "type": "Progressing",
+                          "lastUpdateTime": "2026-11-12T17:11:46Z",
+                          "status": "True"
+                        }
+                      ],
+                      "updatedReplicas": 1.0,
+                      "availableReplicas": 1.0,
+                      "observedGeneration": 1.0
+                    }
+                  },
+                  {
+                    "metadata": {
+                      "uid": "85e9f908-a566-45a1-ae23-1be47af8696e",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:data": {
+                              ".": {},
+                              "f:greeting": {}
+                            },
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-12T17:11:42Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "5355",
+                      "creationTimestamp": "2026-11-12T17:11:42Z",
+                      "name": "golden-config-v000",
+                      "namespace": "golden-cm",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "v000",
+                        "artifact.spinnaker.io/name": "golden-config",
+                        "artifact.spinnaker.io/location": "golden-cm",
+                        "artifact.spinnaker.io/type": "kubernetes/configMap",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-config\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-config\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-config-v000\",\"namespace\":\"golden-cm\"}}\n",
+                        "moniker.spinnaker.io/cluster": "configMap golden-config",
+                        "moniker.spinnaker.io/sequence": "0",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "moniker.spinnaker.io/sequence": "0"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "data": {
+                      "greeting": "hello"
+                    },
+                    "kind": "ConfigMap"
+                  },
+                  {
+                    "metadata": {
+                      "uid": "c0b755e1-193b-459f-97d7-325de74a02c7",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:data": {
+                              ".": {},
+                              "f:greeting": {}
+                            },
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:strategy.spinnaker.io/versioned": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-12T17:11:43Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "5357",
+                      "creationTimestamp": "2026-11-12T17:11:43Z",
+                      "name": "golden-config-unversioned",
+                      "namespace": "golden-cm",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-config-unversioned",
+                        "strategy.spinnaker.io/versioned": "false",
+                        "artifact.spinnaker.io/location": "golden-cm",
+                        "artifact.spinnaker.io/type": "kubernetes/configMap",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-config-unversioned\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-config-unversioned\",\"strategy.spinnaker.io/versioned\":\"false\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-config-unversioned\",\"namespace\":\"golden-cm\"}}\n",
+                        "moniker.spinnaker.io/cluster": "configMap golden-config-unversioned",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "data": {
+                      "greeting": "hello"
+                    },
+                    "kind": "ConfigMap"
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-cm": [
+                    "configMap golden-config-v000",
+                    "secret golden-secret-v000",
+                    "deployment golden-web",
+                    "configMap golden-config-unversioned"
+                  ]
+                },
+                "boundArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "golden-config-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-config",
+                    "location": "golden-cm",
+                    "type": "kubernetes/configMap",
+                    "version": "v000"
+                  },
+                  {
+                    "customKind": false,
+                    "reference": "golden-secret-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-secret",
+                    "location": "golden-cm",
+                    "type": "kubernetes/secret",
+                    "version": "v000"
+                  },
+                  {
+                    "customKind": false,
+                    "reference": "golden-config-unversioned",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-config-unversioned",
+                    "location": "golden-cm",
+                    "type": "kubernetes/configMap",
+                    "version": ""
+                  }
+                ]
+              }
+            ],
+            "id": "4fb1314a-380c-405f-b8d8-c6d64b807bca",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-config from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-config-unversioned from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in secret golden-secret from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for secret..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in deployment golden-web from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for deployment..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for secret..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for deployment..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for secret..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap golden-config, configMap golden-config-unversioned, secret golden-secret, deployment golden-web"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap golden-config with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-config-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap golden-config-v000 to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap golden-config-unversioned with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-config-unversioned from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap golden-config-unversioned to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for secret..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest secret golden-secret with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in secret golden-secret-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest secret golden-secret-v000 to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for deployment..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest deployment golden-web with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in deployment golden-web from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest deployment golden-web to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          },
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [],
+                "manifestNamesByNamespace": {},
+                "boundArtifacts": []
+              }
+            ],
+            "id": "d0cd577f-45fc-46b6-b2f7-9c0c42c999c7",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesCleanupArtifactsOperation"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "203e58a1-788c-40d0-b9bc-5adb70cfc188",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:token": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:type": {}
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:11:44Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5359",
+              "creationTimestamp": "2026-11-12T17:11:44Z",
+              "name": "golden-secret-v000",
+              "namespace": "golden-cm",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "golden-secret",
+                "artifact.spinnaker.io/location": "golden-cm",
+                "artifact.spinnaker.io/type": "kubernetes/secret",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Secret\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-secret\",\"artifact.spinnaker.io/type\":\"kubernetes/secret\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"secret golden-secret\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-secret-v000\",\"namespace\":\"golden-cm\"},\"stringData\":{\"token\":\"hello-token\"},\"type\":\"Opaque\"}\n",
+                "moniker.spinnaker.io/cluster": "secret golden-secret",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "kind": "Secret",
+            "type": "Opaque"
+          },
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "ed97dc6a-602f-4a66-8a06-0ada1cfebd4b",
+              "managedFields": [
+                {
+                  "apiVersion": "apps/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app": {},
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          }
+                        },
+                        "f:spec": {
+                          "f:securityContext": {},
+                          "f:restartPolicy": {},
+                          "f:schedulerName": {},
+                          "f:containers": {
+                            "k:{\"name\":\"web\"}": {
+                              "f:env": {
+                                "k:{\"name\":\"hello_UNVERSIONED\"}": {
+                                  "f:name": {},
+                                  ".": {},
+                                  "f:valueFrom": {
+                                    "f:configMapKeyRef": {},
+                                    ".": {}
+                                  }
+                                },
+                                "k:{\"name\":\"hello\"}": {
+                                  "f:name": {},
+                                  ".": {},
+                                  "f:valueFrom": {
+                                    "f:configMapKeyRef": {},
+                                    ".": {}
+                                  }
+                                },
+                                ".": {},
+                                "k:{\"name\":\"TOKEN\"}": {
+                                  "f:name": {},
+                                  ".": {},
+                                  "f:valueFrom": {
+                                    "f:secretKeyRef": {},
+                                    ".": {}
+                                  }
+                                }
+                              },
+                              "f:envFrom": {},
+                              "f:imagePullPolicy": {},
+                              "f:volumeMounts": {
+                                "k:{\"mountPath\":\"/cfg\"}": {
+                                  "f:mountPath": {},
+                                  "f:name": {},
+                                  ".": {}
+                                },
+                                ".": {}
+                              },
+                              "f:terminationMessagePath": {},
+                              "f:terminationMessagePolicy": {},
+                              "f:image": {},
+                              "f:command": {},
+                              "f:name": {},
+                              ".": {},
+                              "f:resources": {}
+                            }
+                          },
+                          "f:dnsPolicy": {},
+                          "f:terminationGracePeriodSeconds": {},
+                          "f:volumes": {
+                            "k:{\"name\":\"cfg\"}": {
+                              "f:configMap": {
+                                "f:defaultMode": {},
+                                "f:name": {},
+                                ".": {}
+                              },
+                              "f:name": {},
+                              ".": {}
+                            },
+                            ".": {}
+                          }
+                        }
+                      },
+                      "f:strategy": {
+                        "f:rollingUpdate": {
+                          "f:maxSurge": {},
+                          "f:maxUnavailable": {},
+                          ".": {}
+                        },
+                        "f:type": {}
+                      },
+                      "f:selector": {},
+                      "f:progressDeadlineSeconds": {},
+                      "f:replicas": {},
+                      "f:revisionHistoryLimit": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:11:45Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                },
+                {
+                  "apiVersion": "apps/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:deployment.kubernetes.io/revision": {}
+                      }
+                    },
+                    "f:status": {
+                      "f:conditions": {
+                        "k:{\"type\":\"Progressing\"}": {
+                          "f:message": {},
+                          "f:lastTransitionTime": {},
+                          "f:lastUpdateTime": {},
+                          "f:type": {},
+                          "f:status": {},
+                          ".": {},
+                          "f:reason": {}
+                        },
+                        ".": {},
+                        "k:{\"type\":\"Available\"}": {
+                          "f:message": {},
+                          "f:lastTransitionTime": {},
+                          "f:lastUpdateTime": {},
+                          "f:type": {},
+                          "f:status": {},
+                          ".": {},
+                          "f:reason": {}
+                        }
+                      },
+                      "f:observedGeneration": {},
+                      "f:updatedReplicas": {},
+                      "f:readyReplicas": {},
+                      "f:availableReplicas": {},
+                      "f:replicas": {}
+                    }
+                  },
+                  "manager": "kube-controller-manager",
+                  "subresource": "status",
+                  "time": "2026-11-12T17:11:46Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5382",
+              "creationTimestamp": "2026-11-12T17:11:45Z",
+              "name": "golden-web",
+              "namespace": "golden-cm",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-web",
+                "artifact.spinnaker.io/location": "golden-cm",
+                "deployment.kubernetes.io/revision": "1",
+                "artifact.spinnaker.io/type": "kubernetes/deployment",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-web\",\"namespace\":\"golden-cm\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-web\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app\":\"golden-web\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"command\":[\"python\",\"-m\",\"http.server\",\"8080\"],\"env\":[{\"name\":\"hello\",\"valueFrom\":{\"configMapKeyRef\":{\"key\":\"greeting\",\"name\":\"golden-config-v000\"}}},{\"name\":\"hello_UNVERSIONED\",\"valueFrom\":{\"configMapKeyRef\":{\"key\":\"greeting\",\"name\":\"golden-config-unversioned\"}}},{\"name\":\"TOKEN\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"token\",\"name\":\"golden-secret-v000\"}}}],\"envFrom\":[{\"configMapRef\":{\"name\":\"golden-config-v000\"}}],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"web\",\"volumeMounts\":[{\"mountPath\":\"/cfg\",\"name\":\"cfg\"}]}],\"volumes\":[{\"configMap\":{\"name\":\"golden-config-v000\"},\"name\":\"cfg\"}]}}}}\n",
+                "moniker.spinnaker.io/cluster": "deployment golden-web",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-web",
+                    "artifact.spinnaker.io/location": "golden-cm",
+                    "artifact.spinnaker.io/type": "kubernetes/deployment",
+                    "moniker.spinnaker.io/cluster": "deployment golden-web",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app": "golden-web",
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "app.kubernetes.io/name": "refapp"
+                  }
+                },
+                "spec": {
+                  "dnsPolicy": "ClusterFirst",
+                  "terminationGracePeriodSeconds": 30.0,
+                  "volumes": [
+                    {
+                      "configMap": {
+                        "defaultMode": 420.0,
+                        "name": "golden-config-v000"
+                      },
+                      "name": "cfg"
+                    }
+                  ],
+                  "containers": [
+                    {
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "terminationMessagePolicy": "File",
+                      "terminationMessagePath": "/dev/termination-log",
+                      "name": "web",
+                      "resources": {},
+                      "env": [
+                        {
+                          "name": "hello",
+                          "valueFrom": {
+                            "configMapKeyRef": {
+                              "name": "golden-config-v000",
+                              "key": "greeting"
+                            }
+                          }
+                        },
+                        {
+                          "name": "hello_UNVERSIONED",
+                          "valueFrom": {
+                            "configMapKeyRef": {
+                              "name": "golden-config-unversioned",
+                              "key": "greeting"
+                            }
+                          }
+                        },
+                        {
+                          "name": "TOKEN",
+                          "valueFrom": {
+                            "secretKeyRef": {
+                              "name": "golden-secret-v000",
+                              "key": "token"
+                            }
+                          }
+                        }
+                      ],
+                      "envFrom": [
+                        {
+                          "configMapRef": {
+                            "name": "golden-config-v000"
+                          }
+                        }
+                      ],
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ],
+                      "volumeMounts": [
+                        {
+                          "mountPath": "/cfg",
+                          "name": "cfg"
+                        }
+                      ]
+                    }
+                  ],
+                  "securityContext": {},
+                  "restartPolicy": "Always",
+                  "schedulerName": "default-scheduler"
+                }
+              },
+              "replicas": 1.0,
+              "revisionHistoryLimit": 10.0,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-web"
+                }
+              },
+              "strategy": {
+                "type": "RollingUpdate",
+                "rollingUpdate": {
+                  "maxSurge": "25%",
+                  "maxUnavailable": "25%"
+                }
+              },
+              "progressDeadlineSeconds": 600.0
+            },
+            "status": {
+              "replicas": 1.0,
+              "readyReplicas": 1.0,
+              "conditions": [
+                {
+                  "reason": "MinimumReplicasAvailable",
+                  "lastTransitionTime": "2026-11-12T17:11:46Z",
+                  "message": "Deployment has minimum availability.",
+                  "type": "Available",
+                  "lastUpdateTime": "2026-11-12T17:11:46Z",
+                  "status": "True"
+                },
+                {
+                  "reason": "NewReplicaSetAvailable",
+                  "lastTransitionTime": "2026-11-12T17:11:45Z",
+                  "message": "ReplicaSet \"golden-web-65f956f5d8\" has successfully progressed.",
+                  "type": "Progressing",
+                  "lastUpdateTime": "2026-11-12T17:11:46Z",
+                  "status": "True"
+                }
+              ],
+              "updatedReplicas": 1.0,
+              "availableReplicas": 1.0,
+              "observedGeneration": 1.0
+            }
+          },
+          {
+            "metadata": {
+              "uid": "85e9f908-a566-45a1-ae23-1be47af8696e",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:greeting": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:11:42Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5355",
+              "creationTimestamp": "2026-11-12T17:11:42Z",
+              "name": "golden-config-v000",
+              "namespace": "golden-cm",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "golden-config",
+                "artifact.spinnaker.io/location": "golden-cm",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-config\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-config\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-config-v000\",\"namespace\":\"golden-cm\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-config",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "greeting": "hello"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "uid": "c0b755e1-193b-459f-97d7-325de74a02c7",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:greeting": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:strategy.spinnaker.io/versioned": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:11:43Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5357",
+              "creationTimestamp": "2026-11-12T17:11:43Z",
+              "name": "golden-config-unversioned",
+              "namespace": "golden-cm",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-config-unversioned",
+                "strategy.spinnaker.io/versioned": "false",
+                "artifact.spinnaker.io/location": "golden-cm",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-config-unversioned\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-config-unversioned\",\"strategy.spinnaker.io/versioned\":\"false\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-config-unversioned\",\"namespace\":\"golden-cm\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-config-unversioned",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "greeting": "hello"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "manifestArtifactAccount": "no-auth-http-account",
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": true,
+        "kato.task.lastStatus": "SUCCEEDED"
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "apiVersion": "v1",
+            "kind": "ConfigMap",
+            "metadata": {
+              "name": "golden-config",
+              "namespace": "golden-cm"
+            },
+            "data": {
+              "greeting": "hello"
+            }
+          },
+          {
+            "apiVersion": "v1",
+            "kind": "ConfigMap",
+            "metadata": {
+              "name": "golden-config-unversioned",
+              "namespace": "golden-cm",
+              "annotations": {
+                "strategy.spinnaker.io/versioned": "false"
+              }
+            },
+            "data": {
+              "greeting": "hello"
+            }
+          },
+          {
+            "apiVersion": "v1",
+            "kind": "Secret",
+            "metadata": {
+              "name": "golden-secret",
+              "namespace": "golden-cm"
+            },
+            "type": "Opaque",
+            "stringData": {
+              "token": "hello-token"
+            }
+          },
+          {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "metadata": {
+              "name": "golden-web",
+              "namespace": "golden-cm"
+            },
+            "spec": {
+              "replicas": 1,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-web"
+                }
+              },
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-web"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "name": "web",
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ],
+                      "env": [
+                        {
+                          "name": "hello",
+                          "valueFrom": {
+                            "configMapKeyRef": {
+                              "name": "golden-config",
+                              "key": "greeting"
+                            }
+                          }
+                        },
+                        {
+                          "name": "hello_UNVERSIONED",
+                          "valueFrom": {
+                            "configMapKeyRef": {
+                              "name": "golden-config-unversioned",
+                              "key": "greeting"
+                            }
+                          }
+                        },
+                        {
+                          "name": "TOKEN",
+                          "valueFrom": {
+                            "secretKeyRef": {
+                              "name": "golden-secret",
+                              "key": "token"
+                            }
+                          }
+                        }
+                      ],
+                      "envFrom": [
+                        {
+                          "configMapRef": {
+                            "name": "golden-config"
+                          }
+                        }
+                      ],
+                      "volumeMounts": [
+                        {
+                          "name": "cfg",
+                          "mountPath": "/cfg"
+                        }
+                      ]
+                    }
+                  ],
+                  "volumes": [
+                    {
+                      "name": "cfg",
+                      "configMap": {
+                        "name": "golden-config"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-config",
+            "version": "v000",
+            "location": "golden-cm",
+            "reference": "golden-config-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/secret",
+            "customKind": false,
+            "name": "golden-secret",
+            "version": "v000",
+            "location": "golden-cm",
+            "reference": "golden-secret-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-config-unversioned",
+            "version": "",
+            "location": "golden-cm",
+            "reference": "golden-config-unversioned",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/deployment",
+            "customKind": false,
+            "name": "golden-web",
+            "version": "",
+            "location": "golden-cm",
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-cm": [
+            "configMap golden-config-v000",
+            "secret golden-secret-v000",
+            "deployment golden-web",
+            "configMap golden-config-unversioned"
+          ]
+        },
+        "outputs.boundArtifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-config",
+            "version": "v000",
+            "location": "golden-cm",
+            "reference": "golden-config-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/secret",
+            "customKind": false,
+            "name": "golden-secret",
+            "version": "v000",
+            "location": "golden-cm",
+            "reference": "golden-secret-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-config-unversioned",
+            "version": "",
+            "location": "golden-cm",
+            "reference": "golden-config-unversioned",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "203e58a1-788c-40d0-b9bc-5adb70cfc188",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:token": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:type": {}
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:11:44Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5359",
+              "creationTimestamp": "2026-11-12T17:11:44Z",
+              "name": "golden-secret-v000",
+              "namespace": "golden-cm",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "golden-secret",
+                "artifact.spinnaker.io/location": "golden-cm",
+                "artifact.spinnaker.io/type": "kubernetes/secret",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Secret\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-secret\",\"artifact.spinnaker.io/type\":\"kubernetes/secret\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"secret golden-secret\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-secret-v000\",\"namespace\":\"golden-cm\"},\"stringData\":{\"token\":\"hello-token\"},\"type\":\"Opaque\"}\n",
+                "moniker.spinnaker.io/cluster": "secret golden-secret",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "kind": "Secret",
+            "type": "Opaque"
+          },
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "ed97dc6a-602f-4a66-8a06-0ada1cfebd4b",
+              "managedFields": [
+                {
+                  "apiVersion": "apps/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app": {},
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          }
+                        },
+                        "f:spec": {
+                          "f:securityContext": {},
+                          "f:restartPolicy": {},
+                          "f:schedulerName": {},
+                          "f:containers": {
+                            "k:{\"name\":\"web\"}": {
+                              "f:env": {
+                                "k:{\"name\":\"hello_UNVERSIONED\"}": {
+                                  "f:name": {},
+                                  ".": {},
+                                  "f:valueFrom": {
+                                    "f:configMapKeyRef": {},
+                                    ".": {}
+                                  }
+                                },
+                                "k:{\"name\":\"hello\"}": {
+                                  "f:name": {},
+                                  ".": {},
+                                  "f:valueFrom": {
+                                    "f:configMapKeyRef": {},
+                                    ".": {}
+                                  }
+                                },
+                                ".": {},
+                                "k:{\"name\":\"TOKEN\"}": {
+                                  "f:name": {},
+                                  ".": {},
+                                  "f:valueFrom": {
+                                    "f:secretKeyRef": {},
+                                    ".": {}
+                                  }
+                                }
+                              },
+                              "f:envFrom": {},
+                              "f:imagePullPolicy": {},
+                              "f:volumeMounts": {
+                                "k:{\"mountPath\":\"/cfg\"}": {
+                                  "f:mountPath": {},
+                                  "f:name": {},
+                                  ".": {}
+                                },
+                                ".": {}
+                              },
+                              "f:terminationMessagePath": {},
+                              "f:terminationMessagePolicy": {},
+                              "f:image": {},
+                              "f:command": {},
+                              "f:name": {},
+                              ".": {},
+                              "f:resources": {}
+                            }
+                          },
+                          "f:dnsPolicy": {},
+                          "f:terminationGracePeriodSeconds": {},
+                          "f:volumes": {
+                            "k:{\"name\":\"cfg\"}": {
+                              "f:configMap": {
+                                "f:defaultMode": {},
+                                "f:name": {},
+                                ".": {}
+                              },
+                              "f:name": {},
+                              ".": {}
+                            },
+                            ".": {}
+                          }
+                        }
+                      },
+                      "f:strategy": {
+                        "f:rollingUpdate": {
+                          "f:maxSurge": {},
+                          "f:maxUnavailable": {},
+                          ".": {}
+                        },
+                        "f:type": {}
+                      },
+                      "f:selector": {},
+                      "f:progressDeadlineSeconds": {},
+                      "f:replicas": {},
+                      "f:revisionHistoryLimit": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:11:45Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                },
+                {
+                  "apiVersion": "apps/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:deployment.kubernetes.io/revision": {}
+                      }
+                    },
+                    "f:status": {
+                      "f:conditions": {
+                        "k:{\"type\":\"Progressing\"}": {
+                          "f:message": {},
+                          "f:lastTransitionTime": {},
+                          "f:lastUpdateTime": {},
+                          "f:type": {},
+                          "f:status": {},
+                          ".": {},
+                          "f:reason": {}
+                        },
+                        ".": {},
+                        "k:{\"type\":\"Available\"}": {
+                          "f:message": {},
+                          "f:lastTransitionTime": {},
+                          "f:lastUpdateTime": {},
+                          "f:type": {},
+                          "f:status": {},
+                          ".": {},
+                          "f:reason": {}
+                        }
+                      },
+                      "f:observedGeneration": {},
+                      "f:updatedReplicas": {},
+                      "f:readyReplicas": {},
+                      "f:availableReplicas": {},
+                      "f:replicas": {}
+                    }
+                  },
+                  "manager": "kube-controller-manager",
+                  "subresource": "status",
+                  "time": "2026-11-12T17:11:46Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5382",
+              "creationTimestamp": "2026-11-12T17:11:45Z",
+              "name": "golden-web",
+              "namespace": "golden-cm",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-web",
+                "artifact.spinnaker.io/location": "golden-cm",
+                "deployment.kubernetes.io/revision": "1",
+                "artifact.spinnaker.io/type": "kubernetes/deployment",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-web\",\"namespace\":\"golden-cm\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-web\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-web\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-web\"},\"labels\":{\"app\":\"golden-web\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"command\":[\"python\",\"-m\",\"http.server\",\"8080\"],\"env\":[{\"name\":\"hello\",\"valueFrom\":{\"configMapKeyRef\":{\"key\":\"greeting\",\"name\":\"golden-config-v000\"}}},{\"name\":\"hello_UNVERSIONED\",\"valueFrom\":{\"configMapKeyRef\":{\"key\":\"greeting\",\"name\":\"golden-config-unversioned\"}}},{\"name\":\"TOKEN\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"token\",\"name\":\"golden-secret-v000\"}}}],\"envFrom\":[{\"configMapRef\":{\"name\":\"golden-config-v000\"}}],\"image\":\"docker.io/library/python:3.12-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"web\",\"volumeMounts\":[{\"mountPath\":\"/cfg\",\"name\":\"cfg\"}]}],\"volumes\":[{\"configMap\":{\"name\":\"golden-config-v000\"},\"name\":\"cfg\"}]}}}}\n",
+                "moniker.spinnaker.io/cluster": "deployment golden-web",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-web",
+                    "artifact.spinnaker.io/location": "golden-cm",
+                    "artifact.spinnaker.io/type": "kubernetes/deployment",
+                    "moniker.spinnaker.io/cluster": "deployment golden-web",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app": "golden-web",
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "app.kubernetes.io/name": "refapp"
+                  }
+                },
+                "spec": {
+                  "dnsPolicy": "ClusterFirst",
+                  "terminationGracePeriodSeconds": 30.0,
+                  "volumes": [
+                    {
+                      "configMap": {
+                        "defaultMode": 420.0,
+                        "name": "golden-config-v000"
+                      },
+                      "name": "cfg"
+                    }
+                  ],
+                  "containers": [
+                    {
+                      "image": "docker.io/library/python:3.12-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "terminationMessagePolicy": "File",
+                      "terminationMessagePath": "/dev/termination-log",
+                      "name": "web",
+                      "resources": {},
+                      "env": [
+                        {
+                          "name": "hello",
+                          "valueFrom": {
+                            "configMapKeyRef": {
+                              "name": "golden-config-v000",
+                              "key": "greeting"
+                            }
+                          }
+                        },
+                        {
+                          "name": "hello_UNVERSIONED",
+                          "valueFrom": {
+                            "configMapKeyRef": {
+                              "name": "golden-config-unversioned",
+                              "key": "greeting"
+                            }
+                          }
+                        },
+                        {
+                          "name": "TOKEN",
+                          "valueFrom": {
+                            "secretKeyRef": {
+                              "name": "golden-secret-v000",
+                              "key": "token"
+                            }
+                          }
+                        }
+                      ],
+                      "envFrom": [
+                        {
+                          "configMapRef": {
+                            "name": "golden-config-v000"
+                          }
+                        }
+                      ],
+                      "command": [
+                        "python",
+                        "-m",
+                        "http.server",
+                        "8080"
+                      ],
+                      "volumeMounts": [
+                        {
+                          "mountPath": "/cfg",
+                          "name": "cfg"
+                        }
+                      ]
+                    }
+                  ],
+                  "securityContext": {},
+                  "restartPolicy": "Always",
+                  "schedulerName": "default-scheduler"
+                }
+              },
+              "replicas": 1.0,
+              "revisionHistoryLimit": 10.0,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-web"
+                }
+              },
+              "strategy": {
+                "type": "RollingUpdate",
+                "rollingUpdate": {
+                  "maxSurge": "25%",
+                  "maxUnavailable": "25%"
+                }
+              },
+              "progressDeadlineSeconds": 600.0
+            },
+            "status": {
+              "replicas": 1.0,
+              "readyReplicas": 1.0,
+              "conditions": [
+                {
+                  "reason": "MinimumReplicasAvailable",
+                  "lastTransitionTime": "2026-11-12T17:11:46Z",
+                  "message": "Deployment has minimum availability.",
+                  "type": "Available",
+                  "lastUpdateTime": "2026-11-12T17:11:46Z",
+                  "status": "True"
+                },
+                {
+                  "reason": "NewReplicaSetAvailable",
+                  "lastTransitionTime": "2026-11-12T17:11:45Z",
+                  "message": "ReplicaSet \"golden-web-65f956f5d8\" has successfully progressed.",
+                  "type": "Progressing",
+                  "lastUpdateTime": "2026-11-12T17:11:46Z",
+                  "status": "True"
+                }
+              ],
+              "updatedReplicas": 1.0,
+              "availableReplicas": 1.0,
+              "observedGeneration": 1.0
+            }
+          },
+          {
+            "metadata": {
+              "uid": "85e9f908-a566-45a1-ae23-1be47af8696e",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:greeting": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:11:42Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5355",
+              "creationTimestamp": "2026-11-12T17:11:42Z",
+              "name": "golden-config-v000",
+              "namespace": "golden-cm",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "golden-config",
+                "artifact.spinnaker.io/location": "golden-cm",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-config\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-config\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-config-v000\",\"namespace\":\"golden-cm\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-config",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "greeting": "hello"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "uid": "c0b755e1-193b-459f-97d7-325de74a02c7",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:greeting": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:strategy.spinnaker.io/versioned": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-12T17:11:43Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "5357",
+              "creationTimestamp": "2026-11-12T17:11:43Z",
+              "name": "golden-config-unversioned",
+              "namespace": "golden-cm",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-config-unversioned",
+                "strategy.spinnaker.io/versioned": "false",
+                "artifact.spinnaker.io/location": "golden-cm",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"greeting\":\"hello\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-cm\",\"artifact.spinnaker.io/name\":\"golden-config-unversioned\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-config-unversioned\",\"strategy.spinnaker.io/versioned\":\"false\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-config-unversioned\",\"namespace\":\"golden-cm\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-config-unversioned",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "greeting": "hello"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-config",
+            "version": "v000",
+            "location": "golden-cm",
+            "reference": "golden-config-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/secret",
+            "customKind": false,
+            "name": "golden-secret",
+            "version": "v000",
+            "location": "golden-cm",
+            "reference": "golden-secret-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-config-unversioned",
+            "version": "",
+            "location": "golden-cm",
+            "reference": "golden-config-unversioned",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/deployment",
+            "customKind": false,
+            "name": "golden-web",
+            "version": "",
+            "location": "golden-cm",
+            "reference": "golden-web",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1794503515191,
+          "endTime": 1794503515408,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1794503515465,
+          "endTime": 1794503515787,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1794503515845,
+          "endTime": 1794503521179,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794503521230,
+          "endTime": 1794503521340,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1794503521392,
+          "endTime": 1794503523597,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "startTime": 1794503523649,
+          "endTime": 1794503523863,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "startTime": 1794503523916,
+          "endTime": 1794503524033,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1794503524094,
+          "endTime": 1794503524204,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1794503524291,
+          "endTime": 1794503524387,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794503515078,
+  "endTime": 1794503524501,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "6c13dcf5-f065-4e97-9a65-c89e9c75d333",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

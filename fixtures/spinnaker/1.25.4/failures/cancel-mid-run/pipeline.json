@@ -1,0 +1,45 @@
+{
+  "application": "refapp",
+  "name": "fail-cancel-mid-run",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "webhook",
+      "name": "Slow webhook",
+      "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/slow/60",
+      "method": "POST",
+      "payload": {
+        "case": "Slow webhook",
+        "release": "${parameters.releaseId}"
+      },
+      "customHeaders": {
+        "X-Golden-Case": "Slow webhook"
+      },
+      "waitForCompletion": false,
+      "statusUrlResolution": "getMethod"
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [],
+      "type": "wait",
+      "name": "Parallel wait",
+      "waitTime": 120
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [
+        "1",
+        "2"
+      ],
+      "type": "wait",
+      "name": "Never reached",
+      "waitTime": 1
+    }
+  ]
+}

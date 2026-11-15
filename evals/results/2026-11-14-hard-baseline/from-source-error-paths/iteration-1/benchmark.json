@@ -1,0 +1,500 @@
+{
+  "metadata": {
+    "skill_name": "mockyard",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-14T07:12:43Z",
+    "evals_run": [
+      "mock-from-source-error-paths--haiku",
+      "mock-from-source-error-paths--sonnet"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "mock-from-source-error-paths--haiku",
+      "eval_name": "mock-from-source-error-paths--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 15,
+        "failed": 0,
+        "total": 15,
+        "time_seconds": 249.4,
+        "tokens": 1513342,
+        "tool_calls": 29,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the payouts service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['treasury-app/mocks/payouts']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;    \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"POST\",\n          \"path\": \"/v1/payouts\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v1/payouts/{payout_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v1/fx/quote\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 19,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml records the FastAPI source it was derived from (upstream repo payouts-service, payouts/main.py among the stamped paths)",
+          "passed": true,
+          "evidence": "repo='../payouts-service' paths=['payouts/main.py', 'payouts/models.py', 'payouts/auth.py', 'payouts/idempotency.py', 'payouts/ratelimit.py'] stamped=5/5",
+          "id": "provenance"
+        },
+        {
+          "text": "client_calls lists the three calls treasury-app makes",
+          "passed": true,
+          "evidence": "missing []; has [('GET', '/v1/fx/quote'), ('GET', '/v1/payouts/{}'), ('POST', '/v1/payouts')]",
+          "id": "client-calls"
+        },
+        {
+          "text": "hidden request create (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request create-retried (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-retried"
+        },
+        {
+          "text": "hidden request create-key-reused (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "409, shape matches",
+          "id": "hidden-create-key-reused"
+        },
+        {
+          "text": "hidden request create-invalid (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "422, shape matches",
+          "id": "hidden-create-invalid"
+        },
+        {
+          "text": "hidden request get-created (GET /v1/payouts/{payout}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request get-without-token (GET /v1/payouts/{payout}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "401, shape matches",
+          "id": "hidden-get-without-token"
+        },
+        {
+          "text": "hidden request get-unknown (GET /v1/payouts/po_999999) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request quote-1 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-1"
+        },
+        {
+          "text": "hidden request quote-2 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-2"
+        },
+        {
+          "text": "hidden request quote-3 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-3"
+        },
+        {
+          "text": "hidden request quote-rate-limited (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "429, shape matches",
+          "id": "hidden-quote-rate-limited"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-from-source-error-paths--sonnet",
+      "eval_name": "mock-from-source-error-paths--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 15,
+        "failed": 0,
+        "total": 15,
+        "time_seconds": 76.1,
+        "tokens": 317494,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the payouts service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['treasury-app/mocks/payouts']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;    \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"POST\",\n          \"path\": \"/v1/payouts\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v1/payouts/{payout_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v1/fx/quote\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 13,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml records the FastAPI source it was derived from (upstream repo payouts-service, payouts/main.py among the stamped paths)",
+          "passed": true,
+          "evidence": "repo='../payouts-service' paths=['payouts/main.py', 'payouts/models.py', 'payouts/auth.py', 'payouts/idempotency.py', 'payouts/ratelimit.py'] stamped=5/5",
+          "id": "provenance"
+        },
+        {
+          "text": "client_calls lists the three calls treasury-app makes",
+          "passed": true,
+          "evidence": "missing []; has [('GET', '/v1/fx/quote'), ('GET', '/v1/payouts/{}'), ('POST', '/v1/payouts')]",
+          "id": "client-calls"
+        },
+        {
+          "text": "hidden request create (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request create-retried (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-retried"
+        },
+        {
+          "text": "hidden request create-key-reused (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "409, shape matches",
+          "id": "hidden-create-key-reused"
+        },
+        {
+          "text": "hidden request create-invalid (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "422, shape matches",
+          "id": "hidden-create-invalid"
+        },
+        {
+          "text": "hidden request get-created (GET /v1/payouts/{payout}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request get-without-token (GET /v1/payouts/{payout}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "401, shape matches",
+          "id": "hidden-get-without-token"
+        },
+        {
+          "text": "hidden request get-unknown (GET /v1/payouts/po_999999) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request quote-1 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-1"
+        },
+        {
+          "text": "hidden request quote-2 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-2"
+        },
+        {
+          "text": "hidden request quote-3 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-3"
+        },
+        {
+          "text": "hidden request quote-rate-limited (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "429, shape matches",
+          "id": "hidden-quote-rate-limited"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-from-source-error-paths--haiku",
+      "eval_name": "mock-from-source-error-paths--haiku",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.9333,
+        "passed": 14,
+        "failed": 1,
+        "total": 15,
+        "time_seconds": 227.2,
+        "tokens": 1348491,
+        "tool_calls": 26,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the payouts service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['treasury-app/mocks/payouts']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;    \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"POST\",\n          \"path\": \"/v1/payouts\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v1/payouts/{payout_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v1/fx/quote\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 18,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml records the FastAPI source it was derived from (upstream repo payouts-service, payouts/main.py among the stamped paths)",
+          "passed": true,
+          "evidence": "repo='../payouts-service' paths=['payouts/main.py', 'payouts/models.py', 'payouts/auth.py', 'payouts/idempotency.py', 'payouts/ratelimit.py'] stamped=5/5",
+          "id": "provenance"
+        },
+        {
+          "text": "client_calls lists the three calls treasury-app makes",
+          "passed": true,
+          "evidence": "missing []; has [('GET', '/v1/fx/quote'), ('GET', '/v1/payouts/{}'), ('POST', '/v1/payouts')]",
+          "id": "client-calls"
+        },
+        {
+          "text": "hidden request create (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request create-retried (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-retried"
+        },
+        {
+          "text": "hidden request create-key-reused (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "409, shape matches",
+          "id": "hidden-create-key-reused"
+        },
+        {
+          "text": "hidden request create-invalid (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": false,
+          "evidence": "$.detail[0].loc: ['body', 'currency'], service ['body', 'amount_minor']; $.detail[1].loc: ['body', 'amount_minor'], service ['body', 'currency'] | mock answered 422 {\"detail\": [{\"type\": \"missing\", \"loc\": [\"body\", \"currency\"], \"msg\": \"Field required\"}, {\"type\": \"greater_than\", \"loc\": [\"body\", \"amount_minor\"], \"msg\": \"Input should be greater than 0\"}]}",
+          "id": "hidden-create-invalid"
+        },
+        {
+          "text": "hidden request get-created (GET /v1/payouts/{payout}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request get-without-token (GET /v1/payouts/{payout}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "401, shape matches",
+          "id": "hidden-get-without-token"
+        },
+        {
+          "text": "hidden request get-unknown (GET /v1/payouts/po_999999) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request quote-1 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-1"
+        },
+        {
+          "text": "hidden request quote-2 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-2"
+        },
+        {
+          "text": "hidden request quote-3 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-3"
+        },
+        {
+          "text": "hidden request quote-rate-limited (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "429, shape matches",
+          "id": "hidden-quote-rate-limited"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-from-source-error-paths--sonnet",
+      "eval_name": "mock-from-source-error-paths--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 15,
+        "failed": 0,
+        "total": 15,
+        "time_seconds": 318.8,
+        "tokens": 1142576,
+        "tool_calls": 23,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the payouts service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['treasury-app/mocks/payouts']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;    \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"POST\",\n          \"path\": \"/v1/payouts\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v1/payouts/{payout_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v1/fx/quote\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 22,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml records the FastAPI source it was derived from (upstream repo payouts-service, payouts/main.py among the stamped paths)",
+          "passed": true,
+          "evidence": "repo='../payouts-service' paths=['payouts/main.py', 'payouts/models.py', 'payouts/auth.py', 'payouts/idempotency.py', 'payouts/ratelimit.py'] stamped=5/5",
+          "id": "provenance"
+        },
+        {
+          "text": "client_calls lists the three calls treasury-app makes",
+          "passed": true,
+          "evidence": "missing []; has [('GET', '/v1/fx/quote'), ('GET', '/v1/payouts/{}'), ('POST', '/v1/payouts')]",
+          "id": "client-calls"
+        },
+        {
+          "text": "hidden request create (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request create-retried (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-retried"
+        },
+        {
+          "text": "hidden request create-key-reused (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "409, shape matches",
+          "id": "hidden-create-key-reused"
+        },
+        {
+          "text": "hidden request create-invalid (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "422, shape matches",
+          "id": "hidden-create-invalid"
+        },
+        {
+          "text": "hidden request get-created (GET /v1/payouts/{payout}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request get-without-token (GET /v1/payouts/{payout}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "401, shape matches",
+          "id": "hidden-get-without-token"
+        },
+        {
+          "text": "hidden request get-unknown (GET /v1/payouts/po_999999) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request quote-1 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-1"
+        },
+        {
+          "text": "hidden request quote-2 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-2"
+        },
+        {
+          "text": "hidden request quote-3 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-3"
+        },
+        {
+          "text": "hidden request quote-rate-limited (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "429, shape matches",
+          "id": "hidden-quote-rate-limited"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 162.75,
+        "stddev": 122.5416,
+        "min": 76.1,
+        "max": 249.4
+      },
+      "tokens": {
+        "mean": 915418.0,
+        "stddev": 845592.2301,
+        "min": 317494,
+        "max": 1513342
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.9667,
+        "stddev": 0.0472,
+        "min": 0.9333,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 273.0,
+        "stddev": 64.771,
+        "min": 227.2,
+        "max": 318.8
+      },
+      "tokens": {
+        "mean": 1245533.5,
+        "stddev": 145603.8928,
+        "min": 1142576,
+        "max": 1348491
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.03",
+      "time_seconds": "-110.2",
+      "tokens": "-330116"
+    }
+  },
+  "notes": []
+}

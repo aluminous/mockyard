@@ -1,0 +1,46 @@
+# The reference scenario (docs/reference-scenario.md): a hub with the emulators (control, GHES,
+# Spinnaker) and the application under test (the stand-in release API), and two targets with
+# Argo Rollouts and Istio.
+#   mockyard up -f examples/reference/mockyard.yaml
+schema: 1
+name: reference
+clusters:
+  hub:      {profile: modern, roles: [hub]}
+  target-a: {profile: modern, roles: [target]}
+  target-b: {profile: modern, roles: [target]}
+# The application's own kubeconfig (it reads the Rollouts in each target by context name).
+kubeconfigs:
+  - namespace: app
+    secret: target-kubeconfig
+    contexts: {target-a: target-a, target-b: target-b}
+    current_context: target-a
+# The Spinnaker emulator's accounts: account name -> cluster. Mockyard generates the accounts
+# kubeconfig (context = account name) and share/config/spinnaker/accounts.yaml.
+spinnaker:
+  accounts: {target-a: target-a, target-b: target-b}
+# The application under test, for yard.app (port-forward, health, reset).
+app:
+  name: release-api
+  namespace: app
+  service: release-api
+  port: 8080
+  health: /healthz
+  reset: /admin/reset
+  reset_quiet: 2
+# The targets' Rollouts notifications reach the stand-in through this NodePort alias.
+expose:
+  - {name: rollouts-sink, namespace: app, service: rollouts-sink, port: 8080, node_port: 30090,
+     hostnames: [rollouts-sink.corp.test]}
+images:
+  - docker.io/library/python:3.12-alpine     # the released Rollout's image (and the probe pod)
+emulators:
+  config: config                   # ghes.yaml + seed, spinnaker/ (timing, echo.yaml)
+hub_setup:
+  - configmap:
+      name: standin-config
+      namespace: app
+      files: {standin.yaml: standin/standin.yaml, template.json: standin/template.json}
+  - k8s/standin.yaml
+target_setup:
+  - setup/namespace.yaml
+  - setup/rollouts-notifications.yaml

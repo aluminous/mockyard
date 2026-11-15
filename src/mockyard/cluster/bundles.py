@@ -1,0 +1,176 @@
+"""Topology-aware lock and bundle operations (`mockyard lock|bundle ... -f <topology>`).
+
+All of them start from `build_inventory`, the list `up` itself fetches, so a lock or bundle
+made for a topology is exactly what `up` for that topology needs (docs/offline.md).
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import yaml
+
+from mockyard.cluster.inventory import (
+    Drift,
+    Inventory,
+    blocking,
+    drift,
+    resolve_with_lock,
+)
+from mockyard.core.errors import MockyardError
+from mockyard.fetch.bundle import BundleReport, export_bundle, import_bundle
+from mockyard.fetch.lock import Lock, LockedDerived, LockReport, fetch_lock, save_lock, update_lock
+
+if TYPE_CHECKING:
+    from mockyard.cluster.environment import Environment
+
+
+def all_host_platforms(env: Environment) -> list[str]:
+    """Every host platform the profiles pin a Kind CLI for (a lock lists all of them)."""
+    hosts: set[str] | None = None
+    for p in env.profiles.values():
+        have = set(p.kind.sha256)
+        hosts = have if hosts is None else hosts & have
+    return sorted(hosts or [])
+
+
+def expected_derived(env: Environment, lock: Lock | None = None) -> dict[str, str]:
+    """Recipe -> the image name (tag with the inputs hash) the topology builds now."""
+    from mockyard.fetch.lock import packaged_lock
+    from mockyard.fetch.oci import parse_reference
+    from mockyard.fetch.recipes import (
+        JENKINS_BASE,
+        BuildContext,
+        emulators_name,
+        jenkins_inputs_hash,
+    )
+
+    out: dict[str, str] = {}
+    if env.emulators_enabled:
+        out["emulators"] = emulators_name(BuildContext(client=env.client))
+    if env.jenkins_enabled:
+        src = lock if lock is not None and lock.files_for("jenkins-plugin") else packaged_lock()
+        tag = (parse_reference(JENKINS_BASE).tag or "lts").split("-", 1)[0]
+        out["jenkins"] = (f"localhost/mockyard/jenkins:{tag}-"
+                          f"{jenkins_inputs_hash(src.files_for('jenkins-plugin'))}")
+    return out
+
+
+@dataclass
+class LockUpdate:
+    lock: Lock
+    report: LockReport
+    inventory: Inventory
+    path: Path | None
+    derived_seconds: float = 0.0
+
+
+def update_topology_lock(env: Environment, *, platforms: Sequence[str],
+                         hosts: Sequence[str] | None = None, refresh: bool = False,
+                         derived: bool = True, path: Path | None = None) -> LockUpdate:
+    """Pin everything the topology needs and record the derived images' digests.
+
+    Entries of an existing lock are kept where the inventory still needs them (digests stay
+    unless `refresh`); entries the topology no longer needs are dropped."""
+    host_list = list(hosts) if hosts is not None else all_host_platforms(env)
+    inv = env.inventory(platforms=platforms, hosts=host_list)
+    base = resolve_with_lock(inv.lock, None if refresh else env.lock)
+    base = Lock(images=base.images, files=base.files)
+    new, report = update_lock(base, env.client, platforms=list(platforms), refresh=refresh)
+    t0 = time.monotonic()
+    if derived and inv.recipes:
+        from mockyard.fetch.recipes import BuildContext, build
+
+        env.lock = new
+        recorded = []
+        for recipe in inv.recipes:
+            for p in inv.platforms:
+                ctx = BuildContext(client=env.client, lock=new)
+                built = build(ctx, recipe, p)
+                recorded.append(LockedDerived(recipe=recipe, name=built.name, platform=p,
+                                              manifest_digest=built.manifest_digest))
+                report.changed.append(f"derived {recipe} {p}: {built.name} "
+                                      f"{built.manifest_digest}")
+        new = Lock(images=new.images, files=new.files, derived=recorded)
+    target = path or env.lock_path
+    if target is None:
+        raise MockyardError("no lock path: pass --lock or a topology file")
+    save_lock(new, target)
+    env.lock = new
+    env._inventory = None
+    return LockUpdate(new, report, inv, target, time.monotonic() - t0)
+
+
+def require_lock(env: Environment) -> Lock:
+    if env.lock is None:
+        src = env.topology.source
+        raise MockyardError(
+            f"no lock for this topology ({env.lock_path})",
+            hint=f"run `mockyard lock update -f {src}` first" if src else "run `mockyard lock "
+            "update` first",
+        )
+    return env.lock
+
+
+@dataclass
+class ExportResult:
+    bundle: BundleReport
+    fetch: LockReport
+    inventory: Inventory
+    drift: list[Drift] = field(default_factory=list)
+
+
+def export_topology_bundle(env: Environment, out: Path, *, platforms: Sequence[str],
+                           hosts: Sequence[str]) -> ExportResult:
+    """Fetch what the topology's lock names (if missing) and write the bundle."""
+    lock = require_lock(env)
+    inv = env.inventory(platforms=platforms, hosts=hosts)
+    problems = blocking(drift(inv, lock))
+    if problems:
+        lines = "\n".join(f"  - {d}" for d in problems[:15])
+        raise MockyardError(
+            f"the lock {env.lock_path} does not cover this topology:\n{lines}",
+            hint=f"run `mockyard lock update -f {env.topology.source}` and export again",
+        )
+    fetched = fetch_lock(lock, env.client, platforms=list(platforms), hosts=list(hosts))
+    if fetched.problems:
+        raise MockyardError("could not fetch: " + "; ".join(fetched.problems[:5]))
+    report = export_bundle(lock, env.fetcher.cache, out, platforms=list(platforms),
+                           hosts=list(hosts))
+    return ExportResult(report, fetched, inv)
+
+
+@dataclass
+class VerifyResult:
+    bundle: BundleReport
+    drift: list[Drift]
+    inventory: Inventory
+
+    @property
+    def sufficient(self) -> bool:
+        return not blocking(self.drift)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"ok": self.sufficient, "bundle": self.bundle.path,
+                "platforms": self.bundle.platforms,
+                "host_platforms": self.bundle.host_platforms,
+                "blobs": self.bundle.blobs, "bytes": self.bundle.bytes,
+                "drift": [d.to_dict() for d in self.drift],
+                "needed": self.inventory.counts()}
+
+
+def verify_topology_bundle(env: Environment, path: Path, *, platforms: Sequence[str],
+                           hosts: Sequence[str]) -> VerifyResult:
+    """Is the bundle sufficient for the topology as it is now? Writes nothing."""
+    report = import_bundle(path, env.fetcher.cache, verify_only=True)
+    lock = Lock.model_validate(yaml.safe_load(report.lock_text or "{}") or {})
+    inv = env.inventory(platforms=platforms, hosts=hosts)
+    items = drift(inv, lock, bundle_platforms=report.platforms,
+                  bundle_hosts=report.host_platforms or None,
+                  expected_derived=expected_derived(env, lock), present=report.digests,
+                  manifests=report.small_json)
+    return VerifyResult(report, items, inv)

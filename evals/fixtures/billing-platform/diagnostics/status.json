@@ -1,0 +1,198 @@
+{
+  "name": "billing-e2e",
+  "exists": true,
+  "network": "mockyard-billing-e2e",
+  "network_exists": true,
+  "clusters": [
+    {
+      "key": "hub",
+      "name": "my-billing-e2e-hub",
+      "node": "my-billing-e2e-hub-control-plane",
+      "roles": [
+        "hub"
+      ],
+      "container": "running",
+      "api_ready": true,
+      "node_ready": true,
+      "node_ip": "10.89.0.4",
+      "checks": [
+        {
+          "name": "tcp:my-billing-e2e-east-control-plane:6443",
+          "level": "ok",
+          "detail": "connected"
+        },
+        {
+          "name": "tcp:my-billing-e2e-west-control-plane:6443",
+          "level": "ok",
+          "detail": "connected"
+        },
+        {
+          "name": "tcp:ledger:80",
+          "level": "ok",
+          "detail": "connected"
+        },
+        {
+          "name": "tcp:ledger.billing.test:80",
+          "level": "ok",
+          "detail": "connected"
+        },
+        {
+          "name": "registry",
+          "level": "ok",
+          "detail": "http://my-billing-e2e-registry:5000 reachable"
+        },
+        {
+          "name": "images",
+          "level": "fail",
+          "detail": "pod billing/invoice-worker-6c8f9d7b54-q7xkp asked for image registry.corp.example/billing/invoice-worker:3.4.0, which is not declared: add it under images: in mockyard.yaml"
+        },
+        {
+          "name": "egress",
+          "level": "ok",
+          "detail": "report: no attempts to outside the environment"
+        }
+      ],
+      "egress": [],
+      "healthy": false
+    },
+    {
+      "key": "east",
+      "name": "my-billing-e2e-east",
+      "node": "my-billing-e2e-east-control-plane",
+      "roles": [
+        "target"
+      ],
+      "container": "running",
+      "api_ready": true,
+      "node_ready": true,
+      "node_ip": "10.89.0.5",
+      "checks": [
+        {
+          "name": "dns:my-billing-e2e-hub-control-plane",
+          "level": "ok",
+          "detail": "10.89.0.4"
+        },
+        {
+          "name": "dns:billing-api.corp.test",
+          "level": "ok",
+          "detail": "10.89.0.4"
+        },
+        {
+          "name": "tcp:ledger:80",
+          "level": "ok",
+          "detail": "connected"
+        },
+        {
+          "name": "tcp:ledger.billing.test:80",
+          "level": "ok",
+          "detail": "connected"
+        },
+        {
+          "name": "registry",
+          "level": "ok",
+          "detail": "http://my-billing-e2e-registry:5000 reachable"
+        },
+        {
+          "name": "images",
+          "level": "ok",
+          "detail": "no undeclared image requests"
+        },
+        {
+          "name": "egress",
+          "level": "ok",
+          "detail": "report: no attempts to outside the environment"
+        }
+      ],
+      "egress": [],
+      "healthy": true
+    },
+    {
+      "key": "west",
+      "name": "my-billing-e2e-west",
+      "node": "my-billing-e2e-west-control-plane",
+      "roles": [
+        "target"
+      ],
+      "container": "running",
+      "api_ready": true,
+      "node_ready": true,
+      "node_ip": "10.89.0.6",
+      "checks": [
+        {
+          "name": "dns:my-billing-e2e-hub-control-plane",
+          "level": "ok",
+          "detail": "10.89.0.4"
+        },
+        {
+          "name": "dns:billing-api.corp.test",
+          "level": "ok",
+          "detail": "10.89.0.4"
+        },
+        {
+          "name": "tcp:ledger:80",
+          "level": "ok",
+          "detail": "connected"
+        },
+        {
+          "name": "tcp:ledger.billing.test:80",
+          "level": "ok",
+          "detail": "connected"
+        },
+        {
+          "name": "registry",
+          "level": "ok",
+          "detail": "http://my-billing-e2e-registry:5000 reachable"
+        },
+        {
+          "name": "images",
+          "level": "ok",
+          "detail": "no undeclared image requests"
+        },
+        {
+          "name": "egress",
+          "level": "ok",
+          "detail": "report: no attempts to outside the environment"
+        },
+        {
+          "name": "istio",
+          "level": "warn",
+          "detail": "Istio 1.10.6 on linux/arm64: published pilot image ghcr.io/aluminous/cloud-backports/istio-pilot:1.10.6@sha256:41a1a7befe22b6ddd37816956cc83ceef66c5ac6810187e323fbdf5df175f124; placeholder ingress gateway: ingress gateway is a selector-compatible placeholder: Istio 1.10.6's proxy image is linux/amd64 only, so ingress traffic is NOT proxied in this lane (Gateway/VirtualService, istiod validation and Argo weights are real; docs/legacy.md)"
+        }
+      ],
+      "egress": [],
+      "healthy": true
+    }
+  ],
+  "wiring": [
+    {
+      "name": "kubeconfig-secret billing/release-kubeconfig",
+      "level": "ok",
+      "detail": "present"
+    },
+    {
+      "name": "emulators",
+      "level": "ok",
+      "detail": "healthy"
+    },
+    {
+      "name": "emulator mocks",
+      "level": "ok",
+      "detail": "healthy"
+    },
+    {
+      "name": "expose billing/billing-api",
+      "level": "ok",
+      "detail": "billing/billing-api-nodeport -> billing-api:8080"
+    },
+    {
+      "name": "expose mockyard-system/mocks",
+      "level": "ok",
+      "detail": "mockyard-system/mocks-nodeport -> mocks:80"
+    }
+  ],
+  "hint": "a pod uses an image that is not declared: add it under images: in mockyard.yaml and run `mockyard up` (or build the local image it names); the check clears once that pod is gone",
+  "healthy": false,
+  "problems": [
+    "hub: images: pod billing/invoice-worker-6c8f9d7b54-q7xkp asked for image registry.corp.example/billing/invoice-worker:3.4.0, which is not declared: add it under images: in mockyard.yaml"
+  ]
+}

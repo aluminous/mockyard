@@ -1,0 +1,108 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79XEEFWKWCEBNCY44JFEQVY",
+  "application": "refapp",
+  "name": "wait-skip",
+  "buildTime": 1794555460095,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79XEEFWEKYV858FY35FWKFT",
+      "refId": "1",
+      "type": "wait",
+      "name": "Long wait",
+      "startTime": 1794555460315,
+      "endTime": 1794555467715,
+      "status": "SUCCEEDED",
+      "context": {
+        "skipRemainingWait": true,
+        "lastModifiedBy": "anonymous",
+        "skipWaitText": "Skipping is allowed for the golden capture",
+        "waitTime": 300
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794555460372,
+          "endTime": 1794555467641,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [],
+      "lastModified": {
+        "user": "anonymous",
+        "allowedAccounts": [
+          "target-b",
+          "target-a"
+        ],
+        "lastModifiedTime": 1794555466379
+      }
+    },
+    {
+      "id": "01M79XEEFX9X6P9Q9CYMS0T74D",
+      "refId": "2",
+      "type": "wait",
+      "name": "After",
+      "startTime": 1794555467735,
+      "endTime": 1794555468947,
+      "status": "SUCCEEDED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794555467784,
+          "endTime": 1794555468877,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794555460219,
+  "endTime": 1794555469012,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "85725a89-1cb3-4608-9d53-e058570f9b90",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

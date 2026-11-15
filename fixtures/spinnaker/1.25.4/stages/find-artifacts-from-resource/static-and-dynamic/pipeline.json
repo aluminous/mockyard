@@ -1,0 +1,259 @@
+{
+  "application": "refapp",
+  "name": "find-static",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Deploy base",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "source": "text",
+      "manifests": [
+        {
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "metadata": {
+            "name": "golden-web",
+            "namespace": "golden-find",
+            "labels": {
+              "tier": "web"
+            }
+          },
+          "spec": {
+            "replicas": 1,
+            "selector": {
+              "matchLabels": {
+                "app": "golden-web"
+              }
+            },
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app": "golden-web"
+                }
+              },
+              "spec": {
+                "containers": [
+                  {
+                    "name": "web",
+                    "image": "docker.io/library/python:3.12-alpine",
+                    "imagePullPolicy": "IfNotPresent",
+                    "command": [
+                      "python",
+                      "-m",
+                      "http.server",
+                      "8080"
+                    ],
+                    "envFrom": [
+                      {
+                        "configMapRef": {
+                          "name": "golden-cfg"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "apiVersion": "v1",
+          "kind": "Service",
+          "metadata": {
+            "name": "golden-web",
+            "namespace": "golden-find",
+            "labels": {
+              "tier": "web"
+            }
+          },
+          "spec": {
+            "selector": {
+              "app": "golden-web"
+            },
+            "ports": [
+              {
+                "port": 80,
+                "targetPort": 8080
+              }
+            ]
+          }
+        },
+        {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {
+            "name": "golden-cfg",
+            "namespace": "golden-find",
+            "labels": {
+              "tier": "web"
+            }
+          },
+          "data": {
+            "greeting": "hello"
+          }
+        },
+        {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {
+            "name": "golden-plain",
+            "namespace": "golden-find",
+            "labels": {
+              "tier": "web"
+            },
+            "annotations": {
+              "strategy.spinnaker.io/versioned": "false"
+            }
+          },
+          "data": {
+            "a": "b"
+          }
+        }
+      ],
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      }
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "findArtifactsFromResource",
+      "name": "Find web artifacts",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "location": "golden-find",
+      "manifestName": "deployment golden-web",
+      "mode": "static",
+      "app": "refapp"
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "findArtifactsFromResource",
+      "name": "Find configmap artifacts",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "location": "golden-find",
+      "manifestName": "configMap golden-cfg-v000",
+      "mode": "static",
+      "app": "refapp"
+    },
+    {
+      "refId": "4",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "findArtifactsFromResource",
+      "name": "Find dynamic newest configmap",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "location": "golden-find",
+      "mode": "dynamic",
+      "cluster": "configMap golden-cfg",
+      "criteria": "newest",
+      "kind": "configMap",
+      "app": "refapp"
+    },
+    {
+      "refId": "5",
+      "requisiteStageRefIds": [
+        "2",
+        "3",
+        "4"
+      ],
+      "type": "evaluateVariables",
+      "name": "Read found artifacts",
+      "variables": [
+        {
+          "key": "web_artifacts",
+          "value": "${#stage('Find web artifacts').outputs.artifacts}"
+        },
+        {
+          "key": "web_artifact_types",
+          "value": "${#stage('Find web artifacts').outputs.artifacts.![type]}"
+        },
+        {
+          "key": "web_image",
+          "value": "${#stage('Find web artifacts').outputs.artifacts.?[type == 'docker/image'][0].reference}"
+        },
+        {
+          "key": "web_manifest_kind",
+          "value": "${#stage('Find web artifacts').outputs.manifest.kind}"
+        },
+        {
+          "key": "cfg_artifacts",
+          "value": "${#stage('Find configmap artifacts').outputs.artifacts}"
+        },
+        {
+          "key": "dynamic_artifacts",
+          "value": "${#stage('Find dynamic newest configmap').outputs.artifacts}"
+        }
+      ]
+    },
+    {
+      "refId": "6",
+      "requisiteStageRefIds": [
+        "5"
+      ],
+      "type": "deployManifest",
+      "name": "Deploy using found image",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "source": "text",
+      "manifests": [
+        {
+          "apiVersion": "v1",
+          "kind": "Pod",
+          "metadata": {
+            "name": "golden-found-image",
+            "namespace": "golden-find"
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "c",
+                "image": "${#stage('Find web artifacts').outputs.artifacts.?[type == 'docker/image'][0].reference}",
+                "command": [
+                  "sleep",
+                  "3600"
+                ],
+                "imagePullPolicy": "IfNotPresent"
+              }
+            ]
+          }
+        }
+      ],
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      }
+    }
+  ]
+}

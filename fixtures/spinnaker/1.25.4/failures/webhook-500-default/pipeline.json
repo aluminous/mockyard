@@ -1,0 +1,26 @@
+{
+  "schema": "v2",
+  "application": "refapp",
+  "name": "fail-webhook-500-default",
+  "template": {
+    "artifactAccount": "front50ArtifactCredentials",
+    "reference": "spinnaker://golden-reference",
+    "type": "front50/pipelineTemplate"
+  },
+  "variables": {
+    "manifestRepoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests",
+    "manifestRef": "7ef1496e08a1f1ede3039b1895016fd1e5e02853",
+    "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/status/500/default",
+    "accountA": "target-a",
+    "accountB": "target-b",
+    "namespace": "golden-ref"
+  },
+  "exclude": [],
+  "triggers": [],
+  "parameterConfig": [],
+  "notifications": [],
+  "stages": [],
+  "type": "templatedPipeline",
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false
+}

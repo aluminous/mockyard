@@ -1,0 +1,9 @@
+# Spinnaker emulator (docs/spinnaker.md). accounts.yaml is NOT here: Mockyard generates it from
+# the topology's `spinnaker:` section into share/config/spinnaker/accounts.yaml.
+#
+# Timing: every delay is the recorded real-time value times `scale`. 0.2 keeps the order and
+# the shape of a real run (Gate save -> visibility, task gaps, deploy task times) at a fifth of
+# the wall-clock time. Webhook 5xx retries would still take 300 s x 0.2 = 60 s, so the failure
+# test injects a 4xx, which fails the stage at once (as recorded).
+timing: {scale: 0.2}
+strict: true

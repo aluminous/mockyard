@@ -1,0 +1,8 @@
+# The Echo REST endpoint the stand-in expects (unwrapped events, docs/standin.md). For a real
+# Spinnaker this goes into echo-local.yml; the Spinnaker emulator reads the equivalent from
+# its own config.
+rest:
+  enabled: true
+  endpoints:
+    - wrap: false
+      url: http://release-api.app.svc.cluster.local:8080/spinnaker/events

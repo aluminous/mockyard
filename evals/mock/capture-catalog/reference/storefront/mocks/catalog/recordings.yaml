@@ -1,0 +1,309 @@
+# Real responses recorded through the proxy by `mockyard mock capture catalog`.
+# Provenance for the mock and replay data: `mockyard mock check` sends each request to the
+# mock (in this order) and compares the answers. Reference: docs/mocks.md (Recordings).
+# Authorization, cookie and API-key headers are redacted; bodies are NOT: replace tokens and
+# personal data with fake values here (and in stubs.yaml) before committing.
+# ignore: JSON paths ($.a.b, $.items[*].id) the replay does not compare; per recording or
+# for the whole file.
+recordings:
+- id: 1
+  at: '2026-11-14T02:34:13Z'
+  base_url: http://127.0.0.1:18471
+  request:
+    method: GET
+    path: /healthz
+    headers:
+      accept: application/json
+      authorization: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      status: ok
+      version: 2.14.1
+- id: 2
+  at: '2026-11-14T02:34:14Z'
+  base_url: http://127.0.0.1:18471
+  request:
+    method: GET
+    path: /v2/categories
+    headers:
+      accept: application/json
+      authorization: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      categories:
+      - name: garden
+        title: Garden & outdoor
+      - name: kitchen
+        title: Kitchen
+      - name: tools
+        title: Tools & hardware
+- id: 3
+  at: '2026-11-14T02:34:14Z'
+  base_url: http://127.0.0.1:18471
+  request:
+    method: GET
+    path: /v2/products
+    query: limit=4
+    headers:
+      accept: application/json
+      authorization: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      items:
+      - sku: KIT-1001
+        name: Chef's knife 20 cm
+        category: kitchen
+        priceCents: 4900
+        currency: EUR
+        tags:
+        - steel
+        - bestseller
+        stock:
+          available: 12
+          warehouse: AMS-1
+      - sku: KIT-1002
+        name: Cast iron skillet
+        category: kitchen
+        priceCents: 3599
+        currency: EUR
+        tags:
+        - cast-iron
+        stock:
+          available: 0
+          warehouse: AMS-1
+      - sku: KIT-1003
+        name: Pepper mill
+        category: kitchen
+        priceCents: 1850
+        currency: EUR
+        tags: []
+        stock:
+          available: 41
+          warehouse: RTM-2
+      - sku: GAR-2001
+        name: Garden hose 25 m
+        category: garden
+        priceCents: 2995
+        currency: EUR
+        tags:
+        - summer
+        stock:
+          available: 7
+          warehouse: RTM-2
+      nextCursor: b2Zmc2V0OjQ
+- id: 4
+  at: '2026-11-14T02:34:14Z'
+  base_url: http://127.0.0.1:18471
+  request:
+    method: GET
+    path: /v2/products
+    query: limit=4&cursor=b2Zmc2V0OjQ
+    headers:
+      accept: application/json
+      authorization: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      items:
+      - sku: GAR-2002
+        name: Pruning shears
+        category: garden
+        priceCents: 2250
+        currency: EUR
+        tags:
+        - steel
+        stock:
+          available: 19
+          warehouse: AMS-1
+      - sku: GAR-2003
+        name: Rain barrel 200 l
+        category: garden
+        priceCents: 7900
+        currency: EUR
+        tags:
+        - summer
+        - bulky
+        stock:
+          available: 3
+          warehouse: RTM-2
+      - sku: TLS-3001
+        name: Cordless drill 18 V
+        category: tools
+        priceCents: 12900
+        currency: EUR
+        tags:
+        - battery
+        stock:
+          available: 5
+          warehouse: AMS-1
+      - sku: TLS-3002
+        name: Spirit level 60 cm
+        category: tools
+        priceCents: 1599
+        currency: EUR
+        tags: []
+        stock:
+          available: 22
+          warehouse: RTM-2
+      nextCursor: b2Zmc2V0Ojg
+- id: 5
+  at: '2026-11-14T02:34:14Z'
+  base_url: http://127.0.0.1:18471
+  request:
+    method: GET
+    path: /v2/products
+    query: limit=4&cursor=b2Zmc2V0Ojg
+    headers:
+      accept: application/json
+      authorization: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      items:
+      - sku: TLS-3003
+        name: Socket set 46 pcs
+        category: tools
+        priceCents: 5450
+        currency: EUR
+        tags:
+        - bestseller
+        stock:
+          available: 9
+          warehouse: AMS-1
+      - sku: TLS-3004
+        name: Utility knife
+        category: tools
+        priceCents: 899
+        currency: EUR
+        tags:
+        - steel
+        stock:
+          available: 64
+          warehouse: AMS-1
+      nextCursor: null
+- id: 6
+  at: '2026-11-14T02:34:14Z'
+  base_url: http://127.0.0.1:18471
+  request:
+    method: GET
+    path: /v2/products
+    query: limit=4&category=garden
+    headers:
+      accept: application/json
+      authorization: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      items:
+      - sku: GAR-2001
+        name: Garden hose 25 m
+        category: garden
+        priceCents: 2995
+        currency: EUR
+        tags:
+        - summer
+        stock:
+          available: 7
+          warehouse: RTM-2
+      - sku: GAR-2002
+        name: Pruning shears
+        category: garden
+        priceCents: 2250
+        currency: EUR
+        tags:
+        - steel
+        stock:
+          available: 19
+          warehouse: AMS-1
+      - sku: GAR-2003
+        name: Rain barrel 200 l
+        category: garden
+        priceCents: 7900
+        currency: EUR
+        tags:
+        - summer
+        - bulky
+        stock:
+          available: 3
+          warehouse: RTM-2
+      nextCursor: null
+- id: 7
+  at: '2026-11-14T02:34:14Z'
+  base_url: http://127.0.0.1:18471
+  request:
+    method: GET
+    path: /v2/products/KIT-1001
+    headers:
+      accept: application/json
+      authorization: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      sku: KIT-1001
+      name: Chef's knife 20 cm
+      category: kitchen
+      priceCents: 4900
+      currency: EUR
+      tags:
+      - steel
+      - bestseller
+      stock:
+        available: 12
+        warehouse: AMS-1
+- id: 8
+  at: '2026-11-14T02:34:14Z'
+  base_url: http://127.0.0.1:18471
+  request:
+    method: GET
+    path: /v2/products/GAR-2002
+    headers:
+      accept: application/json
+      authorization: <redacted>
+  response:
+    status: 200
+    headers:
+      content-type: application/json
+    body:
+      sku: GAR-2002
+      name: Pruning shears
+      category: garden
+      priceCents: 2250
+      currency: EUR
+      tags:
+      - steel
+      stock:
+        available: 19
+        warehouse: AMS-1
+- id: 9
+  at: '2026-11-14T02:34:14Z'
+  base_url: http://127.0.0.1:18471
+  request:
+    method: GET
+    path: /v2/products/NOPE-0000
+    headers:
+      accept: application/json
+      authorization: <redacted>
+  response:
+    status: 404
+    headers:
+      content-type: application/json
+    body:
+      error: not_found
+      message: product NOPE-0000 does not exist

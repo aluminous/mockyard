@@ -1,0 +1,12 @@
+# Mock definition. Reference: docs/mocks.md
+name: parts
+# Host header values this mock answers (the name is always included).
+hostnames:
+  - parts
+description: "Warehouse spare-parts service: paged part list, part detail, part registration."
+# Every call the application makes; `capture` adds the observed ones (source: recorded).
+client_calls:
+  - {method: GET, path: /healthz, source: recorded, note: 'observed: /healthz'}
+  - {method: GET, path: /api/v1/parts, source: recorded, note: 'observed: /api/v1/parts'}
+  - {method: GET, path: '/api/v1/parts/{part_id}', source: recorded, note: 'observed: /api/v1/parts/prt_0001, /api/v1/parts/prt_0002, /api/v1/parts/prt_0003 (+13 more)'}
+  - {method: POST, path: /api/v1/parts, source: recorded, note: 'observed: /api/v1/parts'}

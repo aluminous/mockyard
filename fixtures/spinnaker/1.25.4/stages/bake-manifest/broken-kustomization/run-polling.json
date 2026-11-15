@@ -1,0 +1,123 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 5 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79YPMQ8MMA7JFTNP9QSSA4X",
+  "intervalSeconds": 1.0,
+  "totalPolls": 5,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:59:37.538+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake broken",
+          "type": "bakeManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YPMQ8CFE5GXGECKP4KZWB",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Deploy never",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YPMQ8F0BZQ38TJYV95680",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.003,
+      "at": "2026-11-13T07:59:38.365+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake broken",
+          "type": "bakeManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YPMQ8CFE5GXGECKP4KZWB",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Deploy never",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YPMQ8F0BZQ38TJYV95680",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 4,
+      "t": 4.011,
+      "at": "2026-11-13T07:59:41.718+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake broken",
+          "type": "bakeManifest",
+          "status": "TERMINAL",
+          "syntheticStageOwner": null,
+          "id": "01M79YPMQ8CFE5GXGECKP4KZWB",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "TERMINAL"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Deploy never",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YPMQ8F0BZQ38TJYV95680",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

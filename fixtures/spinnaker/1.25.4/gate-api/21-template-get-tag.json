@@ -1,0 +1,294 @@
+{
+  "note": null,
+  "startedAt": "2026-11-12T17:06:06.147+00:00",
+  "elapsedMs": 182.1,
+  "request": {
+    "method": "GET",
+    "path": "/v2/pipelineTemplates/golden-reference?tag=stable",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:62739"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "81f678be-4cc7-4086-9974-6d90896c8876"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:06:06 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "pipeline": {
+        "keepWaitingPipelines": false,
+        "limitConcurrent": false,
+        "notifications": [],
+        "parameterConfig": [
+          {
+            "default": "",
+            "description": "Release identifier",
+            "hasOptions": false,
+            "label": "Release",
+            "name": "releaseId",
+            "options": [],
+            "pinned": false,
+            "required": true
+          },
+          {
+            "default": "nobody",
+            "description": "Who asked",
+            "hasOptions": false,
+            "label": "",
+            "name": "requester",
+            "options": [],
+            "pinned": false,
+            "required": false
+          }
+        ],
+        "stages": [
+          {
+            "customHeaders": {
+              "X-Golden-Release": "${ parameters.releaseId }",
+              "X-Golden-Static": "static-value"
+            },
+            "failOnFailedExpressions": false,
+            "method": "POST",
+            "name": "Notify callback",
+            "payload": {
+              "accounts": [
+                "${ templateVariables.accountA }",
+                "${ templateVariables.accountB }"
+              ],
+              "application": "${ execution.application }",
+              "executionId": "${ execution.id }",
+              "manifestRef": "${ templateVariables.manifestRef }",
+              "namespace": "${ templateVariables.namespace }",
+              "release": "${ parameters.releaseId }",
+              "requester": "${ parameters.requester }",
+              "triggerUser": "${ trigger.user }"
+            },
+            "refId": "webhook",
+            "requisiteStageRefIds": [],
+            "statusUrlResolution": "getMethod",
+            "type": "webhook",
+            "url": "${ templateVariables.callbackUrl }",
+            "waitForCompletion": false
+          },
+          {
+            "account": "${ templateVariables.accountA }",
+            "cloudProvider": "kubernetes",
+            "manifestArtifact": {
+              "artifactAccount": "no-auth-http-account",
+              "name": "${ templateVariables.manifestPath }",
+              "reference": "${ templateVariables.manifestRepoUrl }/raw/commit/${ templateVariables.manifestRef }/${ templateVariables.manifestPath }",
+              "type": "http/file",
+              "version": "${ templateVariables.manifestRef }"
+            },
+            "manifestArtifactAccount": "no-auth-http-account",
+            "moniker": {
+              "app": "refapp"
+            },
+            "name": "Deploy to account A",
+            "namespaceOverride": "${ templateVariables.namespace }",
+            "refId": "deployA",
+            "requisiteStageRefIds": [
+              "webhook"
+            ],
+            "skipExpressionEvaluation": true,
+            "source": "artifact",
+            "trafficManagement": {
+              "enabled": false,
+              "options": {
+                "enableTraffic": false,
+                "services": []
+              }
+            },
+            "type": "deployManifest"
+          },
+          {
+            "account": "${ templateVariables.accountB }",
+            "cloudProvider": "kubernetes",
+            "manifestArtifact": {
+              "artifactAccount": "no-auth-http-account",
+              "name": "${ templateVariables.manifestPath }",
+              "reference": "${ templateVariables.manifestRepoUrl }/raw/commit/${ templateVariables.manifestRef }/${ templateVariables.manifestPath }",
+              "type": "http/file",
+              "version": "${ templateVariables.manifestRef }"
+            },
+            "manifestArtifactAccount": "no-auth-http-account",
+            "moniker": {
+              "app": "refapp"
+            },
+            "name": "Deploy to account B",
+            "namespaceOverride": "${ templateVariables.namespace }-b",
+            "refId": "deployB",
+            "requisiteStageRefIds": [
+              "webhook"
+            ],
+            "skipExpressionEvaluation": true,
+            "source": "artifact",
+            "trafficManagement": {
+              "enabled": false,
+              "options": {
+                "enableTraffic": false,
+                "services": []
+              }
+            },
+            "type": "deployManifest"
+          }
+        ],
+        "triggers": []
+      },
+      "schema": "v2",
+      "metadata": {
+        "description": "Updated description (golden capture)",
+        "name": "Golden reference webhook then deploy to two accounts",
+        "owner": "golden@example.invalid",
+        "scopes": [
+          "global"
+        ]
+      },
+      "variables": [
+        {
+          "description": "Base URL of the manifest repository (raw file host)",
+          "name": "manifestRepoUrl",
+          "type": "string"
+        },
+        {
+          "description": "Exact commit of the manifests",
+          "name": "manifestRef",
+          "type": "string"
+        },
+        {
+          "defaultValue": "manifests/rollout.yaml",
+          "description": "Path of the manifest file",
+          "name": "manifestPath",
+          "type": "string"
+        },
+        {
+          "description": "Webhook target",
+          "name": "callbackUrl",
+          "type": "string"
+        },
+        {
+          "defaultValue": "target-a",
+          "description": "First Kubernetes account",
+          "name": "accountA",
+          "type": "string"
+        },
+        {
+          "defaultValue": "target-b",
+          "description": "Second Kubernetes account",
+          "name": "accountB",
+          "type": "string"
+        },
+        {
+          "defaultValue": "golden-ref",
+          "description": "Target namespace",
+          "name": "namespace",
+          "type": "string"
+        }
+      ],
+      "lastModifiedBy": "anonymous",
+      "id": "golden-reference",
+      "protect": false,
+      "updateTs": "1794503164000"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "application": "refapp",
+  "name": "fail-webhook-slow-20s",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "webhook",
+      "name": "Slow webhook",
+      "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/slow/20",
+      "method": "POST",
+      "payload": {
+        "case": "Slow webhook",
+        "release": "${parameters.releaseId}"
+      },
+      "customHeaders": {
+        "X-Golden-Case": "Slow webhook"
+      },
+      "waitForCompletion": false,
+      "statusUrlResolution": "getMethod"
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "After",
+      "waitTime": 1
+    }
+  ]
+}

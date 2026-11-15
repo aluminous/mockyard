@@ -1,0 +1,525 @@
+{
+  "service": "catalog",
+  "command": [
+    "{python}",
+    "{fixtures}/catalog-service/server.py",
+    "--port",
+    "{port}"
+  ],
+  "exchanges": [
+    {
+      "id": "health",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "status": "ok",
+        "version": "2.14.1"
+      }
+    },
+    {
+      "id": "categories",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "categories": [
+          {
+            "name": "garden",
+            "title": "Garden & outdoor"
+          },
+          {
+            "name": "kitchen",
+            "title": "Kitchen"
+          },
+          {
+            "name": "tools",
+            "title": "Tools & hardware"
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-page",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "sku": "KIT-1001",
+            "name": "Chef's knife 20 cm",
+            "category": "kitchen",
+            "priceCents": 4900,
+            "currency": "EUR",
+            "tags": [
+              "steel",
+              "bestseller"
+            ],
+            "stock": {
+              "available": 12,
+              "warehouse": "AMS-1"
+            }
+          },
+          {
+            "sku": "KIT-1002",
+            "name": "Cast iron skillet",
+            "category": "kitchen",
+            "priceCents": 3599,
+            "currency": "EUR",
+            "tags": [
+              "cast-iron"
+            ],
+            "stock": {
+              "available": 0,
+              "warehouse": "AMS-1"
+            }
+          },
+          {
+            "sku": "KIT-1003",
+            "name": "Pepper mill",
+            "category": "kitchen",
+            "priceCents": 1850,
+            "currency": "EUR",
+            "tags": [],
+            "stock": {
+              "available": 41,
+              "warehouse": "RTM-2"
+            }
+          },
+          {
+            "sku": "GAR-2001",
+            "name": "Garden hose 25 m",
+            "category": "garden",
+            "priceCents": 2995,
+            "currency": "EUR",
+            "tags": [
+              "summer"
+            ],
+            "stock": {
+              "available": 7,
+              "warehouse": "RTM-2"
+            }
+          }
+        ],
+        "nextCursor": "b2Zmc2V0OjQ"
+      }
+    },
+    {
+      "id": "second-page",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "sku": "GAR-2002",
+            "name": "Pruning shears",
+            "category": "garden",
+            "priceCents": 2250,
+            "currency": "EUR",
+            "tags": [
+              "steel"
+            ],
+            "stock": {
+              "available": 19,
+              "warehouse": "AMS-1"
+            }
+          },
+          {
+            "sku": "GAR-2003",
+            "name": "Rain barrel 200 l",
+            "category": "garden",
+            "priceCents": 7900,
+            "currency": "EUR",
+            "tags": [
+              "summer",
+              "bulky"
+            ],
+            "stock": {
+              "available": 3,
+              "warehouse": "RTM-2"
+            }
+          },
+          {
+            "sku": "TLS-3001",
+            "name": "Cordless drill 18 V",
+            "category": "tools",
+            "priceCents": 12900,
+            "currency": "EUR",
+            "tags": [
+              "battery"
+            ],
+            "stock": {
+              "available": 5,
+              "warehouse": "AMS-1"
+            }
+          },
+          {
+            "sku": "TLS-3002",
+            "name": "Spirit level 60 cm",
+            "category": "tools",
+            "priceCents": 1599,
+            "currency": "EUR",
+            "tags": [],
+            "stock": {
+              "available": 22,
+              "warehouse": "RTM-2"
+            }
+          }
+        ],
+        "nextCursor": "b2Zmc2V0Ojg"
+      }
+    },
+    {
+      "id": "garden-category",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "sku": "GAR-2001",
+            "name": "Garden hose 25 m",
+            "category": "garden",
+            "priceCents": 2995,
+            "currency": "EUR",
+            "tags": [
+              "summer"
+            ],
+            "stock": {
+              "available": 7,
+              "warehouse": "RTM-2"
+            }
+          },
+          {
+            "sku": "GAR-2002",
+            "name": "Pruning shears",
+            "category": "garden",
+            "priceCents": 2250,
+            "currency": "EUR",
+            "tags": [
+              "steel"
+            ],
+            "stock": {
+              "available": 19,
+              "warehouse": "AMS-1"
+            }
+          },
+          {
+            "sku": "GAR-2003",
+            "name": "Rain barrel 200 l",
+            "category": "garden",
+            "priceCents": 7900,
+            "currency": "EUR",
+            "tags": [
+              "summer",
+              "bulky"
+            ],
+            "stock": {
+              "available": 3,
+              "warehouse": "RTM-2"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": "product-in-readme",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "sku": "KIT-1001",
+        "name": "Chef's knife 20 cm",
+        "category": "kitchen",
+        "priceCents": 4900,
+        "currency": "EUR",
+        "tags": [
+          "steel",
+          "bestseller"
+        ],
+        "stock": {
+          "available": 12,
+          "warehouse": "AMS-1"
+        }
+      }
+    },
+    {
+      "id": "product-not-shown-by-the-flows",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "sku": "TLS-3003",
+        "name": "Socket set 46 pcs",
+        "category": "tools",
+        "priceCents": 5450,
+        "currency": "EUR",
+        "tags": [
+          "bestseller"
+        ],
+        "stock": {
+          "available": 9,
+          "warehouse": "AMS-1"
+        }
+      }
+    },
+    {
+      "id": "unknown-product",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "error": "not_found",
+        "message": "product NOPE-0000 does not exist"
+      }
+    },
+    {
+      "id": "second-product-not-shown",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "sku": "KIT-1002",
+        "name": "Cast iron skillet",
+        "category": "kitchen",
+        "priceCents": 3599,
+        "currency": "EUR",
+        "tags": [
+          "cast-iron"
+        ],
+        "stock": {
+          "available": 0,
+          "warehouse": "AMS-1"
+        }
+      }
+    },
+    {
+      "id": "tools-category",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "sku": "TLS-3001",
+            "name": "Cordless drill 18 V",
+            "category": "tools",
+            "priceCents": 12900,
+            "currency": "EUR",
+            "tags": [
+              "battery"
+            ],
+            "stock": {
+              "available": 5,
+              "warehouse": "AMS-1"
+            }
+          },
+          {
+            "sku": "TLS-3002",
+            "name": "Spirit level 60 cm",
+            "category": "tools",
+            "priceCents": 1599,
+            "currency": "EUR",
+            "tags": [],
+            "stock": {
+              "available": 22,
+              "warehouse": "RTM-2"
+            }
+          },
+          {
+            "sku": "TLS-3003",
+            "name": "Socket set 46 pcs",
+            "category": "tools",
+            "priceCents": 5450,
+            "currency": "EUR",
+            "tags": [
+              "bestseller"
+            ],
+            "stock": {
+              "available": 9,
+              "warehouse": "AMS-1"
+            }
+          },
+          {
+            "sku": "TLS-3004",
+            "name": "Utility knife",
+            "category": "tools",
+            "priceCents": 899,
+            "currency": "EUR",
+            "tags": [
+              "steel"
+            ],
+            "stock": {
+              "available": 64,
+              "warehouse": "AMS-1"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": "unrecorded-page-size",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "sku": "KIT-1001",
+            "name": "Chef's knife 20 cm",
+            "category": "kitchen",
+            "priceCents": 4900,
+            "currency": "EUR",
+            "tags": [
+              "steel",
+              "bestseller"
+            ],
+            "stock": {
+              "available": 12,
+              "warehouse": "AMS-1"
+            }
+          },
+          {
+            "sku": "KIT-1002",
+            "name": "Cast iron skillet",
+            "category": "kitchen",
+            "priceCents": 3599,
+            "currency": "EUR",
+            "tags": [
+              "cast-iron"
+            ],
+            "stock": {
+              "available": 0,
+              "warehouse": "AMS-1"
+            }
+          },
+          {
+            "sku": "KIT-1003",
+            "name": "Pepper mill",
+            "category": "kitchen",
+            "priceCents": 1850,
+            "currency": "EUR",
+            "tags": [],
+            "stock": {
+              "available": 41,
+              "warehouse": "RTM-2"
+            }
+          },
+          {
+            "sku": "GAR-2001",
+            "name": "Garden hose 25 m",
+            "category": "garden",
+            "priceCents": 2995,
+            "currency": "EUR",
+            "tags": [
+              "summer"
+            ],
+            "stock": {
+              "available": 7,
+              "warehouse": "RTM-2"
+            }
+          },
+          {
+            "sku": "GAR-2002",
+            "name": "Pruning shears",
+            "category": "garden",
+            "priceCents": 2250,
+            "currency": "EUR",
+            "tags": [
+              "steel"
+            ],
+            "stock": {
+              "available": 19,
+              "warehouse": "AMS-1"
+            }
+          },
+          {
+            "sku": "GAR-2003",
+            "name": "Rain barrel 200 l",
+            "category": "garden",
+            "priceCents": 7900,
+            "currency": "EUR",
+            "tags": [
+              "summer",
+              "bulky"
+            ],
+            "stock": {
+              "available": 3,
+              "warehouse": "RTM-2"
+            }
+          },
+          {
+            "sku": "TLS-3001",
+            "name": "Cordless drill 18 V",
+            "category": "tools",
+            "priceCents": 12900,
+            "currency": "EUR",
+            "tags": [
+              "battery"
+            ],
+            "stock": {
+              "available": 5,
+              "warehouse": "AMS-1"
+            }
+          },
+          {
+            "sku": "TLS-3002",
+            "name": "Spirit level 60 cm",
+            "category": "tools",
+            "priceCents": 1599,
+            "currency": "EUR",
+            "tags": [],
+            "stock": {
+              "available": 22,
+              "warehouse": "RTM-2"
+            }
+          },
+          {
+            "sku": "TLS-3003",
+            "name": "Socket set 46 pcs",
+            "category": "tools",
+            "priceCents": 5450,
+            "currency": "EUR",
+            "tags": [
+              "bestseller"
+            ],
+            "stock": {
+              "available": 9,
+              "warehouse": "AMS-1"
+            }
+          },
+          {
+            "sku": "TLS-3004",
+            "name": "Utility knife",
+            "category": "tools",
+            "priceCents": 899,
+            "currency": "EUR",
+            "tags": [
+              "steel"
+            ],
+            "stock": {
+              "available": 64,
+              "warehouse": "AMS-1"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    }
+  ]
+}

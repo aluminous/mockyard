@@ -1,0 +1,30 @@
+# Stand-in config for single-cluster mode (mockyard-single.yaml): both accounts and both
+# contexts point at the one cluster, so each account deploys into a namespace of its own
+# (the template's namespaceA/namespaceB) and the targets are told apart by namespace: the
+# single-cluster notification ConfigMap posts to /rollouts/<namespace>, hence `cluster:`.
+listen: {host: 0.0.0.0, port: 8080}
+public_url: http://release-api.app.svc.cluster.local:8080
+public_url_targets: http://rollouts-sink.corp.test:30090
+github:
+  api_url: http://ghes.acme.test/api/v3
+  web_url: http://ghes.acme.test
+  app_id: 301
+  webhook_secret: whsec-reference
+  comment_on_finish: true
+gate:
+  url: http://gate
+  application: release-app
+  template_id: standin-release
+  template_path: template.json
+kube:
+  kubeconfig: /etc/standin/kube/config
+  namespace: release-app
+  rollouts: [release-app]
+  targets:
+    - {account: target-a, context: target-a, namespace: release-app-a, cluster: release-app-a}
+    - {account: target-b, context: target-b, namespace: release-app-b, cluster: release-app-b}
+manifest_path: manifests/rollout.yaml
+http: {timeout: 10, retries: 2, backoff: 0.2}
+reconcile_interval: 1
+release_timeout: 600
+webhook_stage: {fail: false, status: 400}

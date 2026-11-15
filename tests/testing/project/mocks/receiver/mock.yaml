@@ -1,0 +1,8 @@
+name: receiver
+hostnames: [receiver, receiver.corp.test]
+description: The application's webhook receiver; checks GitHub's HMAC signature.
+client_calls:
+  - method: POST
+    path: /hook
+    source: app/webhooks.py:1
+    note: GitHub App webhook deliveries

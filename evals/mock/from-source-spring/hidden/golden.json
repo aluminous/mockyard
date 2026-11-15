@@ -1,0 +1,196 @@
+{
+  "service": "fulfillment-twin",
+  "command": [
+    "java",
+    "{fixtures}/fulfillment-twin/FulfillmentTwin.java",
+    "--port",
+    "{port}"
+  ],
+  "exchanges": [
+    {
+      "id": "create",
+      "status": 201,
+      "body": {
+        "id": "shp-100001",
+        "orderId": "ord-5001",
+        "status": "CREATED",
+        "items": [
+          {
+            "sku": "KIT-1001",
+            "quantity": 2
+          },
+          {
+            "sku": "GAR-2003",
+            "quantity": 1
+          }
+        ],
+        "address": {
+          "name": "A. Jansen",
+          "street": "Damrak 1",
+          "city": "Amsterdam",
+          "postalCode": "1012 LG",
+          "country": "NL"
+        },
+        "createdAt": "2026-11-14T02:39:30.326995Z"
+      }
+    },
+    {
+      "id": "get-created",
+      "status": 200,
+      "body": {
+        "id": "shp-100001",
+        "orderId": "ord-5001",
+        "status": "CREATED",
+        "items": [
+          {
+            "sku": "KIT-1001",
+            "quantity": 2
+          },
+          {
+            "sku": "GAR-2003",
+            "quantity": 1
+          }
+        ],
+        "address": {
+          "name": "A. Jansen",
+          "street": "Damrak 1",
+          "city": "Amsterdam",
+          "postalCode": "1012 LG",
+          "country": "NL"
+        },
+        "createdAt": "2026-11-14T02:39:30.326995Z"
+      }
+    },
+    {
+      "id": "list-for-order",
+      "status": 200,
+      "body": {
+        "content": [
+          {
+            "id": "shp-100001",
+            "orderId": "ord-5001",
+            "status": "CREATED",
+            "items": [
+              {
+                "sku": "KIT-1001",
+                "quantity": 2
+              },
+              {
+                "sku": "GAR-2003",
+                "quantity": 1
+              }
+            ],
+            "address": {
+              "name": "A. Jansen",
+              "street": "Damrak 1",
+              "city": "Amsterdam",
+              "postalCode": "1012 LG",
+              "country": "NL"
+            },
+            "createdAt": "2026-11-14T02:39:30.326995Z"
+          }
+        ],
+        "page": {
+          "number": 0,
+          "size": 50,
+          "totalElements": 1,
+          "totalPages": 1
+        }
+      }
+    },
+    {
+      "id": "cancel",
+      "status": 200,
+      "body": {
+        "id": "shp-100001",
+        "orderId": "ord-5001",
+        "status": "CANCELLED",
+        "items": [
+          {
+            "sku": "KIT-1001",
+            "quantity": 2
+          },
+          {
+            "sku": "GAR-2003",
+            "quantity": 1
+          }
+        ],
+        "address": {
+          "name": "A. Jansen",
+          "street": "Damrak 1",
+          "city": "Amsterdam",
+          "postalCode": "1012 LG",
+          "country": "NL"
+        },
+        "createdAt": "2026-11-14T02:39:30.326995Z",
+        "cancelledAt": "2026-11-14T02:39:30.329596Z"
+      }
+    },
+    {
+      "id": "get-cancelled",
+      "status": 200,
+      "body": {
+        "id": "shp-100001",
+        "orderId": "ord-5001",
+        "status": "CANCELLED",
+        "items": [
+          {
+            "sku": "KIT-1001",
+            "quantity": 2
+          },
+          {
+            "sku": "GAR-2003",
+            "quantity": 1
+          }
+        ],
+        "address": {
+          "name": "A. Jansen",
+          "street": "Damrak 1",
+          "city": "Amsterdam",
+          "postalCode": "1012 LG",
+          "country": "NL"
+        },
+        "createdAt": "2026-11-14T02:39:30.326995Z",
+        "cancelledAt": "2026-11-14T02:39:30.329596Z"
+      }
+    },
+    {
+      "id": "cancel-again",
+      "status": 409,
+      "body": {
+        "code": "INVALID_STATE",
+        "message": "Shipment shp-100001 is CANCELLED and cannot cancel"
+      }
+    },
+    {
+      "id": "get-unknown",
+      "status": 404,
+      "body": {
+        "code": "SHIPMENT_NOT_FOUND",
+        "message": "Shipment shp-999999 not found"
+      }
+    },
+    {
+      "id": "cancel-unknown",
+      "status": 404,
+      "body": {
+        "code": "SHIPMENT_NOT_FOUND",
+        "message": "Shipment shp-999999 not found"
+      }
+    },
+    {
+      "id": "create-empty-items",
+      "status": 400,
+      "body": {
+        "code": "VALIDATION_FAILED",
+        "message": "Request validation failed",
+        "fields": [
+          {
+            "field": "items",
+            "message": "must not be empty"
+          }
+        ]
+      }
+    }
+  ]
+}

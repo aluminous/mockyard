@@ -1,0 +1,26 @@
+# payments-e2e: a hub running the deployer and release-api, and two targets standing in for
+# prod east and west (west is still Kubernetes 1.21: legacy profile).
+schema: 1
+name: payments-e2e
+clusters:
+  hub:  {profile: modern, roles: [hub]}
+  east: {profile: modern, roles: [target]}
+  west: {profile: modern, roles: [target]}
+kubeconfigs:
+  - namespace: deploy
+    secret: deployer-kubeconfig
+    contexts: {prod-east: east, prod-west: west}
+    current_context: prod-east
+expose:
+  - name: release-api
+    namespace: deploy
+    service: release-api
+    port: 8080
+    node_port: 30080
+    hostnames: [releases.payments.test]
+mounts:
+  mocks: mocks
+emulators:
+  expose_to_targets: [ledger]
+hub_setup:
+  - k8s/release-api.yaml

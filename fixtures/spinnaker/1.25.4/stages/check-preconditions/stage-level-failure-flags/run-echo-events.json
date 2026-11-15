@@ -1,0 +1,1586 @@
+{
+ "_note": "slimmed by pocs/golden/slim.py: bodyText -> bodyTextLength/bodyTextSha256; content.execution -> summary + executionSha256 (see slim.py docstring). Raw: pocs/golden/out/raw/<path>.gz; session-2 compact rule: only /echo/plain/ kept (counts per endpoint in deliveriesPerEndpoint), execution.stages -> stageCount + stagesSha256",
+ "note": "raw requests received by the sink from Echo's rest.endpoints, arrival order",
+ "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+ "requests": [
+  {
+   "seq": 1830,
+   "receivedAt": 1794555238.3933647,
+   "receivedAtIso": "2026-11-13T07:33:58.393+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "3670"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 3670,
+   "bodyTextSha256": "4e765fe65f733f705b80c2088c176184b5d4c3d8422a7893affe418d2bd71c11",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794555238199",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "preconditions": [
+       {
+        "context": {
+         "expression": "parameters.go == 'yes'",
+         "failureMessage": "gate closed"
+        },
+        "failPipeline": true,
+        "type": "expression"
+       }
+      ],
+      "completeOtherBranchesThenFail": true,
+      "failPipeline": false
+     },
+     "startTime": 1794555238081,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NG00YRMT43CHPXGT279",
+     "isSynthetic": false,
+     "name": "Gate with stage-level completeOtherBranches",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "33c5aa70f6d78e7b6558f7593cf4d21e9b99e6172f16df57d509b80dae4d93bd"
+     },
+     "executionSha256": "e202e3ede620457066433b7601dbb3d46a497637721416547c2bbc2b87c4c6ba"
+    },
+    "eventId": "bd7aab6b-952b-4b41-a82e-ff2319d6c571"
+   }
+  },
+  {
+   "seq": 1831,
+   "receivedAt": 1794555238.3943064,
+   "receivedAtIso": "2026-11-13T07:33:58.394+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "2289"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 2289,
+   "bodyTextSha256": "9d7b936c79e8cdf2c907dc28cdc06e2d7e100258e6873640ce9e5612617b3e9e",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:pipeline:starting",
+     "created": "1794555238197",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 4,
+      "stagesSha256": "950f0a45afe1c420e5cf5025e06a63fcb5b6e08ebcb34896d172bbb0472159ad"
+     },
+     "executionSha256": "96c8ca5b2a13e4f6f487cbd6487d284c49abf07b5def87989227f72b963fa2ae"
+    },
+    "eventId": "a299febd-f47b-4059-9ad3-868ff9aeaecd"
+   }
+  },
+  {
+   "seq": 1832,
+   "receivedAt": 1794555238.3955383,
+   "receivedAtIso": "2026-11-13T07:33:58.395+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4138"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4138,
+   "bodyTextSha256": "17dccbfe8cfc33ec752b68f84dda9f3e9b7e02e4373e2e902b428fd2eb0552eb",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794555238293",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "preconditionType": "expression",
+      "context": {
+       "expression": "parameters.go == 'yes'",
+       "failureMessage": "gate closed"
+      },
+      "completeOtherBranchesThenFail": true,
+      "failPipeline": true,
+      "type": "checkPreconditions"
+     },
+     "startTime": 1794555238174,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NPNFTN0EAMSSN378NRS",
+     "isSynthetic": true,
+     "name": "Check precondition (expression)",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "dd55eff041c74cd5bc0bd66cffa17ef076cc900d49a8f8d940dbc49a99cde57d"
+     },
+     "executionSha256": "9ef07f316df10f48d1d70804ff014cc92379dfe197ef8f46a2a08b5e6d4e0528"
+    },
+    "eventId": "6c3d0bbd-f17b-440e-954c-c54f07f69f43"
+   }
+  },
+  {
+   "seq": 1833,
+   "receivedAt": 1794555238.400263,
+   "receivedAtIso": "2026-11-13T07:33:58.400+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4231"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4231,
+   "bodyTextSha256": "734f846fa62809b2efd044e995a0c378ba5a9cc508079fcc149177cb0273f6bb",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794555238333",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "preconditionType": "expression",
+      "context": {
+       "expression": "parameters.go == 'yes'",
+       "failureMessage": "gate closed"
+      },
+      "completeOtherBranchesThenFail": true,
+      "failPipeline": true,
+      "type": "checkPreconditions"
+     },
+     "startTime": 1794555238174,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NPNFTN0EAMSSN378NRS",
+     "isSynthetic": true,
+     "name": "Check precondition (expression)",
+     "taskName": "checkPreconditions.checkPrecondition",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "dd55eff041c74cd5bc0bd66cffa17ef076cc900d49a8f8d940dbc49a99cde57d"
+     },
+     "executionSha256": "d33f955b4ecd71263af9b485fed9fb3fd4833ba1b7e6d837afbe8e903be632f5"
+    },
+    "eventId": "8f74b792-abba-48cf-b67f-410b92653bb3"
+   }
+  },
+  {
+   "seq": 1834,
+   "receivedAt": 1794555238.4038186,
+   "receivedAtIso": "2026-11-13T07:33:58.403+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "3652"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 3652,
+   "bodyTextSha256": "1190664df5687cf9957ccf81acc6a4ec33b7276248d5ab9fe914daf012e0c9bb",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794555238204",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "preconditions": [
+       {
+        "context": {
+         "expression": "parameters.go == 'yes'",
+         "failureMessage": "gate closed"
+        },
+        "failPipeline": true,
+        "type": "expression"
+       }
+      ],
+      "failPipeline": false,
+      "continuePipeline": true
+     },
+     "startTime": 1794555238085,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NG05SFPJG07NN683QQ2",
+     "isSynthetic": false,
+     "name": "Gate with stage-level continuePipeline",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "33c5aa70f6d78e7b6558f7593cf4d21e9b99e6172f16df57d509b80dae4d93bd"
+     },
+     "executionSha256": "e202e3ede620457066433b7601dbb3d46a497637721416547c2bbc2b87c4c6ba"
+    },
+    "eventId": "a7efbafe-937a-4393-96c4-20dc559bfd93"
+   }
+  },
+  {
+   "seq": 1835,
+   "receivedAt": 1794555238.4184048,
+   "receivedAtIso": "2026-11-13T07:33:58.418+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4125"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4125,
+   "bodyTextSha256": "cb0e50f2d7ee1483f92740bf2c8f3cacca15e59f7707c28206a24f8cd8c07d5b",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794555238310",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "preconditionType": "expression",
+      "context": {
+       "expression": "parameters.go == 'yes'",
+       "failureMessage": "gate closed"
+      },
+      "failPipeline": true,
+      "type": "checkPreconditions",
+      "continuePipeline": true
+     },
+     "startTime": 1794555238174,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NPSAW2QAAAGHVDQ4EDD",
+     "isSynthetic": true,
+     "name": "Check precondition (expression)",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "dd55eff041c74cd5bc0bd66cffa17ef076cc900d49a8f8d940dbc49a99cde57d"
+     },
+     "executionSha256": "9ef07f316df10f48d1d70804ff014cc92379dfe197ef8f46a2a08b5e6d4e0528"
+    },
+    "eventId": "f7e19a13-4a49-4be6-bfcd-c9bf1edcf130"
+   }
+  },
+  {
+   "seq": 1851,
+   "receivedAt": 1794555238.519208,
+   "receivedAtIso": "2026-11-13T07:33:58.519+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4218"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4218,
+   "bodyTextSha256": "f162bd9e82083370ab0f91ccfec43af6c158fd2446b3930faf9ebc9580416208",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794555238373",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "preconditionType": "expression",
+      "context": {
+       "expression": "parameters.go == 'yes'",
+       "failureMessage": "gate closed"
+      },
+      "failPipeline": true,
+      "type": "checkPreconditions",
+      "continuePipeline": true
+     },
+     "startTime": 1794555238174,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NPSAW2QAAAGHVDQ4EDD",
+     "isSynthetic": true,
+     "name": "Check precondition (expression)",
+     "taskName": "checkPreconditions.checkPrecondition",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "dd55eff041c74cd5bc0bd66cffa17ef076cc900d49a8f8d940dbc49a99cde57d"
+     },
+     "executionSha256": "d33f955b4ecd71263af9b485fed9fb3fd4833ba1b7e6d837afbe8e903be632f5"
+    },
+    "eventId": "8b2428b4-1076-4afe-8398-f72dddc5a18e"
+   }
+  },
+  {
+   "seq": 1856,
+   "receivedAt": 1794555238.5771573,
+   "receivedAtIso": "2026-11-13T07:33:58.577+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4367"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4367,
+   "bodyTextSha256": "87502978f3ffd165951f7f92cf971ca9ff546d10fdbc03b9c6bdd61e187d2f14",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:failed",
+     "created": "1794555238534",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "preconditionType": "expression",
+      "context": {
+       "expression": "parameters.go == 'yes'",
+       "failureMessage": "gate closed",
+       "expressionResult": "false"
+      },
+      "completeOtherBranchesThenFail": true,
+      "failPipeline": true,
+      "type": "checkPreconditions"
+     },
+     "startTime": 1794555238174,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NPNFTN0EAMSSN378NRS",
+     "isSynthetic": true,
+     "name": "Check precondition (expression)",
+     "taskName": "checkPreconditions.checkPrecondition",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "dd55eff041c74cd5bc0bd66cffa17ef076cc900d49a8f8d940dbc49a99cde57d"
+     },
+     "executionSha256": "96f71aead586cc7d0ef80fa9514072e6bd9ec99f013d1949fc24eb671b6d8939"
+    },
+    "eventId": "ed24e0e2-1cce-4e87-901a-c30512fc60eb"
+   }
+  },
+  {
+   "seq": 1859,
+   "receivedAt": 1794555238.61289,
+   "receivedAtIso": "2026-11-13T07:33:58.612+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4361"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4361,
+   "bodyTextSha256": "2d8e3115befdb1f096bf8334751af1f066da9119ffd5cce791ce002a7936da53",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:failed",
+     "created": "1794555238567",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "preconditionType": "expression",
+      "context": {
+       "expression": "parameters.go == 'yes'",
+       "failureMessage": "gate closed",
+       "expressionResult": "false"
+      },
+      "failPipeline": true,
+      "type": "checkPreconditions",
+      "continuePipeline": true
+     },
+     "startTime": 1794555238174,
+     "endTime": 1794555238511,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NPSAW2QAAAGHVDQ4EDD",
+     "isSynthetic": true,
+     "name": "Check precondition (expression)",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "7448eb4a42878550fa0d158bcfb495e5d62e1712663fa718c9e302007c0b1e5c"
+     },
+     "executionSha256": "be5ea6c0875d9fe3602f55e9f943054409e360f8ead1ca57cb52b710097bfb02"
+    },
+    "eventId": "06ee44ed-cc33-4a1f-aae1-969906f4848b"
+   }
+  },
+  {
+   "seq": 1860,
+   "receivedAt": 1794555238.6265354,
+   "receivedAtIso": "2026-11-13T07:33:58.626+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4399"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4399,
+   "bodyTextSha256": "959f11ab43522f8072df74fba113e7d2327d34704ecbc4f61da51148cf3d8e5c",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:failed",
+     "created": "1794555238584",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "preconditionType": "expression",
+      "context": {
+       "expression": "parameters.go == 'yes'",
+       "failureMessage": "gate closed",
+       "expressionResult": "false"
+      },
+      "completeOtherBranchesThenFail": true,
+      "failPipeline": true,
+      "type": "checkPreconditions"
+     },
+     "startTime": 1794555238174,
+     "endTime": 1794555238532,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NPNFTN0EAMSSN378NRS",
+     "isSynthetic": true,
+     "name": "Check precondition (expression)",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "2e3876d8bc60824c972afc3eb15700bf5715169d2c6cf02af850876a05c57f41"
+     },
+     "executionSha256": "28253f74a3d85856af70d7af15fd55c74894c5986e5b57512e12198fc8ddbbdf"
+    },
+    "eventId": "20e5ee40-c542-423d-a3e8-1dfa42054db0"
+   }
+  },
+  {
+   "seq": 1862,
+   "receivedAt": 1794555238.6318812,
+   "receivedAtIso": "2026-11-13T07:33:58.631+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4354"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4354,
+   "bodyTextSha256": "d3d30ddbe6714395db3790a345fb763bf6f3e8aefeee48c9597fbe21522618e4",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:failed",
+     "created": "1794555238548",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "preconditionType": "expression",
+      "context": {
+       "expression": "parameters.go == 'yes'",
+       "failureMessage": "gate closed",
+       "expressionResult": "false"
+      },
+      "failPipeline": true,
+      "type": "checkPreconditions",
+      "continuePipeline": true
+     },
+     "startTime": 1794555238174,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NPSAW2QAAAGHVDQ4EDD",
+     "isSynthetic": true,
+     "name": "Check precondition (expression)",
+     "taskName": "checkPreconditions.checkPrecondition",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "dd55eff041c74cd5bc0bd66cffa17ef076cc900d49a8f8d940dbc49a99cde57d"
+     },
+     "executionSha256": "96f71aead586cc7d0ef80fa9514072e6bd9ec99f013d1949fc24eb671b6d8939"
+    },
+    "eventId": "5975784a-23dd-46bf-8f37-5595538206d2"
+   }
+  },
+  {
+   "seq": 1871,
+   "receivedAt": 1794555238.749569,
+   "receivedAtIso": "2026-11-13T07:33:58.749+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4442"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4442,
+   "bodyTextSha256": "a3b1298b3c0431fb61ea6d32165ed530c1ff2daa7771a0e09b515206e3a57b3d",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:failed",
+     "created": "1794555238666",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "preconditions": [
+       {
+        "context": {
+         "expression": "parameters.go == 'yes'",
+         "failureMessage": "gate closed"
+        },
+        "failPipeline": true,
+        "type": "expression"
+       }
+      ],
+      "completeOtherBranchesThenFail": true,
+      "failPipeline": false
+     },
+     "startTime": 1794555238081,
+     "endTime": 1794555238614,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NG00YRMT43CHPXGT279",
+     "isSynthetic": false,
+     "name": "Gate with stage-level completeOtherBranches",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "42c57c1d40cd826a497731f3520828b7ebd3b86a98d740f64dd385249d660d29"
+     },
+     "executionSha256": "fbb0cdf8a43ed1f63c8508a8d02a8601393c18bf51f3dacfd4783f389ce332d0"
+    },
+    "eventId": "78135b0a-54fd-4930-b988-ce6c16642234"
+   }
+  },
+  {
+   "seq": 1872,
+   "receivedAt": 1794555238.7636871,
+   "receivedAtIso": "2026-11-13T07:33:58.763+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4424"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4424,
+   "bodyTextSha256": "26f1c3692700c32c808b324b3adfcd6455d9ae1a004928ea9ef0e928c8dbbb15",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:failed",
+     "created": "1794555238670",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "preconditions": [
+       {
+        "context": {
+         "expression": "parameters.go == 'yes'",
+         "failureMessage": "gate closed"
+        },
+        "failPipeline": true,
+        "type": "expression"
+       }
+      ],
+      "failPipeline": false,
+      "continuePipeline": true
+     },
+     "startTime": 1794555238085,
+     "endTime": 1794555238607,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NG05SFPJG07NN683QQ2",
+     "isSynthetic": false,
+     "name": "Gate with stage-level continuePipeline",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "42c57c1d40cd826a497731f3520828b7ebd3b86a98d740f64dd385249d660d29"
+     },
+     "executionSha256": "fbb0cdf8a43ed1f63c8508a8d02a8601393c18bf51f3dacfd4783f389ce332d0"
+    },
+    "eventId": "5bd84379-74e0-42c3-93ca-9a01da2bc6cd"
+   }
+  },
+  {
+   "seq": 1879,
+   "receivedAt": 1794555238.817412,
+   "receivedAtIso": "2026-11-13T07:33:58.817+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4408"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4408,
+   "bodyTextSha256": "75c50c62e7a4d78012cec8dc88b10439cb74b2821a781a51ce3ae7409bb887ca",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794555238741",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "waitTime": 1
+     },
+     "startTime": 1794555238667,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NG06R07EDQ72JZXYMGK",
+     "isSynthetic": false,
+     "name": "After 1",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "e086bf8a35417ac2a3bb940dbbeb1c7687cf0cd8b582f64b9d2078d0d8533688"
+     },
+     "executionSha256": "594bfd3ac30ce42514afbf1b3a2c6c9adf43e60b9d2ccb547957026dd96df2c3"
+    },
+    "eventId": "9c089d74-7598-49a6-9f94-f6db766e8950"
+   }
+  },
+  {
+   "seq": 1882,
+   "receivedAt": 1794555238.8436432,
+   "receivedAtIso": "2026-11-13T07:33:58.843+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4452"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4452,
+   "bodyTextSha256": "e3b13128339fdd871aab23788bd86c39aa29bf868ba4b372feaba61495ea7d25",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794555238820",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "waitTime": 1
+     },
+     "startTime": 1794555238667,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NG06R07EDQ72JZXYMGK",
+     "isSynthetic": false,
+     "name": "After 1",
+     "taskName": "wait.wait",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "e086bf8a35417ac2a3bb940dbbeb1c7687cf0cd8b582f64b9d2078d0d8533688"
+     },
+     "executionSha256": "9749f400a79e71b4c6bb89969c9ea14a942c421fe9375d5fa8762b84421794c2"
+    },
+    "eventId": "60baaee9-a643-43be-b899-07875955ca8b"
+   }
+  },
+  {
+   "seq": 1890,
+   "receivedAt": 1794555239.824297,
+   "receivedAtIso": "2026-11-13T07:33:59.824+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4478"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4478,
+   "bodyTextSha256": "f5dcfbc599f152587d39d68aeafc554516750e291939fdda51dac1417b5e17b8",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794555239807",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "waitTime": 1
+     },
+     "startTime": 1794555238667,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NG06R07EDQ72JZXYMGK",
+     "isSynthetic": false,
+     "name": "After 1",
+     "taskName": "wait.wait",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "e086bf8a35417ac2a3bb940dbbeb1c7687cf0cd8b582f64b9d2078d0d8533688"
+     },
+     "executionSha256": "84468e6d5eb0ee3a39d0f8c4bdb3d777b804b40948e4d5ad6b88ffb47bf67423"
+    },
+    "eventId": "03051a72-57f7-4c7d-8d54-2cf96f090d2c"
+   }
+  },
+  {
+   "seq": 1894,
+   "receivedAt": 1794555239.8655043,
+   "receivedAtIso": "2026-11-13T07:33:59.865+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4506"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4506,
+   "bodyTextSha256": "760b606a01db93c1ba0c961ed9593d9fb53bdb64dabbe22182d2c1268cce63e2",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1794555239853",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "waitTime": 1
+     },
+     "startTime": 1794555238667,
+     "endTime": 1794555239835,
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "stageId": "01M79X7NG06R07EDQ72JZXYMGK",
+     "isSynthetic": false,
+     "name": "After 1",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "RUNNING",
+      "startTime": 1794555238023,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "c7db52b64655ca1e0d092975e2b61b0c540cea57058a57e6f92a6c38c0485a0e"
+     },
+     "executionSha256": "98aa9081765d6ca725034e44c2bece6e1babeb78b15615f95bbe677b8bdabe9c"
+    },
+    "eventId": "61a773e2-be46-4d67-9146-76e0cbdf212d"
+   }
+  },
+  {
+   "seq": 1898,
+   "receivedAt": 1794555239.9779441,
+   "receivedAtIso": "2026-11-13T07:33:59.977+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4345"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4345,
+   "bodyTextSha256": "c234a1a8b3fa43c06a8a84e72b1bdf700e8e8b2f40587b2f013841a38a2e8a78",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:pipeline:failed",
+     "created": "1794555239962",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "executionId": "01M79X7NFZQMBAXTR5HHQFXSHP",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79X7NFZQMBAXTR5HHQFXSHP",
+      "application": "refapp",
+      "name": "pre-stage-level-flags",
+      "status": "TERMINAL",
+      "startTime": 1794555238023,
+      "endTime": 1794555239887,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {
+        "go": "no"
+       }
+      },
+      "stageCount": 6,
+      "stagesSha256": "c7db52b64655ca1e0d092975e2b61b0c540cea57058a57e6f92a6c38c0485a0e"
+     },
+     "executionSha256": "28120e2ab3816cc19fdc6b73fef19e47ee1f2275e0731bd76e0e0a302a35130f"
+    },
+    "eventId": "2f201e97-4b05-4d77-83c7-6079c49d9ba1"
+   }
+  }
+ ],
+ "deliveriesPerEndpoint": {
+  "/echo/plain/": 18,
+  "/echo/wrap/": 18,
+  "/echo/flatten/": 18,
+  "/echo/toggle/": 18
+ }
+}

@@ -1,0 +1,174 @@
+{
+  "schema": "v2",
+  "id": "golden-reference",
+  "metadata": {
+    "name": "Golden reference webhook then deploy to two accounts",
+    "description": "Placeholder-shaped v2 template used for the golden capture. Account B deploys to <namespace>-b only because both capture accounts share one cluster.",
+    "owner": "golden@example.invalid",
+    "scopes": [
+      "global"
+    ]
+  },
+  "protect": false,
+  "variables": [
+    {
+      "name": "manifestRepoUrl",
+      "type": "string",
+      "description": "Base URL of the manifest repository (raw file host)"
+    },
+    {
+      "name": "manifestRef",
+      "type": "string",
+      "description": "Exact commit of the manifests"
+    },
+    {
+      "name": "manifestPath",
+      "type": "string",
+      "defaultValue": "manifests/rollout.yaml",
+      "description": "Path of the manifest file"
+    },
+    {
+      "name": "callbackUrl",
+      "type": "string",
+      "description": "Webhook target"
+    },
+    {
+      "name": "accountA",
+      "type": "string",
+      "defaultValue": "target-a",
+      "description": "First Kubernetes account"
+    },
+    {
+      "name": "accountB",
+      "type": "string",
+      "defaultValue": "target-b",
+      "description": "Second Kubernetes account"
+    },
+    {
+      "name": "namespace",
+      "type": "string",
+      "defaultValue": "golden-ref",
+      "description": "Target namespace"
+    }
+  ],
+  "pipeline": {
+    "keepWaitingPipelines": false,
+    "limitConcurrent": false,
+    "parameterConfig": [
+      {
+        "name": "releaseId",
+        "required": true,
+        "description": "Release identifier",
+        "default": "",
+        "hasOptions": false,
+        "label": "Release",
+        "pinned": false,
+        "options": []
+      },
+      {
+        "name": "requester",
+        "required": false,
+        "description": "Who asked",
+        "default": "nobody",
+        "hasOptions": false,
+        "label": "",
+        "pinned": false,
+        "options": []
+      }
+    ],
+    "triggers": [],
+    "notifications": [],
+    "stages": [
+      {
+        "refId": "webhook",
+        "requisiteStageRefIds": [],
+        "type": "webhook",
+        "name": "Notify callback",
+        "url": "${ templateVariables.callbackUrl }",
+        "method": "POST",
+        "customHeaders": {
+          "X-Golden-Release": "${ parameters.releaseId }",
+          "X-Golden-Static": "static-value"
+        },
+        "payload": {
+          "release": "${ parameters.releaseId }",
+          "requester": "${ parameters.requester }",
+          "manifestRef": "${ templateVariables.manifestRef }",
+          "namespace": "${ templateVariables.namespace }",
+          "accounts": [
+            "${ templateVariables.accountA }",
+            "${ templateVariables.accountB }"
+          ],
+          "executionId": "${ execution.id }",
+          "application": "${ execution.application }",
+          "triggerUser": "${ trigger.user }"
+        },
+        "waitForCompletion": false,
+        "statusUrlResolution": "getMethod",
+        "failOnFailedExpressions": false
+      },
+      {
+        "refId": "deployA",
+        "requisiteStageRefIds": [
+          "webhook"
+        ],
+        "type": "deployManifest",
+        "name": "Deploy to account A",
+        "account": "${ templateVariables.accountA }",
+        "cloudProvider": "kubernetes",
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "manifestArtifactAccount": "no-auth-http-account",
+        "manifestArtifact": {
+          "type": "http/file",
+          "name": "${ templateVariables.manifestPath }",
+          "reference": "${ templateVariables.manifestRepoUrl }/raw/commit/${ templateVariables.manifestRef }/${ templateVariables.manifestPath }",
+          "version": "${ templateVariables.manifestRef }",
+          "artifactAccount": "no-auth-http-account"
+        },
+        "skipExpressionEvaluation": true,
+        "trafficManagement": {
+          "enabled": false,
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          }
+        },
+        "namespaceOverride": "${ templateVariables.namespace }"
+      },
+      {
+        "refId": "deployB",
+        "requisiteStageRefIds": [
+          "webhook"
+        ],
+        "type": "deployManifest",
+        "name": "Deploy to account B",
+        "account": "${ templateVariables.accountB }",
+        "cloudProvider": "kubernetes",
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "manifestArtifactAccount": "no-auth-http-account",
+        "manifestArtifact": {
+          "type": "http/file",
+          "name": "${ templateVariables.manifestPath }",
+          "reference": "${ templateVariables.manifestRepoUrl }/raw/commit/${ templateVariables.manifestRef }/${ templateVariables.manifestPath }",
+          "version": "${ templateVariables.manifestRef }",
+          "artifactAccount": "no-auth-http-account"
+        },
+        "skipExpressionEvaluation": true,
+        "trafficManagement": {
+          "enabled": false,
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          }
+        },
+        "namespaceOverride": "${ templateVariables.namespace }-b"
+      }
+    ]
+  }
+}

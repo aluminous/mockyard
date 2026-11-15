@@ -1,0 +1,145 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-12T17:11:04.488+00:00",
+  "elapsedMs": 1088.5,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:63200"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "723"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "schema": "v2",
+      "application": "refapp",
+      "name": "ref-sequential",
+      "template": {
+        "artifactAccount": "front50ArtifactCredentials",
+        "reference": "spinnaker://golden-reference-seq",
+        "type": "front50/pipelineTemplate"
+      },
+      "variables": {
+        "manifestRepoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests",
+        "manifestRef": "409a2130d03f402c3d5355fb6e4fc075ea25ce83",
+        "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/sequential",
+        "accountA": "target-a",
+        "accountB": "target-b",
+        "namespace": "golden-seq"
+      },
+      "exclude": [],
+      "triggers": [],
+      "parameterConfig": [],
+      "notifications": [],
+      "stages": [],
+      "type": "templatedPipeline",
+      "limitConcurrent": false,
+      "keepWaitingPipelines": false,
+      "id": "768a4b84-bb16-41d4-876e-8eec95dbc500"
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "11c07276-fe1c-49ac-ad9e-bfc2358fe1f5"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:11:05 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

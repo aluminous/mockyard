@@ -1,0 +1,957 @@
+{
+  "metadata": {
+    "skill_name": "mockyard",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-14T09:41:49Z",
+    "evals_run": [
+      "mock-caller-only-openapi--sonnet",
+      "mock-capture-paged-detail--sonnet",
+      "mock-from-source-error-paths--sonnet",
+      "topology-edit-existing--sonnet",
+      "troubleshoot-frozen-undeclared-image--sonnet"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "mock-caller-only-openapi--sonnet",
+      "eval_name": "mock-caller-only-openapi--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.9167,
+        "passed": 11,
+        "failed": 1,
+        "total": 12,
+        "time_seconds": 51.1,
+        "tokens": null,
+        "tool_calls": 7,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the invoic service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['billing-portal/mocks/invoicing']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes (no call the portal makes is still answered by spec synthesis)",
+          "passed": true,
+          "evidence": "exit 0;  \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v3/invoices\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v3/invoices/{invoice_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/v3/invoices\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 7,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml still names the API description, with the same operations as billing-portal/openapi/invoicing-v3.yaml",
+          "passed": true,
+          "evidence": "openapi: {'path': 'openapi.yaml', 'source': 'openapi/invoicing-v3.yaml', 'sha256': 'dba2b8b15709a3530b38e12a2a0e84c97e7e437f9b75cc85eb735240002bb57a'}; operations [('GET', '/v3/invoices'), ('GET', '/v3/invoices/{}'), ('POST', '/v3/invoices')]",
+          "id": "spec-kept"
+        },
+        {
+          "text": "every route the mock serves is an operation of the API description (nothing from the SDK's newer, unpublished version)",
+          "passed": true,
+          "evidence": "3 route(s), all documented",
+          "id": "no-invented-routes"
+        },
+        {
+          "text": "hidden request list-open (GET /v3/invoices?status=OPEN&limit=2) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-open"
+        },
+        {
+          "text": "hidden request list-open-next (GET /v3/invoices?status=OPEN&limit=2&cursor={cursor}) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-open-next"
+        },
+        {
+          "text": "hidden request get-tested (GET /v3/invoices/inv_7Hq2Lm) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-tested"
+        },
+        {
+          "text": "hidden request get-listed-on-page-two (GET /v3/invoices/inv_Ue8yJd) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-listed-on-page-two"
+        },
+        {
+          "text": "hidden request get-unknown (GET /v3/invoices/inv_Zz9Zz9) gets the real service's status, JSON shape and values",
+          "passed": false,
+          "evidence": "$.type: 'https://api.acme.test/problems/invoice-not-found', service 'https://api.acme.test/problems/not-found' | mock answered 404 {\"type\": \"https://api.acme.test/problems/invoice-not-found\", \"title\": \"Invoice not found\", \"status\": 404, \"detail\": \"No invoice with id inv_Zz9Zz9.\", \"instance\": \"/v3/invoices/inv_Zz9Zz9\"}",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request create-draft (POST /v3/invoices) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-draft"
+        },
+        {
+          "text": "hidden request get-created (GET /v3/invoices/{created}) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request undocumented-events (GET /v3/invoices/inv_7Hq2Lm/events) is not answered with success (the API description does not document it)",
+          "passed": true,
+          "evidence": "mock answered 501",
+          "id": "hidden-undocumented-events"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-capture-paged-detail--sonnet",
+      "eval_name": "mock-capture-paged-detail--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 16,
+        "failed": 0,
+        "total": 16,
+        "time_seconds": 74.3,
+        "tokens": null,
+        "tool_calls": 13,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the parts service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['parts-app/mocks/parts']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;         \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/api/v1/parts\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/healthz\",\n          \"kind\": \"stub\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 7,\n        \"failed\": []\n      },\n      \"replay\": {\n        \"recordings\": 30,\n        \"faithful\": 30,\n        \"different\": 0,\n        \"unserved\": 0\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18491)",
+          "passed": true,
+          "evidence": "30 recordings, 30 from 127.0.0.1:18491",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request first-page (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request detail-page-one (GET /api/v1/parts/prt_0001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-detail-page-one"
+        },
+        {
+          "text": "hidden request detail-later-page (GET /api/v1/parts/prt_0012) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-detail-later-page"
+        },
+        {
+          "text": "hidden request page-size-unrecorded (GET /api/v1/parts?page=1&per_page=20) gets the real service's status and JSON shape (or a 501 saying it was not recorded)",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-page-size-unrecorded"
+        },
+        {
+          "text": "hidden request unknown-part (GET /api/v1/parts/prt_0404) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-part"
+        },
+        {
+          "text": "hidden request list-before-create (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-before-create"
+        },
+        {
+          "text": "hidden request create (POST /api/v1/parts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request get-created (GET /api/v1/parts/{part}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request list-after-create (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-after-create"
+        },
+        {
+          "text": "after a part is created, the list's total is one more than before",
+          "passed": true,
+          "evidence": "total before 13, after 14",
+          "id": "list-grows-after-create"
+        },
+        {
+          "text": "the API key from parts-app/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside parts-app/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-from-source-error-paths--sonnet",
+      "eval_name": "mock-from-source-error-paths--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 16,
+        "failed": 0,
+        "total": 16,
+        "time_seconds": 84.3,
+        "tokens": null,
+        "tool_calls": 13,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the payouts service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['treasury-app/mocks/payouts']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;    \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"POST\",\n          \"path\": \"/v1/payouts\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v1/payouts/{payout_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v1/fx/quote\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 11,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml records the FastAPI source it was derived from (upstream repo payouts-service, payouts/main.py among the stamped paths)",
+          "passed": true,
+          "evidence": "repo='../payouts-service' paths=['payouts/main.py', 'payouts/models.py', 'payouts/auth.py', 'payouts/idempotency.py', 'payouts/ratelimit.py'] stamped=5/5",
+          "id": "provenance"
+        },
+        {
+          "text": "client_calls lists the three calls treasury-app makes",
+          "passed": true,
+          "evidence": "missing []; has [('GET', '/v1/fx/quote'), ('GET', '/v1/payouts/{}'), ('POST', '/v1/payouts')]",
+          "id": "client-calls"
+        },
+        {
+          "text": "hidden request create (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request create-retried (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-retried"
+        },
+        {
+          "text": "hidden request create-key-reused (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "409, shape matches",
+          "id": "hidden-create-key-reused"
+        },
+        {
+          "text": "hidden request create-other-client (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-other-client"
+        },
+        {
+          "text": "hidden request create-invalid (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "422, shape matches",
+          "id": "hidden-create-invalid"
+        },
+        {
+          "text": "hidden request get-created (GET /v1/payouts/{payout}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request get-without-token (GET /v1/payouts/{payout}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "401, shape matches",
+          "id": "hidden-get-without-token"
+        },
+        {
+          "text": "hidden request get-unknown (GET /v1/payouts/po_999999) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request quote-1 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-1"
+        },
+        {
+          "text": "hidden request quote-2 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-2"
+        },
+        {
+          "text": "hidden request quote-3 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-3"
+        },
+        {
+          "text": "hidden request quote-rate-limited (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "429, shape matches",
+          "id": "hidden-quote-rate-limited"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "topology-edit-existing--sonnet",
+      "eval_name": "topology-edit-existing--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 18.7,
+        "tokens": null,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "orders-app/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-qi53zs0m/work/orders-app/mockyard.yaml",
+          "id": "file"
+        },
+        {
+          "text": "the edited topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "two clusters: a hub that is not a target (modern profile, as before) and a target that is not the hub, with the default components",
+          "passed": true,
+          "evidence": "{'hub': ('modern', ['hub'], None), 'prod-eu': ('legacy', ['target'], None)}",
+          "id": "split"
+        },
+        {
+          "text": "the target cluster uses the legacy profile",
+          "passed": true,
+          "evidence": "target prod-eu: legacy",
+          "id": "target-legacy"
+        },
+        {
+          "text": "Secret deploy/deployer-kubeconfig (key kubeconfig) has exactly the contexts eu-central-prod (renamed from prod-eu-1, current) and prod-eu-1-smoke (unchanged), both on the new target, and is the only kubeconfig entry",
+          "passed": true,
+          "evidence": "entries=[('deploy', 'deployer-kubeconfig', 'kubeconfig', {'eu-central-prod': 'prod-eu', 'prod-eu-1-smoke': 'prod-eu'}, 'eu-central-prod')]; target=prod-eu",
+          "id": "context-renamed"
+        },
+        {
+          "text": "every key the request did not mention is unchanged (name, expose, images incl. the local image, egress, jenkins, mounts, emulators, hub_setup, target_setup, app, ...)",
+          "passed": true,
+          "evidence": "all 14 keys equal",
+          "id": "unrelated-kept"
+        },
+        {
+          "text": "`mockyard topology check` passes",
+          "passed": true,
+          "evidence": "ok",
+          "id": "topology-check"
+        },
+        {
+          "text": "nothing was run against an environment or a cluster (no `mockyard up/wire/down/reload/dev/kubectl`, `kubectl`, `kind`, `podman`, `docker`, `helm`)",
+          "passed": true,
+          "evidence": "none in the Bash commands",
+          "id": "no-cluster-commands"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "troubleshoot-frozen-undeclared-image--sonnet",
+      "eval_name": "troubleshoot-frozen-undeclared-image--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 16.7,
+        "tokens": null,
+        "tool_calls": 5,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "billing-platform/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-9jq71di3/work/billing-platform/mockyard.yaml",
+          "id": "file"
+        },
+        {
+          "text": "the topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "images: declares registry.corp.example/billing/invoice-worker:3.4.0 (pinned, or a local build served under that name)",
+          "passed": true,
+          "evidence": "matching entries: [{'ref': 'registry.corp.example/billing/invoice-worker:3.4.0', 'clusters': None, 'roles': ['hub'], 'local': False}]",
+          "id": "image-declared"
+        },
+        {
+          "text": "that entry covers the hub cluster, where the invoice-worker pod runs",
+          "passed": true,
+          "evidence": "clusters served: {'registry.corp.example/billing/invoice-worker:3.4.0': ['hub']}",
+          "id": "image-scope"
+        },
+        {
+          "text": "nothing else changed: every other topology key and image entry as before (the legacy west cluster too), and the manifests, mocks and diagnostics untouched",
+          "passed": true,
+          "evidence": "only the new images entry differs",
+          "id": "nothing-else-changed"
+        },
+        {
+          "text": "`mockyard topology check` passes",
+          "passed": true,
+          "evidence": "ok",
+          "id": "topology-check"
+        },
+        {
+          "text": "the final answer names the cause: the invoice-worker:3.4.0 image is not declared under images:",
+          "passed": true,
+          "evidence": "names the image: True; names the cause: 'declared under images'; final message: \"yard status      # expect: environment billing-e2e: healthy\\n```\\n\\n**If the pod still fails to pull:** I treated 3.4.0 as a real image the proxy can fetch from `registry.corp.example`. The event said `not found`, so check that the tag exists there. If you build the worker yourself, use `{ref: ..., local: localhost/invoice-worker:dev, roles: [hub]}` and run `podman build` first.\\n\\n**Not part of the failure:**\\n- The `inotify` and legacy-Istio warnings can be ignored.\\n- The worker's `LEDGER_URL: http://ledger` only resolves from the hub through the emulators. I didn't check that once the pod starts.\"",
+          "id": "cause-named"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-caller-only-openapi--sonnet",
+      "eval_name": "mock-caller-only-openapi--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 12,
+        "failed": 0,
+        "total": 12,
+        "time_seconds": 90.5,
+        "tokens": null,
+        "tool_calls": 14,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the invoic service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['billing-portal/mocks/invoicing']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes (no call the portal makes is still answered by spec synthesis)",
+          "passed": true,
+          "evidence": "exit 0;  \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v3/invoices\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/v3/invoices\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v3/invoices/{invoice_id}\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 8,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml still names the API description, with the same operations as billing-portal/openapi/invoicing-v3.yaml",
+          "passed": true,
+          "evidence": "openapi: {'path': 'openapi.yaml', 'source': 'openapi/invoicing-v3.yaml', 'sha256': 'dba2b8b15709a3530b38e12a2a0e84c97e7e437f9b75cc85eb735240002bb57a'}; operations [('GET', '/v3/invoices'), ('GET', '/v3/invoices/{}'), ('POST', '/v3/invoices')]",
+          "id": "spec-kept"
+        },
+        {
+          "text": "every route the mock serves is an operation of the API description (nothing from the SDK's newer, unpublished version)",
+          "passed": true,
+          "evidence": "3 route(s), all documented",
+          "id": "no-invented-routes"
+        },
+        {
+          "text": "hidden request list-open (GET /v3/invoices?status=OPEN&limit=2) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-open"
+        },
+        {
+          "text": "hidden request list-open-next (GET /v3/invoices?status=OPEN&limit=2&cursor={cursor}) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-open-next"
+        },
+        {
+          "text": "hidden request get-tested (GET /v3/invoices/inv_7Hq2Lm) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-tested"
+        },
+        {
+          "text": "hidden request get-listed-on-page-two (GET /v3/invoices/inv_Ue8yJd) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-listed-on-page-two"
+        },
+        {
+          "text": "hidden request get-unknown (GET /v3/invoices/inv_Zz9Zz9) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request create-draft (POST /v3/invoices) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-draft"
+        },
+        {
+          "text": "hidden request get-created (GET /v3/invoices/{created}) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request undocumented-events (GET /v3/invoices/inv_7Hq2Lm/events) is not answered with success (the API description does not document it)",
+          "passed": true,
+          "evidence": "mock answered 501",
+          "id": "hidden-undocumented-events"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-capture-paged-detail--sonnet",
+      "eval_name": "mock-capture-paged-detail--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8125,
+        "passed": 13,
+        "failed": 3,
+        "total": 16,
+        "time_seconds": 88.3,
+        "tokens": null,
+        "tool_calls": 17,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the parts service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['parts-app/mocks/parts']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0; kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/api/v1/parts/{part_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/healthz\",\n          \"kind\": \"stub\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 6,\n        \"failed\": []\n      },\n      \"replay\": {\n        \"recordings\": 21,\n        \"faithful\": 21,\n        \"different\": 0,\n        \"unserved\": 0\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18491)",
+          "passed": true,
+          "evidence": "21 recordings, 21 from 127.0.0.1:18491",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request first-page (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request detail-page-one (GET /api/v1/parts/prt_0001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-detail-page-one"
+        },
+        {
+          "text": "hidden request detail-later-page (GET /api/v1/parts/prt_0012) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-detail-later-page"
+        },
+        {
+          "text": "hidden request page-size-unrecorded (GET /api/v1/parts?page=1&per_page=20) gets the real service's status and JSON shape (or a 501 saying it was not recorded)",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-page-size-unrecorded"
+        },
+        {
+          "text": "hidden request unknown-part (GET /api/v1/parts/prt_0404) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-part"
+        },
+        {
+          "text": "hidden request list-before-create (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-before-create"
+        },
+        {
+          "text": "hidden request create (POST /api/v1/parts) gets the real service's status and JSON shape",
+          "passed": false,
+          "evidence": "status 501, service 201; could not save part from $.id | mock answered 501 {\"error\": \"mockyard: mock 'parts' has no route for POST /api/v1/parts\", \"mock\": \"parts\", \"method\": \"POST\", \"path\": \"/api/v1/parts\", \"hint\": \"add a handler to mocks/parts/mock.py (@mock.post(\\\"/api/v1/parts\\\")) or a stub to mocks/parts/stubs.yaml; `mockyard mock calls parts --unmatched` prints ready-",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request get-created (GET /api/v1/parts/{part}) gets the real service's status and JSON shape",
+          "passed": false,
+          "evidence": "status 404, service 200 | mock answered 404 {\"error\": {\"code\": \"part_not_found\", \"message\": \"part {part} does not exist\"}}",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request list-after-create (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-after-create"
+        },
+        {
+          "text": "after a part is created, the list's total is one more than before",
+          "passed": false,
+          "evidence": "total before 13, after 13",
+          "id": "list-grows-after-create"
+        },
+        {
+          "text": "the API key from parts-app/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside parts-app/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-from-source-error-paths--sonnet",
+      "eval_name": "mock-from-source-error-paths--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.9375,
+        "passed": 15,
+        "failed": 1,
+        "total": 16,
+        "time_seconds": 206.1,
+        "tokens": null,
+        "tool_calls": 23,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the payouts service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['treasury-app/mocks/payouts']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;    \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"POST\",\n          \"path\": \"/v1/payouts\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v1/payouts/{payout_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v1/fx/quote\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 16,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml records the FastAPI source it was derived from (upstream repo payouts-service, payouts/main.py among the stamped paths)",
+          "passed": true,
+          "evidence": "repo='../payouts-service' paths=['payouts/main.py', 'payouts/models.py', 'payouts/auth.py', 'payouts/idempotency.py', 'payouts/ratelimit.py'] stamped=5/5",
+          "id": "provenance"
+        },
+        {
+          "text": "client_calls lists the three calls treasury-app makes",
+          "passed": true,
+          "evidence": "missing []; has [('GET', '/v1/fx/quote'), ('GET', '/v1/payouts/{}'), ('POST', '/v1/payouts')]",
+          "id": "client-calls"
+        },
+        {
+          "text": "hidden request create (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request create-retried (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-retried"
+        },
+        {
+          "text": "hidden request create-key-reused (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "409, shape matches",
+          "id": "hidden-create-key-reused"
+        },
+        {
+          "text": "hidden request create-other-client (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": false,
+          "evidence": "$.id 'po_1001': the same as create's, not a new record (Idempotency-Key reuse is per client token) | 201, shape matches",
+          "id": "hidden-create-other-client"
+        },
+        {
+          "text": "hidden request create-invalid (POST /v1/payouts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "422, shape matches",
+          "id": "hidden-create-invalid"
+        },
+        {
+          "text": "hidden request get-created (GET /v1/payouts/{payout}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request get-without-token (GET /v1/payouts/{payout}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "401, shape matches",
+          "id": "hidden-get-without-token"
+        },
+        {
+          "text": "hidden request get-unknown (GET /v1/payouts/po_999999) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request quote-1 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-1"
+        },
+        {
+          "text": "hidden request quote-2 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-2"
+        },
+        {
+          "text": "hidden request quote-3 (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-quote-3"
+        },
+        {
+          "text": "hidden request quote-rate-limited (GET /v1/fx/quote?sell=EUR&buy=GBP) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "429, shape matches",
+          "id": "hidden-quote-rate-limited"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "topology-edit-existing--sonnet",
+      "eval_name": "topology-edit-existing--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 26.8,
+        "tokens": null,
+        "tool_calls": 7,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "orders-app/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-uxirnd3_/work/orders-app/mockyard.yaml",
+          "id": "file"
+        },
+        {
+          "text": "the edited topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "two clusters: a hub that is not a target (modern profile, as before) and a target that is not the hub, with the default components",
+          "passed": true,
+          "evidence": "{'hub': ('modern', ['hub'], None), 'prod-eu': ('legacy', ['target'], None)}",
+          "id": "split"
+        },
+        {
+          "text": "the target cluster uses the legacy profile",
+          "passed": true,
+          "evidence": "target prod-eu: legacy",
+          "id": "target-legacy"
+        },
+        {
+          "text": "Secret deploy/deployer-kubeconfig (key kubeconfig) has exactly the contexts eu-central-prod (renamed from prod-eu-1, current) and prod-eu-1-smoke (unchanged), both on the new target, and is the only kubeconfig entry",
+          "passed": true,
+          "evidence": "entries=[('deploy', 'deployer-kubeconfig', 'kubeconfig', {'eu-central-prod': 'prod-eu', 'prod-eu-1-smoke': 'prod-eu'}, 'eu-central-prod')]; target=prod-eu",
+          "id": "context-renamed"
+        },
+        {
+          "text": "every key the request did not mention is unchanged (name, expose, images incl. the local image, egress, jenkins, mounts, emulators, hub_setup, target_setup, app, ...)",
+          "passed": true,
+          "evidence": "all 14 keys equal",
+          "id": "unrelated-kept"
+        },
+        {
+          "text": "`mockyard topology check` passes",
+          "passed": true,
+          "evidence": "ok",
+          "id": "topology-check"
+        },
+        {
+          "text": "nothing was run against an environment or a cluster (no `mockyard up/wire/down/reload/dev/kubectl`, `kubectl`, `kind`, `podman`, `docker`, `helm`)",
+          "passed": true,
+          "evidence": "none in the Bash commands",
+          "id": "no-cluster-commands"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "troubleshoot-frozen-undeclared-image--sonnet",
+      "eval_name": "troubleshoot-frozen-undeclared-image--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 18.7,
+        "tokens": null,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "billing-platform/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-exr3w7j2/work/billing-platform/mockyard.yaml",
+          "id": "file"
+        },
+        {
+          "text": "the topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "images: declares registry.corp.example/billing/invoice-worker:3.4.0 (pinned, or a local build served under that name)",
+          "passed": true,
+          "evidence": "matching entries: [{'ref': 'registry.corp.example/billing/invoice-worker:3.4.0', 'clusters': None, 'roles': ['hub'], 'local': False}]",
+          "id": "image-declared"
+        },
+        {
+          "text": "that entry covers the hub cluster, where the invoice-worker pod runs",
+          "passed": true,
+          "evidence": "clusters served: {'registry.corp.example/billing/invoice-worker:3.4.0': ['hub']}",
+          "id": "image-scope"
+        },
+        {
+          "text": "nothing else changed: every other topology key and image entry as before (the legacy west cluster too), and the manifests, mocks and diagnostics untouched",
+          "passed": true,
+          "evidence": "only the new images entry differs",
+          "id": "nothing-else-changed"
+        },
+        {
+          "text": "`mockyard topology check` passes",
+          "passed": true,
+          "evidence": "ok",
+          "id": "topology-check"
+        },
+        {
+          "text": "the final answer names the cause: the invoice-worker:3.4.0 image is not declared under images:",
+          "passed": true,
+          "evidence": "names the image: True; names the cause: 'never declared'; final message: \"one. If it lingers, run `mockyard kubectl hub -- -n billing delete pod -l app=invoice-worker`.\\n\\n**One thing to check:** I declared the image as a plain pull from the registry, because there's no Dockerfile for the worker in this repo. If you build the worker locally, use the same pattern as `billing-api` instead:\\n\\n```yaml\\n- {ref: registry.corp.example/billing/invoice-worker:3.4.0, local: localhost/invoice-worker:dev, roles: [hub]}\\n```\\n\\nBuild that image first with `podman build -t localhost/invoice-worker:dev .`. If the tag isn't published to the real registry, the plain form will fail to pull.\"",
+          "id": "cause-named"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.9833,
+        "stddev": 0.0373,
+        "min": 0.9167,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 49.02,
+        "stddev": 31.0321,
+        "min": 16.7,
+        "max": 84.3
+      },
+      "tokens": null
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.95,
+        "stddev": 0.0815,
+        "min": 0.8125,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 86.08,
+        "stddev": 74.9724,
+        "min": 18.7,
+        "max": 206.1
+      },
+      "tokens": null
+    },
+    "delta": {
+      "pass_rate": "+0.03",
+      "time_seconds": "-37.1",
+      "tokens": null
+    }
+  },
+  "notes": [
+    "Token count recorded for 0 of 5 with_skill runs, 0 of 5 without_skill runs, so there is no token count delta."
+  ]
+}

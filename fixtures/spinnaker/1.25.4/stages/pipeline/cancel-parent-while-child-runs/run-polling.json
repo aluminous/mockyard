@@ -1,0 +1,85 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 2 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79YBRDYYWV03D1R9MT2HYQX",
+  "intervalSeconds": 1.0,
+  "totalPolls": 2,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:53:50.372+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YBRE04X5WV654RAKQ8287",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "startPipeline",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPipeline",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Parent reads child",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YBRE07GNQ8C7GXATV4T0X",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.003,
+      "at": "2026-11-13T07:53:50.846+00:00",
+      "http": 200,
+      "status": "CANCELED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "CANCELED",
+          "syntheticStageOwner": null,
+          "id": "01M79YBRE04X5WV654RAKQ8287",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "startPipeline",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPipeline",
+              "CANCELED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Parent reads child",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YBRE07GNQ8C7GXATV4T0X",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

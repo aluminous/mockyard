@@ -1,0 +1,105 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 22 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79Y3S2V7GQFZPY72K04K1K4",
+  "intervalSeconds": 1.0,
+  "totalPolls": 22,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:49:19.622+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake overlay",
+          "type": "bakeManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79Y3S2WA263TS6V4G3WPTG7",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Deploy baked manifest",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79Y3S2W4NKM5756HF4GKHDD",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Read bake outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79Y3S2WB3H346AED59MBEMT",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 21,
+      "t": 21.076,
+      "at": "2026-11-13T07:49:40.448+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake overlay",
+          "type": "bakeManifest",
+          "status": "TERMINAL",
+          "syntheticStageOwner": null,
+          "id": "01M79Y3S2WA263TS6V4G3WPTG7",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "TERMINAL"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Deploy baked manifest",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79Y3S2W4NKM5756HF4GKHDD",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Read bake outputs",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79Y3S2WB3H346AED59MBEMT",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

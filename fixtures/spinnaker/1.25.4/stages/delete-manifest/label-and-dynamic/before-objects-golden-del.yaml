@@ -1,0 +1,102 @@
+apiVersion: v1
+items:
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-del
+      artifact.spinnaker.io/name: golden-web
+      artifact.spinnaker.io/type: kubernetes/service
+      artifact.spinnaker.io/version: ""
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-del","artifact.spinnaker.io/name":"golden-web","artifact.spinnaker.io/type":"kubernetes/service","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"service golden-web"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","tier":"web"},"name":"golden-web","namespace":"golden-del"},"spec":{"ports":[{"port":80,"targetPort":8080}],"selector":{"app":"golden-web"}}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: service golden-web
+    creationTimestamp: "2026-11-13T07:46:41Z"
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      tier: web
+    name: golden-web
+    namespace: golden-del
+    resourceVersion: "3351"
+    uid: ca1a6ce5-4b35-49b4-a0b3-bc0e671f6248
+  spec:
+    clusterIP: 10.96.178.110
+    clusterIPs:
+    - 10.96.178.110
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 8080
+    selector:
+      app: golden-web
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  data:
+    a: b
+  kind: ConfigMap
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-del
+      artifact.spinnaker.io/name: golden-plain
+      artifact.spinnaker.io/type: kubernetes/configMap
+      artifact.spinnaker.io/version: ""
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"a":"b"},"kind":"ConfigMap","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-del","artifact.spinnaker.io/name":"golden-plain","artifact.spinnaker.io/type":"kubernetes/configMap","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"configMap golden-plain","strategy.spinnaker.io/versioned":"false"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","tier":"web"},"name":"golden-plain","namespace":"golden-del"}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: configMap golden-plain
+      strategy.spinnaker.io/versioned: "false"
+    creationTimestamp: "2026-11-13T07:46:38Z"
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      tier: web
+    name: golden-plain
+    namespace: golden-del
+    resourceVersion: "3345"
+    uid: 010f049c-e9cc-4592-9702-fe4519b107fe
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIAmhThzPnayYwDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjExMTMwNzEzNDdaFw0zNjExMTAwNzE4NDdaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQDY4BoOzi6EApywAx85ii0dTix5N3NyU1OGUP4eQWEI7NaiipfE867X5aib
+      HK/TgRvoIihLtDAWt/zVKWlY3YhAyC9KU7u2yT3k297/idqrjwPD/gCyzzkZU1QW
+      J9+GnDibpfwvgBhX+lFWdxJm085qdXvYESPoNHACRkLczGcY0MXOi3Xp95pXfhaM
+      X5h00BDAe8Yh3D9boy1b4dKrcay9nR959d0ClnsNVOKRskziaLjUyMizpWCa9pV5
+      Fy6IeSxbQmiQLKGqPlrzCRzWlVyiiovu8hAzQf95ZnKN7kR7OCC784mA+5HjpzEO
+      BD6zbKPYmCICpjPHPHyGMGOF68hnAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTS0J753H5br+OL+vovRiEiyIN/vDAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQC6EJeiUupP
+      DyDcFAHfZ4Fi+MSldxpF/00FVcfjsOwUl2vKlWR4wiIZGcF/WYxVZm1040wzqXax
+      L4mksxafdekjlLa9g5W5EBxNy1+s9bHDUHP78RpLemQauyfYtfY4HR/Ocg+GgIMf
+      NwkF4NzfPCXkd+Oia+5lLdFGoZFeMI8VVHHvNT39lwzjk2z7Pxt2a87Kjjw2WJZY
+      /NuXnNuJwq7IxjxQr+G0DsQKx3xoZQD+WMDqr2/UOLEVR20TiADFgdQOfsG31SFD
+      dtC4BEgaGO+rmurzIU4DUwjP/3OafPRA6Hwv6fvulosm89DeLMa92X8dLyOntA6/
+      ebR6ZIUUf8Dh
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-11-13T07:46:19Z"
+    name: kube-root-ca.crt
+    namespace: golden-del
+    resourceVersion: "3317"
+    uid: 134b5df7-f966-4f3f-ae66-0912cd533af3
+kind: List
+metadata:
+  resourceVersion: ""

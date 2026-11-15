@@ -1,0 +1,94 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 302 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M78CJ4B304V4JF6TT9GK85WR",
+  "intervalSeconds": 1.0,
+  "totalPolls": 302,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-12T17:23:20.644+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Failing webhook",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "After webhook",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.003,
+      "at": "2026-11-12T17:23:21.628+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Failing webhook",
+          "type": "webhook",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After webhook",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 301,
+      "t": 302.928,
+      "at": "2026-11-12T17:28:23.539+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Failing webhook",
+          "type": "webhook",
+          "status": "STOPPED",
+          "syntheticStageOwner": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "STOPPED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After webhook",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

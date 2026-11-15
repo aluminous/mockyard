@@ -1,0 +1,251 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79XVFAYB8DS0ZATQXG8CF99",
+  "application": "refapp",
+  "name": "patch-missing",
+  "buildTime": 1794555886943,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79XVFAZDX7965CEH17QXVXC",
+      "refId": "1",
+      "type": "patchManifest",
+      "name": "Patch missing object",
+      "startTime": 1794555887220,
+      "endTime": 1794555894822,
+      "status": "TERMINAL",
+      "context": {
+        "app": "refapp",
+        "deploy.account.name": "target-a",
+        "manifestName": "deployment golden-nope",
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "text",
+        "kato.task.firstNotFoundRetry": -1,
+        "mode": "static",
+        "patchBody": [
+          {
+            "metadata": {
+              "labels": {
+                "x": "y"
+              }
+            }
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "allArtifacts": [],
+        "kato.result.expected": true,
+        "options": {
+          "mergeStrategy": "strategic",
+          "record": true
+        },
+        "manifests": [
+          {
+            "metadata": {
+              "labels": {
+                "x": "y"
+              }
+            }
+          }
+        ],
+        "location": "golden-patch",
+        "kato.tasks": [
+          {
+            "exception": {
+              "cause": "Patch failed: Error from server (NotFound): deployments.apps \"golden-nope\" not found\n",
+              "details": [
+                {
+                  "message": "Patch failed: Error from server (NotFound): deployments.apps \"golden-nope\" not found\n"
+                }
+              ],
+              "message": "Patch failed: Error from server (NotFound): deployments.apps \"golden-nope\" not found\n",
+              "type": "EXCEPTION",
+              "operation": "KubernetesPatchManifestOperation"
+            },
+            "resultObjects": [
+              {
+                "cause": "Patch failed: Error from server (NotFound): deployments.apps \"golden-nope\" not found\n",
+                "details": [
+                  {
+                    "message": "Patch failed: Error from server (NotFound): deployments.apps \"golden-nope\" not found\n"
+                  }
+                ],
+                "message": "Patch failed: Error from server (NotFound): deployments.apps \"golden-nope\" not found\n",
+                "type": "EXCEPTION",
+                "operation": "KubernetesPatchManifestOperation"
+              }
+            ],
+            "id": "d4305a75-ad55-422b-9d1a-6a1e85342ae3",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesPatchManifestOperation"
+              },
+              {
+                "phase": "PATCH_KUBERNETES_MANIFEST",
+                "status": "Beginning patching of manifest"
+              },
+              {
+                "phase": "PATCH_KUBERNETES_MANIFEST",
+                "status": "Finding patch handler for KubernetesCoordinates(kind=deployment, namespace=golden-patch, name=golden-nope)..."
+              },
+              {
+                "phase": "PATCH_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in KubernetesCoordinates(kind=deployment, namespace=golden-patch, name=golden-nope) from context..."
+              },
+              {
+                "phase": "PATCH_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest deployment golden-nope to Kubernetes master..."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration failed: KubernetesPatchManifestOperation | KubectlException: [Patch failed: Error from server (NotFound): deployments.apps \"golden-nope\" not found\n]"
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": true
+            }
+          }
+        ],
+        "kato.last.task.id": {
+          "id": "d4305a75-ad55-422b-9d1a-6a1e85342ae3"
+        },
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "requiredArtifacts": [],
+        "kato.task.lastStatus": "TERMINAL"
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "labels": {
+                "x": "y"
+              }
+            }
+          }
+        ],
+        "requiredArtifacts": [],
+        "allArtifacts": []
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveTargetManifestTask",
+          "name": "resolveTargetManifest",
+          "startTime": 1794555887278,
+          "endTime": 1794555887469,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolvePatchSourceManifestTask",
+          "name": "resolvePatchSourceManifest",
+          "startTime": 1794555887536,
+          "endTime": 1794555887680,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PatchManifestTask",
+          "name": "patchManifest",
+          "startTime": 1794555887752,
+          "endTime": 1794555889108,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorPatch",
+          "startTime": 1794555889166,
+          "endTime": 1794555894736,
+          "status": "TERMINAL",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794555887135,
+  "endTime": 1794555894914,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "5f88d5e1-f74b-4264-a557-485f34ecc4f6",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

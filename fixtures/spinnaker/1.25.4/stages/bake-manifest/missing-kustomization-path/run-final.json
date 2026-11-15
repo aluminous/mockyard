@@ -1,0 +1,120 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79YQ6NC14WRS6BACB37HX3R",
+  "application": "refapp",
+  "name": "bake-missing",
+  "buildTime": 1794556795564,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79YQ6NCZYVSF4MMP482A1V4",
+      "refId": "1",
+      "type": "bakeManifest",
+      "name": "Bake missing path",
+      "startTime": 1794556795777,
+      "endTime": 1794556799363,
+      "status": "TERMINAL",
+      "context": {
+        "expectedArtifacts": [
+          {
+            "usePriorArtifact": false,
+            "displayName": "golden-baked-missing",
+            "useDefaultArtifact": false,
+            "defaultArtifact": {},
+            "id": "golden-baked-missing-id",
+            "matchArtifact": {
+              "customKind": false,
+              "name": "golden-baked-missing",
+              "artifactAccount": "embedded-artifact",
+              "type": "embedded/base64"
+            }
+          }
+        ],
+        "exception": {
+          "exceptionType": "RetrofitError",
+          "shouldRetry": false,
+          "details": {
+            "responseBody": "{\"timestamp\":\"2026-11-13T07:59:59.173+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"Bake failed: Error: error creating new loader with git: uri looks like abs path: /tmp/rosco-5606232044604484933/kustomize/nope, dir: evalsymlink failure on '/tmp/rosco-5606232044604484933/kustomize/nope' : lstat /tmp/rosco-5606232044604484933/kustomize/nope: no such file or directory, get: invalid source string: /tmp/rosco-5606232044604484933/kustomize/nope\\n\"}",
+            "kind": "HTTP",
+            "error": "Internal Server Error",
+            "errors": [
+              "Bake failed: Error: error creating new loader with git: uri looks like abs path: /tmp/rosco-5606232044604484933/kustomize/nope, dir: evalsymlink failure on '/tmp/rosco-5606232044604484933/kustomize/nope' : lstat /tmp/rosco-5606232044604484933/kustomize/nope: no such file or directory, get: invalid source string: /tmp/rosco-5606232044604484933/kustomize/nope\n"
+            ],
+            "url": "http://rosco-proxy.golden.svc.cluster.local:8080/api/v2/manifest/bake/KUSTOMIZE",
+            "status": 500
+          },
+          "operation": "createBake",
+          "timestamp": 1794556799249
+        },
+        "outputName": "golden-baked-missing",
+        "kustomizeFilePath": "kustomize/nope/kustomization.yaml",
+        "templateRenderer": "KUSTOMIZE",
+        "inputArtifact": {
+          "artifact": {
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+            "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+            "artifactAccount": "gitea",
+            "type": "git/repo",
+            "version": "b36fc3f4154a9e56df97b9d1c25210a3e86987ef"
+          },
+          "account": "gitea"
+        }
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.bakery.tasks.manifests.CreateBakeManifestTask",
+          "name": "createBake",
+          "startTime": 1794556795834,
+          "endTime": 1794556799286,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794556795711,
+  "endTime": 1794556799437,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "da3604f4-60af-45d6-821c-406c583907d3",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

@@ -1,0 +1,44 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: one complete, unmodified sink request (raw bodyText) for event type orca:task:starting on the plain endpoint; smallest such request in reference/run1-echo-events.json",
+  "source": "reference/run1-echo-events.json",
+  "request": {
+    "seq": 230,
+    "receivedAt": 1794503442.5140035,
+    "receivedAtIso": "2026-11-12T17:10:42.514+00:00",
+    "client": "10.244.0.27",
+    "httpVersion": "HTTP/1.1",
+    "method": "POST",
+    "path": "/echo/plain/",
+    "query": "",
+    "headers": [
+      [
+        "Content-Type",
+        "application/json; charset=UTF-8"
+      ],
+      [
+        "Content-Length",
+        "4571"
+      ],
+      [
+        "Host",
+        "golden-sink.golden.svc.cluster.local:8080"
+      ],
+      [
+        "Connection",
+        "Keep-Alive"
+      ],
+      [
+        "Accept-Encoding",
+        "gzip"
+      ],
+      [
+        "User-Agent",
+        "okhttp/3.14.9"
+      ]
+    ],
+    "bodyText": "{\"details\":{\"source\":\"orca\",\"type\":\"orca:task:starting\",\"created\":\"1794503442507\",\"application\":\"refapp\",\"requestHeaders\":{}},\"content\":{\"standalone\":false,\"canceled\":false,\"context\":{\"failOnFailedExpressions\":false,\"method\":\"POST\",\"payload\":{\"requester\":\"alice\",\"executionId\":\"01M78BTZWKMJKNHHRNNJ44JWDV\",\"manifestRef\":\"892a4f94b2579cfce64d91faa27ddf51138376fd\",\"application\":\"refapp\",\"release\":\"r-001\",\"namespace\":\"golden-ref\",\"triggerUser\":\"golden-capture\",\"accounts\":[\"target-a\",\"target-b\"]},\"statusUrlResolution\":\"getMethod\",\"waitForCompletion\":false,\"url\":\"http://golden-sink.golden.svc.cluster.local:8080/hook/reference\",\"notifications\":[],\"customHeaders\":{\"X-Golden-Static\":\"static-value\",\"X-Golden-Release\":\"r-001\"}},\"startTime\":1794503442456,\"executionId\":\"01M78BTZWKMJKNHHRNNJ44JWDV\",\"stageId\":\"01M78BTZWKJZT99JZ62EP7M40R\",\"isSynthetic\":false,\"name\":\"Notify callback\",\"taskName\":\"webhook.createWebhook\",\"execution\":{\"type\":\"PIPELINE\",\"id\":\"01M78BTZWKMJKNHHRNNJ44JWDV\",\"application\":\"refapp\",\"name\":\"ref-parallel\",\"buildTime\":1794503442324,\"canceled\":false,\"limitConcurrent\":false,\"keepWaitingPipelines\":false,\"stages\":[{\"id\":\"01M78BTZWMB3BRCA9932JB41DA\",\"refId\":\"deployA\",\"type\":\"deployManifest\",\"name\":\"Deploy to account A\",\"status\":\"NOT_STARTED\",\"context\":{\"namespaceOverride\":\"golden-ref\",\"manifestArtifact\":{\"reference\":\"http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/892a4f94b2579cfce64d91faa27ddf51138376fd/manifests/rollout.yaml\",\"name\":\"manifests/rollout.yaml\",\"artifactAccount\":\"no-auth-http-account\",\"type\":\"http/file\",\"version\":\"892a4f94b2579cfce64d91faa27ddf51138376fd\"},\"cloudProvider\":\"kubernetes\",\"trafficManagement\":{\"options\":{\"enableTraffic\":false,\"services\":[]},\"enabled\":false},\"moniker\":{\"app\":\"refapp\"},\"source\":\"artifact\",\"manifestArtifactAccount\":\"no-auth-http-account\",\"notifications\":[],\"account\":\"target-a\",\"skipExpressionEvaluation\":true},\"outputs\":{},\"tasks\":[],\"requisiteStageRefIds\":[\"webhook\"]},{\"id\":\"01M78BTZWMNGYE3C492ET1GKSB\",\"refId\":\"deployB\",\"type\":\"deployManifest\",\"name\":\"Deploy to account B\",\"status\":\"NOT_STARTED\",\"context\":{\"namespaceOverride\":\"golden-ref-b\",\"manifestArtifact\":{\"reference\":\"http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/892a4f94b2579cfce64d91faa27ddf51138376fd/manifests/rollout.yaml\",\"name\":\"manifests/rollout.yaml\",\"artifactAccount\":\"no-auth-http-account\",\"type\":\"http/file\",\"version\":\"892a4f94b2579cfce64d91faa27ddf51138376fd\"},\"cloudProvider\":\"kubernetes\",\"trafficManagement\":{\"options\":{\"enableTraffic\":false,\"services\":[]},\"enabled\":false},\"moniker\":{\"app\":\"refapp\"},\"source\":\"artifact\",\"manifestArtifactAccount\":\"no-auth-http-account\",\"notifications\":[],\"account\":\"target-b\",\"skipExpressionEvaluation\":true},\"outputs\":{},\"tasks\":[],\"requisiteStageRefIds\":[\"webhook\"]},{\"id\":\"01M78BTZWKJZT99JZ62EP7M40R\",\"refId\":\"webhook\",\"type\":\"webhook\",\"name\":\"Notify callback\",\"startTime\":1794503442456,\"status\":\"RUNNING\",\"context\":{\"failOnFailedExpressions\":false,\"method\":\"POST\",\"payload\":{\"requester\":\"alice\",\"executionId\":\"01M78BTZWKMJKNHHRNNJ44JWDV\",\"manifestRef\":\"892a4f94b2579cfce64d91faa27ddf51138376fd\",\"application\":\"refapp\",\"release\":\"r-001\",\"namespace\":\"golden-ref\",\"triggerUser\":\"golden-capture\",\"accounts\":[\"target-a\",\"target-b\"]},\"statusUrlResolution\":\"getMethod\",\"waitForCompletion\":false,\"url\":\"http://golden-sink.golden.svc.cluster.local:8080/hook/reference\",\"notifications\":[],\"customHeaders\":{\"X-Golden-Static\":\"static-value\",\"X-Golden-Release\":\"r-001\"}},\"outputs\":{},\"tasks\":[{\"id\":\"1\",\"implementingClass\":\"com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask\",\"name\":\"createWebhook\",\"startTime\":1794503442495,\"status\":\"RUNNING\",\"stageStart\":true,\"stageEnd\":true,\"loopStart\":false,\"loopEnd\":false}],\"requisiteStageRefIds\":[]}],\"startTime\":1794503442390,\"status\":\"RUNNING\",\"authentication\":{\"user\":\"anonymous\",\"allowedAccounts\":[\"target-b\",\"target-a\"]},\"origin\":\"api\",\"trigger\":{\"other\":{\"type\":\"manual\",\"user\":\"golden-capture\",\"parameters\":{\"requester\":\"alice\",\"releaseId\":\"r-001\"},\"artifacts\":[],\"notifications\":[],\"rebake\":false,\"dryRun\":false,\"strategy\":false,\"resolvedExpectedArtifacts\":[],\"expectedArtifacts\":[]},\"resolvedExpectedArtifacts\":[],\"type\":\"manual\",\"user\":\"golden-capture\",\"parameters\":{\"requester\":\"alice\",\"releaseId\":\"r-001\"},\"artifacts\":[],\"notifications\":[],\"strategy\":false,\"dryRun\":false,\"rebake\":false},\"pipelineConfigId\":\"76434fe2-8310-4b4c-ba91-14777786c2a6\",\"notifications\":[],\"initialConfig\":{},\"systemNotifications\":[]}},\"eventId\":\"e2bf5911-a615-49ee-8ba9-14cb706ebb9b\"}",
+    "bodyIsJson": true,
+    "responseMode": "ok",
+    "responseStatus": 200
+  }
+}

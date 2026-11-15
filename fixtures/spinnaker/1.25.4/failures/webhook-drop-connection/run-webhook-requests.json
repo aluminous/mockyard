@@ -1,0 +1,58 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: only requests to this case's webhook path(s) ['/hook/drop'] are kept; 0 requests from other executions in the same time window were dropped (raw: pocs/golden/out/raw/<path>.gz)",
+  "note": "raw requests received by the sink for webhook stages, arrival order",
+  "requests": [
+    {
+      "seq": 3984,
+      "receivedAt": 1794505832.0472937,
+      "receivedAtIso": "2026-11-12T17:50:32.047+00:00",
+      "client": "10.244.0.29",
+      "httpVersion": "HTTP/1.1",
+      "method": "POST",
+      "path": "/hook/drop",
+      "query": "",
+      "headers": [
+        [
+          "Accept",
+          "application/json, application/cbor, application/*+json, text/plain, */*"
+        ],
+        [
+          "X-Golden-Case",
+          "Dropped webhook"
+        ],
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Content-Length",
+          "64"
+        ],
+        [
+          "Host",
+          "golden-sink.golden.svc.cluster.local:8080"
+        ],
+        [
+          "Connection",
+          "Keep-Alive"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ],
+        [
+          "User-Agent",
+          "okhttp/3.14.9"
+        ]
+      ],
+      "bodyText": "{\"release\":\"r-webhook-drop-connection\",\"case\":\"Dropped webhook\"}",
+      "bodyIsJson": true,
+      "responseMode": "drop",
+      "responseStatus": null,
+      "bodyJson": {
+        "release": "r-webhook-drop-connection",
+        "case": "Dropped webhook"
+      }
+    }
+  ]
+}

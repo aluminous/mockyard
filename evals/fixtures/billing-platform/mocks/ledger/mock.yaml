@@ -1,0 +1,8 @@
+name: ledger
+hostnames: [ledger.billing.test]
+description: The general ledger; billing-api and the invoice worker post entries to it.
+client_calls:
+  - method: POST
+    path: /v1/entries
+    source: recorded
+    note: one entry per invoice

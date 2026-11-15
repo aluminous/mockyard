@@ -1,0 +1,337 @@
+{
+  "note": null,
+  "startedAt": "2026-11-12T17:06:16.254+00:00",
+  "elapsedMs": 1376.5,
+  "request": {
+    "method": "POST",
+    "path": "/v2/pipelineTemplates/plan",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:62739"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "660"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "schema": "v2",
+      "application": "refapp",
+      "name": "ref-api",
+      "template": {
+        "artifactAccount": "front50ArtifactCredentials",
+        "reference": "spinnaker://golden-reference",
+        "type": "front50/pipelineTemplate"
+      },
+      "variables": {
+        "manifestRepoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests",
+        "manifestRef": "a9052384fc3d7e2a2261ce1e89d612618110ca7c",
+        "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/ok",
+        "accountA": "target-a",
+        "accountB": "target-b",
+        "namespace": "golden-ref"
+      },
+      "exclude": [],
+      "triggers": [],
+      "parameterConfig": [],
+      "notifications": [],
+      "stages": [],
+      "type": "templatedPipeline",
+      "limitConcurrent": false,
+      "keepWaitingPipelines": false
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "8e50b551-ea4a-4e31-a1e2-573f9a43a834"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:06:17 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "expressionEvaluationSummary": {
+        "parameters.releaseId": [
+          {
+            "description": "Failed to evaluate [release] : parameters.releaseId not found",
+            "timestamp": 1794503177467,
+            "level": "INFO"
+          },
+          {
+            "description": "Failed to evaluate [X-Golden-Release] : parameters.releaseId not found",
+            "timestamp": 1794503177476,
+            "level": "INFO"
+          }
+        ],
+        "execution.application": [
+          {
+            "description": "Failed to evaluate [application] EL1007E: Property or field 'application' cannot be found on null",
+            "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+            "timestamp": 1794503177460,
+            "level": "ERROR"
+          }
+        ],
+        "execution.id": [
+          {
+            "description": "Failed to evaluate [executionId] EL1007E: Property or field 'id' cannot be found on null",
+            "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+            "timestamp": 1794503177464,
+            "level": "ERROR"
+          }
+        ],
+        "trigger.user": [
+          {
+            "description": "Failed to evaluate [triggerUser] EL1007E: Property or field 'user' cannot be found on null",
+            "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+            "timestamp": 1794503177472,
+            "level": "ERROR"
+          }
+        ],
+        "parameters.requester": [
+          {
+            "description": "Failed to evaluate [requester] : parameters.requester not found",
+            "timestamp": 1794503177469,
+            "level": "INFO"
+          }
+        ]
+      },
+      "application": "refapp",
+      "parameterConfig": [
+        {
+          "default": "",
+          "pinned": false,
+          "inherited": true,
+          "name": "releaseId",
+          "options": [],
+          "description": "Release identifier",
+          "label": "Release",
+          "hasOptions": false,
+          "required": true
+        },
+        {
+          "default": "nobody",
+          "pinned": false,
+          "inherited": true,
+          "name": "requester",
+          "options": [],
+          "description": "Who asked",
+          "label": "",
+          "hasOptions": false,
+          "required": false
+        }
+      ],
+      "stages": [
+        {
+          "method": "POST",
+          "statusUrlResolution": "getMethod",
+          "waitForCompletion": false,
+          "type": "webhook",
+          "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/ok",
+          "requisiteStageRefIds": [],
+          "failOnFailedExpressions": false,
+          "payload": {
+            "requester": "${ parameters.requester }",
+            "executionId": "${ execution.id }",
+            "manifestRef": "a9052384fc3d7e2a2261ce1e89d612618110ca7c",
+            "application": "${ execution.application }",
+            "release": "${ parameters.releaseId }",
+            "namespace": "golden-ref",
+            "triggerUser": "${ trigger.user }",
+            "accounts": [
+              "target-a",
+              "target-b"
+            ]
+          },
+          "name": "Notify callback",
+          "refId": "webhook",
+          "notifications": [],
+          "customHeaders": {
+            "X-Golden-Static": "static-value",
+            "X-Golden-Release": "${ parameters.releaseId }"
+          }
+        },
+        {
+          "namespaceOverride": "golden-ref-b",
+          "manifestArtifact": {
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/a9052384fc3d7e2a2261ce1e89d612618110ca7c/manifests/rollout.yaml",
+            "name": "manifests/rollout.yaml",
+            "artifactAccount": "no-auth-http-account",
+            "type": "http/file",
+            "version": "a9052384fc3d7e2a2261ce1e89d612618110ca7c"
+          },
+          "moniker": {
+            "app": "refapp"
+          },
+          "source": "artifact",
+          "type": "deployManifest",
+          "requisiteStageRefIds": [
+            "webhook"
+          ],
+          "cloudProvider": "kubernetes",
+          "name": "Deploy to account B",
+          "trafficManagement": {
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            },
+            "enabled": false
+          },
+          "refId": "deployB",
+          "manifestArtifactAccount": "no-auth-http-account",
+          "notifications": [],
+          "account": "target-b",
+          "skipExpressionEvaluation": true
+        },
+        {
+          "namespaceOverride": "golden-ref",
+          "manifestArtifact": {
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/a9052384fc3d7e2a2261ce1e89d612618110ca7c/manifests/rollout.yaml",
+            "name": "manifests/rollout.yaml",
+            "artifactAccount": "no-auth-http-account",
+            "type": "http/file",
+            "version": "a9052384fc3d7e2a2261ce1e89d612618110ca7c"
+          },
+          "moniker": {
+            "app": "refapp"
+          },
+          "source": "artifact",
+          "type": "deployManifest",
+          "requisiteStageRefIds": [
+            "webhook"
+          ],
+          "cloudProvider": "kubernetes",
+          "name": "Deploy to account A",
+          "trafficManagement": {
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            },
+            "enabled": false
+          },
+          "refId": "deployA",
+          "manifestArtifactAccount": "no-auth-http-account",
+          "notifications": [],
+          "account": "target-a",
+          "skipExpressionEvaluation": true
+        }
+      ],
+      "name": "ref-api",
+      "id": "unknown",
+      "source": {
+        "type": "templatedPipeline",
+        "version": "v2"
+      },
+      "triggers": [],
+      "notifications": [],
+      "templateVariables": {
+        "manifestRef": "a9052384fc3d7e2a2261ce1e89d612618110ca7c",
+        "accountB": "target-b",
+        "namespace": "golden-ref",
+        "accountA": "target-a",
+        "manifestRepoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests",
+        "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/ok",
+        "manifestPath": "manifests/rollout.yaml"
+      }
+    }
+  }
+}

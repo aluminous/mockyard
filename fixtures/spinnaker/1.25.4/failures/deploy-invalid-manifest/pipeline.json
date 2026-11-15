@@ -1,0 +1,49 @@
+{
+  "application": "refapp",
+  "name": "fail-deploy-invalid-manifest",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Deploy invalid",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "text",
+      "manifests": [
+        {
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "metadata": {
+            "name": "golden-invalid",
+            "namespace": "golden-fail"
+          },
+          "spec": {
+            "replicas": "two",
+            "template": {
+              "spec": {
+                "containers": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

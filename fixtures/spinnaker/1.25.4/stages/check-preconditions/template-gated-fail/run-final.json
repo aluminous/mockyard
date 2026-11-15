@@ -1,0 +1,214 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79XD66VEB7PH47D6QX2GJA1",
+  "application": "refapp",
+  "name": "pre-template-gated",
+  "buildTime": 1794555418853,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79XD674M0XB7DHSQ0M4RCR9",
+      "refId": "deployA",
+      "type": "deployManifest",
+      "name": "Deploy to account A",
+      "status": "NOT_STARTED",
+      "context": {
+        "cloudProvider": "kubernetes",
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-gated",
+              "namespace": "golden-pre-t"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "allowed": "false"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "text",
+        "notifications": [],
+        "account": "target-a",
+        "skipExpressionEvaluation": false
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "gate"
+      ]
+    },
+    {
+      "id": "01M79XD67450KETER3QY9SASM6",
+      "refId": "deployB",
+      "type": "deployManifest",
+      "name": "Deploy to account B",
+      "status": "NOT_STARTED",
+      "context": {
+        "cloudProvider": "kubernetes",
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-gated",
+              "namespace": "golden-pre-t-b"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "allowed": "false"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "text",
+        "notifications": [],
+        "account": "target-b",
+        "skipExpressionEvaluation": false
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "gate"
+      ]
+    },
+    {
+      "id": "01M79XD6YH29RGJG7RHGM8DQP8",
+      "refId": "gate<1",
+      "type": "checkPreconditions",
+      "name": "Check precondition (expression)",
+      "startTime": 1794555419702,
+      "endTime": 1794555420173,
+      "status": "TERMINAL",
+      "context": {
+        "preconditionType": "expression",
+        "context": {
+          "expression": "parameters.allow == 'true'",
+          "failureMessage": "deploys are not allowed",
+          "expressionResult": "false"
+        },
+        "failPipeline": true,
+        "type": "checkPreconditions",
+        "notifications": []
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.ExpressionPreconditionTask",
+          "name": "checkPrecondition",
+          "startTime": 1794555419849,
+          "endTime": 1794555420092,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "syntheticStageOwner": "STAGE_BEFORE",
+      "parentStageId": "01M79XD671Q6QFJFW0XHZ63B1A",
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79XD671Q6QFJFW0XHZ63B1A",
+      "refId": "gate",
+      "type": "checkPreconditions",
+      "name": "Gate deploys",
+      "startTime": 1794555419538,
+      "endTime": 1794555420246,
+      "status": "TERMINAL",
+      "context": {
+        "preconditions": [
+          {
+            "context": {
+              "expression": "parameters.allow == 'true'",
+              "failureMessage": "deploys are not allowed"
+            },
+            "failPipeline": true,
+            "type": "expression"
+          }
+        ],
+        "notifications": []
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79XD674NV1X487PVH2TSMD4",
+      "refId": "verify",
+      "type": "checkPreconditions",
+      "name": "Verify deploys",
+      "status": "NOT_STARTED",
+      "context": {
+        "preconditions": [
+          {
+            "context": {
+              "expression": "#stage( #root.execution, 'Deploy to account A').status.toString() == 'SUCCEEDED' && #stage( #root.execution, 'Deploy to account B').status.toString() == 'SUCCEEDED'",
+              "failureMessage": "a deploy did not succeed"
+            },
+            "failPipeline": true,
+            "type": "expression"
+          }
+        ],
+        "notifications": []
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "deployB",
+        "deployA"
+      ]
+    }
+  ],
+  "startTime": 1794555419436,
+  "endTime": 1794555420323,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "allow": "false"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "c8250cf6-144e-4390-bc1e-164899a6117a",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

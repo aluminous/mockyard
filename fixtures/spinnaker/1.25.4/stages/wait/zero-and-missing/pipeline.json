@@ -1,0 +1,26 @@
+{
+  "application": "refapp",
+  "name": "wait-zero",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "wait",
+      "name": "Zero wait",
+      "waitTime": 0
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "No waitTime"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79Y3S2V7GQFZPY72K04K1K4",
+  "application": "refapp",
+  "name": "bake-overlay",
+  "buildTime": 1794556159068,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79Y3S2WA263TS6V4G3WPTG7",
+      "refId": "1",
+      "type": "bakeManifest",
+      "name": "Bake overlay",
+      "startTime": 1794556159246,
+      "endTime": 1794556180229,
+      "status": "TERMINAL",
+      "context": {
+        "expectedArtifacts": [
+          {
+            "usePriorArtifact": false,
+            "displayName": "golden-baked",
+            "useDefaultArtifact": false,
+            "defaultArtifact": {},
+            "id": "golden-baked-id",
+            "matchArtifact": {
+              "customKind": false,
+              "name": "golden-baked",
+              "artifactAccount": "embedded-artifact",
+              "type": "embedded/base64"
+            }
+          }
+        ],
+        "exception": {
+          "exceptionType": "RetrofitError",
+          "shouldRetry": false,
+          "details": {
+            "kind": "NETWORK",
+            "error": "timeout",
+            "errors": []
+          },
+          "operation": "createBake",
+          "timestamp": 1794556180083
+        },
+        "outputName": "golden-baked",
+        "kustomizeFilePath": "kustomize/overlays/test/kustomization.yaml",
+        "templateRenderer": "KUSTOMIZE",
+        "overrides": {
+          "ignored": "kustomize ignores overrides"
+        },
+        "inputArtifact": {
+          "artifact": {
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+            "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+            "artifactAccount": "gitea",
+            "type": "git/repo",
+            "version": "1a7fac380a53e6c50cf60a450c0dcf51630ec137"
+          },
+          "account": "gitea"
+        }
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.bakery.tasks.manifests.CreateBakeManifestTask",
+          "name": "createBake",
+          "startTime": 1794556159306,
+          "endTime": 1794556180158,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79Y3S2W4NKM5756HF4GKHDD",
+      "refId": "2",
+      "type": "deployManifest",
+      "name": "Deploy baked manifest",
+      "status": "NOT_STARTED",
+      "context": {
+        "manifestArtifactId": "golden-baked-id",
+        "cloudProvider": "kubernetes",
+        "manifests": [],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "manifestArtifactAccount": "embedded-artifact",
+        "account": "target-a",
+        "skipExpressionEvaluation": true
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    },
+    {
+      "id": "01M79Y3S2WB3H346AED59MBEMT",
+      "refId": "3",
+      "type": "evaluateVariables",
+      "name": "Read bake outputs",
+      "status": "NOT_STARTED",
+      "context": {
+        "variables": [
+          {
+            "value": "${#stage('Bake overlay').outputs.artifacts}",
+            "key": "baked_artifacts"
+          },
+          {
+            "value": "${#stage('Bake overlay').outputs.artifacts[0].reference.substring(0, 20)}",
+            "key": "baked_reference_prefix"
+          },
+          {
+            "value": "${#stage('Deploy baked manifest').context['outputs.manifestNamesByNamespace']}",
+            "key": "deployed"
+          }
+        ]
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "2"
+      ]
+    }
+  ],
+  "startTime": 1794556159180,
+  "endTime": 1794556180305,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "905607dd-dc9e-42fb-933c-9860c6231dc7",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

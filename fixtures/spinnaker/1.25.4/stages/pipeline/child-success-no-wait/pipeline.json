@@ -1,0 +1,57 @@
+{
+  "application": "refapp",
+  "name": "parent-child-success-no-wait",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "release",
+      "default": "",
+      "required": false
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "pipeline",
+      "name": "Run child",
+      "application": "refapp",
+      "pipeline": "54f49a27-68a7-4be8-9dc7-eae7d09f48d1",
+      "pipelineParameters": {
+        "release": "${parameters.release}-child",
+        "unused": "static"
+      },
+      "waitForCompletion": false,
+      "failPipeline": true
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "evaluateVariables",
+      "name": "Parent reads child",
+      "variables": [
+        {
+          "key": "child_execution_id",
+          "value": "${#stage('Run child').context.executionId}"
+        },
+        {
+          "key": "child_execution_name",
+          "value": "${#stage('Run child').context.executionName}"
+        },
+        {
+          "key": "child_status",
+          "value": "${#stage('Run child').context.status}"
+        },
+        {
+          "key": "child_outputs",
+          "value": "${#stage('Run child').outputs}"
+        }
+      ]
+    }
+  ]
+}

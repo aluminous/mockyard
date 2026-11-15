@@ -1,0 +1,154 @@
+{
+  "note": null,
+  "startedAt": "2026-11-12T17:06:17.631+00:00",
+  "elapsedMs": 522.4,
+  "request": {
+    "method": "POST",
+    "path": "/v2/pipelineTemplates/plan",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:62739"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "603"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "schema": "v2",
+      "application": "refapp",
+      "name": "ref-api",
+      "template": {
+        "artifactAccount": "front50ArtifactCredentials",
+        "reference": "spinnaker://golden-reference",
+        "type": "front50/pipelineTemplate"
+      },
+      "variables": {
+        "manifestRepoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests",
+        "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/ok",
+        "accountA": "target-a",
+        "accountB": "target-b",
+        "namespace": "golden-ref"
+      },
+      "exclude": [],
+      "triggers": [],
+      "parameterConfig": [],
+      "notifications": [],
+      "stages": [],
+      "type": "templatedPipeline",
+      "limitConcurrent": false,
+      "keepWaitingPipelines": false
+    }
+  },
+  "response": {
+    "status": 400,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "16903666-233b-4d7c-aa54-a8536648f042"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:06:17 GMT"
+      ],
+      [
+        "connection",
+        "close"
+      ]
+    ],
+    "body": {
+      "timestamp": 1794503178142,
+      "status": 400,
+      "error": "Bad Request",
+      "message": "400 ",
+      "body": "{\"timestamp\":1794503178072,\"status\":400,\"error\":\"Bad Request\",\"message\":\"Pipeline template is invalid\",\"errors\":[{\"severity\":\"FATAL\",\"cause\":\"Missing variable values for: manifestRef\",\"message\":\"malformed template configuration\"}]}",
+      "url": "http://spin-orca.spinnaker.svc.cluster.local:8083/v2/pipelineTemplates/plan"
+    }
+  }
+}

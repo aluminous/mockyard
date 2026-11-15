@@ -1,0 +1,16 @@
+# Applied to every prod cluster (target_setup): the namespace orders-api is rolled out to.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: orders
+  labels:
+    istio-injection: enabled
+    orders.corp.example/cluster: ${cluster}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: release-endpoint
+  namespace: orders
+data:
+  url: ${expose.release-api.url}

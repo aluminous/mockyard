@@ -1,0 +1,40 @@
+{
+  "application": "refapp",
+  "name": "patch-missing",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "patchManifest",
+      "name": "Patch missing object",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "location": "golden-patch",
+      "manifestName": "deployment golden-nope",
+      "mode": "static",
+      "app": "refapp",
+      "moniker": {
+        "app": "refapp"
+      },
+      "options": {
+        "mergeStrategy": "strategic",
+        "record": true
+      },
+      "source": "text",
+      "patchBody": [
+        {
+          "metadata": {
+            "labels": {
+              "x": "y"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

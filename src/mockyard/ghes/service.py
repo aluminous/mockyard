@@ -1,0 +1,813 @@
+"""The emulator's model: accounts, repositories, ref changes; journal and domain events.
+
+All state-changing operations go through :class:`GhesService` so that every change produces
+the same reports: a journal event (``ghes.*``) with the repository entity snapshot, and typed
+domain events on :attr:`GhesService.events`.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import copy
+import itertools
+import logging
+import secrets
+import shutil
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from mockyard.ghes.apps import AppsService
+from mockyard.ghes.checks import ChecksService
+from mockyard.ghes.config import GhesConfig
+from mockyard.ghes.domain import (
+    CommitInfo,
+    DomainEventBus,
+    Origin,
+    PersonInfo,
+    Push,
+    RefCreated,
+    RefDeleted,
+    RepoRef,
+    RepositoryCreated,
+    RepositoryDeleted,
+    RepositoryUpdated,
+)
+from mockyard.ghes.gitexec import ZERO_SHA, GitBinary
+from mockyard.ghes.hooks import RefUpdate, install_hooks
+from mockyard.ghes.identity import Authenticator, Identity
+from mockyard.ghes.plumbing import Change, GitRepo, Person, RefConflict, format_iso
+from mockyard.ghes.pulls import PullService
+from mockyard.ghes.repos import RepoMeta, RepoStore, legacy_node_id
+from mockyard.ghes.webhooks import WebhookDispatcher
+from mockyard.runtime import EventSink, entity_path
+
+log = logging.getLogger(__name__)
+
+MAX_PUSH_COMMITS = 2048
+
+
+@dataclass
+class Account:
+    login: str
+    id: int
+    type: str  # "User" | "Organization"
+    name: str | None = None
+    email: str | None = None
+    site_admin: bool = False
+    created_at: str = "2026-01-01T00:00:00Z"
+    description: str | None = None
+    members: list[str] | None = None
+    default_branch: str = "main"
+    app_slug: str | None = None
+
+    @property
+    def node_id(self) -> str:
+        kind = {"User": "User", "Bot": "Bot"}.get(self.type, "Organization")
+        return legacy_node_id(kind, self.id)
+
+
+@dataclass
+class _Counters:
+    repo_id: int = 0
+    unimplemented: int = 0
+    unimplemented_seen: dict[str, int] = field(default_factory=dict)
+    unimplemented_counts: dict[int, int] = field(default_factory=dict)
+
+
+def now_iso() -> str:
+    return format_iso(datetime.now(UTC))
+
+
+class ServiceError(Exception):
+    """Raised by service operations; REST maps ``status`` to a GitHub error body."""
+
+    def __init__(self, status: int, message: str, errors: list[dict[str, Any]] | None = None):
+        super().__init__(message)
+        self.status = status
+        self.message = message
+        self.errors = errors
+
+
+class GhesService:
+    def __init__(
+        self,
+        *,
+        binary: GitBinary,
+        data_dir: Path,
+        sink: EventSink,
+        config: GhesConfig | None = None,
+        seed_root: Path | None = None,
+        clock: Callable[[], str] = now_iso,
+    ) -> None:
+        self.binary = binary
+        self.data_dir = data_dir
+        self.sink = sink
+        self.config = config or GhesConfig()
+        self.seed_root = seed_root
+        self.clock = clock
+        self.store = RepoStore(binary, data_dir)
+        self.events = DomainEventBus()
+        self.accounts: dict[str, Account] = {}
+        self.auth = Authenticator(self.config, {})
+        self._counters = _Counters()
+        self._request_seq = itertools.count(1)
+        self._request_prefix = f"{secrets.randbelow(0xFFFF):04X}"
+        self._reset_lock = asyncio.Lock()
+        self.seeded_shas: dict[str, dict[str, str]] = {}
+        self._cached_snapshots: dict[int, dict[str, Any]] = {}
+        self._pristine_snapshots: dict[int, dict[str, Any]] = {}
+        self._pristine_ready = False
+        self.apps = AppsService(self)
+        self.pulls = PullService(self)
+        self.webhooks = WebhookDispatcher(self)
+        self.checks = ChecksService(self)
+        # Order matters: the dispatcher sees a Push before the PR tracker raises synchronize.
+        self.events.subscribe(self.webhooks.handle)
+        self.events.subscribe(self.pulls.on_push, ["push"])  # type: ignore[arg-type]
+        self.events.subscribe(self.checks.on_push, ["push"])  # type: ignore[arg-type]
+        self._build_accounts()
+
+    # ------------------------------------------------------------------------- accounts
+
+    def _build_accounts(self) -> None:
+        cfg = self.config
+        used = {o.id for o in [*cfg.users, *cfg.organizations] if o.id is not None}
+        counter = itertools.count(1)
+
+        def next_id() -> int:
+            while True:
+                n = next(counter)
+                if n not in used:
+                    used.add(n)
+                    return n
+
+        accounts: dict[str, Account] = {}
+        for u in cfg.users:
+            accounts[u.login.lower()] = Account(
+                u.login,
+                u.id if u.id is not None else next_id(),
+                "User",
+                name=u.name,
+                email=u.email,
+                site_admin=u.site_admin,
+                created_at=u.created_at,
+            )
+        for o in cfg.organizations:
+            accounts[o.login.lower()] = Account(
+                o.login,
+                o.id if o.id is not None else next_id(),
+                "Organization",
+                name=o.name,
+                description=o.description,
+                created_at=o.created_at,
+                members=o.members,
+                default_branch=o.default_branch,
+            )
+        self.apps.configure(self.seed_root)
+        for state in self.apps.apps.values():
+            accounts[state.bot_login.lower()] = Account(
+                state.bot_login,
+                state.bot_id,
+                "Bot",
+                name=state.bot_login,
+                email=f"{state.bot_id}+{state.bot_login}@users.noreply.{cfg.enterprise.hostname}",
+                created_at=state.config.created_at,
+                app_slug=state.slug,
+            )
+            if state.hook_secret:
+                self.sink.register_secret(state.hook_secret)
+        self.accounts = accounts
+        self.auth = Authenticator(
+            cfg, {k: a.id for k, a in accounts.items() if a.type == "User"}, self.apps
+        )
+        for secret in self.auth.secrets():
+            self.sink.register_secret(secret)
+
+    def account(self, login: str) -> Account | None:
+        return self.accounts.get(login.lower())
+
+    def user_by_email(self, email: str) -> Account | None:
+        for a in self.accounts.values():
+            if a.type == "User" and self.email_of(a).lower() == email.lower():
+                return a
+        return None
+
+    def email_of(self, account: Account) -> str:
+        return account.email or f"{account.login}@users.noreply.{self.config.enterprise.hostname}"
+
+    def person_for(self, identity: Identity, date: str | None = None) -> Person:
+        acct = self.account(identity.login) if identity.login else None
+        if acct is None:
+            return Person("ghost", "ghost@mockyard.invalid", date or self.clock())
+        return Person(acct.name or acct.login, self.email_of(acct), date or self.clock())
+
+    def next_request_id(self) -> str:
+        n = next(self._request_seq)
+        return f"{self._request_prefix}:{n:04X}:{n * 7919 % 0xFFFFFF:06X}:{n:06X}:{n:08X}"
+
+    # --------------------------------------------------------------------------- access
+
+    def can_read(self, repo: RepoMeta, identity: Identity) -> bool:
+        if repo.visibility == "public":
+            return True
+        if identity.kind == "installation":
+            return self.apps.identity_covers(identity, repo)
+        if not identity.authenticated:
+            return False
+        if identity.site_admin or (identity.login or "").lower() == repo.owner.lower():
+            return True
+        owner = self.account(repo.owner)
+        if owner and owner.type == "Organization" and owner.members is not None:
+            return (identity.login or "").lower() in {m.lower() for m in owner.members}
+        return True
+
+    def can_write(
+        self, repo: RepoMeta, identity: Identity, permission: str | tuple[str, ...] = "contents"
+    ) -> bool:
+        """Users: anyone who can read. Installations: the repository must be covered by the
+        token and one of ``permission`` granted at ``write``."""
+        if identity.kind == "installation":
+            names = (permission,) if isinstance(permission, str) else permission
+            return self.apps.identity_covers(identity, repo) and any(
+                identity.permission(n) in ("write", "admin") for n in names
+            )
+        return identity.authenticated and self.can_read(repo, identity)
+
+    # ------------------------------------------------------------------- config / reset
+
+    async def apply_config(self, config: GhesConfig, seed_root: Path | None) -> dict[str, Any]:
+        self.config = config
+        self.seed_root = seed_root
+        self._build_accounts()
+        self._pristine_ready = False  # new baseline: seed again from the config
+        await self.reset()
+        self.publish_baseline()
+        return {"users": len(config.users), "repositories": len(config.repositories)}
+
+    async def reset(self) -> None:
+        """Restore exactly the seeded state (repositories, ids, counters). Emits nothing but
+        ``ghes.reset``; call :meth:`publish_baseline` (after an epoch bump) for the entities.
+
+        The first reset after a config change seeds with git and keeps a pristine copy of the
+        bare repositories under ``<data>/pristine/``; later resets copy it back (same bytes,
+        same SHAs, far fewer subprocesses)."""
+        async with self._reset_lock:
+            await asyncio.to_thread(install_hooks, self.store.hooks_dir)
+            await self.webhooks.reset()
+            self.apps.reset()
+            self.pulls.reset()
+            self.checks.reset()
+            await self.store.wipe()
+            self._counters = _Counters()
+            metas: list[RepoMeta] = []
+            for rc in self.config.repositories:
+                owner = self.account(rc.owner)
+                assert owner is not None
+                meta = self._new_meta(
+                    owner, rc.name, rc.visibility or "public", rc.default_branch, rc.created_at
+                )
+                meta.description = rc.description
+                meta.homepage = rc.homepage
+                meta.topics = list(rc.topics)
+                metas.append(meta)
+            pristine = self.data_dir / "pristine"
+            if self._pristine_ready:
+                await asyncio.to_thread(_copy_tree, pristine, self.store.root)
+                for meta in metas:
+                    self.store.register(meta)
+                self._cached_snapshots = copy.deepcopy(self._pristine_snapshots)
+            else:
+                self.seeded_shas = {}
+                for rc, meta in zip(self.config.repositories, metas, strict=True):
+                    await self.store.create(meta)
+                    seed_dir = None
+                    if rc.seed is not None:
+                        if self.seed_root is None:
+                            raise ValueError(
+                                f"{meta.full_name}: seed given but no config directory"
+                            )
+                        seed_dir = self.seed_root / rc.seed
+                    await self.store.seed(
+                        meta, seed_dir, rc.seed_message, rc.branches, rc.created_at
+                    )
+                    refs = await self.store.git(meta).refs()
+                    self.seeded_shas[meta.full_name] = {r.name: r.sha for r in refs}
+                await self.refresh_snapshots()
+                await asyncio.to_thread(_copy_tree, self.store.root, pristine)
+                self._pristine_snapshots = copy.deepcopy(self._cached_snapshots)
+                self._pristine_ready = True
+            self.sink.emit(
+                "ghes.reset",
+                {"repositories": [r.full_name for r in self.store.all()]},
+            )
+
+    def _new_meta(
+        self, owner: Account, name: str, visibility: str, default_branch: str, created_at: str
+    ) -> RepoMeta:
+        self._counters.repo_id += 1
+        return RepoMeta(
+            id=self._counters.repo_id,
+            owner=owner.login,
+            owner_id=owner.id,
+            owner_type="User" if owner.type == "User" else "Organization",
+            name=name,
+            visibility=visibility,
+            default_branch=default_branch,
+            created_at=created_at,
+            updated_at=created_at,
+            pushed_at=created_at,
+        )
+
+    def publish_baseline(self) -> None:
+        """Emit a snapshot of every repository (the reset protocol's baseline step)."""
+        for repo in self.store.all():
+            self.sink.emit(
+                "ghes.repo.baseline",
+                {"repo": repo.full_name},
+                entity=self.repo_entity(repo),
+                state=self._cached_snapshots.get(repo.id) or repo.summary(),
+            )
+
+    async def refresh_snapshots(self) -> None:
+        self._cached_snapshots = {r.id: await self.snapshot(r) for r in self.store.all()}
+
+    # ------------------------------------------------------------------------ snapshots
+
+    @staticmethod
+    def repo_entity(repo: RepoMeta) -> str:
+        return entity_path("ghes", "repos", repo.owner, repo.name)
+
+    async def snapshot(self, repo: RepoMeta) -> dict[str, Any]:
+        refs = await self.store.git(repo).refs()
+        state = repo.summary()
+        state["refs"] = {r.name: r.sha for r in refs}
+        state["branches"] = {
+            r.name[len("refs/heads/") :]: {"sha": r.sha, "subject": r.subject}
+            for r in refs
+            if r.name.startswith("refs/heads/")
+        }
+        state["tags"] = {
+            r.name[len("refs/tags/") :]: {"sha": r.sha, "commit": r.target}
+            for r in refs
+            if r.name.startswith("refs/tags/")
+        }
+        return state
+
+    async def emit_repo(
+        self, kind: str, repo: RepoMeta, data: dict[str, Any], correlation: str | None = None
+    ) -> None:
+        state = await self.snapshot(repo)
+        self._cached_snapshots[repo.id] = state
+        self.sink.emit(
+            kind, data, entity=self.repo_entity(repo), state=state, correlation=correlation
+        )
+
+    # ------------------------------------------------------------------- repositories
+
+    async def create_repo(
+        self,
+        owner: Account,
+        name: str,
+        *,
+        identity: Identity,
+        visibility: str = "public",
+        description: str | None = None,
+        homepage: str | None = None,
+        default_branch: str | None = None,
+        auto_init: bool = False,
+        request_id: str | None = None,
+        origin: Origin = "rest",
+    ) -> RepoMeta:
+        if self.store.get(owner.login, name) is not None:
+            raise ServiceError(
+                422,
+                "Repository creation failed.",
+                [
+                    {
+                        "resource": "Repository",
+                        "code": "custom",
+                        "field": "name",
+                        "message": "name already exists on this account",
+                    }
+                ],
+            )
+        branch = default_branch or owner.default_branch or "main"
+        created = self.clock()
+        meta = self._new_meta(owner, name, visibility, branch, created)
+        meta.description = description
+        meta.homepage = homepage
+        await self.store.create(meta)
+        if auto_init:
+            readme = f"# {name}\n" + (f"{description}\n" if description else "")
+            person = self.person_for(identity)
+            repo = self.store.git(meta)
+            tree = await repo.build_tree(None, [Change("README.md", content=readme.encode())])
+            sha = await repo.commit_tree(tree, [], "Initial commit\n", person, person)
+            await repo.update_ref(f"refs/heads/{branch}", sha, None)
+        ref = RepoRef(meta.id, meta.owner, meta.name)
+        await self.emit_repo(
+            "ghes.repo.created",
+            meta,
+            {"repo": meta.full_name, "actor": identity.to_event(), "request_id": request_id},
+        )
+        await self.events.publish(RepositoryCreated(ref, identity, origin, request_id))
+        if auto_init:
+            sha = await self.store.git(meta).ref_sha(f"refs/heads/{branch}")
+            assert sha is not None
+            async with self.store.lock(meta):
+                await self._after_updates(
+                    meta,
+                    [RefUpdate(f"refs/heads/{branch}", ZERO_SHA, sha)],
+                    identity,
+                    origin,
+                    request_id,
+                )
+        return meta
+
+    async def delete_repo(
+        self, repo: RepoMeta, identity: Identity, request_id: str | None
+    ) -> None:
+        async with self.store.lock(repo):
+            await self.store.delete(repo)
+        self.pulls.drop_repo(repo)
+        self.checks.drop_repo(repo)
+        self._cached_snapshots.pop(repo.id, None)
+        self.sink.emit(
+            "ghes.repo.deleted",
+            {"repo": repo.full_name, "actor": identity.to_event(), "request_id": request_id},
+            entity=self.repo_entity(repo),
+            deleted=True,
+        )
+        await self.events.publish(
+            RepositoryDeleted(RepoRef(repo.id, repo.owner, repo.name), identity, "rest", request_id)
+        )
+
+    async def update_repo(
+        self,
+        repo: RepoMeta,
+        changes: dict[str, Any],
+        identity: Identity,
+        request_id: str | None,
+    ) -> RepoMeta:
+        async with self.store.lock(repo):
+            old_entity = self.repo_entity(repo)
+            applied: dict[str, Any] = {}
+            if "default_branch" in changes and changes["default_branch"] != repo.default_branch:
+                branch = changes["default_branch"]
+                if await self.store.git(repo).ref_sha(f"refs/heads/{branch}") is None:
+                    raise ServiceError(
+                        422,
+                        "Validation Failed",
+                        [
+                            {
+                                "resource": "Repository",
+                                "code": "invalid",
+                                "field": "default_branch",
+                                "message": f"The branch {branch} was not found.",
+                            }
+                        ],
+                    )
+                await self.store.set_head(repo, branch)
+                applied["default_branch"] = {"from": repo.default_branch}
+                repo.default_branch = branch
+            for key in ("description", "homepage", "archived", "has_issues", "has_wiki",
+                        "has_projects"):
+                if key in changes and changes[key] != getattr(repo, key):
+                    applied[key] = {"from": getattr(repo, key)}
+                    setattr(repo, key, changes[key])
+            if "visibility" in changes and changes["visibility"] != repo.visibility:
+                applied["visibility"] = {"from": repo.visibility}
+                repo.visibility = changes["visibility"]
+            renamed = False
+            if "name" in changes and changes["name"] != repo.name:
+                if self.store.get(repo.owner, changes["name"]) is not None:
+                    raise ServiceError(
+                        422,
+                        "Validation Failed",
+                        [
+                            {
+                                "resource": "Repository",
+                                "code": "custom",
+                                "field": "name",
+                                "message": "name already exists on this account",
+                            }
+                        ],
+                    )
+                applied["name"] = {"from": repo.name}
+                await self.store.rename(repo, changes["name"])
+                renamed = True
+            if applied:
+                repo.updated_at = self.clock()
+        if renamed:
+            self.sink.emit(
+                "ghes.repo.renamed",
+                {"from": old_entity, "repo": repo.full_name},
+                entity=old_entity,
+                deleted=True,
+            )
+        if applied:
+            await self.emit_repo(
+                "ghes.repo.updated",
+                repo,
+                {"repo": repo.full_name, "changes": applied, "actor": identity.to_event(),
+                 "request_id": request_id},
+            )
+            await self.events.publish(
+                RepositoryUpdated(
+                    RepoRef(repo.id, repo.owner, repo.name), identity, "rest", request_id,
+                    changes=applied,
+                )
+            )
+        return repo
+
+    # -------------------------------------------------------------------- ref changes
+
+    async def set_ref(
+        self,
+        repo: RepoMeta,
+        ref: str,
+        new: str | None,
+        *,
+        expected_old: str | None,
+        identity: Identity,
+        request_id: str | None,
+        force: bool = True,
+    ) -> RefUpdate:
+        """Create/move (``new``) or delete (``new`` None) one ref, as the REST API does."""
+        git = self.store.git(repo)
+        async with self.store.lock(repo):
+            current = await git.ref_sha(ref)
+            if expected_old is not None and current != expected_old:
+                raise ServiceError(409, "Reference update failed")
+            if new is None:
+                if current is None:
+                    raise ServiceError(422, "Reference does not exist")
+                try:
+                    await git.delete_ref(ref, current)
+                except RefConflict as exc:
+                    raise ServiceError(409, "Reference update failed") from exc
+                update = RefUpdate(ref, current, ZERO_SHA)
+            else:
+                if (
+                    not force
+                    and current is not None
+                    and not await git.is_ancestor(current, new)
+                ):
+                    raise ServiceError(422, "Update is not a fast forward")
+                try:
+                    await git.update_ref(ref, new, current)
+                except RefConflict as exc:
+                    raise ServiceError(409, "Reference update failed") from exc
+                update = RefUpdate(ref, current or ZERO_SHA, new)
+            await self._after_updates(repo, [update], identity, "rest", request_id)
+        return update
+
+    async def commit_changes(
+        self,
+        repo: RepoMeta,
+        branch: str,
+        changes: list[Change],
+        message: str,
+        *,
+        author: Person,
+        committer: Person,
+        identity: Identity,
+        request_id: str | None,
+        check: Callable[[GitRepo, str | None], Any] | None = None,
+    ) -> str:
+        """One commit on ``branch`` (created when the repository is empty), CAS-moved."""
+        git = self.store.git(repo)
+        ref = f"refs/heads/{branch}"
+        async with self.store.lock(repo):
+            parent = await git.ref_sha(ref)
+            if parent is None and not await git.is_empty():
+                raise ServiceError(404, f"Branch {branch} not found")
+            if check is not None:
+                result = check(git, parent)
+                if asyncio.iscoroutine(result):
+                    await result
+            base_tree = (await git.read_commit(parent)).tree if parent else None
+            tree = await git.build_tree(base_tree, changes)
+            msg = message if message.endswith("\n") else message + "\n"
+            sha = await git.commit_tree(tree, [parent] if parent else [], msg, author, committer)
+            try:
+                await git.update_ref(ref, sha, parent)
+            except RefConflict as exc:
+                raise ServiceError(409, f"{ref} was updated concurrently") from exc
+            await self._after_updates(
+                repo, [RefUpdate(ref, parent or ZERO_SHA, sha)], identity, "rest", request_id
+            )
+        return sha
+
+    async def process_push(
+        self,
+        repo: RepoMeta,
+        updates: list[RefUpdate],
+        identity: Identity,
+        request_id: str,
+    ) -> None:
+        """Report ref updates applied by ``git receive-pack`` (from the post-receive hook)."""
+        if not updates:
+            return
+        async with self.store.lock(repo):
+            await self._after_updates(repo, updates, identity, "git", request_id)
+
+    async def _after_updates(
+        self,
+        repo: RepoMeta,
+        updates: list[RefUpdate],
+        identity: Identity,
+        origin: Origin,
+        request_id: str | None,
+    ) -> None:
+        """Compute push details, emit the journal event + entity, publish domain events.
+        Caller holds the repository lock."""
+        git = self.store.git(repo)
+        now = self.clock()
+        repo.pushed_at = now
+        current = {r.name: r.sha for r in await git.refs()}
+        pushed = {u.ref for u in updates}
+        exclude = [sha for name, sha in current.items() if name not in pushed]
+        exclude += [u.old for u in updates if u.old != ZERO_SHA]
+        reports: list[dict[str, Any]] = []
+        domain: list[Any] = []
+        ref_obj = RepoRef(repo.id, repo.owner, repo.name)
+        for u in updates:
+            created = u.old == ZERO_SHA
+            deleted = u.new == ZERO_SHA
+            forced = False
+            commits: list[CommitInfo] = []
+            truncated = False
+            if not deleted:
+                if not created:
+                    forced = not await git.is_ancestor(u.old, u.new)
+                if await git.object_type(u.new) in ("commit", "tag"):
+                    commits, truncated = await self._new_commits(git, u.new, exclude)
+            head = None
+            if not deleted and await git.object_type(u.new) == "commit":
+                head = commits[-1] if commits and commits[-1].sha == u.new else (
+                    (await self._commit_infos(git, [u.new]))[0]
+                )
+            reports.append(
+                {
+                    "ref": u.ref,
+                    "before": u.old,
+                    "after": u.new,
+                    "created": created,
+                    "deleted": deleted,
+                    "forced": forced,
+                    "commits": [c.sha for c in commits],
+                    "commits_truncated": truncated,
+                }
+            )
+            if created:
+                domain.append(RefCreated(ref_obj, identity, origin, request_id, ref=u.ref,
+                                         sha=u.new))
+            if deleted:
+                domain.append(RefDeleted(ref_obj, identity, origin, request_id, ref=u.ref,
+                                         sha=u.old))
+            domain.append(
+                Push(
+                    ref_obj,
+                    identity,
+                    origin,
+                    request_id,
+                    ref=u.ref,
+                    before=u.old,
+                    after=u.new,
+                    created=created,
+                    deleted=deleted,
+                    forced=forced,
+                    commits=tuple(commits),
+                    commits_truncated=truncated,
+                    head_commit=head,
+                )
+            )
+        await self.emit_repo(
+            "ghes.push",
+            repo,
+            {
+                "repo": repo.full_name,
+                "origin": origin,
+                "pusher": identity.to_event(),
+                "request_id": request_id,
+                "updates": reports,
+            },
+            correlation=request_id,
+        )
+        for event in domain:
+            await self.events.publish(event)
+
+    async def _new_commits(
+        self, git: GitRepo, new: str, exclude: list[str]
+    ) -> tuple[list[CommitInfo], bool]:
+        args = [f"--max-count={MAX_PUSH_COMMITS + 1}", new]
+        nots = sorted({e for e in exclude if e != new})
+        if nots:
+            args += ["--not", *nots]
+        shas = await git.rev_list(*args)
+        truncated = len(shas) > MAX_PUSH_COMMITS
+        shas = list(reversed(shas[:MAX_PUSH_COMMITS]))
+        return await self._commit_infos(git, shas), truncated
+
+    async def _commit_infos(self, git: GitRepo, shas: list[str]) -> list[CommitInfo]:
+        if not shas:
+            return []
+        data = await git.read_commits(shas)
+        changes = await self._name_status(git, shas)
+        out = []
+        for c in data:
+            added, removed, modified = changes.get(c.sha, ((), (), ()))
+            out.append(
+                CommitInfo(
+                    c.sha,
+                    c.tree,
+                    c.message,
+                    PersonInfo(c.author.name, c.author.email, c.author.date),
+                    PersonInfo(c.committer.name, c.committer.email, c.committer.date),
+                    added,
+                    removed,
+                    modified,
+                )
+            )
+        return out
+
+    @staticmethod
+    async def _name_status(
+        git: GitRepo, shas: list[str]
+    ) -> dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]]:
+        out = await git.git.run(
+            "diff-tree", "--stdin", "-r", "--root", "--name-status", "-z", "-M",
+            input=("\n".join(shas) + "\n").encode(),
+        )
+        result: dict[str, tuple[list[str], list[str], list[str]]] = {}
+        wanted = set(shas)
+        current: tuple[list[str], list[str], list[str]] | None = None
+        tokens = out.split(b"\0")
+        i = 0
+        while i < len(tokens):
+            tok = tokens[i].decode("utf-8", "surrogateescape").strip("\n")
+            i += 1
+            if not tok:
+                continue
+            if tok in wanted and (current is None or tok not in result):
+                current = result.setdefault(tok, ([], [], []))
+                continue
+            if current is None:
+                continue
+            code = tok[0]
+            if code in "RC":
+                old, new = tokens[i].decode(), tokens[i + 1].decode()
+                i += 2
+                if code == "R":
+                    current[1].append(old)
+                current[0].append(new)
+            else:
+                path = tokens[i].decode("utf-8", "surrogateescape")
+                i += 1
+                {"A": current[0], "D": current[1]}.get(code, current[2]).append(path)
+        return {k: (tuple(a), tuple(r), tuple(m)) for k, (a, r, m) in result.items()}
+
+    # ------------------------------------------------------------------- unimplemented
+
+    def record_unimplemented(
+        self,
+        method: str,
+        path: str,
+        operation_id: str | None,
+        identity: Identity,
+        request_id: str,
+    ) -> int:
+        key = f"{method} {operation_id or path}"
+        seen = self._counters.unimplemented_seen
+        if key not in seen:
+            self._counters.unimplemented += 1
+            seen[key] = self._counters.unimplemented
+        n = seen[key]
+        count = self._counters.unimplemented_counts.get(n, 0) + 1
+        self._counters.unimplemented_counts[n] = count
+        self.sink.emit(
+            "ghes.api.unimplemented",
+            {"method": method, "path": path, "operation_id": operation_id,
+             "request_id": request_id},
+            entity=entity_path("ghes", "unimplemented", n),
+            state={
+                "n": n,
+                "count": count,
+                "method": method,
+                "operation_id": operation_id,
+                "last_path": path,
+                "last_identity": identity.to_event(),
+                "last_request_id": request_id,
+            },
+        )
+        return n
+
+
+def _copy_tree(src: Path, dst: Path) -> None:
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst, symlinks=True)

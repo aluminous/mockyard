@@ -1,0 +1,288 @@
+{
+  "note": "requests Clouddriver sent to the GHES emulator, recorded by ghproxy.py (host side)",
+  "commit": "f7c1e3f1cbea6399b295c096545efa0e0012257b",
+  "requests": [
+    {
+      "receivedAt": 1794506374.36184,
+      "method": "GET",
+      "path": "/api/v3/repos/acme/empty/contents/manifests/rollout.yaml?ref=f7c1e3f1cbea6399b295c096545efa0e0012257b",
+      "headers": [
+        [
+          "Authorization",
+          "token ghp_alice_token_0002"
+        ],
+        [
+          "Accept",
+          "application/vnd.github.v3.raw"
+        ],
+        [
+          "Host",
+          "host.containers.internal:18089"
+        ],
+        [
+          "Connection",
+          "Keep-Alive"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ],
+        [
+          "User-Agent",
+          "okhttp/2.7.5"
+        ]
+      ],
+      "body": "",
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "date",
+            "Thu, 12 Nov 2026 17:59:33 GMT"
+          ],
+          [
+            "server",
+            "GitHub.com"
+          ],
+          [
+            "x-github-enterprise-version",
+            "3.16.0"
+          ],
+          [
+            "x-github-request-id",
+            "2BB0:0006:00B99A:000006:00000006"
+          ],
+          [
+            "x-github-media-type",
+            "github.v3; param=raw"
+          ],
+          [
+            "x-github-api-version-selected",
+            "2022-11-28"
+          ],
+          [
+            "vary",
+            "Accept, Authorization, Cookie, X-GitHub-OTP"
+          ],
+          [
+            "cache-control",
+            "private, max-age=60, s-maxage=60"
+          ],
+          [
+            "x-oauth-scopes",
+            "repo, workflow"
+          ],
+          [
+            "x-accepted-oauth-scopes",
+            ""
+          ],
+          [
+            "x-ratelimit-limit",
+            "5000"
+          ],
+          [
+            "x-ratelimit-remaining",
+            "4998"
+          ],
+          [
+            "x-ratelimit-reset",
+            "1794509974"
+          ],
+          [
+            "x-ratelimit-used",
+            "2"
+          ],
+          [
+            "x-ratelimit-resource",
+            "core"
+          ],
+          [
+            "etag",
+            "W/\"d7f47eb84169a42eef0baafd1cc5f5f739df54ed24964e21799165cc38309a0a\""
+          ],
+          [
+            "content-length",
+            "1778"
+          ],
+          [
+            "content-type",
+            "application/vnd.github.raw"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "apiVersion: argoproj.io/v1alpha1\nkind: Rollout\nmetadata:\n  name: golden-app\n  namespace: golden-gh\n  labels:\n    app.kubernetes.io/name: golden-app\n  annotations:\n    golden.example/revision: gh-1\nspec:\n  replicas: 2\n  revisionHistoryLimit: 2\n  selector:\n    matchLabels:\n      app.kubernetes.io/name: golden-app\n  template:\n    metadata:\n      labels:\n        app.kubernetes.io/name: golden-app\n    spec:\n      containers:\n        - name: app\n          image: docker.io/library/python:3.12-alpine\n          imagePullPolicy: IfNotPresent\n          command: [\"python\", \"-m\", \"http.server\", \"8080\"]\n          ports:\n            - containerPort: 8080\n  strategy:\n    canary:\n      canaryService: golden-app-canary\n      stableService: golden-app-stable\n      trafficRouting:\n        istio:\n          virtualService:\n            name: golden-app\n            routes: [primary]\n      steps:\n        - setWeight: 50\n        - pause: {}\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: golden-app-stable\n  namespace: golden-gh\nspec:\n  selector:\n    app.kubernetes.io/name: golden-app\n  ports:\n    - name: http\n      port: 80\n      targetPort: 8080\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: golden-app-canary\n  namespace: golden-gh\nspec:\n  selector:\n    app.kubernetes.io/name: golden-app\n  ports:\n    - name: http\n      port: 80\n      targetPort: 8080\n---\napiVersion: networking.istio.io/v1beta1\nkind: VirtualService\nmetadata:\n  name: golden-app\n  namespace: golden-gh\nspec:\n  hosts: [golden-app.golden.test]\n  gateways: [harness-system/harness-gateway]\n  http:\n    - name: primary\n      route:\n        - destination: {host: golden-app-stable, port: {number: 80}}\n          weight: 100\n        - destination: {host: golden-app-canary, port: {number: 80}}\n          weight: 0\n"
+      }
+    },
+    {
+      "receivedAt": 1794506374.367338,
+      "method": "GET",
+      "path": "/api/v3/repos/acme/empty/contents/manifests/rollout.yaml?ref=f7c1e3f1cbea6399b295c096545efa0e0012257b",
+      "headers": [
+        [
+          "Authorization",
+          "token ghp_alice_token_0002"
+        ],
+        [
+          "Host",
+          "host.containers.internal:18089"
+        ],
+        [
+          "Connection",
+          "Keep-Alive"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ],
+        [
+          "User-Agent",
+          "okhttp/2.7.5"
+        ]
+      ],
+      "body": "",
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "date",
+            "Thu, 12 Nov 2026 17:59:33 GMT"
+          ],
+          [
+            "server",
+            "GitHub.com"
+          ],
+          [
+            "x-github-enterprise-version",
+            "3.16.0"
+          ],
+          [
+            "x-github-request-id",
+            "2BB0:0005:009AAB:000005:00000005"
+          ],
+          [
+            "x-github-media-type",
+            "github.v3; format=json"
+          ],
+          [
+            "x-github-api-version-selected",
+            "2022-11-28"
+          ],
+          [
+            "vary",
+            "Accept, Authorization, Cookie, X-GitHub-OTP"
+          ],
+          [
+            "cache-control",
+            "private, max-age=60, s-maxage=60"
+          ],
+          [
+            "x-oauth-scopes",
+            "repo, workflow"
+          ],
+          [
+            "x-accepted-oauth-scopes",
+            ""
+          ],
+          [
+            "x-ratelimit-limit",
+            "5000"
+          ],
+          [
+            "x-ratelimit-remaining",
+            "4998"
+          ],
+          [
+            "x-ratelimit-reset",
+            "1794509974"
+          ],
+          [
+            "x-ratelimit-used",
+            "2"
+          ],
+          [
+            "x-ratelimit-resource",
+            "core"
+          ],
+          [
+            "etag",
+            "W/\"23368fb8978f930129677091598001d4d2481967a3d824e8e9ec9b2482a96e47\""
+          ],
+          [
+            "content-length",
+            "3559"
+          ],
+          [
+            "content-type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "{\"type\":\"file\",\"encoding\":\"base64\",\"size\":1778,\"name\":\"rollout.yaml\",\"path\":\"manifests/rollout.yaml\",\"content\":\"YXBpVmVyc2lvbjogYXJnb3Byb2ouaW8vdjFhbHBoYTEKa2luZDogUm9sbG91\\ndAptZXRhZGF0YToKICBuYW1lOiBnb2xkZW4tYXBwCiAgbmFtZXNwYWNlOiBn\\nb2xkZW4tZ2gKICBsYWJlbHM6CiAgICBhcHAua3ViZXJuZXRlcy5pby9uYW1l\\nOiBnb2xkZW4tYXBwCiAgYW5ub3RhdGlvbnM6CiAgICBnb2xkZW4uZXhhbXBs\\nZS9yZXZpc2lvbjogZ2gtMQpzcGVjOgogIHJlcGxpY2FzOiAyCiAgcmV2aXNp\\nb25IaXN0b3J5TGltaXQ6IDIKICBzZWxlY3RvcjoKICAgIG1hdGNoTGFiZWxz\\nOgogICAgICBhcHAua3ViZXJuZXRlcy5pby9uYW1lOiBnb2xkZW4tYXBwCiAg\\ndGVtcGxhdGU6CiAgICBtZXRhZGF0YToKICAgICAgbGFiZWxzOgogICAgICAg\\nIGFwcC5rdWJlcm5ldGVzLmlvL25hbWU6IGdvbGRlbi1hcHAKICAgIHNwZWM6\\nCiAgICAgIGNvbnRhaW5lcnM6CiAgICAgICAgLSBuYW1lOiBhcHAKICAgICAg\\nICAgIGltYWdlOiBkb2NrZXIuaW8vbGlicmFyeS9weXRob246My4xMi1hbHBp\\nbmUKICAgICAgICAgIGltYWdlUHVsbFBvbGljeTogSWZOb3RQcmVzZW50CiAg\\nICAgICAgICBjb21tYW5kOiBbInB5dGhvbiIsICItbSIsICJodHRwLnNlcnZl\\nciIsICI4MDgwIl0KICAgICAgICAgIHBvcnRzOgogICAgICAgICAgICAtIGNv\\nbnRhaW5lclBvcnQ6IDgwODAKICBzdHJhdGVneToKICAgIGNhbmFyeToKICAg\\nICAgY2FuYXJ5U2VydmljZTogZ29sZGVuLWFwcC1jYW5hcnkKICAgICAgc3Rh\\nYmxlU2VydmljZTogZ29sZGVuLWFwcC1zdGFibGUKICAgICAgdHJhZmZpY1Jv\\ndXRpbmc6CiAgICAgICAgaXN0aW86CiAgICAgICAgICB2aXJ0dWFsU2Vydmlj\\nZToKICAgICAgICAgICAgbmFtZTogZ29sZGVuLWFwcAogICAgICAgICAgICBy\\nb3V0ZXM6IFtwcmltYXJ5XQogICAgICBzdGVwczoKICAgICAgICAtIHNldFdl\\naWdodDogNTAKICAgICAgICAtIHBhdXNlOiB7fQotLS0KYXBpVmVyc2lvbjog\\ndjEKa2luZDogU2VydmljZQptZXRhZGF0YToKICBuYW1lOiBnb2xkZW4tYXBw\\nLXN0YWJsZQogIG5hbWVzcGFjZTogZ29sZGVuLWdoCnNwZWM6CiAgc2VsZWN0\\nb3I6CiAgICBhcHAua3ViZXJuZXRlcy5pby9uYW1lOiBnb2xkZW4tYXBwCiAg\\ncG9ydHM6CiAgICAtIG5hbWU6IGh0dHAKICAgICAgcG9ydDogODAKICAgICAg\\ndGFyZ2V0UG9ydDogODA4MAotLS0KYXBpVmVyc2lvbjogdjEKa2luZDogU2Vy\\ndmljZQptZXRhZGF0YToKICBuYW1lOiBnb2xkZW4tYXBwLWNhbmFyeQogIG5h\\nbWVzcGFjZTogZ29sZGVuLWdoCnNwZWM6CiAgc2VsZWN0b3I6CiAgICBhcHAu\\na3ViZXJuZXRlcy5pby9uYW1lOiBnb2xkZW4tYXBwCiAgcG9ydHM6CiAgICAt\\nIG5hbWU6IGh0dHAKICAgICAgcG9ydDogODAKICAgICAgdGFyZ2V0UG9ydDog\\nODA4MAotLS0KYXBpVmVyc2lvbjogbmV0d29ya2luZy5pc3Rpby5pby92MWJl\\ndGExCmtpbmQ6IFZpcnR1YWxTZXJ2aWNlCm1ldGFkYXRhOgogIG5hbWU6IGdv\\nbGRlbi1hcHAKICBuYW1lc3BhY2U6IGdvbGRlbi1naApzcGVjOgogIGhvc3Rz\\nOiBbZ29sZGVuLWFwcC5nb2xkZW4udGVzdF0KICBnYXRld2F5czogW2hhcm5l\\nc3Mtc3lzdGVtL2hhcm5lc3MtZ2F0ZXdheV0KICBodHRwOgogICAgLSBuYW1l\\nOiBwcmltYXJ5CiAgICAgIHJvdXRlOgogICAgICAgIC0gZGVzdGluYXRpb246\\nIHtob3N0OiBnb2xkZW4tYXBwLXN0YWJsZSwgcG9ydDoge251bWJlcjogODB9\\nfQogICAgICAgICAgd2VpZ2h0OiAxMDAKICAgICAgICAtIGRlc3RpbmF0aW9u\\nOiB7aG9zdDogZ29sZGVuLWFwcC1jYW5hcnksIHBvcnQ6IHtudW1iZXI6IDgw\\nfX0KICAgICAgICAgIHdlaWdodDogMAo=\\n\",\"sha\":\"1a34cb2ea432b55c229f0a09e8f349679727db44\",\"url\":\"http://host.containers.internal:18089/api/v3/repos/acme/empty/contents/manifests/rollout.yaml?ref=f7c1e3f1cbea6399b295c096545efa0e0012257b\",\"git_url\":\"http://host.containers.internal:18089/api/v3/repos/acme/empty/git/blobs/1a34cb2ea432b55c229f0a09e8f349679727db44\",\"html_url\":\"http://host.containers.internal:18089/acme/empty/blob/f7c1e3f1cbea6399b295c096545efa0e0012257b/manifests/rollout.yaml\",\"download_url\":\"http://host.containers.internal:18089/raw/acme/empty/f7c1e3f1cbea6399b295c096545efa0e0012257b/manifests/rollout.yaml\",\"_links\":{\"self\":\"http://host.containers.internal:18089/api/v3/repos/acme/empty/contents/manifests/rollout.yaml?ref=f7c1e3f1cbea6399b295c096545efa0e0012257b\",\"git\":\"http://host.containers.internal:18089/api/v3/repos/acme/empty/git/blobs/1a34cb2ea432b55c229f0a09e8f349679727db44\",\"html\":\"http://host.containers.internal:18089/acme/empty/blob/f7c1e3f1cbea6399b295c096545efa0e0012257b/manifests/rollout.yaml\"}}"
+      }
+    },
+    {
+      "receivedAt": 1794506375.0174668,
+      "method": "GET",
+      "path": "/raw/acme/empty/f7c1e3f1cbea6399b295c096545efa0e0012257b/manifests/rollout.yaml",
+      "headers": [
+        [
+          "Authorization",
+          "token ghp_alice_token_0002"
+        ],
+        [
+          "Host",
+          "host.containers.internal:18089"
+        ],
+        [
+          "Connection",
+          "Keep-Alive"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip"
+        ],
+        [
+          "User-Agent",
+          "okhttp/2.7.5"
+        ]
+      ],
+      "body": "",
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "date",
+            "Thu, 12 Nov 2026 17:59:34 GMT"
+          ],
+          [
+            "x-github-enterprise-version",
+            "3.16.0"
+          ],
+          [
+            "etag",
+            "\"d7f47eb84169a42eef0baafd1cc5f5f739df54ed24964e21799165cc38309a0a\""
+          ],
+          [
+            "content-length",
+            "1778"
+          ],
+          [
+            "content-type",
+            "text/plain; charset=utf-8"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "apiVersion: argoproj.io/v1alpha1\nkind: Rollout\nmetadata:\n  name: golden-app\n  namespace: golden-gh\n  labels:\n    app.kubernetes.io/name: golden-app\n  annotations:\n    golden.example/revision: gh-1\nspec:\n  replicas: 2\n  revisionHistoryLimit: 2\n  selector:\n    matchLabels:\n      app.kubernetes.io/name: golden-app\n  template:\n    metadata:\n      labels:\n        app.kubernetes.io/name: golden-app\n    spec:\n      containers:\n        - name: app\n          image: docker.io/library/python:3.12-alpine\n          imagePullPolicy: IfNotPresent\n          command: [\"python\", \"-m\", \"http.server\", \"8080\"]\n          ports:\n            - containerPort: 8080\n  strategy:\n    canary:\n      canaryService: golden-app-canary\n      stableService: golden-app-stable\n      trafficRouting:\n        istio:\n          virtualService:\n            name: golden-app\n            routes: [primary]\n      steps:\n        - setWeight: 50\n        - pause: {}\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: golden-app-stable\n  namespace: golden-gh\nspec:\n  selector:\n    app.kubernetes.io/name: golden-app\n  ports:\n    - name: http\n      port: 80\n      targetPort: 8080\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: golden-app-canary\n  namespace: golden-gh\nspec:\n  selector:\n    app.kubernetes.io/name: golden-app\n  ports:\n    - name: http\n      port: 80\n      targetPort: 8080\n---\napiVersion: networking.istio.io/v1beta1\nkind: VirtualService\nmetadata:\n  name: golden-app\n  namespace: golden-gh\nspec:\n  hosts: [golden-app.golden.test]\n  gateways: [harness-system/harness-gateway]\n  http:\n    - name: primary\n      route:\n        - destination: {host: golden-app-stable, port: {number: 80}}\n          weight: 100\n        - destination: {host: golden-app-canary, port: {number: 80}}\n          weight: 0\n"
+      }
+    }
+  ]
+}

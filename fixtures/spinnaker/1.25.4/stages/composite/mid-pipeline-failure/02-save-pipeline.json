@@ -1,0 +1,143 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-13T08:02:09.124+00:00",
+  "elapsedMs": 1282.6,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:51610"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "718"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "schema": "v2",
+      "application": "refapp",
+      "name": "legacy-mid-pipeline-failure",
+      "template": {
+        "artifactAccount": "front50ArtifactCredentials",
+        "reference": "spinnaker://golden-legacy",
+        "type": "front50/pipelineTemplate"
+      },
+      "variables": {
+        "repoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+        "commit": "02c2f33e8db7ef4b51c344012c63a81bd42a4800",
+        "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/status/404/composite",
+        "childPipelineId": "98c6f333-d78c-4fed-b79f-f6f596256d55"
+      },
+      "exclude": [],
+      "triggers": [],
+      "parameterConfig": [],
+      "notifications": [],
+      "stages": [],
+      "type": "templatedPipeline",
+      "limitConcurrent": false,
+      "keepWaitingPipelines": false,
+      "id": "0425969e-eaac-45e1-b72b-1ea323c087ee"
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "6300d82e-8d1e-4ae3-b210-97441b1fd9d7"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 08:02:10 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

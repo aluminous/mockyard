@@ -1,0 +1,82 @@
+{
+  "application": "refapp",
+  "name": "pre-stage-status",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "wait",
+      "name": "Wait first",
+      "waitTime": 1
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "checkPreconditions",
+      "name": "Check stage status pass",
+      "preconditions": [
+        {
+          "type": "stageStatus",
+          "context": {
+            "stageName": "Wait first",
+            "stageStatus": "SUCCEEDED"
+          }
+        }
+      ]
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "checkPreconditions",
+      "name": "Check stage status fail",
+      "preconditions": [
+        {
+          "type": "stageStatus",
+          "context": {
+            "stageName": "Wait first",
+            "stageStatus": "TERMINAL"
+          },
+          "failPipeline": false
+        }
+      ]
+    },
+    {
+      "refId": "4",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "checkPreconditions",
+      "name": "Check stage status unknown stage",
+      "preconditions": [
+        {
+          "type": "stageStatus",
+          "context": {
+            "stageName": "No such stage",
+            "stageStatus": "SUCCEEDED"
+          },
+          "failPipeline": false
+        }
+      ]
+    },
+    {
+      "refId": "5",
+      "requisiteStageRefIds": [
+        "2",
+        "3",
+        "4"
+      ],
+      "type": "wait",
+      "name": "After",
+      "waitTime": 1
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schema": "v2",
+  "id": "standin-release",
+  "metadata": {
+    "name": "Stand-in release - webhook then deploy to two accounts",
+    "description": "The stand-in release API's v2 template (shape of pocs/golden/inputs/template-reference.json). The stand-in overrides id with gate.template_id.",
+    "owner": "standin@mockyard.invalid",
+    "scopes": ["global"]
+  },
+  "protect": false,
+  "variables": [
+    {"name": "application", "type": "string", "description": "Spinnaker application"},
+    {"name": "manifestRepoUrl", "type": "string", "description": "GHES web URL of the manifest repository (http://<ghes>/<owner>/<repo>)"},
+    {"name": "manifestRef", "type": "string", "description": "Exact commit of the manifests (the merge commit)"},
+    {"name": "manifestPath", "type": "string", "defaultValue": "manifests/rollout.yaml", "description": "Path of the manifest file"},
+    {"name": "callbackUrl", "type": "string", "description": "The stand-in's webhook-stage URL"},
+    {"name": "accountA", "type": "string", "defaultValue": "target-a", "description": "First Kubernetes account"},
+    {"name": "accountB", "type": "string", "defaultValue": "target-b", "description": "Second Kubernetes account"},
+    {"name": "namespace", "type": "string", "defaultValue": "release-app", "description": "Target namespace"}
+  ],
+  "pipeline": {
+    "keepWaitingPipelines": false,
+    "limitConcurrent": false,
+    "parameterConfig": [
+      {"name": "releaseId", "required": true, "description": "Stand-in release id", "default": "", "hasOptions": false, "label": "Release", "pinned": false, "options": []},
+      {"name": "repo", "required": false, "description": "owner/name", "default": "", "hasOptions": false, "label": "Repository", "pinned": false, "options": []},
+      {"name": "sha", "required": false, "description": "Commit being released", "default": "", "hasOptions": false, "label": "Commit", "pinned": false, "options": []},
+      {"name": "pr", "required": false, "description": "Pull request number", "default": "", "hasOptions": false, "label": "PR", "pinned": false, "options": []}
+    ],
+    "triggers": [],
+    "notifications": [],
+    "stages": [
+      {
+        "refId": "webhook",
+        "requisiteStageRefIds": [],
+        "type": "webhook",
+        "name": "Notify release API",
+        "url": "${ templateVariables.callbackUrl }",
+        "method": "POST",
+        "customHeaders": {"X-Release-Id": "${ parameters.releaseId }"},
+        "payload": {
+          "releaseId": "${ parameters.releaseId }",
+          "repo": "${ parameters.repo }",
+          "sha": "${ parameters.sha }",
+          "manifestRef": "${ templateVariables.manifestRef }",
+          "namespace": "${ templateVariables.namespace }",
+          "accounts": ["${ templateVariables.accountA }", "${ templateVariables.accountB }"],
+          "executionId": "${ execution.id }",
+          "application": "${ execution.application }"
+        },
+        "waitForCompletion": false,
+        "statusUrlResolution": "getMethod",
+        "failOnFailedExpressions": false
+      },
+      {
+        "refId": "gate",
+        "requisiteStageRefIds": ["webhook"],
+        "type": "checkPreconditions",
+        "name": "Check release accepted",
+        "preconditions": [
+          {"type": "expression", "failPipeline": true, "context": {
+            "expression": "#stage('Notify release API').context.webhook.body.accepted == true",
+            "failureMessage": "the release API did not accept the release"}},
+          {"type": "expression", "failPipeline": true, "context": {
+            "expression": "#stage('Notify release API').context.webhook.body.release == parameters.releaseId",
+            "failureMessage": "the release API acknowledged another release"}}
+        ]
+      },
+      {
+        "refId": "deployA",
+        "requisiteStageRefIds": ["gate"],
+        "type": "deployManifest",
+        "name": "Deploy to account A",
+        "account": "${ templateVariables.accountA }",
+        "cloudProvider": "kubernetes",
+        "moniker": {"app": "${ templateVariables.application }"},
+        "source": "artifact",
+        "manifestArtifactAccount": "no-auth-http-account",
+        "manifestArtifact": {
+          "type": "http/file",
+          "name": "${ templateVariables.manifestPath }",
+          "reference": "${ templateVariables.manifestRepoUrl }/raw/${ templateVariables.manifestRef }/${ templateVariables.manifestPath }",
+          "version": "${ templateVariables.manifestRef }",
+          "artifactAccount": "no-auth-http-account"
+        },
+        "skipExpressionEvaluation": true,
+        "trafficManagement": {"enabled": false, "options": {"enableTraffic": false, "services": []}},
+        "namespaceOverride": "${ templateVariables.namespace }"
+      },
+      {
+        "refId": "deployB",
+        "requisiteStageRefIds": ["gate"],
+        "type": "deployManifest",
+        "name": "Deploy to account B",
+        "account": "${ templateVariables.accountB }",
+        "cloudProvider": "kubernetes",
+        "moniker": {"app": "${ templateVariables.application }"},
+        "source": "artifact",
+        "manifestArtifactAccount": "no-auth-http-account",
+        "manifestArtifact": {
+          "type": "http/file",
+          "name": "${ templateVariables.manifestPath }",
+          "reference": "${ templateVariables.manifestRepoUrl }/raw/${ templateVariables.manifestRef }/${ templateVariables.manifestPath }",
+          "version": "${ templateVariables.manifestRef }",
+          "artifactAccount": "no-auth-http-account"
+        },
+        "skipExpressionEvaluation": true,
+        "trafficManagement": {"enabled": false, "options": {"enableTraffic": false, "services": []}},
+        "namespaceOverride": "${ templateVariables.namespace }"
+      }
+    ]
+  }
+}

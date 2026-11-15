@@ -1,0 +1,26 @@
+{
+  "schema": "v2",
+  "application": "refapp",
+  "name": "ref-sequential",
+  "template": {
+    "artifactAccount": "front50ArtifactCredentials",
+    "reference": "spinnaker://golden-reference-seq",
+    "type": "front50/pipelineTemplate"
+  },
+  "variables": {
+    "manifestRepoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests",
+    "manifestRef": "409a2130d03f402c3d5355fb6e4fc075ea25ce83",
+    "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/sequential",
+    "accountA": "target-a",
+    "accountB": "target-b",
+    "namespace": "golden-seq"
+  },
+  "exclude": [],
+  "triggers": [],
+  "parameterConfig": [],
+  "notifications": [],
+  "stages": [],
+  "type": "templatedPipeline",
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false
+}

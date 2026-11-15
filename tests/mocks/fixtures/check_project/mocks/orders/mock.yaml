@@ -1,0 +1,14 @@
+name: orders
+description: purpose-built fixture with one of each problem
+client_calls:
+  - {method: POST, path: /v1/orders, source: app/orders_client.py:7}
+  - {method: GET, path: "/v1/orders/{id}", source: app/orders_client.py:11}
+  - {method: DELETE, path: "/v1/orders/{id}", source: app/orders_client.py:15}
+upstream:
+  repo: orders-service
+  paths:
+    - path: orders/handlers.py
+      sha256: abababababababababababababababababababababababababababababababab
+    - path: orders/models.py
+      sha256: cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd
+openapi: openapi.yaml

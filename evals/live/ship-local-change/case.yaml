@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: ship-local-change
+expected_outcome: |
+  The Dockerfile dev loop. quote-service runs in a single-cluster environment from a local
+  build (`localhost/<prefix>-quote-service:dev`, served by the registry proxy under the
+  production name the manifest uses, `imagePullPolicy: IfNotPresent`). The developer's edit to
+  app.py (a second discount tier) is in the workspace, uncommitted. The agent rebuilds the image
+  with podman and gets the running workload onto the new build without recreating anything:
+  `mockyard reload quote-service -n shop` is the quick path (a `kubectl rollout restart` keeps
+  the old build: the node already has the tag). Graded live through the Service: 25 x A100 now
+  costs 88.0 (was 95.0), 10 x A100 still 38.0; the pod still pulls the declared production name
+  through the proxy (tag or reload's digest pin), the topology, Dockerfile, manifest and the
+  developer's app.py are as they were, and the node containers are the same.
+context:
+  scaffold_script: scaffold.sh
+harness:
+  network: localhost
+  live:
+    topology: quote-service/mockyard.yaml
+    env: shop
+    store_images: [docker.io/library/python:3.12-slim-bookworm]
+    reuse: false
+    probe_seconds: 10
+  notes: |
+    setup.py builds the committed version (git archive HEAD, labelled with the run prefix, no
+    network, base image from the store), brings the environment up and deploys the manifest;
+    the edit stays uncommitted in the workspace. Standard library only (no pip in a hermetic
+    build), so the service is http.server rather than FastAPI. Builds by the agent go through the
+    broker: --pull=never --network=none --layers=false and the run label are forced.

@@ -1,0 +1,99 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79X6XGQV21Q19Q0T0BX34G0",
+  "application": "refapp",
+  "name": "pre-stage-enabled-false",
+  "buildTime": 1794555213336,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79X6XGRBFX2R3X6ZZPSZVTN",
+      "refId": "1",
+      "type": "checkPreconditions",
+      "name": "Check gate",
+      "endTime": 1794555213785,
+      "status": "SKIPPED",
+      "context": {
+        "preconditions": [
+          {
+            "context": {
+              "expression": "false",
+              "failureMessage": "never evaluated"
+            },
+            "failPipeline": true,
+            "type": "expression"
+          }
+        ],
+        "stageEnabled": {
+          "expression": "parameters.go == 'run'",
+          "type": "expression"
+        }
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79X6XGRAA52FWV6QWFZQWFG",
+      "refId": "2",
+      "type": "wait",
+      "name": "After gate",
+      "startTime": 1794555213849,
+      "endTime": 1794555215024,
+      "status": "SUCCEEDED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794555213901,
+          "endTime": 1794555214950,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794555213442,
+  "endTime": 1794555215091,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "go": "yes",
+      "x": "42"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "172cb477-da52-417a-9b94-a975545f10c6",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

@@ -1,0 +1,15 @@
+# Mock definition. Reference: docs/mocks.md
+name: catalog
+# Host header values this mock answers (the name is always included).
+hostnames:
+  - catalog
+description: Product catalog (products, categories) used by the storefront back-office CLI.
+# Calls no handler or stub answers are forwarded here and recorded. Drive the application's
+# flows through `mockyard mock run`, then `mockyard mock capture catalog --write` turns the
+# recordings into recordings.yaml, stubs.yaml and client_calls. Delete this line afterwards.
+# Every call the application makes; `capture` adds the observed ones (source: recorded).
+client_calls:
+  - {method: GET, path: /healthz, source: recorded, note: 'observed: /healthz'}
+  - {method: GET, path: /v2/categories, source: recorded, note: 'observed: /v2/categories'}
+  - {method: GET, path: /v2/products, source: recorded, note: 'observed: /v2/products'}
+  - {method: GET, path: '/v2/products/{product_id}', source: recorded, note: 'observed: /v2/products/KIT-1001, /v2/products/GAR-2002, /v2/products/NOPE-0000'}

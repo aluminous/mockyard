@@ -1,0 +1,51 @@
+# Legacy profile: Kubernetes 1.21 (needs rootful Podman or Docker), Argo Rollouts 1.4.1,
+# Istio 1.10.6 (docs/legacy.md).
+schema: 1
+name: legacy
+kind:
+  version: 0.17.0
+  sha256:
+    darwin-arm64: b9afee2707e711fb5d39049a361972f8c44ee7ce6145cafd0f7e4b47ceec1409
+    darwin-amd64: a4e9f4cf18ec762934f4acd68752fe085bcded3a736258de0367085525180342
+    linux-amd64: a8c045856db33f839908b6acb90dc8ec397253ffdaef7baf058f5a542e009b9c
+    linux-arm64: 24ae8c7ef46c3c1ec7167a8c210979233b42dacd2426f1e86fc89021632333e6
+node_image: kindest/node:v1.21.14@sha256:9d9eb5fb26b4fbc0c6d95fa8c790414f9750dd583f5d7cee45d92e8c26670aa1
+argo_rollouts:
+  version: 1.4.1
+  artifacts:
+    install:
+      url: https://github.com/argoproj/argo-rollouts/releases/download/v1.4.1/install.yaml
+      sha256: c603fc092e7ecdbfa49db6acbb2691d2d9ab27474001f948da8c30657746eb05
+    notifications:
+      url: https://github.com/argoproj/argo-rollouts/releases/download/v1.4.1/notifications-install.yaml
+      sha256: 4422e08214a88c5332284184f30396d8e050de16c4bc83b93c3d4c1850673c50
+  images:
+    - quay.io/argoproj/argo-rollouts:v1.4.1
+istio:
+  version: 1.10.6
+  artifacts:
+    # No Helm repository carries 1.10: the charts come from the release archive's
+    # manifests/charts/ (base, istio-control/istio-discovery, gateways/istio-ingress).
+    release:
+      url: https://github.com/istio/istio/releases/download/1.10.6/istio-1.10.6-linux-amd64.tar.gz
+      sha256: 9bf870054f6139ca036a54c1ca16408818463f5f497c78f48096d8254f983e16
+  # The official images exist for linux/amd64 only (used as they are on amd64 nodes).
+  images:
+    - docker.io/istio/pilot:1.10.6
+    - docker.io/istio/proxyv2:1.10.6
+  # arm64 nodes: istiod runs this pilot image (an arm64 pilot-discovery built from the 1.10.6
+  # release source, upstream revision fd053c6165d21105d66dac6e3d0649db2dde5b86) and the
+  # ingress gateway is a placeholder (the 1.10 proxy is amd64 only; docs/legacy.md). Built and
+  # published by https://github.com/aluminous/cloud-backports (release istio-pilot-1.10.6;
+  # binary sha256 b851b0b5af62ea9b57f2ef51b5c7ee31e624d6e4c1f06a3892c5acb778973c44). The
+  # index digest pins the image; each fetch checks the arm64 manifest digest below.
+  native_pilot:
+    image:
+      ref: ghcr.io/aluminous/cloud-backports/istio-pilot:1.10.6@sha256:41a1a7befe22b6ddd37816956cc83ceef66c5ac6810187e323fbdf5df175f124
+      platforms: {linux/arm64: "sha256:3fc88512c233dc08937c93e6fd4119cfc13f801900fa04ea47fa76761e78d4a0"}
+# Jenkins: the image (stock LTS + the lock's resolved plugin closure) comes from the fetch
+# recipe `jenkins`, whose core, base image and top-level plugins are declared in
+# src/mockyard/fetch/data/jenkins-plugins.yaml; this pin must equal its `core`
+# (docs/jenkins.md).
+jenkins:
+  version: 2.479.1

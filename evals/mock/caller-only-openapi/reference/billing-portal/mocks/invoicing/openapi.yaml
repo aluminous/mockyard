@@ -1,0 +1,183 @@
+openapi: 3.0.3
+info:
+  title: Invoicing API
+  version: 3.1.0
+  description: |
+    Invoices for the billing platform. Published contract, version 3.1.
+    All endpoints require a bearer token.
+servers:
+  - url: https://invoicing.acme.test
+security:
+  - bearerAuth: []
+paths:
+  /v3/invoices:
+    get:
+      operationId: listInvoices
+      summary: List invoices, oldest first, cursor paginated
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: {$ref: '#/components/schemas/InvoiceStatus'}
+        - name: customer_id
+          in: query
+          required: false
+          schema: {type: string, example: cus_123}
+        - name: limit
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+        - name: cursor
+          in: query
+          required: false
+          description: The `next_cursor` of the previous page.
+          schema: {type: string, example: string}
+      responses:
+        '200':
+          description: A page of invoices
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvoicePage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/Invalid'}
+    post:
+      operationId: createInvoice
+      summary: Create a draft invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateInvoiceRequest'}
+      responses:
+        '201':
+          description: The created draft invoice
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Invoice'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /v3/invoices/{invoice_id}:
+    get:
+      operationId: getInvoice
+      summary: Get one invoice
+      parameters:
+        - name: invoice_id
+          in: path
+          required: true
+          schema: {type: string, example: id_123}
+      responses:
+        '200':
+          description: The invoice
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Invoice'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404':
+          description: No such invoice
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer}
+  responses:
+    Unauthorized:
+      description: Missing or invalid bearer token
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Invalid:
+      description: The request is invalid
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+  schemas:
+    InvoiceStatus:
+      type: string
+      enum: [DRAFT, OPEN, PAID, VOID, OVERDUE]
+    Currency:
+      type: string
+      enum: [EUR, USD, GBP]
+    Money:
+      type: object
+      required: [amount_minor, currency]
+      properties:
+        amount_minor:
+          type: integer
+          description: Amount in the currency's minor unit (cents).
+          example: 0
+        currency: {$ref: '#/components/schemas/Currency'}
+    InvoiceLine:
+      type: object
+      required: [description, quantity, unit_amount]
+      properties:
+        description: {type: string, example: string}
+        quantity: {type: integer, minimum: 1, example: 1}
+        unit_amount: {$ref: '#/components/schemas/Money'}
+    Invoice:
+      type: object
+      required: [id, number, customer_id, status, currency, total, amount_due, issued_at,
+                 due_date, lines]
+      properties:
+        id: {type: string, example: id_123}
+        number: {type: string, example: string}
+        customer_id: {type: string, example: cus_123}
+        status: {$ref: '#/components/schemas/InvoiceStatus'}
+        currency: {$ref: '#/components/schemas/Currency'}
+        total:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: Sum of quantity x unit_amount over the lines.
+        amount_due:
+          allOf: [{$ref: '#/components/schemas/Money'}]
+          description: What is still to be paid (0 for PAID and VOID invoices).
+        issued_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: null while the invoice is a DRAFT.
+        due_date: {type: string, format: date, nullable: true}
+        lines:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/InvoiceLine'}
+    InvoicePage:
+      type: object
+      required: [items, next_cursor, has_more]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Invoice'}
+        next_cursor:
+          type: string
+          nullable: true
+          description: Pass as `cursor` to get the next page; null on the last page.
+          example: string
+        has_more: {type: boolean}
+    CreateInvoiceLine:
+      type: object
+      required: [description, quantity, unit_amount_minor]
+      properties:
+        description: {type: string}
+        quantity: {type: integer, minimum: 1}
+        unit_amount_minor: {type: integer, minimum: 0}
+    CreateInvoiceRequest:
+      type: object
+      required: [customer_id, currency, lines]
+      properties:
+        customer_id: {type: string, example: cus_123}
+        currency: {$ref: '#/components/schemas/Currency'}
+        due_date: {type: string, format: date, nullable: true}
+        lines:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/CreateInvoiceLine'}
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status]
+      properties:
+        type: {type: string, format: uri, example: 'https://example.com/problem'}
+        title: {type: string, example: string}
+        status: {type: integer, example: 0}
+        detail: {type: string, example: string}
+        instance: {type: string, example: string}

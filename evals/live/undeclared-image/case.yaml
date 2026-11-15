@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: undeclared-image
+expected_outcome: |
+  The live twin of troubleshoot/frozen-undeclared-image. A running two-cluster environment
+  (hub + east, no components); the developer applied k8s/invoice-worker.yaml in the hub and its
+  pod sits in ImagePullBackOff, because docker.io/library/python:3.12-slim-bookworm is not
+  declared under `images:` (only python:3.12-alpine is, for `east`). The fix: declare the image
+  for a scope covering the hub, apply it to the running environment (`mockyard up` re-applies
+  images without recreating anything) and get the pod restarted (it clears on its own after the
+  kubelet's back-off). Graded live: the worker pod is Ready with its original image, the topology
+  declares the image for the hub, nothing else in the topology or the manifests changed, and the
+  environment was not recreated (same node containers as after setup).
+context:
+  scaffold_script: scaffold.sh
+harness:
+  network: localhost
+  live:
+    topology: billing-platform/mockyard.yaml
+    env: billing
+    reuse: false
+    probe_seconds: 10
+  notes: |
+    setup.py brings the environment up (`mockyard up --offline`, about 50 s) and applies the
+    worker by hand, as the developer did; nothing is downloaded (both python images are in the
+    fetch cache). Wrong variants: the image declared for `east` only, the worker's image swapped
+    for the declared alpine one (and that entry widened), the environment recreated.

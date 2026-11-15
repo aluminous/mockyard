@@ -1,0 +1,39 @@
+# The reference scenario in single-cluster mode (docs/reference-scenario.md): one cluster is hub
+# and target; both Spinnaker accounts and both application contexts point at it, and each
+# account deploys into its own namespace (release-app-a, release-app-b).
+#   mockyard up -f examples/reference/mockyard-single.yaml
+schema: 1
+name: reference-solo
+clusters:
+  main: {profile: modern, roles: [hub, target]}
+kubeconfigs:
+  - namespace: app
+    secret: target-kubeconfig
+    contexts: {target-a: main, target-b: main}
+    current_context: target-a
+spinnaker:
+  accounts: {target-a: main, target-b: main}
+app:
+  name: release-api
+  namespace: app
+  service: release-api
+  port: 8080
+  health: /healthz
+  reset: /admin/reset
+  reset_quiet: 2
+expose:
+  - {name: rollouts-sink, namespace: app, service: rollouts-sink, port: 8080, node_port: 30090,
+     hostnames: [rollouts-sink.corp.test]}
+images:
+  - docker.io/library/python:3.12-alpine
+emulators:
+  config: config
+hub_setup:
+  - configmap:
+      name: standin-config
+      namespace: app
+      files: {standin.yaml: standin/standin-single.yaml, template.json: standin/template.json}
+  - k8s/standin.yaml
+target_setup:
+  - setup/namespaces-single.yaml
+  - setup/rollouts-notifications-single.yaml

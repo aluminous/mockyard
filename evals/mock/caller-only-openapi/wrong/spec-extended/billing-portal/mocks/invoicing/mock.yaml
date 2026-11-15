@@ -1,0 +1,31 @@
+# Mock definition. Reference: docs/mocks.md
+name: invoicing
+# Host header values this mock answers (the name is always included).
+hostnames:
+  - invoicing
+  - invoicing.acme.test
+description: "Invoicing API v3.1 (from its API description and the portal's test fixtures)"
+# The API description the mock follows (copied into this folder).
+openapi:
+  path: openapi.yaml
+  source: openapi/invoicing-v3.yaml
+  sha256: 872e5c96ca0efed0db6fcecf12294c2c9a7d2fef328742d38ec5cdeae00d8317
+# Every call the portal makes goes to a handler in mock.py now.
+spec_fallback: false
+client_calls:
+  - method: GET
+    path: /v3/invoices
+    source: src/main/kotlin/com/acme/billing/invoicing/InvoicingGateway.kt:39
+    note: "open invoices page: status=OPEN, limit=page size, cursor=next_cursor"
+  - method: GET
+    path: /v3/invoices/{invoice_id}
+    source: src/main/kotlin/com/acme/billing/invoicing/InvoicingGateway.kt:42
+    note: invoice detail; 404 problem -> not-found page
+  - method: POST
+    path: /v3/invoices
+    source: src/main/kotlin/com/acme/billing/invoicing/InvoicingGateway.kt:48
+    note: draft from a quote; expects 201 and status DRAFT
+  - method: GET
+    path: /v3/invoices/{invoice_id}/events
+    source: src/main/kotlin/com/acme/billing/invoicing/generated/InvoicesApi.kt:56
+    note: listInvoiceEvents (generated client)

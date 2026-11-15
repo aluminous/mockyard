@@ -1,0 +1,125 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79YBRDYYWV03D1R9MT2HYQX",
+  "application": "refapp",
+  "name": "parent-cancel-parent-while-child-runs",
+  "buildTime": 1794556420544,
+  "canceled": true,
+  "canceledBy": "anonymous",
+  "cancellationReason": "golden capture: cancel parent",
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79YBRE04X5WV654RAKQ8287",
+      "refId": "1",
+      "type": "pipeline",
+      "name": "Run child",
+      "startTime": 1794556420732,
+      "endTime": 1794556430440,
+      "status": "CANCELED",
+      "context": {
+        "pipeline": "f78226ed-705c-419c-aab6-93af47f85c24",
+        "executionId": "01M79YBRXM3TJQTE1H91RYN34T",
+        "executionName": "child-cancel-parent-while-child-runs",
+        "application": "refapp",
+        "pipelineParameters": {
+          "release": "r-cancel-parent-while-child-runs-child",
+          "unused": "static"
+        },
+        "failPipeline": true,
+        "waitForCompletion": true,
+        "status": "RUNNING"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.front50.tasks.StartPipelineTask",
+          "name": "startPipeline",
+          "startTime": 1794556420785,
+          "endTime": 1794556421263,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.front50.tasks.MonitorPipelineTask",
+          "name": "monitorPipeline",
+          "startTime": 1794556421331,
+          "endTime": 1794556430108,
+          "status": "CANCELED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79YBRE07GNQ8C7GXATV4T0X",
+      "refId": "2",
+      "type": "evaluateVariables",
+      "name": "Parent reads child",
+      "status": "NOT_STARTED",
+      "context": {
+        "variables": [
+          {
+            "value": "${#stage('Run child').context.executionId}",
+            "key": "child_execution_id"
+          },
+          {
+            "value": "${#stage('Run child').context.executionName}",
+            "key": "child_execution_name"
+          },
+          {
+            "value": "${#stage('Run child').context.status}",
+            "key": "child_status"
+          },
+          {
+            "value": "${#stage('Run child').outputs}",
+            "key": "child_outputs"
+          }
+        ]
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794556420658,
+  "endTime": 1794556430561,
+  "status": "CANCELED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "release": "r-cancel-parent-while-child-runs"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "b0247320-b5fa-44cb-ad7f-5c1f94596c6f",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

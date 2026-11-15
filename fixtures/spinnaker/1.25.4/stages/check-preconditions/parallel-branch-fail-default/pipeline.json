@@ -1,0 +1,50 @@
+{
+  "application": "refapp",
+  "name": "pre-parallel-default",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "go",
+      "default": "",
+      "required": false
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "checkPreconditions",
+      "name": "Failing gate",
+      "preconditions": [
+        {
+          "type": "expression",
+          "context": {
+            "expression": "parameters.go == 'yes'",
+            "failureMessage": "gate closed"
+          },
+          "failPipeline": true
+        }
+      ]
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [],
+      "type": "wait",
+      "name": "Parallel branch",
+      "waitTime": 10
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [
+        "1",
+        "2"
+      ],
+      "type": "wait",
+      "name": "Join",
+      "waitTime": 1
+    }
+  ]
+}

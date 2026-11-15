@@ -1,0 +1,55 @@
+{
+  "application": "refapp",
+  "name": "child-cancel-parent-while-child-runs",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "release",
+      "default": "",
+      "required": false
+    },
+    {
+      "name": "unused",
+      "default": "",
+      "required": false
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "evaluateVariables",
+      "name": "Child reads parameters",
+      "variables": [
+        {
+          "key": "child_param",
+          "value": "${parameters.release}"
+        },
+        {
+          "key": "child_trigger_type",
+          "value": "${trigger.type}"
+        },
+        {
+          "key": "child_parent_id",
+          "value": "${trigger.parentExecution.id}"
+        },
+        {
+          "key": "child_parent_stage",
+          "value": "${trigger.parentPipelineStageId}"
+        }
+      ]
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "Child wait",
+      "waitTime": 60
+    }
+  ]
+}

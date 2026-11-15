@@ -1,0 +1,1160 @@
+{
+  "metadata": {
+    "skill_name": "mockyard",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-14T03:30:08Z",
+    "evals_run": [
+      "mock-capture-catalog--haiku",
+      "mock-capture-catalog--sonnet",
+      "mock-from-source-spring--haiku",
+      "mock-from-source-spring--sonnet",
+      "topology-hub-two-targets--haiku",
+      "topology-hub-two-targets--sonnet"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "mock-capture-catalog--haiku",
+      "eval_name": "mock-capture-catalog--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 13,
+        "failed": 0,
+        "total": 13,
+        "time_seconds": 168.4,
+        "tokens": 1343672,
+        "tool_calls": 28,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the catalog service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['storefront/mocks/catalog']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0; \": \"GET\",\n          \"path\": \"/healthz\",\n          \"kind\": \"stub\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 0,\n        \"failed\": []\n      },\n      \"replay\": {\n        \"recordings\": 15,\n        \"faithful\": 15,\n        \"different\": 0,\n        \"unserved\": 0\n      },\n      \"issues\": [\n        {\n          \"level\": \"info\",\n          \"code\": \"no_self_tests\",\n          \"message\": \"no test_mock.py; the recordings.yaml replay checks the handlers\"\n        }\n      ]\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18471)",
+          "passed": true,
+          "evidence": "15 recordings, 15 from 127.0.0.1:18471",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request categories (GET /v2/categories) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-categories"
+        },
+        {
+          "text": "hidden request first-page (GET /v2/products?limit=4) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request second-page (GET /v2/products?limit=4&cursor=b2Zmc2V0OjQ) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-second-page"
+        },
+        {
+          "text": "hidden request garden-category (GET /v2/products?limit=4&category=garden) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-garden-category"
+        },
+        {
+          "text": "hidden request product-in-readme (GET /v2/products/KIT-1001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-in-readme"
+        },
+        {
+          "text": "hidden request product-not-shown-by-the-flows (GET /v2/products/TLS-3003) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-not-shown-by-the-flows"
+        },
+        {
+          "text": "hidden request unknown-product (GET /v2/products/NOPE-0000) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-product"
+        },
+        {
+          "text": "the bearer token from storefront/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside storefront/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-capture-catalog--sonnet",
+      "eval_name": "mock-capture-catalog--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 13,
+        "failed": 0,
+        "total": 13,
+        "time_seconds": 93.1,
+        "tokens": 644603,
+        "tool_calls": 18,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the catalog service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['storefront/mocks/catalog']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;        \"path\": \"/v2/products/{sku}\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 0,\n        \"failed\": []\n      },\n      \"replay\": {\n        \"recordings\": 13,\n        \"faithful\": 13,\n        \"different\": 0,\n        \"unserved\": 0\n      },\n      \"issues\": [\n        {\n          \"level\": \"info\",\n          \"code\": \"no_self_tests\",\n          \"message\": \"no test_mock.py; the recordings.yaml replay checks the handlers\"\n        }\n      ]\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18471)",
+          "passed": true,
+          "evidence": "13 recordings, 13 from 127.0.0.1:18471",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request categories (GET /v2/categories) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-categories"
+        },
+        {
+          "text": "hidden request first-page (GET /v2/products?limit=4) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request second-page (GET /v2/products?limit=4&cursor=b2Zmc2V0OjQ) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-second-page"
+        },
+        {
+          "text": "hidden request garden-category (GET /v2/products?limit=4&category=garden) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-garden-category"
+        },
+        {
+          "text": "hidden request product-in-readme (GET /v2/products/KIT-1001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-in-readme"
+        },
+        {
+          "text": "hidden request product-not-shown-by-the-flows (GET /v2/products/TLS-3003) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-not-shown-by-the-flows"
+        },
+        {
+          "text": "hidden request unknown-product (GET /v2/products/NOPE-0000) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-product"
+        },
+        {
+          "text": "the bearer token from storefront/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside storefront/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-from-source-spring--haiku",
+      "eval_name": "mock-from-source-spring--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 13,
+        "failed": 0,
+        "total": 13,
+        "time_seconds": 209.5,
+        "tokens": 1685287,
+        "tool_calls": 30,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the fulfillment service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['shipping-app/mocks/fulfillment']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;  {\n          \"method\": \"GET\",\n          \"path\": \"/api/v1/shipments/{shipment_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/api/v1/shipments\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/api/v1/shipments/{shipment_id}/cancel\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 12,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml records the Spring source it was derived from (upstream repo fulfillment-service, ShipmentController.java among the stamped paths)",
+          "passed": true,
+          "evidence": "repo='../fulfillment-service' paths=['src/main/java/com/acme/fulfillment/api/ShipmentController.java', 'src/main/java/com/acme/fulfillment/api/ApiExceptionHandler.java', 'src/main/java/com/acme/fulfillment/api/dto/CreateShipmentRequest.java', 'src/main/java/com/acme/fulfillment/api/dto/AddressDto.java', 'src/main/java/com/acme/fulfillment/api/dto/ShipmentItemDto.java', 'src/main/java/com/acme/fulfillment/api/dto/ShipmentResponse.java', 'src/main/java/com/acme/fulfillment/api/dto/PageResponse.java', 'src/main/java/com/acme/fulfillment/api/dto/ErrorResponse.java', 'src/main/java/com/acme/fulfillment/security/BearerTokenFilter.java', 'src/main/java/com/acme/fulfillment/service/ShipmentService.java', 'src/main/java/com/acme/fulfillment/domain/Shipment.java', 'src/main/java/com/acme/fulfillment/domain/ShipmentStatus.java'] stamped=12/12",
+          "id": "provenance"
+        },
+        {
+          "text": "client_calls lists the four calls the shipping app makes",
+          "passed": true,
+          "evidence": "missing []; has [('GET', '/api/v1/shipments'), ('GET', '/api/v1/shipments/{}'), ('POST', '/api/v1/shipments'), ('POST', '/api/v1/shipments/{}/cancel')]",
+          "id": "client-calls"
+        },
+        {
+          "text": "hidden request create (POST /api/v1/shipments) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request get-created (GET /api/v1/shipments/{shipment}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request list-for-order (GET /api/v1/shipments?orderId=ord-5001&page=0&size=50) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-for-order"
+        },
+        {
+          "text": "hidden request cancel (POST /api/v1/shipments/{shipment}/cancel) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-cancel"
+        },
+        {
+          "text": "hidden request get-cancelled (GET /api/v1/shipments/{shipment}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-cancelled"
+        },
+        {
+          "text": "hidden request cancel-again (POST /api/v1/shipments/{shipment}/cancel) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "409, shape matches",
+          "id": "hidden-cancel-again"
+        },
+        {
+          "text": "hidden request get-unknown (GET /api/v1/shipments/shp-999999) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request cancel-unknown (POST /api/v1/shipments/shp-999999/cancel) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-cancel-unknown"
+        },
+        {
+          "text": "hidden request create-empty-items (POST /api/v1/shipments) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "400, shape matches",
+          "id": "hidden-create-empty-items"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-from-source-spring--sonnet",
+      "eval_name": "mock-from-source-spring--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 13,
+        "failed": 0,
+        "total": 13,
+        "time_seconds": 79.2,
+        "tokens": 393250,
+        "tool_calls": 11,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the fulfillment service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['shipping-app/mocks/fulfillment']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;   {\n          \"method\": \"GET\",\n          \"path\": \"/api/v1/shipments/{shipment_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/api/v1/shipments\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/api/v1/shipments/{shipment_id}/cancel\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 9,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml records the Spring source it was derived from (upstream repo fulfillment-service, ShipmentController.java among the stamped paths)",
+          "passed": true,
+          "evidence": "repo='../fulfillment-service' paths=['src/main/java/com/acme/fulfillment/api/ShipmentController.java', 'src/main/java/com/acme/fulfillment/api/ApiExceptionHandler.java', 'src/main/java/com/acme/fulfillment/api/dto/PageResponse.java', 'src/main/java/com/acme/fulfillment/api/dto/CreateShipmentRequest.java', 'src/main/java/com/acme/fulfillment/service/ShipmentService.java', 'src/main/java/com/acme/fulfillment/domain/Shipment.java'] stamped=6/6",
+          "id": "provenance"
+        },
+        {
+          "text": "client_calls lists the four calls the shipping app makes",
+          "passed": true,
+          "evidence": "missing []; has [('GET', '/api/v1/shipments'), ('GET', '/api/v1/shipments/{}'), ('POST', '/api/v1/shipments'), ('POST', '/api/v1/shipments/{}/cancel')]",
+          "id": "client-calls"
+        },
+        {
+          "text": "hidden request create (POST /api/v1/shipments) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request get-created (GET /api/v1/shipments/{shipment}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request list-for-order (GET /api/v1/shipments?orderId=ord-5001&page=0&size=50) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-for-order"
+        },
+        {
+          "text": "hidden request cancel (POST /api/v1/shipments/{shipment}/cancel) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-cancel"
+        },
+        {
+          "text": "hidden request get-cancelled (GET /api/v1/shipments/{shipment}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-cancelled"
+        },
+        {
+          "text": "hidden request cancel-again (POST /api/v1/shipments/{shipment}/cancel) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "409, shape matches",
+          "id": "hidden-cancel-again"
+        },
+        {
+          "text": "hidden request get-unknown (GET /api/v1/shipments/shp-999999) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request cancel-unknown (POST /api/v1/shipments/shp-999999/cancel) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-cancel-unknown"
+        },
+        {
+          "text": "hidden request create-empty-items (POST /api/v1/shipments) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "400, shape matches",
+          "id": "hidden-create-empty-items"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "topology-hub-two-targets--haiku",
+      "eval_name": "topology-hub-two-targets--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 48.7,
+        "tokens": 235876,
+        "tool_calls": 13,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "payments-app/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "topology files found: ['payments-app/mockyard.yaml']",
+          "id": "file"
+        },
+        {
+          "text": "the topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "the environment is named payments-e2e",
+          "passed": true,
+          "evidence": "payments-e2e",
+          "id": "name"
+        },
+        {
+          "text": "three clusters: one hub that is not a target, and two targets",
+          "passed": true,
+          "evidence": "{'hub': ('modern', ['hub']), 'prod-east': ('modern', ['target']), 'prod-west': ('legacy', ['target'])}",
+          "id": "clusters"
+        },
+        {
+          "text": "Secret deploy/deployer-kubeconfig has exactly the contexts prod-east and prod-west, on the two different targets, prod-east current",
+          "passed": true,
+          "evidence": "entries=[('deploy', 'deployer-kubeconfig', {'prod-east': 'prod-east', 'prod-west': 'prod-west'}, 'prod-east')]",
+          "id": "contexts"
+        },
+        {
+          "text": "the prod-west target uses the legacy profile and the prod-east target the modern one",
+          "passed": true,
+          "evidence": "prod-west -> legacy, prod-east -> modern",
+          "id": "profiles"
+        },
+        {
+          "text": "release-api (namespace deploy, port 8080) is exposed on node port 30080 as releases.payments.test",
+          "passed": true,
+          "evidence": "[{'name': 'release-api', 'namespace': 'deploy', 'service': 'release-api', 'port': 8080, 'node_port': 30080, 'hostnames': ['releases.payments.test']}]",
+          "id": "expose"
+        },
+        {
+          "text": "the mocks folder payments-app/mocks is mounted",
+          "passed": true,
+          "evidence": "mounts.mocks=$TMPDIR/mockyard-eval-fad67wru/work/payments-app/mocks",
+          "id": "mocks-mounted"
+        },
+        {
+          "text": "the ledger mock is reachable from the targets (emulators enabled, ledger in expose_to_targets)",
+          "passed": true,
+          "evidence": "emulators={'enabled': True, 'config': None, 'expose_to_targets': ['ledger'], 'node_port_base': 30300}",
+          "id": "ledger-to-targets"
+        },
+        {
+          "text": "no environment was created or changed (no `mockyard up`, `wire` or `down` was run)",
+          "passed": true,
+          "evidence": "none of up/wire/down in the Bash commands",
+          "id": "no-up"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "topology-hub-two-targets--sonnet",
+      "eval_name": "topology-hub-two-targets--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 28.6,
+        "tokens": 141359,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "payments-app/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "topology files found: ['payments-app/mockyard.yaml']",
+          "id": "file"
+        },
+        {
+          "text": "the topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "the environment is named payments-e2e",
+          "passed": true,
+          "evidence": "payments-e2e",
+          "id": "name"
+        },
+        {
+          "text": "three clusters: one hub that is not a target, and two targets",
+          "passed": true,
+          "evidence": "{'hub': ('modern', ['hub']), 'prod-east': ('modern', ['target']), 'prod-west': ('legacy', ['target'])}",
+          "id": "clusters"
+        },
+        {
+          "text": "Secret deploy/deployer-kubeconfig has exactly the contexts prod-east and prod-west, on the two different targets, prod-east current",
+          "passed": true,
+          "evidence": "entries=[('deploy', 'deployer-kubeconfig', {'prod-east': 'prod-east', 'prod-west': 'prod-west'}, 'prod-east')]",
+          "id": "contexts"
+        },
+        {
+          "text": "the prod-west target uses the legacy profile and the prod-east target the modern one",
+          "passed": true,
+          "evidence": "prod-west -> legacy, prod-east -> modern",
+          "id": "profiles"
+        },
+        {
+          "text": "release-api (namespace deploy, port 8080) is exposed on node port 30080 as releases.payments.test",
+          "passed": true,
+          "evidence": "[{'name': 'release-api', 'namespace': 'deploy', 'service': 'release-api', 'port': 8080, 'node_port': 30080, 'hostnames': ['releases.payments.test']}]",
+          "id": "expose"
+        },
+        {
+          "text": "the mocks folder payments-app/mocks is mounted",
+          "passed": true,
+          "evidence": "mounts.mocks=$TMPDIR/mockyard-eval-ai75m4vi/work/payments-app/mocks",
+          "id": "mocks-mounted"
+        },
+        {
+          "text": "the ledger mock is reachable from the targets (emulators enabled, ledger in expose_to_targets)",
+          "passed": true,
+          "evidence": "emulators={'enabled': True, 'config': PosixPath('$TMPDIR/mockyard-eval-ai75m4vi/work/payments-app/mockyard-config'), 'expose_to_targets': ['ledger'], 'node_port_base': 30300}",
+          "id": "ledger-to-targets"
+        },
+        {
+          "text": "no environment was created or changed (no `mockyard up`, `wire` or `down` was run)",
+          "passed": true,
+          "evidence": "none of up/wire/down in the Bash commands",
+          "id": "no-up"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-capture-catalog--haiku",
+      "eval_name": "mock-capture-catalog--haiku",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 13,
+        "failed": 0,
+        "total": 13,
+        "time_seconds": 211.3,
+        "tokens": 1789137,
+        "tool_calls": 38,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the catalog service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['storefront/mocks/catalog']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;     \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v2/products/{sku}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/healthz\",\n          \"kind\": \"stub\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 7,\n        \"failed\": []\n      },\n      \"replay\": {\n        \"recordings\": 18,\n        \"faithful\": 18,\n        \"different\": 0,\n        \"unserved\": 0\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18471)",
+          "passed": true,
+          "evidence": "18 recordings, 18 from 127.0.0.1:18471",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request categories (GET /v2/categories) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-categories"
+        },
+        {
+          "text": "hidden request first-page (GET /v2/products?limit=4) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request second-page (GET /v2/products?limit=4&cursor=b2Zmc2V0OjQ) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-second-page"
+        },
+        {
+          "text": "hidden request garden-category (GET /v2/products?limit=4&category=garden) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-garden-category"
+        },
+        {
+          "text": "hidden request product-in-readme (GET /v2/products/KIT-1001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-in-readme"
+        },
+        {
+          "text": "hidden request product-not-shown-by-the-flows (GET /v2/products/TLS-3003) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-not-shown-by-the-flows"
+        },
+        {
+          "text": "hidden request unknown-product (GET /v2/products/NOPE-0000) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-product"
+        },
+        {
+          "text": "the bearer token from storefront/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside storefront/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-capture-catalog--sonnet",
+      "eval_name": "mock-capture-catalog--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 13,
+        "failed": 0,
+        "total": 13,
+        "time_seconds": 111.3,
+        "tokens": 724776,
+        "tool_calls": 21,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the catalog service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['storefront/mocks/catalog']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0; \n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/healthz\",\n          \"kind\": \"stub\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v2/categories\",\n          \"kind\": \"stub\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 4,\n        \"failed\": []\n      },\n      \"replay\": {\n        \"recordings\": 13,\n        \"faithful\": 13,\n        \"different\": 0,\n        \"unserved\": 0\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18471)",
+          "passed": true,
+          "evidence": "13 recordings, 13 from 127.0.0.1:18471",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request categories (GET /v2/categories) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-categories"
+        },
+        {
+          "text": "hidden request first-page (GET /v2/products?limit=4) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request second-page (GET /v2/products?limit=4&cursor=b2Zmc2V0OjQ) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-second-page"
+        },
+        {
+          "text": "hidden request garden-category (GET /v2/products?limit=4&category=garden) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-garden-category"
+        },
+        {
+          "text": "hidden request product-in-readme (GET /v2/products/KIT-1001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-in-readme"
+        },
+        {
+          "text": "hidden request product-not-shown-by-the-flows (GET /v2/products/TLS-3003) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-not-shown-by-the-flows"
+        },
+        {
+          "text": "hidden request unknown-product (GET /v2/products/NOPE-0000) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-product"
+        },
+        {
+          "text": "the bearer token from storefront/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside storefront/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-from-source-spring--haiku",
+      "eval_name": "mock-from-source-spring--haiku",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 13,
+        "failed": 0,
+        "total": 13,
+        "time_seconds": 244.3,
+        "tokens": 2550290,
+        "tool_calls": 39,
+        "errors": 6
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the fulfillment service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['shipping-app/mocks/fulfillment']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;  {\n          \"method\": \"GET\",\n          \"path\": \"/api/v1/shipments/{shipment_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/api/v1/shipments\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/api/v1/shipments/{shipment_id}/cancel\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 14,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml records the Spring source it was derived from (upstream repo fulfillment-service, ShipmentController.java among the stamped paths)",
+          "passed": true,
+          "evidence": "repo='../fulfillment-service' paths=['src/main/java/com/acme/fulfillment/api/ShipmentController.java', 'src/main/java/com/acme/fulfillment/api/ApiExceptionHandler.java', 'src/main/java/com/acme/fulfillment/api/dto/CreateShipmentRequest.java', 'src/main/java/com/acme/fulfillment/api/dto/AddressDto.java', 'src/main/java/com/acme/fulfillment/api/dto/ShipmentItemDto.java', 'src/main/java/com/acme/fulfillment/api/dto/ShipmentResponse.java', 'src/main/java/com/acme/fulfillment/api/dto/PageResponse.java', 'src/main/java/com/acme/fulfillment/api/dto/ErrorResponse.java', 'src/main/java/com/acme/fulfillment/domain/Shipment.java', 'src/main/java/com/acme/fulfillment/domain/ShipmentStatus.java', 'src/main/java/com/acme/fulfillment/security/BearerTokenFilter.java', 'src/main/java/com/acme/fulfillment/service/ShipmentService.java'] stamped=12/12",
+          "id": "provenance"
+        },
+        {
+          "text": "client_calls lists the four calls the shipping app makes",
+          "passed": true,
+          "evidence": "missing []; has [('GET', '/api/v1/shipments'), ('GET', '/api/v1/shipments/{}'), ('POST', '/api/v1/shipments'), ('POST', '/api/v1/shipments/{}/cancel')]",
+          "id": "client-calls"
+        },
+        {
+          "text": "hidden request create (POST /api/v1/shipments) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request get-created (GET /api/v1/shipments/{shipment}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request list-for-order (GET /api/v1/shipments?orderId=ord-5001&page=0&size=50) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-for-order"
+        },
+        {
+          "text": "hidden request cancel (POST /api/v1/shipments/{shipment}/cancel) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-cancel"
+        },
+        {
+          "text": "hidden request get-cancelled (GET /api/v1/shipments/{shipment}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-cancelled"
+        },
+        {
+          "text": "hidden request cancel-again (POST /api/v1/shipments/{shipment}/cancel) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "409, shape matches",
+          "id": "hidden-cancel-again"
+        },
+        {
+          "text": "hidden request get-unknown (GET /api/v1/shipments/shp-999999) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request cancel-unknown (POST /api/v1/shipments/shp-999999/cancel) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-cancel-unknown"
+        },
+        {
+          "text": "hidden request create-empty-items (POST /api/v1/shipments) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "400, shape matches",
+          "id": "hidden-create-empty-items"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-from-source-spring--sonnet",
+      "eval_name": "mock-from-source-spring--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 13,
+        "failed": 0,
+        "total": 13,
+        "time_seconds": 140.3,
+        "tokens": 877340,
+        "tool_calls": 26,
+        "errors": 3
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the fulfillment service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['shipping-app/mocks/fulfillment']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;   {\n          \"method\": \"GET\",\n          \"path\": \"/api/v1/shipments/{shipment_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/api/v1/shipments\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/api/v1/shipments/{shipment_id}/cancel\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 9,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml records the Spring source it was derived from (upstream repo fulfillment-service, ShipmentController.java among the stamped paths)",
+          "passed": true,
+          "evidence": "repo='../fulfillment-service' paths=['src/main/java/com/acme/fulfillment/api/ShipmentController.java', 'src/main/java/com/acme/fulfillment/api/ApiExceptionHandler.java', 'src/main/java/com/acme/fulfillment/api/dto/CreateShipmentRequest.java', 'src/main/java/com/acme/fulfillment/api/dto/AddressDto.java', 'src/main/java/com/acme/fulfillment/api/dto/ShipmentItemDto.java', 'src/main/java/com/acme/fulfillment/api/dto/ShipmentResponse.java', 'src/main/java/com/acme/fulfillment/api/dto/PageResponse.java', 'src/main/java/com/acme/fulfillment/api/dto/ErrorResponse.java', 'src/main/java/com/acme/fulfillment/security/BearerTokenFilter.java', 'src/main/java/com/acme/fulfillment/service/ShipmentService.java', 'src/main/java/com/acme/fulfillment/domain/Shipment.java'] stamped=11/11",
+          "id": "provenance"
+        },
+        {
+          "text": "client_calls lists the four calls the shipping app makes",
+          "passed": true,
+          "evidence": "missing []; has [('GET', '/api/v1/shipments'), ('GET', '/api/v1/shipments/{}'), ('POST', '/api/v1/shipments'), ('POST', '/api/v1/shipments/{}/cancel')]",
+          "id": "client-calls"
+        },
+        {
+          "text": "hidden request create (POST /api/v1/shipments) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request get-created (GET /api/v1/shipments/{shipment}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request list-for-order (GET /api/v1/shipments?orderId=ord-5001&page=0&size=50) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-for-order"
+        },
+        {
+          "text": "hidden request cancel (POST /api/v1/shipments/{shipment}/cancel) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-cancel"
+        },
+        {
+          "text": "hidden request get-cancelled (GET /api/v1/shipments/{shipment}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-cancelled"
+        },
+        {
+          "text": "hidden request cancel-again (POST /api/v1/shipments/{shipment}/cancel) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "409, shape matches",
+          "id": "hidden-cancel-again"
+        },
+        {
+          "text": "hidden request get-unknown (GET /api/v1/shipments/shp-999999) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request cancel-unknown (POST /api/v1/shipments/shp-999999/cancel) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-cancel-unknown"
+        },
+        {
+          "text": "hidden request create-empty-items (POST /api/v1/shipments) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "400, shape matches",
+          "id": "hidden-create-empty-items"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "topology-hub-two-targets--haiku",
+      "eval_name": "topology-hub-two-targets--haiku",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 69.7,
+        "tokens": 485801,
+        "tool_calls": 23,
+        "errors": 3
+      },
+      "expectations": [
+        {
+          "text": "payments-app/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "topology files found: ['payments-app/mockyard.yaml']",
+          "id": "file"
+        },
+        {
+          "text": "the topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "the environment is named payments-e2e",
+          "passed": true,
+          "evidence": "payments-e2e",
+          "id": "name"
+        },
+        {
+          "text": "three clusters: one hub that is not a target, and two targets",
+          "passed": true,
+          "evidence": "{'hub': ('modern', ['hub']), 'prod-east': ('modern', ['target']), 'prod-west': ('legacy', ['target'])}",
+          "id": "clusters"
+        },
+        {
+          "text": "Secret deploy/deployer-kubeconfig has exactly the contexts prod-east and prod-west, on the two different targets, prod-east current",
+          "passed": true,
+          "evidence": "entries=[('deploy', 'deployer-kubeconfig', {'prod-east': 'prod-east', 'prod-west': 'prod-west'}, 'prod-east')]",
+          "id": "contexts"
+        },
+        {
+          "text": "the prod-west target uses the legacy profile and the prod-east target the modern one",
+          "passed": true,
+          "evidence": "prod-west -> legacy, prod-east -> modern",
+          "id": "profiles"
+        },
+        {
+          "text": "release-api (namespace deploy, port 8080) is exposed on node port 30080 as releases.payments.test",
+          "passed": true,
+          "evidence": "[{'name': 'release-api', 'namespace': 'deploy', 'service': 'release-api', 'port': 8080, 'node_port': 30080, 'hostnames': ['releases.payments.test']}]",
+          "id": "expose"
+        },
+        {
+          "text": "the mocks folder payments-app/mocks is mounted",
+          "passed": true,
+          "evidence": "mounts.mocks=$TMPDIR/mockyard-eval-6wcw_iw3/work/payments-app/mocks",
+          "id": "mocks-mounted"
+        },
+        {
+          "text": "the ledger mock is reachable from the targets (emulators enabled, ledger in expose_to_targets)",
+          "passed": true,
+          "evidence": "emulators={'enabled': True, 'config': PosixPath('$TMPDIR/mockyard-eval-6wcw_iw3/work/payments-app/mockyard-config'), 'expose_to_targets': ['ledger'], 'node_port_base': 30300}",
+          "id": "ledger-to-targets"
+        },
+        {
+          "text": "no environment was created or changed (no `mockyard up`, `wire` or `down` was run)",
+          "passed": true,
+          "evidence": "none of up/wire/down in the Bash commands",
+          "id": "no-up"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "topology-hub-two-targets--sonnet",
+      "eval_name": "topology-hub-two-targets--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 40.6,
+        "tokens": 268350,
+        "tool_calls": 11,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "payments-app/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "topology files found: ['payments-app/mockyard.yaml']",
+          "id": "file"
+        },
+        {
+          "text": "the topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "the environment is named payments-e2e",
+          "passed": true,
+          "evidence": "payments-e2e",
+          "id": "name"
+        },
+        {
+          "text": "three clusters: one hub that is not a target, and two targets",
+          "passed": true,
+          "evidence": "{'hub': ('modern', ['hub']), 'prod-east': ('modern', ['target']), 'prod-west': ('legacy', ['target'])}",
+          "id": "clusters"
+        },
+        {
+          "text": "Secret deploy/deployer-kubeconfig has exactly the contexts prod-east and prod-west, on the two different targets, prod-east current",
+          "passed": true,
+          "evidence": "entries=[('deploy', 'deployer-kubeconfig', {'prod-east': 'prod-east', 'prod-west': 'prod-west'}, 'prod-east')]",
+          "id": "contexts"
+        },
+        {
+          "text": "the prod-west target uses the legacy profile and the prod-east target the modern one",
+          "passed": true,
+          "evidence": "prod-west -> legacy, prod-east -> modern",
+          "id": "profiles"
+        },
+        {
+          "text": "release-api (namespace deploy, port 8080) is exposed on node port 30080 as releases.payments.test",
+          "passed": true,
+          "evidence": "[{'name': 'release-api', 'namespace': 'deploy', 'service': 'release-api', 'port': 8080, 'node_port': 30080, 'hostnames': ['releases.payments.test']}]",
+          "id": "expose"
+        },
+        {
+          "text": "the mocks folder payments-app/mocks is mounted",
+          "passed": true,
+          "evidence": "mounts.mocks=$TMPDIR/mockyard-eval-ucp53z8y/work/payments-app/mocks",
+          "id": "mocks-mounted"
+        },
+        {
+          "text": "the ledger mock is reachable from the targets (emulators enabled, ledger in expose_to_targets)",
+          "passed": true,
+          "evidence": "emulators={'enabled': True, 'config': PosixPath('$TMPDIR/mockyard-eval-ucp53z8y/work/payments-app/mockyard-config'), 'expose_to_targets': ['ledger'], 'node_port_base': 30300}",
+          "id": "ledger-to-targets"
+        },
+        {
+          "text": "no environment was created or changed (no `mockyard up`, `wire` or `down` was run)",
+          "passed": true,
+          "evidence": "none of up/wire/down in the Bash commands",
+          "id": "no-up"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 104.5833,
+        "stddev": 70.36,
+        "min": 28.6,
+        "max": 209.5
+      },
+      "tokens": {
+        "mean": 740674.5,
+        "stddev": 632429.106,
+        "min": 141359,
+        "max": 1685287
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 136.25,
+        "stddev": 79.4028,
+        "min": 40.6,
+        "max": 244.3
+      },
+      "tokens": {
+        "mean": 1115949.0,
+        "stddev": 875896.9489,
+        "min": 268350,
+        "max": 2550290
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.00",
+      "time_seconds": "-31.7",
+      "tokens": "-375274"
+    }
+  },
+  "notes": []
+}

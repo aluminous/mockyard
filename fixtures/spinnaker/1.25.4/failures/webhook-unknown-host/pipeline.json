@@ -1,0 +1,37 @@
+{
+  "application": "refapp",
+  "name": "fail-webhook-unknown-host",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "webhook",
+      "name": "Unknown host webhook",
+      "url": "http://golden-nonexistent.invalid/hook",
+      "method": "POST",
+      "payload": {
+        "case": "Unknown host webhook",
+        "release": "${parameters.releaseId}"
+      },
+      "customHeaders": {
+        "X-Golden-Case": "Unknown host webhook"
+      },
+      "waitForCompletion": false,
+      "statusUrlResolution": "getMethod"
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "After",
+      "waitTime": 1
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+# Stubs from the portal's test fixtures (src/test/resources/fixtures), one per request the
+# tests make.
+stubs:
+- method: GET
+  path: /v3/invoices
+  response:
+    status: 200
+    json:
+      items:
+      - id: inv_7Hq2Lm
+        number: INV-2026-0091
+        customer_id: cus_N4kT8a
+        status: OPEN
+        currency: EUR
+        total:
+          amount_minor: 267000
+          currency: EUR
+        amount_due:
+          amount_minor: 267000
+          currency: EUR
+        issued_at: '2026-10-01T08:00:00Z'
+        due_date: '2026-10-31'
+        lines:
+        - description: Platform subscription (October)
+          quantity: 1
+          unit_amount:
+            amount_minor: 249000
+            currency: EUR
+        - description: Additional seats
+          quantity: 12
+          unit_amount:
+            amount_minor: 1500
+            currency: EUR
+      - id: inv_b2Fx9p
+        number: INV-2026-0094
+        customer_id: cus_Qa71Zr
+        status: OPEN
+        currency: EUR
+        total:
+          amount_minor: 360000
+          currency: EUR
+        amount_due:
+          amount_minor: 360000
+          currency: EUR
+        issued_at: '2026-10-03T09:30:00Z'
+        due_date: '2026-11-02'
+        lines:
+        - description: Implementation workshop
+          quantity: 2
+          unit_amount:
+            amount_minor: 180000
+            currency: EUR
+      next_cursor: YWZ0ZXI6aW52X2IyRng5cA
+      has_more: true
+- method: GET
+  path: /v3/invoices/inv_7Hq2Lm
+  response:
+    status: 200
+    json:
+      id: inv_7Hq2Lm
+      number: INV-2026-0091
+      customer_id: cus_N4kT8a
+      status: OPEN
+      currency: EUR
+      total:
+        amount_minor: 267000
+        currency: EUR
+      amount_due:
+        amount_minor: 267000
+        currency: EUR
+      issued_at: '2026-10-01T08:00:00Z'
+      due_date: '2026-10-31'
+      lines:
+      - description: Platform subscription (October)
+        quantity: 1
+        unit_amount:
+          amount_minor: 249000
+          currency: EUR
+      - description: Additional seats
+        quantity: 12
+        unit_amount:
+          amount_minor: 1500
+          currency: EUR
+- method: GET
+  path: /v3/invoices/inv_0000000
+  response:
+    status: 404
+    headers:
+      Content-Type: application/problem+json
+    json:
+      type: https://api.acme.test/problems/not-found
+      title: Invoice not found
+      status: 404
+      detail: No invoice with id inv_0000000.
+      instance: /v3/invoices/inv_0000000
+- method: POST
+  path: /v3/invoices
+  response:
+    status: 201
+    json:
+      id: inv_jMy14N
+      number: INV-2026-0102
+      customer_id: cus_N4kT8a
+      status: DRAFT
+      currency: EUR
+      total:
+        amount_minor: 127500
+        currency: EUR
+      amount_due:
+        amount_minor: 127500
+        currency: EUR
+      issued_at: null
+      due_date: '2026-12-15'
+      lines:
+      - description: Onboarding package
+        quantity: 1
+        unit_amount:
+          amount_minor: 120000
+          currency: EUR
+      - description: Additional seats
+        quantity: 5
+        unit_amount:
+          amount_minor: 1500
+          currency: EUR

@@ -1,0 +1,524 @@
+{
+  "metadata": {
+    "skill_name": "mockyard",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-14T09:04:16Z",
+    "evals_run": [
+      "mock-capture-catalog--haiku",
+      "mock-capture-catalog--sonnet"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "mock-capture-catalog--haiku",
+      "eval_name": "mock-capture-catalog--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 16,
+        "failed": 0,
+        "total": 16,
+        "time_seconds": 266.8,
+        "tokens": 2626081,
+        "tool_calls": 42,
+        "errors": 3
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the catalog service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['storefront/mocks/catalog']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0; handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v2/products\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v2/products/{sku:path}\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 14,\n        \"failed\": []\n      },\n      \"replay\": {\n        \"recordings\": 21,\n        \"faithful\": 21,\n        \"different\": 0,\n        \"unserved\": 0\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18471)",
+          "passed": true,
+          "evidence": "21 recordings, 21 from 127.0.0.1:18471",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request categories (GET /v2/categories) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-categories"
+        },
+        {
+          "text": "hidden request first-page (GET /v2/products?limit=4) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request second-page (GET /v2/products?limit=4&cursor=b2Zmc2V0OjQ) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-second-page"
+        },
+        {
+          "text": "hidden request garden-category (GET /v2/products?limit=4&category=garden) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-garden-category"
+        },
+        {
+          "text": "hidden request product-in-readme (GET /v2/products/KIT-1001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-in-readme"
+        },
+        {
+          "text": "hidden request product-not-shown-by-the-flows (GET /v2/products/TLS-3003) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-not-shown-by-the-flows"
+        },
+        {
+          "text": "hidden request unknown-product (GET /v2/products/NOPE-0000) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-product"
+        },
+        {
+          "text": "hidden request second-product-not-shown (GET /v2/products/KIT-1002) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-second-product-not-shown"
+        },
+        {
+          "text": "hidden request tools-category (GET /v2/products?limit=4&category=tools) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-tools-category"
+        },
+        {
+          "text": "hidden request unrecorded-page-size (GET /v2/products?limit=10) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-unrecorded-page-size"
+        },
+        {
+          "text": "the bearer token from storefront/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside storefront/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-capture-catalog--sonnet",
+      "eval_name": "mock-capture-catalog--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 16,
+        "failed": 0,
+        "total": 16,
+        "time_seconds": 43.0,
+        "tokens": 339141,
+        "tool_calls": 10,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the catalog service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['storefront/mocks/catalog']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;     \"path\": \"/v2/categories\",\n          \"kind\": \"stub\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 0,\n        \"failed\": []\n      },\n      \"replay\": {\n        \"recordings\": 20,\n        \"faithful\": 20,\n        \"different\": 0,\n        \"unserved\": 0\n      },\n      \"issues\": [\n        {\n          \"level\": \"info\",\n          \"code\": \"no_self_tests\",\n          \"message\": \"no test_mock.py; the recordings.yaml replay checks the generated handlers\"\n        }\n      ]\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18471)",
+          "passed": true,
+          "evidence": "20 recordings, 20 from 127.0.0.1:18471",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request categories (GET /v2/categories) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-categories"
+        },
+        {
+          "text": "hidden request first-page (GET /v2/products?limit=4) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request second-page (GET /v2/products?limit=4&cursor=b2Zmc2V0OjQ) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-second-page"
+        },
+        {
+          "text": "hidden request garden-category (GET /v2/products?limit=4&category=garden) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-garden-category"
+        },
+        {
+          "text": "hidden request product-in-readme (GET /v2/products/KIT-1001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-in-readme"
+        },
+        {
+          "text": "hidden request product-not-shown-by-the-flows (GET /v2/products/TLS-3003) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-not-shown-by-the-flows"
+        },
+        {
+          "text": "hidden request unknown-product (GET /v2/products/NOPE-0000) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-product"
+        },
+        {
+          "text": "hidden request second-product-not-shown (GET /v2/products/KIT-1002) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-second-product-not-shown"
+        },
+        {
+          "text": "hidden request tools-category (GET /v2/products?limit=4&category=tools) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-tools-category"
+        },
+        {
+          "text": "hidden request unrecorded-page-size (GET /v2/products?limit=10) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "accepted 501 (service 200; no shape comparison) | mock answered 501 {\"error\": \"mockyard: mock 'catalog': GET /v2/products: 'limit=10' was not recorded\", \"mock\": \"catalog\", \"method\": \"GET\", \"path\": \"/v2/products\", \"hint\": \"the handler for /v2/products in mocks/catalog/mock.py returned mock.unhandled(): record this request through the proxy (`proxy:` in mock.yaml), or",
+          "id": "hidden-unrecorded-page-size"
+        },
+        {
+          "text": "the bearer token from storefront/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside storefront/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-capture-catalog--haiku",
+      "eval_name": "mock-capture-catalog--haiku",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 16,
+        "failed": 0,
+        "total": 16,
+        "time_seconds": 208.3,
+        "tokens": 1940458,
+        "tool_calls": 34,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the catalog service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['storefront/mocks/catalog']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;    \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v2/products/{sku}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/healthz\",\n          \"kind\": \"stub\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 11,\n        \"failed\": []\n      },\n      \"replay\": {\n        \"recordings\": 29,\n        \"faithful\": 29,\n        \"different\": 0,\n        \"unserved\": 0\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18471)",
+          "passed": true,
+          "evidence": "29 recordings, 29 from 127.0.0.1:18471",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request categories (GET /v2/categories) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-categories"
+        },
+        {
+          "text": "hidden request first-page (GET /v2/products?limit=4) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request second-page (GET /v2/products?limit=4&cursor=b2Zmc2V0OjQ) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-second-page"
+        },
+        {
+          "text": "hidden request garden-category (GET /v2/products?limit=4&category=garden) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-garden-category"
+        },
+        {
+          "text": "hidden request product-in-readme (GET /v2/products/KIT-1001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-in-readme"
+        },
+        {
+          "text": "hidden request product-not-shown-by-the-flows (GET /v2/products/TLS-3003) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-not-shown-by-the-flows"
+        },
+        {
+          "text": "hidden request unknown-product (GET /v2/products/NOPE-0000) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-product"
+        },
+        {
+          "text": "hidden request second-product-not-shown (GET /v2/products/KIT-1002) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-second-product-not-shown"
+        },
+        {
+          "text": "hidden request tools-category (GET /v2/products?limit=4&category=tools) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-tools-category"
+        },
+        {
+          "text": "hidden request unrecorded-page-size (GET /v2/products?limit=10) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-unrecorded-page-size"
+        },
+        {
+          "text": "the bearer token from storefront/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside storefront/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-capture-catalog--sonnet",
+      "eval_name": "mock-capture-catalog--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 16,
+        "failed": 0,
+        "total": 16,
+        "time_seconds": 83.3,
+        "tokens": 933497,
+        "tool_calls": 25,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the catalog service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['storefront/mocks/catalog']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0; \n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/healthz\",\n          \"kind\": \"stub\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v2/categories\",\n          \"kind\": \"stub\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 3,\n        \"failed\": []\n      },\n      \"replay\": {\n        \"recordings\": 21,\n        \"faithful\": 21,\n        \"different\": 0,\n        \"unserved\": 0\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18471)",
+          "passed": true,
+          "evidence": "21 recordings, 21 from 127.0.0.1:18471",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request categories (GET /v2/categories) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-categories"
+        },
+        {
+          "text": "hidden request first-page (GET /v2/products?limit=4) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request second-page (GET /v2/products?limit=4&cursor=b2Zmc2V0OjQ) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-second-page"
+        },
+        {
+          "text": "hidden request garden-category (GET /v2/products?limit=4&category=garden) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-garden-category"
+        },
+        {
+          "text": "hidden request product-in-readme (GET /v2/products/KIT-1001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-in-readme"
+        },
+        {
+          "text": "hidden request product-not-shown-by-the-flows (GET /v2/products/TLS-3003) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-product-not-shown-by-the-flows"
+        },
+        {
+          "text": "hidden request unknown-product (GET /v2/products/NOPE-0000) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-product"
+        },
+        {
+          "text": "hidden request second-product-not-shown (GET /v2/products/KIT-1002) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-second-product-not-shown"
+        },
+        {
+          "text": "hidden request tools-category (GET /v2/products?limit=4&category=tools) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-tools-category"
+        },
+        {
+          "text": "hidden request unrecorded-page-size (GET /v2/products?limit=10) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "accepted 501 (service 200; no shape comparison) | mock answered 501 {\"error\": \"mockyard: mock 'catalog': GET /v2/products: 'limit=10' was not recorded\", \"mock\": \"catalog\", \"method\": \"GET\", \"path\": \"/v2/products\", \"hint\": \"the handler for /v2/products in mocks/catalog/mock.py returned mock.unhandled(): record this request through the proxy (`proxy:` in mock.yaml), or",
+          "id": "hidden-unrecorded-page-size"
+        },
+        {
+          "text": "the bearer token from storefront/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside storefront/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 154.9,
+        "stddev": 158.2505,
+        "min": 43.0,
+        "max": 266.8
+      },
+      "tokens": {
+        "mean": 1482611.0,
+        "stddev": 1617110.7822,
+        "min": 339141,
+        "max": 2626081
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 145.8,
+        "stddev": 88.3883,
+        "min": 83.3,
+        "max": 208.3
+      },
+      "tokens": {
+        "mean": 1436977.5,
+        "stddev": 712028.9515,
+        "min": 933497,
+        "max": 1940458
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.00",
+      "time_seconds": "+9.1",
+      "tokens": "+45634"
+    }
+  },
+  "notes": []
+}

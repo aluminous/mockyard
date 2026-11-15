@@ -1,0 +1,13 @@
+{
+  "note": "files pushed to Gitea harness/golden-kustomize",
+  "commit": "02c2f33e8db7ef4b51c344012c63a81bd42a4800",
+  "files": {
+    "kustomize/base/kustomization.yaml": "apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n  - deployment.yaml\n  - configmap.yaml\n",
+    "kustomize/base/deployment.yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: golden-baked\nspec:\n  replicas: 1\n  selector:\n    matchLabels: {app: golden-baked}\n  template:\n    metadata:\n      labels: {app: golden-baked}\n    spec:\n      containers:\n        - name: web\n          image: docker.io/library/python:3.12-alpine\n          imagePullPolicy: IfNotPresent\n          command: [\"python\", \"-m\", \"http.server\", \"8080\"]\n          envFrom:\n            - configMapRef: {name: golden-baked-cfg}\n",
+    "kustomize/base/configmap.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: golden-baked-cfg\ndata:\n  greeting: base\n",
+    "kustomize/overlays/test/kustomization.yaml": "apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nnamespace: golden-bake\nresources:\n  - ../../base\ncommonLabels:\n  golden.example/baked-by: rosco\ncommonAnnotations:\n  golden.example/overlay: test\n",
+    "kustomize/overlays/patched/kustomization.yaml": "apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nnamespace: golden-bake\nresources:\n  - ../../base\npatchesStrategicMerge:\n  - greeting.yaml\n",
+    "kustomize/overlays/patched/greeting.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: golden-baked-cfg\ndata:\n  greeting: overlay\n",
+    "kustomize/broken/kustomization.yaml": "apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n  - does-not-exist.yaml\n"
+  }
+}

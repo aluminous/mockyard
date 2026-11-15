@@ -1,0 +1,36 @@
+# Hub plus two targets (Argo Rollouts + Istio each, the role default).
+#   mockyard up -f examples/topologies/three-cluster.yaml
+schema: 1
+name: demo
+runtime: {provider: podman}
+clusters:
+  hub:      {profile: modern, roles: [hub]}
+  target-a: {profile: modern, roles: [target]}
+  target-b: {profile: modern, roles: [target]}
+kubeconfigs:
+  - namespace: app
+    secret: target-kubeconfig
+    key: config
+    contexts: {target-a: target-a, target-b: target-b}
+    current_context: target-a
+expose:
+  - name: release-api
+    namespace: app
+    service: release-api
+    port: 8080
+    node_port: 30080
+    hostnames: [release-api.corp.test]
+  - name: rollouts-sink
+    namespace: app
+    service: rollouts-sink
+    port: 8080
+    node_port: 30090
+    hostnames: [rollouts-sink.corp.test]
+# Every image a pod runs; nodes pull only these, through the registry proxy.
+images:
+  - docker.io/library/python:3.12-alpine
+  - {ref: registry.k8s.io/kubectl:v1.31.14, roles: [hub]}
+target_setup:
+  - setup/rollouts-notifications.yaml
+mounts:
+  mocks: mocks

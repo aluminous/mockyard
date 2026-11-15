@@ -1,0 +1,20 @@
+# A small probe in every target cluster (target_setup).
+apiVersion: v1
+kind: Namespace
+metadata: {name: billing}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ledger-probe, namespace: billing, labels: {app: ledger-probe}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: ledger-probe}}
+  template:
+    metadata: {labels: {app: ledger-probe}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: probe
+          image: docker.io/library/python:3.12-alpine
+          command: [python, -c, "import time\nwhile True: time.sleep(30)"]
+          resources: {requests: {cpu: 5m, memory: 16Mi}}

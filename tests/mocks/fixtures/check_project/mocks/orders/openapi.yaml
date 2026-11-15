@@ -1,0 +1,23 @@
+openapi: 3.1.0
+info: {title: orders, version: "1"}
+paths:
+  /v1/orders:
+    post:
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, sku, state]
+                properties:
+                  id: {type: string}
+                  sku: {type: string}
+                  state: {type: string}
+  /v1/orders/{id}:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {type: object}

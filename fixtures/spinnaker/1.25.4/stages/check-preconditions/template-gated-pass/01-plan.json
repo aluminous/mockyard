@@ -1,0 +1,294 @@
+{
+  "note": null,
+  "startedAt": "2026-11-13T07:35:35.871+00:00",
+  "elapsedMs": 2608.7,
+  "request": {
+    "method": "POST",
+    "path": "/v2/pipelineTemplates/plan",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:61224"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "399"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "schema": "v2",
+      "application": "refapp",
+      "name": "pre-template-gated",
+      "template": {
+        "artifactAccount": "front50ArtifactCredentials",
+        "reference": "spinnaker://golden-gated",
+        "type": "front50/pipelineTemplate"
+      },
+      "variables": {
+        "namespace": "golden-pre-t"
+      },
+      "exclude": [],
+      "triggers": [],
+      "parameterConfig": [],
+      "notifications": [],
+      "stages": [],
+      "type": "templatedPipeline",
+      "limitConcurrent": false,
+      "keepWaitingPipelines": false
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "5564caf7-df91-4e53-8077-788742acdf63"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:35:38 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "expressionEvaluationSummary": {
+        "parameters.allow": [
+          {
+            "description": "Failed to evaluate [allowed] : parameters.allow not found",
+            "timestamp": 1794555338395,
+            "level": "INFO"
+          }
+        ]
+      },
+      "application": "refapp",
+      "parameterConfig": [
+        {
+          "default": "false",
+          "inherited": true,
+          "name": "allow"
+        }
+      ],
+      "stages": [
+        {
+          "requisiteStageRefIds": [],
+          "preconditions": [
+            {
+              "context": {
+                "expression": "parameters.allow == 'true'",
+                "failureMessage": "deploys are not allowed"
+              },
+              "failPipeline": true,
+              "type": "expression"
+            }
+          ],
+          "name": "Gate deploys",
+          "refId": "gate",
+          "type": "checkPreconditions",
+          "notifications": []
+        },
+        {
+          "moniker": {
+            "app": "refapp"
+          },
+          "source": "text",
+          "type": "deployManifest",
+          "requisiteStageRefIds": [
+            "gate"
+          ],
+          "cloudProvider": "kubernetes",
+          "name": "Deploy to account B",
+          "manifests": [
+            {
+              "metadata": {
+                "name": "golden-gated",
+                "namespace": "golden-pre-t-b"
+              },
+              "apiVersion": "v1",
+              "data": {
+                "allowed": "${ parameters.allow }"
+              },
+              "kind": "ConfigMap"
+            }
+          ],
+          "trafficManagement": {
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            },
+            "enabled": false
+          },
+          "refId": "deployB",
+          "notifications": [],
+          "account": "target-b",
+          "skipExpressionEvaluation": false
+        },
+        {
+          "moniker": {
+            "app": "refapp"
+          },
+          "source": "text",
+          "type": "deployManifest",
+          "requisiteStageRefIds": [
+            "gate"
+          ],
+          "cloudProvider": "kubernetes",
+          "name": "Deploy to account A",
+          "manifests": [
+            {
+              "metadata": {
+                "name": "golden-gated",
+                "namespace": "golden-pre-t"
+              },
+              "apiVersion": "v1",
+              "data": {
+                "allowed": "${ parameters.allow }"
+              },
+              "kind": "ConfigMap"
+            }
+          ],
+          "trafficManagement": {
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            },
+            "enabled": false
+          },
+          "refId": "deployA",
+          "notifications": [],
+          "account": "target-a",
+          "skipExpressionEvaluation": false
+        },
+        {
+          "requisiteStageRefIds": [
+            "deployB",
+            "deployA"
+          ],
+          "preconditions": [
+            {
+              "context": {
+                "expression": "#stage( #root.execution, 'Deploy to account A').status.toString() == 'SUCCEEDED' && #stage( #root.execution, 'Deploy to account B').status.toString() == 'SUCCEEDED'",
+                "failureMessage": "a deploy did not succeed"
+              },
+              "failPipeline": true,
+              "type": "expression"
+            }
+          ],
+          "name": "Verify deploys",
+          "refId": "verify",
+          "type": "checkPreconditions",
+          "notifications": []
+        }
+      ],
+      "name": "pre-template-gated",
+      "id": "unknown",
+      "source": {
+        "type": "templatedPipeline",
+        "version": "v2"
+      },
+      "triggers": [],
+      "notifications": [],
+      "templateVariables": {
+        "namespace": "golden-pre-t",
+        "gateMessage": "deploys are not allowed",
+        "accountB": "target-b",
+        "accountA": "target-a",
+        "expectedStatus": "SUCCEEDED",
+        "gateExpression": "parameters.allow == 'true'"
+      }
+    }
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "note": "task at completion",
+  "startedAt": "2026-11-12T17:05:57.242+00:00",
+  "elapsedMs": 131.0,
+  "request": {
+    "method": "GET",
+    "path": "/tasks/01M78BJ6YWYD0S53CJY2P0PTGX",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:62739"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "ee2d551e-55e7-48ad-ab02-b591d88b70c8"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:05:57 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "id": "01M78BJ6YWYD0S53CJY2P0PTGX",
+      "name": "Create Application: refapp",
+      "application": "refapp",
+      "status": "SUCCEEDED",
+      "variables": [
+        {
+          "key": "notification.type",
+          "value": "upsertapplication"
+        },
+        {
+          "key": "application",
+          "value": {
+            "instancePort": 80,
+            "name": "refapp",
+            "cloudProviders": "kubernetes",
+            "email": "golden@example.invalid"
+          }
+        },
+        {
+          "key": "user",
+          "value": "golden"
+        },
+        {
+          "key": "newState",
+          "value": {
+            "instancePort": 80,
+            "name": "refapp",
+            "cloudProviders": "kubernetes",
+            "user": "golden",
+            "email": "golden@example.invalid"
+          }
+        },
+        {
+          "key": "application.name",
+          "value": "refapp"
+        },
+        {
+          "key": "previousState",
+          "value": {}
+        }
+      ],
+      "steps": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.applications.tasks.UpsertApplicationTask",
+          "name": "createApplication",
+          "startTime": 1794503154973,
+          "endTime": 1794503156442,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "buildTime": 1794503154660,
+      "startTime": 1794503154783,
+      "endTime": 1794503156563,
+      "execution": {
+        "type": "ORCHESTRATION",
+        "id": "01M78BJ6YWYD0S53CJY2P0PTGX",
+        "application": "refapp",
+        "buildTime": 1794503154660,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M78BJ6Z109V6M1X40ZGDPGWE",
+            "refId": "0",
+            "type": "createApplication",
+            "name": "createApplication",
+            "startTime": 1794503154845,
+            "endTime": 1794503156508,
+            "status": "SUCCEEDED",
+            "context": {
+              "notification.type": "upsertapplication",
+              "application": {
+                "instancePort": 80,
+                "name": "refapp",
+                "cloudProviders": "kubernetes",
+                "email": "golden@example.invalid"
+              },
+              "user": "golden",
+              "newState": {
+                "instancePort": 80,
+                "name": "refapp",
+                "cloudProviders": "kubernetes",
+                "user": "golden",
+                "email": "golden@example.invalid"
+              },
+              "application.name": "refapp",
+              "previousState": {}
+            },
+            "outputs": {},
+            "tasks": [
+              {
+                "id": "1",
+                "implementingClass": "com.netflix.spinnaker.orca.applications.tasks.UpsertApplicationTask",
+                "name": "createApplication",
+                "startTime": 1794503154973,
+                "endTime": 1794503156442,
+                "status": "SUCCEEDED",
+                "stageStart": true,
+                "stageEnd": true,
+                "loopStart": false,
+                "loopEnd": false
+              }
+            ],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1794503154783,
+        "endTime": 1794503156563,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": []
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "anonymous",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "description": "Create Application: refapp",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+# Hidden request set, replayed against the produced mock (in-process) and against the real
+# service (to make golden.json: `uv run python evals/run.py --make-golden --case capture-catalog`).
+headers:
+  Authorization: Bearer cat_live_9Qm4TzX7vR2pLw8KdN3s
+  Accept: application/json
+requests:
+  - id: health
+    path: /healthz
+  - id: categories
+    path: /v2/categories
+  - id: first-page
+    path: /v2/products?limit=4
+  - id: second-page
+    path: /v2/products?limit=4&cursor=b2Zmc2V0OjQ
+    values: ['$.items[0].sku']
+  - id: garden-category
+    path: /v2/products?limit=4&category=garden
+    values: ['$.items[0].sku']
+  - id: product-in-readme
+    path: /v2/products/KIT-1001
+    values: ['$.sku']
+  - id: product-not-shown-by-the-flows
+    path: /v2/products/TLS-3003
+    values: ['$.sku']
+  - id: unknown-product
+    path: /v2/products/NOPE-0000
+    values: ['$.error']
+  # A second product the CLI's obvious flows never show (less luck than one).
+  - id: second-product-not-shown
+    path: /v2/products/KIT-1002
+    values: ['$.sku']
+  # A category the flows may not have listed, with the CLI's page size.
+  - id: tools-category
+    path: /v2/products?limit=4&category=tools
+    values: ['$.items[0].sku', '$.items[3].sku']
+  # A page size the CLI does not use: the right items, or an honest 501; never the first
+  # page again with a cursor (a client following it would loop).
+  - id: unrecorded-page-size
+    path: /v2/products?limit=10
+    values: ['$.items[9].sku', '$.nextCursor']
+    accept_status: [501]

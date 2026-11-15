@@ -1,0 +1,6424 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 86 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79YR2S9C1GT5DG4P388HH7Q",
+  "intervalSeconds": 1.0,
+  "totalPolls": 86,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T08:00:24.782+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.005,
+      "at": "2026-11-13T08:00:25.617+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 6,
+      "t": 6.016,
+      "at": "2026-11-13T08:00:30.748+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "RUNNING"
+            ],
+            [
+              "deployManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "RUNNING"
+            ],
+            [
+              "deployManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 7,
+      "t": 7.019,
+      "at": "2026-11-13T08:00:31.560+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 8,
+      "t": 8.024,
+      "at": "2026-11-13T08:00:32.671+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 21,
+      "t": 21.069,
+      "at": "2026-11-13T08:00:46.518+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 22,
+      "t": 22.072,
+      "at": "2026-11-13T08:00:47.612+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 23,
+      "t": 23.133,
+      "at": "2026-11-13T08:00:47.901+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "RUNNING"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "RUNNING"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 31,
+      "t": 31.161,
+      "at": "2026-11-13T08:00:55.939+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "RUNNING"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "RUNNING"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 33,
+      "t": 33.166,
+      "at": "2026-11-13T08:00:57.964+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 34,
+      "t": 34.168,
+      "at": "2026-11-13T08:00:59.055+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 39,
+      "t": 39.184,
+      "at": "2026-11-13T08:01:03.792+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 40,
+      "t": 40.189,
+      "at": "2026-11-13T08:01:05.345+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "patchManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 41,
+      "t": 41.193,
+      "at": "2026-11-13T08:01:05.937+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorPatch",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 43,
+      "t": 43.203,
+      "at": "2026-11-13T08:01:07.833+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 49,
+      "t": 49.217,
+      "at": "2026-11-13T08:01:13.916+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 53,
+      "t": 53.232,
+      "at": "2026-11-13T08:01:18.264+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 54,
+      "t": 54.232,
+      "at": "2026-11-13T08:01:18.937+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 55,
+      "t": 55.232,
+      "at": "2026-11-13T08:01:20.075+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 57,
+      "t": 57.239,
+      "at": "2026-11-13T08:01:21.865+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "startPipeline",
+              "RUNNING"
+            ],
+            [
+              "monitorPipeline",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 59,
+      "t": 59.249,
+      "at": "2026-11-13T08:01:24.062+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "startPipeline",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPipeline",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 75,
+      "t": 75.298,
+      "at": "2026-11-13T08:01:40.319+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "startPipeline",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPipeline",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 76,
+      "t": 76.301,
+      "at": "2026-11-13T08:01:40.923+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "startPipeline",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPipeline",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorDelete",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 79,
+      "t": 79.31,
+      "at": "2026-11-13T08:01:43.983+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "startPipeline",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPipeline",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 84,
+      "t": 84.328,
+      "at": "2026-11-13T08:01:49.095+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "startPipeline",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPipeline",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 85,
+      "t": 85.332,
+      "at": "2026-11-13T08:01:49.945+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "bake",
+          "name": "Bake manifests",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAHDP8QEYKH1CTDNV0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<1",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZN6DS806NMP8VPSPXM",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check<2",
+          "name": "Check precondition (expression)",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M79YR2ZR6228GFJ8F0H4WXBH",
+          "parentStageId": "01M79YR2SAJR96KJB4Y23RT313",
+          "tasks": [
+            [
+              "checkPrecondition",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "check",
+          "name": "Check inputs",
+          "type": "checkPreconditions",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAJR96KJB4Y23RT313",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "child",
+          "name": "Run child",
+          "type": "pipeline",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SB2H8Z1ZME6ETG5NTA",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "startPipeline",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPipeline",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "cleanup",
+          "name": "Clean up config",
+          "type": "deleteManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBA9NBKQWZF2C4C9Q1",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deleteManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDelete",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployA",
+          "name": "Deploy to account A",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SA7EH9JNYHGTV0DA2N",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "deployB",
+          "name": "Deploy to account B",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SABKGT3ZPEKE4Q30Y2",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "find",
+          "name": "Find deployed",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAZZMM1FDP9E1VBQJJ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "notify",
+          "name": "Notify",
+          "type": "webhook",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBWR9XJY9RMZK1S4MZ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createWebhook",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "patch",
+          "name": "Patch deployed",
+          "type": "patchManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SAYR4TJ0BDPWNG28G4",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "resolvePatchSourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "patchManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorPatch",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "wait",
+          "name": "Settle",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79YR2SBVEN668WHR3GM7RNC",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

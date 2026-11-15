@@ -1,0 +1,28 @@
+# Fast loop: one cluster is both hub and target. Context names still map as in production.
+schema: 1
+name: solo
+clusters:
+  main: {profile: modern, roles: [hub, target]}
+kubeconfigs:
+  - namespace: app
+    secret: target-kubeconfig
+    contexts: {target-a: main, target-b: main}
+    current_context: target-a
+expose:
+  - name: release-api
+    namespace: app
+    service: release-api
+    port: 8080
+    node_port: 30080
+    hostnames: [release-api.corp.test]
+  - name: rollouts-sink
+    namespace: app
+    service: rollouts-sink
+    port: 8080
+    node_port: 30090
+    hostnames: [rollouts-sink.corp.test]
+images:
+  - docker.io/library/python:3.12-alpine
+  - registry.k8s.io/kubectl:v1.31.14
+target_setup:
+  - setup/rollouts-notifications.yaml

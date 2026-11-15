@@ -1,0 +1,23 @@
+{
+  "application": "refapp",
+  "name": "find-missing",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "findArtifactsFromResource",
+      "name": "Find missing resource",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "location": "golden-find",
+      "manifestName": "deployment golden-nope",
+      "mode": "static",
+      "app": "refapp"
+    }
+  ]
+}

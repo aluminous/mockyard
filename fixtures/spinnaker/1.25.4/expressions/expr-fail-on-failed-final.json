@@ -1,0 +1,108 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78EDRM9SDJQJ8T6BS6H4RWW",
+  "application": "refapp",
+  "name": "expr-fail-on-failed",
+  "buildTime": 1794506154634,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78EDRMATWR2EM5HTYS60Z9G",
+      "refId": "1",
+      "type": "evaluateVariables",
+      "name": "Eval strict",
+      "startTime": 1794506154699,
+      "endTime": 1794506154869,
+      "status": "TERMINAL",
+      "context": {
+        "failOnFailedExpressions": true,
+        "variables": [
+          {
+            "description": "valid expression before a failing one",
+            "value": "42",
+            "key": "ok_before"
+          },
+          {
+            "description": "failing expression, failOnFailedExpressions=true",
+            "value": "${undefinedThing.foo}",
+            "key": "bad"
+          },
+          {
+            "description": "valid expression after a failing one",
+            "value": 42,
+            "key": "ok_after"
+          }
+        ],
+        "expressionEvaluationSummary": {
+          "undefinedThing.foo": [
+            {
+              "description": "Failed to evaluate [value] EL1007E: Property or field 'foo' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506154819,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [value] EL1007E: Property or field 'foo' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "bad": "${undefinedThing.foo}",
+        "ok_before": "42",
+        "ok_after": 42
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1794506154749,
+          "endTime": 1794506154817,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794506154687,
+  "endTime": 1794506154921,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "x": "42"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "96f4d55b-baef-4099-9d24-d57841fffa50",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

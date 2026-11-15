@@ -1,0 +1,71 @@
+{
+  "application": "refapp",
+  "name": "pre-stage-level-flags",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "go",
+      "default": "",
+      "required": false
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "checkPreconditions",
+      "name": "Gate with stage-level continuePipeline",
+      "preconditions": [
+        {
+          "type": "expression",
+          "context": {
+            "expression": "parameters.go == 'yes'",
+            "failureMessage": "gate closed"
+          },
+          "failPipeline": true
+        }
+      ],
+      "failPipeline": false,
+      "continuePipeline": true
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [],
+      "type": "checkPreconditions",
+      "name": "Gate with stage-level completeOtherBranches",
+      "preconditions": [
+        {
+          "type": "expression",
+          "context": {
+            "expression": "parameters.go == 'yes'",
+            "failureMessage": "gate closed"
+          },
+          "failPipeline": true
+        }
+      ],
+      "failPipeline": false,
+      "completeOtherBranchesThenFail": true
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "After 1",
+      "waitTime": 1
+    },
+    {
+      "refId": "4",
+      "requisiteStageRefIds": [
+        "2"
+      ],
+      "type": "wait",
+      "name": "After 2",
+      "waitTime": 1
+    }
+  ]
+}

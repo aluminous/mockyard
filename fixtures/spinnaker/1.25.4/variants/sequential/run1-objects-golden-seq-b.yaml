@@ -1,0 +1,222 @@
+apiVersion: v1
+items:
+- apiVersion: argoproj.io/v1alpha1
+  kind: Rollout
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-seq-b
+      artifact.spinnaker.io/name: golden-app
+      artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+      artifact.spinnaker.io/version: ""
+      golden.example/revision: seq-1
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"argoproj.io/v1alpha1","kind":"Rollout","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-seq-b","artifact.spinnaker.io/name":"golden-app","artifact.spinnaker.io/type":"kubernetes/Rollout.argoproj.io","artifact.spinnaker.io/version":"","golden.example/revision":"seq-1","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"Rollout.argoproj.io golden-app"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"golden-app"},"name":"golden-app","namespace":"golden-seq-b"},"spec":{"replicas":2,"revisionHistoryLimit":2,"selector":{"matchLabels":{"app.kubernetes.io/name":"golden-app"}},"strategy":{"canary":{"canaryService":"golden-app-canary","stableService":"golden-app-stable","steps":[{"setWeight":50},{"pause":{}}],"trafficRouting":{"istio":{"virtualService":{"name":"golden-app","routes":["primary"]}}}}},"template":{"metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-seq-b","artifact.spinnaker.io/name":"golden-app","artifact.spinnaker.io/type":"kubernetes/Rollout.argoproj.io","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"Rollout.argoproj.io golden-app"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"golden-app"}},"spec":{"containers":[{"command":["python","-m","http.server","8080"],"image":"docker.io/library/python:3.12-alpine","imagePullPolicy":"IfNotPresent","name":"app","ports":[{"containerPort":8080}]}]}}}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-app
+    creationTimestamp: "2026-11-12T17:11:23Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: golden-app
+    name: golden-app
+    namespace: golden-seq-b
+    resourceVersion: "5325"
+    uid: ab0b4a86-5ef1-4914-b675-d12a22407421
+  spec:
+    replicas: 2
+    revisionHistoryLimit: 2
+    selector:
+      matchLabels:
+        app.kubernetes.io/name: golden-app
+    strategy:
+      canary:
+        canaryService: golden-app-canary
+        stableService: golden-app-stable
+        steps:
+        - setWeight: 50
+        - pause: {}
+        trafficRouting:
+          istio:
+            virtualService:
+              name: golden-app
+              routes:
+              - primary
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-seq-b
+          artifact.spinnaker.io/name: golden-app
+          artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+          artifact.spinnaker.io/version: ""
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-app
+        labels:
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: golden-app
+      spec:
+        containers:
+        - command:
+          - python
+          - -m
+          - http.server
+          - "8080"
+          image: docker.io/library/python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          name: app
+          ports:
+          - containerPort: 8080
+            protocol: TCP
+- apiVersion: networking.istio.io/v1
+  kind: VirtualService
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-seq-b
+      artifact.spinnaker.io/name: golden-app
+      artifact.spinnaker.io/type: kubernetes/VirtualService.networking.istio.io
+      artifact.spinnaker.io/version: ""
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.istio.io/v1beta1","kind":"VirtualService","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-seq-b","artifact.spinnaker.io/name":"golden-app","artifact.spinnaker.io/type":"kubernetes/VirtualService.networking.istio.io","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"VirtualService.networking.istio.io golden-app"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp"},"name":"golden-app","namespace":"golden-seq-b"},"spec":{"gateways":["harness-system/harness-gateway"],"hosts":["golden-app.golden.test"],"http":[{"name":"primary","route":[{"destination":{"host":"golden-app-stable","port":{"number":80}},"weight":100},{"destination":{"host":"golden-app-canary","port":{"number":80}},"weight":0}]}]}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: VirtualService.networking.istio.io golden-app
+    creationTimestamp: "2026-11-12T17:11:24Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+    name: golden-app
+    namespace: golden-seq-b
+    resourceVersion: "5327"
+    uid: 54ade2b5-bf8d-4f04-a54b-758f1ef69f2a
+  spec:
+    gateways:
+    - harness-system/harness-gateway
+    hosts:
+    - golden-app.golden.test
+    http:
+    - name: primary
+      route:
+      - destination:
+          host: golden-app-stable
+          port:
+            number: 80
+        weight: 100
+      - destination:
+          host: golden-app-canary
+          port:
+            number: 80
+        weight: 0
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-seq-b
+      artifact.spinnaker.io/name: golden-app-canary
+      artifact.spinnaker.io/type: kubernetes/service
+      artifact.spinnaker.io/version: ""
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-seq-b","artifact.spinnaker.io/name":"golden-app-canary","artifact.spinnaker.io/type":"kubernetes/service","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"service golden-app-canary"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp"},"name":"golden-app-canary","namespace":"golden-seq-b"},"spec":{"ports":[{"name":"http","port":80,"targetPort":8080}],"selector":{"app.kubernetes.io/name":"golden-app"}}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: service golden-app-canary
+    creationTimestamp: "2026-11-12T17:11:21Z"
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+    name: golden-app-canary
+    namespace: golden-seq-b
+    resourceVersion: "5321"
+    uid: b598ae52-6bd3-4bf4-afb0-1466576a3c29
+  spec:
+    clusterIP: 10.96.49.217
+    clusterIPs:
+    - 10.96.49.217
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 8080
+    selector:
+      app.kubernetes.io/name: golden-app
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-seq-b
+      artifact.spinnaker.io/name: golden-app-stable
+      artifact.spinnaker.io/type: kubernetes/service
+      artifact.spinnaker.io/version: ""
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-seq-b","artifact.spinnaker.io/name":"golden-app-stable","artifact.spinnaker.io/type":"kubernetes/service","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"service golden-app-stable"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp"},"name":"golden-app-stable","namespace":"golden-seq-b"},"spec":{"ports":[{"name":"http","port":80,"targetPort":8080}],"selector":{"app.kubernetes.io/name":"golden-app"}}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: service golden-app-stable
+    creationTimestamp: "2026-11-12T17:11:20Z"
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+    name: golden-app-stable
+    namespace: golden-seq-b
+    resourceVersion: "5315"
+    uid: f6774bce-3f3f-4f72-a077-420049481f7c
+  spec:
+    clusterIP: 10.96.15.204
+    clusterIPs:
+    - 10.96.15.204
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 8080
+    selector:
+      app.kubernetes.io/name: golden-app
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIZEx/UCTVcsUwDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjExMTIxNjI3MjJaFw0zNjExMDkxNjMyMjJaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQCloP1w+25uCvcRvXYVqucZraFPo56tSSvdCuVAoPRhy7kvG7RkhruR0WsI
+      h2ccRu9wf02FCIwndNoeNR8vTPdrtbTdhIaM0zAuG2ckohyGmzU+O/d72jiHZqaa
+      DyqnyMtddWexDKtzyqqqXJE81L5yOSHDxvOSQ1PCnRC8HdzyLavFQn5kHAmb3ZWU
+      hC7cFoaVPv6TyWvKfpe+OqsvAmxTu+yag4WpAIOfoXuNIrOJ2Px2i2g2qMBfEjol
+      SJdCbwV1z/uVFdIjyRFMup6oek8sBPDX2rlNemj3xFswzEv3sALAFgUjcrsnoNxp
+      t99AitSaOxRW9r5eXzFu6bBPIN67AgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBQvs+zgpOGcnlbc/MUT0eMcq4ertzAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQALegLidLsa
+      3apw3f9RfWjicl0Drip8FkqTMabcON/7QtEUYeX8kAZmHgpieYJQpDHhjoOIRnYf
+      td0F8E6yH+RucLZpw7DXCEJXJgYl29mWburOrM5L7P2GAj/GuEuxtBbi+HioFGq5
+      aD2ZJn5aw2OEMvkj7nczP0Zgfss5luGz6b5vWXiL1jVIoOEv/y2GbO3utnMHtIYX
+      JpWeHA5pboIIkaVb1XTw1TW8ls0wiw6AQdMp+/B9ZFDict6k1xATxtGLmwQJySa+
+      JyeSgRrJGUlq+6aKQ7YU5lSKbijXWVKdyN8IapxtLeu/8AtDLJffA+PBFvgw+9GR
+      ctNRScCcyceS
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-11-12T17:11:02Z"
+    name: kube-root-ca.crt
+    namespace: golden-seq-b
+    resourceVersion: "5278"
+    uid: 2b8a87ea-d03f-4195-8bda-1494ffe3323d
+kind: List
+metadata:
+  resourceVersion: ""

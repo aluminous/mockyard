@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: shop}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: quote-service, namespace: shop, labels: {app: quote-service}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: quote-service}}
+  template:
+    metadata: {labels: {app: quote-service}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: quote-service
+          image: registry.corp.example/shop/quote-service:1.8.0
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+          resources: {requests: {cpu: 10m, memory: 32Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: quote-service, namespace: shop}
+spec:
+  selector: {app: quote-service}
+  ports: [{name: http, port: 80, targetPort: http}]

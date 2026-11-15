@@ -1,0 +1,214 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-13T07:58:24.097+00:00",
+  "elapsedMs": 3438.2,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:51208"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "1899"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "bake-overlay",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "bakeManifest",
+          "name": "Bake overlay",
+          "templateRenderer": "KUSTOMIZE",
+          "inputArtifact": {
+            "account": "gitea",
+            "artifact": {
+              "type": "git/repo",
+              "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+              "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+              "version": "b36fc3f4154a9e56df97b9d1c25210a3e86987ef",
+              "artifactAccount": "gitea"
+            }
+          },
+          "kustomizeFilePath": "kustomize/overlays/test/kustomization.yaml",
+          "outputName": "golden-baked",
+          "expectedArtifacts": [
+            {
+              "id": "golden-baked-id",
+              "displayName": "golden-baked",
+              "useDefaultArtifact": false,
+              "usePriorArtifact": false,
+              "defaultArtifact": {},
+              "matchArtifact": {
+                "type": "embedded/base64",
+                "name": "golden-baked",
+                "customKind": false,
+                "artifactAccount": "embedded-artifact"
+              }
+            }
+          ],
+          "overrides": {
+            "ignored": "kustomize ignores overrides"
+          }
+        },
+        {
+          "refId": "2",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "deployManifest",
+          "name": "Deploy baked manifest",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "moniker": {
+            "app": "refapp"
+          },
+          "skipExpressionEvaluation": true,
+          "trafficManagement": {
+            "enabled": false,
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            }
+          },
+          "source": "artifact",
+          "manifests": [],
+          "manifestArtifactId": "golden-baked-id",
+          "manifestArtifactAccount": "embedded-artifact"
+        },
+        {
+          "refId": "3",
+          "requisiteStageRefIds": [
+            "2"
+          ],
+          "type": "evaluateVariables",
+          "name": "Read bake outputs",
+          "variables": [
+            {
+              "key": "baked_artifacts",
+              "value": "${#stage('Bake overlay').outputs.artifacts}"
+            },
+            {
+              "key": "baked_reference_prefix",
+              "value": "${#stage('Bake overlay').outputs.artifacts[0].reference.substring(0, 20)}"
+            },
+            {
+              "key": "deployed",
+              "value": "${#stage('Deploy baked manifest').context['outputs.manifestNamesByNamespace']}"
+            }
+          ]
+        }
+      ],
+      "id": "905607dd-dc9e-42fb-933c-9860c6231dc7"
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "4b8a449d-86f0-4c2a-9ff2-134f72d0e048"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:58:27 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

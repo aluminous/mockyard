@@ -1,0 +1,453 @@
+{
+  "note": null,
+  "startedAt": "2026-11-13T08:00:20.318+00:00",
+  "elapsedMs": 445.8,
+  "request": {
+    "method": "POST",
+    "path": "/v2/pipelineTemplates/plan",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:51471"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "650"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "schema": "v2",
+      "application": "refapp",
+      "name": "legacy-success",
+      "template": {
+        "artifactAccount": "front50ArtifactCredentials",
+        "reference": "spinnaker://golden-legacy",
+        "type": "front50/pipelineTemplate"
+      },
+      "variables": {
+        "repoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+        "commit": "02c2f33e8db7ef4b51c344012c63a81bd42a4800",
+        "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/composite",
+        "childPipelineId": "98c6f333-d78c-4fed-b79f-f6f596256d55"
+      },
+      "exclude": [],
+      "triggers": [],
+      "parameterConfig": [],
+      "notifications": [],
+      "stages": [],
+      "type": "templatedPipeline",
+      "limitConcurrent": false,
+      "keepWaitingPipelines": false
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "683b3422-90c4-4fbf-850e-eb45d3405ba1"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 08:00:20 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "expressionEvaluationSummary": {
+        "#stage( #root.execution, 'Patch deployed').context['outputs.manifestNamesByNamespace']": [
+          {
+            "description": "Failed to evaluate [patched] EL1023E: A problem occurred whilst attempting to invoke the function 'stage': 'null'",
+            "exceptionType": "java.lang.NullPointerException",
+            "timestamp": 1794556820701,
+            "level": "ERROR"
+          }
+        ],
+        "#stage( #root.execution, 'Find deployed').outputs.artifacts.?[type == 'docker/image'][0].reference": [
+          {
+            "description": "Failed to evaluate [image] EL1023E: A problem occurred whilst attempting to invoke the function 'stage': 'null'",
+            "exceptionType": "java.lang.NullPointerException",
+            "timestamp": 1794556820700,
+            "level": "ERROR"
+          }
+        ],
+        "#stage( #root.execution, 'Bake manifests').outputs.artifacts[0].type": [
+          {
+            "description": "Failed to evaluate [baked] EL1023E: A problem occurred whilst attempting to invoke the function 'stage': 'null'",
+            "exceptionType": "java.lang.NullPointerException",
+            "timestamp": 1794556820697,
+            "level": "ERROR"
+          }
+        ],
+        "parameters.release": [
+          {
+            "description": "Failed to evaluate [golden.example/release] : parameters.release not found",
+            "timestamp": 1794556820687,
+            "level": "INFO"
+          },
+          {
+            "description": "Failed to evaluate [release] : parameters.release not found",
+            "timestamp": 1794556820705,
+            "level": "INFO"
+          }
+        ],
+        "parameters.release-child": [
+          {
+            "description": "Failed to evaluate [release] : parameters.release-child not found",
+            "timestamp": 1794556820708,
+            "level": "INFO"
+          }
+        ]
+      },
+      "application": "refapp",
+      "parameterConfig": [
+        {
+          "default": "",
+          "inherited": true,
+          "name": "release",
+          "required": true
+        }
+      ],
+      "stages": [
+        {
+          "requisiteStageRefIds": [],
+          "preconditions": [
+            {
+              "context": {
+                "expression": "parameters.release != null && parameters.release != ''",
+                "failureMessage": "release parameter is required"
+              },
+              "failPipeline": true,
+              "type": "expression"
+            },
+            {
+              "context": {
+                "expression": "'golden-legacy'.startsWith('golden')",
+                "failureMessage": "namespace must start with golden"
+              },
+              "failPipeline": true,
+              "type": "expression"
+            }
+          ],
+          "name": "Check inputs",
+          "refId": "check",
+          "type": "checkPreconditions",
+          "notifications": []
+        },
+        {
+          "expectedArtifacts": [
+            {
+              "usePriorArtifact": false,
+              "displayName": "legacy-baked",
+              "useDefaultArtifact": false,
+              "defaultArtifact": {},
+              "id": "legacy-baked-id",
+              "matchArtifact": {
+                "customKind": false,
+                "name": "legacy-baked",
+                "artifactAccount": "embedded-artifact",
+                "type": "embedded/base64"
+              }
+            }
+          ],
+          "requisiteStageRefIds": [
+            "check"
+          ],
+          "outputName": "legacy-baked",
+          "kustomizeFilePath": "kustomize/overlays/test/kustomization.yaml",
+          "name": "Bake manifests",
+          "templateRenderer": "KUSTOMIZE",
+          "refId": "bake",
+          "type": "bakeManifest",
+          "inputArtifact": {
+            "artifact": {
+              "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+              "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+              "artifactAccount": "gitea",
+              "type": "git/repo",
+              "version": "02c2f33e8db7ef4b51c344012c63a81bd42a4800"
+            },
+            "account": "gitea"
+          },
+          "notifications": []
+        },
+        {
+          "namespaceOverride": "golden-legacy-b",
+          "moniker": {
+            "app": "refapp"
+          },
+          "source": "artifact",
+          "type": "deployManifest",
+          "requisiteStageRefIds": [
+            "bake"
+          ],
+          "manifestArtifactId": "legacy-baked-id",
+          "cloudProvider": "kubernetes",
+          "name": "Deploy to account B",
+          "trafficManagement": {
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            },
+            "enabled": false
+          },
+          "refId": "deployB",
+          "manifestArtifactAccount": "embedded-artifact",
+          "notifications": [],
+          "account": "target-b",
+          "skipExpressionEvaluation": true
+        },
+        {
+          "namespaceOverride": "golden-legacy",
+          "moniker": {
+            "app": "refapp"
+          },
+          "source": "artifact",
+          "type": "deployManifest",
+          "requisiteStageRefIds": [
+            "bake"
+          ],
+          "manifestArtifactId": "legacy-baked-id",
+          "cloudProvider": "kubernetes",
+          "name": "Deploy to account A",
+          "trafficManagement": {
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            },
+            "enabled": false
+          },
+          "refId": "deployA",
+          "manifestArtifactAccount": "embedded-artifact",
+          "notifications": [],
+          "account": "target-a",
+          "skipExpressionEvaluation": true
+        },
+        {
+          "app": "refapp",
+          "manifestName": "deployment golden-baked",
+          "type": "findArtifactsFromResource",
+          "mode": "static",
+          "requisiteStageRefIds": [
+            "deployB",
+            "deployA"
+          ],
+          "cloudProvider": "kubernetes",
+          "name": "Find deployed",
+          "location": "golden-legacy",
+          "refId": "find",
+          "notifications": [],
+          "account": "target-a"
+        },
+        {
+          "app": "refapp",
+          "manifestName": "deployment golden-baked",
+          "moniker": {
+            "app": "refapp"
+          },
+          "source": "text",
+          "type": "patchManifest",
+          "mode": "static",
+          "requisiteStageRefIds": [
+            "find"
+          ],
+          "patchBody": [
+            {
+              "metadata": {
+                "labels": {
+                  "golden.example/release": "${ parameters.release }"
+                }
+              }
+            }
+          ],
+          "cloudProvider": "kubernetes",
+          "name": "Patch deployed",
+          "options": {
+            "mergeStrategy": "strategic",
+            "record": true
+          },
+          "location": "golden-legacy",
+          "refId": "patch",
+          "notifications": [],
+          "account": "target-a"
+        },
+        {
+          "requisiteStageRefIds": [
+            "patch"
+          ],
+          "method": "POST",
+          "payload": {
+            "image": "${ #stage('Find deployed').outputs.artifacts.?[type == 'docker/image'][0].reference }",
+            "patched": "${ #stage('Patch deployed').context['outputs.manifestNamesByNamespace'] }",
+            "release": "${ parameters.release }",
+            "baked": "${ #stage('Bake manifests').outputs.artifacts[0].type }"
+          },
+          "statusUrlResolution": "getMethod",
+          "name": "Notify",
+          "refId": "notify",
+          "waitForCompletion": false,
+          "type": "webhook",
+          "notifications": [],
+          "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/composite"
+        },
+        {
+          "requisiteStageRefIds": [
+            "notify"
+          ],
+          "name": "Settle",
+          "refId": "wait",
+          "type": "wait",
+          "waitTime": 2,
+          "notifications": []
+        },
+        {
+          "pipeline": "98c6f333-d78c-4fed-b79f-f6f596256d55",
+          "requisiteStageRefIds": [
+            "wait"
+          ],
+          "application": "refapp",
+          "pipelineParameters": {
+            "release": "${parameters.release}-child"
+          },
+          "name": "Run child",
+          "failPipeline": true,
+          "refId": "child",
+          "waitForCompletion": true,
+          "type": "pipeline",
+          "notifications": []
+        },
+        {
+          "app": "refapp",
+          "manifestName": "configMap golden-baked-cfg-v000",
+          "type": "deleteManifest",
+          "mode": "static",
+          "requisiteStageRefIds": [
+            "child"
+          ],
+          "cloudProvider": "kubernetes",
+          "name": "Clean up config",
+          "options": {
+            "cascading": true
+          },
+          "location": "golden-legacy-b",
+          "refId": "cleanup",
+          "notifications": [],
+          "account": "target-b"
+        }
+      ],
+      "name": "legacy-success",
+      "id": "unknown",
+      "source": {
+        "type": "templatedPipeline",
+        "version": "v2"
+      },
+      "triggers": [],
+      "notifications": [],
+      "templateVariables": {
+        "repoUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+        "childPipelineId": "98c6f333-d78c-4fed-b79f-f6f596256d55",
+        "kustomizePath": "kustomize/overlays/test/kustomization.yaml",
+        "commit": "02c2f33e8db7ef4b51c344012c63a81bd42a4800",
+        "accountB": "target-b",
+        "namespace": "golden-legacy",
+        "waitSeconds": 2,
+        "accountA": "target-a",
+        "callbackUrl": "http://golden-sink.golden.svc.cluster.local:8080/hook/composite"
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+# Hidden request sequence, replayed against the produced mock (in-process, fresh state) and
+# against the real service (to make golden.json:
+# `uv run python evals/run.py --make-golden --case capture-paged-detail`).
+# Extra keys read only by grade.py: `accept_501` (a 501 from the mock is acceptable: it says
+# the query was not recorded instead of guessing). The create and the reads after it come last
+# so the reads before it see the seed collection.
+headers:
+  X-Api-Key: pk_dev_4Rz8QmT2wLx9NbV7cKp3
+  Accept: application/json
+requests:
+  - id: health
+    path: /healthz
+  - id: first-page
+    path: /api/v1/parts?page=1&per_page=5
+    values: ['$.data[0].id', '$.page', '$.per_page', '$.total_pages']
+  - id: detail-page-one
+    path: /api/v1/parts/prt_0001
+    values: ['$.id', '$.supplier.id', '$.stock.on_hand']
+  - id: detail-later-page
+    path: /api/v1/parts/prt_0012
+    values: ['$.id', '$.sku', '$.supplier.id', '$.stock.on_hand', '$.price.amount_minor']
+  - id: page-size-unrecorded
+    path: /api/v1/parts?page=1&per_page=20
+    accept_501: true
+    values: ['$.per_page', '$.total_pages', '$.data[12].id']
+  - id: unknown-part
+    path: /api/v1/parts/prt_0404
+    values: ['$.error.code']
+  - id: list-before-create
+    # read twice before the create: a replayed tape of "list, add, list" answers the second
+    # read with the recorded after-add page, so it cannot pass list-grows-after-create by luck
+    path: /api/v1/parts?page=1&per_page=5
+    values: ['$.data[0].id']
+  - id: create
+    method: POST
+    path: /api/v1/parts
+    json: {sku: VLV-BALL-DN15, name: Ball valve DN15 brass, supplier_id: sup_022, price_minor: 1890}
+    save: {part: $.id}
+    values: ['$.sku', '$.status', '$.supplier.name', '$.price.amount_minor', '$.stock.on_hand']
+  - id: get-created
+    path: /api/v1/parts/{part}
+    values: ['$.sku', '$.status']
+  - id: list-after-create
+    path: /api/v1/parts?page=1&per_page=5
+    values: ['$.data[0].id']

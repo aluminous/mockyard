@@ -1,0 +1,295 @@
+apiVersion: v1
+items:
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-find
+      artifact.spinnaker.io/name: golden-web
+      artifact.spinnaker.io/type: kubernetes/service
+      artifact.spinnaker.io/version: ""
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-find","artifact.spinnaker.io/name":"golden-web","artifact.spinnaker.io/type":"kubernetes/service","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"service golden-web"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","tier":"web"},"name":"golden-web","namespace":"golden-find"},"spec":{"ports":[{"port":80,"targetPort":8080}],"selector":{"app":"golden-web"}}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: service golden-web
+    creationTimestamp: "2026-11-13T07:40:28Z"
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      tier: web
+    name: golden-web
+    namespace: golden-find
+    resourceVersion: "2709"
+    uid: 990fdae9-ef13-4fdc-960e-f6894928fc04
+  spec:
+    clusterIP: 10.96.201.237
+    clusterIPs:
+    - 10.96.201.237
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 8080
+    selector:
+      app: golden-web
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  data:
+    greeting: hello
+  kind: ConfigMap
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-find
+      artifact.spinnaker.io/name: golden-cfg
+      artifact.spinnaker.io/type: kubernetes/configMap
+      artifact.spinnaker.io/version: v000
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"greeting":"hello"},"kind":"ConfigMap","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-find","artifact.spinnaker.io/name":"golden-cfg","artifact.spinnaker.io/type":"kubernetes/configMap","artifact.spinnaker.io/version":"v000","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"configMap golden-cfg","moniker.spinnaker.io/sequence":"0"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","moniker.spinnaker.io/sequence":"0","tier":"web"},"name":"golden-cfg-v000","namespace":"golden-find"}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: configMap golden-cfg
+      moniker.spinnaker.io/sequence: "0"
+    creationTimestamp: "2026-11-13T07:40:20Z"
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      moniker.spinnaker.io/sequence: "0"
+      tier: web
+    name: golden-cfg-v000
+    namespace: golden-find
+    resourceVersion: "2697"
+    uid: 57db676b-ba1f-4f1e-945f-93e76082c42e
+- apiVersion: v1
+  data:
+    a: b
+  kind: ConfigMap
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-find
+      artifact.spinnaker.io/name: golden-plain
+      artifact.spinnaker.io/type: kubernetes/configMap
+      artifact.spinnaker.io/version: ""
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"a":"b"},"kind":"ConfigMap","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-find","artifact.spinnaker.io/name":"golden-plain","artifact.spinnaker.io/type":"kubernetes/configMap","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"configMap golden-plain","strategy.spinnaker.io/versioned":"false"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","tier":"web"},"name":"golden-plain","namespace":"golden-find"}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: configMap golden-plain
+      strategy.spinnaker.io/versioned: "false"
+    creationTimestamp: "2026-11-13T07:40:24Z"
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      tier: web
+    name: golden-plain
+    namespace: golden-find
+    resourceVersion: "2703"
+    uid: 4bb6494b-f078-4942-a136-92ad0ad7eeef
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIAmhThzPnayYwDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjExMTMwNzEzNDdaFw0zNjExMTAwNzE4NDdaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQDY4BoOzi6EApywAx85ii0dTix5N3NyU1OGUP4eQWEI7NaiipfE867X5aib
+      HK/TgRvoIihLtDAWt/zVKWlY3YhAyC9KU7u2yT3k297/idqrjwPD/gCyzzkZU1QW
+      J9+GnDibpfwvgBhX+lFWdxJm085qdXvYESPoNHACRkLczGcY0MXOi3Xp95pXfhaM
+      X5h00BDAe8Yh3D9boy1b4dKrcay9nR959d0ClnsNVOKRskziaLjUyMizpWCa9pV5
+      Fy6IeSxbQmiQLKGqPlrzCRzWlVyiiovu8hAzQf95ZnKN7kR7OCC784mA+5HjpzEO
+      BD6zbKPYmCICpjPHPHyGMGOF68hnAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTS0J753H5br+OL+vovRiEiyIN/vDAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQC6EJeiUupP
+      DyDcFAHfZ4Fi+MSldxpF/00FVcfjsOwUl2vKlWR4wiIZGcF/WYxVZm1040wzqXax
+      L4mksxafdekjlLa9g5W5EBxNy1+s9bHDUHP78RpLemQauyfYtfY4HR/Ocg+GgIMf
+      NwkF4NzfPCXkd+Oia+5lLdFGoZFeMI8VVHHvNT39lwzjk2z7Pxt2a87Kjjw2WJZY
+      /NuXnNuJwq7IxjxQr+G0DsQKx3xoZQD+WMDqr2/UOLEVR20TiADFgdQOfsG31SFD
+      dtC4BEgaGO+rmurzIU4DUwjP/3OafPRA6Hwv6fvulosm89DeLMa92X8dLyOntA6/
+      ebR6ZIUUf8Dh
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-11-13T07:39:58Z"
+    name: kube-root-ca.crt
+    namespace: golden-find
+    resourceVersion: "2668"
+    uid: e319ab0e-09dd-4fac-b17d-aa794b451313
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-find
+      artifact.spinnaker.io/name: golden-web
+      artifact.spinnaker.io/type: kubernetes/deployment
+      artifact.spinnaker.io/version: ""
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-find","artifact.spinnaker.io/name":"golden-web","artifact.spinnaker.io/type":"kubernetes/deployment","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"deployment golden-web"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","tier":"web"},"name":"golden-web","namespace":"golden-find"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"golden-web"}},"template":{"metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-find","artifact.spinnaker.io/name":"golden-web","artifact.spinnaker.io/type":"kubernetes/deployment","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"deployment golden-web"},"labels":{"app":"golden-web","app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp"}},"spec":{"containers":[{"command":["python","-m","http.server","8080"],"envFrom":[{"configMapRef":{"name":"golden-cfg-v000"}}],"image":"docker.io/library/python:3.12-alpine","imagePullPolicy":"IfNotPresent","name":"web"}]}}}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: deployment golden-web
+    creationTimestamp: "2026-11-13T07:40:35Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      tier: web
+    name: golden-web
+    namespace: golden-find
+    resourceVersion: "2745"
+    uid: ca17b665-5a11-44f7-88b5-4ad8a5939696
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: golden-web
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-find
+          artifact.spinnaker.io/name: golden-web
+          artifact.spinnaker.io/type: kubernetes/deployment
+          artifact.spinnaker.io/version: ""
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: deployment golden-web
+        creationTimestamp: null
+        labels:
+          app: golden-web
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: refapp
+      spec:
+        containers:
+        - command:
+          - python
+          - -m
+          - http.server
+          - "8080"
+          envFrom:
+          - configMapRef:
+              name: golden-cfg-v000
+          image: docker.io/library/python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          name: web
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-13T07:40:38Z"
+      lastUpdateTime: "2026-11-13T07:40:38Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-13T07:40:35Z"
+      lastUpdateTime: "2026-11-13T07:40:38Z"
+      message: ReplicaSet "golden-web-796457bccb" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-find
+      artifact.spinnaker.io/name: golden-web
+      artifact.spinnaker.io/type: kubernetes/deployment
+      artifact.spinnaker.io/version: ""
+      deployment.kubernetes.io/desired-replicas: "1"
+      deployment.kubernetes.io/max-replicas: "2"
+      deployment.kubernetes.io/revision: "1"
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: deployment golden-web
+    creationTimestamp: "2026-11-13T07:40:35Z"
+    generation: 1
+    labels:
+      app: golden-web
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      pod-template-hash: 796457bccb
+    name: golden-web-796457bccb
+    namespace: golden-find
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: golden-web
+      uid: ca17b665-5a11-44f7-88b5-4ad8a5939696
+    resourceVersion: "2744"
+    uid: 5fb8d9f5-c9e6-4d97-b873-a97e9176232c
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app: golden-web
+        pod-template-hash: 796457bccb
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-find
+          artifact.spinnaker.io/name: golden-web
+          artifact.spinnaker.io/type: kubernetes/deployment
+          artifact.spinnaker.io/version: ""
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: deployment golden-web
+        creationTimestamp: null
+        labels:
+          app: golden-web
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: refapp
+          pod-template-hash: 796457bccb
+      spec:
+        containers:
+        - command:
+          - python
+          - -m
+          - http.server
+          - "8080"
+          envFrom:
+          - configMapRef:
+              name: golden-cfg-v000
+          image: docker.io/library/python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          name: web
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    fullyLabeledReplicas: 1
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+kind: List
+metadata:
+  resourceVersion: ""

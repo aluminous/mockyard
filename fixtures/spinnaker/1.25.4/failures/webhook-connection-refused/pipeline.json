@@ -1,0 +1,37 @@
+{
+  "application": "refapp",
+  "name": "fail-webhook-connection-refused",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "webhook",
+      "name": "Unreachable webhook",
+      "url": "http://golden-sink-down.golden.svc.cluster.local:8080/hook/ok",
+      "method": "POST",
+      "payload": {
+        "case": "Unreachable webhook",
+        "release": "${parameters.releaseId}"
+      },
+      "customHeaders": {
+        "X-Golden-Case": "Unreachable webhook"
+      },
+      "waitForCompletion": false,
+      "statusUrlResolution": "getMethod"
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "After",
+      "waitTime": 1
+    }
+  ]
+}

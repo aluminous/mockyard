@@ -1,0 +1,403 @@
+"""Run control, one component, or everything, with uvicorn; SIGTERM shuts down gracefully.
+
+Each process binds its sockets first (so ``--port 0`` gets a free port that is known before
+anything announces itself), starts the runtime/components, serves until SIGTERM/SIGINT, then
+stops accepting, stops components (their sinks flush to control), and stops the runtime (the
+projector flushes). No global state: everything is built in :func:`run_control`,
+:func:`run_component` and :func:`run_all`.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import json
+import logging
+import os
+import signal
+import socket
+from collections.abc import Awaitable, Callable, Generator, Iterable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import uvicorn
+from starlette.types import ASGIApp
+
+from mockyard import __version__
+from mockyard.runtime.app import ADMIN_PREFIX, ControlRuntime
+from mockyard.runtime.client import HttpEventSink
+from mockyard.serve.components import (
+    COMPONENTS,
+    DEFAULT_PORT_BASE,
+    Component,
+    ComponentContext,
+    ComponentSpec,
+    component_spec,
+)
+from mockyard.serve.control import (
+    DEFAULT_SETTLE,
+    ComponentDirectory,
+    ControlInfo,
+    LocalHandle,
+    ResetOrchestrator,
+    build_control,
+    single_port_app,
+)
+from mockyard.serve.endpoint import Registrar, wrap_component
+
+log = logging.getLogger(__name__)
+
+
+class _Server(uvicorn.Server):
+    """uvicorn without its own signal handling: the supervisor owns SIGTERM for every server."""
+
+    @contextlib.contextmanager
+    def capture_signals(self) -> Generator[None, None, None]:
+        yield
+
+
+@dataclass
+class Listener:
+    name: str
+    app: ASGIApp
+    host: str
+    port: int
+    sock: socket.socket | None = None
+    advertise: str | None = None
+
+    def bind(self) -> Listener:
+        sock = socket.socket(socket.AF_INET6 if ":" in self.host else socket.AF_INET)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            sock.bind((self.host, self.port))
+        except OSError as exc:
+            sock.close()
+            raise OSError(f"{self.name}: cannot listen on {self.host}:{self.port}: {exc}") from exc
+        sock.set_inheritable(False)
+        self.port = int(sock.getsockname()[1])
+        self.sock = sock
+        return self
+
+    @property
+    def url(self) -> str:
+        if self.advertise:
+            return self.advertise.rstrip("/")
+        host = "127.0.0.1" if self.host in ("0.0.0.0", "") else self.host
+        if ":" in host:
+            host = f"[{host}]"
+        return f"http://{host}:{self.port}"
+
+
+def uvicorn_config(app: ASGIApp, *, verbose: bool = False) -> uvicorn.Config:
+    return uvicorn.Config(
+        app,
+        log_level="info" if verbose else "warning",
+        lifespan="off",
+        access_log=verbose,
+        server_header=False,
+        date_header=True,
+        timeout_graceful_shutdown=2,
+        log_config=None,
+    )
+
+
+def write_endpoints(path: Path | None, data: dict[str, Any]) -> None:
+    if path is None:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n")
+    os.replace(tmp, path)
+
+
+async def serve_listeners(
+    listeners: Iterable[Listener],
+    *,
+    on_start: Callable[[], Awaitable[None]],
+    on_stop: Callable[[], Awaitable[None]],
+    after_listen: Callable[[], Awaitable[None]] | None = None,
+    stop: asyncio.Event | None = None,
+    verbose: bool = False,
+) -> None:
+    """Start, serve every listener until ``stop`` (or SIGTERM/SIGINT), then shut down."""
+    listeners = list(listeners)
+    stop = stop or asyncio.Event()
+    loop = asyncio.get_running_loop()
+    installed: list[int] = []
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        try:
+            loop.add_signal_handler(sig, stop.set)
+            installed.append(sig)
+        except (NotImplementedError, RuntimeError, ValueError):  # not the main thread
+            pass
+    servers: list[_Server] = []
+    tasks: list[asyncio.Task[None]] = []
+    try:
+        await on_start()
+        for lst in listeners:
+            server = _Server(uvicorn_config(lst.app, verbose=verbose))
+            servers.append(server)
+            assert lst.sock is not None
+            tasks.append(asyncio.create_task(server.serve(sockets=[lst.sock]),
+                                             name=f"uvicorn-{lst.name}"))
+        while not all(s.started for s in servers):
+            if any(t.done() for t in tasks):
+                raise RuntimeError("a server failed to start")
+            await asyncio.sleep(0.01)
+        for lst in listeners:
+            log.info("listening", extra={"listener": lst.name, "url": lst.url})
+        if after_listen is not None:
+            await after_listen()
+        stopper = asyncio.create_task(stop.wait())
+        await asyncio.wait([stopper, *tasks], return_when=asyncio.FIRST_COMPLETED)
+        stopper.cancel()
+        log.info("shutting down")
+    finally:
+        for server in servers:
+            server.should_exit = True
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+        try:
+            await on_stop()
+        finally:
+            for sig in installed:
+                loop.remove_signal_handler(sig)
+            for lst in listeners:
+                if lst.sock is not None:
+                    lst.sock.close()
+        log.info("stopped")
+
+
+# ---------------------------------------------------------------------------------- options
+
+
+@dataclass
+class ControlOptions:
+    state_dir: Path | None
+    config_dir: Path | None
+    journal: Path | None = None
+    host: str = "127.0.0.1"
+    port: int = DEFAULT_PORT_BASE
+    expected: tuple[str, ...] = ()
+    settle: float = DEFAULT_SETTLE
+    config_poll: float = 1.0
+    endpoints_file: Path | None = None
+    verbose: bool = False
+
+
+@dataclass
+class ComponentOptions:
+    name: str
+    control_url: str
+    config_dir: Path | None = None
+    data_dir: Path | None = None
+    mocks_dir: Path | None = None
+    host: str = "127.0.0.1"
+    port: int | None = None
+    advertise_url: str | None = None
+    config_poll: float = 1.0
+    options: dict[str, Any] = field(default_factory=dict)
+    drain_timeout: float = 5.0
+    """On shutdown, how long the sink keeps trying to deliver queued events to control."""
+    endpoints_file: Path | None = None
+    verbose: bool = False
+
+
+@dataclass
+class AllOptions:
+    config_dir: Path
+    state_dir: Path
+    mocks_dir: Path | None = None
+    data_dir: Path | None = None
+    journal: Path | None = None
+    host: str = "127.0.0.1"
+    port_base: int = DEFAULT_PORT_BASE
+    single_port: bool = False
+    components: tuple[str, ...] | None = None
+    settle: float = DEFAULT_SETTLE
+    config_poll: float = 1.0
+    options: dict[str, Any] = field(default_factory=dict)
+    endpoints_file: Path | None = None
+    verbose: bool = False
+
+
+def _runtime(journal: Path | None, state: Path | None, config: Path | None,
+             poll: float) -> ControlRuntime:
+    return ControlRuntime.create(journal_path=journal, state_dir=state, config_dir=config,
+                                 config_poll=poll or None)
+
+
+# ---------------------------------------------------------------------------------- control
+
+
+async def run_control(opts: ControlOptions, *, stop: asyncio.Event | None = None) -> None:
+    runtime = _runtime(opts.journal, opts.state_dir, opts.config_dir, opts.config_poll)
+    directory = ComponentDirectory(opts.expected)
+    orchestrator = ResetOrchestrator(runtime, directory, settle=opts.settle)
+    info = ControlInfo("multi-process", opts.state_dir, opts.config_dir, opts.journal)
+    app = build_control(runtime, directory, orchestrator, info)
+    listener = Listener("control", app, opts.host, opts.port).bind()
+
+    async def after_listen() -> None:
+        write_endpoints(opts.endpoints_file, {
+            "pid": os.getpid(), "mode": "control", "version": __version__,
+            "control": listener.url, "components": {},
+            "state_dir": str(opts.state_dir) if opts.state_dir else None,
+            "config_dir": str(opts.config_dir) if opts.config_dir else None,
+        })
+
+    async def on_stop() -> None:
+        await directory.aclose()
+        await runtime.stop()
+
+    await serve_listeners([listener], on_start=runtime.start, on_stop=on_stop,
+                          after_listen=after_listen, stop=stop, verbose=opts.verbose)
+
+
+# -------------------------------------------------------------------------------- component
+
+
+def check_needs(spec: ComponentSpec, *, config: Path | None, data: Path | None,
+                mocks: Path | None) -> list[str]:
+    problems = []
+    if "config" in spec.needs:
+        if config is None:
+            problems.append(f"{spec.name} needs --config")
+        elif spec.config_sections and not (config / spec.config_sections[0]).exists():
+            problems.append(f"{spec.name} needs {config / spec.config_sections[0]}")
+    if "data" in spec.needs and data is None:
+        problems.append(f"{spec.name} needs --data")
+    if "mocks" in spec.needs and mocks is None:
+        problems.append(f"{spec.name} needs --mocks")
+    return problems
+
+
+async def run_component(opts: ComponentOptions, *, stop: asyncio.Event | None = None) -> None:
+    spec = component_spec(opts.name)
+    problems = check_needs(spec, config=opts.config_dir, data=opts.data_dir,
+                           mocks=opts.mocks_dir)
+    if problems:
+        raise ValueError("; ".join(problems))
+    sink = HttpEventSink(opts.control_url.rstrip("/") + ADMIN_PREFIX, opts.name)
+    ctx = ComponentContext(
+        name=opts.name,
+        sink=sink,
+        data_dir=opts.data_dir or Path(".mockyard") / "data" / opts.name,
+        config_dir=opts.config_dir,
+        mocks_dir=opts.mocks_dir,
+        config_poll=opts.config_poll or None,
+        options=opts.options,
+    )
+    component = spec.build(ctx)
+    port = spec.default_port() if opts.port is None else opts.port
+    listener = Listener(opts.name, wrap_component(component), opts.host, port,
+                        advertise=opts.advertise_url).bind()
+    registrar = Registrar(
+        opts.control_url, name=opts.name, url=listener.url,
+        on_registered=lambda body: component.set_test(body.get("test")),
+    )
+
+    async def after_listen() -> None:
+        registrar.start()
+        write_endpoints(opts.endpoints_file, {
+            "pid": os.getpid(), "mode": opts.name, "version": __version__,
+            "control": opts.control_url, "components": {opts.name: listener.url},
+        })
+
+    async def on_stop() -> None:
+        await asyncio.to_thread(registrar.stop)
+        try:
+            await component.stop()
+        finally:
+            await asyncio.to_thread(sink.close, opts.drain_timeout)
+
+    await serve_listeners([listener], on_start=component.start, on_stop=on_stop,
+                          after_listen=after_listen, stop=stop, verbose=opts.verbose)
+
+
+# -------------------------------------------------------------------------------------- all
+
+
+def default_data_dir(state_dir: Path) -> Path:
+    return state_dir.parent / "data"
+
+
+async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None) -> None:
+    data_dir = opts.data_dir or default_data_dir(opts.state_dir)
+    journal = opts.journal or data_dir / "journal.jsonl"
+    runtime = _runtime(journal, opts.state_dir, opts.config_dir, opts.config_poll)
+    names = list(opts.components) if opts.components is not None else list(COMPONENTS)
+    components: dict[str, Component] = {}
+    for name in names:
+        spec = component_spec(name)
+        problems = check_needs(spec, config=opts.config_dir, data=data_dir,
+                               mocks=opts.mocks_dir)
+        if problems:
+            if opts.components is not None:  # asked for explicitly
+                raise ValueError("; ".join(problems))
+            log.warning("component skipped", extra={"component_name": name,
+                                                    "reason": "; ".join(problems)})
+            continue
+        ctx = ComponentContext(
+            name=name,
+            sink=runtime.sink(name),
+            data_dir=data_dir / name,
+            config_dir=opts.config_dir,
+            mocks_dir=opts.mocks_dir,
+            test_id=lambda: runtime.journal.test,
+            config_poll=opts.config_poll or None,
+            options=opts.options,
+        )
+        components[name] = spec.build(ctx)
+    directory = ComponentDirectory(tuple(components))
+    orchestrator = ResetOrchestrator(runtime, directory, settle=opts.settle)
+    info = ControlInfo("all", opts.state_dir, opts.config_dir, journal)
+    control_app = build_control(runtime, directory, orchestrator, info)
+    wrapped = {n: (c, wrap_component(c, top_level_health=not opts.single_port))
+               for n, c in components.items()}
+    if opts.single_port:
+        listeners = [Listener("all", single_port_app(control_app, wrapped), opts.host,
+                              opts.port_base).bind()]
+        urls = {n: listeners[0].url for n in components}
+    else:
+        def port(offset: int) -> int:
+            return 0 if opts.port_base == 0 else opts.port_base + offset
+
+        listeners = [Listener("control", control_app, opts.host, port(0)).bind()]
+        for name, (_, app) in wrapped.items():
+            listeners.append(Listener(name, app, opts.host,
+                                      port(component_spec(name).port_offset)).bind())
+        urls = {lst.name: lst.url for lst in listeners[1:]}
+
+    started: list[Component] = []
+
+    async def on_start() -> None:
+        await runtime.start()
+        for component in components.values():
+            await component.start()
+            started.append(component)
+
+    async def after_listen() -> None:
+        for name, component in components.items():
+            await directory.register(LocalHandle(component, urls[name]))
+        write_endpoints(opts.endpoints_file, {
+            "pid": os.getpid(), "mode": "all", "version": __version__,
+            "control": listeners[0].url, "components": urls,
+            "state_dir": str(opts.state_dir), "config_dir": str(opts.config_dir),
+            "data_dir": str(data_dir), "single_port": opts.single_port,
+        })
+
+    async def on_stop() -> None:
+        try:
+            for component in reversed(started):
+                try:
+                    await component.stop()
+                except Exception:
+                    log.exception("stopping a component failed")
+        finally:
+            await directory.aclose()
+            await runtime.stop()
+
+    await serve_listeners(listeners, on_start=on_start, on_stop=on_stop,
+                          after_listen=after_listen, stop=stop, verbose=opts.verbose)

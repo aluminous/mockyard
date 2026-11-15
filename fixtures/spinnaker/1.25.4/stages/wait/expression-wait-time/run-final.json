@@ -1,0 +1,99 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79XDZG3NS58B3P2Q565DT8W",
+  "application": "refapp",
+  "name": "wait-expression",
+  "buildTime": 1794555444740,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79XDZG45MF5NNJMJZ0FG5PS",
+      "refId": "1",
+      "type": "wait",
+      "name": "Wait from parameter",
+      "startTime": 1794555445021,
+      "endTime": 1794555447186,
+      "status": "SUCCEEDED",
+      "context": {
+        "waitTime": 2
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794555445123,
+          "endTime": 1794555447114,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79XDZG4CXE81WK4NKVC7GG9",
+      "refId": "2",
+      "type": "wait",
+      "name": "Wait from string parameter",
+      "startTime": 1794555447332,
+      "endTime": 1794555449516,
+      "status": "SUCCEEDED",
+      "context": {
+        "waitTime": "2"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794555447369,
+          "endTime": 1794555449451,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794555444881,
+  "endTime": 1794555449573,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "seconds": "2"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "b71c2a8a-ee3f-4e54-8907-0d615ed84e71",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

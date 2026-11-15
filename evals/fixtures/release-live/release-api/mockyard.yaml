@@ -1,0 +1,45 @@
+# Test environment of release-api: one cluster is hub and target. GHES and Spinnaker are
+# Mockyard's emulators; release-api is deployed by hub_setup; both Spinnaker accounts deploy
+# into this cluster (namespaces release-app-a and release-app-b).
+#   mockyard up
+schema: 1
+name: @PREFIX@-release
+clusters:
+  main: {profile: modern, roles: [hub, target]}
+kubeconfigs:
+  - namespace: app
+    secret: target-kubeconfig
+    contexts: {target-a: main, target-b: main}
+    current_context: target-a
+spinnaker:
+  accounts: {target-a: main, target-b: main}
+app:
+  name: release-api
+  namespace: app
+  service: release-api
+  port: 8080
+  health: /healthz
+  reset: /admin/reset
+  reset_quiet: 2
+expose:
+  - {name: rollouts-sink, namespace: app, service: rollouts-sink, port: 8080, node_port: 30090,
+     hostnames: [rollouts-sink.corp.test]}
+images:
+  - docker.io/library/python:3.12-alpine
+mounts:
+  mocks: mocks
+emulators:
+  config: config
+hub_setup:
+  - configmap:
+      name: release-api-config
+      namespace: app
+      files: {release-api.yaml: app/release-api.yaml, template.json: app/template.json}
+  - configmap:
+      name: release-api-code
+      namespace: app
+      files: {main.py: app/main.py, catalog.py: app/catalog.py}
+  - k8s/release-api.yaml
+target_setup:
+  - setup/namespaces.yaml
+  - setup/rollouts-notifications.yaml

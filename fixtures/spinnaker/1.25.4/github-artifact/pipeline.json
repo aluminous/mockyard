@@ -1,0 +1,69 @@
+{
+  "application": "refapp",
+  "name": "github-artifact",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Deploy via ghes",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": true,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "artifact",
+      "manifestArtifact": {
+        "type": "github/file",
+        "name": "manifests/rollout.yaml",
+        "reference": "http://host.containers.internal:18089/api/v3/repos/acme/empty/contents/manifests/rollout.yaml",
+        "version": "f7c1e3f1cbea6399b295c096545efa0e0012257b",
+        "artifactAccount": "ghes"
+      },
+      "manifestArtifactAccount": "ghes",
+      "namespaceOverride": "golden-gh"
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Deploy via ghes-raw",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": true,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "artifact",
+      "manifestArtifact": {
+        "type": "github/file",
+        "name": "manifests/rollout.yaml",
+        "reference": "http://host.containers.internal:18089/api/v3/repos/acme/empty/contents/manifests/rollout.yaml",
+        "version": "f7c1e3f1cbea6399b295c096545efa0e0012257b",
+        "artifactAccount": "ghes-raw"
+      },
+      "manifestArtifactAccount": "ghes-raw",
+      "namespaceOverride": "golden-gh-raw"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78ECFQ2V0PCGPWJQ91ZMCPS",
+  "application": "refapp",
+  "name": "fail-stage-disabled-expression",
+  "buildTime": 1794506112739,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78ECFQ2V2Z4T8QWV4TBBT8E",
+      "refId": "1",
+      "type": "webhook",
+      "name": "Conditional webhook",
+      "endTime": 1794506113101,
+      "status": "SKIPPED",
+      "context": {
+        "method": "POST",
+        "payload": {
+          "release": "r-stage-disabled-expression",
+          "case": "Conditional webhook"
+        },
+        "statusUrlResolution": "getMethod",
+        "stageEnabled": {
+          "expression": false,
+          "type": "expression"
+        },
+        "waitForCompletion": false,
+        "customHeaders": {
+          "X-Golden-Case": "Conditional webhook"
+        },
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/conditional"
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78ECFQ23N5MZP6AQRD5P1G8",
+      "refId": "2",
+      "type": "wait",
+      "name": "After conditional",
+      "startTime": 1794506113147,
+      "endTime": 1794506114306,
+      "status": "SUCCEEDED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794506113196,
+          "endTime": 1794506114247,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794506112792,
+  "endTime": 1794506114358,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-stage-disabled-expression",
+      "enableIt": "false"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "6f0fb34f-128b-42f6-8cc4-07d757e14be3",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

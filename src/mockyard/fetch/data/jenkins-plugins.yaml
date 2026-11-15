@@ -1,0 +1,42 @@
+# Jenkins: the core version, its base image and the TOP-LEVEL plugins Mockyard's Jenkins image
+# carries. `mockyard lock update` resolves the full dependency closure for `core` from the
+# Jenkins update site's plugin-versions.json (newest release of each plugin whose requiredCore
+# is not newer than `core`) and writes every plugin with version, URL and sha256 into the lock;
+# the image recipe builds from the lock only. Review the result with
+# `mockyard lock jenkins-plugins` (tree, versions, total size). docs/jenkins.md.
+#
+# Adding a plugin: one line here (`- name`, or `- name: version` to pin a release), then
+# `mockyard lock update`. The profiles' `jenkins.version` must equal `core`.
+core: 2.479.1
+# 2.479.x runs on Java 17 or 21; `2.479.1-lts` is the jdk17 image, so 17 it is.
+image: docker.io/jenkins/jenkins:2.479.1-lts-jdk17@sha256:7ea4989040ce0840129937b339bf8c8f878c14b08991def312bdf51ca05aa358
+plugins:
+  # The owner's core list
+  - pipeline-model-definition     # Pipeline: Declarative
+  - workflow-basic-steps          # Pipeline: Basic Steps
+  - workflow-cps                  # Pipeline: Groovy
+  - pipeline-input-step           # Pipeline: Input Step
+  - credentials-binding           # Credentials Binding
+  - timestamper                   # Timestamper
+  - ansicolor                     # AnsiColor
+  - ws-cleanup                    # Workspace Cleanup
+  - junit                         # JUnit
+  - git                           # Git
+  - workflow-scm-step             # Pipeline: SCM Step
+  - pipeline-utility-steps        # Pipeline Utility Steps
+  - http_request                  # HTTP Request
+  - docker-workflow               # Docker Pipeline
+  - jdk-tool                      # JDK Tool
+  - nodejs                        # NodeJS
+  - hidden-parameter              # Hidden Parameter
+  - pipeline-groovy-lib           # Pipeline: Shared Groovy Libraries
+  # The cheap ones from the owner's broader list
+  - durable-task                  # Durable Task
+  - pipeline-build-step           # Pipeline: Build Step
+  - script-security               # Script Security
+  - docker-commons                # Docker Commons
+  # What Mockyard itself relies on (Pipeline job type, node/sh, stage, credentials)
+  - workflow-job                  # Pipeline: Job
+  - workflow-durable-task-step    # Pipeline: Nodes and Processes (node, sh)
+  - pipeline-stage-step           # Pipeline: Stage Step
+  - credentials                   # Credentials

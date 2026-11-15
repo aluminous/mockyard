@@ -1,0 +1,63 @@
+$ mockyard kubectl hub -- describe pod -n billing invoice-worker-6c8f9d7b54-q7xkp
+Name:             invoice-worker-6c8f9d7b54-q7xkp
+Namespace:        billing
+Priority:         0
+Service Account:  default
+Node:             my-billing-e2e-hub-control-plane/10.89.0.4
+Start Time:       Sat, 14 Nov 2026 09:41:07 +0100
+Labels:           app=invoice-worker
+                  pod-template-hash=6c8f9d7b54
+Annotations:      <none>
+Status:           Pending
+IP:               10.100.0.14
+IPs:
+  IP:           10.100.0.14
+Controlled By:  ReplicaSet/invoice-worker-6c8f9d7b54
+Containers:
+  worker:
+    Container ID:
+    Image:         registry.corp.example/billing/invoice-worker:3.4.0
+    Image ID:
+    Port:          <none>
+    Host Port:     <none>
+    Args:
+      --queue
+      invoices
+      --concurrency
+      2
+    State:          Waiting
+      Reason:       ImagePullBackOff
+    Ready:          False
+    Restart Count:  0
+    Environment:
+      DATABASE_URL:  postgresql://billing:billing-e2e@postgres.billing.svc:5432/billing
+      LEDGER_URL:    http://ledger
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-7m2dq (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
+Volumes:
+  kube-api-access-7m2dq:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                  From               Message
+  ----     ------     ----                 ----               -------
+  Normal   Scheduled  12m                  default-scheduler  Successfully assigned billing/invoice-worker-6c8f9d7b54-q7xkp to my-billing-e2e-hub-control-plane
+  Normal   Pulling    10m (x4 over 12m)    kubelet            Pulling image "registry.corp.example/billing/invoice-worker:3.4.0"
+  Warning  Failed     10m (x4 over 12m)    kubelet            Failed to pull image "registry.corp.example/billing/invoice-worker:3.4.0": rpc error: code = NotFound desc = failed to pull and unpack image "registry.corp.example/billing/invoice-worker:3.4.0": failed to resolve reference "registry.corp.example/billing/invoice-worker:3.4.0": registry.corp.example/billing/invoice-worker:3.4.0: not found
+  Warning  Failed     10m (x4 over 12m)    kubelet            Error: ErrImagePull
+  Normal   BackOff    2m14s (x43 over 12m) kubelet            Back-off pulling image "registry.corp.example/billing/invoice-worker:3.4.0"
+  Warning  Failed     2m14s (x43 over 12m) kubelet            Error: ImagePullBackOff

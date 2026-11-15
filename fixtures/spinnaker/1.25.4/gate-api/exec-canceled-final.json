@@ -1,0 +1,189 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78BN9MZ0883W3QF8G8YWPS0",
+  "application": "refapp",
+  "name": "ref-api-slow",
+  "buildTime": 1794503255711,
+  "canceled": true,
+  "canceledBy": "anonymous",
+  "cancellationReason": "golden capture cancel",
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78BN9MZ0T63RJ09RREA97MB",
+      "refId": "deployA",
+      "type": "deployManifest",
+      "name": "Deploy to account A",
+      "status": "NOT_STARTED",
+      "context": {
+        "namespaceOverride": "golden-ref",
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/a9052384fc3d7e2a2261ce1e89d612618110ca7c/manifests/rollout.yaml",
+          "name": "manifests/rollout.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "a9052384fc3d7e2a2261ce1e89d612618110ca7c"
+        },
+        "cloudProvider": "kubernetes",
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "manifestArtifactAccount": "no-auth-http-account",
+        "notifications": [],
+        "account": "target-a",
+        "skipExpressionEvaluation": true
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "webhook"
+      ]
+    },
+    {
+      "id": "01M78BN9MZN1X9MPJ26VPG3782",
+      "refId": "deployB",
+      "type": "deployManifest",
+      "name": "Deploy to account B",
+      "status": "NOT_STARTED",
+      "context": {
+        "namespaceOverride": "golden-ref-b",
+        "manifestArtifact": {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/a9052384fc3d7e2a2261ce1e89d612618110ca7c/manifests/rollout.yaml",
+          "name": "manifests/rollout.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "a9052384fc3d7e2a2261ce1e89d612618110ca7c"
+        },
+        "cloudProvider": "kubernetes",
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "artifact",
+        "manifestArtifactAccount": "no-auth-http-account",
+        "notifications": [],
+        "account": "target-b",
+        "skipExpressionEvaluation": true
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "webhook"
+      ]
+    },
+    {
+      "id": "01M78BN9MZZAATZ2N0J4XK5BXS",
+      "refId": "webhook",
+      "type": "webhook",
+      "name": "Notify callback",
+      "startTime": 1794503255907,
+      "endTime": 1794503276275,
+      "status": "TERMINAL",
+      "context": {
+        "failOnFailedExpressions": false,
+        "expressionEvaluationSummary": {
+          "parameters.requester": [
+            {
+              "description": "Failed to evaluate [requester] : parameters.requester not found",
+              "timestamp": 1794503276156,
+              "level": "INFO"
+            }
+          ]
+        },
+        "webhook": {
+          "error": "An exception occurred for pipeline 01M78BN9MZ0883W3QF8G8YWPS0 performing a request to http://golden-sink.golden.svc.cluster.local:8080/hook/slow/90. org.springframework.web.client.ResourceAccessException: I/O error on POST request for \"http://golden-sink.golden.svc.cluster.local:8080/hook/slow/90\": timeout; nested exception is java.net.SocketTimeoutException: timeout"
+        },
+        "method": "POST",
+        "payload": {
+          "requester": "${ parameters.requester }",
+          "executionId": "01M78BN9MZ0883W3QF8G8YWPS0",
+          "manifestRef": "a9052384fc3d7e2a2261ce1e89d612618110ca7c",
+          "application": "refapp",
+          "release": "r-cancel",
+          "namespace": "golden-ref",
+          "triggerUser": "golden-capture",
+          "accounts": [
+            "target-a",
+            "target-b"
+          ]
+        },
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/slow/90",
+        "notifications": [],
+        "customHeaders": {
+          "X-Golden-Static": "static-value",
+          "X-Golden-Release": "r-cancel"
+        },
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [requester] : parameters.requester not found"
+            ]
+          }
+        }
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794503255970,
+          "endTime": 1794503276151,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794503255829,
+  "endTime": 1794503276343,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-cancel"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "7f192a36-858c-49d5-9259-db9b808c09a9",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

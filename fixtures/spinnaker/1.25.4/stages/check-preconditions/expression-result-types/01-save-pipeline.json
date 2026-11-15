@@ -1,0 +1,500 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-13T07:32:47.024+00:00",
+  "elapsedMs": 3076.7,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:60220"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "5456"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "pre-result-types",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [
+        {
+          "name": "x",
+          "default": "",
+          "required": false
+        }
+      ],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check bool-true",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "true",
+                "failureMessage": "failed: bool-true"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "2",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check bool-false",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "false",
+                "failureMessage": "failed: bool-false"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "3",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check string-true",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "'true'",
+                "failureMessage": "failed: string-true"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "4",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check string-TRUE",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "'TRUE'",
+                "failureMessage": "failed: string-TRUE"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "5",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check string-false",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "'false'",
+                "failureMessage": "failed: string-false"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "6",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check string-yes",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "'yes'",
+                "failureMessage": "failed: string-yes"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "7",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check int-1",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "1",
+                "failureMessage": "failed: int-1"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "8",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check int-0",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "0",
+                "failureMessage": "failed: int-0"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "9",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check null",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "null",
+                "failureMessage": "failed: null"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "10",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check map",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "{'a': 1}",
+                "failureMessage": "failed: map"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "11",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check list",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "{true}",
+                "failureMessage": "failed: list"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "12",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check comparison",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "parameters.x == '42'",
+                "failureMessage": "failed: comparison"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "13",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check toBoolean",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "#toBoolean('true')",
+                "failureMessage": "failed: toBoolean"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "14",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check delims-true",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "${true}",
+                "failureMessage": "failed: delims-true"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "15",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check delims-string-true",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "${'true'}",
+                "failureMessage": "failed: delims-string-true"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "16",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check delims-comparison",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "${parameters.x == '42'}",
+                "failureMessage": "failed: delims-comparison"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "17",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check delims-false",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "${false}",
+                "failureMessage": "failed: delims-false"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "18",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check undefined",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "undefinedThing.foo",
+                "failureMessage": "failed: undefined"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "19",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check undefined-root",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "undefinedThing",
+                "failureMessage": "failed: undefined-root"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "20",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check syntax-error",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "parameters.x ==",
+                "failureMessage": "failed: syntax-error"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "21",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check empty",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "",
+                "failureMessage": "failed: empty"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "22",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check missing-param",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {
+                "expression": "parameters.nope == 'x'",
+                "failureMessage": "failed: missing-param"
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "99",
+          "requisiteStageRefIds": [],
+          "type": "checkPreconditions",
+          "name": "Check no expression key",
+          "preconditions": [
+            {
+              "type": "expression",
+              "context": {},
+              "failPipeline": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "bef09913-aba5-41c1-9e9b-130fa96b2dd9"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:32:50 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

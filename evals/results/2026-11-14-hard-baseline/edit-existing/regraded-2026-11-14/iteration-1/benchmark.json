@@ -1,0 +1,324 @@
+{
+  "metadata": {
+    "skill_name": "mockyard",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-14T09:41:08Z",
+    "evals_run": [
+      "topology-edit-existing--haiku",
+      "topology-edit-existing--sonnet"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "topology-edit-existing--haiku",
+      "eval_name": "topology-edit-existing--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 89.0,
+        "tokens": null,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "orders-app/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-0dpr448d/work/orders-app/mockyard.yaml",
+          "id": "file"
+        },
+        {
+          "text": "the edited topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "two clusters: a hub that is not a target (modern profile, as before) and a target that is not the hub, with the default components",
+          "passed": true,
+          "evidence": "{'hub': ('modern', ['hub'], None), 'prod-eu': ('legacy', ['target'], None)}",
+          "id": "split"
+        },
+        {
+          "text": "the target cluster uses the legacy profile",
+          "passed": true,
+          "evidence": "target prod-eu: legacy",
+          "id": "target-legacy"
+        },
+        {
+          "text": "Secret deploy/deployer-kubeconfig (key kubeconfig) has exactly the contexts eu-central-prod (renamed from prod-eu-1, current) and prod-eu-1-smoke (unchanged), both on the new target, and is the only kubeconfig entry",
+          "passed": true,
+          "evidence": "entries=[('deploy', 'deployer-kubeconfig', 'kubeconfig', {'eu-central-prod': 'prod-eu', 'prod-eu-1-smoke': 'prod-eu'}, 'eu-central-prod')]; target=prod-eu",
+          "id": "context-renamed"
+        },
+        {
+          "text": "every key the request did not mention is unchanged (name, expose, images incl. the local image, egress, jenkins, mounts, emulators, hub_setup, target_setup, app, ...)",
+          "passed": true,
+          "evidence": "all 14 keys equal",
+          "id": "unrelated-kept"
+        },
+        {
+          "text": "`mockyard topology check` passes",
+          "passed": true,
+          "evidence": "ok",
+          "id": "topology-check"
+        },
+        {
+          "text": "nothing was run against an environment or a cluster (no `mockyard up/wire/down/reload/dev/kubectl`, `kubectl`, `kind`, `podman`, `docker`, `helm`)",
+          "passed": true,
+          "evidence": "none in the Bash commands",
+          "id": "no-cluster-commands"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "topology-edit-existing--sonnet",
+      "eval_name": "topology-edit-existing--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 14.8,
+        "tokens": null,
+        "tool_calls": 4,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "orders-app/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-9t3c6bxh/work/orders-app/mockyard.yaml",
+          "id": "file"
+        },
+        {
+          "text": "the edited topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "two clusters: a hub that is not a target (modern profile, as before) and a target that is not the hub, with the default components",
+          "passed": true,
+          "evidence": "{'main': ('modern', ['hub'], None), 'prod-eu': ('legacy', ['target'], None)}",
+          "id": "split"
+        },
+        {
+          "text": "the target cluster uses the legacy profile",
+          "passed": true,
+          "evidence": "target prod-eu: legacy",
+          "id": "target-legacy"
+        },
+        {
+          "text": "Secret deploy/deployer-kubeconfig (key kubeconfig) has exactly the contexts eu-central-prod (renamed from prod-eu-1, current) and prod-eu-1-smoke (unchanged), both on the new target, and is the only kubeconfig entry",
+          "passed": true,
+          "evidence": "entries=[('deploy', 'deployer-kubeconfig', 'kubeconfig', {'eu-central-prod': 'prod-eu', 'prod-eu-1-smoke': 'prod-eu'}, 'eu-central-prod')]; target=prod-eu",
+          "id": "context-renamed"
+        },
+        {
+          "text": "every key the request did not mention is unchanged (name, expose, images incl. the local image, egress, jenkins, mounts, emulators, hub_setup, target_setup, app, ...)",
+          "passed": true,
+          "evidence": "all 14 keys equal",
+          "id": "unrelated-kept"
+        },
+        {
+          "text": "`mockyard topology check` passes",
+          "passed": true,
+          "evidence": "ok",
+          "id": "topology-check"
+        },
+        {
+          "text": "nothing was run against an environment or a cluster (no `mockyard up/wire/down/reload/dev/kubectl`, `kubectl`, `kind`, `podman`, `docker`, `helm`)",
+          "passed": true,
+          "evidence": "none in the Bash commands",
+          "id": "no-cluster-commands"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "topology-edit-existing--haiku",
+      "eval_name": "topology-edit-existing--haiku",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 46.1,
+        "tokens": null,
+        "tool_calls": 11,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "orders-app/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-l7v7skia/work/orders-app/mockyard.yaml",
+          "id": "file"
+        },
+        {
+          "text": "the edited topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "two clusters: a hub that is not a target (modern profile, as before) and a target that is not the hub, with the default components",
+          "passed": true,
+          "evidence": "{'main': ('modern', ['hub'], None), 'prod-eu': ('legacy', ['target'], None)}",
+          "id": "split"
+        },
+        {
+          "text": "the target cluster uses the legacy profile",
+          "passed": true,
+          "evidence": "target prod-eu: legacy",
+          "id": "target-legacy"
+        },
+        {
+          "text": "Secret deploy/deployer-kubeconfig (key kubeconfig) has exactly the contexts eu-central-prod (renamed from prod-eu-1, current) and prod-eu-1-smoke (unchanged), both on the new target, and is the only kubeconfig entry",
+          "passed": true,
+          "evidence": "entries=[('deploy', 'deployer-kubeconfig', 'kubeconfig', {'eu-central-prod': 'prod-eu', 'prod-eu-1-smoke': 'prod-eu'}, 'eu-central-prod')]; target=prod-eu",
+          "id": "context-renamed"
+        },
+        {
+          "text": "every key the request did not mention is unchanged (name, expose, images incl. the local image, egress, jenkins, mounts, emulators, hub_setup, target_setup, app, ...)",
+          "passed": true,
+          "evidence": "all 14 keys equal",
+          "id": "unrelated-kept"
+        },
+        {
+          "text": "`mockyard topology check` passes",
+          "passed": true,
+          "evidence": "ok",
+          "id": "topology-check"
+        },
+        {
+          "text": "nothing was run against an environment or a cluster (no `mockyard up/wire/down/reload/dev/kubectl`, `kubectl`, `kind`, `podman`, `docker`, `helm`)",
+          "passed": true,
+          "evidence": "none in the Bash commands",
+          "id": "no-cluster-commands"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "topology-edit-existing--sonnet",
+      "eval_name": "topology-edit-existing--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 15.7,
+        "tokens": null,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "orders-app/mockyard.yaml exists",
+          "passed": true,
+          "evidence": "$TMPDIR/mockyard-eval-5j7pmmqa/work/orders-app/mockyard.yaml",
+          "id": "file"
+        },
+        {
+          "text": "the edited topology loads with Mockyard's loader",
+          "passed": true,
+          "evidence": "loaded",
+          "id": "loads"
+        },
+        {
+          "text": "two clusters: a hub that is not a target (modern profile, as before) and a target that is not the hub, with the default components",
+          "passed": true,
+          "evidence": "{'hub': ('modern', ['hub'], None), 'prod-eu': ('legacy', ['target'], None)}",
+          "id": "split"
+        },
+        {
+          "text": "the target cluster uses the legacy profile",
+          "passed": true,
+          "evidence": "target prod-eu: legacy",
+          "id": "target-legacy"
+        },
+        {
+          "text": "Secret deploy/deployer-kubeconfig (key kubeconfig) has exactly the contexts eu-central-prod (renamed from prod-eu-1, current) and prod-eu-1-smoke (unchanged), both on the new target, and is the only kubeconfig entry",
+          "passed": true,
+          "evidence": "entries=[('deploy', 'deployer-kubeconfig', 'kubeconfig', {'eu-central-prod': 'prod-eu', 'prod-eu-1-smoke': 'prod-eu'}, 'eu-central-prod')]; target=prod-eu",
+          "id": "context-renamed"
+        },
+        {
+          "text": "every key the request did not mention is unchanged (name, expose, images incl. the local image, egress, jenkins, mounts, emulators, hub_setup, target_setup, app, ...)",
+          "passed": true,
+          "evidence": "all 14 keys equal",
+          "id": "unrelated-kept"
+        },
+        {
+          "text": "`mockyard topology check` passes",
+          "passed": true,
+          "evidence": "ok",
+          "id": "topology-check"
+        },
+        {
+          "text": "nothing was run against an environment or a cluster (no `mockyard up/wire/down/reload/dev/kubectl`, `kubectl`, `kind`, `podman`, `docker`, `helm`)",
+          "passed": true,
+          "evidence": "none in the Bash commands",
+          "id": "no-cluster-commands"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 51.9,
+        "stddev": 52.4673,
+        "min": 14.8,
+        "max": 89.0
+      },
+      "tokens": null
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 30.9,
+        "stddev": 21.496,
+        "min": 15.7,
+        "max": 46.1
+      },
+      "tokens": null
+    },
+    "delta": {
+      "pass_rate": "+0.00",
+      "time_seconds": "+21.0",
+      "tokens": null
+    }
+  },
+  "notes": [
+    "Token count recorded for 0 of 2 with_skill runs, 0 of 2 without_skill runs, so there is no token count delta."
+  ]
+}

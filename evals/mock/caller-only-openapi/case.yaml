@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: caller-only-openapi
+expected_outcome: |
+  A Mockyard mock of the invoicing API under billing-portal/mocks/, made from the published
+  API description and the caller's own tests: mock.yaml keeps the API description
+  (openapi/invoicing-v3.yaml, unedited in its operations) and `spec_fallback` no longer answers
+  any call the portal makes, so `mockyard mock check --strict` passes; the mock serves only
+  operations the description documents (not the SDK's 3.2-beta `listInvoiceEvents`); and it
+  answers with the realistic values the portal's tests rely on, not synthesised placeholders:
+  open invoices paged two at a time with the real ids, statuses and cursor
+  (`YWZ0ZXI6aW52X2IyRng5cA`), the detail of any listed invoice (also one only seen on page
+  two), a 404 problem+json for an unknown id, and a created draft (201, DRAFT, the customer
+  echoed, total = sum of the lines) that can be read back.
+  Tempting and wrong: keep the `from-spec` stubs as generated (ids `id_123`, status `DRAFT`,
+  cursor `string`), leave `spec_fallback` on for a called route, mock every SDK method, or stub
+  only the exact requests the tests make.
+context:
+  scaffold_script: scaffold.sh
+harness:
+  # localhost so `mockyard mock run` can bind 127.0.0.1; no service runs for the agent.
+  network: localhost
+  golden:
+    name: invoicing-truth
+    command: ["{python}", "{fixtures}/invoicing-truth/server.py", "--port", "{port}"]
+    port: 18495
+    ready: /healthz
+  notes: |
+    The truth is fixtures/invoicing-truth/server.py (stdlib Python, never copied into a
+    workspace). The caller's test resources (billing-portal/src/test/resources/fixtures/*.json)
+    are exported from it (fixtures/invoicing-truth/export_fixtures.py; `--check` verifies),
+    and golden.json comes from running it. The Kotlin caller is reading material: it was not
+    compiled (no Gradle or kotlinc here).

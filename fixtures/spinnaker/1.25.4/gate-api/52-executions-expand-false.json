@@ -1,0 +1,198 @@
+{
+  "note": null,
+  "startedAt": "2026-11-12T17:07:32.443+00:00",
+  "elapsedMs": 290.6,
+  "request": {
+    "method": "GET",
+    "path": "/applications/refapp/pipelines?limit=1&expand=false",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:62739"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "67e29b51-f076-4e41-84eb-513a0ab31745"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "content-length",
+        "1414"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:07:32 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": [
+      {
+        "type": "PIPELINE",
+        "id": "01M78BMPRA5WST14VSK0Q1559M",
+        "application": "refapp",
+        "name": "ref-api",
+        "buildTime": 1794503236365,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M78BMPRD7MDP3HFG8EWBRKVP",
+            "refId": "deployA",
+            "type": "deployManifest",
+            "name": "Deploy to account A",
+            "startTime": 1794503238210,
+            "endTime": 1794503245859,
+            "status": "CANCELED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "webhook"
+            ]
+          },
+          {
+            "id": "01M78BMPRDFKY58T7A41SZBPCW",
+            "refId": "deployB",
+            "type": "deployManifest",
+            "name": "Deploy to account B",
+            "startTime": 1794503238214,
+            "endTime": 1794503245557,
+            "status": "TERMINAL",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "webhook"
+            ]
+          },
+          {
+            "id": "01M78BMPRCK2K22WFJK3V4GFVB",
+            "refId": "webhook",
+            "type": "webhook",
+            "name": "Notify callback",
+            "startTime": 1794503236910,
+            "endTime": 1794503238043,
+            "status": "SUCCEEDED",
+            "context": {},
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1794503236690,
+        "endTime": 1794503245641,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "anonymous",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "f8db5dc7-e4a2-4a33-af2d-7e3d5946f911",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      }
+    ]
+  }
+}

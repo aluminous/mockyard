@@ -1,0 +1,12 @@
+name: inventory
+hostnames: [inventory.acme.test]
+description: Internal inventory service the example Jenkinsfile calls.
+client_calls:
+  - method: GET
+    path: /items
+    source: library/vars/examplePipeline.groovy:33
+    note: httpRequest in the library's declarative pipeline
+  - method: GET
+    path: /items
+    source: app/ci/scripted.Jenkinsfile:16
+    note: sh 'curl ...' in the scripted fixture

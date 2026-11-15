@@ -1,0 +1,105 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 33 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79XP4V6X8VZ114MYZARBDTR",
+  "intervalSeconds": 1.0,
+  "totalPolls": 33,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:41:54.107+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Find missing resource",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XP4V6KT7RJPZJRAT2APZB",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "RUNNING"
+            ],
+            [
+              "findArtifactsFromResource",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.003,
+      "at": "2026-11-13T07:41:54.329+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Find missing resource",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XP4V6KT7RJPZJRAT2APZB",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 32,
+      "t": 32.192,
+      "at": "2026-11-13T07:42:25.482+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Find missing resource",
+          "type": "findArtifactsFromResource",
+          "status": "TERMINAL",
+          "syntheticStageOwner": null,
+          "id": "01M79XP4V6KT7RJPZJRAT2APZB",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "TERMINAL"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

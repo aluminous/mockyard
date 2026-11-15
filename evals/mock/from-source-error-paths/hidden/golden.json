@@ -1,0 +1,220 @@
+{
+  "service": "payouts-service",
+  "command": [
+    "uv",
+    "run",
+    "--no-project",
+    "--quiet",
+    "--with",
+    "fastapi==0.162.7",
+    "--with",
+    "uvicorn==0.54.0",
+    "--with",
+    "pydantic==2.14.3",
+    "python",
+    "-m",
+    "payouts",
+    "--port",
+    "{port}"
+  ],
+  "exchanges": [
+    {
+      "id": "create",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "po_1001",
+        "invoice_id": "inv-3307",
+        "amount_minor": 48250,
+        "currency": "GBP",
+        "beneficiary": {
+          "name": "Harwick & Sons Ltd",
+          "iban": "GB33BUKB20201555555555"
+        },
+        "reference": "INV-3307 Harwick",
+        "status": "pending"
+      }
+    },
+    {
+      "id": "create-retried",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "po_1001",
+        "invoice_id": "inv-3307",
+        "amount_minor": 48250,
+        "currency": "GBP",
+        "beneficiary": {
+          "name": "Harwick & Sons Ltd",
+          "iban": "GB33BUKB20201555555555"
+        },
+        "reference": "INV-3307 Harwick",
+        "status": "pending"
+      }
+    },
+    {
+      "id": "create-key-reused",
+      "status": 409,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": {
+          "code": "idempotency_key_reused",
+          "message": "Idempotency-Key payout-inv-3307 was already used with a different request body"
+        }
+      }
+    },
+    {
+      "id": "create-other-client",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "po_1002",
+        "invoice_id": "inv-3307",
+        "amount_minor": 48250,
+        "currency": "GBP",
+        "beneficiary": {
+          "name": "Harwick & Sons Ltd",
+          "iban": "GB33BUKB20201555555555"
+        },
+        "reference": "INV-3307 Harwick",
+        "status": "pending"
+      }
+    },
+    {
+      "id": "create-invalid",
+      "status": 422,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": [
+          {
+            "type": "greater_than",
+            "loc": [
+              "body",
+              "amount_minor"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": 0,
+            "ctx": {
+              "gt": 0
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "currency"
+            ],
+            "msg": "Field required",
+            "input": {
+              "invoice_id": "inv-3308",
+              "amount_minor": 0,
+              "beneficiary": {
+                "name": "Harwick & Sons Ltd",
+                "iban": "GB33BUKB20201555555555"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-created",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "po_1001",
+        "invoice_id": "inv-3307",
+        "amount_minor": 48250,
+        "currency": "GBP",
+        "beneficiary": {
+          "name": "Harwick & Sons Ltd",
+          "iban": "GB33BUKB20201555555555"
+        },
+        "reference": "INV-3307 Harwick",
+        "status": "pending"
+      }
+    },
+    {
+      "id": "get-without-token",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": "Not authenticated"
+      }
+    },
+    {
+      "id": "get-unknown",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": "payout po_999999 not found"
+      }
+    },
+    {
+      "id": "quote-1",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "sell": "EUR",
+        "buy": "GBP",
+        "rate": "0.8571",
+        "valid_for_seconds": 30
+      }
+    },
+    {
+      "id": "quote-2",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "sell": "EUR",
+        "buy": "GBP",
+        "rate": "0.8571",
+        "valid_for_seconds": 30
+      }
+    },
+    {
+      "id": "quote-3",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "sell": "EUR",
+        "buy": "GBP",
+        "rate": "0.8571",
+        "valid_for_seconds": 30
+      }
+    },
+    {
+      "id": "quote-rate-limited",
+      "status": 429,
+      "headers": {
+        "retry-after": "60",
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": "rate limit exceeded: 3 quotes per 60 s"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5420 @@
+{
+ "_note": "slimmed by pocs/golden/slim.py: bodyText -> bodyTextLength/bodyTextSha256; content.execution -> summary + executionSha256 (see slim.py docstring). Raw: pocs/golden/out/raw/<path>.gz; session-2 compact rule: only /echo/plain/ kept (counts per endpoint in deliveriesPerEndpoint), execution.stages -> stageCount + stagesSha256",
+ "note": "raw requests received by the sink from Echo's rest.endpoints, arrival order",
+ "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+ "requests": [
+  {
+   "seq": 4427,
+   "receivedAt": 1794555986.18192,
+   "receivedAtIso": "2026-11-13T07:46:26.181+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "7296"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 7296,
+   "bodyTextSha256": "7955d856c68d90f9e88cd4df52ddd63a93f7af874bb0fec19a88920f76278ea9",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794555986016",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "manifests",
+       "moniker",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "4cd2713a4df14eb6e94c65c5d8bcec85d197caea8ba6bceabd6d8a799f006a8e"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "d60f063e7a81e1724bc4af8262836a488f8b40d59e40538e5363af04af3f09c2"
+    },
+    "eventId": "817c27c1-7772-49a3-a418-7ae4503c51fd"
+   }
+  },
+  {
+   "seq": 4429,
+   "receivedAt": 1794555986.22744,
+   "receivedAtIso": "2026-11-13T07:46:26.227+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "7373"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 7373,
+   "bodyTextSha256": "9c3d21474c5a325c74023b0910f4e4615169a370f58b232f810e73b5bfdc9866",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794555986146",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "manifests",
+       "moniker",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "4cd2713a4df14eb6e94c65c5d8bcec85d197caea8ba6bceabd6d8a799f006a8e"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.resolveDeploySourceManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "2c59e2199bfe3b15d97cdb27e54806c2e6f8eb4eaeda2023e19da4aea5651b3b"
+    },
+    "eventId": "91a5b238-a36b-413a-86a6-690a7a73c6d4"
+   }
+  },
+  {
+   "seq": 4431,
+   "receivedAt": 1794555986.2867682,
+   "receivedAtIso": "2026-11-13T07:46:26.286+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "3815"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 3815,
+   "bodyTextSha256": "b36ee9e748aaa6f2463199ea9c58378e28a06782d0b12d29079850896f8b4cba",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:pipeline:starting",
+     "created": "1794555986208",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "98d3258e7013aa03e74d4804ec548330f034eb9ff5736b8055c0fb3097955048"
+     },
+     "executionSha256": "2e8c0f19179f9e4d73b372241c1e8029077b3132c25622ec423607296b51e4a0"
+    },
+    "eventId": "14d6cde8-59fb-4f93-a49b-587d2a4b2098"
+   }
+  },
+  {
+   "seq": 4439,
+   "receivedAt": 1794555986.432743,
+   "receivedAtIso": "2026-11-13T07:46:26.432+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "8567"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 8567,
+   "bodyTextSha256": "2125d50a47572f2dccbd7a09a8f0e0f2b2b1f5f6a51381eaa115396646416eb8",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794555986249",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "a6bccff56f4a765b9a416c0ce4a99f9de5700984a25be8c4f53800c5b3278040"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.resolveDeploySourceManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "c8da2ec9bccbbc1337179f0e6b4a36b370124fceaf22dc272c6395e40108e8c1"
+    },
+    "eventId": "7f197cb4-e018-48ab-a49a-b13c9f253365"
+   }
+  },
+  {
+   "seq": 4440,
+   "receivedAt": 1794555986.4337647,
+   "receivedAtIso": "2026-11-13T07:46:26.433+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "8576"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 8576,
+   "bodyTextSha256": "50330566a879c254c8fcf2b6cf5d35667d38f274c02d34c228ba9614e291ff7b",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794555986332",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "a6bccff56f4a765b9a416c0ce4a99f9de5700984a25be8c4f53800c5b3278040"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.deployManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "1e4f7c3f70182245448ee437b19df692ae344c471672bd1a8d43091711a2700c"
+    },
+    "eventId": "c4ba30ae-07e0-4487-9932-e157f0438e1e"
+   }
+  },
+  {
+   "seq": 4447,
+   "receivedAt": 1794555988.2839131,
+   "receivedAtIso": "2026-11-13T07:46:28.283+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "8856"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 8856,
+   "bodyTextSha256": "3f393aca58a8b9551df05c47bbc342478a51b463304d36f57f01606c94eec98b",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794555988235",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "deploy.account.name",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "3e60f071cea26f1e031c79d47730a38af0de268f2341324dd63c6929f2702214"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.deployManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "7b50698bf9eaa5ab2c7980c86e5fdf4920244105c422c946fa700244cea52203"
+    },
+    "eventId": "afb3d43e-1408-423a-9bcc-0118f400fc61"
+   }
+  },
+  {
+   "seq": 4450,
+   "receivedAt": 1794555988.327367,
+   "receivedAtIso": "2026-11-13T07:46:28.327+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "8877"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 8877,
+   "bodyTextSha256": "fd5ff04515f82b1837c6dec7488dbc3a4a7623c752a42f40007ab9e4417235d3",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794555988287",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "deploy.account.name",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "3e60f071cea26f1e031c79d47730a38af0de268f2341324dd63c6929f2702214"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.monitorDeploy",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "99f744e1b4e35f288908e9b1cafff30a79af4660fbc054cbbef8ed8569bcbeb7"
+    },
+    "eventId": "d222ed84-af11-4e80-90f6-ba5b7e7cb9b0"
+   }
+  },
+  {
+   "seq": 4455,
+   "receivedAt": 1794556010.0261285,
+   "receivedAtIso": "2026-11-13T07:46:50.026+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "42143"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 42143,
+   "bodyTextSha256": "7c967c7a7a7aa1f0688e6284b106a6aa703a5024d73aff9dc210677d690aea1e",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556009937",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "f74a77572c839b5e537ef68c607119f1c0a6e3a99ec794d731883572e4ab9ec3"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.monitorDeploy",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "b32ad9c56574ed2f57aa7b6aa3c63e245d2b3286e896f24a8b20366f7e2d71d3"
+    },
+    "eventId": "8d6f51a7-14f1-48ed-ba21-d07e2c0f92cf"
+   }
+  },
+  {
+   "seq": 4457,
+   "receivedAt": 1794556010.1034873,
+   "receivedAtIso": "2026-11-13T07:46:50.103+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "42166"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 42166,
+   "bodyTextSha256": "67d6a8223a45ba000b3934a3c33eba9376ac5afb8c7e2236ac5fb8b013a927cb",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556009988",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "f74a77572c839b5e537ef68c607119f1c0a6e3a99ec794d731883572e4ab9ec3"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "fdf490fff863ee7621007325a3af83902909ac8fb30efbea1e78ac50f9214458"
+    },
+    "eventId": "8c2e4984-942c-4f42-a6d9-885deb4a4dd1"
+   }
+  },
+  {
+   "seq": 4463,
+   "receivedAt": 1794556010.3671167,
+   "receivedAtIso": "2026-11-13T07:46:50.367+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "80712"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 80712,
+   "bodyTextSha256": "56beffeb6d0cbf212cb4d73340b531a63925735ced1d7652d1d3d80f6e008e35",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556010268",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "fba1c1dc6a39da3e81096e93ae1b77da32c7b20e62997053488af4f9f6d0395f"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "781e0f64aa6c4d3c508849e30efc9be3129963239cf2ad9fb06a6d69c3c4d86a"
+    },
+    "eventId": "1bfad49d-6268-40d0-912d-5fe899bd3bb7"
+   }
+  },
+  {
+   "seq": 4465,
+   "receivedAt": 1794556010.4604287,
+   "receivedAtIso": "2026-11-13T07:46:50.460+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "80746"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 80746,
+   "bodyTextSha256": "a3e955323b97410c5473b092f1774db0e9edfed23abb8f36d68dbd437784fe03",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556010343",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "fba1c1dc6a39da3e81096e93ae1b77da32c7b20e62997053488af4f9f6d0395f"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.waitForManifestToStabilize",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "b8ceffc64ccf43c1acfba003655544e1d32cfd75f1142493de1258a631ea23ae"
+    },
+    "eventId": "09d96063-9420-428f-b6b4-a791211171b7"
+   }
+  },
+  {
+   "seq": 4471,
+   "receivedAt": 1794556023.4437559,
+   "receivedAtIso": "2026-11-13T07:47:03.443+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "81406"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 81406,
+   "bodyTextSha256": "eb8b3bbe27828dbabb76dc2e8edf37a86674f1337f635a37a2918cb3bacdb15e",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556023238",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "9810371c094f074cacfecfeff58d9c653c38f09503b7c7c01dc311d1b4fb19f8"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.waitForManifestToStabilize",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "33f951c97c44c658a8b99cef596c29938108ca83cd9809499f737b0676d33433"
+    },
+    "eventId": "ffdc4ed5-724c-4d55-b27f-d63d381721c6"
+   }
+  },
+  {
+   "seq": 4472,
+   "receivedAt": 1794556023.4853117,
+   "receivedAtIso": "2026-11-13T07:47:03.485+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "81418"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 81418,
+   "bodyTextSha256": "df2badd30c042751825e0ad55d055d13acc2aeb5ac8d10c52ec284d34cc44d25",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556023358",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "9810371c094f074cacfecfeff58d9c653c38f09503b7c7c01dc311d1b4fb19f8"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.cleanupArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "c9d23cd696a2b696a19de81b039cc095f3382c684e0be464499e4628f1a87fb6"
+    },
+    "eventId": "eb765885-2601-4648-8477-686b7736ce36"
+   }
+  },
+  {
+   "seq": 4479,
+   "receivedAt": 1794556028.392398,
+   "receivedAtIso": "2026-11-13T07:47:08.392+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "81446"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 81446,
+   "bodyTextSha256": "31af0db3eacb6495b466a41ae15dedb139d31cf4d9b8a923c7109273c306083d",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556028268",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "8192434a4934e4403a78eaed75988bf84fef64ce510f0233fd34212500dcd3ac"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.cleanupArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "81b345a2c8d33dcf0c0957bac5dd0dabda96984d996139b73a3bdc7c6ae753d9"
+    },
+    "eventId": "12496802-9bb9-460c-a6a7-67e54d8bb4b6"
+   }
+  },
+  {
+   "seq": 4482,
+   "receivedAt": 1794556028.5135317,
+   "receivedAtIso": "2026-11-13T07:47:08.513+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "81466"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 81466,
+   "bodyTextSha256": "f62737e69f4b37766653fa6ddc846561ed718770f6c49fa0fe12986b8a1f02bd",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556028352",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "8192434a4934e4403a78eaed75988bf84fef64ce510f0233fd34212500dcd3ac"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.monitorCleanup",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "4a2eb6b109efd51de9d65a06e6412b0cb7fd64d9086ec87e2feef2030e96078d"
+    },
+    "eventId": "2da8a725-e4ed-4b68-81b8-e26d06308c8c"
+   }
+  },
+  {
+   "seq": 4487,
+   "receivedAt": 1794556029.2940853,
+   "receivedAtIso": "2026-11-13T07:47:09.294+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "82352"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 82352,
+   "bodyTextSha256": "a363a97696c5a1053db4fbedf69c7ac4a1f5bb91f4a474b5e8e0ade00bb2703b",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556029197",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "cb140d502a2fc1e5b0e7d6125cf6f8b1609546b64ae237ede93b7c815d4c1894"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.monitorCleanup",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "e99ece778f0f8eff9f465e6f73ad2a998324e1ee672419959c2405fc918e69aa"
+    },
+    "eventId": "ac4766dc-33a4-4924-8ceb-7023b39ab4c9"
+   }
+  },
+  {
+   "seq": 4489,
+   "receivedAt": 1794556029.6834486,
+   "receivedAtIso": "2026-11-13T07:47:09.683+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "82429"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 82429,
+   "bodyTextSha256": "8aa9e6fe37fcc950e21d234a5de6045ecf1f168b3acfc94cc9467dcf9d582143",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556029536",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "cb140d502a2fc1e5b0e7d6125cf6f8b1609546b64ae237ede93b7c815d4c1894"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.bindProducedArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "72942db8314a318b8f6b9461ef90ffa54159ae521d77ea5690f881818ec16741"
+    },
+    "eventId": "b0e7bd12-79d7-484e-8033-3294d9c18e5d"
+   }
+  },
+  {
+   "seq": 4490,
+   "receivedAt": 1794556029.6183777,
+   "receivedAtIso": "2026-11-13T07:47:09.618+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "82374"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 82374,
+   "bodyTextSha256": "f25f57d799cdb116db656904333dc98ce7127be70ea7455c756890cb6b9a482c",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556029368",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "cb140d502a2fc1e5b0e7d6125cf6f8b1609546b64ae237ede93b7c815d4c1894"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "5d1689b1bec1765d57acabcaa1a0bc5a2e8403daf6c86ad9373d2b7e29f90751"
+    },
+    "eventId": "3eb9a3f0-d7ac-4d5a-adb1-e56fd4467e1b"
+   }
+  },
+  {
+   "seq": 4493,
+   "receivedAt": 1794556029.8452158,
+   "receivedAtIso": "2026-11-13T07:47:09.845+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "82400"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 82400,
+   "bodyTextSha256": "104107093cc327791a486ac69766678937cb3b3fc92f3b309fd15a73ff547169",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556029545",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "cb140d502a2fc1e5b0e7d6125cf6f8b1609546b64ae237ede93b7c815d4c1894"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "01795607ab3550f27ce473570830cadf35ac86c6ed72aa544578ebec44d351d4"
+    },
+    "eventId": "e7232ccf-3990-4e69-b5e8-9cd3e6515b34"
+   }
+  },
+  {
+   "seq": 4501,
+   "receivedAt": 1794556030.2185938,
+   "receivedAtIso": "2026-11-13T07:47:10.218+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "51069"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 51069,
+   "bodyTextSha256": "ea45a2b6bc43c88d088756b1862125f9baf591481cfdd6b3a0c32e51da2c439c",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556030063",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "waitTime": 2
+     },
+     "startTime": 1794556029885,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMK0R2GJKD41C1J4VWN",
+     "isSynthetic": false,
+     "name": "Pause",
+     "taskName": "wait.wait",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "9d949dcb548b6c11881269d97e123b4e568b19fb326fb4129fa60bab63cac6a7"
+     },
+     "executionSha256": "fbbe03908490a3a9ebadc8bf19108698ce1209b8dd5c986a3b7a934458006027"
+    },
+    "eventId": "feb92556-ad4a-458b-8d8d-9cc41cf9cc8b"
+   }
+  },
+  {
+   "seq": 4507,
+   "receivedAt": 1794556030.3565063,
+   "receivedAtIso": "2026-11-13T07:47:10.356+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "51025"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 51025,
+   "bodyTextSha256": "fd20ae8a1a1447ae3df2e0103092a4a172420f163ea91fc2fbac1d067e165a75",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794556030042",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "waitTime": 2
+     },
+     "startTime": 1794556029885,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMK0R2GJKD41C1J4VWN",
+     "isSynthetic": false,
+     "name": "Pause",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "9d949dcb548b6c11881269d97e123b4e568b19fb326fb4129fa60bab63cac6a7"
+     },
+     "executionSha256": "699c13dd7ec2b687d1b6d47aa58c426fe11fef54f42a025fcb28c8dd7b45004c"
+    },
+    "eventId": "0663c470-6107-44c1-8d5b-9e804df522f5"
+   }
+  },
+  {
+   "seq": 4508,
+   "receivedAt": 1794556030.3064148,
+   "receivedAtIso": "2026-11-13T07:47:10.306+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "82455"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 82455,
+   "bodyTextSha256": "998e952641aa60bd4aca46558887c1546696047b0adce95e915aeab545b4577a",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556029828",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "cb140d502a2fc1e5b0e7d6125cf6f8b1609546b64ae237ede93b7c815d4c1894"
+     },
+     "startTime": 1794555985827,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "taskName": "deployManifest.bindProducedArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "894a4a47b25429f440a872f3a948213420e54f5f36e368468ddcad536f2568b0"
+     },
+     "executionSha256": "4df29bd37654c84a37aeae900b43c0bb7427d6288643da374707415feb214347"
+    },
+    "eventId": "d83582f6-c61c-4bae-be06-c38df8542ca8"
+   }
+  },
+  {
+   "seq": 4512,
+   "receivedAt": 1794556030.508395,
+   "receivedAtIso": "2026-11-13T07:47:10.508+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "82456"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 82456,
+   "bodyTextSha256": "c88522edd8309459e31d86ebc81ce95416ec848786c7fd66ea6e822293ffbf27",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1794556030123",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "cb140d502a2fc1e5b0e7d6125cf6f8b1609546b64ae237ede93b7c815d4c1894"
+     },
+     "startTime": 1794555985827,
+     "endTime": 1794556029777,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMKSTQSYY3FR603DM8B",
+     "isSynthetic": false,
+     "name": "Deploy base",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "5f7ae59c48dec1e0df1715a7fc434f36c50ce354f037219089d75909eb015323"
+     },
+     "executionSha256": "273af56a4924ca5341b914eb085d8c6317a733412d020f450ffa82f996e49b6c"
+    },
+    "eventId": "3849a294-811b-40b6-b28a-af80824fb149"
+   }
+  },
+  {
+   "seq": 4519,
+   "receivedAt": 1794556032.4959605,
+   "receivedAtIso": "2026-11-13T07:47:12.495+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "51123"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 51123,
+   "bodyTextSha256": "dc5266499544fca45cfb9690e9430a6b3f250930eeff4def1aeb7505e8cdca32",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1794556032205",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "waitTime": 2
+     },
+     "startTime": 1794556029885,
+     "endTime": 1794556032122,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMK0R2GJKD41C1J4VWN",
+     "isSynthetic": false,
+     "name": "Pause",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "6b09251ab4d9c5ad391f8d3d44541ac0f1d99ce8c7bb579033a0118ae10484e1"
+     },
+     "executionSha256": "7b37348852a5edcd340f05a0f05fb92266596c65d59da103cd9f9fb415520620"
+    },
+    "eventId": "613611ed-e4b5-423f-8783-d774fcd6384a"
+   }
+  },
+  {
+   "seq": 4521,
+   "receivedAt": 1794556032.5244505,
+   "receivedAtIso": "2026-11-13T07:47:12.524+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "51095"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 51095,
+   "bodyTextSha256": "5508a53665c6fb8423d9efa76846d5a26fea409acd93dfc6114a5f7a778becab",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556032235",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "waitTime": 2
+     },
+     "startTime": 1794556029885,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMK0R2GJKD41C1J4VWN",
+     "isSynthetic": false,
+     "name": "Pause",
+     "taskName": "wait.wait",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "9d949dcb548b6c11881269d97e123b4e568b19fb326fb4129fa60bab63cac6a7"
+     },
+     "executionSha256": "e74f2d9377155e8f7e41714c2bf6782c88df3f22f1be84c869203a96cb1d2ac4"
+    },
+    "eventId": "f9a65ed5-ea40-45d9-91e9-83b8945572db"
+   }
+  },
+  {
+   "seq": 4525,
+   "receivedAt": 1794556032.7714949,
+   "receivedAtIso": "2026-11-13T07:47:12.771+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "52330"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 52330,
+   "bodyTextSha256": "0fe53319c4b860852d2646de2a8479f74744b715380d26761a3019d42d683929",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556032581",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "cloudProvider": "kubernetes",
+      "manifestName": "deployment golden-web",
+      "options": {
+       "cascading": true,
+       "gracePeriodSeconds": 0
+      },
+      "location": "golden-del",
+      "account": "target-a"
+     },
+     "startTime": 1794556032191,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNXMF3ENMBXD604TKJ",
+     "isSynthetic": false,
+     "name": "Delete deployment",
+     "taskName": "deleteManifest.deleteManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "66a1ac2882652ea75b66dd3e9266213cb71dd5def11bbf1e9cb072d4b38a4a2c"
+     },
+     "executionSha256": "c950cb0597362c50eb38ec3a8c4732ed8e127cbfc6146c2da73906b1a6bcfcdb"
+    },
+    "eventId": "ee17201e-d8d6-44e0-b14c-b9ee3474aafb"
+   }
+  },
+  {
+   "seq": 4526,
+   "receivedAt": 1794556032.8007157,
+   "receivedAtIso": "2026-11-13T07:47:12.800+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "52289"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 52289,
+   "bodyTextSha256": "36fe6f0b83781ef43207e671ee22d1ea7792b2a8d1b48f9052b125bb077ef140",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556032365",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "cloudProvider": "kubernetes",
+      "manifestName": "deployment golden-web",
+      "options": {
+       "cascading": true,
+       "gracePeriodSeconds": 0
+      },
+      "location": "golden-del",
+      "account": "target-a"
+     },
+     "startTime": 1794556032191,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNXMF3ENMBXD604TKJ",
+     "isSynthetic": false,
+     "name": "Delete deployment",
+     "taskName": "deleteManifest.resolveTargetManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "66a1ac2882652ea75b66dd3e9266213cb71dd5def11bbf1e9cb072d4b38a4a2c"
+     },
+     "executionSha256": "e7d37553019d5fd93aef65f50f703f7d52318ccf81b1ee789b38481cc9c1c852"
+    },
+    "eventId": "4ea19010-a591-419a-af91-7aa33490564b"
+   }
+  },
+  {
+   "seq": 4528,
+   "receivedAt": 1794556032.8091877,
+   "receivedAtIso": "2026-11-13T07:47:12.809+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "52218"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 52218,
+   "bodyTextSha256": "1397cb4f61e8934834c6fff6eb537ce2d50d594275bcbaba14475b8b371e5dc3",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794556032360",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "cloudProvider": "kubernetes",
+      "manifestName": "deployment golden-web",
+      "options": {
+       "cascading": true,
+       "gracePeriodSeconds": 0
+      },
+      "location": "golden-del",
+      "account": "target-a"
+     },
+     "startTime": 1794556032191,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNXMF3ENMBXD604TKJ",
+     "isSynthetic": false,
+     "name": "Delete deployment",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "66a1ac2882652ea75b66dd3e9266213cb71dd5def11bbf1e9cb072d4b38a4a2c"
+     },
+     "executionSha256": "9e8a1f090430cdb1db3d8ebc19c2226fd6f822bf5835cfcb0435f153916e393e"
+    },
+    "eventId": "52805138-a04e-467d-8ced-bef7f5619177"
+   }
+  },
+  {
+   "seq": 4532,
+   "receivedAt": 1794556032.9204657,
+   "receivedAtIso": "2026-11-13T07:47:12.920+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "52315"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 52315,
+   "bodyTextSha256": "2d1161768b43acdb8c619f331e57e180bd81cf1d26bd9e82fee1529a52a11007",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556032660",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "cloudProvider": "kubernetes",
+      "manifestName": "deployment golden-web",
+      "options": {
+       "cascading": true,
+       "gracePeriodSeconds": 0
+      },
+      "location": "golden-del",
+      "account": "target-a"
+     },
+     "startTime": 1794556032191,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNXMF3ENMBXD604TKJ",
+     "isSynthetic": false,
+     "name": "Delete deployment",
+     "taskName": "deleteManifest.resolveTargetManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "66a1ac2882652ea75b66dd3e9266213cb71dd5def11bbf1e9cb072d4b38a4a2c"
+     },
+     "executionSha256": "0e26690a8ea481be20aa6bb1dc6822e7c04f89d5ba1fd9c6fc25b5c48c521be2"
+    },
+    "eventId": "605c987a-e173-44e0-b23a-b317623f9ddf"
+   }
+  },
+  {
+   "seq": 4543,
+   "receivedAt": 1794556035.9456387,
+   "receivedAtIso": "2026-11-13T07:47:15.945+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "52610"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 52610,
+   "bodyTextSha256": "c6b27eea68772481a219c404af8677aab341a4d7f2bd7c613e06efd6d1cb3385",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556035858",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "deploy.account.name": "target-a",
+      "cloudProvider": "kubernetes",
+      "manifestName": "deployment golden-web",
+      "kato.result.expected": true,
+      "options": {
+       "cascading": true,
+       "gracePeriodSeconds": 0
+      },
+      "location": "golden-del",
+      "kato.last.task.id": {
+       "id": "316de27c-257d-4055-817e-d00c3c3eaa94"
+      },
+      "account": "target-a"
+     },
+     "startTime": 1794556032191,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNXMF3ENMBXD604TKJ",
+     "isSynthetic": false,
+     "name": "Delete deployment",
+     "taskName": "deleteManifest.deleteManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "66a1ac2882652ea75b66dd3e9266213cb71dd5def11bbf1e9cb072d4b38a4a2c"
+     },
+     "executionSha256": "e75670cca1f304835b0ba1083fc0fb1afec2aacc7061818c7cec14083172a526"
+    },
+    "eventId": "d5dee358-1aed-42ac-8ed7-7c7b7a0454c2"
+   }
+  },
+  {
+   "seq": 4545,
+   "receivedAt": 1794556036.0164244,
+   "receivedAtIso": "2026-11-13T07:47:16.016+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "52631"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 52631,
+   "bodyTextSha256": "bb7bc0a2df7fde4162a597a63a56cabaa6e1475993b6668a6f6176217b156f0d",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556035937",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "deploy.account.name": "target-a",
+      "cloudProvider": "kubernetes",
+      "manifestName": "deployment golden-web",
+      "kato.result.expected": true,
+      "options": {
+       "cascading": true,
+       "gracePeriodSeconds": 0
+      },
+      "location": "golden-del",
+      "kato.last.task.id": {
+       "id": "316de27c-257d-4055-817e-d00c3c3eaa94"
+      },
+      "account": "target-a"
+     },
+     "startTime": 1794556032191,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNXMF3ENMBXD604TKJ",
+     "isSynthetic": false,
+     "name": "Delete deployment",
+     "taskName": "deleteManifest.monitorDelete",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "66a1ac2882652ea75b66dd3e9266213cb71dd5def11bbf1e9cb072d4b38a4a2c"
+     },
+     "executionSha256": "764f979d9fc59261ad2c26523fe14932a55822bc2f22d465c677c5fe7db5efff"
+    },
+    "eventId": "983668db-617a-4a39-9059-d2e1361b94e5"
+   }
+  },
+  {
+   "seq": 4551,
+   "receivedAt": 1794556048.4847286,
+   "receivedAtIso": "2026-11-13T07:47:28.484+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "55055"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 55055,
+   "bodyTextSha256": "69c3b33904eec70d33e4ea0d62f45497b1bb5a6abac2dc9c409dcaabca946f52",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1794556047571",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "app",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "location",
+       "manifestName",
+       "mode",
+       "options",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests"
+      ],
+      "contextSha256": "c2b44e97dd27bfda21ce92cfcec6f061f46d1ce1397a340444d83266f6bbb8e3"
+     },
+     "startTime": 1794556032191,
+     "endTime": 1794556047410,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNXMF3ENMBXD604TKJ",
+     "isSynthetic": false,
+     "name": "Delete deployment",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "ace9f94ccf9379882e2087ff60e1e8b563f0db6a837181512cf6636232422b68"
+     },
+     "executionSha256": "df8b814b1b5981616b4a2ceae2281351234a6b3d40ea9843b6c65faca02506e9"
+    },
+    "eventId": "88bcdcdd-b4df-4934-9c81-4a7e6d43946d"
+   }
+  },
+  {
+   "seq": 4552,
+   "receivedAt": 1794556048.5000405,
+   "receivedAtIso": "2026-11-13T07:47:28.500+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "54483"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 54483,
+   "bodyTextSha256": "fade25ba4d3571f4132ac9de81f7b43f436b8d47a9c780a6c435c16e03b2615b",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556047531",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "app",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "location",
+       "manifestName",
+       "mode",
+       "options"
+      ],
+      "contextSha256": "1e7b4ffe276519327066c60babc9eb8823030d2fe70323cc7df2040ad27fc259"
+     },
+     "startTime": 1794556032191,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNXMF3ENMBXD604TKJ",
+     "isSynthetic": false,
+     "name": "Delete deployment",
+     "taskName": "deleteManifest.monitorDelete",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "66a1ac2882652ea75b66dd3e9266213cb71dd5def11bbf1e9cb072d4b38a4a2c"
+     },
+     "executionSha256": "984f755c337ecaea7e1381b6b1ef11d7443cbeb0d43eda7e2297df123df67a9b"
+    },
+    "eventId": "4b116b86-194e-4965-bf71-4f01623e3e8e"
+   }
+  },
+  {
+   "seq": 4553,
+   "receivedAt": 1794556048.4799066,
+   "receivedAtIso": "2026-11-13T07:47:28.479+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "54733"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 54733,
+   "bodyTextSha256": "b30dd39a11d075bb475968fb199813dd5275b2d29d7586c869dc2b3024cad947",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794556047674",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "cloudProvider": "kubernetes",
+      "manifestName": "configMap golden-cfg-v000",
+      "options": {
+       "cascading": true
+      },
+      "location": "golden-del",
+      "account": "target-a"
+     },
+     "startTime": 1794556047489,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+     "isSynthetic": false,
+     "name": "Delete versioned configmap",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "a73030faa18d8959ba5b52e192d83d2a7e2e7e5819f4e07d2165b4e501fb38e7"
+     },
+     "executionSha256": "f0e42fb701f58be4c91e59089e275e69d90b31e5670ae74745021d8d9cceef2e"
+    },
+    "eventId": "502e88df-19f8-405b-891a-3bdd5a601f26"
+   }
+  },
+  {
+   "seq": 4554,
+   "receivedAt": 1794556048.5372815,
+   "receivedAtIso": "2026-11-13T07:47:28.537+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "54804"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 54804,
+   "bodyTextSha256": "3ab45c7b7320b829f8c16e07d8aaf82a555c5d1a99c020a9302f90081d7796f6",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556047676",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "cloudProvider": "kubernetes",
+      "manifestName": "configMap golden-cfg-v000",
+      "options": {
+       "cascading": true
+      },
+      "location": "golden-del",
+      "account": "target-a"
+     },
+     "startTime": 1794556047489,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+     "isSynthetic": false,
+     "name": "Delete versioned configmap",
+     "taskName": "deleteManifest.resolveTargetManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "a73030faa18d8959ba5b52e192d83d2a7e2e7e5819f4e07d2165b4e501fb38e7"
+     },
+     "executionSha256": "0b34e482cf780617fba39f7c86e302be790f07eb73e8497ab4b5d4f491bb2639"
+    },
+    "eventId": "fa59ae01-1872-49a2-bff6-9be72443889a"
+   }
+  },
+  {
+   "seq": 4555,
+   "receivedAt": 1794556048.5595,
+   "receivedAtIso": "2026-11-13T07:47:28.559+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "55047"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 55047,
+   "bodyTextSha256": "9552bdf85b1d42a5b741575f5dc6fbd2d3b290ea26fbe3f4b08663afa0cc51b3",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556047533",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "app",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "location",
+       "manifestName",
+       "mode",
+       "options",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests"
+      ],
+      "contextSha256": "c2b44e97dd27bfda21ce92cfcec6f061f46d1ce1397a340444d83266f6bbb8e3"
+     },
+     "startTime": 1794556032191,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNXMF3ENMBXD604TKJ",
+     "isSynthetic": false,
+     "name": "Delete deployment",
+     "taskName": "deleteManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "66a1ac2882652ea75b66dd3e9266213cb71dd5def11bbf1e9cb072d4b38a4a2c"
+     },
+     "executionSha256": "fa55f2e0e23a4d69781e0951d027ae5db827f6483dc731400bf1c3296240b54f"
+    },
+    "eventId": "d379b6d5-448a-435e-9e27-6f8cc8889b1c"
+   }
+  },
+  {
+   "seq": 4556,
+   "receivedAt": 1794556048.5772593,
+   "receivedAtIso": "2026-11-13T07:47:28.577+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "54506"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 54506,
+   "bodyTextSha256": "a036bae8b992eb2420169ea5822a06b354594a2f2c249170035f0333c1126863",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556047533",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "app",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "location",
+       "manifestName",
+       "mode",
+       "options"
+      ],
+      "contextSha256": "1e7b4ffe276519327066c60babc9eb8823030d2fe70323cc7df2040ad27fc259"
+     },
+     "startTime": 1794556032191,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNXMF3ENMBXD604TKJ",
+     "isSynthetic": false,
+     "name": "Delete deployment",
+     "taskName": "deleteManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "66a1ac2882652ea75b66dd3e9266213cb71dd5def11bbf1e9cb072d4b38a4a2c"
+     },
+     "executionSha256": "029a3a981fb94583cf09204e5ea85c6e592a0d1c5aec84a5f3684ff3ce7f8cc6"
+    },
+    "eventId": "fbe10405-6348-47c8-b4f6-7bf682cb7d5d"
+   }
+  },
+  {
+   "seq": 4558,
+   "receivedAt": 1794556048.6995785,
+   "receivedAtIso": "2026-11-13T07:47:28.699+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "54830"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 54830,
+   "bodyTextSha256": "36cd666fee7cf12bec92887beb02c3d8b0ac86f262239e52b30ec945069c13c7",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556048146",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "cloudProvider": "kubernetes",
+      "manifestName": "configMap golden-cfg-v000",
+      "options": {
+       "cascading": true
+      },
+      "location": "golden-del",
+      "account": "target-a"
+     },
+     "startTime": 1794556047489,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+     "isSynthetic": false,
+     "name": "Delete versioned configmap",
+     "taskName": "deleteManifest.resolveTargetManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "a73030faa18d8959ba5b52e192d83d2a7e2e7e5819f4e07d2165b4e501fb38e7"
+     },
+     "executionSha256": "c1def99e07953f4e4a59c20b002dcc7feaa8cb01ee66571ddd0e555cc253ec58"
+    },
+    "eventId": "9dbd9e0f-c380-4060-a79d-131b7b82d2de"
+   }
+  },
+  {
+   "seq": 4559,
+   "receivedAt": 1794556048.7061913,
+   "receivedAtIso": "2026-11-13T07:47:28.706+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "54845"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 54845,
+   "bodyTextSha256": "2346a265b06dc3ca667cfc90ecd391d5f858adcf0f74e2731c1703b07032a2f6",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556048040",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "cloudProvider": "kubernetes",
+      "manifestName": "configMap golden-cfg-v000",
+      "options": {
+       "cascading": true
+      },
+      "location": "golden-del",
+      "account": "target-a"
+     },
+     "startTime": 1794556047489,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+     "isSynthetic": false,
+     "name": "Delete versioned configmap",
+     "taskName": "deleteManifest.deleteManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "a73030faa18d8959ba5b52e192d83d2a7e2e7e5819f4e07d2165b4e501fb38e7"
+     },
+     "executionSha256": "4a56311a4fa13d1ebf3d8666fa297fdc4b52455c0eaedb943a134c3fc270caec"
+    },
+    "eventId": "338f69b0-03d5-4118-b548-326d95678385"
+   }
+  },
+  {
+   "seq": 4583,
+   "receivedAt": 1794556049.8326526,
+   "receivedAtIso": "2026-11-13T07:47:29.832+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "55146"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 55146,
+   "bodyTextSha256": "0f6e0df4c87a13628b8fb90c7cbd663798049409e3d6b3acf27e80e397c113bb",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556049586",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "deploy.account.name": "target-a",
+      "cloudProvider": "kubernetes",
+      "manifestName": "configMap golden-cfg-v000",
+      "kato.result.expected": true,
+      "options": {
+       "cascading": true
+      },
+      "location": "golden-del",
+      "kato.last.task.id": {
+       "id": "4b184900-16cf-44d3-afad-43a3a9d076ad"
+      },
+      "account": "target-a"
+     },
+     "startTime": 1794556047489,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+     "isSynthetic": false,
+     "name": "Delete versioned configmap",
+     "taskName": "deleteManifest.monitorDelete",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "a73030faa18d8959ba5b52e192d83d2a7e2e7e5819f4e07d2165b4e501fb38e7"
+     },
+     "executionSha256": "38b1df5b7d43f3985f757a791f526229b1f897a9ec768cf2dd1d983b392a3fb5"
+    },
+    "eventId": "71f7afab-c708-42c1-852f-bb5fc8c61592"
+   }
+  },
+  {
+   "seq": 4584,
+   "receivedAt": 1794556049.8783631,
+   "receivedAtIso": "2026-11-13T07:47:29.878+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "55125"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 55125,
+   "bodyTextSha256": "604134920b2cd888f7e75e0469011e2e7f2d29a13e893782e60981c049ac80a1",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556049592",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "deploy.account.name": "target-a",
+      "cloudProvider": "kubernetes",
+      "manifestName": "configMap golden-cfg-v000",
+      "kato.result.expected": true,
+      "options": {
+       "cascading": true
+      },
+      "location": "golden-del",
+      "kato.last.task.id": {
+       "id": "4b184900-16cf-44d3-afad-43a3a9d076ad"
+      },
+      "account": "target-a"
+     },
+     "startTime": 1794556047489,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+     "isSynthetic": false,
+     "name": "Delete versioned configmap",
+     "taskName": "deleteManifest.deleteManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "a73030faa18d8959ba5b52e192d83d2a7e2e7e5819f4e07d2165b4e501fb38e7"
+     },
+     "executionSha256": "b0d07ba21c57ecac9dd7f6482b89d220b206acc6751e0e0d055d317b0ebfaad3"
+    },
+    "eventId": "6ba5a5c5-4745-47f4-a9d7-e89f01e9e683"
+   }
+  },
+  {
+   "seq": 4591,
+   "receivedAt": 1794556055.863046,
+   "receivedAtIso": "2026-11-13T07:47:35.863+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "57004"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 57004,
+   "bodyTextSha256": "18a8f15fb1e28abd96d75f1da0e87424e9c24c06995a579074bfd749c9e9544a",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556055716",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "app",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "location",
+       "manifestName",
+       "mode",
+       "options"
+      ],
+      "contextSha256": "31825ba1d1557e1618fecf0bc5c773ac43131087d304466fe175225620494b3b"
+     },
+     "startTime": 1794556047489,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+     "isSynthetic": false,
+     "name": "Delete versioned configmap",
+     "taskName": "deleteManifest.monitorDelete",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "a73030faa18d8959ba5b52e192d83d2a7e2e7e5819f4e07d2165b4e501fb38e7"
+     },
+     "executionSha256": "dedfec5dae4b3a1726c1de56fe2b6e797ecfced066b841809aca4a40d60d1d3f"
+    },
+    "eventId": "804ab7db-1241-41a5-a79d-3d4467ecc1b9"
+   }
+  },
+  {
+   "seq": 4593,
+   "receivedAt": 1794556055.9092789,
+   "receivedAtIso": "2026-11-13T07:47:35.909+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "57027"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 57027,
+   "bodyTextSha256": "c7acfdcaf5399e904c5dc4bca23abd5ae6066857d37d873f7de428a68620fcbf",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556055778",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "app",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "location",
+       "manifestName",
+       "mode",
+       "options"
+      ],
+      "contextSha256": "31825ba1d1557e1618fecf0bc5c773ac43131087d304466fe175225620494b3b"
+     },
+     "startTime": 1794556047489,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+     "isSynthetic": false,
+     "name": "Delete versioned configmap",
+     "taskName": "deleteManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "a73030faa18d8959ba5b52e192d83d2a7e2e7e5819f4e07d2165b4e501fb38e7"
+     },
+     "executionSha256": "b0a991775cd87f882be4dcf3f650805650fb7bbe57d18e1368dcebede64a60c1"
+    },
+    "eventId": "e11e4e69-3958-4376-aef8-01230f25574c"
+   }
+  },
+  {
+   "seq": 4597,
+   "receivedAt": 1794556056.0902407,
+   "receivedAtIso": "2026-11-13T07:47:36.090+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "57580"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 57580,
+   "bodyTextSha256": "5389362ebe6474496fa967af3883c0ab065426e0c406eecfbf816e71349ff123",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556056023",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "app",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "location",
+       "manifestName",
+       "mode",
+       "options",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests"
+      ],
+      "contextSha256": "422189930612d84b7e1648145d3bd42c40276328ab5ee3a7f590a828d5e79359"
+     },
+     "startTime": 1794556047489,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+     "isSynthetic": false,
+     "name": "Delete versioned configmap",
+     "taskName": "deleteManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "a73030faa18d8959ba5b52e192d83d2a7e2e7e5819f4e07d2165b4e501fb38e7"
+     },
+     "executionSha256": "c2a8442bf8d5bd8d8135e83b5d310fae8caf9b418aa752f060d7321e0ecdf5c6"
+    },
+    "eventId": "5765dc7d-9362-45c6-bd0a-d18e176c103d"
+   }
+  },
+  {
+   "seq": 4601,
+   "receivedAt": 1794556056.2305603,
+   "receivedAtIso": "2026-11-13T07:47:36.230+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "57588"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 57588,
+   "bodyTextSha256": "131258713b2d4eb8ee2b42bdeb21bdacdebabc3d3916bb5555e694c963a53783",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1794556056142",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "app",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "location",
+       "manifestName",
+       "mode",
+       "options",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests"
+      ],
+      "contextSha256": "422189930612d84b7e1648145d3bd42c40276328ab5ee3a7f590a828d5e79359"
+     },
+     "startTime": 1794556047489,
+     "endTime": 1794556055977,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMNA3C4J94ZEXDQ8GDK",
+     "isSynthetic": false,
+     "name": "Delete versioned configmap",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "25a4a612385d03ab2a88c488a3731461b3c5e34877757403b43535846bf8ac4e"
+     },
+     "executionSha256": "6399786c1cb17b7fbbf6e277a4461c65df7fdc0edb8d00c41ab6d173638eb24f"
+    },
+    "eventId": "271a181b-4dea-4a87-b1d5-babb304c9890"
+   }
+  },
+  {
+   "seq": 4605,
+   "receivedAt": 1794556056.3882291,
+   "receivedAtIso": "2026-11-13T07:47:36.388+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "57332"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 57332,
+   "bodyTextSha256": "d6b7feea66a37a8e860687608f5e0b74412fd54e0d1178940b2433057528370d",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556056247",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "cloudProvider": "kubernetes",
+      "manifestName": "configMap golden-never-existed",
+      "options": {
+       "cascading": true
+      },
+      "location": "golden-del",
+      "account": "target-a"
+     },
+     "startTime": 1794556056068,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+     "isSynthetic": false,
+     "name": "Delete absent",
+     "taskName": "deleteManifest.resolveTargetManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "4289d457217cbdc61cdc46e3f6875241c4b75061c1726af9dc501e99ec61dc90"
+     },
+     "executionSha256": "b0532c2ea2ea82080ca198617b7ff9787ff7026653eae49f173febb442795299"
+    },
+    "eventId": "6caa1bab-3595-4833-9982-5b01f5e573b2"
+   }
+  },
+  {
+   "seq": 4606,
+   "receivedAt": 1794556056.4377832,
+   "receivedAtIso": "2026-11-13T07:47:36.437+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "57261"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 57261,
+   "bodyTextSha256": "7d64d250b92ff3519e4b9a6d740a8727e65b3597bc63c206a171b537672db080",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1794556056164",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "cloudProvider": "kubernetes",
+      "manifestName": "configMap golden-never-existed",
+      "options": {
+       "cascading": true
+      },
+      "location": "golden-del",
+      "account": "target-a"
+     },
+     "startTime": 1794556056068,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+     "isSynthetic": false,
+     "name": "Delete absent",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "4289d457217cbdc61cdc46e3f6875241c4b75061c1726af9dc501e99ec61dc90"
+     },
+     "executionSha256": "7972cade7ddde883729bdc2c9850bf284f409003e5245fc05fe1e89fe4eef92f"
+    },
+    "eventId": "937fc18c-89d5-49cd-a351-857339e25520"
+   }
+  },
+  {
+   "seq": 4611,
+   "receivedAt": 1794556056.6573522,
+   "receivedAtIso": "2026-11-13T07:47:36.657+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "57358"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 57358,
+   "bodyTextSha256": "3cd68f49d9897a2703cf2b0a6b8aeac6ef58f60e63b6ca72b9c00dcfa547401b",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556056476",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "cloudProvider": "kubernetes",
+      "manifestName": "configMap golden-never-existed",
+      "options": {
+       "cascading": true
+      },
+      "location": "golden-del",
+      "account": "target-a"
+     },
+     "startTime": 1794556056068,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+     "isSynthetic": false,
+     "name": "Delete absent",
+     "taskName": "deleteManifest.resolveTargetManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "4289d457217cbdc61cdc46e3f6875241c4b75061c1726af9dc501e99ec61dc90"
+     },
+     "executionSha256": "e1b4fdbbd258471d1dad83b94c388cd7c427ee91764499c1fc66a228e7fdef28"
+    },
+    "eventId": "6c84383a-1646-4e88-a95c-caadb53ee449"
+   }
+  },
+  {
+   "seq": 4612,
+   "receivedAt": 1794556056.7093503,
+   "receivedAtIso": "2026-11-13T07:47:36.709+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "57373"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 57373,
+   "bodyTextSha256": "9eac6c399b9e8ca0996d3d4eae35c7188f276800303ca129d17c1782d803caba",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556056574",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "cloudProvider": "kubernetes",
+      "manifestName": "configMap golden-never-existed",
+      "options": {
+       "cascading": true
+      },
+      "location": "golden-del",
+      "account": "target-a"
+     },
+     "startTime": 1794556056068,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+     "isSynthetic": false,
+     "name": "Delete absent",
+     "taskName": "deleteManifest.deleteManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "4289d457217cbdc61cdc46e3f6875241c4b75061c1726af9dc501e99ec61dc90"
+     },
+     "executionSha256": "cb3f348d837aed0ebccb27b203047c72c6644513f000992962192d4719a99262"
+    },
+    "eventId": "6e79d326-dec6-41a3-a99f-34c7449a0bb9"
+   }
+  },
+  {
+   "seq": 4623,
+   "receivedAt": 1794556057.8554535,
+   "receivedAtIso": "2026-11-13T07:47:37.855+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "57653"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 57653,
+   "bodyTextSha256": "69bbcb1bde2c29ea69035e2e4531b45c44c89a86f3952b2842d3733cb57d7cd0",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556057601",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "deploy.account.name": "target-a",
+      "cloudProvider": "kubernetes",
+      "manifestName": "configMap golden-never-existed",
+      "kato.result.expected": true,
+      "options": {
+       "cascading": true
+      },
+      "location": "golden-del",
+      "kato.last.task.id": {
+       "id": "0ecf2022-f778-461b-a2f0-b12d5f0e5546"
+      },
+      "account": "target-a"
+     },
+     "startTime": 1794556056068,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+     "isSynthetic": false,
+     "name": "Delete absent",
+     "taskName": "deleteManifest.deleteManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "4289d457217cbdc61cdc46e3f6875241c4b75061c1726af9dc501e99ec61dc90"
+     },
+     "executionSha256": "0480b975ac8f4ad0f0f4500f7d8e20a838b569a09e4c545b9600131a25af76a6"
+    },
+    "eventId": "8ee2e913-5ddf-4635-9f6c-82ff50ddb40f"
+   }
+  },
+  {
+   "seq": 4625,
+   "receivedAt": 1794556057.8728466,
+   "receivedAtIso": "2026-11-13T07:47:37.872+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "57674"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 57674,
+   "bodyTextSha256": "ff9d6704c2fddba9261c57c04f3875bb16ca98f957aa7b1993d736d71adab239",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556057728",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "app": "refapp",
+      "mode": "static",
+      "deploy.account.name": "target-a",
+      "cloudProvider": "kubernetes",
+      "manifestName": "configMap golden-never-existed",
+      "kato.result.expected": true,
+      "options": {
+       "cascading": true
+      },
+      "location": "golden-del",
+      "kato.last.task.id": {
+       "id": "0ecf2022-f778-461b-a2f0-b12d5f0e5546"
+      },
+      "account": "target-a"
+     },
+     "startTime": 1794556056068,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+     "isSynthetic": false,
+     "name": "Delete absent",
+     "taskName": "deleteManifest.monitorDelete",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "4289d457217cbdc61cdc46e3f6875241c4b75061c1726af9dc501e99ec61dc90"
+     },
+     "executionSha256": "43fcfbb1b37b0915ba41adc875322a754b64d40e43804ef4b55087a671a00093"
+    },
+    "eventId": "5ac7c837-b76a-40e6-99e0-36254cc700b1"
+   }
+  },
+  {
+   "seq": 4631,
+   "receivedAt": 1794556063.8223403,
+   "receivedAtIso": "2026-11-13T07:47:43.822+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "59478"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 59478,
+   "bodyTextSha256": "926492f6fce78bd0618236cf8845a4f369abdb7845afda2125dcbbd7e3875646",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556063482",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "app",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "location",
+       "manifestName",
+       "mode",
+       "options"
+      ],
+      "contextSha256": "34b4cc3d47fdbc4ca3865d589b8e6efcadd13e1df06701066c1d3d10555f4611"
+     },
+     "startTime": 1794556056068,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+     "isSynthetic": false,
+     "name": "Delete absent",
+     "taskName": "deleteManifest.monitorDelete",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "4289d457217cbdc61cdc46e3f6875241c4b75061c1726af9dc501e99ec61dc90"
+     },
+     "executionSha256": "24981b9f5086a7dce9ea2c29a5be2b131fad844f905244ccff5b19d4569d6bd9"
+    },
+    "eventId": "f029a1cb-2d2f-4f0a-b3f2-049e6c4c454c"
+   }
+  },
+  {
+   "seq": 4632,
+   "receivedAt": 1794556063.9596436,
+   "receivedAtIso": "2026-11-13T07:47:43.959+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "59501"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 59501,
+   "bodyTextSha256": "23ecd344a51a195b77707a7001371584cc1bdb1884e05627fd6047d80b0ee23b",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1794556063508",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "app",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "location",
+       "manifestName",
+       "mode",
+       "options"
+      ],
+      "contextSha256": "34b4cc3d47fdbc4ca3865d589b8e6efcadd13e1df06701066c1d3d10555f4611"
+     },
+     "startTime": 1794556056068,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+     "isSynthetic": false,
+     "name": "Delete absent",
+     "taskName": "deleteManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "4289d457217cbdc61cdc46e3f6875241c4b75061c1726af9dc501e99ec61dc90"
+     },
+     "executionSha256": "b556ffcb534545e99adb8d7965ff1d8134d4beed07339c9502dd8c24761e3662"
+    },
+    "eventId": "7f08ccb9-3e27-4a84-aec5-b3097bab1695"
+   }
+  },
+  {
+   "seq": 4639,
+   "receivedAt": 1794556064.3597414,
+   "receivedAtIso": "2026-11-13T07:47:44.359+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "59973"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 59973,
+   "bodyTextSha256": "d9222f96bd0a4dc23cea63e91fbfead33d9726f15f78fa77c34e9f027a62740c",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1794556064105",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "app",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "location",
+       "manifestName",
+       "mode",
+       "options",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests"
+      ],
+      "contextSha256": "2f8ae386bc0e22e0d04e546d83ad46f434158e13c1e47032a897820fd80859ca"
+     },
+     "startTime": 1794556056068,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+     "isSynthetic": false,
+     "name": "Delete absent",
+     "taskName": "deleteManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "4289d457217cbdc61cdc46e3f6875241c4b75061c1726af9dc501e99ec61dc90"
+     },
+     "executionSha256": "faac3f8691079fdfc59f7ad27caa4f8a04b57631c4dc5406257161e3e28f2c3c"
+    },
+    "eventId": "f551f821-1a21-456d-a63f-a94f59f4b64e"
+   }
+  },
+  {
+   "seq": 4640,
+   "receivedAt": 1794556064.3743496,
+   "receivedAtIso": "2026-11-13T07:47:44.374+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "59981"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 59981,
+   "bodyTextSha256": "39cdd0056bdea885015232215ecd6031da2e47b0d6aa60097cfccf49d8f7befe",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1794556064131",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "app",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "location",
+       "manifestName",
+       "mode",
+       "options",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests"
+      ],
+      "contextSha256": "2f8ae386bc0e22e0d04e546d83ad46f434158e13c1e47032a897820fd80859ca"
+     },
+     "startTime": 1794556056068,
+     "endTime": 1794556064010,
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "stageId": "01M79XYFMPE3WWNRPDAW3BY0Q4",
+     "isSynthetic": false,
+     "name": "Delete absent",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "RUNNING",
+      "startTime": 1794555985776,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "4ecd7603e305cae658586f355f661ecea0270faa278a1b83b1e353b44eced4b1"
+     },
+     "executionSha256": "2819a350fa6d6c1abbbc07bc10c7eb79322dec89b092d35af42e061ed409c149"
+    },
+    "eventId": "4e331a0d-4f20-487d-b940-2c101580e2dd"
+   }
+  },
+  {
+   "seq": 4647,
+   "receivedAt": 1794556065.697779,
+   "receivedAtIso": "2026-11-13T07:47:45.697+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "58483"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 58483,
+   "bodyTextSha256": "0f677637f592c109b84ef1f17f9a4194af25420ac6b768decd02172d3b51a57d",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:pipeline:complete",
+     "created": "1794556065598",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "executionId": "01M79XYFMJTQJA7XKZ83036P03",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M79XYFMJTQJA7XKZ83036P03",
+      "application": "refapp",
+      "name": "delete-static",
+      "status": "SUCCEEDED",
+      "startTime": 1794555985776,
+      "endTime": 1794556064157,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 5,
+      "stagesSha256": "4ecd7603e305cae658586f355f661ecea0270faa278a1b83b1e353b44eced4b1"
+     },
+     "executionSha256": "af31ca4527c8010464991c984bb0f864a70a7c4f3abebacdc7b363f4cc3a524a"
+    },
+    "eventId": "76c0466d-1f89-4b19-bf80-2a01f78df5a4"
+   }
+  }
+ ],
+ "deliveriesPerEndpoint": {
+  "/echo/plain/": 56,
+  "/echo/wrap/": 56,
+  "/echo/flatten/": 56,
+  "/echo/toggle/": 56
+ }
+}

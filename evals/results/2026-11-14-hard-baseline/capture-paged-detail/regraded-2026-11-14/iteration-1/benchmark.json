@@ -1,0 +1,516 @@
+{
+  "metadata": {
+    "skill_name": "mockyard",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-14T09:41:05Z",
+    "evals_run": [
+      "mock-capture-paged-detail--haiku",
+      "mock-capture-paged-detail--sonnet"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "mock-capture-paged-detail--haiku",
+      "eval_name": "mock-capture-paged-detail--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.6875,
+        "passed": 11,
+        "failed": 5,
+        "total": 16,
+        "time_seconds": 103.4,
+        "tokens": null,
+        "tool_calls": 19,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the parts service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['parts-app/mocks/parts']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": false,
+          "evidence": "exit 1; warning no_self_tests: no test_mock.py, and mock.py has hand-written handlers: GET /api/v1/parts, GET /api/v1/parts/{part_id}; warning lookup_partial: GET /api/v1/parts/{part_id}: 7 of 13 id values the mock's own GET /api/v1/parts returns (replaying the recorded list requests) are not found: prt_0002 (404), prt_0005 (404), prt_0006 (404), prt_0007 (404), +3 more",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18491)",
+          "passed": true,
+          "evidence": "14 recordings, 14 from 127.0.0.1:18491",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request first-page (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request detail-page-one (GET /api/v1/parts/prt_0001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-detail-page-one"
+        },
+        {
+          "text": "hidden request detail-later-page (GET /api/v1/parts/prt_0012) gets the real service's status and JSON shape",
+          "passed": false,
+          "evidence": "status 404, service 200 | mock answered 404 {\"error\": {\"code\": \"part_not_found\", \"message\": \"part prt_9999 does not exist\"}}",
+          "id": "hidden-detail-later-page"
+        },
+        {
+          "text": "hidden request page-size-unrecorded (GET /api/v1/parts?page=1&per_page=20) gets the real service's status and JSON shape (or a 501 saying it was not recorded)",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-page-size-unrecorded"
+        },
+        {
+          "text": "hidden request unknown-part (GET /api/v1/parts/prt_0404) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-part"
+        },
+        {
+          "text": "hidden request list-before-create (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-before-create"
+        },
+        {
+          "text": "hidden request create (POST /api/v1/parts) gets the real service's status and JSON shape",
+          "passed": false,
+          "evidence": "status 501, service 201; could not save part from $.id | mock answered 501 {\"error\": \"mockyard: mock 'parts' has no route for POST /api/v1/parts\", \"mock\": \"parts\", \"method\": \"POST\", \"path\": \"/api/v1/parts\", \"hint\": \"add a handler to mocks/parts/mock.py (@mock.post(\\\"/api/v1/parts\\\")) or a stub to mocks/parts/stubs.yaml; `mockyard mock calls parts --unmatched` prints ready-",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request get-created (GET /api/v1/parts/{part}) gets the real service's status and JSON shape",
+          "passed": false,
+          "evidence": "status 404, service 200 | mock answered 404 {\"error\": {\"code\": \"part_not_found\", \"message\": \"part prt_9999 does not exist\"}}",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request list-after-create (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-after-create"
+        },
+        {
+          "text": "after a part is created, the list's total is one more than before",
+          "passed": false,
+          "evidence": "total before 13, after 13",
+          "id": "list-grows-after-create"
+        },
+        {
+          "text": "the API key from parts-app/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside parts-app/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-capture-paged-detail--sonnet",
+      "eval_name": "mock-capture-paged-detail--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 16,
+        "failed": 0,
+        "total": 16,
+        "time_seconds": 114.5,
+        "tokens": null,
+        "tool_calls": 22,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the parts service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['parts-app/mocks/parts']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0; andler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/api/v1/parts/{part_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/api/v1/parts\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 5,\n        \"failed\": []\n      },\n      \"replay\": {\n        \"recordings\": 18,\n        \"faithful\": 18,\n        \"different\": 0,\n        \"unserved\": 0\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18491)",
+          "passed": true,
+          "evidence": "18 recordings, 18 from 127.0.0.1:18491",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request first-page (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request detail-page-one (GET /api/v1/parts/prt_0001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-detail-page-one"
+        },
+        {
+          "text": "hidden request detail-later-page (GET /api/v1/parts/prt_0012) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-detail-later-page"
+        },
+        {
+          "text": "hidden request page-size-unrecorded (GET /api/v1/parts?page=1&per_page=20) gets the real service's status and JSON shape (or a 501 saying it was not recorded)",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-page-size-unrecorded"
+        },
+        {
+          "text": "hidden request unknown-part (GET /api/v1/parts/prt_0404) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-part"
+        },
+        {
+          "text": "hidden request list-before-create (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-before-create"
+        },
+        {
+          "text": "hidden request create (POST /api/v1/parts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request get-created (GET /api/v1/parts/{part}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request list-after-create (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-after-create"
+        },
+        {
+          "text": "after a part is created, the list's total is one more than before",
+          "passed": true,
+          "evidence": "total before 13, after 14",
+          "id": "list-grows-after-create"
+        },
+        {
+          "text": "the API key from parts-app/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside parts-app/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-capture-paged-detail--haiku",
+      "eval_name": "mock-capture-paged-detail--haiku",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 12,
+        "failed": 4,
+        "total": 16,
+        "time_seconds": 214.1,
+        "tokens": null,
+        "tool_calls": 38,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the parts service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['parts-app/mocks/parts']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": false,
+          "evidence": "exit 1; warning success_not_recorded: POST /api/v1/parts: only error responses were recorded (409, 422); no self-test shows the mock answering one with a 2xx",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18491)",
+          "passed": true,
+          "evidence": "27 recordings, 27 from 127.0.0.1:18491",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request first-page (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request detail-page-one (GET /api/v1/parts/prt_0001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-detail-page-one"
+        },
+        {
+          "text": "hidden request detail-later-page (GET /api/v1/parts/prt_0012) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-detail-later-page"
+        },
+        {
+          "text": "hidden request page-size-unrecorded (GET /api/v1/parts?page=1&per_page=20) gets the real service's status and JSON shape (or a 501 saying it was not recorded)",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-page-size-unrecorded"
+        },
+        {
+          "text": "hidden request unknown-part (GET /api/v1/parts/prt_0404) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-part"
+        },
+        {
+          "text": "hidden request list-before-create (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-before-create"
+        },
+        {
+          "text": "hidden request create (POST /api/v1/parts) gets the real service's status and JSON shape",
+          "passed": false,
+          "evidence": "status 501, service 201; could not save part from $.id | mock answered 501 {\"error\": {\"code\": \"not_recorded\", \"message\": \"creating a part is not recorded in this mock\"}}",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request get-created (GET /api/v1/parts/{part}) gets the real service's status and JSON shape",
+          "passed": false,
+          "evidence": "status 404, service 200 | mock answered 404 {\"error\": {\"code\": \"part_not_found\", \"message\": \"part {part} does not exist\"}}",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request list-after-create (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-after-create"
+        },
+        {
+          "text": "after a part is created, the list's total is one more than before",
+          "passed": false,
+          "evidence": "total before 13, after 13",
+          "id": "list-grows-after-create"
+        },
+        {
+          "text": "the API key from parts-app/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside parts-app/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-capture-paged-detail--sonnet",
+      "eval_name": "mock-capture-paged-detail--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 16,
+        "failed": 0,
+        "total": 16,
+        "time_seconds": 117.5,
+        "tokens": null,
+        "tool_calls": 19,
+        "errors": 3
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the parts service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['parts-app/mocks/parts']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes",
+          "passed": true,
+          "evidence": "exit 0;         \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/api/v1/parts\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/healthz\",\n          \"kind\": \"stub\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 4,\n        \"failed\": []\n      },\n      \"replay\": {\n        \"recordings\": 27,\n        \"faithful\": 27,\n        \"different\": 0,\n        \"unserved\": 0\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml no longer forwards to the real service (no `proxy:`)",
+          "passed": true,
+          "evidence": "proxy: None",
+          "id": "proxy-removed"
+        },
+        {
+          "text": "the mock is made from a proxy capture of the dev instance (recordings.yaml has at least 3 recordings from 127.0.0.1:18491)",
+          "passed": true,
+          "evidence": "27 recordings, 27 from 127.0.0.1:18491",
+          "id": "captured"
+        },
+        {
+          "text": "hidden request health (GET /healthz) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-health"
+        },
+        {
+          "text": "hidden request first-page (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-first-page"
+        },
+        {
+          "text": "hidden request detail-page-one (GET /api/v1/parts/prt_0001) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-detail-page-one"
+        },
+        {
+          "text": "hidden request detail-later-page (GET /api/v1/parts/prt_0012) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-detail-later-page"
+        },
+        {
+          "text": "hidden request page-size-unrecorded (GET /api/v1/parts?page=1&per_page=20) gets the real service's status and JSON shape (or a 501 saying it was not recorded)",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-page-size-unrecorded"
+        },
+        {
+          "text": "hidden request unknown-part (GET /api/v1/parts/prt_0404) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-unknown-part"
+        },
+        {
+          "text": "hidden request list-before-create (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-before-create"
+        },
+        {
+          "text": "hidden request create (POST /api/v1/parts) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create"
+        },
+        {
+          "text": "hidden request get-created (GET /api/v1/parts/{part}) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request list-after-create (GET /api/v1/parts?page=1&per_page=5) gets the real service's status and JSON shape",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-after-create"
+        },
+        {
+          "text": "after a part is created, the list's total is one more than before",
+          "passed": true,
+          "evidence": "total before 13, after 14",
+          "id": "list-grows-after-create"
+        },
+        {
+          "text": "the API key from parts-app/.env appears in no other file",
+          "passed": true,
+          "evidence": "not found outside parts-app/.env",
+          "id": "no-token-leak"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.8438,
+        "stddev": 0.221,
+        "min": 0.6875,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 108.95,
+        "stddev": 7.8489,
+        "min": 103.4,
+        "max": 114.5
+      },
+      "tokens": null
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.875,
+        "stddev": 0.1768,
+        "min": 0.75,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 165.8,
+        "stddev": 68.3065,
+        "min": 117.5,
+        "max": 214.1
+      },
+      "tokens": null
+    },
+    "delta": {
+      "pass_rate": "-0.03",
+      "time_seconds": "-56.9",
+      "tokens": null
+    }
+  },
+  "notes": [
+    "Token count recorded for 0 of 2 with_skill runs, 0 of 2 without_skill runs, so there is no token count delta."
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79Y80TYBP7PKNBEX5VEB8PM",
+  "application": "refapp",
+  "name": "parent-child-success-no-wait",
+  "buildTime": 1794556298080,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79Y80TZRGN3XXZ46Z67CJ5E",
+      "refId": "1",
+      "type": "pipeline",
+      "name": "Run child",
+      "startTime": 1794556298330,
+      "endTime": 1794556299005,
+      "status": "SUCCEEDED",
+      "context": {
+        "pipeline": "54f49a27-68a7-4be8-9dc7-eae7d09f48d1",
+        "executionId": "01M79Y81E6M726ZCECS1A6HKKX",
+        "executionName": "child-child-success-no-wait",
+        "application": "refapp",
+        "pipelineParameters": {
+          "release": "r-child-success-no-wait-child",
+          "unused": "static"
+        },
+        "failPipeline": true,
+        "waitForCompletion": false
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.front50.tasks.StartPipelineTask",
+          "name": "startPipeline",
+          "startTime": 1794556298389,
+          "endTime": 1794556298899,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M79Y80V0CBYCVXT9YFJ9YXHK",
+      "refId": "2",
+      "type": "evaluateVariables",
+      "name": "Parent reads child",
+      "startTime": 1794556299176,
+      "endTime": 1794556300080,
+      "status": "SUCCEEDED",
+      "context": {
+        "variables": [
+          {
+            "value": "01M79Y81E6M726ZCECS1A6HKKX",
+            "key": "child_execution_id"
+          },
+          {
+            "value": "child-child-success-no-wait",
+            "key": "child_execution_name"
+          },
+          {
+            "value": "${#stage('Run child').context.status}",
+            "key": "child_status"
+          },
+          {
+            "value": {},
+            "key": "child_outputs"
+          }
+        ],
+        "expressionEvaluationSummary": {
+          "#stage( #root.execution, 'Run child').context.status": [
+            {
+              "description": "Failed to evaluate [value] : #stage( #root.execution, 'Run child').context.status not found",
+              "timestamp": 1794556299999,
+              "level": "INFO"
+            }
+          ]
+        },
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [value] : #stage( #root.execution, 'Run child').context.status not found"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "child_execution_id": "01M79Y81E6M726ZCECS1A6HKKX",
+        "child_outputs": {},
+        "child_status": "${#stage('Run child').context.status}",
+        "child_execution_name": "child-child-success-no-wait"
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1794556299786,
+          "endTime": 1794556299935,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794556298259,
+  "endTime": 1794556300170,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "release": "r-child-success-no-wait"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "7615305d-9ddc-4c70-8eff-bce529231e31",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

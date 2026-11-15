@@ -1,0 +1,186 @@
+"""`mockyard topology check`: validation without a machine, one problem per line, a summary,
+and `doctor` reusing it. Each case in `UP_ONLY` used to be found only by `mockyard up`."""
+
+from __future__ import annotations
+
+import json
+from importlib import resources
+from pathlib import Path
+
+import pytest
+import yaml
+from fakes import EXAMPLES
+
+from mockyard.cli import main
+from mockyard.cluster.topology_check import check_topology
+
+BASE = """\
+schema: 1
+name: demo
+clusters:
+  hub: {roles: [hub]}
+  target-a: {roles: [target]}
+mounts:
+  mocks: mocks
+emulators:
+  config: config
+  expose_to_targets: [ledger]
+"""
+
+MOCK_YAML = "name: {name}\nhostnames: [{name}.corp.test]\n"
+
+
+def project(tmp_path: Path, topology: str = BASE, files: dict[str, str] | None = None) -> Path:
+    (tmp_path / "config").mkdir()
+    (tmp_path / "mocks" / "ledger").mkdir(parents=True)
+    (tmp_path / "mocks" / "ledger" / "mock.yaml").write_text(MOCK_YAML.format(name="ledger"))
+    for rel, text in (files or {}).items():
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+    path = tmp_path / "mockyard.yaml"
+    path.write_text(topology)
+    return path
+
+
+def lines(path: Path) -> list[str]:
+    return [p.line() for p in check_topology(path).problems]
+
+
+def test_valid_topology_passes_and_touches_nothing(tmp_path: Path) -> None:
+    report = check_topology(project(tmp_path))
+    assert report.ok, report.problems
+    assert report.resolved
+    assert not (tmp_path / ".mockyard").exists() and not (tmp_path / ".tools").exists()
+    s = report.summary
+    assert s["clusters"]["target-a"] == {"profile": "modern", "roles": ["target"],
+                                         "components": ["istio", "argo-rollouts"]}
+    assert s["reachable_from_targets"]["entries"] == ["ledger"]
+    assert "ledger.corp.test" in s["reachable_from_targets"]["hostnames"]["mocks"]
+
+
+@pytest.mark.parametrize("path", sorted(
+    p for p in [*EXAMPLES.glob("*.yaml"), *(EXAMPLES.parent / "reference").glob("mockyard*.yaml"),
+                EXAMPLES.parent / "jenkins" / "mockyard.yaml"]
+    if not p.name.endswith(".lock.yaml")), ids=lambda p: p.name)
+def test_every_example_passes(path: Path) -> None:
+    report = check_topology(path)
+    assert report.ok, [p.line() for p in report.problems]
+
+
+UP_ONLY = {
+    "unknown mock in expose_to_targets": (
+        BASE.replace("[ledger]", "[ledgr]"), {},
+        "emulators.expose_to_targets: unknown component or mock 'ledgr'"),
+    "ghes exposed without ghes.yaml": (
+        BASE.replace("[ledger]", "[ledger, ghes]"), {},
+        "emulators.expose_to_targets: unknown component or mock 'ghes'"),
+    "unknown variable in target_setup": (
+        BASE + "target_setup: [setup/notify.yaml]\n",
+        {"setup/notify.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: x}\n"
+                              "data: {url: '${expose.sink.url}'}\n"},
+        "target_setup[0]: ", ),
+    "unknown variable in hub_setup": (
+        BASE + "hub_setup: [k8s/app.yaml]\n",
+        {"k8s/app.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: x}\n"
+                         "data: {ledger: '${mocks.ledgr.url}'}\n"},
+        "unknown variable ${mocks.ledgr.url}"),
+    "setup file that is not a Kubernetes object": (
+        BASE + "hub_setup: [k8s/app.yaml]\n", {"k8s/app.yaml": "just: data\n"},
+        "document 1 is not a Kubernetes object"),
+    "expose hostname used by a mock": (
+        BASE + "expose:\n  - {name: api, namespace: app, service: api, port: 80, "
+               "node_port: 30080, hostnames: [ledger.corp.test]}\n", {},
+        "expose hostnames also used by the emulators: ledger.corp.test"),
+    "config folder holds what the topology generates": (
+        BASE + "spinnaker: {accounts: {a: target-a}}\n",
+        {"config/spinnaker/accounts.yaml": "accounts: []\n"},
+        "spinnaker/accounts.yaml, which Mockyard generates from the topology"),
+    "component the profile does not pin": (
+        BASE.replace("target-a: {roles: [target]}",
+                     "target-a: {roles: [target], profile: ./no-istio.yaml}"),
+        {"no-istio.yaml": "NO_ISTIO"},
+        "clusters.target-a.components: "),
+    "unknown component name": (
+        BASE.replace("target-a: {roles: [target]}",
+                     "target-a: {roles: [target], components: [linkerd]}"), {},
+        "clusters.target-a.components: unknown component 'linkerd'"),
+    "broken mock.yaml in the mocks folder": (
+        BASE, {"mocks/billing/mock.yaml": "name: billing\nproxy: not-a-url\n"},
+        "mounts.mocks: mock billing: "),
+}
+
+
+@pytest.mark.parametrize("case", list(UP_ONLY))
+def test_mistakes_found_before_up(tmp_path: Path, case: str) -> None:
+    topology, files, expected = UP_ONLY[case]
+    if files.get("no-istio.yaml") == "NO_ISTIO":
+        data = yaml.safe_load((resources.files("mockyard.profiles") / "modern.yaml").read_text())
+        data.pop("istio")
+        files = {"no-istio.yaml": yaml.safe_dump(data)}
+    found = lines(project(tmp_path, topology, files))
+    assert any(expected in line for line in found), found
+    assert all("; fix: " in line for line in found)
+    assert not any("internal error" in line for line in found), found  # no command ran
+
+
+@pytest.mark.parametrize("text, expected", [
+    (BASE + "kubeconfigs:\n  - {namespace: app, secret: kc, contexts: {prod: target-b}}\n",
+     "kubeconfigs[0].contexts.prod: unknown cluster 'target-b'"),
+    (BASE + "images:\n  - {ref: 'app:dev', local: true, clusters: [target-a], roles: [hub]}\n",
+     "local image app:dev is limited to"),
+    (BASE.replace("expose_to_targets", "expose_to_target"),
+     "emulators.expose_to_target: unknown key"),
+    (BASE.replace("roles: [hub]", "roles: [hub], profile: modrn"),
+     "clusters.hub.profile: profile 'modrn'"),
+])
+def test_schema_and_profile_problems(tmp_path: Path, text: str, expected: str) -> None:
+    found = lines(project(tmp_path, text))
+    assert any(expected in line for line in found), found
+
+
+def test_every_missing_folder_and_file_at_once(tmp_path: Path) -> None:
+    path = tmp_path / "mockyard.yaml"
+    path.write_text(BASE + "hub_setup: [k8s/app.yaml]\ntarget_setup: [setup/x.yaml]\n")
+    found = lines(path)
+    for key in ("mounts.mocks: directory not found", "emulators.config: directory not found",
+                "hub_setup[0].path: file not found", "target_setup[0]: file not found"):
+        assert any(line.startswith(key) for line in found), (key, found)
+
+
+def test_cli_exit_codes_text_and_json(tmp_path: Path, capsys) -> None:
+    good = project(tmp_path)
+    assert main(["topology", "check", "-f", str(good)]) == 0
+    out = capsys.readouterr().out
+    assert "environment demo" in out and "reachable from targets: ledger" in out
+    assert "ok: the topology is valid" in out
+    good.write_text(BASE.replace("[ledger]", "[ledgr]"))
+    assert main(["topology", "check", "-f", str(good)]) == 1
+    out = capsys.readouterr().out
+    assert "error: emulators.expose_to_targets: unknown component or mock 'ledgr'" in out
+    assert main(["topology", "check", "-f", str(good), "--json"]) == 1
+    doc = json.loads(capsys.readouterr().out)
+    assert doc["ok"] is False and doc["problems"][0]["key"] == "emulators.expose_to_targets"
+    assert doc["problems"][0]["fix"]
+    assert main(["topology", "check", "-f", str(tmp_path / "nope.yaml")]) == 1
+    assert "error: file: " in capsys.readouterr().out
+
+
+def test_doctor_reports_topology_problems_and_still_checks_the_machine(
+        tmp_path: Path, capsys, monkeypatch) -> None:
+    seen = {}
+
+    def fake_doctor(topology, **kwargs):
+        seen["topology"] = topology
+        return []
+
+    monkeypatch.setattr("mockyard.cli.app.run_doctor", fake_doctor)
+    path = project(tmp_path, BASE.replace("[ledger]", "[ledgr]"))
+    assert main(["doctor", "-f", str(path), "--no-network"]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL" in out and "emulators.expose_to_targets: unknown component or mock" in out
+    assert seen["topology"] is not None  # resolved: machine checks sized from it
+    path.write_text(BASE)
+    assert main(["doctor", "-f", str(path), "--no-network", "--json"]) == 0
+    checks = json.loads(capsys.readouterr().out)
+    assert checks[0]["name"] == "topology" and checks[0]["level"] == "ok"

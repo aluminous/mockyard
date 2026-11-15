@@ -1,0 +1,135 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79XHF46F27RFQ0EP50G09WX",
+  "application": "refapp",
+  "name": "mj-no-inputs",
+  "buildTime": 1794555559051,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79XHF4ABDJXA06BDYV0XJ5Z",
+      "refId": "1",
+      "type": "manualJudgment",
+      "name": "Approve release",
+      "startTime": 1794555559772,
+      "endTime": 1794555568132,
+      "status": "SUCCEEDED",
+      "context": {
+        "instructions": "Plain approval",
+        "judgmentStatus": "continue",
+        "lastModifiedBy": "anonymous",
+        "judgmentInputs": [],
+        "failPipeline": true,
+        "notifications": []
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.echo.pipeline.ManualJudgmentStage.WaitForManualJudgmentTask",
+          "name": "waitForJudgment",
+          "startTime": 1794555559933,
+          "endTime": 1794555568039,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [],
+      "lastModified": {
+        "user": "anonymous",
+        "allowedAccounts": [
+          "target-b",
+          "target-a"
+        ],
+        "lastModifiedTime": 1794555567810
+      }
+    },
+    {
+      "id": "01M79XHF4BW85J37WHVZA0B5F5",
+      "refId": "2",
+      "type": "evaluateVariables",
+      "name": "Read judgment",
+      "startTime": 1794555568929,
+      "endTime": 1794555570637,
+      "status": "SUCCEEDED",
+      "context": {
+        "variables": [
+          {
+            "value": "${#judgment('Approve release')}",
+            "key": "judgment"
+          }
+        ],
+        "expressionEvaluationSummary": {
+          "#judgment( #root.execution, 'Approve release')": [
+            {
+              "description": "Failed to evaluate [value] Unable to locate manual Judgment stage [Approve release] using #judgment(Approve release) in execution 01M79XHF46F27RFQ0EP50G09WX. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgment': 'null'",
+              "exceptionType": "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException",
+              "timestamp": 1794555570520,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [value] Unable to locate manual Judgment stage [Approve release] using #judgment(Approve release) in execution 01M79XHF46F27RFQ0EP50G09WX. Stage doesn't exist or doesn't contain judgmentInput in its context  - EL1023E: A problem occurred whilst attempting to invoke the function 'judgment': 'null'"
+            ]
+          }
+        }
+      },
+      "outputs": {
+        "judgment": "${#judgment('Approve release')}"
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1794555569854,
+          "endTime": 1794555570495,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794555559503,
+  "endTime": 1794555570787,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "a44ddb4e-5f96-46e6-b111-07f183b7ffff",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

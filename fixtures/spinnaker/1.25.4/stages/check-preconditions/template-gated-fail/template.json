@@ -1,0 +1,164 @@
+{
+  "schema": "v2",
+  "id": "golden-gated",
+  "protect": false,
+  "metadata": {
+    "name": "Golden gated deploy",
+    "description": "checkPreconditions gating two deploys",
+    "owner": "golden@example.invalid",
+    "scopes": [
+      "global"
+    ]
+  },
+  "variables": [
+    {
+      "name": "gateExpression",
+      "type": "string",
+      "defaultValue": "parameters.allow == 'true'"
+    },
+    {
+      "name": "gateMessage",
+      "type": "string",
+      "defaultValue": "deploys are not allowed"
+    },
+    {
+      "name": "accountA",
+      "type": "string",
+      "defaultValue": "target-a"
+    },
+    {
+      "name": "accountB",
+      "type": "string",
+      "defaultValue": "target-b"
+    },
+    {
+      "name": "namespace",
+      "type": "string",
+      "defaultValue": "golden-pre-t"
+    },
+    {
+      "name": "expectedStatus",
+      "type": "string",
+      "defaultValue": "SUCCEEDED"
+    }
+  ],
+  "pipeline": {
+    "keepWaitingPipelines": false,
+    "limitConcurrent": false,
+    "triggers": [],
+    "notifications": [],
+    "parameterConfig": [
+      {
+        "name": "allow",
+        "default": "false"
+      }
+    ],
+    "stages": [
+      {
+        "refId": "gate",
+        "requisiteStageRefIds": [],
+        "type": "checkPreconditions",
+        "name": "Gate deploys",
+        "preconditions": [
+          {
+            "type": "expression",
+            "failPipeline": true,
+            "context": {
+              "expression": "${ templateVariables.gateExpression }",
+              "failureMessage": "${ templateVariables.gateMessage }"
+            }
+          }
+        ]
+      },
+      {
+        "refId": "deployA",
+        "requisiteStageRefIds": [
+          "gate"
+        ],
+        "type": "deployManifest",
+        "name": "Deploy to account A",
+        "account": "${ templateVariables.accountA }",
+        "cloudProvider": "kubernetes",
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "text",
+        "manifests": [
+          {
+            "apiVersion": "v1",
+            "kind": "ConfigMap",
+            "metadata": {
+              "name": "golden-gated",
+              "namespace": "${ templateVariables.namespace }"
+            },
+            "data": {
+              "allowed": "${ parameters.allow }"
+            }
+          }
+        ],
+        "skipExpressionEvaluation": false,
+        "trafficManagement": {
+          "enabled": false,
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          }
+        }
+      },
+      {
+        "refId": "deployB",
+        "requisiteStageRefIds": [
+          "gate"
+        ],
+        "type": "deployManifest",
+        "name": "Deploy to account B",
+        "account": "${ templateVariables.accountB }",
+        "cloudProvider": "kubernetes",
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "text",
+        "manifests": [
+          {
+            "apiVersion": "v1",
+            "kind": "ConfigMap",
+            "metadata": {
+              "name": "golden-gated",
+              "namespace": "${ templateVariables.namespace }-b"
+            },
+            "data": {
+              "allowed": "${ parameters.allow }"
+            }
+          }
+        ],
+        "skipExpressionEvaluation": false,
+        "trafficManagement": {
+          "enabled": false,
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          }
+        }
+      },
+      {
+        "refId": "verify",
+        "requisiteStageRefIds": [
+          "deployA",
+          "deployB"
+        ],
+        "type": "checkPreconditions",
+        "name": "Verify deploys",
+        "preconditions": [
+          {
+            "type": "expression",
+            "failPipeline": true,
+            "context": {
+              "expression": "#stage('Deploy to account A').status.toString() == '${ templateVariables.expectedStatus }' && #stage('Deploy to account B').status.toString() == '${ templateVariables.expectedStatus }'",
+              "failureMessage": "a deploy did not succeed"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

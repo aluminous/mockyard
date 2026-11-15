@@ -1,0 +1,8 @@
+name: fulfillment
+hostnames: [fulfillment.internal]
+description: Fulfillment service (shipments for orders), from its Spring source in ../fulfillment-service.
+client_calls:
+  - {method: POST, path: /api/v1/shipments, source: 'src/main/kotlin/com/acme/shipping/fulfillment/generated/ShipmentsApi.kt:24', note: createShipment}
+  - {method: GET, path: '/api/v1/shipments/{id}', source: 'src/main/kotlin/com/acme/shipping/fulfillment/generated/ShipmentsApi.kt:32', note: getShipment}
+  - {method: GET, path: /api/v1/shipments, source: 'src/main/kotlin/com/acme/shipping/fulfillment/generated/ShipmentsApi.kt:39', note: 'listShipments ?orderId=&page=&size='}
+  - {method: POST, path: '/api/v1/shipments/{id}/cancel', source: 'src/main/kotlin/com/acme/shipping/fulfillment/generated/ShipmentsApi.kt:46', note: cancelShipment}

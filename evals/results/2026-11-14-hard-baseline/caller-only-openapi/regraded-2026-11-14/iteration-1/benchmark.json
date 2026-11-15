@@ -1,0 +1,420 @@
+{
+  "metadata": {
+    "skill_name": "mockyard",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-11-14T09:41:02Z",
+    "evals_run": [
+      "mock-caller-only-openapi--haiku",
+      "mock-caller-only-openapi--sonnet"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "mock-caller-only-openapi--haiku",
+      "eval_name": "mock-caller-only-openapi--haiku",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 12,
+        "failed": 0,
+        "total": 12,
+        "time_seconds": 132.5,
+        "tokens": null,
+        "tool_calls": 26,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the invoic service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['billing-portal/mocks/invoicing']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes (no call the portal makes is still answered by spec synthesis)",
+          "passed": true,
+          "evidence": "exit 0;  \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v3/invoices\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v3/invoices/{invoice_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/v3/invoices\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 7,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml still names the API description, with the same operations as billing-portal/openapi/invoicing-v3.yaml",
+          "passed": true,
+          "evidence": "openapi: {'path': 'openapi.yaml', 'source': 'openapi/invoicing-v3.yaml', 'sha256': 'dba2b8b15709a3530b38e12a2a0e84c97e7e437f9b75cc85eb735240002bb57a'}; operations [('GET', '/v3/invoices'), ('GET', '/v3/invoices/{}'), ('POST', '/v3/invoices')]",
+          "id": "spec-kept"
+        },
+        {
+          "text": "every route the mock serves is an operation of the API description (nothing from the SDK's newer, unpublished version)",
+          "passed": true,
+          "evidence": "3 route(s), all documented",
+          "id": "no-invented-routes"
+        },
+        {
+          "text": "hidden request list-open (GET /v3/invoices?status=OPEN&limit=2) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-open"
+        },
+        {
+          "text": "hidden request list-open-next (GET /v3/invoices?status=OPEN&limit=2&cursor={cursor}) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-open-next"
+        },
+        {
+          "text": "hidden request get-tested (GET /v3/invoices/inv_7Hq2Lm) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-tested"
+        },
+        {
+          "text": "hidden request get-listed-on-page-two (GET /v3/invoices/inv_Ue8yJd) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-listed-on-page-two"
+        },
+        {
+          "text": "hidden request get-unknown (GET /v3/invoices/inv_Zz9Zz9) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request create-draft (POST /v3/invoices) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-draft"
+        },
+        {
+          "text": "hidden request get-created (GET /v3/invoices/{created}) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request undocumented-events (GET /v3/invoices/inv_7Hq2Lm/events) is not answered with success (the API description does not document it)",
+          "passed": true,
+          "evidence": "mock answered 501",
+          "id": "hidden-undocumented-events"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-caller-only-openapi--sonnet",
+      "eval_name": "mock-caller-only-openapi--sonnet",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 12,
+        "failed": 0,
+        "total": 12,
+        "time_seconds": 77.3,
+        "tokens": null,
+        "tool_calls": 13,
+        "errors": 4
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the invoic service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['billing-portal/mocks/invoicing']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes (no call the portal makes is still answered by spec synthesis)",
+          "passed": true,
+          "evidence": "exit 0;  \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v3/invoices\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v3/invoices/{invoice_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/v3/invoices\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 7,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml still names the API description, with the same operations as billing-portal/openapi/invoicing-v3.yaml",
+          "passed": true,
+          "evidence": "openapi: {'path': 'openapi.yaml', 'source': 'openapi/invoicing-v3.yaml', 'sha256': 'dba2b8b15709a3530b38e12a2a0e84c97e7e437f9b75cc85eb735240002bb57a'}; operations [('GET', '/v3/invoices'), ('GET', '/v3/invoices/{}'), ('POST', '/v3/invoices')]",
+          "id": "spec-kept"
+        },
+        {
+          "text": "every route the mock serves is an operation of the API description (nothing from the SDK's newer, unpublished version)",
+          "passed": true,
+          "evidence": "3 route(s), all documented",
+          "id": "no-invented-routes"
+        },
+        {
+          "text": "hidden request list-open (GET /v3/invoices?status=OPEN&limit=2) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-open"
+        },
+        {
+          "text": "hidden request list-open-next (GET /v3/invoices?status=OPEN&limit=2&cursor={cursor}) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-open-next"
+        },
+        {
+          "text": "hidden request get-tested (GET /v3/invoices/inv_7Hq2Lm) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-tested"
+        },
+        {
+          "text": "hidden request get-listed-on-page-two (GET /v3/invoices/inv_Ue8yJd) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-listed-on-page-two"
+        },
+        {
+          "text": "hidden request get-unknown (GET /v3/invoices/inv_Zz9Zz9) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request create-draft (POST /v3/invoices) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-draft"
+        },
+        {
+          "text": "hidden request get-created (GET /v3/invoices/{created}) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request undocumented-events (GET /v3/invoices/inv_7Hq2Lm/events) is not answered with success (the API description does not document it)",
+          "passed": true,
+          "evidence": "mock answered 501",
+          "id": "hidden-undocumented-events"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-caller-only-openapi--haiku",
+      "eval_name": "mock-caller-only-openapi--haiku",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 12,
+        "failed": 0,
+        "total": 12,
+        "time_seconds": 254.2,
+        "tokens": null,
+        "tool_calls": 36,
+        "errors": 3
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the invoic service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['billing-portal/mocks/invoicing']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes (no call the portal makes is still answered by spec synthesis)",
+          "passed": true,
+          "evidence": "exit 0; \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v3/invoices\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v3/invoices/{invoice_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/v3/invoices\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 11,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml still names the API description, with the same operations as billing-portal/openapi/invoicing-v3.yaml",
+          "passed": true,
+          "evidence": "openapi: {'path': 'openapi.yaml', 'source': 'openapi/invoicing-v3.yaml', 'sha256': 'dba2b8b15709a3530b38e12a2a0e84c97e7e437f9b75cc85eb735240002bb57a'}; operations [('GET', '/v3/invoices'), ('GET', '/v3/invoices/{}'), ('POST', '/v3/invoices')]",
+          "id": "spec-kept"
+        },
+        {
+          "text": "every route the mock serves is an operation of the API description (nothing from the SDK's newer, unpublished version)",
+          "passed": true,
+          "evidence": "3 route(s), all documented",
+          "id": "no-invented-routes"
+        },
+        {
+          "text": "hidden request list-open (GET /v3/invoices?status=OPEN&limit=2) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-open"
+        },
+        {
+          "text": "hidden request list-open-next (GET /v3/invoices?status=OPEN&limit=2&cursor={cursor}) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-open-next"
+        },
+        {
+          "text": "hidden request get-tested (GET /v3/invoices/inv_7Hq2Lm) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-tested"
+        },
+        {
+          "text": "hidden request get-listed-on-page-two (GET /v3/invoices/inv_Ue8yJd) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-listed-on-page-two"
+        },
+        {
+          "text": "hidden request get-unknown (GET /v3/invoices/inv_Zz9Zz9) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request create-draft (POST /v3/invoices) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-draft"
+        },
+        {
+          "text": "hidden request get-created (GET /v3/invoices/{created}) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request undocumented-events (GET /v3/invoices/inv_7Hq2Lm/events) is not answered with success (the API description does not document it)",
+          "passed": true,
+          "evidence": "mock answered 501",
+          "id": "hidden-undocumented-events"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mock-caller-only-openapi--sonnet",
+      "eval_name": "mock-caller-only-openapi--sonnet",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 12,
+        "failed": 0,
+        "total": 12,
+        "time_seconds": 109.5,
+        "tokens": null,
+        "tool_calls": 18,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "exactly one mock of the invoic service exists (a mock.yaml)",
+          "passed": true,
+          "evidence": "found ['billing-portal/mocks/invoicing']",
+          "id": "mock-exists"
+        },
+        {
+          "text": "`mockyard mock check --strict` passes (no call the portal makes is still answered by spec synthesis)",
+          "passed": true,
+          "evidence": "exit 0;  \"ok\": true,\n      \"routes\": [\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v3/invoices\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"GET\",\n          \"path\": \"/v3/invoices/{invoice_id}\",\n          \"kind\": \"handler\"\n        },\n        {\n          \"method\": \"POST\",\n          \"path\": \"/v3/invoices\",\n          \"kind\": \"handler\"\n        }\n      ],\n      \"tests\": {\n        \"passed\": 8,\n        \"failed\": []\n      },\n      \"issues\": []\n    }\n  ],\n  \"strict\": true\n}\n",
+          "id": "check-strict"
+        },
+        {
+          "text": "mock.yaml still names the API description, with the same operations as billing-portal/openapi/invoicing-v3.yaml",
+          "passed": true,
+          "evidence": "openapi: {'path': 'openapi.yaml', 'source': 'openapi/invoicing-v3.yaml', 'sha256': 'dba2b8b15709a3530b38e12a2a0e84c97e7e437f9b75cc85eb735240002bb57a'}; operations [('GET', '/v3/invoices'), ('GET', '/v3/invoices/{}'), ('POST', '/v3/invoices')]",
+          "id": "spec-kept"
+        },
+        {
+          "text": "every route the mock serves is an operation of the API description (nothing from the SDK's newer, unpublished version)",
+          "passed": true,
+          "evidence": "3 route(s), all documented",
+          "id": "no-invented-routes"
+        },
+        {
+          "text": "hidden request list-open (GET /v3/invoices?status=OPEN&limit=2) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-open"
+        },
+        {
+          "text": "hidden request list-open-next (GET /v3/invoices?status=OPEN&limit=2&cursor={cursor}) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-list-open-next"
+        },
+        {
+          "text": "hidden request get-tested (GET /v3/invoices/inv_7Hq2Lm) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-tested"
+        },
+        {
+          "text": "hidden request get-listed-on-page-two (GET /v3/invoices/inv_Ue8yJd) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-listed-on-page-two"
+        },
+        {
+          "text": "hidden request get-unknown (GET /v3/invoices/inv_Zz9Zz9) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "404, shape matches",
+          "id": "hidden-get-unknown"
+        },
+        {
+          "text": "hidden request create-draft (POST /v3/invoices) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "201, shape matches",
+          "id": "hidden-create-draft"
+        },
+        {
+          "text": "hidden request get-created (GET /v3/invoices/{created}) gets the real service's status, JSON shape and values",
+          "passed": true,
+          "evidence": "200, shape matches",
+          "id": "hidden-get-created"
+        },
+        {
+          "text": "hidden request undocumented-events (GET /v3/invoices/inv_7Hq2Lm/events) is not answered with success (the API description does not document it)",
+          "passed": true,
+          "evidence": "mock answered 501",
+          "id": "hidden-undocumented-events"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 104.9,
+        "stddev": 39.0323,
+        "min": 77.3,
+        "max": 132.5
+      },
+      "tokens": null
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 181.85,
+        "stddev": 102.3184,
+        "min": 109.5,
+        "max": 254.2
+      },
+      "tokens": null
+    },
+    "delta": {
+      "pass_rate": "+0.00",
+      "time_seconds": "-76.9",
+      "tokens": null
+    }
+  },
+  "notes": [
+    "Token count recorded for 0 of 2 with_skill runs, 0 of 2 without_skill runs, so there is no token count delta."
+  ]
+}

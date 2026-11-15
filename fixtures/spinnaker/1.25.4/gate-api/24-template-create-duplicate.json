@@ -1,0 +1,431 @@
+{
+  "note": "create again with the same id",
+  "startedAt": "2026-11-12T17:06:07.359+00:00",
+  "elapsedMs": 2538.4,
+  "request": {
+    "method": "POST",
+    "path": "/v2/pipelineTemplates/create",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:62739"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "3711"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "schema": "v2",
+      "id": "golden-reference",
+      "metadata": {
+        "name": "Golden reference webhook then deploy to two accounts",
+        "description": "Placeholder-shaped v2 template used for the golden capture. Account B deploys to <namespace>-b only because both capture accounts share one cluster.",
+        "owner": "golden@example.invalid",
+        "scopes": [
+          "global"
+        ]
+      },
+      "protect": false,
+      "variables": [
+        {
+          "name": "manifestRepoUrl",
+          "type": "string",
+          "description": "Base URL of the manifest repository (raw file host)"
+        },
+        {
+          "name": "manifestRef",
+          "type": "string",
+          "description": "Exact commit of the manifests"
+        },
+        {
+          "name": "manifestPath",
+          "type": "string",
+          "defaultValue": "manifests/rollout.yaml",
+          "description": "Path of the manifest file"
+        },
+        {
+          "name": "callbackUrl",
+          "type": "string",
+          "description": "Webhook target"
+        },
+        {
+          "name": "accountA",
+          "type": "string",
+          "defaultValue": "target-a",
+          "description": "First Kubernetes account"
+        },
+        {
+          "name": "accountB",
+          "type": "string",
+          "defaultValue": "target-b",
+          "description": "Second Kubernetes account"
+        },
+        {
+          "name": "namespace",
+          "type": "string",
+          "defaultValue": "golden-ref",
+          "description": "Target namespace"
+        }
+      ],
+      "pipeline": {
+        "keepWaitingPipelines": false,
+        "limitConcurrent": false,
+        "parameterConfig": [
+          {
+            "name": "releaseId",
+            "required": true,
+            "description": "Release identifier",
+            "default": "",
+            "hasOptions": false,
+            "label": "Release",
+            "pinned": false,
+            "options": []
+          },
+          {
+            "name": "requester",
+            "required": false,
+            "description": "Who asked",
+            "default": "nobody",
+            "hasOptions": false,
+            "label": "",
+            "pinned": false,
+            "options": []
+          }
+        ],
+        "triggers": [],
+        "notifications": [],
+        "stages": [
+          {
+            "refId": "webhook",
+            "requisiteStageRefIds": [],
+            "type": "webhook",
+            "name": "Notify callback",
+            "url": "${ templateVariables.callbackUrl }",
+            "method": "POST",
+            "customHeaders": {
+              "X-Golden-Release": "${ parameters.releaseId }",
+              "X-Golden-Static": "static-value"
+            },
+            "payload": {
+              "release": "${ parameters.releaseId }",
+              "requester": "${ parameters.requester }",
+              "manifestRef": "${ templateVariables.manifestRef }",
+              "namespace": "${ templateVariables.namespace }",
+              "accounts": [
+                "${ templateVariables.accountA }",
+                "${ templateVariables.accountB }"
+              ],
+              "executionId": "${ execution.id }",
+              "application": "${ execution.application }",
+              "triggerUser": "${ trigger.user }"
+            },
+            "waitForCompletion": false,
+            "statusUrlResolution": "getMethod",
+            "failOnFailedExpressions": false
+          },
+          {
+            "refId": "deployA",
+            "requisiteStageRefIds": [
+              "webhook"
+            ],
+            "type": "deployManifest",
+            "name": "Deploy to account A",
+            "account": "${ templateVariables.accountA }",
+            "cloudProvider": "kubernetes",
+            "moniker": {
+              "app": "refapp"
+            },
+            "source": "artifact",
+            "manifestArtifactAccount": "no-auth-http-account",
+            "manifestArtifact": {
+              "type": "http/file",
+              "name": "${ templateVariables.manifestPath }",
+              "reference": "${ templateVariables.manifestRepoUrl }/raw/commit/${ templateVariables.manifestRef }/${ templateVariables.manifestPath }",
+              "version": "${ templateVariables.manifestRef }",
+              "artifactAccount": "no-auth-http-account"
+            },
+            "skipExpressionEvaluation": true,
+            "trafficManagement": {
+              "enabled": false,
+              "options": {
+                "enableTraffic": false,
+                "services": []
+              }
+            },
+            "namespaceOverride": "${ templateVariables.namespace }"
+          },
+          {
+            "refId": "deployB",
+            "requisiteStageRefIds": [
+              "webhook"
+            ],
+            "type": "deployManifest",
+            "name": "Deploy to account B",
+            "account": "${ templateVariables.accountB }",
+            "cloudProvider": "kubernetes",
+            "moniker": {
+              "app": "refapp"
+            },
+            "source": "artifact",
+            "manifestArtifactAccount": "no-auth-http-account",
+            "manifestArtifact": {
+              "type": "http/file",
+              "name": "${ templateVariables.manifestPath }",
+              "reference": "${ templateVariables.manifestRepoUrl }/raw/commit/${ templateVariables.manifestRef }/${ templateVariables.manifestPath }",
+              "version": "${ templateVariables.manifestRef }",
+              "artifactAccount": "no-auth-http-account"
+            },
+            "skipExpressionEvaluation": true,
+            "trafficManagement": {
+              "enabled": false,
+              "options": {
+                "enableTraffic": false,
+                "services": []
+              }
+            },
+            "namespaceOverride": "${ templateVariables.namespace }-b"
+          }
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "f66e504c-05e5-4b1c-85ce-99a60eebad61"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Thu, 12 Nov 2026 17:06:09 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "id": "01M78BJKG17743RNYWSW9ZNSNQ",
+      "name": "Create pipeline template 'Golden reference webhook then deploy to two accounts'",
+      "application": "global",
+      "status": "TERMINAL",
+      "variables": [
+        {
+          "key": "pipelineTemplate",
+          "value": "eyJpZCI6ImdvbGRlbi1yZWZlcmVuY2UiLCJtZXRhZGF0YSI6eyJkZXNjcmlwdGlvbiI6IlBsYWNlaG9sZGVyLXNoYXBlZCB2MiB0ZW1wbGF0ZSB1c2VkIGZvciB0aGUgZ29sZGVuIGNhcHR1cmUuIEFjY291bnQgQiBkZXBsb3lzIHRvIDxuYW1lc3BhY2U+LWIgb25seSBiZWNhdXNlIGJvdGggY2FwdHVyZSBhY2NvdW50cyBzaGFyZSBvbmUgY2x1c3Rlci4iLCJuYW1lIjoiR29sZGVuIHJlZmVyZW5jZSB3ZWJob29rIHRoZW4gZGVwbG95IHRvIHR3byBhY2NvdW50cyIsIm93bmVyIjoiZ29sZGVuQGV4YW1wbGUuaW52YWxpZCIsInNjb3BlcyI6WyJnbG9iYWwiXX0sInBpcGVsaW5lIjp7ImtlZXBXYWl0aW5nUGlwZWxpbmVzIjpmYWxzZSwibGltaXRDb25jdXJyZW50IjpmYWxzZSwibm90aWZpY2F0aW9ucyI6W10sInBhcmFtZXRlckNvbmZpZyI6W3siZGVmYXVsdCI6IiIsImRlc2NyaXB0aW9uIjoiUmVsZWFzZSBpZGVudGlmaWVyIiwiaGFzT3B0aW9ucyI6ZmFsc2UsImxhYmVsIjoiUmVsZWFzZSIsIm5hbWUiOiJyZWxlYXNlSWQiLCJvcHRpb25zIjpbXSwicGlubmVkIjpmYWxzZSwicmVxdWlyZWQiOnRydWV9LHsiZGVmYXVsdCI6Im5vYm9keSIsImRlc2NyaXB0aW9uIjoiV2hvIGFza2VkIiwiaGFzT3B0aW9ucyI6ZmFsc2UsImxhYmVsIjoiIiwibmFtZSI6InJlcXVlc3RlciIsIm9wdGlvbnMiOltdLCJwaW5uZWQiOmZhbHNlLCJyZXF1aXJlZCI6ZmFsc2V9XSwic3RhZ2VzIjpbeyJjdXN0b21IZWFkZXJzIjp7IlgtR29sZGVuLVJlbGVhc2UiOiIkeyBwYXJhbWV0ZXJzLnJlbGVhc2VJZCB9IiwiWC1Hb2xkZW4tU3RhdGljIjoic3RhdGljLXZhbHVlIn0sImZhaWxPbkZhaWxlZEV4cHJlc3Npb25zIjpmYWxzZSwibWV0aG9kIjoiUE9TVCIsIm5hbWUiOiJOb3RpZnkgY2FsbGJhY2siLCJwYXlsb2FkIjp7ImFjY291bnRzIjpbIiR7IHRlbXBsYXRlVmFyaWFibGVzLmFjY291bnRBIH0iLCIkeyB0ZW1wbGF0ZVZhcmlhYmxlcy5hY2NvdW50QiB9Il0sImFwcGxpY2F0aW9uIjoiJHsgZXhlY3V0aW9uLmFwcGxpY2F0aW9uIH0iLCJleGVjdXRpb25JZCI6IiR7IGV4ZWN1dGlvbi5pZCB9IiwibWFuaWZlc3RSZWYiOiIkeyB0ZW1wbGF0ZVZhcmlhYmxlcy5tYW5pZmVzdFJlZiB9IiwibmFtZXNwYWNlIjoiJHsgdGVtcGxhdGVWYXJpYWJsZXMubmFtZXNwYWNlIH0iLCJyZWxlYXNlIjoiJHsgcGFyYW1ldGVycy5yZWxlYXNlSWQgfSIsInJlcXVlc3RlciI6IiR7IHBhcmFtZXRlcnMucmVxdWVzdGVyIH0iLCJ0cmlnZ2VyVXNlciI6IiR7IHRyaWdnZXIudXNlciB9In0sInJlZklkIjoid2ViaG9vayIsInJlcXVpc2l0ZVN0YWdlUmVmSWRzIjpbXSwic3RhdHVzVXJsUmVzb2x1dGlvbiI6ImdldE1ldGhvZCIsInR5cGUiOiJ3ZWJob29rIiwidXJsIjoiJHsgdGVtcGxhdGVWYXJpYWJsZXMuY2FsbGJhY2tVcmwgfSIsIndhaXRGb3JDb21wbGV0aW9uIjpmYWxzZX0seyJhY2NvdW50IjoiJHsgdGVtcGxhdGVWYXJpYWJsZXMuYWNjb3VudEEgfSIsImNsb3VkUHJvdmlkZXIiOiJrdWJlcm5ldGVzIiwibWFuaWZlc3RBcnRpZmFjdCI6eyJhcnRpZmFjdEFjY291bnQiOiJuby1hdXRoLWh0dHAtYWNjb3VudCIsIm5hbWUiOiIkeyB0ZW1wbGF0ZVZhcmlhYmxlcy5tYW5pZmVzdFBhdGggfSIsInJlZmVyZW5jZSI6IiR7IHRlbXBsYXRlVmFyaWFibGVzLm1hbmlmZXN0UmVwb1VybCB9L3Jhdy9jb21taXQvJHsgdGVtcGxhdGVWYXJpYWJsZXMubWFuaWZlc3RSZWYgfS8keyB0ZW1wbGF0ZVZhcmlhYmxlcy5tYW5pZmVzdFBhdGggfSIsInR5cGUiOiJodHRwL2ZpbGUiLCJ2ZXJzaW9uIjoiJHsgdGVtcGxhdGVWYXJpYWJsZXMubWFuaWZlc3RSZWYgfSJ9LCJtYW5pZmVzdEFydGlmYWN0QWNjb3VudCI6Im5vLWF1dGgtaHR0cC1hY2NvdW50IiwibW9uaWtlciI6eyJhcHAiOiJyZWZhcHAifSwibmFtZSI6IkRlcGxveSB0byBhY2NvdW50IEEiLCJuYW1lc3BhY2VPdmVycmlkZSI6IiR7IHRlbXBsYXRlVmFyaWFibGVzLm5hbWVzcGFjZSB9IiwicmVmSWQiOiJkZXBsb3lBIiwicmVxdWlzaXRlU3RhZ2VSZWZJZHMiOlsid2ViaG9vayJdLCJza2lwRXhwcmVzc2lvbkV2YWx1YXRpb24iOnRydWUsInNvdXJjZSI6ImFydGlmYWN0IiwidHJhZmZpY01hbmFnZW1lbnQiOnsiZW5hYmxlZCI6ZmFsc2UsIm9wdGlvbnMiOnsiZW5hYmxlVHJhZmZpYyI6ZmFsc2UsInNlcnZpY2VzIjpbXX19LCJ0eXBlIjoiZGVwbG95TWFuaWZlc3QifSx7ImFjY291bnQiOiIkeyB0ZW1wbGF0ZVZhcmlhYmxlcy5hY2NvdW50QiB9IiwiY2xvdWRQcm92aWRlciI6Imt1YmVybmV0ZXMiLCJtYW5pZmVzdEFydGlmYWN0Ijp7ImFydGlmYWN0QWNjb3VudCI6Im5vLWF1dGgtaHR0cC1hY2NvdW50IiwibmFtZSI6IiR7IHRlbXBsYXRlVmFyaWFibGVzLm1hbmlmZXN0UGF0aCB9IiwicmVmZXJlbmNlIjoiJHsgdGVtcGxhdGVWYXJpYWJsZXMubWFuaWZlc3RSZXBvVXJsIH0vcmF3L2NvbW1pdC8keyB0ZW1wbGF0ZVZhcmlhYmxlcy5tYW5pZmVzdFJlZiB9LyR7IHRlbXBsYXRlVmFyaWFibGVzLm1hbmlmZXN0UGF0aCB9IiwidHlwZSI6Imh0dHAvZmlsZSIsInZlcnNpb24iOiIkeyB0ZW1wbGF0ZVZhcmlhYmxlcy5tYW5pZmVzdFJlZiB9In0sIm1hbmlmZXN0QXJ0aWZhY3RBY2NvdW50Ijoibm8tYXV0aC1odHRwLWFjY291bnQiLCJtb25pa2VyIjp7ImFwcCI6InJlZmFwcCJ9LCJuYW1lIjoiRGVwbG95IHRvIGFjY291bnQgQiIsIm5hbWVzcGFjZU92ZXJyaWRlIjoiJHsgdGVtcGxhdGVWYXJpYWJsZXMubmFtZXNwYWNlIH0tYiIsInJlZklkIjoiZGVwbG95QiIsInJlcXVpc2l0ZVN0YWdlUmVmSWRzIjpbIndlYmhvb2siXSwic2tpcEV4cHJlc3Npb25FdmFsdWF0aW9uIjp0cnVlLCJzb3VyY2UiOiJhcnRpZmFjdCIsInRyYWZmaWNNYW5hZ2VtZW50Ijp7ImVuYWJsZWQiOmZhbHNlLCJvcHRpb25zIjp7ImVuYWJsZVRyYWZmaWMiOmZhbHNlLCJzZXJ2aWNlcyI6W119fSwidHlwZSI6ImRlcGxveU1hbmlmZXN0In1dLCJ0cmlnZ2VycyI6W119LCJwcm90ZWN0IjpmYWxzZSwic2NoZW1hIjoidjIiLCJ2YXJpYWJsZXMiOlt7ImRlc2NyaXB0aW9uIjoiQmFzZSBVUkwgb2YgdGhlIG1hbmlmZXN0IHJlcG9zaXRvcnkgKHJhdyBmaWxlIGhvc3QpIiwibmFtZSI6Im1hbmlmZXN0UmVwb1VybCIsInR5cGUiOiJzdHJpbmcifSx7ImRlc2NyaXB0aW9uIjoiRXhhY3QgY29tbWl0IG9mIHRoZSBtYW5pZmVzdHMiLCJuYW1lIjoibWFuaWZlc3RSZWYiLCJ0eXBlIjoic3RyaW5nIn0seyJkZWZhdWx0VmFsdWUiOiJtYW5pZmVzdHMvcm9sbG91dC55YW1sIiwiZGVzY3JpcHRpb24iOiJQYXRoIG9mIHRoZSBtYW5pZmVzdCBmaWxlIiwibmFtZSI6Im1hbmlmZXN0UGF0aCIsInR5cGUiOiJzdHJpbmcifSx7ImRlc2NyaXB0aW9uIjoiV2ViaG9vayB0YXJnZXQiLCJuYW1lIjoiY2FsbGJhY2tVcmwiLCJ0eXBlIjoic3RyaW5nIn0seyJkZWZhdWx0VmFsdWUiOiJ0YXJnZXQtYSIsImRlc2NyaXB0aW9uIjoiRmlyc3QgS3ViZXJuZXRlcyBhY2NvdW50IiwibmFtZSI6ImFjY291bnRBIiwidHlwZSI6InN0cmluZyJ9LHsiZGVmYXVsdFZhbHVlIjoidGFyZ2V0LWIiLCJkZXNjcmlwdGlvbiI6IlNlY29uZCBLdWJlcm5ldGVzIGFjY291bnQiLCJuYW1lIjoiYWNjb3VudEIiLCJ0eXBlIjoic3RyaW5nIn0seyJkZWZhdWx0VmFsdWUiOiJnb2xkZW4tcmVmIiwiZGVzY3JpcHRpb24iOiJUYXJnZXQgbmFtZXNwYWNlIiwibmFtZSI6Im5hbWVzcGFjZSIsInR5cGUiOiJzdHJpbmcifV19"
+        },
+        {
+          "key": "exception",
+          "value": {
+            "exceptionType": "RetrofitError",
+            "shouldRetry": false,
+            "details": {
+              "responseBody": "{\"timestamp\":\"2026-11-12T17:06:08.261+00:00\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"A pipeline template with the id golden-reference already exists\"}",
+              "kind": "HTTP",
+              "error": "Bad Request",
+              "errors": [
+                "A pipeline template with the id golden-reference already exists"
+              ],
+              "url": "http://spin-front50.spinnaker.svc.cluster.local:8080/v2/pipelineTemplates",
+              "status": 400
+            },
+            "operation": "createPipelineTemplate",
+            "timestamp": 1794503168925
+          }
+        },
+        {
+          "key": "user",
+          "value": "anonymous"
+        }
+      ],
+      "steps": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipelinetemplate.tasks.v2.CreateV2PipelineTemplateTask",
+          "name": "createPipelineTemplate",
+          "startTime": 1794503167827,
+          "endTime": 1794503169103,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "buildTime": 1794503167494,
+      "startTime": 1794503167625,
+      "endTime": 1794503169497,
+      "execution": {
+        "type": "ORCHESTRATION",
+        "id": "01M78BJKG17743RNYWSW9ZNSNQ",
+        "application": "global",
+        "buildTime": 1794503167494,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M78BJKG2SYBZ9ZW14Y0C9BBV",
+            "refId": "0",
+            "type": "createV2PipelineTemplate",
+            "name": "createV2PipelineTemplate",
+            "startTime": 1794503167762,
+            "endTime": 1794503169192,
+            "status": "TERMINAL",
+            "context": {
+              "pipelineTemplate": "eyJpZCI6ImdvbGRlbi1yZWZlcmVuY2UiLCJtZXRhZGF0YSI6eyJkZXNjcmlwdGlvbiI6IlBsYWNlaG9sZGVyLXNoYXBlZCB2MiB0ZW1wbGF0ZSB1c2VkIGZvciB0aGUgZ29sZGVuIGNhcHR1cmUuIEFjY291bnQgQiBkZXBsb3lzIHRvIDxuYW1lc3BhY2U+LWIgb25seSBiZWNhdXNlIGJvdGggY2FwdHVyZSBhY2NvdW50cyBzaGFyZSBvbmUgY2x1c3Rlci4iLCJuYW1lIjoiR29sZGVuIHJlZmVyZW5jZSB3ZWJob29rIHRoZW4gZGVwbG95IHRvIHR3byBhY2NvdW50cyIsIm93bmVyIjoiZ29sZGVuQGV4YW1wbGUuaW52YWxpZCIsInNjb3BlcyI6WyJnbG9iYWwiXX0sInBpcGVsaW5lIjp7ImtlZXBXYWl0aW5nUGlwZWxpbmVzIjpmYWxzZSwibGltaXRDb25jdXJyZW50IjpmYWxzZSwibm90aWZpY2F0aW9ucyI6W10sInBhcmFtZXRlckNvbmZpZyI6W3siZGVmYXVsdCI6IiIsImRlc2NyaXB0aW9uIjoiUmVsZWFzZSBpZGVudGlmaWVyIiwiaGFzT3B0aW9ucyI6ZmFsc2UsImxhYmVsIjoiUmVsZWFzZSIsIm5hbWUiOiJyZWxlYXNlSWQiLCJvcHRpb25zIjpbXSwicGlubmVkIjpmYWxzZSwicmVxdWlyZWQiOnRydWV9LHsiZGVmYXVsdCI6Im5vYm9keSIsImRlc2NyaXB0aW9uIjoiV2hvIGFza2VkIiwiaGFzT3B0aW9ucyI6ZmFsc2UsImxhYmVsIjoiIiwibmFtZSI6InJlcXVlc3RlciIsIm9wdGlvbnMiOltdLCJwaW5uZWQiOmZhbHNlLCJyZXF1aXJlZCI6ZmFsc2V9XSwic3RhZ2VzIjpbeyJjdXN0b21IZWFkZXJzIjp7IlgtR29sZGVuLVJlbGVhc2UiOiIkeyBwYXJhbWV0ZXJzLnJlbGVhc2VJZCB9IiwiWC1Hb2xkZW4tU3RhdGljIjoic3RhdGljLXZhbHVlIn0sImZhaWxPbkZhaWxlZEV4cHJlc3Npb25zIjpmYWxzZSwibWV0aG9kIjoiUE9TVCIsIm5hbWUiOiJOb3RpZnkgY2FsbGJhY2siLCJwYXlsb2FkIjp7ImFjY291bnRzIjpbIiR7IHRlbXBsYXRlVmFyaWFibGVzLmFjY291bnRBIH0iLCIkeyB0ZW1wbGF0ZVZhcmlhYmxlcy5hY2NvdW50QiB9Il0sImFwcGxpY2F0aW9uIjoiJHsgZXhlY3V0aW9uLmFwcGxpY2F0aW9uIH0iLCJleGVjdXRpb25JZCI6IiR7IGV4ZWN1dGlvbi5pZCB9IiwibWFuaWZlc3RSZWYiOiIkeyB0ZW1wbGF0ZVZhcmlhYmxlcy5tYW5pZmVzdFJlZiB9IiwibmFtZXNwYWNlIjoiJHsgdGVtcGxhdGVWYXJpYWJsZXMubmFtZXNwYWNlIH0iLCJyZWxlYXNlIjoiJHsgcGFyYW1ldGVycy5yZWxlYXNlSWQgfSIsInJlcXVlc3RlciI6IiR7IHBhcmFtZXRlcnMucmVxdWVzdGVyIH0iLCJ0cmlnZ2VyVXNlciI6IiR7IHRyaWdnZXIudXNlciB9In0sInJlZklkIjoid2ViaG9vayIsInJlcXVpc2l0ZVN0YWdlUmVmSWRzIjpbXSwic3RhdHVzVXJsUmVzb2x1dGlvbiI6ImdldE1ldGhvZCIsInR5cGUiOiJ3ZWJob29rIiwidXJsIjoiJHsgdGVtcGxhdGVWYXJpYWJsZXMuY2FsbGJhY2tVcmwgfSIsIndhaXRGb3JDb21wbGV0aW9uIjpmYWxzZX0seyJhY2NvdW50IjoiJHsgdGVtcGxhdGVWYXJpYWJsZXMuYWNjb3VudEEgfSIsImNsb3VkUHJvdmlkZXIiOiJrdWJlcm5ldGVzIiwibWFuaWZlc3RBcnRpZmFjdCI6eyJhcnRpZmFjdEFjY291bnQiOiJuby1hdXRoLWh0dHAtYWNjb3VudCIsIm5hbWUiOiIkeyB0ZW1wbGF0ZVZhcmlhYmxlcy5tYW5pZmVzdFBhdGggfSIsInJlZmVyZW5jZSI6IiR7IHRlbXBsYXRlVmFyaWFibGVzLm1hbmlmZXN0UmVwb1VybCB9L3Jhdy9jb21taXQvJHsgdGVtcGxhdGVWYXJpYWJsZXMubWFuaWZlc3RSZWYgfS8keyB0ZW1wbGF0ZVZhcmlhYmxlcy5tYW5pZmVzdFBhdGggfSIsInR5cGUiOiJodHRwL2ZpbGUiLCJ2ZXJzaW9uIjoiJHsgdGVtcGxhdGVWYXJpYWJsZXMubWFuaWZlc3RSZWYgfSJ9LCJtYW5pZmVzdEFydGlmYWN0QWNjb3VudCI6Im5vLWF1dGgtaHR0cC1hY2NvdW50IiwibW9uaWtlciI6eyJhcHAiOiJyZWZhcHAifSwibmFtZSI6IkRlcGxveSB0byBhY2NvdW50IEEiLCJuYW1lc3BhY2VPdmVycmlkZSI6IiR7IHRlbXBsYXRlVmFyaWFibGVzLm5hbWVzcGFjZSB9IiwicmVmSWQiOiJkZXBsb3lBIiwicmVxdWlzaXRlU3RhZ2VSZWZJZHMiOlsid2ViaG9vayJdLCJza2lwRXhwcmVzc2lvbkV2YWx1YXRpb24iOnRydWUsInNvdXJjZSI6ImFydGlmYWN0IiwidHJhZmZpY01hbmFnZW1lbnQiOnsiZW5hYmxlZCI6ZmFsc2UsIm9wdGlvbnMiOnsiZW5hYmxlVHJhZmZpYyI6ZmFsc2UsInNlcnZpY2VzIjpbXX19LCJ0eXBlIjoiZGVwbG95TWFuaWZlc3QifSx7ImFjY291bnQiOiIkeyB0ZW1wbGF0ZVZhcmlhYmxlcy5hY2NvdW50QiB9IiwiY2xvdWRQcm92aWRlciI6Imt1YmVybmV0ZXMiLCJtYW5pZmVzdEFydGlmYWN0Ijp7ImFydGlmYWN0QWNjb3VudCI6Im5vLWF1dGgtaHR0cC1hY2NvdW50IiwibmFtZSI6IiR7IHRlbXBsYXRlVmFyaWFibGVzLm1hbmlmZXN0UGF0aCB9IiwicmVmZXJlbmNlIjoiJHsgdGVtcGxhdGVWYXJpYWJsZXMubWFuaWZlc3RSZXBvVXJsIH0vcmF3L2NvbW1pdC8keyB0ZW1wbGF0ZVZhcmlhYmxlcy5tYW5pZmVzdFJlZiB9LyR7IHRlbXBsYXRlVmFyaWFibGVzLm1hbmlmZXN0UGF0aCB9IiwidHlwZSI6Imh0dHAvZmlsZSIsInZlcnNpb24iOiIkeyB0ZW1wbGF0ZVZhcmlhYmxlcy5tYW5pZmVzdFJlZiB9In0sIm1hbmlmZXN0QXJ0aWZhY3RBY2NvdW50Ijoibm8tYXV0aC1odHRwLWFjY291bnQiLCJtb25pa2VyIjp7ImFwcCI6InJlZmFwcCJ9LCJuYW1lIjoiRGVwbG95IHRvIGFjY291bnQgQiIsIm5hbWVzcGFjZU92ZXJyaWRlIjoiJHsgdGVtcGxhdGVWYXJpYWJsZXMubmFtZXNwYWNlIH0tYiIsInJlZklkIjoiZGVwbG95QiIsInJlcXVpc2l0ZVN0YWdlUmVmSWRzIjpbIndlYmhvb2siXSwic2tpcEV4cHJlc3Npb25FdmFsdWF0aW9uIjp0cnVlLCJzb3VyY2UiOiJhcnRpZmFjdCIsInRyYWZmaWNNYW5hZ2VtZW50Ijp7ImVuYWJsZWQiOmZhbHNlLCJvcHRpb25zIjp7ImVuYWJsZVRyYWZmaWMiOmZhbHNlLCJzZXJ2aWNlcyI6W119fSwidHlwZSI6ImRlcGxveU1hbmlmZXN0In1dLCJ0cmlnZ2VycyI6W119LCJwcm90ZWN0IjpmYWxzZSwic2NoZW1hIjoidjIiLCJ2YXJpYWJsZXMiOlt7ImRlc2NyaXB0aW9uIjoiQmFzZSBVUkwgb2YgdGhlIG1hbmlmZXN0IHJlcG9zaXRvcnkgKHJhdyBmaWxlIGhvc3QpIiwibmFtZSI6Im1hbmlmZXN0UmVwb1VybCIsInR5cGUiOiJzdHJpbmcifSx7ImRlc2NyaXB0aW9uIjoiRXhhY3QgY29tbWl0IG9mIHRoZSBtYW5pZmVzdHMiLCJuYW1lIjoibWFuaWZlc3RSZWYiLCJ0eXBlIjoic3RyaW5nIn0seyJkZWZhdWx0VmFsdWUiOiJtYW5pZmVzdHMvcm9sbG91dC55YW1sIiwiZGVzY3JpcHRpb24iOiJQYXRoIG9mIHRoZSBtYW5pZmVzdCBmaWxlIiwibmFtZSI6Im1hbmlmZXN0UGF0aCIsInR5cGUiOiJzdHJpbmcifSx7ImRlc2NyaXB0aW9uIjoiV2ViaG9vayB0YXJnZXQiLCJuYW1lIjoiY2FsbGJhY2tVcmwiLCJ0eXBlIjoic3RyaW5nIn0seyJkZWZhdWx0VmFsdWUiOiJ0YXJnZXQtYSIsImRlc2NyaXB0aW9uIjoiRmlyc3QgS3ViZXJuZXRlcyBhY2NvdW50IiwibmFtZSI6ImFjY291bnRBIiwidHlwZSI6InN0cmluZyJ9LHsiZGVmYXVsdFZhbHVlIjoidGFyZ2V0LWIiLCJkZXNjcmlwdGlvbiI6IlNlY29uZCBLdWJlcm5ldGVzIGFjY291bnQiLCJuYW1lIjoiYWNjb3VudEIiLCJ0eXBlIjoic3RyaW5nIn0seyJkZWZhdWx0VmFsdWUiOiJnb2xkZW4tcmVmIiwiZGVzY3JpcHRpb24iOiJUYXJnZXQgbmFtZXNwYWNlIiwibmFtZSI6Im5hbWVzcGFjZSIsInR5cGUiOiJzdHJpbmcifV19",
+              "exception": {
+                "exceptionType": "RetrofitError",
+                "shouldRetry": false,
+                "details": {
+                  "responseBody": "{\"timestamp\":\"2026-11-12T17:06:08.261+00:00\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"A pipeline template with the id golden-reference already exists\"}",
+                  "kind": "HTTP",
+                  "error": "Bad Request",
+                  "errors": [
+                    "A pipeline template with the id golden-reference already exists"
+                  ],
+                  "url": "http://spin-front50.spinnaker.svc.cluster.local:8080/v2/pipelineTemplates",
+                  "status": 400
+                },
+                "operation": "createPipelineTemplate",
+                "timestamp": 1794503168925
+              },
+              "user": "anonymous"
+            },
+            "outputs": {},
+            "tasks": [
+              {
+                "id": "1",
+                "implementingClass": "com.netflix.spinnaker.orca.pipelinetemplate.tasks.v2.CreateV2PipelineTemplateTask",
+                "name": "createPipelineTemplate",
+                "startTime": 1794503167827,
+                "endTime": 1794503169103,
+                "status": "TERMINAL",
+                "stageStart": true,
+                "stageEnd": true,
+                "loopStart": false,
+                "loopEnd": false
+              }
+            ],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1794503167625,
+        "endTime": 1794503169497,
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": []
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "anonymous",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "description": "Create pipeline template 'Golden reference webhook then deploy to two accounts'",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      }
+    }
+  }
+}

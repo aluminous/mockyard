@@ -1,0 +1,197 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78EDX0A84A3BVY1FX3E3HCX",
+  "application": "refapp",
+  "name": "expr-lenient-fields",
+  "buildTime": 1794506159114,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78EDX0ASJDSHMA1SQ878ASQ",
+      "refId": "1",
+      "type": "wait",
+      "name": "Wait with failed expression",
+      "startTime": 1794506159229,
+      "endTime": 1794506159716,
+      "status": "CANCELED",
+      "context": {
+        "comments": "bad ${undefinedThing.foo} and good ${parameters.x}",
+        "expressionEvaluationSummary": {
+          "bad undefinedThing.foo and good parameters.x": [
+            {
+              "description": "Failed to evaluate [comments] EL1007E: Property or field 'foo' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506159663,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "waitTime": 1,
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [comments] EL1007E: Property or field 'foo' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794506159286,
+          "endTime": 1794506159654,
+          "status": "CANCELED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78EDX0AVQA3DQQ4YA08TJ7Z",
+      "refId": "2",
+      "type": "wait",
+      "name": "Wait strict field",
+      "startTime": 1794506159234,
+      "endTime": 1794506159662,
+      "status": "TERMINAL",
+      "context": {
+        "failOnFailedExpressions": true,
+        "comments": "bad ${undefinedThing.foo}",
+        "expressionEvaluationSummary": {
+          "bad undefinedThing.foo": [
+            {
+              "description": "Failed to evaluate [comments] EL1007E: Property or field 'foo' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506159605,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "waitTime": 1,
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [comments] EL1007E: Property or field 'foo' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1794506159286,
+          "endTime": 1794506159602,
+          "status": "CANCELED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78EDX0AEDE3JWNZNF0EZN64",
+      "refId": "3",
+      "type": "webhook",
+      "name": "Webhook failed url expression",
+      "startTime": 1794506159234,
+      "endTime": 1794506159415,
+      "status": "TERMINAL",
+      "context": {
+        "expressionEvaluationSummary": {
+          "An exception occurred for pipeline 01M78EDX0A84A3BVY1FX3E3HCX performing a request to http://golden-sink.golden.svc.cluster.local:8080/hook/expr/undefinedThing.foo. java.lang.IllegalArgumentException: Illegal character in path at index 60: http://golden-sink.golden.svc.cluster.local:8080/hook/expr/undefinedThing.foo": [
+            {
+              "description": "Failed to evaluate [error] EL1007E: Property or field 'foo' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506159362,
+              "level": "ERROR"
+            }
+          ],
+          "http://golden-sink.golden.svc.cluster.local:8080/hook/expr/undefinedThing.foo": [
+            {
+              "description": "Failed to evaluate [url] EL1007E: Property or field 'foo' cannot be found on null",
+              "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+              "timestamp": 1794506159363,
+              "level": "ERROR"
+            }
+          ]
+        },
+        "webhook": {
+          "error": "An exception occurred for pipeline 01M78EDX0A84A3BVY1FX3E3HCX performing a request to http://golden-sink.golden.svc.cluster.local:8080/hook/expr/${undefinedThing.foo}. java.lang.IllegalArgumentException: Illegal character in path at index 60: http://golden-sink.golden.svc.cluster.local:8080/hook/expr/${undefinedThing.foo}"
+        },
+        "method": "GET",
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/expr/${undefinedThing.foo}",
+        "exception": {
+          "details": {
+            "error": "Failed Expression Evaluation",
+            "errors": [
+              "Failed to evaluate [error] EL1007E: Property or field 'foo' cannot be found on null",
+              "Failed to evaluate [url] EL1007E: Property or field 'foo' cannot be found on null"
+            ]
+          }
+        }
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794506159289,
+          "endTime": 1794506159360,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1794506159172,
+  "endTime": 1794506159466,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "x": "42"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "2ba24cc9-f2fc-430e-bc52-45a901b9fc5e",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

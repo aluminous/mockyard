@@ -1,0 +1,48 @@
+# orders-e2e: a hub for our tooling cluster (deployer, Jenkins, release-api) and a target
+# standing in for prod EU (still Kubernetes 1.21: legacy profile).
+schema: 1
+name: orders-e2e
+clusters:
+  hub:     {profile: modern, roles: [hub]}
+  prod-eu: {profile: legacy, roles: [target]}
+kubeconfigs:
+  - namespace: deploy
+    secret: deployer-kubeconfig
+    key: kubeconfig                 # the deployer mounts it as /etc/deployer/kubeconfig
+    contexts: {eu-central-prod: prod-eu, prod-eu-1-smoke: prod-eu}
+    current_context: eu-central-prod
+expose:
+  - name: release-api
+    namespace: deploy
+    service: release-api
+    port: 8080
+    node_port: 30080
+    hostnames: [releases.orders.test]
+images:
+  - docker.io/library/python:3.12-alpine
+  - {ref: registry.corp.example/orders/deployer:4.2.0, roles: [hub]}
+  # we build orders-api ourselves: podman build -t localhost/orders-api:dev ../orders-api
+  - {ref: registry.corp.example/orders/orders-api:7.3.1, roles: [target]}
+  - {ref: docker.io/library/busybox:1.36, roles: [target]}
+egress:
+  mode: block
+  allow: [pypi.org, artifacts.corp.example, 10.40.0.0/16]
+jenkins:
+  hostnames: [jenkins.orders.test]
+  labels: [docker, linux-amd64]
+  executors: 3
+mounts:
+  mocks: mocks
+emulators:
+  config: mockyard-config
+hub_setup:
+  - k8s/release-api.yaml
+  - k8s/deployer.yaml
+target_setup:
+  - setup/orders-namespace.yaml
+app:
+  name: release-api
+  namespace: deploy
+  service: release-api
+  port: 8080
+  reset: /admin/reset

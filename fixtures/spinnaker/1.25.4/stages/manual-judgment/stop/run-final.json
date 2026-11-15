@@ -1,0 +1,148 @@
+{
+  "type": "PIPELINE",
+  "id": "01M79XG8HEKE7MPZM6TARCXS07",
+  "application": "refapp",
+  "name": "mj-stop",
+  "buildTime": 1794555519537,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M79XG8HGB9KS5HN6NF6497PV",
+      "refId": "1",
+      "type": "manualJudgment",
+      "name": "Approve release",
+      "startTime": 1794555519890,
+      "endTime": 1794555526331,
+      "status": "TERMINAL",
+      "context": {
+        "instructions": "Approve the release of r-mj-2?",
+        "judgmentStatus": "stop",
+        "lastModifiedBy": "anonymous",
+        "judgmentInputs": [
+          {
+            "value": "approve"
+          },
+          {
+            "value": "reject"
+          }
+        ],
+        "propagateAuthenticationContext": true,
+        "failPipeline": true,
+        "judgmentInput": "reject",
+        "notifications": []
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.echo.pipeline.ManualJudgmentStage.WaitForManualJudgmentTask",
+          "name": "waitForJudgment",
+          "startTime": 1794555519966,
+          "endTime": 1794555526226,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [],
+      "lastModified": {
+        "user": "anonymous",
+        "allowedAccounts": [
+          "target-b",
+          "target-a"
+        ],
+        "lastModifiedTime": 1794555525472
+      }
+    },
+    {
+      "id": "01M79XG8HGKQMX6CXVP2679MTE",
+      "refId": "2",
+      "type": "evaluateVariables",
+      "name": "Read judgment",
+      "status": "NOT_STARTED",
+      "context": {
+        "variables": [
+          {
+            "value": "${#judgment('Approve release')}",
+            "key": "judgment"
+          },
+          {
+            "value": "${#judgement('Approve release')}",
+            "key": "judgment_alias"
+          },
+          {
+            "value": "${#stage('Approve release').status.toString()}",
+            "key": "judgment_stage_status"
+          },
+          {
+            "value": "${#stage('Approve release').context.judgmentInput}",
+            "key": "judgment_input_ctx"
+          },
+          {
+            "value": "${#stage('Approve release').context.lastModifiedBy}",
+            "key": "judged_by"
+          }
+        ]
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    },
+    {
+      "id": "01M79XG8HHWXKDSCRHF6RNSZAP",
+      "refId": "3",
+      "type": "webhook",
+      "name": "Notify approved",
+      "status": "NOT_STARTED",
+      "context": {
+        "waitForCompletion": false,
+        "method": "POST",
+        "payload": {
+          "judgment": "${#judgment('Approve release')}"
+        },
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/judgment",
+        "statusUrlResolution": "getMethod"
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "2"
+      ]
+    }
+  ],
+  "startTime": 1794555519818,
+  "endTime": 1794555526459,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "release": "r-mj-2"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "be2547b7-7e8c-4318-b3b4-5168e5f31d46",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

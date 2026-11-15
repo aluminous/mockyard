@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: NAME
+  namespace: golden-expr
+  annotations:
+    golden.example/release: "${parameters.releaseId}"
+data:
+  release: "${parameters.releaseId}"
+  mixed: "release-${parameters.releaseId}-${execution.application}"
+  undefined: "${parameters.nope.missing}"

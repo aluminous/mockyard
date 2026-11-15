@@ -1,0 +1,114 @@
+{
+  "application": "refapp",
+  "name": "pre-contexts",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "go",
+      "default": "",
+      "required": false
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "wait",
+      "name": "Wait first",
+      "waitTime": 1
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "webhook",
+      "name": "Notify sink",
+      "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/pre/contexts",
+      "method": "POST",
+      "payload": {
+        "stage": "Notify sink"
+      },
+      "waitForCompletion": false,
+      "statusUrlResolution": "getMethod"
+    },
+    {
+      "refId": "3",
+      "requisiteStageRefIds": [
+        "2"
+      ],
+      "type": "checkPreconditions",
+      "name": "Check contexts",
+      "preconditions": [
+        {
+          "type": "expression",
+          "context": {
+            "expression": "parameters.go == 'yes'",
+            "failureMessage": "param"
+          },
+          "failPipeline": true
+        },
+        {
+          "type": "expression",
+          "context": {
+            "expression": "trigger.user == 'golden-capture'",
+            "failureMessage": "trigger user"
+          },
+          "failPipeline": true
+        },
+        {
+          "type": "expression",
+          "context": {
+            "expression": "trigger.type == 'manual'",
+            "failureMessage": "trigger type"
+          },
+          "failPipeline": true
+        },
+        {
+          "type": "expression",
+          "context": {
+            "expression": "execution.application == 'refapp'",
+            "failureMessage": "execution"
+          },
+          "failPipeline": true
+        },
+        {
+          "type": "expression",
+          "context": {
+            "expression": "#stage('Wait first').status.toString() == 'SUCCEEDED'",
+            "failureMessage": "stage status"
+          },
+          "failPipeline": true
+        },
+        {
+          "type": "expression",
+          "context": {
+            "expression": "#stage('Notify sink').context.webhook.statusCode == 'OK'",
+            "failureMessage": "webhook result"
+          },
+          "failPipeline": true
+        },
+        {
+          "type": "expression",
+          "context": {
+            "expression": "#stage('Notify sink').context.webhook.body.accepted == true",
+            "failureMessage": "webhook body"
+          },
+          "failPipeline": true
+        }
+      ]
+    },
+    {
+      "refId": "4",
+      "requisiteStageRefIds": [
+        "3"
+      ],
+      "type": "wait",
+      "name": "After",
+      "waitTime": 1
+    }
+  ]
+}

@@ -1,0 +1,2642 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 91 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M79XJZAHP0MAGHSW00HTF5XC",
+  "intervalSeconds": 1.0,
+  "totalPolls": 91,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-13T07:40:09.827+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "RUNNING"
+            ],
+            [
+              "deployManifest",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.003,
+      "at": "2026-11-13T07:40:10.379+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 4,
+      "t": 4.011,
+      "at": "2026-11-13T07:40:13.609+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 33,
+      "t": 33.136,
+      "at": "2026-11-13T07:40:43.238+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "RUNNING"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 50,
+      "t": 50.244,
+      "at": "2026-11-13T07:40:59.676+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "RUNNING"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 53,
+      "t": 53.254,
+      "at": "2026-11-13T07:41:03.000+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 54,
+      "t": 54.255,
+      "at": "2026-11-13T07:41:04.145+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "RUNNING"
+            ],
+            [
+              "findArtifactsFromResource",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "RUNNING"
+            ],
+            [
+              "findArtifactsFromResource",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "RUNNING"
+            ],
+            [
+              "findArtifactsFromResource",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 55,
+      "t": 55.262,
+      "at": "2026-11-13T07:41:06.839+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "RUNNING"
+            ],
+            [
+              "findArtifactsFromResource",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 61,
+      "t": 62.681,
+      "at": "2026-11-13T07:41:12.126+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "RUNNING"
+            ],
+            [
+              "findArtifactsFromResource",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 62,
+      "t": 63.681,
+      "at": "2026-11-13T07:41:13.138+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 65,
+      "t": 66.701,
+      "at": "2026-11-13T07:41:16.083+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 66,
+      "t": 67.706,
+      "at": "2026-11-13T07:41:17.099+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 67,
+      "t": 68.712,
+      "at": "2026-11-13T07:41:18.192+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "RUNNING"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 69,
+      "t": 70.721,
+      "at": "2026-11-13T07:41:20.121+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "NOT_STARTED"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 81,
+      "t": 82.78,
+      "at": "2026-11-13T07:41:32.320+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "RUNNING"
+            ],
+            [
+              "cleanupArtifacts",
+              "NOT_STARTED"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 87,
+      "t": 88.81,
+      "at": "2026-11-13T07:41:38.272+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "RUNNING"
+            ],
+            [
+              "monitorCleanup",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 89,
+      "t": 90.823,
+      "at": "2026-11-13T07:41:40.530+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 90,
+      "t": 91.826,
+      "at": "2026-11-13T07:41:41.497+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Deploy base",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZATEKNPW8H7B6CF6W1X",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "Find web artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVVN1Z8V2QEMMG5S7C",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "3",
+          "name": "Find configmap artifacts",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVEW6TTZ90XN33D6SQ",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "4",
+          "name": "Find dynamic newest configmap",
+          "type": "findArtifactsFromResource",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAVNFWQ15VW84DMVAS0",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveTargetManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "findArtifactsFromResource",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "5",
+          "name": "Read found artifacts",
+          "type": "evaluateVariables",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAWJ0H76FQCT5TJDF83",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "6",
+          "name": "Deploy using found image",
+          "type": "deployManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M79XJZAW6BXGKW32YPW2KQSP",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "resolveDeploySourceManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "deployManifest",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitForManifestToStabilize",
+              "SUCCEEDED"
+            ],
+            [
+              "cleanupArtifacts",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorCleanup",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

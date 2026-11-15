@@ -1,0 +1,166 @@
+{
+  "schema": "v2",
+  "id": "golden-expr",
+  "protect": false,
+  "metadata": {
+    "name": "Golden expression template",
+    "description": "plan vs runtime",
+    "owner": "golden@example.invalid",
+    "scopes": [
+      "global"
+    ]
+  },
+  "variables": [
+    {
+      "name": "greeting",
+      "type": "string",
+      "defaultValue": "hello"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "defaultValue": 3
+    },
+    {
+      "name": "ratio",
+      "type": "float",
+      "defaultValue": 1.5
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "defaultValue": true
+    },
+    {
+      "name": "obj",
+      "type": "object",
+      "defaultValue": {
+        "a": 1,
+        "b": "two"
+      }
+    },
+    {
+      "name": "lst",
+      "type": "list",
+      "defaultValue": [
+        1,
+        "two"
+      ]
+    },
+    {
+      "name": "fromTrigger",
+      "type": "string",
+      "defaultValue": "${trigger.user}"
+    }
+  ],
+  "pipeline": {
+    "keepWaitingPipelines": false,
+    "limitConcurrent": false,
+    "triggers": [],
+    "notifications": [],
+    "parameterConfig": [
+      {
+        "name": "x",
+        "default": "42"
+      }
+    ],
+    "stages": [
+      {
+        "refId": "tv",
+        "requisiteStageRefIds": [],
+        "type": "evaluateVariables",
+        "name": "Eval template vars",
+        "variables": [
+          {
+            "key": "tv_greeting",
+            "value": "${templateVariables.greeting}",
+            "description": "string template variable"
+          },
+          {
+            "key": "tv_count",
+            "value": "${templateVariables.count}",
+            "description": "int template variable"
+          },
+          {
+            "key": "tv_count_plus",
+            "value": "${templateVariables.count + 1}",
+            "description": "int template variable arithmetic"
+          },
+          {
+            "key": "tv_ratio",
+            "value": "${templateVariables.ratio}",
+            "description": "float template variable"
+          },
+          {
+            "key": "tv_enabled",
+            "value": "${templateVariables.enabled}",
+            "description": "boolean template variable"
+          },
+          {
+            "key": "tv_obj",
+            "value": "${templateVariables.obj}",
+            "description": "object template variable"
+          },
+          {
+            "key": "tv_obj_a",
+            "value": "${templateVariables.obj.a}",
+            "description": "object template variable field"
+          },
+          {
+            "key": "tv_lst",
+            "value": "${templateVariables.lst}",
+            "description": "list template variable"
+          },
+          {
+            "key": "tv_from_trigger",
+            "value": "${templateVariables.fromTrigger}",
+            "description": "template variable defaulting to an expression"
+          },
+          {
+            "key": "tv_mixed",
+            "value": "x-${templateVariables.greeting}-${parameters.x}",
+            "description": "template variable + runtime parameter"
+          },
+          {
+            "key": "tv_upper",
+            "value": "${templateVariables.greeting.toUpperCase()}",
+            "description": "method on template variable"
+          },
+          {
+            "key": "tv_missing",
+            "value": "${templateVariables.nope}",
+            "description": "unknown template variable"
+          },
+          {
+            "key": "rt_param",
+            "value": "${parameters.x}",
+            "description": "runtime parameter"
+          },
+          {
+            "key": "rt_exec",
+            "value": "${execution.id}",
+            "description": "runtime execution id"
+          }
+        ]
+      },
+      {
+        "refId": "hook",
+        "requisiteStageRefIds": [
+          "tv"
+        ],
+        "type": "webhook",
+        "name": "Template webhook",
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/expr/template/${templateVariables.greeting}",
+        "method": "POST",
+        "payload": {
+          "count": "${templateVariables.count}",
+          "obj": "${templateVariables.obj}",
+          "mixed": "c=${templateVariables.count}",
+          "param": "${parameters.x}"
+        },
+        "waitForCompletion": false,
+        "statusUrlResolution": "getMethod"
+      }
+    ]
+  }
+}

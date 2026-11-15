@@ -1,0 +1,39 @@
+{
+  "application": "refapp",
+  "name": "fail-deploy-artifact-404",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Deploy missing artifact",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "artifact",
+      "manifestArtifact": {
+        "type": "http/file",
+        "name": "nope.yaml",
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-manifests/raw/commit/0000000000000000000000000000000000000000/nope.yaml",
+        "version": "0000000000000000000000000000000000000000",
+        "artifactAccount": "no-auth-http-account"
+      },
+      "manifestArtifactAccount": "no-auth-http-account"
+    }
+  ]
+}

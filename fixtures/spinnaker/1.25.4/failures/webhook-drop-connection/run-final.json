@@ -1,0 +1,97 @@
+{
+  "type": "PIPELINE",
+  "id": "01M78E3XCJWW1XS2AN45EGP4RH",
+  "application": "refapp",
+  "name": "fail-webhook-drop-connection",
+  "buildTime": 1794505831826,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M78E3XCJBZZHRPGRF0PN7BT5",
+      "refId": "1",
+      "type": "webhook",
+      "name": "Dropped webhook",
+      "startTime": 1794505831920,
+      "endTime": 1794505832221,
+      "status": "TERMINAL",
+      "context": {
+        "webhook": {
+          "error": "An exception occurred for pipeline 01M78E3XCJWW1XS2AN45EGP4RH performing a request to http://golden-sink.golden.svc.cluster.local:8080/hook/drop. org.springframework.web.client.ResourceAccessException: I/O error on POST request for \"http://golden-sink.golden.svc.cluster.local:8080/hook/drop\": unexpected end of stream on http://golden-sink.golden.svc.cluster.local:8080/...; nested exception is java.io.IOException: unexpected end of stream on http://golden-sink.golden.svc.cluster.local:8080/..."
+        },
+        "method": "POST",
+        "payload": {
+          "release": "r-webhook-drop-connection",
+          "case": "Dropped webhook"
+        },
+        "statusUrlResolution": "getMethod",
+        "waitForCompletion": false,
+        "customHeaders": {
+          "X-Golden-Case": "Dropped webhook"
+        },
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/drop"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1794505831971,
+          "endTime": 1794505832134,
+          "status": "TERMINAL",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M78E3XCJYRAZYTX4A0SDCS3T",
+      "refId": "2",
+      "type": "wait",
+      "name": "After",
+      "status": "NOT_STARTED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1794505831866,
+  "endTime": 1794505832243,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "releaseId": "r-webhook-drop-connection"
+    },
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "87d23a9f-e804-4c26-b7ad-b14005038ff8",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

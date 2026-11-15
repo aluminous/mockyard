@@ -1,0 +1,248 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-13T07:34:51.316+00:00",
+  "elapsedMs": 1085.4,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:61057"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "1578"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "pre-cluster-size",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "deployManifest",
+          "name": "Deploy web",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "moniker": {
+            "app": "refapp"
+          },
+          "source": "text",
+          "manifests": [
+            {
+              "apiVersion": "apps/v1",
+              "kind": "Deployment",
+              "metadata": {
+                "name": "golden-web",
+                "namespace": "golden-pre"
+              },
+              "spec": {
+                "replicas": 1,
+                "selector": {
+                  "matchLabels": {
+                    "app": "golden-web"
+                  }
+                },
+                "template": {
+                  "metadata": {
+                    "labels": {
+                      "app": "golden-web"
+                    }
+                  },
+                  "spec": {
+                    "containers": [
+                      {
+                        "name": "web",
+                        "image": "docker.io/library/python:3.12-alpine",
+                        "imagePullPolicy": "IfNotPresent",
+                        "command": [
+                          "python",
+                          "-m",
+                          "http.server",
+                          "8080"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "skipExpressionEvaluation": false,
+          "trafficManagement": {
+            "enabled": false,
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            }
+          }
+        },
+        {
+          "refId": "2",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "checkPreconditions",
+          "name": "Check cluster size",
+          "preconditions": [
+            {
+              "type": "clusterSize",
+              "context": {
+                "credentials": "target-a",
+                "regions": [
+                  "golden-pre"
+                ],
+                "cluster": "deployment golden-web",
+                "comparison": "==",
+                "expected": 1
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "3",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "checkPreconditions",
+          "name": "Check cluster size with moniker",
+          "preconditions": [
+            {
+              "type": "clusterSize",
+              "context": {
+                "credentials": "target-a",
+                "regions": [
+                  "golden-pre"
+                ],
+                "cluster": "deployment golden-web",
+                "moniker": {
+                  "app": "refapp"
+                },
+                "comparison": ">=",
+                "expected": 1
+              },
+              "failPipeline": false
+            }
+          ]
+        },
+        {
+          "refId": "4",
+          "requisiteStageRefIds": [
+            "2",
+            "3"
+          ],
+          "type": "wait",
+          "name": "After",
+          "waitTime": 1
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "01043502-bf8b-4c31-ba63-c4f2eed54ccd"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Fri, 13 Nov 2026 07:34:52 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}
