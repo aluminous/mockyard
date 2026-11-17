@@ -1,7 +1,8 @@
 """``config/ghes.yaml``: enterprise, users, organizations, repositories (+ ``apps`` for M5b).
 
-Seed trees live under ``config/ghes/`` and are referenced relative to it
-(``seed: repos/acme/app`` is ``config/ghes/repos/acme/app/``).
+Seed trees and seed bundles live under ``config/ghes/`` and are referenced relative to it
+(``seed: repos/acme/app`` is ``config/ghes/repos/acme/app/``; ``seed_bundle: app.bundle`` is
+``config/ghes/app.bundle``).
 """
 
 from __future__ import annotations
@@ -11,7 +12,14 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 DEFAULT_VERSION = "3.16.0"
 NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
@@ -82,6 +90,8 @@ class Repository(_Model):
     topics: list[str] = Field(default_factory=list)
     seed: str | None = None
     """Directory under ``config/ghes/`` whose files become the initial commit."""
+    seed_bundle: str | None = None
+    """A ``git bundle`` file under ``config/ghes/``: its branches and tags, with history."""
     seed_message: str = "Initial commit"
     branches: list[str] = Field(default_factory=list)
     """Extra branches created at the seed commit."""
@@ -94,14 +104,14 @@ class Repository(_Model):
             raise ValueError(f"invalid repository name {v!r}")
         return v
 
-    @field_validator("seed")
+    @field_validator("seed", "seed_bundle")
     @classmethod
-    def _seed(cls, v: str | None) -> str | None:
+    def _seed(cls, v: str | None, info: ValidationInfo) -> str | None:
         if v is None:
             return v
         p = Path(v)
-        if p.is_absolute() or ".." in p.parts:
-            raise ValueError("seed must be a relative path inside config/ghes/")
+        if not v or p.is_absolute() or ".." in p.parts:
+            raise ValueError(f"{info.field_name} must be a relative path inside config/ghes/")
         return v
 
     @model_validator(mode="after")
@@ -109,6 +119,16 @@ class Repository(_Model):
         if self.visibility is None:
             self.visibility = "private" if self.private else "public"
         self.private = self.visibility != "public"
+        if self.seed_bundle is not None:
+            name = f"repository {self.owner}/{self.name}"
+            if self.seed is not None:
+                raise ValueError(f"{name}: seed and seed_bundle are mutually exclusive")
+            for key in ("seed_message", "branches"):
+                if key in self.model_fields_set:
+                    raise ValueError(
+                        f"{name}: {key} cannot be used with seed_bundle (the bundle defines "
+                        "the commits and refs)"
+                    )
         return self
 
 

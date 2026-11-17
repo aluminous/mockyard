@@ -13,6 +13,7 @@ import itertools
 import logging
 import secrets
 import shutil
+import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -22,6 +23,7 @@ from typing import Any
 from mockyard.ghes.apps import AppsService
 from mockyard.ghes.checks import ChecksService
 from mockyard.ghes.config import GhesConfig
+from mockyard.ghes.config import Repository as RepoConfig
 from mockyard.ghes.domain import (
     CommitInfo,
     DomainEventBus,
@@ -40,7 +42,15 @@ from mockyard.ghes.hooks import RefUpdate, install_hooks
 from mockyard.ghes.identity import Authenticator, Identity
 from mockyard.ghes.plumbing import Change, GitRepo, Person, RefConflict, format_iso
 from mockyard.ghes.pulls import PullService
-from mockyard.ghes.repos import RepoMeta, RepoStore, legacy_node_id
+from mockyard.ghes.repos import (
+    Baseline,
+    BundleError,
+    RepoMeta,
+    RepoStore,
+    check_bundle,
+    legacy_node_id,
+    seed_from_bundle,
+)
 from mockyard.ghes.webhooks import WebhookDispatcher
 from mockyard.runtime import EventSink, entity_path
 
@@ -118,8 +128,8 @@ class GhesService:
         self._reset_lock = asyncio.Lock()
         self.seeded_shas: dict[str, dict[str, str]] = {}
         self._cached_snapshots: dict[int, dict[str, Any]] = {}
-        self._pristine_snapshots: dict[int, dict[str, Any]] = {}
-        self._pristine_ready = False
+        self._pristine_snapshots: dict[int, dict[str, Any]] | None = None
+        self._baseline: Baseline | None = None
         self.apps = AppsService(self)
         self.pulls = PullService(self)
         self.webhooks = WebhookDispatcher(self)
@@ -239,11 +249,23 @@ class GhesService:
     # ------------------------------------------------------------------- config / reset
 
     async def apply_config(self, config: GhesConfig, seed_root: Path | None) -> dict[str, Any]:
-        self.config = config
-        self.seed_root = seed_root
-        self._build_accounts()
-        self._pristine_ready = False  # new baseline: seed again from the config
-        await self.reset()
+        """Switch to a new config: a new baseline. The baseline is built (and every seed
+        checked) before anything changes, so a config whose seeds fail is rejected and the
+        current one stays in place."""
+        baseline, seeded = await self._build_baseline(config, seed_root)
+        try:
+            self.config = config
+            self.seed_root = seed_root
+            self._build_accounts()
+            async with self._reset_lock:
+                self._baseline = baseline
+                self.seeded_shas = seeded
+                self._pristine_snapshots = None
+                await self._reset_locked()
+        except BaseException:
+            if self._baseline is not baseline:
+                await asyncio.to_thread(_rmtree, baseline.root)
+            raise
         self.publish_baseline()
         return {"users": len(config.users), "repositories": len(config.repositories)}
 
@@ -251,58 +273,109 @@ class GhesService:
         """Restore exactly the seeded state (repositories, ids, counters). Emits nothing but
         ``ghes.reset``; call :meth:`publish_baseline` (after an epoch bump) for the entities.
 
-        The first reset after a config change seeds with git and keeps a pristine copy of the
-        bare repositories under ``<data>/pristine/``; later resets copy it back (same bytes,
-        same SHAs, far fewer subprocesses)."""
+        The seeded repositories are built once per baseline into a read-only object store
+        under ``<data>/pristine/<id>/``; each live repository borrows its objects from there
+        (git alternates) and holds only what was written after the baseline. A reset deletes
+        the live repositories and copies back each seeded one's skeleton (HEAD, config, refs,
+        the alternates file): its cost depends on the number of refs, not on the history."""
         async with self._reset_lock:
-            await asyncio.to_thread(install_hooks, self.store.hooks_dir)
-            await self.webhooks.reset()
-            self.apps.reset()
-            self.pulls.reset()
-            self.checks.reset()
-            await self.store.wipe()
-            self._counters = _Counters()
-            metas: list[RepoMeta] = []
-            for rc in self.config.repositories:
-                owner = self.account(rc.owner)
-                assert owner is not None
-                meta = self._new_meta(
-                    owner, rc.name, rc.visibility or "public", rc.default_branch, rc.created_at
-                )
-                meta.description = rc.description
-                meta.homepage = rc.homepage
-                meta.topics = list(rc.topics)
-                metas.append(meta)
-            pristine = self.data_dir / "pristine"
-            if self._pristine_ready:
-                await asyncio.to_thread(_copy_tree, pristine, self.store.root)
-                for meta in metas:
-                    self.store.register(meta)
-                self._cached_snapshots = copy.deepcopy(self._pristine_snapshots)
-            else:
-                self.seeded_shas = {}
-                for rc, meta in zip(self.config.repositories, metas, strict=True):
-                    await self.store.create(meta)
-                    seed_dir = None
-                    if rc.seed is not None:
-                        if self.seed_root is None:
-                            raise ValueError(
-                                f"{meta.full_name}: seed given but no config directory"
-                            )
-                        seed_dir = self.seed_root / rc.seed
-                    await self.store.seed(
-                        meta, seed_dir, rc.seed_message, rc.branches, rc.created_at
-                    )
-                    refs = await self.store.git(meta).refs()
-                    self.seeded_shas[meta.full_name] = {r.name: r.sha for r in refs}
-                await self.refresh_snapshots()
-                await asyncio.to_thread(_copy_tree, self.store.root, pristine)
-                self._pristine_snapshots = copy.deepcopy(self._cached_snapshots)
-                self._pristine_ready = True
-            self.sink.emit(
-                "ghes.reset",
-                {"repositories": [r.full_name for r in self.store.all()]},
+            await self._reset_locked()
+
+    async def _reset_locked(self) -> None:
+        await asyncio.to_thread(install_hooks, self.store.hooks_dir)
+        await self.webhooks.reset()
+        self.apps.reset()
+        self.pulls.reset()
+        self.checks.reset()
+        if self._baseline is None:
+            self._baseline, self.seeded_shas = await self._build_baseline(
+                self.config, self.seed_root
             )
+            self._pristine_snapshots = None
+        baseline = self._baseline
+        await self.store.wipe()
+        self._counters = _Counters()
+        for rc in self.config.repositories:
+            owner = self.account(rc.owner)
+            assert owner is not None
+            meta = self._new_meta(
+                owner, rc.name, rc.visibility or "public", rc.default_branch, rc.created_at
+            )
+            meta.description = rc.description
+            meta.homepage = rc.homepage
+            meta.topics = list(rc.topics)
+            await self.store.restore(meta, baseline)
+        if self._pristine_snapshots is None:
+            await self.refresh_snapshots()
+            self._pristine_snapshots = copy.deepcopy(self._cached_snapshots)
+            # Live repositories now borrow from this baseline only: drop older ones (also
+            # whatever a previous process left under <data>/pristine/).
+            await asyncio.to_thread(_drop_other_baselines, baseline.root)
+        else:
+            self._cached_snapshots = copy.deepcopy(self._pristine_snapshots)
+        self.sink.emit(
+            "ghes.reset",
+            {"repositories": [r.full_name for r in self.store.all()]},
+        )
+
+    def seed_bundle_path(self, rc: RepoConfig, seed_root: Path | None) -> Path | None:
+        """The bundle file a repository is seeded from, or ``None`` (folder seed / empty)."""
+        if rc.seed_bundle is None:
+            return None
+        if seed_root is None:
+            raise ValueError(
+                f"repository {rc.owner}/{rc.name}: seed_bundle given but no config directory"
+            )
+        return seed_root / rc.seed_bundle
+
+    async def _build_baseline(
+        self, config: GhesConfig, seed_root: Path | None
+    ) -> tuple[Baseline, dict[str, dict[str, str]]]:
+        """Seed every configured repository into a new baseline directory. Raises (and leaves
+        nothing behind) when a seed is unusable."""
+        seeds: list[tuple[RepoConfig, Path | None, Path | None]] = []
+        for rc in config.repositories:
+            bundle = self.seed_bundle_path(rc, seed_root)
+            seed_dir = None
+            if rc.seed is not None:
+                if seed_root is None:
+                    raise ValueError(f"{rc.owner}/{rc.name}: seed given but no config directory")
+                seed_dir = seed_root / rc.seed
+            if bundle is not None:
+                try:
+                    await asyncio.to_thread(check_bundle, bundle, rc.default_branch)
+                except BundleError as exc:
+                    raise ValueError(f"repository {rc.owner}/{rc.name}: {exc}") from exc
+            seeds.append((rc, seed_dir, bundle))
+        pristine = self.data_dir / "pristine"
+        await asyncio.to_thread(pristine.mkdir, parents=True, exist_ok=True)
+        await asyncio.to_thread(self.store.tmp_dir.mkdir, parents=True, exist_ok=True)
+        root = Path(await asyncio.to_thread(tempfile.mkdtemp, prefix="baseline-", dir=pristine))
+        baseline = Baseline(root)
+        seeded: dict[str, dict[str, str]] = {}
+        try:
+            for rc, seed_dir, bundle in seeds:
+                repo, base = await self.store.init_baseline_repo(
+                    baseline, rc.owner, rc.name, rc.default_branch
+                )
+                if bundle is not None:
+                    try:
+                        await seed_from_bundle(
+                            self.binary, repo.path, bundle, default_branch=rc.default_branch
+                        )
+                    except BundleError as exc:
+                        raise ValueError(f"repository {rc.owner}/{rc.name}: {exc}") from exc
+                else:
+                    await self.store.seed_tree(
+                        repo, rc.default_branch, seed_dir, rc.seed_message, rc.branches,
+                        rc.created_at,
+                    )
+                seeded[f"{rc.owner}/{rc.name}"] = {r.name: r.sha for r in await repo.refs()}
+                await self.store.finish_baseline_repo(baseline, rc.owner, rc.name, base)
+        except BaseException:
+            await asyncio.to_thread(_rmtree, root)
+            raise
+        return baseline, seeded
 
     def _new_meta(
         self, owner: Account, name: str, visibility: str, default_branch: str, created_at: str
@@ -807,7 +880,15 @@ class GhesService:
         return n
 
 
-def _copy_tree(src: Path, dst: Path) -> None:
-    if dst.exists():
-        shutil.rmtree(dst)
-    shutil.copytree(src, dst, symlinks=True)
+def _rmtree(path: Path) -> None:
+    if path.exists():
+        shutil.rmtree(path)
+
+
+def _drop_other_baselines(keep: Path) -> None:
+    for entry in keep.parent.iterdir():
+        if entry != keep:
+            if entry.is_dir() and not entry.is_symlink():
+                shutil.rmtree(entry)
+            else:
+                entry.unlink()

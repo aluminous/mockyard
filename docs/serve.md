@@ -135,7 +135,8 @@ in step 4 the epoch is already bumped. Either way the 502 lists every failed com
 message (`slow: reset timed out after 30s`, `broken: reset answered 500: ...`). A component in
 `--expect` that never registered fails the reset at once (`phase: registration`). Measured
 locally (fixture GHES config, 4 repositories, one mock): 0.2-0.3 s end to end, most of it the
-two 50 ms settle waits and the GHES pristine copy.
+two 50 ms settle waits and the GHES reset (deleting the live repositories and copying back
+each seeded repository's skeleton; docs/ghes.md, "Reset protocol").
 
 ## Config reconcile
 

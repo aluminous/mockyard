@@ -49,6 +49,10 @@ repositories:
     seed: repos/acme/app       # directory under config/ghes/: the initial commit
     seed_message: Initial commit
     branches: [develop]        # extra branches at the seed commit
+  - owner: acme
+    name: service
+    default_branch: main       # must be one of the bundle's branches
+    seed_bundle: bundles/service.bundle   # a `git bundle` under config/ghes/: real history
 auth: {strict: false}          # true: verify App JWTs (RS256) against each app's public_key
 pulls: {mergeable_null_first: false}   # true: first GET after a change says mergeable: null
 webhook_timeout: 10            # seconds per delivery attempt
@@ -68,14 +72,86 @@ the same SHAs on every machine. Repository ids are 1.. in config order; ids for 
 created later continue from there. `node_id`s use GitHub's legacy encoding
 (`base64("010:Repository1")`).
 
+### Seeding from a bundle (`seed_bundle`)
+
+`seed_bundle: <path>` (relative to `config/ghes/`, the same path rules as `seed`) seeds a
+repository from a file made by `git bundle create`. Every branch (`refs/heads/*`) and tag
+(`refs/tags/*`) in the bundle is created with its real object ids and full history; annotated
+tags stay tag objects. Anything else in the bundle (`HEAD`, `refs/remotes/*`, notes, ...) is
+ignored. Make one from any clone:
+
+```sh
+git bundle create config/ghes/bundles/service.bundle --all        # every ref of the clone
+git bundle create config/ghes/bundles/service.bundle main release/1.x v1.2.0   # named refs
+git bundle list-heads config/ghes/bundles/service.bundle          # what it carries
+```
+
+Rules (a violation rejects the config, which keeps the last good one; the message is in
+`config-status/ghes`):
+
+* `seed` and `seed_bundle` are mutually exclusive; `seed_message` and `branches` cannot be
+  combined with `seed_bundle` (the bundle defines commits and refs).
+* `default_branch` (default `main`) must be one of the bundle's branches; the error lists them.
+* The file must exist and be a complete v2 or v3 bundle with SHA-1 objects: an incremental
+  bundle (one with prerequisite commits, e.g. from `git bundle create x.bundle main~5..main`),
+  a filtered one (`--filter`) or one whose pack fails to import is rejected, naming the file.
+* The bundle is a seed like a seed folder: any change to the file is a new baseline. Keep it
+  outside hidden (`.`) names, which the change detection skips.
+
+The import is a `git fetch` from the bundle file into an empty bare repository, with the same
+isolated environment as every other git process of the emulator (no user or system config, no
+hooks); a bundle carries no config or hooks of its own. Afterwards the repository behaves like
+any other: REST at any ref, raw URLs, clone and fetch (protocol v0/v2, shallow), push, pull
+requests between seeded branches, the repository entity, webhooks on later pushes.
+
+`mockyard.ghes.repos.seed_from_bundle(binary, git_dir, bundle, *, default_branch)` is the same
+import for any bundle path and an empty bare repository; `read_bundle_header(path)` and
+`check_bundle(path, default_branch)` validate without running git.
+
 ## Reset protocol
 
 `GhesEmulator.reset()` (or `POST /__ghes/reset?baseline=0`) restores exactly the seeded state:
-repositories, refs, ids, the unimplemented-operation counter and rate-limit windows. The first
-reset after a config change seeds with git and keeps a pristine copy under `<data>/pristine/`;
-later resets copy it back. `publish_baseline()` (or `POST /__ghes/baseline`) then emits one
+repositories (API-created ones disappear, deleted or renamed seeded ones come back), refs,
+`HEAD`, description and config, ids, pull-request and check state, the unimplemented-operation
+counter and rate-limit windows. `publish_baseline()` (or `POST /__ghes/baseline`) then emits one
 snapshot per repository plus `config-status/ghes`, as `docs/runtime.md` requires after the epoch
 bump. `POST /__ghes/reset` without `baseline=0` does both.
+
+Repositories share a read-only object store per baseline instead of being copied:
+
+```text
+<data>/pristine/baseline-<random>/
+    store/<owner>/<name>.git     the seeded bare repository: objects (one pack + commit-graph),
+                                 packed refs; config: no hooks, no housekeeping,
+                                 extensions.preciousObjects
+    live/<owner>/<name>.git      skeleton of the live repository: HEAD, config, empty
+                                 description, packed-refs, refs/, objects/info/alternates
+<data>/repos/<owner>/<name>.git  live repository: the skeleton plus whatever was written after
+                                 the baseline (pushes, API commits, merges)
+```
+
+`objects/info/alternates` holds a relative path from the live repository's `objects/` to the
+store's, so git reads every seeded object from the store and writes only new objects locally
+(rename keeps the depth, so the path stays valid).
+
+* **New baseline** (start, or a changed `ghes.yaml` or seed folder or bundle): every seed is
+  checked and the repositories are seeded into a new `baseline-*` directory first; if anything
+  fails, that directory is removed and the config is rejected with nothing else changed. Then
+  the live repositories are recreated from the new skeletons and every other directory under
+  `<data>/pristine/` (the previous baseline, leftovers of an earlier process) is removed.
+* **Reset**: delete `<data>/repos/` (live repositories hold only post-baseline objects), then
+  copy each seeded repository's skeleton back and re-register it with its configured metadata
+  and id. No object is copied: the cost grows with the number of repositories and refs, not
+  with history. Objects pushed before the reset are gone (also for `allowAnySHA1InWant`
+  fetches); the store is never written after it is built.
+* **Housekeeping is off in live repositories** (`gc.auto=0`, `gc.autoDetach=false`,
+  `receive.autogc=false`, `maintenance.auto=false`): nothing accumulates between resets, and a
+  detached `gc --auto` could otherwise race the reset deleting the directory. A manual `git gc`,
+  `repack -a -d` or `prune` inside a live repository is still safe: git only deletes objects in
+  the repository's own object directory, never in an alternate, and the next reset discards the
+  result anyway. In the store, `extensions.preciousObjects` makes git refuse `prune` and
+  `repack -d`, so even a manual command there cannot delete objects that live repositories
+  borrow.
 
 ## Authentication and identity
 
@@ -540,6 +616,10 @@ attempted here.
   are accepted and ignored; `commits` lists every new commit (up to 2048); merge commits list no
   added/removed/modified paths.
 * Repository rename does not redirect the old name (GitHub answers 301).
+* Seed bundles: change detection hashes the whole file on every config poll (as for seed
+  folders), which costs time for very large bundles; the baseline store is written without a
+  reachability bitmap, so a full clone of a very large seeded repository counts objects
+  instead of reading a bitmap; SHA-256 repositories are not supported.
 * Rate limiting is emulated per identity and hour. GHES appliances can have it disabled; the
   description lists 404 for `rate-limit/get`, which is what `rate_limit.enabled: false` gives
   (message text assumed).
