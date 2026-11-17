@@ -16,6 +16,13 @@ from mockyard.cluster.images import (
     ImageSource,
 )
 from mockyard.cluster.kind import KindTool
+from mockyard.cluster.kubeconfig import (
+    build_kubeconfig,
+    current_server,
+    host_file_name,
+    read_credentials,
+    write_private,
+)
 from mockyard.cluster.profiles import Profile
 from mockyard.cluster.registry import (
     EnvLayout,
@@ -23,7 +30,7 @@ from mockyard.cluster.registry import (
     load_record,
 )
 from mockyard.cluster.resolve import RunRegistryClient
-from mockyard.cluster.topology import Topology
+from mockyard.cluster.topology import KubeconfigSpec, Topology
 from mockyard.core import timing
 from mockyard.core.errors import CommandError, MockyardError
 from mockyard.core.runner import CommandRunner
@@ -77,6 +84,49 @@ class EnvironmentBase:
                 f"no cluster {key!r} in environment {self.name!r}",
                 hint=f"clusters: {', '.join(self.clusters)}",
             ) from None
+
+    def kubeconfig_entry(self, ref: str | None = None) -> KubeconfigSpec:
+        """The `kubeconfigs` entry `<namespace>/<secret>`; without `ref`, the only one."""
+        specs = self.topology.kubeconfigs
+        names = [f"{s.namespace}/{s.secret}" for s in specs]
+        if not specs:
+            raise MockyardError(
+                f"the topology of {self.name!r} has no kubeconfigs entries",
+                hint="per cluster: `mockyard kubeconfig <cluster>` "
+                f"(clusters: {', '.join(self.clusters)})",
+            )
+        if ref is None:
+            if len(specs) == 1:
+                return specs[0]
+            raise MockyardError(
+                f"the topology has {len(specs)} kubeconfigs entries: name one",
+                hint=f"`--secret <namespace>/<secret>`; entries: {', '.join(names)}",
+            )
+        if ref in names:
+            return specs[names.index(ref)]
+        raise MockyardError(f"no kubeconfigs entry {ref!r}", hint=f"entries: {', '.join(names)}")
+
+    def host_kubeconfig(self, ref: str | None = None) -> Path:
+        """Write the kubeconfig of a `kubeconfigs` entry for use on this machine, from its
+        current topology and the clusters' service-account tokens (docs/topology.md,
+        "Kubeconfigs for the hub"); returns its path."""
+        spec = self.kubeconfig_entry(ref)
+        if self.record() is None:
+            raise MockyardError(f"environment {self.name!r} is not running",
+                                hint="run `mockyard up`")
+        creds = {}
+        for key in dict.fromkeys(spec.contexts.values()):
+            h = self.cluster(key)
+            if not h.kubeconfig.is_file():
+                raise MockyardError(f"no kubeconfig for {key} yet", hint="run `mockyard up`")
+            cred = read_credentials(h.kubectl, current_server(h.kubeconfig))
+            if cred is None:
+                raise MockyardError(f"no service-account token in cluster {key} yet",
+                                    hint="run `mockyard wire`")
+            creds[key] = cred
+        path = self.layout.kubeconfig_dir / host_file_name(spec)
+        write_private(path, build_kubeconfig(spec, creds))
+        return path
 
     def kind_tool(self, profile: Profile) -> KindTool:
         return KindTool(profile.kind, self.layout.tools_dir, self.runner, fetcher=self._fetcher)

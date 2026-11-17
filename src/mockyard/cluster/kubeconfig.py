@@ -5,14 +5,21 @@ In every cluster a `kubeconfigs` entry references, Mockyard creates ServiceAccou
 `kubernetes.io/service-account-token` Secret (this also works on Kubernetes 1.21). It reads the
 token and CA from that Secret and builds a kubeconfig whose clusters, users and contexts are named
 exactly as requested, with servers `https://<node>:6443` (runtime DNS names, which are in the
-API-server certificate). The kubeconfig is stored as a Secret in the hub; never on disk.
+API-server certificate). The kubeconfig is stored as a Secret in the hub.
+
+`mockyard kubeconfig --secret` builds the same document for the host, on demand: the same
+names, CA and service-account tokens, with each cluster's server taken from its host admin
+kubeconfig (`https://127.0.0.1:<port>`, also in the API-server certificate). It is written to
+`.mockyard/<env>/kubeconfig/<namespace>.<secret>.yaml` (mode 0600), never under `share/`.
 """
 
 from __future__ import annotations
 
 import base64
+import os
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import yaml
@@ -83,6 +90,41 @@ def issue_credentials(kubectl: Kubectl, node: str, *, timeout: float = 90.0) -> 
     return ClusterCredentials(
         server=f"https://{node}:{API_PORT}", ca_data=data["ca.crt"], token=token
     )
+
+
+def read_credentials(kubectl: Kubectl, server: str) -> ClusterCredentials | None:
+    """The token and CA of the service account `issue_credentials` created (read only), with
+    `server`; None while wiring has not created them."""
+    secret = kubectl.get_optional("secret", TOKEN_SECRET, namespace=SA_NAMESPACE)
+    data = (secret or {}).get("data") or {}
+    if not data.get("token") or not data.get("ca.crt"):
+        return None
+    token = base64.b64decode(data["token"]).decode()
+    kubectl.runner.redactor.add(token)
+    return ClusterCredentials(server=server, ca_data=data["ca.crt"], token=token)
+
+
+def current_server(kubeconfig: Path) -> str:
+    """The server of a kubeconfig file's current context (a host kubeconfig written by Kind)."""
+    doc = yaml.safe_load(kubeconfig.read_text()) or {}
+    ctx = next(c["context"] for c in doc["contexts"] if c["name"] == doc["current-context"])
+    return next(c["cluster"]["server"] for c in doc["clusters"] if c["name"] == ctx["cluster"])
+
+
+def host_file_name(spec: KubeconfigSpec) -> str:
+    """`<namespace>.<secret>.yaml`: cluster keys have no dot, so never a per-cluster file."""
+    return f"{spec.namespace}.{spec.secret}.yaml"
+
+
+def write_private(path: Path, kubeconfig: Mapping[str, Any]) -> None:
+    """Write `kubeconfig` with mode 0600 (via a temp file, so never readable by others)."""
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        yaml.safe_dump(dict(kubeconfig), f, sort_keys=False)
+    os.chmod(tmp, 0o600)  # an old temp file keeps its mode through O_CREAT
+    os.replace(tmp, path)
 
 
 def build_kubeconfig(

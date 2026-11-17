@@ -181,8 +181,17 @@ def build_parser(argv: Sequence[str] = ()) -> argparse.ArgumentParser:
     from mockyard.cli.dev import add_arguments as _dev_arguments
 
     _dev_arguments(dev)
-    kcfg = sub.add_parser("kubeconfig", parents=[common], help="print a cluster's kubeconfig path")
-    kcfg.add_argument("cluster", help="cluster key from the topology file")
+    kcfg = sub.add_parser(
+        "kubeconfig", parents=[common],
+        help="print a host kubeconfig path: a cluster's, or a kubeconfigs entry's (--secret)",
+        usage="mockyard kubeconfig <cluster> | mockyard kubeconfig --secret [NAMESPACE/SECRET]",
+        description="With a cluster key: that cluster's admin kubeconfig (Kind's context name). "
+        "With --secret: a kubeconfig for this machine with the context names, current context "
+        "and service-account tokens of that kubeconfigs entry, rewritten on each call; the "
+        "entry may be omitted when the topology has only one.")
+    kcfg.add_argument("cluster", nargs="?", help="cluster key from the topology file")
+    kcfg.add_argument("--secret", nargs="?", const="", metavar="NAMESPACE/SECRET",
+                      help="a kubeconfigs entry, by its hub Secret")
     kctl = sub.add_parser(
         "kubectl", parents=[common], help="run kubectl against a cluster: kubectl <cluster> -- ..."
     )
@@ -397,7 +406,19 @@ def cmd_reload(args: argparse.Namespace) -> int:
 
 
 def cmd_kubeconfig(args: argparse.Namespace) -> int:
+    if args.cluster is not None and args.secret is not None:
+        raise MockyardError("give a cluster or --secret, not both",
+                            hint="`mockyard kubeconfig <cluster>` or `mockyard kubeconfig "
+                            "--secret <namespace>/<secret>`")
     env = _environment(args)
+    if args.secret is not None:
+        print(env.host_kubeconfig(args.secret or None))
+        return 0
+    if args.cluster is None:
+        raise MockyardError("give a cluster or --secret",
+                            hint=f"clusters: {', '.join(env.clusters)}; kubeconfigs entries: "
+                            + (", ".join(f"{s.namespace}/{s.secret}"
+                                         for s in env.topology.kubeconfigs) or "none"))
     h = env.cluster(args.cluster)
     if not h.kubeconfig.is_file():
         raise MockyardError(f"no kubeconfig for {args.cluster} yet", hint="run `mockyard up`")

@@ -610,6 +610,16 @@ contexts carry exactly the requested names, with servers `https://<node>:6443` a
 (TLS verification stays on), and stores it under `key` in Secret `<namespace>/<secret>` in the
 hub. Mount that Secret into a pod and use `--context target-a`.
 
+On this machine, `mockyard kubeconfig --secret <namespace>/<secret>` (the entry may be omitted
+when the topology has only one) prints the path of the same kubeconfig for local tools: the
+entry's context, cluster and user names and `current-context`, the cluster CA and the same
+service-account tokens, so kubectl or an IDE sees what the pod sees; only each server is the
+host address of that cluster's admin kubeconfig (`https://127.0.0.1:<port>`, which is in the
+API-server certificate, so TLS verification stays on). The file is rewritten from the current
+topology and the clusters' token Secrets on every call (it never lags behind a `wire`; until
+`wire` has run, the error says so), to `.mockyard/<env>/kubeconfig/<namespace>.<secret>.yaml`
+with mode 0600, and `down` deletes it.
+
 ## Exposed hub services
 
 A NodePort cannot point at another Service, and Mockyard does not edit your Service. For each
@@ -648,6 +658,8 @@ receiving service cannot tell which cluster called it from the address.
   env.json                  registry: topology hash, clusters, node IPs, subnets, tool versions
   kind/<cluster>.yaml       generated Kind configs
   kubeconfig/<cluster>.yaml host-usable admin kubeconfigs (`mockyard kubeconfig <cluster>`)
+  kubeconfig/<ns>.<secret>.yaml  a kubeconfigs entry for the host, written by
+                            `mockyard kubeconfig --secret <ns>/<secret>`
   share/config/             mounted at /mockyard/share/config in the hub node
   share/state/              mounted at /mockyard/share/state in the hub node
   registry/                 the registry proxy's folder, mounted at /registry in it:
@@ -679,6 +691,7 @@ Pods see host changes under `share/` but inotify does not fire for them: poll.
 | `mockyard doctor [--json] [--offline] [--export-ca FILE] [--no-network]` | The topology check (one `topology` line per problem), then runtime, memory budget (0.7 GiB per cluster plus about 0.3 GiB per Istio and 0.1 GiB per Rollouts install), inotify limits, workspace visible in the VM, kubectl and helm versions, Kind binary checksums; curl and its trust source, TLS interception (CA exported when detected), the hosts the artifacts come from, and offline whether the cache holds them (docs/offline.md). |
 | `mockyard mock ...` | Project mocks (see the mock guide). |
 | `mockyard kubeconfig <cluster>` | Prints the host kubeconfig path. |
+| `mockyard kubeconfig --secret [<ns>/<secret>]` | Writes a host kubeconfig with a `kubeconfigs` entry's context names and tokens ([Kubeconfigs for the hub](#kubeconfigs-for-the-hub)) and prints its path. |
 | `mockyard kubectl <cluster> -- <args>` | Runs kubectl against that cluster. |
 | `mockyard config push [--no-reconcile]` | Mirrors `emulators.config` into `share/config` and asks control to reconcile now. |
 

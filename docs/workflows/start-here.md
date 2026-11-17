@@ -46,6 +46,7 @@ Run them from the folder that holds `mockyard.yaml` (or pass `-f <file>`). Each 
 | `mockyard reload <workload>` | runs the current local build of a workload's image | exit 0, `... Ready in <s>s` |
 | `mockyard dev <name> -n <ns> -- <command>` | runs a Deployment's process on this machine; Ctrl-C restores it | `... is served from this laptop, taken over in <s>s` |
 | `mockyard kubectl <cluster> -- <args>` | kubectl against one cluster (cluster = key under `clusters:`) | |
+| `mockyard kubeconfig --secret [<ns>/<secret>]` | prints a kubeconfig for local tools with a `kubeconfigs` entry's own context names and tokens (`kubectl --kubeconfig <path> --context target-a ...`) | a path under `.mockyard/<env>/kubeconfig/` |
 | `mockyard mock check <name>` | validates a project mock in under a second | exit 0 |
 | `mockyard mock stop` | stops a host started with `mockyard mock run` (no `kill` needed) | exit 0, `stopped the mock host at ...` |
 
