@@ -2,7 +2,10 @@
 
 Seed trees and seed bundles live under ``config/ghes/`` and are referenced relative to it
 (``seed: repos/acme/app`` is ``config/ghes/repos/acme/app/``; ``seed_bundle: app.bundle`` is
-``config/ghes/app.bundle``).
+``config/ghes/app.bundle``). A repository with ``source:`` (a real git repository, with
+``refs:`` patterns) is seeded from the bundle Mockyard writes to
+``config/ghes/source-bundles/<owner>/<name>.bundle`` (:func:`source_bundle_rel`) from the lock
+and the fetch cache (docs/ghes.md, "Seeding from a source repository").
 """
 
 from __future__ import annotations
@@ -10,6 +13,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 import yaml
 from pydantic import (
@@ -79,6 +83,71 @@ class Organization(_Model):
         return v
 
 
+SOURCE_BUNDLE_DIR = "source-bundles"
+"""Under ``config/ghes/``: the generated bundles of ``source:`` repositories."""
+
+
+def source_bundle_rel(owner: str, name: str) -> str:
+    """Path of a ``source:`` repository's generated bundle, relative to ``config/ghes/``."""
+    return f"{SOURCE_BUNDLE_DIR}/{owner}/{name}.bundle"
+
+
+def is_remote_source(source: str) -> bool:
+    """A URL (``https://...``, ``ssh://...``, ``file://...``) or git's scp-like form
+    (``[user@]host:path``, no slash before the first colon); anything else is a local path."""
+    if "://" in source:
+        return True
+    head, sep, _ = source.partition(":")
+    return bool(sep) and "/" not in head and len(head) > 1
+
+
+def resolve_source(source: str, base_dir: Path) -> str:
+    """The location git is given: a remote source as written; a local path made absolute
+    (``~`` expanded, relative to ``base_dir``, the folder holding ``ghes.yaml``)."""
+    if is_remote_source(source):
+        return source
+    path = Path(source).expanduser()
+    return str((path if path.is_absolute() else base_dir / path).resolve())
+
+
+def _compile(pattern: str, where: str) -> re.Pattern[str]:
+    try:
+        return re.compile(pattern)
+    except re.error as exc:
+        raise ValueError(f"invalid regular expression {pattern!r} in {where}: {exc}") from None
+
+
+class RefPatterns(_Model):
+    """Which refs of a ``source:`` repository exist in the emulator: Python regular
+    expressions, each matched against the whole short name (``main``, ``release/1.x``,
+    ``v1.2.0``; no ``refs/heads/`` or ``refs/tags/`` prefix)."""
+
+    branches: list[str] = Field(min_length=1)
+    tags: list[str] = Field(default_factory=list)
+    unpinned: list[str] = Field(default_factory=list)
+    """Branches (also matched by ``branches``) that follow the source's tip at fetch time."""
+
+    @model_validator(mode="after")
+    def _patterns(self) -> RefPatterns:
+        for key in ("branches", "tags", "unpinned"):
+            for p in getattr(self, key):
+                _compile(p, f"refs.{key}")
+        return self
+
+    @staticmethod
+    def _match(patterns: list[str], name: str) -> bool:
+        return any(re.fullmatch(p, name) for p in patterns)
+
+    def branch(self, name: str) -> bool:
+        return self._match(self.branches, name)
+
+    def tag(self, name: str) -> bool:
+        return self._match(self.tags, name)
+
+    def is_unpinned(self, name: str) -> bool:
+        return self._match(self.unpinned, name)
+
+
 class Repository(_Model):
     owner: str
     name: str
@@ -92,6 +161,11 @@ class Repository(_Model):
     """Directory under ``config/ghes/`` whose files become the initial commit."""
     seed_bundle: str | None = None
     """A ``git bundle`` file under ``config/ghes/``: its branches and tags, with history."""
+    source: str | None = None
+    """A git repository (URL, or a local path relative to the folder holding ``ghes.yaml``)
+    whose ``refs`` are locked, fetched by the host and seeded from a generated bundle."""
+    refs: RefPatterns | None = None
+    """With ``source``: the branches and tags (regular expressions) taken from it."""
     seed_message: str = "Initial commit"
     branches: list[str] = Field(default_factory=list)
     """Extra branches created at the seed commit."""
@@ -114,13 +188,33 @@ class Repository(_Model):
             raise ValueError(f"{info.field_name} must be a relative path inside config/ghes/")
         return v
 
+    @field_validator("source")
+    @classmethod
+    def _source(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        if not v.strip() or v != v.strip() or v.startswith("-") or "\n" in v:
+            raise ValueError(f"invalid source {v!r}")
+        if "://" in v:
+            try:
+                parts = urlsplit(v)
+                password = parts.password
+            except ValueError as exc:
+                raise ValueError(f"invalid source URL: {exc}") from None
+            if password is not None:
+                raise ValueError(
+                    "source must not embed a password (user:password@...): leave credentials "
+                    "to git's own credential helpers or SSH keys"
+                )
+        return v
+
     @model_validator(mode="after")
     def _visibility(self) -> Repository:
         if self.visibility is None:
             self.visibility = "private" if self.private else "public"
         self.private = self.visibility != "public"
+        name = f"repository {self.owner}/{self.name}"
         if self.seed_bundle is not None:
-            name = f"repository {self.owner}/{self.name}"
             if self.seed is not None:
                 raise ValueError(f"{name}: seed and seed_bundle are mutually exclusive")
             for key in ("seed_message", "branches"):
@@ -129,6 +223,23 @@ class Repository(_Model):
                         f"{name}: {key} cannot be used with seed_bundle (the bundle defines "
                         "the commits and refs)"
                     )
+        if self.refs is not None and self.source is None:
+            raise ValueError(f"{name}: refs needs source")
+        if self.source is not None:
+            if self.seed is not None or self.seed_bundle is not None:
+                raise ValueError(f"{name}: source cannot be combined with seed or seed_bundle")
+            for key in ("seed_message", "branches"):
+                if key in self.model_fields_set:
+                    raise ValueError(
+                        f"{name}: {key} cannot be used with source (refs selects the branches)"
+                    )
+            if self.refs is None:
+                raise ValueError(f"{name}: source needs refs (at least one branch pattern)")
+            if not self.refs.branch(self.default_branch):
+                raise ValueError(
+                    f"{name}: default_branch {self.default_branch!r} is not matched by any "
+                    f"refs.branches pattern ({', '.join(self.refs.branches)})"
+                )
         return self
 
 

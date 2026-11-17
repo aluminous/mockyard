@@ -255,7 +255,8 @@ def _check_environment(env: Any, report: TopologyReport) -> None:
     _check_mocks(topo, add)
     if env.emulators_enabled:
         prepare_share(env.layout)
-        if not attempt("emulators.config", env.sync_emulator_config):
+        if not attempt("emulators.config",
+                       lambda: env.sync_emulator_config(fetch_sources=False)):
             return  # the plan below reads the synced folder
         if not attempt("emulators.config", env.emulator_plan):
             return

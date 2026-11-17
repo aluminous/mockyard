@@ -21,8 +21,10 @@ from mockyard.cluster.inventory import (
     drift,
     resolve_with_lock,
 )
+from mockyard.core import timing
 from mockyard.core.errors import MockyardError
 from mockyard.fetch.bundle import BundleReport, export_bundle, import_bundle
+from mockyard.fetch.gitsource import LockedGitRepo
 from mockyard.fetch.lock import Lock, LockedDerived, LockReport, fetch_lock, save_lock, update_lock
 
 if TYPE_CHECKING:
@@ -81,6 +83,9 @@ def update_topology_lock(env: Environment, *, platforms: Sequence[str],
     base = resolve_with_lock(inv.lock, None if refresh else env.lock)
     base = Lock(images=base.images, files=base.files)
     new, report = update_lock(base, env.client, platforms=list(platforms), refresh=refresh)
+    with timing.span("git sources"):
+        git = resolve_git_sources(env, inv.lock.git, report)
+    new = new.model_copy(update={"git": git})
     t0 = time.monotonic()
     if derived and inv.recipes:
         from mockyard.fetch.recipes import BuildContext, build
@@ -95,7 +100,7 @@ def update_topology_lock(env: Environment, *, platforms: Sequence[str],
                                               manifest_digest=built.manifest_digest))
                 report.changed.append(f"derived {recipe} {p}: {built.name} "
                                       f"{built.manifest_digest}")
-        new = Lock(images=new.images, files=new.files, derived=recorded)
+        new = Lock(images=new.images, files=new.files, derived=recorded, git=new.git)
     target = path or env.lock_path
     if target is None:
         raise MockyardError("no lock path: pass --lock or a topology file")
@@ -103,6 +108,33 @@ def update_topology_lock(env: Environment, *, platforms: Sequence[str],
     env.lock = new
     env._inventory = None
     return LockUpdate(new, report, inv, target, time.monotonic() - t0)
+
+
+def resolve_git_sources(env: Environment, wanted: Sequence[LockedGitRepo],
+                        report: LockReport) -> list[LockedGitRepo]:
+    """Resolve every GHES `source:` repository's patterns against its source (always: the
+    lock follows the source's refs as they are at `lock update`)."""
+    from mockyard.cluster import ghes_sources
+    from mockyard.fetch.gitsource import changes, resolve
+
+    folder = ghes_sources.config_dir(env)
+    repos = {f"{r.owner}/{r.name}".lower(): r for r in ghes_sources.source_repos(folder)}
+    out = []
+    for want in wanted:
+        rc = repos[want.repository.lower()]
+        assert folder is not None
+        old = env.lock.git_repo(want.repository) if env.lock is not None else None
+        if env.offline:
+            if old is not None and old.resolved and old.same_request(want):
+                out.append(old)
+                continue
+            raise MockyardError(f"offline: cannot resolve the refs of {want.label} "
+                                f"({want.source})", hint="run `mockyard lock update` online")
+        new = resolve(want, ghes_sources.location(rc, folder), default_branch=rc.default_branch)
+        report.changed.extend(changes(old if old is not None and old.same_request(want)
+                                      else None, new))
+        out.append(new)
+    return out
 
 
 def require_lock(env: Environment) -> Lock:
@@ -139,6 +171,10 @@ def export_topology_bundle(env: Environment, out: Path, *, platforms: Sequence[s
     fetched = fetch_lock(lock, env.client, platforms=list(platforms), hosts=list(hosts))
     if fetched.problems:
         raise MockyardError("could not fetch: " + "; ".join(fetched.problems[:5]))
+    from mockyard.cluster import ghes_sources
+
+    with timing.span("git sources"):
+        ghes_sources.ensure(env)
     report = export_bundle(lock, env.fetcher.cache, out, platforms=list(platforms),
                            hosts=list(hosts))
     return ExportResult(report, fetched, inv)
@@ -172,5 +208,5 @@ def verify_topology_bundle(env: Environment, path: Path, *, platforms: Sequence[
     items = drift(inv, lock, bundle_platforms=report.platforms,
                   bundle_hosts=report.host_platforms or None,
                   expected_derived=expected_derived(env, lock), present=report.digests,
-                  manifests=report.small_json)
+                  manifests=report.small_json, git_index=report.git_index)
     return VerifyResult(report, items, inv)

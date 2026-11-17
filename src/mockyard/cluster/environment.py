@@ -292,12 +292,12 @@ class Environment(
 
     def _up(self) -> UpResult:
         start = time.monotonic()
+        if self.bundle is not None:  # first: the config sync reads git sources from it
+            with timing.span("bundle import", bundle=str(self.bundle)):
+                self.import_bundle(self.bundle)
         with timing.span("config sync"):
             prepare_share(self.layout)
             self.sync_emulator_config()
-        if self.bundle is not None:
-            with timing.span("bundle import", bundle=str(self.bundle)):
-                self.import_bundle(self.bundle)
         with timing.span("existing state"):
             self.check_components()
             state = self._existing_state()  # refuses a changed or broken environment first

@@ -159,6 +159,16 @@ def build_parser(argv: Sequence[str] = ()) -> argparse.ArgumentParser:
         help="sync emulators.config into share/config and reconcile",
     )
     push.add_argument("--no-reconcile", action="store_true", help="only copy; let the pod poll")
+    export = cfg_sub.add_parser(
+        "export", parents=[common],
+        help="write emulators.config plus the generated GHES source bundles into a folder "
+        "(for `mockyard serve` and the local test backend)",
+    )
+    export.add_argument("-o", "--out", type=Path, required=True,
+                        help="a new or empty folder (or one an earlier export wrote)")
+    export.add_argument("--offline", action="store_true", default=None,
+                        help="use only the cache (no git fetch)")
+    export.add_argument("--json", action="store_true", help="machine-readable output")
     rel = sub.add_parser(
         "reload", parents=[common],
         help="run the current local build of a workload's image (rolls it out, waits Ready)")
@@ -373,6 +383,17 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
 
 def cmd_config(args: argparse.Namespace) -> int:
+    if args.config_command == "export":
+        env = Environment.load(args.file, workspace=args.workspace, offline=args.offline)
+        res = env.export_config(args.out)
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            state = "changed" if res["changed"] else "unchanged"
+            print(f"config {state}: {res['source']} -> {res['dest']}")
+            for g in res["generated"]:
+                print(f"  generated {g}")
+        return 0
     env = _environment(args)
     result = _timed_command(args, env, lambda: env.push_config(reconcile=not args.no_reconcile))
     failed = None

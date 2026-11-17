@@ -34,19 +34,50 @@ class _Section:
     status: dict[str, Any] | None = None
 
 
+LARGE_FILE = 1 << 20
+"""Files from this size on are hashed once per (size, mtime_ns, inode, device), not per poll."""
+
+_digests: dict[str, tuple[tuple[int, int, int, int], bytes]] = {}
+_digests_lock = threading.Lock()
+
+
+def _file_part(file: Path) -> bytes:
+    """What a file contributes to :func:`content_hash`: its bytes, or for a large file the
+    sha256 of its bytes, re-read only when its size, mtime, inode or device changed (a file
+    replaced by rename always gets a new inode). Small files are always read in full."""
+    st = file.stat()
+    if st.st_size < LARGE_FILE:
+        return file.read_bytes()
+    key = str(file.resolve())
+    stamp = (st.st_size, st.st_mtime_ns, st.st_ino, st.st_dev)
+    with _digests_lock:
+        hit = _digests.get(key)
+    if hit is not None and hit[0] == stamp:
+        return hit[1]
+    h = hashlib.sha256()
+    with file.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    part = b"sha256:" + h.hexdigest().encode()
+    with _digests_lock:
+        _digests[key] = (stamp, part)
+    return part
+
+
 def content_hash(path: Path) -> str:
-    """sha256 over a file, or over a directory's non-hidden files (relative path + bytes)."""
+    """sha256 over a file, or over a directory's non-hidden files (relative path + bytes;
+    for files of ``LARGE_FILE`` bytes or more, their cached sha256 instead of the bytes)."""
     if not path.exists():
         return "absent"
     h = hashlib.sha256()
     if path.is_file():
-        h.update(b"file\0" + path.read_bytes())
+        h.update(b"file\0" + _file_part(path))
         return h.hexdigest()
     for file in sorted(p for p in path.rglob("*") if p.is_file()):
         rel = file.relative_to(path)
         if any(part.startswith(".") for part in rel.parts):
             continue
-        h.update(rel.as_posix().encode() + b"\0" + file.read_bytes() + b"\0")
+        h.update(rel.as_posix().encode() + b"\0" + _file_part(file) + b"\0")
     return h.hexdigest()
 
 

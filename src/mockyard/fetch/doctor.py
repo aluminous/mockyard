@@ -366,7 +366,24 @@ def hosts_for_lock(lock: Lock, client: RegistryClient, platform: str) -> dict[st
                 note(h, "file download" if i == 0 else f"redirect for {host}", True)
         except FetchError as e:
             note(host, "file download", False, e.message.splitlines()[0])
+    for g in lock.git:
+        host = git_source_host(g.source)
+        if host is not None:  # not probed: `git ls-remote <source>` checks it with credentials
+            note(host, "git source", True)
     return {k: {**v, "roles": sorted(v["roles"])} for k, v in sorted(hosts.items())}
+
+
+def git_source_host(source: str) -> str | None:
+    """The host of a remote git source (URL or scp-like `[user@]host:path`); None for a
+    local path or a `file://` URL."""
+    from mockyard.ghes.config import is_remote_source
+
+    if not is_remote_source(source):
+        return None
+    if "://" in source:
+        parts = urlsplit(source)
+        return None if parts.scheme == "file" else parts.hostname
+    return source.split(":", 1)[0].rsplit("@", 1)[-1] or None
 
 
 def _redirect_hosts(fetcher: Fetcher, url: str, credentials: Any,

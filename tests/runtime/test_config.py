@@ -64,3 +64,49 @@ def test_reconcile_applies_rejects_and_reports(tmp_path: Path, journal: Journal)
         and doc["generation"] == "2"
         and doc["sections"]["templates"]["status"] == "applied"
     )
+
+
+def test_content_hash_large_files_are_hashed_once_per_stat(tmp_path: Path, monkeypatch) -> None:
+    import os
+
+    from mockyard.runtime import config as cfg
+
+    monkeypatch.setattr(cfg, "LARGE_FILE", 1024)
+    monkeypatch.setattr(cfg, "_digests", {})
+    seeds = tmp_path / "ghes"
+    seeds.mkdir()
+    big = seeds / "big.bundle"
+    big.write_bytes(b"a" * 4096)
+    small = seeds / "small.txt"
+    small.write_bytes(b"x")
+    opened: list[str] = []
+    real_open = Path.open
+
+    def spy(self: Path, *a: Any, **kw: Any) -> Any:
+        if (a[0] if a else kw.get("mode", "r")) == "rb":
+            opened.append(self.name)  # reads only (write_bytes opens too)
+        return real_open(self, *a, **kw)
+
+    monkeypatch.setattr(Path, "open", spy)
+    first = cfg.content_hash(seeds)
+    assert opened.count("big.bundle") == 1
+    assert cfg.content_hash(seeds) == first and opened.count("big.bundle") == 1  # cached
+    # Small files are always read in full: an in-place edit with the same size and mtime is
+    # still seen.
+    st = small.stat()
+    small.write_bytes(b"y")
+    os.utime(small, ns=(st.st_atime_ns, st.st_mtime_ns))
+    second = cfg.content_hash(seeds)
+    assert second != first
+    # A large file replaced by rename (how config sync writes) is re-read: new inode.
+    tmp = seeds / ".big.tmp"
+    tmp.write_bytes(b"b" * 4096)
+    os.replace(tmp, big)
+    third = cfg.content_hash(seeds)
+    assert third != second and opened.count("big.bundle") == 2
+    # Same for a size change in place.
+    big.write_bytes(b"b" * 4097)
+    assert cfg.content_hash(seeds) != third and opened.count("big.bundle") == 3
+    # A single large file (a section that is a file) uses the same cache.
+    assert cfg.content_hash(big) == cfg.content_hash(big)
+    assert opened.count("big.bundle") == 3

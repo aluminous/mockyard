@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -306,14 +307,19 @@ def _files(root: Path) -> dict[str, Path]:
 
 
 def sync_config(
-    source: Path | None, dest: Path, generated: Mapping[str, str] | None = None
+    source: Path | None, dest: Path, generated: Mapping[str, str | Path] | None = None
 ) -> bool:
     """Mirror `source` into `dest` (copy changed files, delete removed ones), add the
-    `generated` files (relative path -> text; written by Mockyard from the topology, never
-    present in `source`), then bump `dest/.generation` so the pod's poll applies it. Returns
-    True if anything changed."""
+    `generated` files (relative path -> text, or a file to copy, e.g. a cached git bundle;
+    written by Mockyard, never present in `source`), then bump `dest/.generation` so the pod's
+    poll applies it. Returns True if anything changed."""
     dest.mkdir(parents=True, exist_ok=True)
     want: dict[str, Path | str] = dict(_files(source)) if source is not None else {}
+    if source is not None:
+        # A generated path must not exist as a file or folder in the consumer's folder.
+        for rel in generated or {}:
+            if (source / rel).exists() and rel not in want:
+                want[rel] = source / rel
     clash = sorted(set(want) & set(generated or {}))
     if clash:
         raise MockyardError(
@@ -326,12 +332,14 @@ def sync_config(
     changed = False
     for rel, src in want.items():
         dst = dest / rel
-        data = src.encode() if isinstance(src, str) else src.read_bytes()
-        if rel in have and dst.read_bytes() == data:
+        if rel in have and _same(src, dst):
             continue
         dst.parent.mkdir(parents=True, exist_ok=True)
         tmp = dst.with_name(f".{dst.name}.tmp")
-        tmp.write_bytes(data)
+        if isinstance(src, str):
+            tmp.write_bytes(src.encode())
+        else:
+            shutil.copyfile(src, tmp)
         os.replace(tmp, dst)
         changed = True
     for rel in set(have) - set(want):
@@ -344,6 +352,20 @@ def sync_config(
     if changed or not gen.exists():
         gen.write_text(f"{time.time_ns()}\n")
     return changed
+
+
+def _same(src: Path | str, dst: Path) -> bool:
+    if isinstance(src, str):
+        return dst.read_bytes() == src.encode()
+    if src.stat().st_size != dst.stat().st_size:
+        return False
+    with src.open("rb") as a, dst.open("rb") as b:
+        while True:
+            x, y = a.read(1 << 20), b.read(1 << 20)
+            if x != y:
+                return False
+            if not x:
+                return True
 
 
 # -- health ----------------------------------------------------------------------------------

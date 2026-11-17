@@ -224,7 +224,10 @@ out like the cluster share: `<workspace>/share/config` (a copy of `--mockyard-co
 session start), `<workspace>/share/state`, `<workspace>/data` (journal, bare repositories),
 `<workspace>/serve.log` (the structured log: look here when startup fails; the error shows its
 tail) and `endpoints.json`. The mocks directory is used in place, so edits hot-reload. Startup
-waits until control's `/healthz` is ok (60 s limit).
+waits until control's `/healthz` is ok (60 s limit). A GHES repository with `source:` needs
+the bundle that `mockyard config export -f <topology> -o <folder>` writes: pass that folder as
+`--mockyard-config` (the local backend has no lock or fetch cache of its own; the cluster
+backend prepares it itself).
 
 **Attach backend.** Uses a running stack: nothing is started or stopped, URLs and the state
 directory come from `GET /__admin/info` (the state directory only if it exists on this machine;

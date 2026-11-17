@@ -25,6 +25,9 @@ next to it (the environment may be running or not).
 | `kubeconfigs`, `expose`, `hub_setup`, `target_setup`, `spinnaker`, `egress` | `mockyard wire` |
 | `images`, `emulators`, `jenkins` | `mockyard up` |
 | files in the `emulators.config` folder (`ghes.yaml`, `spinnaker/`) | `mockyard config push` |
+| a GHES repository's `source:` or `refs:` in `ghes.yaml` (add, change, remove) | `mockyard lock update`, then `mockyard config push` (`config push` alone fails: `... other refs patterns than ghes.yaml has now`) |
+| the source's refs changed upstream (new tag, moved branch) and the environment should follow | `mockyard lock update`, then `mockyard config push` (a new baseline: the emulator is reset) |
+| an unpinned branch (`refs.unpinned`) should take the source's new tip | `mockyard fetch`, then `mockyard config push` |
 | `clusters` (add, remove, rename, reorder, `profile`, `roles`, `components`), `mounts`, `runtime`, `istio` | `mockyard down`, then `mockyard up` (recreate) |
 | `name` (the environment's name) | `mockyard down` **before** the edit (it finds the environment by its name), then edit, then `mockyard up` |
 | `app` | nothing: it is read by the tests |

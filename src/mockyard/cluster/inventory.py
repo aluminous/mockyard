@@ -11,7 +11,9 @@ drift. `build_inventory(env, ...)` lists:
 * the image the registry proxy runs (the pinned Python base image, the emulator image's base);
 * the recipe inputs of the derived images the topology enables: the emulator image (Python
   base, kubectl, kustomize, every wheel `uv.lock` selects for the platform) and Jenkins (base
-  image and plugins).
+  image and plugins);
+* every GHES `source:` repository of the emulator config (`git` entries: source and refs
+  patterns; `lock update` resolves them to object ids, docs/fetch.md "Git sources").
 
 Local images (`images:` entries with `local:`) are never part of it: they come from the host
 runtime's image store, so they are not locked, fetched or bundled.
@@ -38,6 +40,7 @@ from mockyard.cluster.kind import kind_url
 from mockyard.cluster.profiles import platform_key
 from mockyard.core.errors import MockyardError
 from mockyard.fetch.cache import Cache
+from mockyard.fetch.gitsource import cached_bundle
 from mockyard.fetch.lock import Lock, LockedFile, LockedImage, file_wanted
 from mockyard.fetch.oci import select_platform
 
@@ -64,12 +67,15 @@ class Inventory:
     """Artifact label -> what needs it (`cluster main: argo-rollouts`)."""
 
     def labels(self) -> list[str]:
-        return [image_label(i) for i in self.lock.images] + [f.label for f in self.lock.files]
+        return ([image_label(i) for i in self.lock.images] + [f.label for f in self.lock.files]
+                + [g.label for g in self.lock.git])
 
     def counts(self) -> dict[str, int]:
         out: dict[str, int] = {"images": len(self.lock.images)}
         for f in self.lock.files:
             out[f.purpose] = out.get(f.purpose, 0) + 1
+        if self.lock.git:
+            out["git"] = len(self.lock.git)
         return out
 
 
@@ -167,9 +173,17 @@ def build_inventory(
         on_plats = image_plats.get(name, set(plats))
         if on_plats != set(plats):
             img.only_platforms = sorted(on_plats)
+    git = []
+    if env.emulators_enabled:
+        from mockyard.cluster import ghes_sources
+
+        git = ghes_sources.wanted_entries(ghes_sources.config_dir(env))
+        for g in git:
+            _note(used_by, g.label, "emulators: ghes source repository")
     # Images listed twice (once by tag, once pinned) keep the pin.
     lock = Lock(images=sorted(images.values(), key=lambda i: i.ref),
-                files=sorted(files.values(), key=lambda f: (f.purpose, f.name, f.key()[1])))
+                files=sorted(files.values(), key=lambda f: (f.purpose, f.name, f.key()[1])),
+                git=git)
     return Inventory(plats, host_list, lock, recipes, used_by)
 
 
@@ -188,7 +202,12 @@ def resolve_with_lock(inv: Lock, lock: Lock | None) -> Lock:
                 "only_platforms": img.only_platforms}))
         else:
             images.append(img)
-    return Lock(images=images, files=inv.files, derived=lock.derived)
+    git = []
+    for g in inv.git:
+        locked = lock.git_repo(g.repository)
+        git.append(locked.model_copy(deep=True) if locked is not None and locked.resolved
+                   and locked.same_request(g) else g)
+    return Lock(images=images, files=inv.files, derived=lock.derived, git=git)
 
 
 @dataclass
@@ -246,6 +265,12 @@ def missing_from_cache(lock: Lock, cache: Cache, *, platforms: Sequence[str],
             out.append(Missing(f.label, "no sha256 pinned"))
         elif not cache.has(f.digest):
             out.append(Missing(f.label, f"sha256:{f.sha256[:12]}... not in the cache"))
+    for g in lock.git:
+        if not g.resolved:
+            out.append(Missing(g.label, "not in the lock (or ghes.yaml changed its source or "
+                                        "refs): run `mockyard lock update -f <topology>`"))
+        elif cached_bundle(g, cache) is None:
+            out.append(Missing(g.label, f"not fetched from {g.source}"))
     return out
 
 
@@ -266,7 +291,8 @@ class Drift:
 def drift(inv: Inventory, lock: Lock, *, bundle_platforms: Sequence[str] | None = None,
           bundle_hosts: Sequence[str] | None = None, expected_derived: dict[str, str] |
           None = None, present: set[str] | None = None,
-          manifests: dict[str, Any] | None = None) -> list[Drift]:
+          manifests: dict[str, Any] | None = None,
+          git_index: dict[str, str] | None = None) -> list[Drift]:
     """Compare what a topology needs (`inv`) with what a lock/bundle provides.
 
     `missing`/`stale` make a bundle insufficient; `changed` (a derived image whose inputs
@@ -321,6 +347,17 @@ def drift(inv: Inventory, lock: Lock, *, bundle_platforms: Sequence[str] | None 
                                                f"{f.url}"))
         elif present is not None and got.digest and got.digest not in present:
             out.append(Drift("missing", f.label, "listed but its blob is not in the bundle"))
+    for g in inv.lock.git:
+        got = lock.git_repo(g.repository)
+        if got is None or not got.resolved:
+            out.append(Drift("missing", g.label, "not in the bundle"))
+        elif not got.same_request(g):
+            out.append(Drift("stale", g.label, "resolved from another source or other refs "
+                                               "patterns than ghes.yaml has now"))
+        elif git_index is not None and (
+                got.state_key() not in git_index
+                or (present is not None and git_index[got.state_key()] not in present)):
+            out.append(Drift("missing", g.label, "locked but its git bundle is not in the bundle"))
     for recipe in inv.recipes:
         for p in inv.platforms:
             d = lock.derived_for(recipe, p)
@@ -342,6 +379,10 @@ def drift(inv: Inventory, lock: Lock, *, bundle_platforms: Sequence[str] | None 
     for f in lock.files:
         if f.key() not in needed_files and file_wanted(f, inv.platforms, inv.hosts):
             out.append(Drift("extra", f.label, "in the bundle, not needed"))
+    needed_git = {g.repository.lower() for g in inv.lock.git}
+    for g in lock.git:
+        if g.repository.lower() not in needed_git:
+            out.append(Drift("extra", g.label, "in the bundle, not needed"))
     return out
 
 

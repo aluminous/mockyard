@@ -2,7 +2,8 @@
 
 Every byte Mockyard needs from outside (container images, Kind and tool binaries, Helm charts,
 Jenkins plugins, Python wheels) comes through one host-side fetcher built on the **system
-`curl`**. Each artifact is verified against a pinned sha256, stored in a content-addressed
+`curl`**; the one exception is the GHES emulator's `source:` repositories, which the host's
+own `git` fetches into the same cache ("Git sources" below). Each artifact is verified against a pinned sha256, stored in a content-addressed
 cache. Kind nodes get images only from that cache, served by the environment's read-only
 registry proxy, which reads the cache's blobs in place (docs/topology.md, "Images and the
 registry proxy"); they never reach a real registry. No
@@ -32,6 +33,11 @@ topology file unless `--lock` is given, and the workspace (cache) is the topolog
 unless `--workspace` is given, as for `up`. `lock update -f` also records the derived images'
 digests; `bundle verify -f` reports what is missing or stale for the topology as it is now.
 This is the workflow for airgapped machines: docs/offline.md.
+
+With `-f`, the commands also cover the GHES `source:` repositories of the topology's
+`emulators.config` (docs/ghes.md, "Seeding from a source repository"): `lock update -f`
+resolves their refs, `fetch -f` fetches them (and moves unpinned branches to the source's
+tip), `lock verify -f` checks their cached bundles, `bundle export -f` / `import` carry them.
 
 All of them accept `--json`, `--cache DIR`, `--workspace DIR`, `--offline`,
 `--auth-file FILE` and `-v`. The default platform is the host's Linux platform
@@ -101,11 +107,18 @@ Default location: `<workspace>/.tools/cache`. Override it with `MOCKYARD_CACHE` 
 ```
 blobs/sha256/<hex>      every verified artifact: manifests, indexes, configs, layers, binaries,
                         wheels, plugins, and the layers/configs/manifests derive.py writes
-index.json              {"urls": {url: digest}, "refs": {image ref: digest}}
+index.json              {"urls": {url: digest}, "refs": {image ref: digest},
+                         "git": {git state key: bundle digest}}
 archives/<key>.tar      image archives (derived; key = manifest digest + platform + names)
 derived/                memo files: layer keys -> digests, base-image path metadata
+git/<key>.git           bare repository per git source location (key: sha256 of the URL or
+                        absolute path, 24 hex): the objects fetched from it, each fetched id
+                        kept by a ref refs/keep/<id>; no gc
 tmp/                    partial downloads (resumed), per-artifact lock files
 ```
+
+`index.json` also has a `git` table: git state key -> digest of the bundle built for it
+(the bundle itself is an ordinary blob under `blobs/`).
 
 - Several `mockyard` processes can share one cache. Each artifact has its own file lock, and
   `index.json` is updated under a lock.
@@ -165,6 +178,20 @@ derived:                        # written by `lock update -f`: what a rebuild mu
   name: localhost/mockyard/emulators:0.0.1-dd974c023588
   platform: linux/arm64
   manifest_digest: sha256:cd893cbd...
+git:                            # written by `lock update -f`: GHES `source:` repositories
+- repository: acme/templates    # owner/name in the emulator
+  source: ../upstream/templates # as in ghes.yaml
+  patterns:                     # the refs patterns it was resolved from
+    branches: [main, release/.*]
+    tags: ['v\d+\.\d+\.\d+']
+    unpinned: [release/.*]
+  branches:                     # branch -> commit
+    main: 3f1c0b1e...
+    release/1.x: 9ad2e471...
+  tags:
+    v1.0.0: {object: 77b0c4a2..., commit: 9ad2e471...}   # annotated: tag object + commit
+    v1.1.0: {object: 3f1c0b1e...}                        # lightweight: the commit
+  unpinned: [release/1.x]       # follow the tip at fetch time; the id above is informational
 ```
 
 An image entry may carry `only_platforms: [linux/amd64]`: it is needed on those node platforms
@@ -184,16 +211,63 @@ distinct entries: their version is part of the entry's key.
 - **`fetch --lock`** puts everything into the cache. It checks that each pinned index still
   points at the pinned platform manifest.
 - **`lock verify`** checks that every artifact is present and re-hashes it (`--quick` checks
-  presence only).
+  presence only); for a git source, that the cache holds its bundle and that the bundle's
+  pinned refs are the locked ids and it has no other refs.
 
 The packaged default lock pins the images from the PoC, the 79 Jenkins plugins resolved for
 2.479.1 (docs/jenkins.md), and kubectl/kustomize and the git `.deb` for both platforms.
+
+## Git sources
+
+The GHES emulator's `source:` repositories (docs/ghes.md) are the one input that is not
+downloaded with curl: the host's own `git` resolves and fetches them, with the user's git
+configuration (credential helpers, `insteadOf`, SSH keys and `core.sshCommand` work as in the
+user's shell). Mockyard adds only: `GIT_TERMINAL_PROMPT=0`, `GIT_SSH_COMMAND="ssh -o
+BatchMode=yes"` when no SSH command is configured, `GIT_LFS_SKIP_SMUDGE=1`,
+`core.hooksPath=/dev/null`, no submodule recursion and no automatic gc/maintenance. It passes
+no credentials and stores none.
+
+- **Resolve** (`lock update -f`): `git ls-remote --heads --tags <source>` (a local path
+  works the same way), filtered by the patterns, gives the lock entry. Git entries are always
+  re-resolved by `lock update`, also without `--refresh`: the lock follows the source's refs
+  as they are when you run it, and the report lists what changed
+  (`git acme/templates: refs/heads/main <old> -> <new>`, `+ refs/tags/v1.2.0`).
+- **State key**: sha256 over the repository name, the source, the pinned refs with their ids
+  and the names of the unpinned branches (not their ids). It names the bundle in the cache.
+- **Fetch** (`ensure_bundle`):
+  1. If the cache index has a bundle for the state key and it is in `blobs/`, that is the
+     result: no git process touches the source. `mockyard fetch -f` refreshes entries with
+     unpinned branches (their tips are looked up again); `up`, `wire`, `config push` and
+     `config export` do not.
+  2. Otherwise the wanted refs are the pinned ones at their locked ids plus, for unpinned
+     branches, the source's current tip (`ls-remote`; a branch that disappeared upstream keeps
+     its locked id, reported).
+  3. Objects already in the source's bare repository under `git/` are not fetched again.
+     Missing ones are fetched **by name** where the source's ref still has the locked id
+     (`git fetch --no-tags <source> +refs/heads/main:refs/incoming/heads/main ...`, full
+     history), and **by id** otherwise (`git fetch <source> <id>`, which works when the server
+     still serves the object: GitHub and git's protocol v2 serve reachable commits).
+  4. A locked object still missing is an error, naming the repository, each ref, its locked id
+     and what the source has now (`refs/heads/main is locked at <a>, the source has <b>`), with
+     the hint to run `mockyard lock update`. Nothing is substituted.
+  5. The bundle is built in a scratch repository that borrows the objects (alternates) and
+     has exactly the wanted refs: `git bundle create <out> --branches --tags`. It goes into
+     `blobs/` like any artifact and the index maps the state key to it. Later runs reuse the
+     same file (byte for byte), so the emulator sees no change until the lock changes.
+- **Offline**: a state the cache does not hold is an error naming the repository
+  (`offline: git acme/templates (source ...) is not in the cache`); for unpinned branches the
+  last fetched state is used.
+- **Reachability** (`doctor`): the hosts of remote sources (`git.example.com` for
+  `git@git.example.com:acme/t.git` or `https://git.example.com/...`) are listed with the role
+  `git source`; they are not probed (check with `git ls-remote <source>`, which also checks
+  your credentials). Local paths and `file://` URLs have no host.
 
 ## Offline bundle
 
 ```
 mockyard-bundle.json   first member: format, version, platforms, host_platforms,
-                       blobs [{digest, size}], urls {url: digest}, refs {image ref: digest}
+                       blobs [{digest, size}], urls {url: digest}, refs {image ref: digest},
+                       git {git state key: bundle digest}
 lock.yaml              the lock the bundle was made from
 blobs/sha256/<hex>     one per blob, sorted; uncompressed tar (layers are already gzip)
 ```
@@ -213,6 +287,8 @@ Every blob is hashed while it is extracted and compared with its name and size. 
 into the cache only after it verified. After an import:
 - `fetch --lock`, `image pull` (by tag too, thanks to `refs`), `lock verify` and both image
   recipes work with `--offline`;
+- the git sources' bundles are found through the `git` table (an offline `up` seeds the
+  GHES emulator from them without the source);
 - a recipe build from a bundle gives the same digest as an online build.
 
 Typical use, for a topology (docs/offline.md):
@@ -377,6 +453,10 @@ linux/arm64 and linux/amd64.
 - **Reproducibility** holds on one machine and Python build. Gzip output depends on the zlib
   version, so another machine may produce different layer digests for the same inputs. The
   pinned inputs are still identical.
+- **Git sources**: no shallow or depth-limited history, no commits that no named ref reaches,
+  no LFS content, no submodules; without `-f`, `fetch --lock` skips git entries (their
+  relative paths and patterns come from the topology's `ghes.yaml`). Cache garbage collection
+  does not exist for `git/` either.
 - **Not supported:**
   - zstd layers (pulling works, deriving from them does not), and schema-1 manifests;
   - foreign or non-distributable layers;

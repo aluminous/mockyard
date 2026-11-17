@@ -384,6 +384,9 @@ def static_hosts(lock: object, env: object) -> list[str]:
     for img in lock.images:
         hosts.append(client.endpoint_host(parse_reference(img.ref)))
     hosts += [urlsplit(f.url).hostname or "?" for f in lock.files]
+    from mockyard.fetch.doctor import git_source_host
+
+    hosts += [h for g in lock.git if (h := git_source_host(g.source))]
     for h in list(hosts):
         hosts += KNOWN_REDIRECTS.get(h, [])
     return sorted(dict.fromkeys(hosts))

@@ -16,6 +16,14 @@ files:
     purpose: tool                     # see FILE_PURPOSES
     platform: linux/arm64             # omitted when platform-independent
     version: v1.31.14
+git:                                  # GHES `source:` repositories (docs/fetch.md, "Git sources")
+  - repository: acme/templates
+    source: git@git.example.com:acme/templates.git
+    patterns: {branches: [main, 'release/.*'], tags: ['v\\d+'], unpinned: ['release/.*']}
+    branches: {main: 1f0c..., release/2.x: 77aa...}
+    tags:
+      v1: {object: 9e21..., commit: 1f0c...}   # annotated: the tag object and its commit
+    unpinned: [release/2.x]
 ```
 
 `update_lock` pins what is not pinned yet (tags to digests, platforms to manifest digests,
@@ -38,6 +46,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 from mockyard.fetch.cache import Cache, normalize_digest, sha256_file
 from mockyard.fetch.errors import FetchError
+from mockyard.fetch.gitsource import LockedGitRepo, cached_bundle, verify_entry
 from mockyard.fetch.oci import RegistryClient, parse_platform, parse_reference
 
 FILE_PURPOSES = (
@@ -188,6 +197,8 @@ class Lock(BaseModel):
     images: list[LockedImage] = Field(default_factory=list)
     files: list[LockedFile] = Field(default_factory=list)
     derived: list[LockedDerived] = Field(default_factory=list)
+    git: list[LockedGitRepo] = Field(default_factory=list)
+    """GHES repositories seeded from a real git repository (`source:` in ghes.yaml)."""
 
     @field_validator("version")
     @classmethod
@@ -203,6 +214,10 @@ class Lock(BaseModel):
         tagged = parse_reference(ref).tagged
         return next((i for i in self.images if i.ref == tagged), None)
 
+    def git_repo(self, repository: str) -> LockedGitRepo | None:
+        key = repository.lower()
+        return next((g for g in self.git if g.repository.lower() == key), None)
+
     def derived_for(self, recipe: str, platform: str) -> LockedDerived | None:
         return next((d for d in self.derived if d.recipe == recipe and d.platform == platform),
                     None)
@@ -215,7 +230,9 @@ class Lock(BaseModel):
         images = self.images + [i for i in other.images if i.ref not in refs]
         files = self.files + [f for f in other.files if f.key() not in keys]
         derived = self.derived + [d for d in other.derived if (d.recipe, d.platform) not in dkeys]
-        return Lock(images=images, files=files, derived=derived)
+        repos = {g.repository.lower() for g in self.git}
+        git = self.git + [g for g in other.git if g.repository.lower() not in repos]
+        return Lock(images=images, files=files, derived=derived, git=git)
 
 
 def load_lock(path: Path) -> Lock:
@@ -247,6 +264,9 @@ def dump_lock(lock: Lock) -> str:
     for f in sorted(lock.files, key=lambda x: (x.purpose, x.name, x.platform or "",
                                                x.host_platform or "")):
         data["files"].append(f.model_dump(exclude_none=True, exclude_defaults=True))
+    if lock.git:
+        data["git"] = [g.model_dump(exclude_none=True) for g in
+                       sorted(lock.git, key=lambda g: g.repository.lower())]
     return yaml.safe_dump(data, sort_keys=False, default_flow_style=False, width=200)
 
 
@@ -332,7 +352,7 @@ def update_lock(
             new_f.size = path.stat().st_size
             report.changed.append(f"{f.name}: sha256 {new_f.sha256}")
         files.append(new_f)
-    return Lock(images=images, files=files, derived=lock.derived), report
+    return Lock(images=images, files=files, derived=lock.derived, git=lock.git), report
 
 
 def fetch_lock(
@@ -426,6 +446,13 @@ def lock_blobs(
             missing.append(f"{f.name}: no sha256")
             continue
         need(f.digest, f.label)
+    for g in lock.git:
+        digest = cached_bundle(g, cache) if g.resolved else None
+        if digest is None:
+            missing.append(f"{g.label}: " + ("not resolved" if not g.resolved
+                                              else "its git bundle is not in the cache"))
+        else:
+            blobs.setdefault(digest, f"{g.label} bundle")
     if strict and missing:
         raise FetchError(
             f"the cache is missing {len(missing)} artifact(s) of the lock, first: {missing[0]}",
@@ -444,6 +471,11 @@ def verify_lock(
     report = LockReport()
     blobs, missing = lock_blobs(lock, cache, platforms=platforms, strict=False, hosts=hosts)
     report.problems.extend(missing)
+    for g in lock.git:
+        if cached_bundle(g, cache) is not None:
+            problem = verify_entry(g, cache)
+            if problem:
+                report.problems.append(f"{g.label}: {problem}")
     for digest, what in sorted(blobs.items(), key=lambda kv: kv[1]):
         if deep and not cache.verify(digest):
             report.problems.append(f"{what}: {digest} is corrupt (hash differs)")

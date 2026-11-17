@@ -24,6 +24,7 @@ verify -f` and `doctor` all use it, so they cannot drift apart:
 | Jenkins image inputs (with `jenkins:`): the LTS base image and the plugin closure | recipe `jenkins` | image + files `jenkins-plugin` |
 | The arm64 Istio 1.10 pilot image (legacy clusters on arm64 nodes) | profile `istio.native_pilot.image` (index digest + arm64 manifest digest) | image with `only_platforms: [linux/arm64]` |
 | The derived images' digests (emulators, Jenkins) | built by `lock update` | `derived:` (recipe, name, platform, manifest digest) |
+| GHES `source:` repositories (with `emulators.config`): the locked branches and tags of each, as a git bundle | `ghes.yaml` `source:` + `refs:`, resolved by `lock update` | `git:` (repository, source, patterns, refs with object ids; docs/fetch.md "Git sources") |
 
 **Not in the inventory: local images** (`images:` entries with `local:`). They are whatever
 the host runtime's image store holds, served to the nodes by the registry proxy
@@ -71,6 +72,13 @@ offline$ mockyard up -f mockyard.yaml --bundle env.bundle.tar     # import, veri
   machine; add `--host-platform linux-amd64` for a Linux CI runner).
 - **`bundle import <tar> [-f <topology>]`** verifies every blob while it extracts and adds it
   to the cache; with `-f` it also writes the bundle's lock as the topology's lock.
+- **Git sources** travel like every other artifact: `bundle export -f` fetches each
+  `source:` repository's locked state (if the cache lacks it) and puts its git bundle into the
+  tar with the state key in the manifest; after `bundle import` (or `up --bundle`), `up
+  --offline` seeds the emulator from it without reaching the source. An unpinned branch is
+  at the tip it had when the bundle was exported. A git entry whose source or patterns changed
+  in `ghes.yaml` since the lock was written is `stale`; one the lock does not have is
+  `missing`.
 - **`bundle verify <tar> -f <topology>`** says whether the bundle is sufficient for the
   topology **as it is now**, without writing anything. The drift report names each artifact:
   `missing` (needed, not in the bundle: a new image, a platform or host platform the bundle
@@ -108,7 +116,10 @@ bundle env.bundle.tar is NOT sufficient for .../mockyard-single.yaml (linux/arm6
 - **Derived images are rebuilt from the cached inputs** (no container build) and checked
   against the digest the lock recorded: same inputs and a different digest is an error
   (another zlib or Python build can do that); changed inputs (a code change) are a warning.
-- `mockyard doctor --offline -f <topology>` checks that the cache satisfies the topology.
+- `mockyard doctor --offline -f <topology>` checks that the cache satisfies the topology
+  (git sources included: `git <owner>/<name>: not fetched from <source>`).
+- `up --bundle` imports the bundle before it prepares the emulator config, so the GHES
+  `source:` bundles come from it.
 
 pytest: `--mockyard-offline` (`MOCKYARD_OFFLINE=1`) and `--mockyard-bundle <tar>`
 (`MOCKYARD_BUNDLE`) on the cluster backend.

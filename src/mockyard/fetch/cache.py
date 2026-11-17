@@ -5,8 +5,10 @@ Layout (all under one root, `<workspace>/.tools/cache` unless `MOCKYARD_CACHE` i
     blobs/sha256/<hex>     every byte that came from outside or was derived: OCI manifests,
                            indexes, configs, layers, release binaries, wheels, plugins.
                            A file only appears here after its sha256 was checked.
-    index.json             small lookup tables: url -> digest (for unpinned first fetches) and
-                           image reference -> digest (tags seen while online).
+    index.json             small lookup tables: url -> digest (for unpinned first fetches),
+                           image reference -> digest (tags seen while online) and git state
+                           key -> digest of its bundle (docs/fetch.md, "Git sources").
+    git/<key>.git          bare repository per git source: the objects fetched from it.
     archives/<key>.tar     image archives written from blobs (derived, safe to delete).
     derived/               memo files of derive.py (layer keys, base directory metadata).
     tmp/                   partial downloads (resumed) and files being written.
@@ -175,7 +177,8 @@ class Cache:
             data = json.loads(self.index_path.read_text())
         except (FileNotFoundError, json.JSONDecodeError):
             data = {}
-        return {"urls": dict(data.get("urls", {})), "refs": dict(data.get("refs", {}))}
+        return {"urls": dict(data.get("urls", {})), "refs": dict(data.get("refs", {})),
+                "git": dict(data.get("git", {}))}
 
     def _update_index(self, table: str, updates: dict[str, str]) -> None:
         with self._index_lock, self.file_lock("index"):
@@ -197,11 +200,25 @@ class Cache:
     def record_ref(self, ref: str, digest: str) -> None:
         self._update_index("refs", {ref: normalize_digest(digest)})
 
+    def lookup_git(self, key: str) -> str | None:
+        """Digest of the git bundle last built for a git state key (see `gitsource`)."""
+        return self._read_index()["git"].get(key)
+
+    def record_git(self, key: str, digest: str) -> None:
+        self._update_index("git", {key: normalize_digest(digest)})
+
+    @property
+    def git_dir(self) -> Path:
+        return self.root / "git"
+
     def index_tables(self) -> dict[str, dict[str, str]]:
         return self._read_index()
 
-    def merge_index(self, urls: dict[str, str], refs: dict[str, str]) -> None:
+    def merge_index(self, urls: dict[str, str], refs: dict[str, str],
+                    git: dict[str, str] | None = None) -> None:
         if urls:
             self._update_index("urls", {k: normalize_digest(v) for k, v in urls.items()})
         if refs:
             self._update_index("refs", {k: normalize_digest(v) for k, v in refs.items()})
+        if git:
+            self._update_index("git", {k: normalize_digest(v) for k, v in git.items()})

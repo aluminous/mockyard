@@ -498,6 +498,19 @@ topology file) is mirrored into `share/config` by `up`, by `wire` and by `mockya
 folder every second; `config push` also asks control to reconcile at once (through the API
 server's Service proxy, no port-forward).
 
+**Generated config files.** The mirror adds files Mockyard writes itself; none of them may exist
+in the consumer's folder (the sync fails naming the file):
+
+| Generated file (under `share/config`) | From |
+|---|---|
+| `spinnaker/accounts.yaml` | the topology's `spinnaker:` section (see Spinnaker accounts) |
+| `ghes/source-bundles/<owner>/<name>.bundle` | each GHES repository with `source:` in `ghes.yaml`: the locked branches and tags as a git bundle, from the fetch cache (fetched there first when the cache does not hold that lock state; docs/ghes.md "Seeding from a source repository") |
+
+A changed lock state writes a new bundle, which the emulator applies as a new baseline; the
+same state copies the same bytes, so nothing changes. `mockyard config export -o <folder>`
+writes the same mirror (without Spinnaker's accounts, which name the hub's clusters) into a
+folder for `mockyard serve` and the local test backend.
+
 **Services and names.** Each process gets a Service of its own name in `mockyard-system`
 (`control`, `ghes`, `mocks`) on port 80 and on its native port (7300-7302). In the hub, CoreDNS
 aliases (rewrites in the main `.:53` block, applied with the same restart-and-wait procedure as
@@ -693,7 +706,8 @@ Pods see host changes under `share/` but inotify does not fire for them: poll.
 | `mockyard kubeconfig <cluster>` | Prints the host kubeconfig path. |
 | `mockyard kubeconfig --secret [<ns>/<secret>]` | Writes a host kubeconfig with a `kubeconfigs` entry's context names and tokens ([Kubeconfigs for the hub](#kubeconfigs-for-the-hub)) and prints its path. |
 | `mockyard kubectl <cluster> -- <args>` | Runs kubectl against that cluster. |
-| `mockyard config push [--no-reconcile]` | Mirrors `emulators.config` into `share/config` and asks control to reconcile now. |
+| `mockyard config push [--no-reconcile]` | Mirrors `emulators.config` into `share/config` (with the generated files) and asks control to reconcile now. |
+| `mockyard config export -o FOLDER [--offline] [--json]` | Writes the same mirror into `FOLDER` (a new or empty folder, or one an earlier export wrote) for `mockyard serve all --config FOLDER` or `--mockyard-config FOLDER`: the config folder plus the GHES `source:` bundles. No environment needed. |
 
 `up`, `wire` and `down` end with a short timing summary (total, the top phases, and for
 parallel phases the summed time across clusters); `--timings` prints the full tree (every

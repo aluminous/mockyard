@@ -180,10 +180,24 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     elif args.only == "files":
         lock = Lock(files=lock.files)
     report = fetch_lock(lock, client, platforms=platforms, purposes=purposes, hosts=hosts)
+    git: list[dict[str, Any]] = []
+    notes: list[str] = []
+    if args.only is None and lock.git:
+        if args.file is None:
+            notes.append(f"{len(lock.git)} git source(s) in the lock are fetched with -f "
+                         "<topology> (their relative paths and patterns come from its ghes.yaml)")
+        else:
+            from mockyard.cluster import ghes_sources
+
+            for res in ghes_sources.ensure(env, refresh=True):
+                git.append(res.to_dict())
+                report.ok.append(res.entry.label)
+                notes += [f"{res.summary}"] + [f"  {n}" for n in res.notes]
     data = {**report.to_dict(), "platforms": platforms, "cache": str(client.cache.root),
             "hosts": sorted(client.fetcher.stats.hosts),
-            "redirect_hosts": sorted(client.fetcher.stats.redirect_hosts)}
-    _out(args, data, lambda: _report_text("fetch", data))
+            "redirect_hosts": sorted(client.fetcher.stats.redirect_hosts), "git": git,
+            "notes": notes}
+    _out(args, data, lambda: "\n".join([_report_text("fetch", data), *notes]))
     return 0 if report.problems == [] else 1
 
 

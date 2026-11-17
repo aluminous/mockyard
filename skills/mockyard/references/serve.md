@@ -47,6 +47,12 @@ journal to `<data>/journal.jsonl`; components whose inputs are missing (GHES wit
 
 Exit codes: 0 after a clean shutdown, 2 for bad input (missing `--config`, unknown component).
 
+The config folder is read as it is: a GHES repository with `source:` needs its generated
+bundle `ghes/source-bundles/<owner>/<name>.bundle` in it, which only Mockyard's config
+preparation writes (docs/ghes.md, "Seeding from a source repository"). Serve a folder written
+by `mockyard config export -f <topology> -o <folder>`; with the consumer's own folder GHES
+rejects the config with a message naming that command.
+
 ## Lifecycle
 
 Each process binds its sockets first, starts its runtime/component (GHES seeds from config),

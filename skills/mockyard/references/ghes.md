@@ -53,6 +53,14 @@ repositories:
     name: service
     default_branch: main       # must be one of the bundle's branches
     seed_bundle: bundles/service.bundle   # a `git bundle` under config/ghes/: real history
+  - owner: acme
+    name: templates
+    default_branch: main       # must be matched by a refs.branches pattern
+    source: git@git.example.com:acme/templates.git   # or a local path (relative: to this folder)
+    refs:                      # regular expressions, each matching the whole short name
+      branches: [main, 'release/.*']
+      tags: ['v\d+\.\d+\.\d+']
+      unpinned: ['release/.*']   # optional: branches that follow the source's tip
 auth: {strict: false}          # true: verify App JWTs (RS256) against each app's public_key
 pulls: {mergeable_null_first: false}   # true: first GET after a change says mergeable: null
 webhook_timeout: 10            # seconds per delivery attempt
@@ -107,6 +115,85 @@ requests between seeded branches, the repository entity, webhooks on later pushe
 `mockyard.ghes.repos.seed_from_bundle(binary, git_dir, bundle, *, default_branch)` is the same
 import for any bundle path and an empty bare repository; `read_bundle_header(path)` and
 `check_bundle(path, default_branch)` validate without running git.
+
+### Seeding from a source repository (`source`)
+
+`source: <git repository>` with `refs:` seeds a repository with named branches and tags of a
+real repository, with their real object ids and the history reachable from them. Use it when
+the application under test reads a real repository at runtime (templates, pipeline
+libraries) and expects its branches and tags. The host does the git work, the emulator only
+reads a bundle:
+
+1. `mockyard lock update -f <topology>` resolves the patterns against the source (`git
+   ls-remote`) and writes the result into the lock (`git:` section, docs/fetch.md "Git
+   sources"): each matching branch and tag with its object id (an annotated tag with its tag
+   object and the commit it peels to), and which branches are unpinned.
+2. `mockyard fetch -f <topology>`, or `up` / `wire` / `config push` when the cache does not
+   hold that state yet, fetches exactly the locked objects with the host's own `git` into the
+   fetch cache and builds a bundle with exactly the locked refs.
+3. Where Mockyard prepares the emulator config (the mirror of `emulators.config` into
+   `share/config`), it writes the bundle as the generated file
+   `ghes/source-bundles/<owner>/<name>.bundle`, and the emulator seeds the repository from it
+   as from a `seed_bundle` (same import, same checks, same reset protocol).
+
+Rules (a violation is a config error that names the repository):
+
+* `source` is exclusive with `seed` and `seed_bundle`; `seed_message` and `branches` cannot be
+  used with it; `refs` needs `source`, and `source` needs `refs` with at least one branch
+  pattern.
+* Patterns are Python regular expressions applied with a full match to the short name (`main`,
+  `release/1.x`, `v1.2.0`; no `refs/heads/` or `refs/tags/`): `release` does not match
+  `release/1.x`, `release/.*` does. An invalid expression is an error naming it.
+  `default_branch` must be matched by a branch pattern, and `lock update` fails if the source
+  has no such branch.
+* `source` is a URL (`https://`, `ssh://`, `file://`), git's `[user@]host:path` form, or a
+  local path. A relative local path is relative to the folder holding `ghes.yaml` (the
+  `emulators.config` folder). A URL with an embedded password (`https://user:secret@...`) is
+  rejected: credentials belong to git's credential helpers, SSH keys or `insteadOf` rules.
+  A user name alone (`git@host:...`, `https://user@host/...`) is fine. Mockyard passes no
+  credentials, stores none and sets `GIT_TERMINAL_PROMPT=0` (and SSH `BatchMode=yes` unless an
+  SSH command is configured), so a missing credential fails instead of waiting for input.
+* Only refs that match exist in the emulator, and only history reachable from them is
+  fetched. Other branches, tags, notes and remotes of the source do not exist there.
+* The set of refs changes only on `lock update`: a tag created upstream later appears after
+  the next `lock update` (and `config push`), not before.
+* **Pinned refs never move by themselves.** If a locked object cannot be fetched any more (a
+  pinned branch was force-pushed and the server no longer serves the old commit), the fetch
+  fails, naming the repository, the ref, the locked id and the id the source has now, and
+  points to `mockyard lock update`; nothing is substituted. A ref that moved but whose locked
+  commit the server still serves (it is reachable from another ref) is fetched by its id.
+  With a warm cache or an offline bundle no fetch is needed: the environment comes up from
+  what was fetched before.
+* **Unpinned branches** (`refs.unpinned`, also matched by `refs.branches`) take the source's
+  current tip each time `mockyard fetch -f` runs; the lock keeps the id seen at `lock update`
+  for information, and a difference is reported, not an error. `up`, `wire` and `config push`
+  use the cached state when there is one (they fetch only for a cold cache), so an unpinned
+  branch moves when you run `mockyard fetch` and then `config push`. Offline, the cached
+  state is used.
+* The generated path must not exist in the consumer's config folder (an error names it). A
+  `source:` repository whose bundle is missing from the emulator's config folder rejects the
+  config with a message saying what to run.
+* Nothing from the source repository is executed: the fetch transfers objects into a bare
+  repository of the cache (no hooks, `core.hooksPath=/dev/null`; no checkout, so no LFS
+  smudge or filters; no submodule recursion; no automatic gc).
+
+A new lock state gives a new bundle and therefore a new baseline (the seeds change detection
+sees the generated file change); the same lock state reuses the cached bundle byte for byte,
+so `up` or `config push` on an unchanged lock does not reset the emulator.
+
+**`mockyard serve` and the local test backend** read a config folder directly and have no
+lock or cache of their own. Write a folder for them with
+`mockyard config export -f <topology> -o <folder>` (the config folder plus the generated
+bundles; Spinnaker's generated accounts are left out) and pass it as `--config <folder>` or
+`--mockyard-config <folder>`. Run the export again after `lock update` or `fetch`.
+
+### Which seed to use
+
+| Seed | What the repository gets | Use it for |
+|---|---|---|
+| `seed: <folder>` | one commit of the folder's files at fixed SHAs, plus `branches` at the same commit | fixtures you write and edit in the consumer repository; local edits show up on the next `config push` |
+| `seed_bundle: <file>` | every branch and tag of a bundle file you made (`git bundle create`), with history | a frozen copy of real history that you commit (or generate) yourself |
+| `source:` + `refs:` | named branches and tags of a real repository, locked, fetched by the host | the application reads a real repository whose branches and tags it expects; follow it with `lock update` |
 
 ## Reset protocol
 
@@ -616,10 +703,16 @@ attempted here.
   are accepted and ignored; `commits` lists every new commit (up to 2048); merge commits list no
   added/removed/modified paths.
 * Repository rename does not redirect the old name (GitHub answers 301).
-* Seed bundles: change detection hashes the whole file on every config poll (as for seed
-  folders), which costs time for very large bundles; the baseline store is written without a
-  reachability bitmap, so a full clone of a very large seeded repository counts objects
-  instead of reading a bitmap; SHA-256 repositories are not supported.
+* Seed bundles: the baseline store is written without a reachability bitmap, so a full clone
+  of a very large seeded repository counts objects instead of reading a bitmap; SHA-256
+  repositories are not supported. Change detection reads files under 1 MiB in full on every
+  config poll; a larger file (a bundle) is hashed once and re-read only when its size,
+  modification time, inode or device changes (config sync replaces files by rename, which
+  always gives a new inode).
+* Source repositories (`source:`): no shallow or depth-limited history, no commits that no
+  named ref reaches, no LFS content, no submodules; test pushes are never promoted to the
+  baseline (a reset restores the locked state). The emulator does not fetch: the host does,
+  and `mockyard serve` / the local test backend need a folder from `mockyard config export`.
 * Rate limiting is emulated per identity and hour. GHES appliances can have it disabled; the
   description lists 404 for `rate-limit/get`, which is what `rate_limit.enabled: false` gives
   (message text assumed).

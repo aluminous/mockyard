@@ -22,7 +22,7 @@ from typing import Any
 
 from mockyard.ghes.apps import AppsService
 from mockyard.ghes.checks import ChecksService
-from mockyard.ghes.config import GhesConfig
+from mockyard.ghes.config import GhesConfig, source_bundle_rel
 from mockyard.ghes.config import Repository as RepoConfig
 from mockyard.ghes.domain import (
     CommitInfo,
@@ -319,7 +319,28 @@ class GhesService:
         )
 
     def seed_bundle_path(self, rc: RepoConfig, seed_root: Path | None) -> Path | None:
-        """The bundle file a repository is seeded from, or ``None`` (folder seed / empty)."""
+        """The bundle file a repository is seeded from, or ``None`` (folder seed / empty).
+
+        For ``seed_bundle`` the configured file; for ``source`` the bundle Mockyard generates
+        under ``config/ghes/source-bundles/`` (it must be there: a missing one rejects the
+        config, saying what to run)."""
+        if rc.source is not None:
+            rel = source_bundle_rel(rc.owner, rc.name)
+            if seed_root is None:
+                raise ValueError(
+                    f"repository {rc.owner}/{rc.name}: source given but no config directory"
+                )
+            path = seed_root / rel
+            if not path.is_file():
+                raise ValueError(
+                    f"repository {rc.owner}/{rc.name}: the bundle of its source ({rc.source}) "
+                    f"is missing: ghes/{rel}. Mockyard writes it from the lock and the fetch "
+                    "cache: run `mockyard lock update -f <topology>` (if the repository is not "
+                    "locked yet), then `mockyard config push` (or `up`/`wire`); for `mockyard "
+                    "serve` or the local test backend, serve a folder written by `mockyard "
+                    "config export -f <topology> -o <folder>`"
+                )
+            return path
         if rc.seed_bundle is None:
             return None
         if seed_root is None:

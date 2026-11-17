@@ -4,7 +4,8 @@ Format (an uncompressed tar; layers are already gzip):
 
     mockyard-bundle.json   first member: {"format": "mockyard-bundle", "version": 1,
                            "platforms": [...], "blobs": [{"digest", "size"}, ...],
-                           "urls": {url: digest}, "refs": {image ref: digest}}
+                           "urls": {url: digest}, "refs": {image ref: digest},
+                           "git": {git state key: bundle digest}}
     lock.yaml              the lock the bundle was made from
     blobs/sha256/<hex>     one member per blob, sorted
 
@@ -29,6 +30,7 @@ from typing import IO, Any
 
 from mockyard.fetch.cache import Cache, normalize_digest
 from mockyard.fetch.errors import FetchError
+from mockyard.fetch.gitsource import cached_bundle
 from mockyard.fetch.lock import Lock, dump_lock, image_ref_map, lock_blobs
 
 FORMAT = "mockyard-bundle"
@@ -53,6 +55,8 @@ class BundleReport:
     """Every blob the bundle carries (verified)."""
     small_json: dict[str, Any] = field(default_factory=dict)
     """Blobs under 256 KiB that parse as JSON (manifests, indexes, configs), by digest."""
+    git_index: dict[str, str] = field(default_factory=dict)
+    """Git state key -> bundle digest (the git sources the bundle carries)."""
 
     def to_dict(self) -> dict[str, Any]:
         return {"ok": True, "path": self.path, "blobs": self.blobs, "bytes": self.bytes,
@@ -86,6 +90,7 @@ def export_bundle(lock: Lock, cache: Cache, out: Path, *, platforms: list[str],
         "blobs": [{"digest": d, "size": cache.size(d)} for d in digests],
         "urls": dict(sorted(urls.items())),
         "refs": dict(sorted(image_ref_map(lock).items())),
+        "git": {g.state_key(): d for g in lock.git if (d := cached_bundle(g, cache))},
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(f".{out.name}.{os.getpid()}.tmp")
@@ -166,6 +171,8 @@ def import_bundle(path: Path, cache: Cache, *, verify_only: bool = False) -> Bun
                     sizes[normalize_digest(b["digest"])] = int(b["size"])
                 report.platforms = list(manifest.get("platforms", []))
                 report.host_platforms = list(manifest.get("host_platforms", []))
+                report.git_index = {str(k): normalize_digest(str(v))
+                                    for k, v in dict(manifest.get("git", {})).items()}
                 continue
             if name == LOCK_NAME:
                 report.lock_text = f.read(16 << 20).decode()
@@ -213,6 +220,7 @@ def import_bundle(path: Path, cache: Cache, *, verify_only: bool = False) -> Bun
         raise FetchError(f"bundle rejected: {len(missing)} listed blob(s) missing, first "
                          f"{missing[0]}")
     if not verify_only:
-        cache.merge_index(dict(manifest.get("urls", {})), dict(manifest.get("refs", {})))
+        git = {k: v for k, v in report.git_index.items() if v in report.digests}
+        cache.merge_index(dict(manifest.get("urls", {})), dict(manifest.get("refs", {})), git)
     report.seconds = time.monotonic() - start
     return report

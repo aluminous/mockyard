@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
-from mockyard.cluster import dns, spinnaker_accounts
+from mockyard.cluster import dns, ghes_sources, spinnaker_accounts
 from mockyard.cluster.components import jenkins as jenkins_component
 from mockyard.cluster.emulators import (
+    GENERATION_FILE,
     NAMESPACE,
     EmulatorPlan,
     control_health,
@@ -142,11 +144,24 @@ class HubMixin(EnvironmentBase):
                 log.info("emulators: %s not deployed (%s)", name, why)
         return self._emulator_plan
 
-    def sync_emulator_config(self) -> bool:
-        """Mirror `emulators.config` into `share/config` (the pod polls it)."""
+    def generated_config(self, *, fetch_sources: bool = True) -> dict[str, str | Path]:
+        """Files Mockyard adds to the emulator config: Spinnaker's accounts, and the bundle of
+        every GHES `source:` repository (from the cache, fetched when missing)."""
+        generated: dict[str, str | Path] = dict(
+            spinnaker_accounts.generated_files(self.topology.spinnaker))
+        if self.emulators_enabled:
+            with timing.span("ghes sources"):
+                generated.update(ghes_sources.generated_files(self, fetch=fetch_sources))
+        return generated
+
+    def sync_emulator_config(self, *, fetch_sources: bool = True) -> bool:
+        """Mirror `emulators.config` into `share/config` (the pod polls it). `fetch_sources`
+        False (topology check): never fetch a git source, use only what the cache holds."""
         e = self.topology.emulators
-        generated = spinnaker_accounts.generated_files(self.topology.spinnaker)
-        if not self.emulators_enabled or e is None or (e.config is None and not generated):
+        if not self.emulators_enabled or e is None:
+            return False
+        generated = self.generated_config(fetch_sources=fetch_sources)
+        if e.config is None and not generated:
             return False
         with timing.span("sync emulator config") as s:
             changed = sync_config(e.config, self.layout.share_config, generated)
@@ -177,6 +192,31 @@ class HubMixin(EnvironmentBase):
             with timing.span("reconcile"):
                 result["reconcile"] = control_post(self.hub.kubectl, "/__admin/reconcile")
         return result
+
+    def export_config(self, dest: Path) -> dict[str, Any]:
+        """`mockyard config export`: write what `share/config` would hold (the config folder
+        plus the GHES `source:` bundles) into `dest`, for `mockyard serve` and the local test
+        backend. Spinnaker's generated accounts are left out (they name the hub's clusters)."""
+        e = self.topology.emulators
+        if not self.emulators_enabled or e is None or e.config is None:
+            raise MockyardError(
+                "nothing to export: the topology sets no emulators.config folder",
+                hint="add `emulators: {config: <folder>}` to the topology",
+            )
+        dest = dest.resolve()
+        if dest.exists() and (not dest.is_dir() or (
+                any(dest.iterdir()) and not (dest / GENERATION_FILE).is_file())):
+            raise MockyardError(
+                f"{dest} exists and was not written by `mockyard config export`",
+                hint="name a new or empty folder (export mirrors the config into it and "
+                "deletes files the config does not have)",
+            )
+        generated: dict[str, str | Path] = {}
+        with timing.span("ghes sources"):
+            generated.update(ghes_sources.generated_files(self))
+        changed = sync_config(e.config, dest, generated)
+        return {"changed": changed, "source": str(e.config), "dest": str(dest),
+                "generated": sorted(generated)}
 
     # -- names -------------------------------------------------------------------------------
     def exposed_to_targets(self) -> dict[str, tuple[int, list[str]]]:

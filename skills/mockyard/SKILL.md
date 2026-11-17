@@ -38,6 +38,7 @@ If `mockyard` is not on PATH, read `references/<topic>.md` in this skill's folde
 | Run an image built locally with `podman build`; rebuild and restart a workload | `mockyard docs workflows/local-image` |
 | Run or debug the application on this machine (IDE, debugger) against the environment | `mockyard docs workflows/run-on-laptop` |
 | Fake an internal service; a mock answers 501; record a real service | `mockyard docs workflows/add-a-mock` |
+| GHES needs a real git repository's branches and tags (`source:` in `ghes.yaml`) | `mockyard docs workflows/ghes-source-repo` |
 | `mockyard up` fails, `status` is UNHEALTHY, the environment misbehaves | `mockyard docs workflows/troubleshoot` |
 | Write a test against the environment | `mockyard docs testing` |
 
