@@ -80,6 +80,54 @@ DEFAULT_ARTIFACT_ACCOUNTS = [
 ]
 
 
+def merge_artifact_accounts(artifacts: list[ArtifactAccount], path: Path,
+                            raw_art: Any) -> list[ArtifactAccount]:
+    """``artifacts: {<type>: [{name, token, useContentAPI, username, password}]}`` over
+    ``artifacts`` (an account of the same name is replaced)."""
+    if not isinstance(raw_art, dict):
+        raise ConfigError(f"{path}: artifacts must be a mapping of type -> list")
+    _check_keys(f"{path}: artifacts", raw_art, {"http", "github", "embedded", "docker",
+                                                "kubernetes", "gitrepo", "custom"})
+    for kind, entries in raw_art.items():
+        for i, raw in enumerate(entries or []):
+            where = f"{path}: artifacts.{kind}[{i}]"
+            if not isinstance(raw, dict) or not raw.get("name"):
+                raise ConfigError(f"{where}: needs a name")
+            _check_keys(where, raw, {"name", "token", "useContentAPI", "username",
+                                     "password"})
+            acct = ArtifactAccount(str(raw["name"]), kind, raw.get("token"),
+                                   bool(raw.get("useContentAPI", False)),
+                                   raw.get("username"), raw.get("password"))
+            artifacts = [a for a in artifacts if a.name != acct.name] + [acct]
+    return artifacts
+
+
+GHES_ARTIFACT_ACCOUNTS = ("ghes", "ghes-git")
+"""Default artifact accounts when the environment has a GHES emulator (``config/ghes.yaml``):
+``ghes`` (``github/file``, content API) and ``ghes-git`` (``git/repo``), both with the first
+configured user token. A ``github/file`` or ``git/repo`` artifact names its URL itself; the
+account only supplies credentials (any are accepted by the emulator)."""
+
+
+def ghes_artifact_accounts(config_root: Path) -> list[ArtifactAccount]:
+    path = config_root / "ghes.yaml"
+    if not path.is_file():
+        return []
+    token = None
+    try:
+        data = _yaml(path)
+        for user in data.get("users") or []:
+            for t in (user.get("tokens") or []) if isinstance(user, dict) else []:
+                token = str(t.get("value") if isinstance(t, dict) else t)
+                break
+            if token:
+                break
+    except (ConfigError, AttributeError):
+        token = None
+    return [ArtifactAccount(GHES_ARTIFACT_ACCOUNTS[0], "github", token, True),
+            ArtifactAccount(GHES_ARTIFACT_ACCOUNTS[1], "gitrepo", token)]
+
+
 @dataclass
 class Accounts:
     kubernetes: list[KubeAccount] = field(default_factory=list)
@@ -116,23 +164,8 @@ class Accounts:
             kinds = raw.get("kinds")
             kube.append(KubeAccount(str(raw["name"]), kc, raw.get("context"),
                                     [str(k) for k in kinds] if kinds is not None else None))
-        artifacts = list(DEFAULT_ARTIFACT_ACCOUNTS)
-        raw_art = data.get("artifacts") or {}
-        if not isinstance(raw_art, dict):
-            raise ConfigError(f"{path}: artifacts must be a mapping of type -> list")
-        _check_keys(f"{path}: artifacts", raw_art, {"http", "github", "embedded", "docker",
-                                                    "kubernetes", "gitrepo", "custom"})
-        for kind, entries in raw_art.items():
-            for i, raw in enumerate(entries or []):
-                where = f"{path}: artifacts.{kind}[{i}]"
-                if not isinstance(raw, dict) or not raw.get("name"):
-                    raise ConfigError(f"{where}: needs a name")
-                _check_keys(where, raw, {"name", "token", "useContentAPI", "username",
-                                         "password"})
-                acct = ArtifactAccount(str(raw["name"]), kind, raw.get("token"),
-                                       bool(raw.get("useContentAPI", False)),
-                                       raw.get("username"), raw.get("password"))
-                artifacts = [a for a in artifacts if a.name != acct.name] + [acct]
+        artifacts = merge_artifact_accounts(list(DEFAULT_ARTIFACT_ACCOUNTS), path,
+                                            data.get("artifacts") or {})
         deployer = data.get("deployer")
         if deployer not in (None, "kubectl", "recording"):
             raise ConfigError(f"{path}: deployer must be kubectl or recording")
@@ -265,9 +298,19 @@ class SpinnakerConfig:
             raise ConfigError(f"{root / 'spinnaker.yaml'}: bake must be a mapping")
         _check_keys(f"{root / 'spinnaker.yaml'}: bake", bake, {"kustomize", "git_cache"})
         plugins = root / "plugins"
+        accounts = Accounts.load(root / "accounts.yaml")
+        # Artifact accounts: defaults, the GHES emulator's (config/ghes.yaml), accounts.yaml
+        # (generated in a Mockyard environment), then artifacts.yaml (the consumer's own file,
+        # never generated: its home in every mode).
+        accounts.artifacts += [a for a in ghes_artifact_accounts(Path(config_dir))
+                               if accounts.artifact(a.name) is None]
+        extra = _yaml(root / "artifacts.yaml")
+        _check_keys(str(root / "artifacts.yaml"), extra, {"artifacts"})
+        accounts.artifacts = merge_artifact_accounts(accounts.artifacts, root / "artifacts.yaml",
+                                                     extra.get("artifacts") or {})
         return cls(
             timing=Timing.from_mapping(main.get("timing")),
-            accounts=Accounts.load(root / "accounts.yaml"),
+            accounts=accounts,
             echo=EchoConfig.load(root / "echo.yaml"),
             seeds=Seeds.load(root),
             plugin_dir=plugins if plugins.is_dir() else None,

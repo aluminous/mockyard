@@ -89,6 +89,21 @@ class Deployer(Protocol):
     async def exists(self, account: KubeAccount, kind: str, api_version: str, name: str,
                      namespace: str) -> bool: ...
 
+    async def create(self, account: KubeAccount, manifest: dict[str, Any]) -> Applied:
+        """``kubectl create`` (a ``generateName`` object: Clouddriver's ``CanDeploy.deploy``
+        creates instead of applying); the live object carries the generated name."""
+        ...
+
+    async def job_logs(self, account: KubeAccount, namespace: str, job: str,
+                       container: str) -> str:
+        """``kubectl logs job/<job> -c <container>`` (Clouddriver ``jobLogs``)."""
+        ...
+
+
+JobOutcome = Callable[[str, dict[str, Any]], "dict[str, Any] | None"]
+"""``(account, job manifest) -> {"state": "Succeeded"|"Failed"|"Running", "logs": str}`` or
+None (the default: Succeeded, no logs) for the recording deployer's Jobs."""
+
 
 def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -168,6 +183,9 @@ class RecordingDeployer:
     applied_log: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
     deleted_log: list[tuple[str, str, str, str]] = field(default_factory=list)
     patched_log: list[tuple[str, str, str, str, str]] = field(default_factory=list)
+    job_outcome: JobOutcome | None = None
+    logs: dict[tuple[str, str, str], str] = field(default_factory=dict)
+    """Job logs by (account, namespace, job name), from ``job_outcome``."""
 
     def _store(self, account: str) -> dict[tuple[str, str, str], dict[str, Any]]:
         return self.objects.setdefault(account, {})
@@ -309,6 +327,48 @@ class RecordingDeployer:
         self.patched_log.append((account.name, kind, namespace, name, patch_type))
         return copy.deepcopy(new)
 
+    async def create(self, account: KubeAccount, manifest: dict[str, Any]) -> Applied:
+        """``kubectl create``: ``generateName`` + 5 random characters (as the API server);
+        an existing name is ``AlreadyExists``. A Job finishes at once (no controller):
+        ``job_outcome`` decides how (default: succeeded; assumed)."""
+        import secrets
+
+        body = copy.deepcopy(manifest)
+        meta = body.setdefault("metadata", {})
+        if not meta.get("name") and meta.get("generateName"):
+            alphabet = "bcdfghjklmnpqrstvwxz2456789"  # the API server's (no vowels)
+            meta["name"] = str(meta["generateName"]) + "".join(
+                secrets.choice(alphabet) for _ in range(5))
+        key = (str(body.get("kind")), str(meta.get("namespace") or ""), str(meta.get("name")))
+        if key in self._store(account.name):
+            resource = resource_name(str(body.get("kind")), str(body.get("apiVersion", "")))
+            raise DeployError(f"Error from server (AlreadyExists): error when creating "
+                              f"\"STDIN\": {resource} \"{meta['name']}\" already exists\n")
+        applied = await self.apply(account, body)
+        if body.get("kind") == "Job":
+            outcome = (self.job_outcome(account.name, applied.live) if self.job_outcome
+                       else None) or {}
+            state = str(outcome.get("state") or "Succeeded")
+            status: dict[str, Any] = {"startTime": _now()}
+            if state == "Succeeded":
+                status.update({"succeeded": 1, "completionTime": _now(), "conditions": [
+                    {"type": "Complete", "status": "True"}]})
+            elif state == "Failed":
+                status.update({"failed": 1, "conditions": [
+                    {"type": "Failed", "status": "True", "reason": "BackoffLimitExceeded",
+                     "message": "Job has reached the specified backoff limit"}]})
+            else:
+                status["active"] = 1
+            stored = self._store(account.name)[key]
+            stored["status"] = status
+            self.logs[(account.name,) + key[1:]] = str(outcome.get("logs") or "")
+            applied = Applied(copy.deepcopy(stored), True)
+        return applied
+
+    async def job_logs(self, account: KubeAccount, namespace: str, job: str,
+                       container: str) -> str:
+        return self.logs.get((account.name, namespace, job), "")
+
     def seed(self, account: str, objects: list[dict[str, Any]]) -> None:
         """Objects that exist before a run (not applied by the emulator: no ledger entry)."""
         store = self._store(account)
@@ -375,6 +435,27 @@ class KubectlDeployer:
         except ValueError as exc:
             raise DeployError(f"kubectl apply printed no JSON: {out[:200]}") from exc
         return Applied(live, not existed)
+
+    async def create(self, account: KubeAccount, manifest: dict[str, Any]) -> Applied:
+        code, out, err = await self._run(self._base(account) + ["create", "-f", "-", "-o",
+                                                                "json"],
+                                         json.dumps(manifest).encode())
+        if code != 0:
+            raise DeployError(err or out)
+        try:
+            return Applied(json.loads(out), True)
+        except ValueError as exc:
+            raise DeployError(f"kubectl create printed no JSON: {out[:200]}") from exc
+
+    async def job_logs(self, account: KubeAccount, namespace: str, job: str,
+                       container: str) -> str:
+        args = self._base(account) + ["logs", f"job/{job}", "-c", container]
+        if namespace:
+            args += ["-n", namespace]
+        code, out, err = await self._run(args)
+        if code != 0:
+            raise DeployError(err or out)
+        return out
 
     async def list(self, account: KubeAccount, kind: str, api_version: str,
                    namespace: str) -> list[dict[str, Any]]:

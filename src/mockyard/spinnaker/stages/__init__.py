@@ -68,8 +68,11 @@ class SyntheticStage:
 class TaskDef:
     name: str
     implementing_class: str
-    timeout: float | None = None
-    """Emulated seconds; the task fails with Orca's TimeoutException past it."""
+    timeout: float | str | None = None
+    """Emulated seconds (or the name of a :class:`Timing` field); the task fails with
+    Orca's TimeoutException past it (the executor checks it, ``RunTaskHandler``)."""
+    overridable: bool = False
+    """An ``OverridableTimeoutRetryableTask``: a ``stageTimeoutMs`` replaces ``timeout``."""
 
 
 class StageRun:
@@ -98,6 +101,10 @@ class StageRun:
 
     def cancel(self) -> None:
         self._cancel.set()
+
+    def reset_cancel(self) -> None:
+        """After a timeout interrupted a task (the stage may go on: markSuccessfulOnTimeout)."""
+        self._cancel = asyncio.Event()
 
     @property
     def canceled(self) -> bool:
@@ -178,6 +185,16 @@ class StageType:
         the context (``run`` is None when the stage is not running)."""
         return None
 
+    def planning_error(self, stage: Stage) -> dict[str, Any] | None:
+        """An exception (Orca's ``exceptionDetails`` shape) that real Orca raises while
+        planning this stage, before any task: the stage then fails at start."""
+        return None
+
+    def predicted_failures(self, stage: Mapping[str, Any]) -> list[str]:
+        """For the compatibility report: configurations real Spinnaker 1.25.4 accepts but
+        fails at runtime (the emulator fails them the same way)."""
+        return []
+
     def implicit_expressions(self, stage: Mapping[str, Any]) -> list[str]:
         """Expressions the stage evaluates that are not written as ``${...}`` in its
         configuration (``checkPreconditions`` wraps its expression text), for the
@@ -245,6 +262,7 @@ def builtin_registry() -> StageRegistry:
     )
     from mockyard.spinnaker.stages.pipeline import PipelineStage
     from mockyard.spinnaker.stages.preconditions import CheckPreconditionsStage
+    from mockyard.spinnaker.stages.run_job import RunJobManifestStage, RunJobStage
     from mockyard.spinnaker.stages.wait import WaitStage
     from mockyard.spinnaker.stages.webhook import WebhookStage
 
@@ -252,7 +270,7 @@ def builtin_registry() -> StageRegistry:
     for stage in (WebhookStage(), DeployManifestStage(), EvaluateVariablesStage(), WaitStage(),
                   CheckPreconditionsStage(), ManualJudgmentStage(), PatchManifestStage(),
                   DeleteManifestStage(), FindArtifactsFromResourceStage(), PipelineStage(),
-                  BakeManifestStage()):
+                  BakeManifestStage(), RunJobStage(), RunJobManifestStage()):
         reg.register(stage)
     return reg
 

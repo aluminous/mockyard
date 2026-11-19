@@ -119,7 +119,9 @@ class Services:
     async def wait_stable(self, run: StageRun, prepared: list[Prepared]) -> list[str]:
         """Recorded: Services, Rollouts (no controller) and VirtualServices were stable at
         once. For Deployments the emulator waits for the rollout when the deployer can read
-        status (assumed rule: observedGeneration and available replicas)."""
+        status (assumed rule: observedGeneration and available replicas), polling every
+        ``timing.stable_poll``; the wait ends with the task's timeout (30 minutes, or the
+        stage's ``stageTimeoutMs``: the executor interrupts it, WaitForManifestStableTask)."""
         deployer = self.deployer
         if isinstance(deployer, RecordingDeployer):
             return []
@@ -127,7 +129,6 @@ class Services:
         account = self.accounts.kube(account_name)
         if account is None:
             return []
-        deadline = run.timing.now() + 300.0
         for item in prepared:
             if item.manifest.get("kind") not in ("Deployment", "StatefulSet", "DaemonSet"):
                 continue
@@ -141,9 +142,7 @@ class Services:
                     live = None
                 if live is None or _workload_stable(live):
                     break
-                if run.timing.now() >= deadline:
-                    return [f"{item.kind} {item.name} did not stabilize"]
-                await run.sleep(1.0)
+                await run.sleep(run.timing.stable_poll)
         return []
 
 

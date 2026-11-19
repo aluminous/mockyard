@@ -297,9 +297,11 @@ def test_compatibility_report_lists_unsupported_parts() -> None:
     report = check_document(doc, builtin_registry(), Expressions()).to_json()
     assert not report["supported"]
     text = "\n".join(report["unsupported"])
-    for needle in ("runJob", "waitForCompletion", "T(Foo)", "trafficManagement",
-                   "triggers", "limitConcurrent"):
+    for needle in ("runJob", "waitForCompletion", "T(Foo)", "trafficManagement"):
         assert needle in text, needle
+    # declared triggers and limitConcurrent no longer block: a note for the trigger
+    assert "triggers" not in text and "limitConcurrent" not in text
+    assert any("never fired" in n for n in report["notes"]), report["notes"]
     ok = [s for s in report["stages"] if s["refId"] == "5"][0]
     assert ok["supported"]
 

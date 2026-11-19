@@ -161,6 +161,12 @@ class SpinnakerStore:
                    and (now is None or self.visible_at.get(pid, 0.0) <= now)]
         return out
 
+    def pipelines_of_all(self, *, now: float | None = None) -> list[dict[str, Any]]:
+        """Every visible config (Echo's pipeline cache, for trigger matching)."""
+        with self.lock:
+            return [p for pid, p in self.pipelines.items()
+                    if now is None or self.visible_at.get(pid, 0.0) <= now]
+
     def find_pipeline(self, app: str, name_or_id: str, *, now: float | None = None,
                       by_id: bool = True) -> dict[str, Any] | None:
         for p in self.pipelines_of(app, now=now):

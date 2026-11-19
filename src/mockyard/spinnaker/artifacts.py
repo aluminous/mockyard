@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -221,5 +222,153 @@ def resolved_expected(execution: Any, stages: list[Any], artifact_id: str
         for entry in entries:
             if isinstance(entry, Mapping) and entry.get("id") == artifact_id and \
                     isinstance(entry.get("boundArtifact"), Mapping):
-                return dict(entry["boundArtifact"])
+                bound = dict(entry["boundArtifact"])
+                # ArtifactUtils.getBoundArtifact (orca-core 2.19.0): a bound artifact without
+                # an account takes the matchArtifact's.
+                account = (entry.get("matchArtifact") or {}).get("artifactAccount")
+                if not bound.get("artifactAccount") and account:
+                    bound["artifactAccount"] = account
+                return bound
     return None
+
+
+def with_account(artifact: Mapping[str, Any], account: Any) -> dict[str, Any]:
+    """``ArtifactUtils.withAccount``: a non-empty ``account`` replaces the artifact's."""
+    out = dict(artifact)
+    if account:
+        out["artifactAccount"] = str(account)
+    return out
+
+
+# ------------------------------------------------------- expected artifacts at trigger time
+#
+# Orca ``OperationsController.parsePipelineTrigger`` -> ``ArtifactUtils.resolveArtifacts`` ->
+# ``ArtifactResolver`` (orca-core 2.19.0), ``ExpectedArtifact.matches`` (kork-artifacts
+# 7.99.1). The JSON shapes (``artifact_json``, ``expected_json``) follow the recorded bake
+# binding (stages/bake-manifest/overlay-then-deploy); the error texts are the source's.
+
+ARTIFACT_FIELDS = ("type", "customKind", "name", "version", "location", "reference",
+                   "metadata", "artifactAccount", "provenance", "uuid")
+
+
+class ArtifactResolutionError(Exception):
+    """Orca's ``InvalidRequestException`` from ``ArtifactResolver``."""
+
+
+def artifact_json(artifact: Mapping[str, Any] | None) -> dict[str, Any]:
+    """A kork ``Artifact`` as Orca serializes it: kork's field order, nulls dropped,
+    ``customKind`` and ``metadata`` always present; unknown keys land in ``metadata``
+    (``@JsonAnySetter``)."""
+    src = dict(artifact or {})
+    meta = dict(src.get("metadata") or {})
+    for key, value in src.items():
+        if key not in ARTIFACT_FIELDS and value is not None:
+            meta[key] = value
+    out: dict[str, Any] = {}
+    for key in ARTIFACT_FIELDS:
+        if key == "customKind":
+            out[key] = bool(src.get("customKind", False))
+        elif key == "metadata":
+            out[key] = meta
+        elif src.get(key) is not None:
+            out[key] = src[key]
+    return out
+
+
+def expected_json(expected: Mapping[str, Any], bound: Mapping[str, Any] | None
+                  ) -> dict[str, Any]:
+    """A kork ``ExpectedArtifact`` with ``boundArtifact`` (``displayName`` is not a field)."""
+    out: dict[str, Any] = {
+        "matchArtifact": artifact_json(expected.get("matchArtifact")),
+        "usePriorArtifact": bool(expected.get("usePriorArtifact", False)),
+        "useDefaultArtifact": bool(expected.get("useDefaultArtifact", False)),
+    }
+    if expected.get("defaultArtifact") is not None:
+        out["defaultArtifact"] = artifact_json(expected.get("defaultArtifact"))
+    out["id"] = str(expected.get("id") or "")
+    if bound is not None:
+        out["boundArtifact"] = artifact_json(bound)
+    return out
+
+
+def _field_matches(pattern: Any, value: Any) -> bool:
+    if pattern is None or pattern == "":
+        return True
+    if value is None:
+        return False
+    try:
+        return re.fullmatch(str(pattern), str(value)) is not None
+    except re.error:
+        return str(pattern) == str(value)
+
+
+def artifact_matches(match: Mapping[str, Any] | None, artifact: Mapping[str, Any]) -> bool:
+    """``ExpectedArtifact.matches``: type, name, version, location and reference, each a
+    Java regex matched against the whole value; empty fields match anything; account,
+    provenance and uuid are not compared."""
+    match = match or {}
+    return all(_field_matches(match.get(k), artifact.get(k))
+               for k in ("type", "name", "version", "location", "reference"))
+
+
+def describe_expected(expected: Mapping[str, Any]) -> str:
+    """Lombok ``ExpectedArtifact.toString()`` (in Orca's error messages)."""
+    default = expected.get("defaultArtifact")
+    return (f"ExpectedArtifact(matchArtifact={describe(expected.get('matchArtifact') or {})}, "
+            f"usePriorArtifact={str(bool(expected.get('usePriorArtifact'))).lower()}, "
+            f"useDefaultArtifact={str(bool(expected.get('useDefaultArtifact'))).lower()}, "
+            f"defaultArtifact={describe(default) if default is not None else 'null'}, "
+            f"id={expected.get('id') or ''}, boundArtifact=null)")
+
+
+def resolve_expected_artifacts(expected: list[Mapping[str, Any]],
+                               received: list[Mapping[str, Any]],
+                               prior: Any) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """``ArtifactResolver.resolveExpectedArtifacts`` with ``requireUniqueMatches``: each
+    expected artifact binds to the one received artifact matching it, else (with
+    ``usePriorArtifact``) to one of ``prior()`` (the last execution's artifacts), else (with
+    ``useDefaultArtifact``) to its ``defaultArtifact``; unmatched or ambiguous -> error.
+    Returns (all artifacts: received then newly resolved, without duplicates; the bound
+    expected artifacts)."""
+    prior_cache: list[Mapping[str, Any]] | None = None
+
+    def single(e: Mapping[str, Any], pool: list[Mapping[str, Any]]) -> dict[str, Any] | None:
+        found = [a for a in pool if artifact_matches(e.get("matchArtifact"), a)]
+        if len(found) > 1:
+            raise ArtifactResolutionError(
+                f"Expected artifact {describe_expected(e)} matches multiple artifacts "
+                + "[" + ", ".join(describe(a) for a in found) + "]")
+        return dict(found[0]) if found else None
+
+    artifacts: list[dict[str, Any]] = []
+    for a in received:  # an ImmutableSet: duplicates dropped, first occurrence kept
+        if artifact_json(a) not in artifacts:
+            artifacts.append(artifact_json(a))
+    bound_list = []
+    for e in expected:
+        bound = single(e, list(received))
+        if bound is None and e.get("usePriorArtifact"):
+            if prior_cache is None:
+                prior_cache = list(prior())
+            bound = single(e, prior_cache)
+        if bound is None and e.get("useDefaultArtifact") and \
+                isinstance(e.get("defaultArtifact"), Mapping):
+            bound = dict(e["defaultArtifact"])
+        if bound is None:
+            raise ArtifactResolutionError(
+                f"Unmatched expected artifact {describe_expected(e)} could not be resolved.")
+        if artifact_json(bound) not in artifacts:
+            artifacts.append(artifact_json(bound))
+        bound_list.append(expected_json(e, bound))
+    return artifacts, bound_list
+
+
+def execution_artifacts(execution: Any) -> list[dict[str, Any]]:
+    """``ArtifactUtils.getAllArtifacts``: artifacts emitted by the stages (later stages
+    first; the stored stage order stands in for Orca's topological sort), then the
+    trigger's."""
+    emitted = [a for s in execution.stages for a in (s.outputs.get("artifacts") or [])
+               if isinstance(a, Mapping)]
+    emitted.reverse()
+    return [dict(a) for a in emitted] + [dict(a) for a in execution.trigger.get("artifacts")
+                                         or [] if isinstance(a, Mapping)]

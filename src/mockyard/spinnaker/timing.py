@@ -54,6 +54,22 @@ class Timing:
     cancel_siblings: float = 0.4
     """A failed branch makes the execution TERMINAL while siblings still run; they become
     CANCELED this long after (gate-api/exec-by-name vs exec-by-id)."""
+    start_waiting: float = 0.066
+    """limitConcurrent: a queued execution handed back by ``StartWaitingExecutions`` starts
+    this long later (one queue hop; assumed, as ``execution_start``)."""
+    # --- Echo triggers
+    webhook_trigger: float = 0.3
+    """``POST /webhooks/webhook/{source}`` answers at once; Echo starts the matching
+    pipelines this long later (asynchronous TriggerMonitor -> Orca; assumed)."""
+    # --- runJob (Orca WaitOnJobCompletion / Clouddriver job provider)
+    job_poll: float = 10.0
+    """``WaitOnJobCompletion`` backoff: 10 s (orca-clouddriver 2.19.0)."""
+    job_timeout: float = 7200.0
+    """``WaitOnJobCompletion`` timeout: 120 minutes unless ``stageTimeoutMs`` (2.19.0)."""
+    stable_poll: float = 5.0
+    """``WaitForManifestStableTask`` backoff: 5 s (orca-clouddriver 2.19.0)."""
+    stable_timeout: float = 1800.0
+    """``WaitForManifestStableTask`` timeout: 30 minutes unless ``stageTimeoutMs``."""
     # --- synthetic stages (stages/check-preconditions/)
     synthetic_start: float = 0.15
     """Parent startTime -> its synthetic before-stages' startTime (70-290 ms recorded)."""
