@@ -3,6 +3,7 @@
     mockyard spinnaker check template.json [--json] [--config config]
     mockyard spinnaker serve --config config [--port 8084] [--scale 0.1] [--state dir]
 
+``x509 init|issue`` writes test certificates for Gate's x509 port.
 ``check`` prints the compatibility report (exit 0 when fully supported, 1 when not, 2 for
 bad input). ``serve`` runs the emulator standalone with an in-process journal; Gate at ``/``,
 the emulator admin API at ``/__spinnaker``, the journal at ``/__admin``.
@@ -164,7 +165,7 @@ def _add_commands(sub: Any) -> None:
 
 
 def register(subparsers: Any) -> argparse.ArgumentParser:
-    parser = subparsers.add_parser("spinnaker", help="Spinnaker emulator: check, serve")
+    parser = subparsers.add_parser("spinnaker", help="Spinnaker emulator: check, serve, x509")
     _add_commands(parser.add_subparsers(dest="spinnaker_command", required=True,
                                         metavar="command"))
     parser.set_defaults(func=dispatch)
