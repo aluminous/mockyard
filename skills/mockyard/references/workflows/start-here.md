@@ -67,7 +67,7 @@ When an error ends with a `hint:` line, do what the hint says first.
 - **Do not leave a proxy to a real service enabled.** A mock's `proxy:` forwards unmatched
   calls to the real service; remove it when the recording is done
   (`mockyard mock capture <name> --write --drop-proxy`). `mock check` warns `proxy_enabled`.
-- **No real secrets** in recordings, stubs, config or tests. Recorded bodies are not redacted.
+- **No real secrets** in recordings, stubs, config or tests. Recorded bodies are kept as received.
 - **One environment at a time** on a laptop: clusters are memory-bound (`mockyard doctor`
   prints the budget).
 

@@ -371,9 +371,10 @@ python -m mockyard.devbridge.run --server HOST:PORT [--port SERVICE:LOCAL ...] [
 
 With a command it starts the agent (in a thread of the `run` process, so it cannot outlive it),
 waits until the server answers (`--connect-timeout`, default 15 s), runs the command with stdio
-passed through, forwards SIGTERM, SIGHUP, SIGQUIT, SIGUSR1 and SIGUSR2 (Ctrl-C reaches the
-command from the terminal directly), exits with the command's status (128+N for signal N) and
-stops the agent. Without a command it writes `--env-file` and keeps the agent running in the
+passed through, forwards SIGTERM, SIGHUP, SIGQUIT, SIGUSR1 and SIGUSR2, and SIGINT when the
+terminal did not send it (Ctrl-C reaches the command from the terminal directly; a SIGINT sent
+to the `run` process by pid, such as an IDE's stop button, is forwarded), exits with the
+command's status (128+N for signal N) and stops the agent. Without a command it writes `--env-file` and keeps the agent running in the
 foreground until interrupted: an IDE run configuration loads the file (VS Code `envFile`, PyCharm)
 and the application started there is bridged. `--detach` starts the agent in the background
 instead (log in `<session>/agent.log`) and returns; `--stop` stops it.

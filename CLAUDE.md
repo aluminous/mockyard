@@ -1,13 +1,20 @@
 # Mockyard: working notes for agents
 
-Read `docs/plan.md` first. It is the approved plan and the source of scope.
+Read `README.md` and `docs/workflows/start-here.md` first; the topic pages under `docs/` describe
+what exists. `docs/plan.md` is the plan the project started from, kept for history: it was not
+kept in step with the code and is not the source of scope.
 
 ## Ground rules
 
 - **Fresh code only.** Mockyard replaces an earlier, private harness. Nothing is copied from it;
-  what was learned from it is restated in `docs/engineering-notes.md`.
-- **Do not commit, push, or create branches.** The orchestrating session reviews and commits.
-- **Stay in your assigned paths.** Other agents work in this repo at the same time.
+  what was learned from it is restated in the topic pages and in `docs/poc-findings/`.
+- **When working as a subagent: do not commit, push, or create branches.** The orchestrating
+  session reviews and commits. **Stay in your assigned paths**: other agents may work in this
+  repository at the same time.
+- **Smallest change that does the job.** No refactoring, new options or abstraction layers beyond
+  what the task needs. Every fix comes with a test that fails without it.
+- The code is packed by hand to 100 columns. Do not run `ruff format`; `uv run ruff check .` must
+  pass.
 - Python >= 3.11, `uv` for everything (`uv sync --extra dev`, `uv run pytest`, `uv run ruff check`).
 - New third-party dependencies need a one-line justification in your report. Prefer the standard
   library and the existing dependencies (httpx, pydantic, PyYAML).
@@ -32,8 +39,8 @@ Read `docs/plan.md` first. It is the approved plan and the source of scope.
 - Write the finding to `docs/poc-findings/<name>.md`: what was tested, exact versions, what worked,
   what did not, measured numbers, and the recommendation for the real implementation. State
   plainly anything you could not verify.
-- PoC code is throwaway; clarity beats structure. Product code goes under `src/mockyard/` only when
-  a milestone brief says so.
+- PoC code is throwaway; clarity beats structure. Product code goes under `src/mockyard/`. When a
+  PoC has become product code, delete the PoC folder and keep its findings page.
 
 ## Fidelity rule (emulators)
 

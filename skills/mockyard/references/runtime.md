@@ -187,6 +187,10 @@ fresh journal), the projection is wiped (`history/` included) and rebuilt from t
   `sink.flush()` in the emitting process when ordering against the API matters.
 * `events.jsonl` is appended before entity files and the watermark; its last line may be
   incomplete while it is being written.
+* A failed flush (disk full, a mount hiccup) is retried with the same events. The retry
+  duplicates and loses nothing: each epoch's part of a batch advances `.watermark` once it is
+  fully written, a part that fails cuts `events.jsonl` back to its size before the append, and
+  a move into `history/` that was interrupted resumes into the existing `history/epoch-<n>/`.
 
 ## Epochs
 
@@ -212,8 +216,9 @@ on a copy (the caller's objects are never mutated or retained):
 
 * A mapping value is replaced with `"<redacted>"` when its key, compared case-insensitively, is
   one of `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `x-api-key`,
-  `x-hub-signature`, `x-hub-signature-256`, `token`, `password`, `secret`, `private_key`, or (with
-  `-` treated as `_`) ends in `_token`, `_password`, `_secret`, `_private_key`. `null` and `""`
+  `api_key`, `apikey`, `x-hub-signature`, `x-hub-signature-256`, `token`, `password`, `secret`,
+  `private_key`, or (with `-` treated as `_`) ends in `_token`, `_password`, `_secret`,
+  `_private_key`, `_api_key`. `null` and `""`
   are kept so absence stays visible.
 * What says which kind of credential it was is kept, the credential is not: an
   `authorization` / `proxy-authorization` value with a known scheme becomes `Bearer
@@ -253,6 +258,5 @@ app = build_control_app(runtime, mounts={"/ghes": ghes})
 serve(app, port=8080)                                 # or: with BackgroundServer(app) as srv: ...
 ```
 
-`run_local(root)` does the same with `<root>/journal.jsonl`, `<root>/state`, `<root>/config`.
 In the pod, `control` runs `build_control_app` alone; the other containers build their own
 Starlette app with an `HttpEventSink` pointing at `control`.

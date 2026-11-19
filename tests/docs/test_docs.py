@@ -182,7 +182,7 @@ LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
 
 def test_real_topics():
     names = REAL.names()
-    for internal in ("plan", "skill-plan", "assumptions", "engineering-notes"):
+    for internal in ("plan", "skill-plan", "assumptions"):
         assert internal not in names
     assert not any(n.startswith("poc-findings") for n in names)
     assert not (REPO / "docs" / "agents").exists()

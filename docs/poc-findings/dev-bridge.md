@@ -1,5 +1,9 @@
 # PoC finding: dev bridge (run the service on the laptop as if it ran in its pod)
 
+> The PoC code this page refers to (`pocs/dev-bridge/`) was removed after
+> `src/mockyard/devbridge/` and `tests/devbridge/` replaced it; the repository's first commit
+> still has it. The product is described in [docs/dev-bridge.md](../dev-bridge.md).
+
 Date: 2026-11-14. Code: `pocs/dev-bridge/`. Run: `python3 pocs/dev-bridge/run.py` (about 2 minutes,
 dominated by the 120 s stall test; `--short-stall` for 10 s). Exits 0 with
 `PASS: all expectations held`, writes `pocs/dev-bridge/out/results.json`, kills every process it

@@ -11,6 +11,9 @@ emulators you can read, reset and inspect:
   the real system or marked as assumed ([docs/FIDELITY.md](docs/FIDELITY.md)).
 - **Project mocks:** small Python mocks of internal systems your application calls
   ([docs/mocks.md](docs/mocks.md)), checked in seconds without a cluster.
+- **Dev bridge:** run one workload on your laptop, under your debugger, as if it ran in its
+  pod: `mockyard dev` gives the process the pod's environment and network view and sends the
+  cluster's calls to it ([docs/dev-bridge.md](docs/dev-bridge.md)).
 - **Topology:** a hub cluster (your application, Jenkins, the emulators) plus target clusters
   (Rollouts + Istio), or one cluster for a fast loop. Declared in one `mockyard.yaml`.
 - **Two platform generations:** `modern` (Kubernetes 1.31, Argo Rollouts 1.8.3, Istio 1.25.5)
@@ -97,6 +100,7 @@ with your own application.
 | Spinnaker emulator | [docs/spinnaker.md](docs/spinnaker.md), [expressions](docs/spinnaker-expressions.md) |
 | GHES emulator | [docs/ghes.md](docs/ghes.md) |
 | Project mocks (and the workflow) | [docs/mocks.md](docs/mocks.md), [docs/workflows/add-a-mock.md](docs/workflows/add-a-mock.md) |
+| Running a workload on your laptop (`mockyard dev`) | [docs/dev-bridge.md](docs/dev-bridge.md), [docs/workflows/run-on-laptop.md](docs/workflows/run-on-laptop.md) |
 | The emulator processes (`mockyard serve`) | [docs/serve.md](docs/serve.md) |
 | State, journal, admin API | [docs/runtime.md](docs/runtime.md) |
 | Jenkins in the hub | [docs/jenkins.md](docs/jenkins.md) |
@@ -105,14 +109,14 @@ with your own application.
 | Where `up` and a test session spend their time; speed-up options | [docs/performance.md](docs/performance.md) |
 | Offline bundles, `up --offline`, egress report and blocking | [docs/offline.md](docs/offline.md) |
 | Fidelity ledger | [docs/FIDELITY.md](docs/FIDELITY.md) |
-| Plan, decisions, milestones | [docs/plan.md](docs/plan.md) |
+| The original plan (historical) | [docs/plan.md](docs/plan.md) |
 | Proof-of-concept findings | [docs/poc-findings/](docs/poc-findings/) |
 
 ## Development
 
 ```bash
 uv sync --extra dev
-uv run pytest                      # unit suite, no cluster (about 2.5 min)
+uv run pytest                      # unit suite, no cluster (about 5 min)
 uv run ruff check .
 uv run python scripts/sync_skill_docs.py   # after editing docs/: regenerates skills/mockyard/references/
 MOCKYARD_LIVE=1 uv run pytest -m live tests/live/<module>.py    # one cluster suite at a time

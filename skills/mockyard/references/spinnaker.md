@@ -100,7 +100,8 @@ endpoints:
 Seeds (restored on every reset): `applications.yaml` (`applications: [name | {name, email}]`),
 `templates/*.json` (v2 templates), `pipelines/*.json` (configs with `application`, `name`).
 Plugins: `plugins/*.py`. Every file is optional; unknown keys are errors. The whole directory
-is one config section (`config-status/spinnaker`); a change re-applies everything.
+is one config section (`config-status/spinnaker`); a change re-applies everything, all or
+nothing (a file that fails, a plugin too: `rejected`, the previous state stays).
 
 ### Timing
 
@@ -229,8 +230,11 @@ def skip_b(ctx):
 
 Admin API (`/__spinnaker`): `GET /healthz`, `POST /reset`, `POST /baseline`,
 `POST /reconcile`, `POST /check` (body: template or pipeline -> report), `GET /applied
-[?account=&execution=]`, `GET /echo[?execution=&type=]`, `POST /echo/drain`, `GET
+[?account=&execution=]`, `GET /echo[?execution=&type=]` (the last 5000 events kept),
+`POST /echo/drain`, `GET
 /executions/{id}/wait`, `GET /deployer/objects` (recording deployer), `GET|PUT /timing`.
+An emulator bug answers a Gate-shaped `500` or makes the stage `TERMINAL` (`Mockyard emulator
+error`).
 
 ## State files
 
@@ -253,7 +257,8 @@ Journal kinds: `spinnaker.execution.*`, `spinnaker.template.*`, `spinnaker.pipel
 running executions and interrupt their Clouddriver operations (waiting for them), delete every ledger object
 through the Deployer (namespaces only when the emulator created them), wait (bounded by
 `timing.delete_timeout`), clear executions, re-seed from `config/spinnaker/`; the baseline
-step re-emits accounts, applications, templates and pipelines.
+step re-emits accounts, applications, templates and pipelines. An interrupted apply is
+deleted too; a save still waiting when the reset runs is answered but not stored.
 
 ## Stage updates (`PATCH /pipelines/{id}/stages/{stageId}`)
 
@@ -263,8 +268,8 @@ in HashMap order), `lastModifiedBy: "anonymous"` is added (also with an `X-SPINN
 header: the capture had no auth) and the stage gets `lastModified {user, allowedAccounts,
 lastModifiedTime}` after `requisiteStageRefIds`; the answer is 200 with the execution. A running
 task sees the new context the next time it looks (a wait: within a second); a stage type can
-react at once through `StageType.on_update` (meant for `manualJudgment`, which is not
-implemented now, see the stage reference). Unknown execution:
+react at once through `StageType.on_update` (as `manualJudgment` does: the answer is applied
+about 0.3 s after the PATCH). Unknown execution:
 404 `Pipeline not found (id: x)`; unknown stage: the execution unchanged (both assumed).
 
 ## `yard.spinnaker`

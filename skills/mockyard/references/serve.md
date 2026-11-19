@@ -2,7 +2,7 @@
 
 The hub runs as **one Pod with one container per process**, sharing `localhost`: `control`
 (journal, store, projector into the mounted `state/`, admin API, config reconcile poll,
-reset orchestration), `ghes`, `mocks`, and later `spinnaker`. Emulators never touch the
+reset orchestration), `ghes`, `mocks` and `spinnaker`. Emulators never touch the
 journal directly: they report through an `HttpEventSink` to control (`docs/runtime.md`).
 The same code runs as **one local process** (`mockyard serve all`) with in-process sinks, for
 development and for the `yard` fixture's local backend (`docs/testing.md`).
@@ -14,7 +14,7 @@ development and for the `yard` fixture's local backend (`docs/testing.md`).
         |    |                                              |  /__component/*  |
         | ghes :7301  <-------------------------------------+                  |
         | mocks :7302 <-------------------------------------+                  |
-        | spinnaker :7303 (later)                                              |
+        | spinnaker :7303 <---------------------------------+                  |
         +----------------------------------------------------------------------+
 ```
 
@@ -29,7 +29,8 @@ Code: `src/mockyard/serve/` (`components.py` registry, `endpoint.py` component s
 | `mockyard serve control --state <dir> --config <dir> [--journal <file>] [--expect ghes,mocks] [--settle 0.05]` | 7300 | |
 | `mockyard serve ghes --config <dir> --data <dir> --control <url>` | 7301 | `config/ghes.yaml` |
 | `mockyard serve mocks --dir <mocks> --control <url> [--reload-interval 1.0]` | 7302 | |
-| `mockyard serve all --config <dir> --state <dir> [--mocks <dir>] [--data <dir>] [--port-base 7300] [--single-port] [--components ghes,mocks]` | 7300.. | |
+| `mockyard serve spinnaker --config <dir> --control <url>` | 7303 | `config/spinnaker/` |
+| `mockyard serve all --config <dir> --state <dir> [--mocks <dir>] [--data <dir>] [--port-base 7300] [--single-port] [--components ghes,mocks,spinnaker]` | 7300.. | |
 
 Common flags: `--port` (`0`: a free port), `--host` (default `127.0.0.1`; **`0.0.0.0` in a
 Pod**), `--config-poll` (seconds, default 1; `0` disables the poll), `--endpoints-file
@@ -39,11 +40,13 @@ ports), `-v`. Components also take `--control` (default `http://127.0.0.1:7300`)
 `--drain-timeout` (on SIGTERM, seconds to keep delivering queued events; default 5).
 `serve all`: `--port-base 0` picks free ports, `--data` defaults to `<state>/../data`, the
 journal to `<data>/journal.jsonl`; components whose inputs are missing (GHES without
-`config/ghes.yaml`) are skipped with a log line unless named in `--components`.
+`config/ghes.yaml`, Spinnaker without `config/spinnaker/`) are skipped with a log line unless
+named in `--components`.
 `--single-port` serves everything on `--port-base`: `/__admin` and `/healthz` go to control,
 `/__component/<name>/` to that component, then a `Host` header a component claims (GHES:
-`ghes` and the enterprise hostname; mocks: their `hostnames`), then path prefixes (`/api/v3`,
-`/__ghes`, `/raw/` -> GHES; `/__mocks`, `/_/` -> mocks), then GHES (git paths).
+`ghes` and the enterprise hostname; mocks: their `hostnames`; Spinnaker: `spinnaker`, `gate`),
+then path prefixes (`/api/v3`, `/__ghes`, `/raw/` -> GHES; `/__mocks`, `/_/` -> mocks;
+`/__spinnaker` -> Spinnaker), then GHES (git paths).
 
 Exit codes: 0 after a clean shutdown, 2 for bad input (missing `--config`, unknown component).
 
@@ -78,15 +81,16 @@ repeats every 5 s, so a restarted control relearns its components.
 | `port_offset` | default port = `--port-base` (7300) + offset; control is 0 |
 | `build(ctx) -> Component` | `ComponentContext(name, sink, data_dir, config_dir, mocks_dir, test_id, config_poll, options)` |
 | `config_sections` | paths under `config/` it owns (it registers them in its own `ConfigRegistry`) |
-| `health_path` | its native health endpoint (`/__ghes/healthz`, `/__mocks/healthz`) |
+| `health_path` | its native health endpoint (`/__ghes/healthz`, `/__mocks/healthz`, `/__spinnaker/healthz`) |
 | `hostnames` | static Host names (the instance adds dynamic ones: `Component.hostnames()`) |
 | `needs` | inputs it cannot run without (`config`, `data`, `mocks`) |
 | `path_prefixes`, `default_route` | single-port routing |
 
 A `Component` has `app` (ASGI), `ctx`, and `start`, `stop`, `reset` (seed state, old epoch),
 `publish_baseline` (snapshots of every baseline entity, new epoch), `reconcile`, `set_test`,
-`health`, `hostnames`. Registry order is the reset/baseline order. Adding Spinnaker is one
-entry plus its `Component` class.
+`health`, `hostnames`. Registry order is the reset/baseline order (control resets Spinnaker
+first). Another emulator is one entry plus its `Component` class (Spinnaker's:
+`mockyard.spinnaker.component.SpinnakerComponent`).
 
 ## Endpoints
 

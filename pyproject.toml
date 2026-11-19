@@ -28,6 +28,11 @@ validate = [
   "jsonschema>=4.18,<5",
 ]
 
+[project.urls]
+Repository = "https://github.com/aluminous/mockyard"
+Documentation = "https://github.com/aluminous/mockyard/tree/main/docs"
+Issues = "https://github.com/aluminous/mockyard/issues"
+
 [project.scripts]
 mockyard = "mockyard.cli:main"
 
@@ -48,6 +53,8 @@ packages = ["src/mockyard"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# A hung subprocess or socket fails one test instead of the run; live suites set their own.
+timeout = 300
 markers = [
   "live: needs container runtime and creates Kind clusters (opt in with MOCKYARD_LIVE=1)",
 ]
