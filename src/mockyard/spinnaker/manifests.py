@@ -319,8 +319,13 @@ def prepare(manifests: list[dict[str, Any]], *, app: str, override: str | None,
                 seq = sequence_of(obj)
                 if seq is not None and (best is None or seq > best[0]):
                     best = (seq, obj)
-            if best is not None and payload(best[1]) == current:
-                sequence = best[0]
+            # ResourceVersioner.getVersion: any existing version with the same content is
+            # reused (features/expected-artifacts/use-prior-artifact/run-1: v000 reused
+            # although v001 existed), else the latest + 1.
+            same = sorted(seq for obj in found if (seq := sequence_of(obj)) is not None
+                          and payload(obj) == current)
+            if same:
+                sequence = same[0]
             else:
                 sequence = 0 if best is None else best[0] + 1
             version = f"v{sequence:03d}"

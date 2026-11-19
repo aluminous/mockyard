@@ -106,16 +106,17 @@ def bind_expected(expected: list[Mapping[str, Any]], produced: list[Mapping[str,
         if found is None:
             missing.append(str(exp.get("displayName") or exp.get("id")))
             continue
-        resolved.append({
+        # kork ExpectedArtifact: customKind/metadata always there, defaultArtifact only
+        # when configured (features/expected-artifacts/bake-input-artifact-by-id).
+        entry: dict[str, Any] = {
             "usePriorArtifact": bool(exp.get("usePriorArtifact", False)),
-            "useDefaultArtifact": bool(exp.get("useDefaultArtifact", False)),
-            "defaultArtifact": {"customKind": False, "metadata": {},
-                                **{k: v for k, v in (exp.get("defaultArtifact") or {}).items()
-                                   if v is not None}},
-            "id": exp.get("id"),
-            "boundArtifact": dict(found),
-            "matchArtifact": {"metadata": {}, **match},
-        })
+            "useDefaultArtifact": bool(exp.get("useDefaultArtifact", False))}
+        if isinstance(exp.get("defaultArtifact"), Mapping):
+            entry["defaultArtifact"] = {"customKind": False, "metadata": {}, **{
+                k: v for k, v in exp["defaultArtifact"].items() if v is not None}}
+        entry.update({"id": exp.get("id"), "boundArtifact": dict(found),
+                      "matchArtifact": {"customKind": False, "metadata": {}, **match}})
+        resolved.append(entry)
     return resolved, missing
 
 

@@ -93,7 +93,7 @@ def _learn_stage_ids(r: Replay, recorded_eid: str) -> None:
 
 def replay(h: Harness, case: Path, *, before_request: Callable[[Replay, dict[str, Any]],
                                                                 None] | None = None,
-           lists: bool = True) -> Replay:
+           lists: bool = True, transform: Callable[[Any], Any] | None = None) -> Replay:
     """``lists``: compare execution listings (off where the capture's application held
     executions of other cases)."""
     meta = load(case / "_exchanges.json")
@@ -110,6 +110,8 @@ def replay(h: Harness, case: Path, *, before_request: Callable[[Replay, dict[str
         body = req.get("body")
         if body is not None:
             body = json.loads(_map_ids(r, json.dumps(h.rewrite(body))))
+            if transform is not None:
+                body = transform(body)
         if before_request is not None:
             before_request(r, entry)
         if method == "PATCH":

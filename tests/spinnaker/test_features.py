@@ -180,5 +180,106 @@ def test_trigger_matching_rules() -> None:
         "artifacts": [{"type": "docker/image", "name": "a/c"}]})
 
 
+# --------------------------------------------------------------- expected artifacts
+
+ARTS = FEATURES / "expected-artifacts"
+
+
+def artifact_setup(h: Harness, *cases: Path) -> dict[str, Any]:
+    """The capture's http/file manifest (``source: http-file``) at every commit URL the
+    cases name, and the objects that were in the namespace before each case."""
+    import re
+
+    import yaml
+
+    from mockyard.spinnaker.deployer import RecordingDeployer
+
+    setup = load(ARTS / "_setup" / "repository-files.json")
+    h.ensure_app("refapp")
+    text = setup["manifest"].replace("ARTIFACT_SOURCE", "http-file")
+    urls = {setup["artifactsUrl"]}
+    for case in cases:
+        for path in case.glob("*.json"):
+            urls |= set(re.findall(r"http://gitea[^\"]*/raw/commit/[0-9a-f]+/manifests/app\.yaml",
+                                   path.read_text()))
+        before = sorted(case.glob("before-objects-*.yaml"))
+        if before and isinstance(h.emu.deployer, RecordingDeployer):
+            for path in before:
+                doc = yaml.safe_load(path.read_text()) or {}
+                for account in ("target-a", "target-b"):
+                    h.emu.deployer.seed(account, list(doc.get("items") or []))
+    for url in urls:
+        h.serve_manifests(url, text)
+    return dict(setup)
+
+
+@pytest.mark.parametrize("case", ["manual-trigger-bound", "use-default-artifact"])
+def test_expected_artifacts(h: Harness, case: str) -> None:
+    artifact_setup(h, ARTS / case)
+    r = replay(h, ARTS / case)
+    problems = check_finals(r)
+    assert not problems, "\n".join(problems)
+
+
+def test_use_prior_artifact(h: Harness) -> None:
+    artifact_setup(h, ARTS / "use-prior-artifact" / "run-1-with-artifacts")
+    first = replay(h, ARTS / "use-prior-artifact" / "run-1-with-artifacts")
+    artifact_setup(h, ARTS / "use-prior-artifact" / "run-2-without-artifacts")
+    second = replay(h, ARTS / "use-prior-artifact" / "run-2-without-artifacts")
+    problems = check_finals(first) + check_finals(second)
+    assert not problems, "\n".join(problems)
+
+
+def test_unmatched_expected_artifact_fails_at_startup(h: Harness) -> None:
+    from .conformance import compare_execution, explain
+
+    artifact_setup(h)
+    folder = ARTS / "unmatched-no-default"
+    pipeline = load(folder / "pipeline.json")
+    h.save_pipeline(pipeline)
+    resp = h.gate.post(f"/pipelines/{pipeline['application']}/{pipeline['name']}",
+                       json=load(folder / "02-trigger-a.json")["request"]["body"])
+    recorded = load(folder / "02-trigger-a.json")["response"]
+    assert resp.status_code == 400
+    assert {k: v for k, v in resp.json().items() if k != "timestamp"} == \
+        {k: v for k, v in recorded["body"].items() if k != "timestamp"}
+    listed = list(h.emu.store.executions.values())
+    assert len(listed) == 1
+    rec = load(folder / "03-executions-of-config.json")["response"]["body"][0]
+    c = compare_execution(rec, listed[0].to_json())
+    assert not c.diffs, explain(c)
+    assert echo_types(h, listed[0].id) == []
+
+
+@pytest.mark.parametrize("case", ["bake-input-artifact-by-id",
+                                  "bake-input-artifact-by-id-from-trigger"])
+def test_bake_input_artifact_by_id(h: Harness, case: str, tmp_path: Path) -> None:
+    import json
+    import re
+    import shutil
+
+    from mockyard.spinnaker.config import ArtifactAccount
+
+    from .ghes_helper import ghes_repo
+    from .scenarios import RECORDED_REPO
+
+    if shutil.which("git") is None or not (shutil.which("kustomize") or shutil.which("kubectl")):
+        pytest.skip("git and kustomize (or kubectl kustomize) needed")
+    setup = artifact_setup(h, ARTS / case)
+    with ghes_repo(tmp_path, dict(setup["kustomizeFiles"])) as (_, url, sha):
+        h.emu.config.accounts.artifacts.append(ArtifactAccount("gitea", "gitrepo"))
+        h.emu.config.git_cache = str(tmp_path / "git-cache")
+
+        def to_ghes(body: Any) -> Any:
+            text = json.dumps(body).replace(RECORDED_REPO, url).replace(
+                h.rewrite(RECORDED_REPO), url)
+            return json.loads(re.sub(r'(?<=")[0-9a-f]{40}(?=")', sha, text))
+
+        r = replay(h, ARTS / case, transform=to_ghes)
+        problems = check_finals(r, {r"\.(reference|version)$": "the GHES copy's URL and commit",
+                                    r"\.stackTrace$": "frames"})
+    assert not problems, "\n".join(problems)
+
+
 def _unused(*_: Any) -> None:
     return None
