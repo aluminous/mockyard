@@ -1,0 +1,163 @@
+{
+  "application": "checkout",
+  "name": "deploy-prod-us-east",
+  "description": "Deploy checkout to prod-us-east. Triggered by promoter (manual trigger via Gate) with parameters; do not edit parameter names.",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": true,
+  "parameterConfig": [
+    {
+      "name": "version",
+      "required": true,
+      "description": "image tag to deploy"
+    },
+    {
+      "name": "promotion_id",
+      "required": true,
+      "description": "promoter promotion id (dedupe/audit)"
+    },
+    {
+      "name": "target",
+      "required": true,
+      "description": "promoter target name"
+    },
+    {
+      "name": "rollback",
+      "required": false,
+      "default": "false",
+      "options": [
+        {
+          "value": "false"
+        },
+        {
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "triggers": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "checkPreconditions",
+      "name": "Validate version",
+      "preconditions": [
+        {
+          "type": "expression",
+          "failPipeline": true,
+          "context": {
+            "expression": "${parameters.version matches '^[0-9]+\\.[0-9]+\\.[0-9]+$'}",
+            "failureMessage": "version must be semver"
+          }
+        }
+      ]
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "deployManifest",
+      "name": "Deploy (Manifest)",
+      "cloudProvider": "kubernetes",
+      "account": "k8s-prod-us-east",
+      "source": "text",
+      "moniker": {
+        "app": "checkout"
+      },
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false
+      },
+      "manifests": [
+        {
+          "apiVersion": "argoproj.io/v1alpha1",
+          "kind": "Rollout",
+          "metadata": {
+            "name": "checkout",
+            "namespace": "checkout",
+            "annotations": {
+              "promoter.example.com/promotion-id": "${parameters.promotion_id}",
+              "promoter.example.com/rollback": "${parameters.rollback}",
+              "notifications.argoproj.io/subscribe.on-rollout-completed.promoter": "",
+              "notifications.argoproj.io/subscribe.on-rollout-aborted.promoter": "",
+              "notifications.argoproj.io/subscribe.on-rollout-paused.promoter": ""
+            }
+          },
+          "spec": {
+            "replicas": 6,
+            "revisionHistoryLimit": 5,
+            "progressDeadlineSeconds": 600,
+            "selector": {
+              "matchLabels": {
+                "app": "checkout"
+              }
+            },
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app": "checkout"
+                }
+              },
+              "spec": {
+                "containers": [
+                  {
+                    "name": "app",
+                    "image": "registry.example.com/checkout:${parameters.version}",
+                    "ports": [
+                      {
+                        "name": "http",
+                        "containerPort": 8080
+                      }
+                    ],
+                    "readinessProbe": {
+                      "httpGet": {
+                        "path": "/ready",
+                        "port": "http"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "strategy": {
+              "canary": {
+                "stableService": "checkout-stable",
+                "canaryService": "checkout-canary",
+                "analysis": {
+                  "templates": [
+                    {
+                      "templateName": "error-rate"
+                    }
+                  ],
+                  "startingStep": 1
+                },
+                "steps": [
+                  {
+                    "setWeight": 10
+                  },
+                  {
+                    "pause": {
+                      "duration": "5m"
+                    }
+                  },
+                  {
+                    "setWeight": 50
+                  },
+                  {
+                    "pause": {
+                      "duration": "10m"
+                    }
+                  },
+                  {
+                    "setWeight": 100
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "application": "paymentsapi",
+  "name": "deploy-staging",
+  "description": "Applies envs/staging/rollout.yaml from acme/payments-api-deploy at the commit shipit passes. Triggered ONLY by shipit (API, type=manual).",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": true,
+  "parameterConfig": [
+    {
+      "name": "env",
+      "default": "staging",
+      "required": true,
+      "description": "set by shipit"
+    },
+    {
+      "name": "image",
+      "required": true,
+      "description": "image shipit wrote into the manifest (informational)"
+    },
+    {
+      "name": "shipit_deploy_id",
+      "required": true,
+      "description": "correlation id; lets shipit find this execution"
+    },
+    {
+      "name": "manifest_commit",
+      "required": true,
+      "description": "commit SHA in acme/payments-api-deploy"
+    },
+    {
+      "name": "source_commit",
+      "required": false,
+      "description": "app source commit that was built"
+    }
+  ],
+  "expectedArtifacts": [
+    {
+      "id": "rollout-manifest-staging",
+      "displayName": "staging rollout manifest",
+      "matchArtifact": {
+        "type": "github/file",
+        "name": "envs/staging/rollout.yaml",
+        "artifactAccount": "ghe-shipit"
+      },
+      "useDefaultArtifact": true,
+      "defaultArtifact": {
+        "type": "github/file",
+        "name": "envs/staging/rollout.yaml",
+        "artifactAccount": "ghe-shipit",
+        "reference": "https://github.example.com/api/v3/repos/acme/payments-api-deploy/contents/envs/staging/rollout.yaml",
+        "version": "main"
+      },
+      "usePriorArtifact": false
+    }
+  ],
+  "triggers": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Deploy Rollout",
+      "cloudProvider": "kubernetes",
+      "account": "k8s-staging",
+      "namespaceOverride": "payments-staging",
+      "source": "artifact",
+      "manifestArtifactId": "rollout-manifest-staging",
+      "manifestArtifactAccount": "ghe-shipit",
+      "skipExpressionEvaluation": true,
+      "moniker": {
+        "app": "paymentsapi"
+      },
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false
+        }
+      },
+      "stageTimeoutMs": 600000
+    }
+  ]
+}

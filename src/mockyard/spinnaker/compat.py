@@ -164,6 +164,12 @@ def check_pipeline(pipeline: Mapping[str, Any], registry: StageRegistry,
             problems += impl.check(stage)
             report.failures += [f"stage {sname!r} ({stype}): {f}"
                                 for f in impl.predicted_failures(stage)]
+            if stage.get("requiredArtifactIds") or stage.get("requiredArtifacts"):
+                report.notes.append(
+                    f"stage {sname!r}: required artifacts are swapped in by Clouddriver's "
+                    "replacers only (docker images into Deployment, ReplicaSet, StatefulSet, "
+                    "DaemonSet, Job, CronJob and Pod containers; never into a Rollout or "
+                    "another custom resource); one bound nowhere fails the deploy")
             for key, what in UNSUPPORTED_STAGE_OPTIONS.items():
                 if stage.get(key) not in (None, False, "", [], {}):
                     problems.append(f"{key} ({what}) is not supported")

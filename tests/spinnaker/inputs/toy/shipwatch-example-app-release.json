@@ -1,0 +1,108 @@
+{
+  "application": "checkout",
+  "name": "release",
+  "description": "Example: an app release pipeline shipwatch can trigger.",
+  "limitConcurrent": true,
+  "keepWaitingPipelines": false,
+  "parameterConfig": [
+    {
+      "name": "commit",
+      "required": true
+    },
+    {
+      "name": "shipwatch_release_id",
+      "required": false,
+      "default": ""
+    },
+    {
+      "name": "requested_by",
+      "required": false,
+      "default": ""
+    }
+  ],
+  "triggers": [],
+  "stages": [
+    {
+      "type": "patchManifest",
+      "name": "Deploy prod-use1",
+      "account": "k8s-prod-use1",
+      "cloudProvider": "kubernetes",
+      "location": "checkout",
+      "manifestName": "rollout checkout",
+      "mode": "static",
+      "source": "text",
+      "options": {
+        "mergeStrategy": "merge",
+        "record": true
+      },
+      "patchBody": {
+        "spec": {
+          "template": {
+            "metadata": {
+              "annotations": {
+                "shipwatch.dev/commit": "${trigger['parameters']['commit']}"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "checkout",
+                  "image": "registry.example.com/payments/checkout:${trigger['parameters']['commit']}"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "refId": "1",
+      "requisiteStageRefIds": []
+    },
+    {
+      "type": "manualJudgment",
+      "name": "Promote to prod-euw1?",
+      "failPipeline": true,
+      "judgmentInputs": [],
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    },
+    {
+      "type": "patchManifest",
+      "name": "Deploy prod-euw1",
+      "account": "k8s-prod-euw1",
+      "cloudProvider": "kubernetes",
+      "location": "checkout",
+      "manifestName": "rollout checkout",
+      "mode": "static",
+      "source": "text",
+      "options": {
+        "mergeStrategy": "merge",
+        "record": true
+      },
+      "patchBody": {
+        "spec": {
+          "template": {
+            "metadata": {
+              "annotations": {
+                "shipwatch.dev/commit": "${trigger['parameters']['commit']}"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "checkout",
+                  "image": "registry.example.com/payments/checkout:${trigger['parameters']['commit']}"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "refId": "3",
+      "requisiteStageRefIds": [
+        "2"
+      ]
+    }
+  ]
+}
