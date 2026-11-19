@@ -488,7 +488,8 @@ def test_rollout_probe_state(tmp_path: Path) -> None:
 
 def test_rollout_promote_patches_status(tmp_path: Path) -> None:
     runner = FakeRunner()
-    runner.on("get", "rollouts.argoproj.io", stdout={"spec": {"paused": True}})
+    runner.on("get", "rollouts.argoproj.io", stdout={
+        "spec": {"paused": True}, "status": {"pauseConditions": [{"reason": "CanaryPauseStep"}]}})
     RolloutProbe(Kubectl(runner, tmp_path / "k"), "demo", "demo").promote()
     assert runner.commands("patch", "-p", '{"spec":{"paused":false}}')
     (status,) = runner.commands("patch", "--subresource", "status")

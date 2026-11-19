@@ -192,6 +192,8 @@ class Environment(
                 egress_source=lambda key=key: self.egress_attempts(key),
                 images_source=lambda key=key, since=None: self.undeclared_images(
                     key, since=since),
+                node_exec=lambda cmd, kind_name=kind_name: self.engine.exec(
+                    naming.node_name(kind_name), cmd),
             )
 
     @property
