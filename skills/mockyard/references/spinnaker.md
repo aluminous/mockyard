@@ -23,6 +23,7 @@ Code: `model.py` (Orca shapes, ULIDs, Java HashMap order), `store.py` (state + e
 | In the hub / `serve all` | `mockyard serve spinnaker --config <dir> --control <url>` (port 7303); started by `serve all` when `config/spinnaker/` exists |
 | Standalone | `mockyard spinnaker serve --config config [--port 8084] [--scale 0.1]`: Gate at `/`, admin at `/__spinnaker`, journal at `/__admin` |
 | Check a template | `mockyard spinnaker check template.json [--json] [--config config]` (exit 0 supported, 1 not, 2 bad input) |
+| Test certificates | `mockyard spinnaker x509 init\|issue ...` (see "Authentication and authorization") |
 | In tests | `yard.spinnaker` (below) |
 
 ## What is emulated and what is refused
@@ -204,6 +205,116 @@ async def run_job(ctx):                 # ctx.context, ctx.parameters, ctx.execu
 def skip_b(ctx):
     return {"context": {"note": "skipped"}}      # or {"error": "..."} to fail
 ```
+
+## Authentication and authorization (opt-in)
+
+Off unless `config/spinnaker/auth.yaml` exists: then Gate authenticates callers and a Fiat-like
+model decides what they may do, with the answers Spinnaker 1.25.4 gives (cited per behaviour
+in docs/FIDELITY.md, "Gate authentication and authorization"; code `auth.py`, `x509.py`).
+
+```yaml
+# auth.yaml (every key optional; at least one of basic / x509)
+basic: true                    # gate-basic: HTTP Basic and form login on Gate's port
+x509:                          # gate-x509: a TLS API port that requires client certificates
+  port: 8085                   # 0: a free port (GET /__spinnaker/auth says which)
+  dir: x509                    # ca.pem, server.pem, server-key.pem (default spinnaker/x509)
+  role_oid: 1.2.840.10070.8.1  # x509.role-oid: roles from this certificate extension
+  required_roles: []           # x509.required-roles
+fiat: true                     # false: authenticate only, everyone may do everything
+admin_roles: [spinnaker-admins]
+users:                         # Fiat's role provider; a password makes a basic/form user
+  - {name: alice, password: alice-pw, roles: [devs]}
+  - {name: promoter@acme.test, roles: [deployers]}    # an x509 user: roles added to the cert's
+service_accounts:              # runAsUser targets (Front50 service accounts)
+  - {name: deploy-bot, memberOf: [deployers]}
+accounts:                      # Kubernetes account permissions; absent = unrestricted
+  target-a: {READ: [devs, deployers], WRITE: [deployers]}
+allow_access_to_unknown_applications: false
+enabled: true                  # false keeps the file but turns auth off
+```
+
+Application permissions are the application's Front50 `permissions` attribute, as Deck writes
+it: seed them in `applications.yaml` (`- {name: checkout, permissions: {READ: [devs],
+EXECUTE: [deployers], WRITE: [deployers]}}`) or send them in a `createApplication` task. An
+application without roles is open to everyone; EXECUTE falls back to READ's roles; an
+application Front50 does not know grants nothing.
+
+**Authentication.**
+
+| Method | Identity | Without valid credentials |
+|---|---|---|
+| `basic` (Gate's port): `Authorization: Basic`, or `POST /login` (form `username`, `password`) and the `SESSION` cookie; `/auth/logout` | `users[].name` | `302` to `<host>/login`, empty body, for every method (both of gate-basic's entry points are the login URL) |
+| `x509` (the API port, TLS 1.2, client certificate required) | the certificate's e-mail SAN, else its CN; roles = that name, the role-OID lines, `users[].roles` | the TLS handshake fails (no or untrusted certificate); `required_roles` not met: `403 Access Denied` |
+| x509 only, Gate's plain port | none | `403` `Access Denied` |
+
+`/auth/user`, `/auth/loggedOut`, `/health`, `POST /webhooks/**` and the other `permitAll` paths
+answer without credentials (`/auth/user` then `200` with an empty body). `GET /auth/user` is
+Gate's `User` (`username`, `email`, `roles`, `allowedAccounts` = accounts with WRITE,
+`authorities`, ...); `GET /auth/user/serviceAccounts` lists the usable service accounts.
+
+**What is checked, and the answer when it fails** (the permission each upstream check needs):
+
+| Request | Needs | Denied |
+|---|---|---|
+| `GET /applications` | READ per application | filtered |
+| `GET /applications/{app}`, `.../pipelineConfigs[/{name}]`, `.../pipelines` | READ | `403`, `message: "403 "`, Front50/Orca body in `body`, `url` |
+| `POST /pipelines` (save) | WRITE; each trigger `runAsUser`: the user holds all its `memberOf`, and it has EXECUTE | `400` `Access is denied` (after the save time) |
+| `DELETE /pipelines/{app}/{name}` | WRITE | `403` relayed |
+| `POST /pipelines/{app}/{nameOrId}` | READ only (Gate 1.21.0 checks no EXECUTE here) | `400` `"403 "` |
+| `POST /pipelines/v2/{app}/{name}` | EXECUTE | `403` `Access is denied` |
+| `GET /pipelines/{id}`, `.../evaluateExpression` | READ | `200` empty body (Gate swallows Orca's 403) |
+| `PUT /pipelines/{id}/cancel`, `PATCH /pipelines/{id}/stages/{stageId}` | EXECUTE | `403` relayed |
+| a `deployManifest` stage | WRITE on its account, for the execution's user | the stage TERMINAL: `Access denied to account <name>` |
+| a `manualJudgment` with `requiredJudgmentRoles` (or `selectedStageRoles`) | one of the roles, for the judging user | the judgment is ignored (`judgmentStatus` reset, stage RUNNING) |
+
+Executions record the caller: `trigger.user` (the body's `user` if given, as Gate keeps it),
+`authentication: {user, allowedAccounts}` (always the authenticated caller), `canceledBy`,
+`lastModifiedBy`; a `pipeline` stage's child runs as its parent's user.
+`auth.run_as_identity(emu, trigger)` gives the identity of a trigger's `runAsUser` for code that
+starts executions from automated triggers.
+
+**Why was I denied?** Every denial and every request without valid credentials is journalled
+(`spinnaker.auth.denied`, entity `spinnaker/auth/denials/<n>`: user, roles, the request, the
+missing permission, the reason, the answer, the upstream check), and the answer carries an
+`x-mockyard-auth` header with the same reason. `spinnaker/auth/users/<name>` shows each
+caller's roles and permissions. Admin API: `GET /__spinnaker/auth` (configuration, x509 URL),
+`GET /__spinnaker/auth/users/<name>` (who is this and what may they do: roles, admin,
+allowedAccounts, READ/WRITE/EXECUTE per application, account permissions, service accounts),
+`GET /__spinnaker/auth/denials` (since the last reset). `yard.spinnaker`: `whoami(user)`,
+`auth_denials()`, `as_user(name, password)`, `Spinnaker(url, auth=(name, password))`.
+
+**Certificates** (the `openssl` CLI on this machine; the emulator only loads PEM files):
+
+```sh
+mockyard spinnaker x509 init --config config          # test CA + server cert in spinnaker/x509/
+mockyard spinnaker x509 issue promoter@acme.test --roles deployers --config config --out certs
+# -> certs/promoter@acme.test.pem, certs/promoter@acme.test-key.pem, certs/ca.pem
+```
+
+The server certificate names `localhost`, `127.0.0.1`, `gate`, `spinnaker` and their
+`mockyard-system` Service names (`--san` adds more). The CA files live in the config folder, so
+the hub uses the same CA. In a Mockyard environment the `spinnaker` container listens on all
+interfaces and its Service has port `8085` (`x509`): keep the default port, and clients in the
+hub use `https://gate:8085`. Topology `spinnaker.client_certs` delivers client certificates
+like the `kubeconfigs` Secrets:
+
+```yaml
+spinnaker:
+  accounts: {target-a: target-a}
+  client_certs:
+    - {user: promoter@acme.test, roles: [deployers], namespace: promoter, secret: gate-x509}
+```
+
+`wire` (and `up`) issue them with the config folder's CA and apply Secret
+`<namespace>/<secret>` (`kubernetes.io/tls`: `tls.crt`, `tls.key`, `ca.crt`); the same files stay
+on this machine in `.mockyard/<env>/kubeconfig/spinnaker-x509/<namespace>.<secret>/`, re-issued
+only when the CA or the entry changes. Python clients: build an `ssl.SSLContext` and
+`load_cert_chain` (httpx 0.28 silently drops `cert=` when `verify` is a path).
+
+Not modelled: OAuth2, SAML, LDAP, IAP and bearer tokens; Fiat's role sync, `legacyFallback`,
+`CREATE`/`restrictApplicationCreation`, build-service and extension resources; permissions on
+templates, application tasks and `/credentials`; account checks in patch/delete/find manifest
+stages; a config change of the x509 port or certificates needs a restart.
 
 ## Gate endpoints
 

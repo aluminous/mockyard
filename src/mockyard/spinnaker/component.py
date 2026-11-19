@@ -29,6 +29,9 @@ class SpinnakerComponent:
 
     async def start(self) -> None:
         await self.emulator.start()
+        from mockyard.spinnaker.auth import start_listener
+
+        await start_listener(self.emulator)  # the x509 API port, when auth.yaml enables it
         registry = self.emulator.config_registry
         if registry is not None and self.ctx.config_poll:
             self._poll = asyncio.create_task(registry.poll(self.ctx.config_poll),
@@ -40,6 +43,9 @@ class SpinnakerComponent:
             with contextlib.suppress(asyncio.CancelledError):
                 await self._poll
             self._poll = None
+        from mockyard.spinnaker.auth import stop_listener
+
+        await stop_listener(self.emulator)
         await self.emulator.stop()
 
     async def reset(self) -> dict[str, Any]:

@@ -3,6 +3,7 @@
     mockyard spinnaker check template.json [--json] [--config config]
     mockyard spinnaker serve --config config [--port 8084] [--scale 0.1] [--state dir]
 
+``x509 init|issue`` writes test certificates for Gate's x509 port.
 ``check`` prints the compatibility report (exit 0 when fully supported, 1 when not, 2 for
 bad input). ``serve`` runs the emulator standalone with an in-process journal; Gate at ``/``,
 the emulator admin API at ``/__spinnaker``, the journal at ``/__admin``.
@@ -55,6 +56,7 @@ def cmd_serve(args: argparse.Namespace) -> int:
     from mockyard.runtime.admin import create_admin_app
     from mockyard.runtime.app import ADMIN_PREFIX, ControlRuntime
     from mockyard.spinnaker.app import SpinnakerEmulator
+    from mockyard.spinnaker.auth import start_listener, stop_listener
 
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING)
     runtime = ControlRuntime.create(journal_path=args.journal,
@@ -69,9 +71,13 @@ def cmd_serve(args: argparse.Namespace) -> int:
             message = await receive()
             await runtime.start()
             await emulator.start()
+            url = await start_listener(emulator)
+            if url:
+                print(f"Gate x509 API port on {url}", file=sys.stderr)
             await send({"type": "lifespan.startup.complete"})
             message = await receive()
             del message
+            await stop_listener(emulator)
             await emulator.stop()
             await runtime.stop()
             await send({"type": "lifespan.shutdown.complete"})
@@ -91,7 +97,57 @@ def cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _x509_dir(config: str) -> Path:
+    """``x509.dir`` of ``auth.yaml`` (default ``config/spinnaker/x509``)."""
+    from mockyard.spinnaker.auth import AuthConfig
+
+    root = Path(config) / "spinnaker"
+    cfg = AuthConfig.load(root / "auth.yaml")
+    return cfg.x509.dir if cfg.x509 is not None else root / "x509"
+
+
+def cmd_x509(args: argparse.Namespace) -> int:
+    from mockyard.spinnaker import x509
+
+    try:
+        ca_dir = _x509_dir(args.config)
+        if args.x509_command == "init":
+            paths = x509.init_ca(ca_dir, sans=args.san or (), force=args.force)
+            for p in paths.values():
+                print(p)
+            return 0
+        oid = args.role_oid
+        if oid is None:
+            from mockyard.spinnaker.auth import AuthConfig
+
+            auth = AuthConfig.load(Path(args.config) / "spinnaker" / "auth.yaml")
+            oid = (auth.x509.role_oid if auth.x509 else None) or x509.DEFAULT_ROLE_OID
+        roles = [r for r in (args.roles or "").split(",") if r]
+        cert = x509.issue(ca_dir, args.user, Path(args.out), roles=roles, role_oid=oid)
+        print(f"cert {cert.cert}\nkey  {cert.key}\nca   {cert.ca}")
+        return 0
+    except (x509.X509Error, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
 def _add_commands(sub: Any) -> None:
+    p = sub.add_parser("x509", help="test CA and client certificates for Gate's x509 port")
+    x = p.add_subparsers(dest="x509_command", required=True, metavar="command")
+    q = x.add_parser("init", help="write the test CA and server certificate into "
+                                  "config/spinnaker/x509/ (auth.yaml x509.dir)")
+    q.add_argument("--config", required=True, help="config dir containing spinnaker/")
+    q.add_argument("--san", action="append", help="extra server name (repeatable)")
+    q.add_argument("--force", action="store_true", help="replace existing files")
+    q.set_defaults(spinnaker_func=cmd_x509)
+    q = x.add_parser("issue", help="a client certificate for a user, signed by the test CA")
+    q.add_argument("user", help="e-mail address (becomes the e-mail SAN) or a name (CN)")
+    q.add_argument("--config", required=True, help="config dir containing spinnaker/")
+    q.add_argument("--out", required=True, help="directory for <user>.pem, -key.pem, ca.pem")
+    q.add_argument("--roles", help="comma-separated roles for the role OID extension")
+    q.add_argument("--role-oid", help="default: auth.yaml x509.role_oid, else "
+                                      "1.2.840.10070.8.1")
+    q.set_defaults(spinnaker_func=cmd_x509)
     p = sub.add_parser("check", help="compatibility report for a v2 template or pipeline JSON")
     p.add_argument("file")
     p.add_argument("--json", action="store_true", help="machine-readable report")
@@ -109,7 +165,7 @@ def _add_commands(sub: Any) -> None:
 
 
 def register(subparsers: Any) -> argparse.ArgumentParser:
-    parser = subparsers.add_parser("spinnaker", help="Spinnaker emulator: check, serve")
+    parser = subparsers.add_parser("spinnaker", help="Spinnaker emulator: check, serve, x509")
     _add_commands(parser.add_subparsers(dest="spinnaker_command", required=True,
                                         metavar="command"))
     parser.set_defaults(func=dispatch)

@@ -125,7 +125,7 @@ emulators:
 | `emulators` | The emulator Pod in the hub: `{enabled: true, config: <folder>, expose_to_targets: [...], node_port_base: 30300}` (see Emulators). |
 | `jenkins` | The real Jenkins in the hub: `{enabled: true, hostnames: [...], executors: 2, heap: 768m, memory_limit: 2Gi}` (see Jenkins). |
 | `hub_setup[]` | The application under test, applied in the hub once the emulators are healthy: a manifest path, or `{configmap: {name, namespace, files: {key: path}}}` (see Hub setup). |
-| `spinnaker` | The Spinnaker emulator's Kubernetes accounts: `{accounts: {<account>: <cluster key>}, secret: spinnaker-kubeconfig}` (see Spinnaker accounts). |
+| `spinnaker` | The Spinnaker emulator's Kubernetes accounts: `{accounts: {<account>: <cluster key>}, secret: spinnaker-kubeconfig}` (see Spinnaker accounts); `client_certs: [{user, roles, namespace, secret}]`: Gate x509 client certificates as hub Secrets (docs/spinnaker.md, "Authentication and authorization"). |
 | `app` | The application under test for `yard.app`: `{name, namespace, service, port, health: /healthz, reset: <path>, reset_quiet: 2}` (see The application under test). |
 | `target_setup[]` | Manifest files applied to every target cluster, rendered per cluster (see below). |
 | `istio.harness_tuning` | `true` (default): Mockyard's Istio value overrides (see Istio harness tuning); `false`: the charts' defaults. |

@@ -251,6 +251,8 @@ class SpinnakerConfig:
     bundles kustomize v3.8.5; supply a matching binary here for byte-identical output."""
     git_cache: str | None = None
     """Where ``git/repo`` artifacts are cloned (``bake.git_cache``; default a temp dir)."""
+    auth: Any = None
+    """``auth.yaml`` (``mockyard.spinnaker.auth.AuthConfig``); ``None``/absent: no auth."""
 
     @classmethod
     def load(cls, config_dir: Path | None) -> SpinnakerConfig:
@@ -275,4 +277,14 @@ class SpinnakerConfig:
             strict=bool(main.get("strict", True)),
             kustomize=str(bake["kustomize"]) if bake.get("kustomize") else None,
             git_cache=str(bake["git_cache"]) if bake.get("git_cache") else None,
+            auth=_load_auth(root / "auth.yaml"),
         )
+
+
+def _load_auth(path: Path) -> Any:
+    from mockyard.spinnaker.auth import AuthConfig, AuthConfigError
+
+    try:
+        return AuthConfig.load(path)
+    except AuthConfigError as exc:
+        raise ConfigError(str(exc)) from exc

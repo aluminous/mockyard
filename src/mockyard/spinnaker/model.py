@@ -231,6 +231,8 @@ class Execution:
     origin: str | None = "api"
     """``api`` for Gate triggers; executions started by a ``pipeline`` stage have none
     (stages/pipeline/*/child-final.json)."""
+    user: str = "anonymous"
+    """``authentication.user``: the caller with auth on (``config/spinnaker/auth.yaml``)."""
 
     def stage(self, ref_id: str) -> Stage | None:
         return next((s for s in self.stages if s.ref_id == ref_id), None)
@@ -277,7 +279,7 @@ class Execution:
             out["endTime"] = self.end_time
         out.update({
             "status": self.status,
-            "authentication": {"user": "anonymous", "allowedAccounts": list(self.allowed_accounts)},
+            "authentication": {"user": self.user, "allowedAccounts": list(self.allowed_accounts)},
         })
         if self.origin is not None:
             out["origin"] = self.origin

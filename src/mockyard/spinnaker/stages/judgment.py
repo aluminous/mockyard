@@ -38,7 +38,8 @@ class ManualJudgmentStage(StageType):
     supported_keys = frozenset({"instructions", "judgmentInputs", "judgmentStatus",
                                 "judgmentInput", "lastModifiedBy",
                                 "propagateAuthenticationContext", "notifications",
-                                "selectedStageRoles", "sendNotifications", "stageEnabled",
+                                "selectedStageRoles", "requiredJudgmentRoles",
+                                "sendNotifications", "stageEnabled",
                                 "failPipeline", "continuePipeline",
                                 "completeOtherBranchesThenFail", "failOnFailedExpressions",
                                 "comments"})
@@ -49,8 +50,14 @@ class ManualJudgmentStage(StageType):
         # appears after task:starting when none were configured (continue-no-inputs).
         if "notifications" not in run.context:
             run.update({"notifications": []})
+        from mockyard.spinnaker.auth import judgment_authorized
+
         while True:
             status = judgment_status(run.context)
+            if status in ("continue", "stop") and not judgment_authorized(
+                    run.services.emulator, run.execution, run.stage, run.context):
+                run.update({"judgmentStatus": ""})
+                status = ""
             if status == "continue":
                 return TaskResult.ok()
             if status == "stop":

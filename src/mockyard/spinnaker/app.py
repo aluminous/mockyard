@@ -276,12 +276,14 @@ class SpinnakerEmulator:
 
     async def create_execution(self, cfg: Mapping[str, Any], body: Mapping[str, Any], *,
                          v2: bool = False, trigger: dict[str, Any] | None = None,
-                         origin: str | None = "api") -> Execution:
+                         origin: str | None = "api", identity: Any = None) -> Execution:
         """Plan (templated), check, build and start an execution (Gate's trigger, or a
-        ``pipeline`` stage passing the complete ``trigger``)."""
+        ``pipeline`` stage passing the complete ``trigger``); ``identity``: the caller with
+        auth on (``auth.Identity``)."""
         from mockyard.spinnaker.gate import create_execution
 
-        return await create_execution(self, cfg, body, v2=v2, trigger=trigger, origin=origin)
+        return await create_execution(self, cfg, body, v2=v2, trigger=trigger, origin=origin,
+                                      identity=identity)
 
     # ---------------------------------------------------------------- lifecycle
 
