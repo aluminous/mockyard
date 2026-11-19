@@ -194,6 +194,8 @@ SENSITIVE_KEYS = frozenset(
         "cookie",
         "set-cookie",
         "x-api-key",
+        "api_key",
+        "apikey",
         "x-hub-signature",
         "x-hub-signature-256",
         "token",
@@ -202,7 +204,7 @@ SENSITIVE_KEYS = frozenset(
         "private_key",
     }
 )
-SENSITIVE_SUFFIXES = ("_token", "_password", "_secret", "_private_key")
+SENSITIVE_SUFFIXES = ("_token", "_password", "_secret", "_private_key", "_api_key")
 DEFAULT_EXEMPT_KEYS = frozenset(
     {"next_page_token", "page_token", "next_token", "continuation_token", "sync_token"}
 )

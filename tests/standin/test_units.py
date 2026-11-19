@@ -175,6 +175,36 @@ def test_echo_parse_wrapped_and_flattened() -> None:
     assert empty.execution_id is None and empty.type == ""
 
 
+def test_pending_echo_is_bounded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from mockyard.standin import service as service_module
+
+    monkeypatch.setattr(service_module, "MAX_PENDING_ECHO_PER_EXECUTION", 3)
+    monkeypatch.setattr(service_module, "MAX_PENDING_ECHO", 5)
+    cfg = load_config(EXAMPLES / "standin.yaml", environ={}, overrides={
+        "gate": {"url": "http://127.0.0.1:9"}, "http": {"retries": 0, "timeout": 0.2},
+        "kube": {"kubeconfig": str(tmp_path / "none")}})
+
+    def event(execution: str, n: int) -> bytes:
+        return json.dumps({"eventId": f"{execution}-{n}",
+                           "details": {"type": "orca:stage:starting"},
+                           "content": {"executionId": execution}}).encode()
+
+    async def scenario() -> dict[str, list[str]]:
+        s = Standin(cfg)
+        for n in range(4):
+            assert (await s.echo_event(event("ex-a", n))).status == 202
+        for n in range(3):
+            await s.echo_event(event("ex-b", n))
+        pending = {k: [e.key for _, e, _ in v] for k, v in s.pending_echo.items()}
+        await s.stop()
+        return pending
+
+    pending = asyncio.run(scenario())
+    # ex-a keeps its 3 newest; then its oldest goes to keep 5 in all.
+    assert pending == {"ex-a": ["ex-a-2", "ex-a-3"], "ex-b": ["ex-b-0", "ex-b-1", "ex-b-2"]}
+    assert sum(len(v) for v in pending.values()) == 5
+
+
 # ------------------------------------------------------------------------------ Gate
 
 

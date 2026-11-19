@@ -176,7 +176,9 @@ class TreeWriter:
     # -- apply
 
     def apply(self, events: Iterable[Event]) -> int:
-        """Project a batch (seq order). Returns the new watermark. Idempotent for replays."""
+        """Project a batch (seq order). Returns the new watermark. Idempotent for replays, and
+        safe to retry after a failure: each epoch segment advances the watermark once it is
+        fully written, and a segment that fails leaves ``events.jsonl`` as it was."""
         segment: list[Event] = []
         last = self.watermark
         for event in events:
@@ -191,14 +193,34 @@ class TreeWriter:
                 self.tree_epoch = event.epoch
             segment.append(event)
         self._write_segment(segment)
-        if last != self.watermark:
-            atomic_write(self.root / WATERMARK, f"{last}\n".encode(), fsync=self.fsync)
-            self.watermark = last
-        return last
+        return self.watermark
 
     def _write_segment(self, events: list[Event]) -> None:
+        """Append the lines and write the entity files of one epoch's events, then advance
+        the watermark. On failure (the watermark write included) ``events.jsonl`` is cut back
+        to its size before the append, so a retry does not duplicate lines."""
         if not events:
             return
+        path = self.root / EVENTS
+        try:
+            size: int | None = path.stat().st_size
+        except FileNotFoundError:
+            size = None
+        last = events[-1].seq
+        try:
+            self._write_events(events)
+            atomic_write(self.root / WATERMARK, f"{last}\n".encode(), fsync=self.fsync)
+        except BaseException:
+            with contextlib.suppress(OSError):
+                if size is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    with open(path, "r+b") as fh:
+                        fh.truncate(size)
+            raise
+        self.watermark = last
+
+    def _write_events(self, events: list[Event]) -> None:
         lines: list[str] = []
         latest: dict[str, Event] = {}
         offloaded: dict[int, tuple[Any, Any]] = {}
@@ -263,14 +285,18 @@ class TreeWriter:
         history = self.root / HISTORY
         dest = history / f"epoch-{self.tree_epoch}"
         if self.history_keep > 0:
-            if dest.exists():
-                shutil.rmtree(dest)
-            dest.mkdir(parents=True)
+            # An existing destination is a rotation that was interrupted: resume into it (what
+            # it already moved stays). A name in both places can only be stale history of the
+            # same epoch number; the current tree's copy replaces it.
+            dest.mkdir(parents=True, exist_ok=True)
         for child in sorted(self.root.iterdir()):
             if child.name in (HISTORY, SENTINEL, WATERMARK) or child.name.startswith("."):
                 continue
             if self.history_keep > 0:
-                os.replace(child, dest / child.name)
+                target = dest / child.name
+                if target.is_dir() and not target.is_symlink() and child.is_dir():
+                    shutil.rmtree(target)
+                os.replace(child, target)
             elif child.is_dir():
                 shutil.rmtree(child)
             else:

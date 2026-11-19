@@ -270,3 +270,82 @@ def test_throughput_1000_entities(tmp_path: Path, journal: Journal) -> None:
     print(f"\nprojected 1000 distinct entities in {elapsed * 1000:.0f} ms")
     assert len(list((tmp_path / "ghes").rglob("*.yaml"))) == 1000
     assert read_watermark(tmp_path) == 1000
+
+
+# ----------------------------------------------------------------------- failure and retry
+
+
+def _without_tmp(files: dict[str, bytes]) -> dict[str, bytes]:
+    return {k: v for k, v in files.items() if not k.rsplit("/", 1)[-1].endswith(".tmp")}
+
+
+def test_retry_after_a_failed_write_anywhere(tmp_path: Path, journal: Journal,
+                                            monkeypatch: pytest.MonkeyPatch) -> None:
+    """One file move (entity write, watermark, or a rotation step) fails; the retry in the
+    same writer gives exactly the tree of a run without failure: no duplicated events.jsonl
+    lines, nothing lost from history/."""
+    import mockyard.runtime.projector as projector_module
+
+    populate(journal)
+    events = journal.read()
+    real = projector_module.os.replace
+    calls = {"n": 0, "fail": -1}
+
+    def flaky(src: object, dst: object) -> None:
+        calls["n"] += 1
+        if calls["n"] == calls["fail"]:
+            raise OSError(28, "No space left on device (injected)")
+        real(src, dst)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(projector_module.os, "replace", flaky)
+    clean = TreeWriter(tmp_path / "clean")
+    calls["n"] = 0
+    clean.apply(events)
+    expected = tree(tmp_path / "clean")
+    total = calls["n"]
+    assert total > 10
+    for i in range(1, total + 1):
+        root = tmp_path / f"fail-{i}"
+        writer = TreeWriter(root)
+        calls.update(n=0, fail=i)
+        with pytest.raises(OSError, match="injected"):
+            writer.apply(events)
+        calls.update(n=0, fail=-1)
+        assert writer.apply(events) == events[-1].seq
+        assert _without_tmp(tree(root)) == expected, f"failure at move {i}"
+        assert read_watermark(root) == events[-1].seq
+
+
+def test_projector_retry_does_not_duplicate_lines(tmp_path: Path, journal: Journal,
+                                                  monkeypatch: pytest.MonkeyPatch) -> None:
+    import mockyard.runtime.projector as projector_module
+
+    real = projector_module.atomic_write
+    failed: list[Path] = []
+
+    def flaky(path: Path, content: bytes, *, fsync: bool = False) -> None:
+        if path.name == "b.yaml" and not failed:
+            failed.append(path)
+            raise OSError(5, "Input/output error (injected)")
+        real(path, content, fsync=fsync)
+
+    monkeypatch.setattr(projector_module, "atomic_write", flaky)
+
+    async def scenario() -> None:
+        projector = Projector(tmp_path, debounce=0.01)
+        for name in ("a", "b", "c"):
+            projector.submit(journal.append("ghes", "ghes.t", entity=f"ghes/{name}",
+                                            state={"name": name}))
+        with pytest.raises(ProjectionError, match="injected"):
+            await projector.flush()
+        assert projector.watermark == 0
+        await projector.flush()  # the retry
+        assert projector.watermark == 3
+        await projector.aclose()
+
+    asyncio.run(scenario())
+    assert failed
+    lines = [json.loads(x)["seq"] for x in (tmp_path / "events.jsonl").read_text().splitlines()]
+    assert lines == [1, 2, 3]
+    assert [load(tmp_path / f"ghes/{n}.yaml")["name"] for n in "abc"] == ["a", "b", "c"]
+    assert read_watermark(tmp_path) == 3

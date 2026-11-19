@@ -1,12 +1,8 @@
 """The component registry: everything ``mockyard serve`` needs to run one emulator.
 
 A component is a process (in the pod: a container) next to ``control``. Each entry of
-:data:`COMPONENTS` says how to build it, so adding ``spinnaker`` later is one entry::
-
-    COMPONENTS["spinnaker"] = ComponentSpec(
-        name="spinnaker", port_offset=3, build=SpinnakerComponent.build,
-        config_sections=("spinnaker.yaml", "spinnaker/"), health_path="/__spinnaker/healthz",
-        hostnames=("spinnaker", "gate"))
+:data:`COMPONENTS` (today ``ghes``, ``mocks`` and ``spinnaker``) says how to build it; another
+emulator is one more entry of the same shape.
 
 The built object implements :class:`Component`: an ASGI ``app`` plus the lifecycle hooks the
 control process drives (reset, baseline, reconcile, test id, health).

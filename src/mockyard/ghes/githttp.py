@@ -17,7 +17,7 @@ from typing import Any
 
 from starlette.types import Receive, Scope, Send
 
-from mockyard.ghes.gitexec import isolated_env
+from mockyard.ghes.gitexec import isolated_env, kill_group
 from mockyard.ghes.hooks import PUSH_FILE_ENV, PUSHER_ENV, REQUEST_ID_ENV, take_push_file
 from mockyard.ghes.identity import Identity
 from mockyard.ghes.service import GhesService
@@ -61,6 +61,15 @@ class GitHttpBridge:
 
     async def __call__(
         self, scope: Scope, receive: Receive, send: Send, match: re.Match[str], identity: Identity
+    ) -> None:
+        """Serve one request, counted as in flight for the reset (:meth:`GhesService.admit`):
+        a reset waits for it, or kills its backend, and it reports nothing after a reset."""
+        async with self.service.admit() as generation:
+            await self._serve(scope, receive, send, match, identity, generation)
+
+    async def _serve(
+        self, scope: Scope, receive: Receive, send: Send, match: re.Match[str], identity: Identity,
+        generation: int,
     ) -> None:
         svc = self.service
         started = time.monotonic()
@@ -157,7 +166,9 @@ class GitHttpBridge:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             env=env,
+            start_new_session=True,  # a kill (reset, cancellation) reaches receive-pack too
         )
+        svc.backends.add(proc)
         assert proc.stdin and proc.stdout and proc.stderr
         counters = {"in": 0, "out": 0}
 
@@ -215,17 +226,20 @@ class GitHttpBridge:
             extra: dict[str, Any] = {"bytes_in": counters["in"], "bytes_out": counters["out"]}
             if updates:
                 extra["ref_updates"] = len(updates)
-            report(extra)
-            if updates:
-                await svc.process_push(repo, updates, identity, request_id)
+            if svc.generation != generation:
+                log.info("git %s %s cut off by a reset: not reported", rest, request_id)
+            else:
+                report(extra)
+                if updates:
+                    await svc.process_push(repo, updates, identity, request_id, generation)
             await send({"type": "http.response.body", "body": b"", "more_body": False})
         finally:
+            svc.backends.discard(proc)
             for task in (pump, err_task):
                 if not task.done():
                     task.cancel()
             if proc.returncode is None:
-                with contextlib.suppress(ProcessLookupError):
-                    proc.kill()
+                kill_group(proc)
                 await proc.wait()
             if push_file.exists():
                 await asyncio.to_thread(take_push_file, push_file)

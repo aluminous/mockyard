@@ -8,14 +8,20 @@ HTTP transport) runs with the user's global and system configuration disabled, s
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
 import shutil
+import signal
 import subprocess
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 ZERO_SHA = "0" * 40
+GIT_TIMEOUT = 120.0
+"""Seconds a git child may run (plumbing, ``git init``, a seed import) before it is killed and
+:class:`GitError` raised; generous because seeded repositories can be large. ``git
+http-backend`` (``githttp.py``) streams and is not bound by it."""
 
 
 class GitError(RuntimeError):
@@ -104,16 +110,23 @@ class Git:
         env: Mapping[str, str] | None = None,
         check: bool = True,
         ok_codes: Sequence[int] = (0,),
+        timeout: float | None = None,
     ) -> bytes:
         """Run ``git --git-dir=<dir> <args>`` and return stdout. Raises :class:`GitError`."""
-        code, out, err = await self.run_full(*args, input=input, env=env)
+        code, out, err = await self.run_full(*args, input=input, env=env, timeout=timeout)
         if check and code not in ok_codes:
             raise GitError(args, code, err.decode("utf-8", "replace"))
         return out
 
     async def run_full(
-        self, *args: str, input: bytes | None = None, env: Mapping[str, str] | None = None
+        self,
+        *args: str,
+        input: bytes | None = None,
+        env: Mapping[str, str] | None = None,
+        timeout: float | None = None,
     ) -> tuple[int, bytes, bytes]:
+        """Run git; ``timeout`` defaults to :data:`GIT_TIMEOUT`. Raises :class:`GitError` when
+        it runs out (the child is killed, also when the caller is cancelled)."""
         proc = await asyncio.create_subprocess_exec(
             self.binary.git,
             f"--git-dir={self.git_dir}",
@@ -123,7 +136,7 @@ class Git:
             stderr=asyncio.subprocess.PIPE,
             env=isolated_env(env),
         )
-        out, err = await proc.communicate(input)
+        out, err = await _communicate(proc, input, args, timeout)
         assert proc.returncode is not None
         return proc.returncode, out, err
 
@@ -132,8 +145,43 @@ class Git:
         return out.decode("utf-8", "replace")
 
 
-async def run_git_plain(binary: GitBinary, *args: str, cwd: Path | None = None) -> bytes:
-    """Run git without ``--git-dir`` (e.g. ``git init``)."""
+def kill_group(proc: asyncio.subprocess.Process) -> None:
+    """SIGKILL a child started with ``start_new_session=True`` and its process group: for
+    ``git http-backend``, also the ``receive-pack``/``upload-pack`` and hooks it runs."""
+    if proc.returncode is not None:
+        return
+    with contextlib.suppress(ProcessLookupError, PermissionError):
+        os.killpg(proc.pid, signal.SIGKILL)
+    with contextlib.suppress(ProcessLookupError):
+        proc.kill()
+
+
+async def _communicate(
+    proc: asyncio.subprocess.Process, input: bytes | None, args: Sequence[str],
+    timeout: float | None,
+) -> tuple[bytes, bytes]:
+    """``proc.communicate`` bounded by ``timeout`` (default :data:`GIT_TIMEOUT`); the child is
+    killed and reaped when the time runs out or the caller is cancelled (a reset)."""
+    limit = GIT_TIMEOUT if timeout is None else timeout
+    try:
+        return await asyncio.wait_for(proc.communicate(input), timeout=limit)
+    except TimeoutError:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+        raise GitError(args, -9, f"timed out after {limit:g}s (killed)") from None
+    except asyncio.CancelledError:
+        if proc.returncode is None:
+            proc.kill()
+            await asyncio.shield(proc.wait())
+        raise
+
+
+async def run_git_plain(
+    binary: GitBinary, *args: str, cwd: Path | None = None, timeout: float | None = None
+) -> bytes:
+    """Run git without ``--git-dir`` (e.g. ``git init``); ``timeout`` as for
+    :meth:`Git.run_full`."""
     proc = await asyncio.create_subprocess_exec(
         binary.git,
         *args,
@@ -143,7 +191,7 @@ async def run_git_plain(binary: GitBinary, *args: str, cwd: Path | None = None) 
         stderr=asyncio.subprocess.PIPE,
         env=isolated_env(),
     )
-    out, err = await proc.communicate()
+    out, err = await _communicate(proc, None, args, timeout)
     if proc.returncode != 0:
         raise GitError(args, proc.returncode or -1, err.decode("utf-8", "replace"))
     return out

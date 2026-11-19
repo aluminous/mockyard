@@ -70,8 +70,10 @@ apps: []                       # see "GitHub Apps" below
 The model is strict (`extra="forbid"`). It is registered with
 `mockyard.runtime.config.ConfigRegistry` under component `ghes` as two sections, `ghes`
 (`ghes.yaml`) and `ghes-seeds` (`ghes/`); a change to either re-seeds everything (new baseline)
-and re-emits the repository entities. A rejected config keeps the last good one; the status is
-the entity `config-status/ghes`. `POST /__ghes/reconcile` applies changes.
+and re-emits the repository entities. A rejected config keeps the last good one (accounts,
+Apps and their keys included: an App `public_key` file that is missing or not a PEM public key
+rejects the config, naming the file); the status is the entity `config-status/ghes`.
+`POST /__ghes/reconcile` applies changes.
 
 Seeding is deterministic: author and committer `Mockyard Seed <seed@mockyard.invalid>`, the
 repository's `created_at` (default `2026-01-01T00:00:00Z`) as date, modes from the files'
@@ -203,6 +205,21 @@ repositories (API-created ones disappear, deleted or renamed seeded ones come ba
 counter and rate-limit windows. `publish_baseline()` (or `POST /__ghes/baseline`) then emits one
 snapshot per repository plus `config-status/ghes`, as `docs/runtime.md` requires after the epoch
 bump. `POST /__ghes/reset` without `baseline=0` does both.
+
+Work in flight when a reset (or a new baseline) starts: every git smart-HTTP request and every
+write that takes a repository's lock (ref updates, API commits, merges, repository create,
+update and delete) is counted. The reset stops admitting new ones (they wait until it has
+finished, then run against the restored state), waits up to 5 s (`RESET_DRAIN_TIMEOUT` in
+`mockyard.ghes.service`) for those in flight, then kills the `git http-backend` children still
+running together with their process group (`receive-pack`, `upload-pack`, hooks), waits up to
+2 s more, and goes on. Whatever was admitted before the reset reports nothing afterwards: a
+push that completes during the wait emits no `ghes.push`, no `ghes.git.request` and no webhook
+(its commits are gone), and an API write cut off this way answers 503.
+
+Every other git child (plumbing for the REST API, `git init`, a seed import) is killed after
+120 s (`GIT_TIMEOUT` in `mockyard.ghes.gitexec`, overridable per call) and when its caller is
+cancelled; the request fails with a `GitError` saying it timed out. `git http-backend` streams
+and has no such limit.
 
 Repositories share a read-only object store per baseline instead of being copied:
 

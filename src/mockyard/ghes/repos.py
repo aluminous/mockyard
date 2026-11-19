@@ -379,10 +379,6 @@ class RepoStore:
         await asyncio.to_thread(copy)
         self._repos[meta.key] = meta
 
-    def register(self, meta: RepoMeta) -> None:
-        """Track a repository whose directory already exists."""
-        self._repos[meta.key] = meta
-
     async def delete(self, meta: RepoMeta) -> None:
         self._repos.pop(meta.key, None)
         self._locks.pop(meta.id, None)

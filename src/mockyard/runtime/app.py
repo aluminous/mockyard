@@ -20,7 +20,6 @@ import time
 from collections.abc import AsyncIterator, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
-from pathlib import Path
 from typing import Any
 
 import uvicorn
@@ -189,19 +188,3 @@ class BackgroundServer:
     def __exit__(self, *exc: object) -> None:
         self.stop()
 
-
-def run_local(
-    root: str | os.PathLike[str],
-    *,
-    host: str = "127.0.0.1",
-    port: int = 8080,
-    mounts: Mapping[str, ASGIApp] | None = None,
-) -> None:
-    """All-in-one local mode: ``<root>/journal.jsonl``, ``<root>/state``, ``<root>/config``."""
-    root = Path(root)
-    runtime = ControlRuntime.create(
-        journal_path=root / "journal.jsonl",
-        state_dir=root / "state",
-        config_dir=root / "config",
-    )
-    serve(build_control_app(runtime, mounts=mounts), host=host, port=port)

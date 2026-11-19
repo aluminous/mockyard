@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from mockyard.ghes.config import App, AppInstallation
+from mockyard.ghes.config import App, AppInstallation, GhesConfig
 from mockyard.ghes.identity import Identity
 from mockyard.ghes.jwt import JwtError, check_times, decode, load_public_key, verify_rs256
 
@@ -84,19 +84,36 @@ class AppsService:
 
     # -------------------------------------------------------------------- configuration
 
-    def configure(self, seed_root: Path | None) -> None:
-        self.apps = {}
-        for app in self.svc.config.apps:
+    @staticmethod
+    def build(config: GhesConfig, seed_root: Path | None) -> dict[int, AppState]:
+        """The App states of ``config`` (nothing is changed). Raises ``ValueError`` naming the
+        App and the key file when a ``public_key`` cannot be read or parsed."""
+        apps: dict[int, AppState] = {}
+        for app in config.apps:
             key = None
             if app.public_key:
                 text = app.public_key
+                source = "public_key"
                 if "BEGIN" not in text and seed_root is not None:
-                    text = (seed_root / text).read_text()
-                key = load_public_key(text)
+                    path = seed_root / text
+                    source = f"public_key file {path}"
+                    try:
+                        text = path.read_text()
+                    except (OSError, UnicodeDecodeError) as exc:
+                        raise ValueError(f"app {app.slug}: {source} cannot be read: {exc}") from exc
+                try:
+                    key = load_public_key(text)
+                except (ValueError, IndexError) as exc:
+                    raise ValueError(f"app {app.slug}: {source}: {exc}") from exc
             state = AppState(app, app.webhook.url, app.webhook.secret, app.webhook.content_type,
                              app.webhook.insecure_ssl, key)
             state.installations = {i.id: i for i in app.installations}
-            self.apps[app.id] = state
+            apps[app.id] = state
+        return apps
+
+    def install(self, apps: dict[int, AppState]) -> None:
+        """Switch to App states made by :meth:`build`."""
+        self.apps = apps
         self.reset()
 
     def reset(self) -> None:

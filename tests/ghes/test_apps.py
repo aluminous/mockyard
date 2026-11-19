@@ -260,3 +260,62 @@ def test_strict_mode_verifies_rs256(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="public_key"):
         parse_config({"organizations": [{"login": "o"}], "auth": {"strict": True},
                       "apps": [{"id": 1, "slug": "a", "owner": "o"}]})
+
+
+@pytest.mark.skipif(OPENSSL is None, reason="openssl not installed")
+def test_rejected_reload_keeps_app_auth(tmp_path: Path) -> None:
+    """A reload whose App key file is missing or not a key is rejected, naming the file, and
+    App authentication with the previous key keeps working."""
+    import yaml
+
+    from mockyard.ghes import GhesEmulator
+    from mockyard.runtime.app import ControlRuntime
+
+    key = tmp_path / "key.pem"
+    subprocess.run([OPENSSL or "openssl", "genrsa", "-out", str(key), "2048"], check=True,
+                   capture_output=True)
+    config = tmp_path / "config"
+    (config / "ghes" / "keys").mkdir(parents=True)
+    pem = config / "ghes" / "keys" / "s.pem"
+    subprocess.run([OPENSSL or "openssl", "rsa", "-in", str(key), "-pubout", "-out", str(pem)],
+                   check=True, capture_output=True)
+    raw = {"users": [{"login": "u"}], "organizations": [{"login": "o"}],
+           "auth": {"strict": True},
+           "apps": [{"id": 7, "slug": "s", "owner": "o", "public_key": "keys/s.pem"}]}
+    (config / "ghes.yaml").write_text(yaml.safe_dump(raw))
+
+    def b64(data: bytes) -> str:
+        return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+    now = int(time.time())
+    signing = (b64(json.dumps({"alg": "RS256", "typ": "JWT"}).encode()) + "."
+               + b64(json.dumps({"iat": now - 30, "exp": now + 300, "iss": "7"}).encode()))
+    sig = subprocess.run([OPENSSL or "openssl", "dgst", "-sha256", "-sign", str(key)],
+                         input=signing.encode(), check=True, capture_output=True).stdout
+    token = f"{signing}.{b64(sig)}"
+
+    async def run() -> None:
+        emu = GhesEmulator(data_dir=tmp_path / "d", sink=ControlRuntime.create().sink("ghes"),
+                           config_dir=config)
+        await emu.start()
+        transport = httpx.ASGITransport(app=emu.app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://h") as http:
+            assert (await http.get("/api/v3/app", headers=bearer(token))).status_code == 200
+            good = pem.read_text()
+            for change, message in [("garbage", "not a PEM public key"),
+                                    ("missing", "cannot be read")]:
+                if change == "garbage":
+                    pem.write_text("not a key\n")
+                else:
+                    pem.write_text(good)
+                    raw["apps"][0]["public_key"] = "keys/missing.pem"
+                    (config / "ghes.yaml").write_text(yaml.safe_dump(raw))
+                status = (await emu.reconcile())["sections"]
+                error = " ".join(s.get("error") or "" for s in status.values()
+                                 if s["status"] == "rejected")
+                assert "app s: public_key file" in error and message in error, status
+                r = await http.get("/api/v3/app", headers=bearer(token))
+                assert r.status_code == 200 and r.json()["slug"] == "s"
+                assert emu.service.account("s[bot]") is not None
+
+    asyncio.run(run())

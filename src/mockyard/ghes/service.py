@@ -14,13 +14,14 @@ import logging
 import secrets
 import shutil
 import tempfile
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from mockyard.ghes.apps import AppsService
+from mockyard.ghes.apps import AppsService, AppState
 from mockyard.ghes.checks import ChecksService
 from mockyard.ghes.config import GhesConfig, source_bundle_rel
 from mockyard.ghes.config import Repository as RepoConfig
@@ -37,7 +38,7 @@ from mockyard.ghes.domain import (
     RepositoryDeleted,
     RepositoryUpdated,
 )
-from mockyard.ghes.gitexec import ZERO_SHA, GitBinary
+from mockyard.ghes.gitexec import ZERO_SHA, GitBinary, kill_group
 from mockyard.ghes.hooks import RefUpdate, install_hooks
 from mockyard.ghes.identity import Authenticator, Identity
 from mockyard.ghes.plumbing import Change, GitRepo, Person, RefConflict, format_iso
@@ -57,6 +58,9 @@ from mockyard.runtime import EventSink, entity_path
 log = logging.getLogger(__name__)
 
 MAX_PUSH_COMMITS = 2048
+RESET_DRAIN_TIMEOUT = 5.0
+"""Seconds a reset waits for in-flight git HTTP requests and writes before it kills the git
+backends still running and goes on."""
 
 
 @dataclass
@@ -101,6 +105,10 @@ class ServiceError(Exception):
         self.errors = errors
 
 
+class _Superseded(ServiceError):
+    """Work admitted before a reset that started meanwhile: it must report nothing."""
+
+
 class GhesService:
     def __init__(
         self,
@@ -126,6 +134,16 @@ class GhesService:
         self._request_seq = itertools.count(1)
         self._request_prefix = f"{secrets.randbelow(0xFFFF):04X}"
         self._reset_lock = asyncio.Lock()
+        self.reset_drain_timeout = RESET_DRAIN_TIMEOUT
+        self.generation = 0
+        """Bumped when a reset starts: work admitted before it must not report afterwards."""
+        self._open = asyncio.Event()
+        self._open.set()
+        self._idle = asyncio.Event()
+        self._idle.set()
+        self._inflight = 0
+        self.backends: set[asyncio.subprocess.Process] = set()
+        """Running ``git http-backend`` children (the bridge adds and removes them)."""
         self.seeded_shas: dict[str, dict[str, str]] = {}
         self._cached_snapshots: dict[int, dict[str, Any]] = {}
         self._pristine_snapshots: dict[int, dict[str, Any]] | None = None
@@ -138,12 +156,15 @@ class GhesService:
         self.events.subscribe(self.webhooks.handle)
         self.events.subscribe(self.pulls.on_push, ["push"])  # type: ignore[arg-type]
         self.events.subscribe(self.checks.on_push, ["push"])  # type: ignore[arg-type]
-        self._build_accounts()
+        self._install_accounts(self._build_accounts(self.config, seed_root))
 
     # ------------------------------------------------------------------------- accounts
 
-    def _build_accounts(self) -> None:
-        cfg = self.config
+    def _build_accounts(
+        self, cfg: GhesConfig, seed_root: Path | None
+    ) -> tuple[dict[str, Account], dict[int, AppState], Authenticator]:
+        """Accounts, App states and the authenticator for ``cfg``, built without changing
+        anything (raises when an App key cannot be loaded); :meth:`_install_accounts` swaps."""
         used = {o.id for o in [*cfg.users, *cfg.organizations] if o.id is not None}
         counter = itertools.count(1)
 
@@ -176,8 +197,8 @@ class GhesService:
                 members=o.members,
                 default_branch=o.default_branch,
             )
-        self.apps.configure(self.seed_root)
-        for state in self.apps.apps.values():
+        apps = AppsService.build(cfg, seed_root)
+        for state in apps.values():
             accounts[state.bot_login.lower()] = Account(
                 state.bot_login,
                 state.bot_id,
@@ -187,13 +208,22 @@ class GhesService:
                 created_at=state.config.created_at,
                 app_slug=state.slug,
             )
+        auth = Authenticator(
+            cfg, {k: a.id for k, a in accounts.items() if a.type == "User"}, self.apps
+        )
+        return accounts, apps, auth
+
+    def _install_accounts(
+        self, built: tuple[dict[str, Account], dict[int, AppState], Authenticator]
+    ) -> None:
+        accounts, apps, auth = built
+        self.apps.install(apps)
+        for state in apps.values():
             if state.hook_secret:
                 self.sink.register_secret(state.hook_secret)
         self.accounts = accounts
-        self.auth = Authenticator(
-            cfg, {k: a.id for k, a in accounts.items() if a.type == "User"}, self.apps
-        )
-        for secret in self.auth.secrets():
+        self.auth = auth
+        for secret in auth.secrets():
             self.sink.register_secret(secret)
 
     def account(self, login: str) -> Account | None:
@@ -246,22 +276,71 @@ class GhesService:
             )
         return identity.authenticated and self.can_read(repo, identity)
 
+    # ---------------------------------------------------------------- work admission
+
+    @asynccontextmanager
+    async def admit(self) -> AsyncIterator[int]:
+        """Count one git HTTP request or write as in flight; yields :attr:`generation`. While
+        a reset runs, new work waits here until it has finished."""
+        while not self._open.is_set():
+            await self._open.wait()
+        self._inflight += 1
+        self._idle.clear()
+        try:
+            yield self.generation
+        finally:
+            self._inflight -= 1
+            if self._inflight == 0:
+                self._idle.set()
+
+    def _check_generation(self, generation: int) -> None:
+        if generation != self.generation:
+            raise _Superseded(503, "The emulator was reset while this request was in progress.")
+
+    async def _drain(self) -> None:
+        """Stop admitting work, wait (bounded) for what is in flight, kill the git backends
+        still running and give their requests a moment to unwind. Bumps :attr:`generation`
+        first, so whatever finishes from here on reports nothing."""
+        self.generation += 1
+        self._open.clear()
+        if await self._wait_idle(self.reset_drain_timeout):
+            return
+        log.warning("reset: %d request(s) still in flight after %gs; killing %d git backend(s)",
+                    self._inflight, self.reset_drain_timeout, len(self.backends))
+        for proc in list(self.backends):
+            kill_group(proc)
+        if not await self._wait_idle(min(self.reset_drain_timeout, 2.0)):
+            log.warning("reset: going on with %d request(s) in flight", self._inflight)
+
+    async def _wait_idle(self, timeout: float) -> bool:
+        try:
+            await asyncio.wait_for(self._idle.wait(), timeout)
+        except TimeoutError:
+            return False
+        return True
+
     # ------------------------------------------------------------------- config / reset
 
     async def apply_config(self, config: GhesConfig, seed_root: Path | None) -> dict[str, Any]:
         """Switch to a new config: a new baseline. The baseline is built (and every seed
         checked) before anything changes, so a config whose seeds fail is rejected and the
-        current one stays in place."""
+        current one stays in place. So are the accounts and Apps (an App key file that cannot
+        be loaded rejects the config the same way)."""
+        accounts = self._build_accounts(config, seed_root)
         baseline, seeded = await self._build_baseline(config, seed_root)
         try:
             self.config = config
             self.seed_root = seed_root
-            self._build_accounts()
+            self._install_accounts(accounts)
             async with self._reset_lock:
                 self._baseline = baseline
                 self.seeded_shas = seeded
                 self._pristine_snapshots = None
-                await self._reset_locked()
+                try:
+                    await self._drain()
+                    await self._reset_locked()
+                finally:
+                    self._open.set()
         except BaseException:
             if self._baseline is not baseline:
                 await asyncio.to_thread(_rmtree, baseline.root)
@@ -279,7 +358,11 @@ class GhesService:
         the live repositories and copies back each seeded one's skeleton (HEAD, config, refs,
         the alternates file): its cost depends on the number of refs, not on the history."""
         async with self._reset_lock:
-            await self._reset_locked()
+            try:
+                await self._drain()
+                await self._reset_locked()
+            finally:
+                self._open.set()
 
     async def _reset_locked(self) -> None:
         await asyncio.to_thread(install_hooks, self.store.hooks_dir)
@@ -451,9 +534,13 @@ class GhesService:
         return state
 
     async def emit_repo(
-        self, kind: str, repo: RepoMeta, data: dict[str, Any], correlation: str | None = None
+        self, kind: str, repo: RepoMeta, data: dict[str, Any], correlation: str | None = None,
+        generation: int | None = None,
     ) -> None:
+        """Snapshot and emit; with ``generation``, emit nothing (raise) once a reset started."""
         state = await self.snapshot(repo)
+        if generation is not None:
+            self._check_generation(generation)
         self._cached_snapshots[repo.id] = state
         self.sink.emit(
             kind, data, entity=self.repo_entity(repo), state=state, correlation=correlation
@@ -511,20 +598,22 @@ class GhesService:
         if auto_init:
             sha = await self.store.git(meta).ref_sha(f"refs/heads/{branch}")
             assert sha is not None
-            async with self.store.lock(meta):
+            async with self.admit() as gen, self.store.lock(meta):
                 await self._after_updates(
                     meta,
                     [RefUpdate(f"refs/heads/{branch}", ZERO_SHA, sha)],
                     identity,
                     origin,
                     request_id,
+                    generation=gen,
                 )
         return meta
 
     async def delete_repo(
         self, repo: RepoMeta, identity: Identity, request_id: str | None
     ) -> None:
-        async with self.store.lock(repo):
+        async with self.admit() as gen, self.store.lock(repo):
+            self._check_generation(gen)
             await self.store.delete(repo)
         self.pulls.drop_repo(repo)
         self.checks.drop_repo(repo)
@@ -546,7 +635,8 @@ class GhesService:
         identity: Identity,
         request_id: str | None,
     ) -> RepoMeta:
-        async with self.store.lock(repo):
+        async with self.admit() as gen, self.store.lock(repo):
+            self._check_generation(gen)
             old_entity = self.repo_entity(repo)
             applied: dict[str, Any] = {}
             if "default_branch" in changes and changes["default_branch"] != repo.default_branch:
@@ -632,7 +722,8 @@ class GhesService:
     ) -> RefUpdate:
         """Create/move (``new``) or delete (``new`` None) one ref, as the REST API does."""
         git = self.store.git(repo)
-        async with self.store.lock(repo):
+        async with self.admit() as gen, self.store.lock(repo):
+            self._check_generation(gen)
             current = await git.ref_sha(ref)
             if expected_old is not None and current != expected_old:
                 raise ServiceError(409, "Reference update failed")
@@ -656,7 +747,8 @@ class GhesService:
                 except RefConflict as exc:
                     raise ServiceError(409, "Reference update failed") from exc
                 update = RefUpdate(ref, current or ZERO_SHA, new)
-            await self._after_updates(repo, [update], identity, "rest", request_id)
+            await self._after_updates(repo, [update], identity, "rest", request_id,
+                                      generation=gen)
         return update
 
     async def commit_changes(
@@ -675,7 +767,8 @@ class GhesService:
         """One commit on ``branch`` (created when the repository is empty), CAS-moved."""
         git = self.store.git(repo)
         ref = f"refs/heads/{branch}"
-        async with self.store.lock(repo):
+        async with self.admit() as gen, self.store.lock(repo):
+            self._check_generation(gen)
             parent = await git.ref_sha(ref)
             if parent is None and not await git.is_empty():
                 raise ServiceError(404, f"Branch {branch} not found")
@@ -692,7 +785,8 @@ class GhesService:
             except RefConflict as exc:
                 raise ServiceError(409, f"{ref} was updated concurrently") from exc
             await self._after_updates(
-                repo, [RefUpdate(ref, parent or ZERO_SHA, sha)], identity, "rest", request_id
+                repo, [RefUpdate(ref, parent or ZERO_SHA, sha)], identity, "rest", request_id,
+                generation=gen,
             )
         return sha
 
@@ -702,12 +796,21 @@ class GhesService:
         updates: list[RefUpdate],
         identity: Identity,
         request_id: str,
+        generation: int | None = None,
     ) -> None:
-        """Report ref updates applied by ``git receive-pack`` (from the post-receive hook)."""
+        """Report ref updates applied by ``git receive-pack`` (from the post-receive hook).
+        ``generation`` is the one the git request was admitted in (:meth:`admit`): when a reset
+        has started since, the push is dropped (its commits are gone)."""
         if not updates:
             return
+        gen = self.generation if generation is None else generation
         async with self.store.lock(repo):
-            await self._after_updates(repo, updates, identity, "git", request_id)
+            try:
+                await self._after_updates(repo, updates, identity, "git", request_id,
+                                          generation=gen)
+            except _Superseded:
+                log.info("push %s to %s dropped: the emulator was reset", request_id,
+                         repo.full_name)
 
     async def _after_updates(
         self,
@@ -716,9 +819,13 @@ class GhesService:
         identity: Identity,
         origin: Origin,
         request_id: str | None,
+        *,
+        generation: int,
     ) -> None:
         """Compute push details, emit the journal event + entity, publish domain events.
-        Caller holds the repository lock."""
+        Caller holds the repository lock. Reports nothing (raises) once a reset has started
+        after ``generation``."""
+        self._check_generation(generation)
         git = self.store.git(repo)
         now = self.clock()
         repo.pushed_at = now
@@ -791,8 +898,10 @@ class GhesService:
                 "updates": reports,
             },
             correlation=request_id,
+            generation=generation,
         )
         for event in domain:
+            self._check_generation(generation)
             await self.events.publish(event)
 
     async def _new_commits(

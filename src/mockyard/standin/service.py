@@ -29,6 +29,9 @@ from mockyard.standin.releases import ClusterState, Release, execution_rank, iso
 log = logging.getLogger("mockyard.standin")
 
 MAX_UNMATCHED = 500
+MAX_PENDING_ECHO = 2000
+"""Echo events held, in all, for executions the stand-in does not know yet (oldest dropped)."""
+MAX_PENDING_ECHO_PER_EXECUTION = 500
 
 
 class Clock:
@@ -551,13 +554,29 @@ class Standin:
                 self.by_execution[event.execution_id] = release.id
         if release is None:
             if event.execution_id:
-                self.pending_echo.setdefault(event.execution_id, []).append((now, event, raw))
+                self._buffer_echo(event.execution_id, (now, event, raw))
             self._unmatched("spinnaker.echo", "no release for this execution (buffered)"
                             if event.execution_id else "event has no execution id",
                             type=event.type, execution_id=event.execution_id)
             return Reply(202, {"matched": False, "type": event.type})
         await self._apply_echo_async(release, event, raw, now)
         return Reply(200, {"matched": True, "release": release.id, "type": event.type})
+
+    def _buffer_echo(self, execution_id: str, item: tuple[float, EchoEvent, Any]) -> None:
+        """Hold an event until its execution is known; bounded per execution and in all (the
+        oldest go: per execution its oldest events, in all those of the execution buffered
+        first)."""
+        queue = self.pending_echo.setdefault(execution_id, [])
+        queue.append(item)
+        del queue[:-MAX_PENDING_ECHO_PER_EXECUTION]
+        total = sum(len(q) for q in self.pending_echo.values())
+        while total > MAX_PENDING_ECHO:
+            oldest = next(iter(self.pending_echo))
+            first = self.pending_echo[oldest]
+            del first[0]
+            total -= 1
+            if not first:
+                del self.pending_echo[oldest]
 
     async def _apply_echo_async(self, release: Release, event: EchoEvent, raw: Any,
                                 received: float) -> None:
