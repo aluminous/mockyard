@@ -1,0 +1,91 @@
+{
+  "application": "refapp",
+  "name": "job-ok",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "runJobManifest",
+      "name": "Run job",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "source": "text",
+      "manifest": {
+        "apiVersion": "batch/v1",
+        "kind": "Job",
+        "metadata": {
+          "namespace": "golden-job",
+          "name": "golden-job-ok",
+          "labels": {
+            "golden": "run-job"
+          }
+        },
+        "spec": {
+          "backoffLimit": 0,
+          "template": {
+            "metadata": {
+              "labels": {
+                "golden": "run-job"
+              }
+            },
+            "spec": {
+              "restartPolicy": "Never",
+              "containers": [
+                {
+                  "name": "main",
+                  "image": "docker.io/library/redis:7.2.7-alpine",
+                  "imagePullPolicy": "IfNotPresent",
+                  "command": [
+                    "sh",
+                    "-c",
+                    "echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue; echo 'SPINNAKER_CONFIG_JSON={\"nested\": {\"a\": 1}, \"list\": [1, 2]}'; echo done"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "application": "refapp",
+      "credentials": "target-a",
+      "alias": "runJob",
+      "consumeArtifactSource": "propertyFile",
+      "propertyFile": "main"
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "evaluateVariables",
+      "name": "Read job output",
+      "variables": [
+        {
+          "key": "pfc",
+          "value": "${#stage('Run job').context.propertyFileContents}"
+        },
+        {
+          "key": "release_ctx",
+          "value": "${#stage('Run job').context.RELEASE}"
+        },
+        {
+          "key": "release_bare",
+          "value": "${RELEASE}"
+        },
+        {
+          "key": "nested",
+          "value": "${#stage('Run job').context.nested}"
+        },
+        {
+          "key": "job_status",
+          "value": "${#stage('Run job').context.jobStatus}"
+        }
+      ]
+    }
+  ]
+}

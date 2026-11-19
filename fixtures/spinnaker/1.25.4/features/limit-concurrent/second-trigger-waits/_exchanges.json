@@ -1,0 +1,125 @@
+{
+  "generated": "index of recorded Gate exchanges in this folder",
+  "exchanges": [
+    {
+      "file": "01-save-pipeline.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 200,
+      "note": "save pipeline config"
+    },
+    {
+      "file": "02-stored-config.json",
+      "method": "GET",
+      "path": "/applications/cqbasic/pipelineConfigs/hold",
+      "status": 200,
+      "note": "config as stored by Front50"
+    },
+    {
+      "file": "03-trigger-a.json",
+      "method": "POST",
+      "path": "/pipelines/cqbasic/hold",
+      "status": 202,
+      "note": "trigger execution a"
+    },
+    {
+      "file": "04-trigger-b.json",
+      "method": "POST",
+      "path": "/pipelines/cqbasic/hold",
+      "status": 202,
+      "note": "trigger execution b"
+    },
+    {
+      "file": "05-b-waiting-app-executions.json",
+      "method": "GET",
+      "path": "/applications/cqbasic/pipelines",
+      "status": 200,
+      "note": "GET /applications/{app}/pipelines, default parameters"
+    },
+    {
+      "file": "06-b-waiting-app-executions-active.json",
+      "method": "GET",
+      "path": "/applications/cqbasic/pipelines?expand=false&statuses=RUNNING%2CSUSPENDED%2CPAUSED%2CNOT_STARTED&limit=10",
+      "status": 200,
+      "note": "Deck-style filtered list"
+    },
+    {
+      "file": "07-b-waiting-executions-by-config.json",
+      "method": "GET",
+      "path": "/executions?pipelineConfigIds=a8551035-7a8b-4fc3-9fb2-d32bcdbe429e&limit=10",
+      "status": 200,
+      "note": "GET /executions by config id"
+    },
+    {
+      "file": "08-b-waiting-a.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T4YZE4EF606XVRD6MH1214",
+      "status": 200,
+      "note": "execution a at 'b-waiting'"
+    },
+    {
+      "file": "09-b-waiting-b.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T4Z4D52PARFCAYHD29FMKX",
+      "status": 200,
+      "note": "execution b at 'b-waiting'"
+    },
+    {
+      "file": "10-judgment-continue-a.json",
+      "method": "PATCH",
+      "path": "/pipelines/01M7T4YZE4EF606XVRD6MH1214/stages/01M7T4YZE7TVAE0CSTMESC98R5",
+      "status": 200,
+      "note": "manual judgment continue on execution a"
+    },
+    {
+      "file": "11-b-started-app-executions.json",
+      "method": "GET",
+      "path": "/applications/cqbasic/pipelines",
+      "status": 200,
+      "note": "GET /applications/{app}/pipelines, default parameters"
+    },
+    {
+      "file": "12-b-started-app-executions-active.json",
+      "method": "GET",
+      "path": "/applications/cqbasic/pipelines?expand=false&statuses=RUNNING%2CSUSPENDED%2CPAUSED%2CNOT_STARTED&limit=10",
+      "status": 200,
+      "note": "Deck-style filtered list"
+    },
+    {
+      "file": "13-b-started-executions-by-config.json",
+      "method": "GET",
+      "path": "/executions?pipelineConfigIds=a8551035-7a8b-4fc3-9fb2-d32bcdbe429e&limit=10",
+      "status": 200,
+      "note": "GET /executions by config id"
+    },
+    {
+      "file": "14-b-started-a.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T4YZE4EF606XVRD6MH1214",
+      "status": 200,
+      "note": "execution a at 'b-started'"
+    },
+    {
+      "file": "15-b-started-b.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T4Z4D52PARFCAYHD29FMKX",
+      "status": 200,
+      "note": "execution b at 'b-started'"
+    },
+    {
+      "file": "16-judgment-continue-b.json",
+      "method": "PATCH",
+      "path": "/pipelines/01M7T4Z4D52PARFCAYHD29FMKX/stages/01M7T4Z4D6WPJHPQ18XA17D0ZP",
+      "status": 200,
+      "note": "manual judgment continue on execution b"
+    }
+  ],
+  "executions": {
+    "a": "01M7T4YZE4EF606XVRD6MH1214",
+    "b": "01M7T4Z4D52PARFCAYHD29FMKX"
+  },
+  "statuses": {
+    "a": "SUCCEEDED",
+    "b": "SUCCEEDED"
+  }
+}

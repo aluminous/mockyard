@@ -1,0 +1,62 @@
+{
+  "application": "refapp",
+  "name": "job-ttl",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "runJobManifest",
+      "name": "Run job",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "source": "text",
+      "manifest": {
+        "apiVersion": "batch/v1",
+        "kind": "Job",
+        "metadata": {
+          "namespace": "golden-job",
+          "name": "golden-job-ttl",
+          "labels": {
+            "golden": "run-job"
+          }
+        },
+        "spec": {
+          "backoffLimit": 0,
+          "template": {
+            "metadata": {
+              "labels": {
+                "golden": "run-job"
+              }
+            },
+            "spec": {
+              "restartPolicy": "Never",
+              "containers": [
+                {
+                  "name": "main",
+                  "image": "docker.io/library/redis:7.2.7-alpine",
+                  "imagePullPolicy": "IfNotPresent",
+                  "command": [
+                    "sh",
+                    "-c",
+                    "echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue; echo 'SPINNAKER_CONFIG_JSON={\"nested\": {\"a\": 1}, \"list\": [1, 2]}'; echo done"
+                  ]
+                }
+              ]
+            }
+          },
+          "ttlSecondsAfterFinished": 0
+        }
+      },
+      "application": "refapp",
+      "credentials": "target-a",
+      "alias": "runJob",
+      "consumeArtifactSource": "propertyFile",
+      "propertyFile": "main"
+    }
+  ]
+}

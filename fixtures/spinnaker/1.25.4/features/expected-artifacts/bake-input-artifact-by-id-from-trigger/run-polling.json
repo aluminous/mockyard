@@ -1,0 +1,112 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 7 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M7T54QPMD2QK3RAT4AG6TX7X",
+  "intervalSeconds": 1.0,
+  "totalPolls": 7,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-19T15:00:01.742+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake by id",
+          "type": "bakeManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T54QPMW67ZY8N6J622RXMH",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.008,
+      "at": "2026-11-19T15:00:02.795+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake by id",
+          "type": "bakeManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T54QPMW67ZY8N6J622RXMH",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 5,
+      "t": 5.041,
+      "at": "2026-11-19T15:00:06.868+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake by id",
+          "type": "bakeManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T54QPMW67ZY8N6J622RXMH",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 6,
+      "t": 6.046,
+      "at": "2026-11-19T15:00:07.944+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake by id",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M7T54QPMW67ZY8N6J622RXMH",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

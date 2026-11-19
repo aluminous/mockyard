@@ -1,0 +1,351 @@
+{
+  "note": "GET /applications/{app}/pipelines, default parameters",
+  "startedAt": "2026-11-19T15:01:26.538+00:00",
+  "elapsedMs": 150.9,
+  "request": {
+    "method": "GET",
+    "path": "/applications/cqtwo/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:54092"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "0df39fc1-8e3e-4701-80fc-e3664d88ac85"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Thu, 19 Nov 2026 15:01:26 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": [
+      {
+        "type": "PIPELINE",
+        "id": "01M7T572FVWDP8AYF84TSSBMDZ",
+        "application": "cqtwo",
+        "name": "hold-one",
+        "buildTime": 1795100477968,
+        "canceled": false,
+        "limitConcurrent": true,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M7T572G7DN4REW3FPT0JYARD",
+            "refId": "1",
+            "type": "manualJudgment",
+            "name": "Hold",
+            "status": "NOT_STARTED",
+            "context": {
+              "judgmentInputs": [],
+              "instructions": "golden capture hold",
+              "failPipeline": true
+            },
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M7T572GAY96F4D3MAC4JR03X",
+            "refId": "2",
+            "type": "wait",
+            "name": "After",
+            "status": "NOT_STARTED",
+            "context": {
+              "waitTime": 1
+            },
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "status": "NOT_STARTED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "8a967aa3-04df-4eec-8dde-fea85c905b09",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M7T570QXJVS12DMWHHARGAM2",
+        "application": "cqtwo",
+        "name": "hold-one",
+        "buildTime": 1795100476157,
+        "canceled": false,
+        "limitConcurrent": true,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M7T570QX732VZTCWSPQZ8Q3V",
+            "refId": "1",
+            "type": "manualJudgment",
+            "name": "Hold",
+            "startTime": 1795100476280,
+            "status": "RUNNING",
+            "context": {
+              "instructions": "golden capture hold",
+              "judgmentInputs": [],
+              "failPipeline": true,
+              "notifications": []
+            },
+            "outputs": {},
+            "tasks": [
+              {
+                "id": "1",
+                "implementingClass": "com.netflix.spinnaker.orca.echo.pipeline.ManualJudgmentStage.WaitForManualJudgmentTask",
+                "name": "waitForJudgment",
+                "startTime": 1795100476321,
+                "status": "RUNNING",
+                "stageStart": true,
+                "stageEnd": true,
+                "loopStart": false,
+                "loopEnd": false
+              }
+            ],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M7T570QX370R951Y61JASBSR",
+            "refId": "2",
+            "type": "wait",
+            "name": "After",
+            "status": "NOT_STARTED",
+            "context": {
+              "waitTime": 1
+            },
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1795100476207,
+        "status": "RUNNING",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "8a967aa3-04df-4eec-8dde-fea85c905b09",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M7T570SXMDYDV5VESN0V5SVP",
+        "application": "cqtwo",
+        "name": "hold-two",
+        "buildTime": 1795100476221,
+        "canceled": false,
+        "limitConcurrent": true,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M7T570SX3B0KXKJ5V4V68VJ9",
+            "refId": "1",
+            "type": "manualJudgment",
+            "name": "Hold",
+            "startTime": 1795100476323,
+            "status": "RUNNING",
+            "context": {
+              "instructions": "golden capture hold",
+              "judgmentInputs": [],
+              "failPipeline": true,
+              "notifications": []
+            },
+            "outputs": {},
+            "tasks": [
+              {
+                "id": "1",
+                "implementingClass": "com.netflix.spinnaker.orca.echo.pipeline.ManualJudgmentStage.WaitForManualJudgmentTask",
+                "name": "waitForJudgment",
+                "startTime": 1795100476382,
+                "status": "RUNNING",
+                "stageStart": true,
+                "stageEnd": true,
+                "loopStart": false,
+                "loopEnd": false
+              }
+            ],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M7T570SX3AMJR4WTK808PX3F",
+            "refId": "2",
+            "type": "wait",
+            "name": "After",
+            "status": "NOT_STARTED",
+            "context": {
+              "waitTime": 1
+            },
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "startTime": 1795100476279,
+        "status": "RUNNING",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "d08405da-ff0d-4f0b-a7a8-2633d07d87fa",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      }
+    ]
+  }
+}

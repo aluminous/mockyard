@@ -1,0 +1,79 @@
+{
+  "application": "refapp",
+  "name": "art-bake-id",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "bakeManifest",
+      "name": "Bake by id",
+      "templateRenderer": "KUSTOMIZE",
+      "inputArtifact": {
+        "account": "gitea",
+        "id": "kustomize-repo"
+      },
+      "kustomizeFilePath": "kustomize/base/kustomization.yaml",
+      "outputName": "golden-baked-id",
+      "expectedArtifacts": [
+        {
+          "id": "baked-id",
+          "displayName": "baked-id",
+          "matchArtifact": {
+            "type": "embedded/base64",
+            "name": "golden-baked-id",
+            "artifactAccount": "embedded-artifact"
+          },
+          "useDefaultArtifact": false,
+          "usePriorArtifact": false
+        }
+      ]
+    },
+    {
+      "refId": "9",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "evaluateVariables",
+      "name": "Read artifacts",
+      "variables": [
+        {
+          "key": "trigger_artifacts",
+          "value": "${trigger.artifacts}"
+        },
+        {
+          "key": "resolved_expected",
+          "value": "${trigger.resolvedExpectedArtifacts}"
+        },
+        {
+          "key": "expected_ids",
+          "value": "${trigger.expectedArtifacts.![id]}"
+        }
+      ]
+    }
+  ],
+  "expectedArtifacts": [
+    {
+      "id": "kustomize-repo",
+      "displayName": "kustomize-repo",
+      "matchArtifact": {
+        "type": "git/repo",
+        "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+        "artifactAccount": "gitea"
+      },
+      "useDefaultArtifact": true,
+      "usePriorArtifact": false,
+      "defaultArtifact": {
+        "type": "git/repo",
+        "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git",
+        "version": "624ce481e46d25a2d9c667382f44b5c2c6657458",
+        "artifactAccount": "gitea"
+      }
+    }
+  ]
+}

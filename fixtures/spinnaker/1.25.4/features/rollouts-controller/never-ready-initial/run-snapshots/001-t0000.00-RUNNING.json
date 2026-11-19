@@ -1,0 +1,132 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T535JR2H3YHYZWZF98SBRC",
+  "application": "refapp",
+  "name": "ro-never-ready-initial",
+  "buildTime": 1795100350040,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T535JRSRH8M4KJP4DDS9C3",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Deploy rollout",
+      "startTime": 1795100351244,
+      "status": "NOT_STARTED",
+      "context": {
+        "cloudProvider": "kubernetes",
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-ro-bad",
+              "namespace": "golden-ro",
+              "annotations": {
+                "golden.example/revision": "bad-1"
+              }
+            },
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-ro-bad"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "readinessProbe": {
+                        "periodSeconds": 2,
+                        "exec": {
+                          "command": [
+                            "false"
+                          ]
+                        }
+                      },
+                      "env": [
+                        {
+                          "name": "REVISION",
+                          "value": "bad-1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 2,
+              "revisionHistoryLimit": 3,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-ro-bad"
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "steps": [
+                    {
+                      "setWeight": 50
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              },
+              "progressDeadlineSeconds": 60
+            }
+          }
+        ],
+        "stageTimeoutMs": 240000,
+        "overrideTimeout": true,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "text",
+        "account": "target-a",
+        "skipExpressionEvaluation": false
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1795100351125,
+  "status": "RUNNING",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "715cc54b-11a7-4edd-aaab-2a0c2b6ee0fa",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

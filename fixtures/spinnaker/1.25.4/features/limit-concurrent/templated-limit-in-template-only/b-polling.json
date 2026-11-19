@@ -1,0 +1,189 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 19 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -snapshots/ and -final.json); t is seconds since the case's watcher started",
+  "executionId": "01M7T59SYHHWHW4Q5W8M7E02WC",
+  "intervalSeconds": 1.0,
+  "totalPolls": 19,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 3.05,
+      "at": "2026-11-19T15:02:48.224+00:00",
+      "http": 200,
+      "status": "NOT_STARTED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Hold",
+          "type": "manualJudgment",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T59SYJH4BEXAZ7PAT6JVEE",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "After",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T59SYJKTJ6H2MEFBSGQKKC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ],
+      "snapshot": 1
+    },
+    {
+      "pollIndex": 15,
+      "t": 18.139,
+      "at": "2026-11-19T15:03:03.312+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Hold",
+          "type": "manualJudgment",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T59SYJH4BEXAZ7PAT6JVEE",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "waitForJudgment",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T59SYJKTJ6H2MEFBSGQKKC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ],
+      "snapshot": 2
+    },
+    {
+      "pollIndex": 16,
+      "t": 19.102,
+      "at": "2026-11-19T15:03:04.275+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Hold",
+          "type": "manualJudgment",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T59SYJH4BEXAZ7PAT6JVEE",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "waitForJudgment",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T59SYJKTJ6H2MEFBSGQKKC",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ],
+      "snapshot": 3
+    },
+    {
+      "pollIndex": 17,
+      "t": 20.113,
+      "at": "2026-11-19T15:03:05.286+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Hold",
+          "type": "manualJudgment",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M7T59SYJH4BEXAZ7PAT6JVEE",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "waitForJudgment",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T59SYJKTJ6H2MEFBSGQKKC",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        }
+      ],
+      "snapshot": 4
+    },
+    {
+      "pollIndex": 18,
+      "t": 21.121,
+      "at": "2026-11-19T15:03:06.294+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Hold",
+          "type": "manualJudgment",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M7T59SYJH4BEXAZ7PAT6JVEE",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "waitForJudgment",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M7T59SYJKTJ6H2MEFBSGQKKC",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ],
+      "snapshot": 5
+    }
+  ]
+}

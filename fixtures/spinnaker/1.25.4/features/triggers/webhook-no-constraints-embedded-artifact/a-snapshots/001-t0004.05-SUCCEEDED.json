@@ -1,0 +1,89 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T5BSRACC069YYZ261GEHZ4",
+  "application": "trigapp",
+  "name": "hook-any",
+  "buildTime": 1795100632843,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T5BSRA0VFW98MMKSAHRZB8",
+      "refId": "1",
+      "type": "wait",
+      "name": "Short",
+      "startTime": 1795100632939,
+      "endTime": 1795100634059,
+      "status": "SUCCEEDED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "startTime": 1795100632991,
+          "endTime": 1795100634004,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1795100632881,
+  "endTime": 1795100634111,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "webhook",
+    "user": "[anonymous]",
+    "parameters": {},
+    "artifacts": [
+      {
+        "customKind": false,
+        "reference": "aGVsbG8=",
+        "metadata": {},
+        "name": "inline.txt",
+        "type": "embedded/base64"
+      }
+    ],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": [],
+    "eventId": "4dcb2a6f-d65d-44c2-b07c-083da580819f",
+    "source": "golden-hook-any",
+    "enabled": true,
+    "payload": {
+      "anything": true,
+      "artifacts": [
+        {
+          "reference": "aGVsbG8=",
+          "name": "inline.txt",
+          "type": "embedded/base64"
+        }
+      ]
+    },
+    "id": "25e6473d-ea02-3008-a646-bebfbcfee2ef",
+    "preferred": false
+  },
+  "pipelineConfigId": "76a0eb80-f969-4c84-8a7d-09e8777c6ff6",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

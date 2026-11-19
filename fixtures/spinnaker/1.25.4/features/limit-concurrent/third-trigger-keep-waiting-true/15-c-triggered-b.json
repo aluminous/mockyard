@@ -1,0 +1,181 @@
+{
+  "note": "execution b at 'c-triggered'",
+  "startedAt": "2026-11-19T15:00:02.392+00:00",
+  "elapsedMs": 33.9,
+  "request": {
+    "method": "GET",
+    "path": "/pipelines/01M7T545A5PCDN5Q1TXMSWAXV8",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:53824"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "4d15f90e-55a4-4fad-a2c0-ea93084c3326"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "content-length",
+        "1063"
+      ],
+      [
+        "date",
+        "Thu, 19 Nov 2026 15:00:01 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "type": "PIPELINE",
+      "id": "01M7T545A5PCDN5Q1TXMSWAXV8",
+      "application": "cqkeep",
+      "name": "hold",
+      "buildTime": 1795100382535,
+      "canceled": false,
+      "limitConcurrent": true,
+      "keepWaitingPipelines": true,
+      "stages": [
+        {
+          "id": "01M7T545A6Z1TNATWMRWGJPMR6",
+          "refId": "1",
+          "type": "manualJudgment",
+          "name": "Hold",
+          "status": "NOT_STARTED",
+          "context": {
+            "judgmentInputs": [],
+            "instructions": "golden capture hold",
+            "failPipeline": true
+          },
+          "outputs": {},
+          "tasks": [],
+          "requisiteStageRefIds": []
+        },
+        {
+          "id": "01M7T545A7FMJ2J7RC158HC9QV",
+          "refId": "2",
+          "type": "wait",
+          "name": "After",
+          "status": "NOT_STARTED",
+          "context": {
+            "waitTime": 1
+          },
+          "outputs": {},
+          "tasks": [],
+          "requisiteStageRefIds": [
+            "1"
+          ]
+        }
+      ],
+      "status": "NOT_STARTED",
+      "authentication": {
+        "user": "anonymous",
+        "allowedAccounts": [
+          "target-b",
+          "target-a"
+        ]
+      },
+      "origin": "api",
+      "trigger": {
+        "type": "manual",
+        "user": "golden-capture",
+        "parameters": {},
+        "artifacts": [],
+        "notifications": [],
+        "rebake": false,
+        "dryRun": false,
+        "strategy": false,
+        "resolvedExpectedArtifacts": [],
+        "expectedArtifacts": []
+      },
+      "pipelineConfigId": "9f1ac0d6-77c7-4562-8e20-c38b0759da71",
+      "notifications": [],
+      "initialConfig": {},
+      "systemNotifications": []
+    }
+  }
+}

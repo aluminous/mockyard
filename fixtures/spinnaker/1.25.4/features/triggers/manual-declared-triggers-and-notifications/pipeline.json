@@ -1,0 +1,55 @@
+{
+  "application": "trigapp",
+  "name": "declared-manual",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [
+    {
+      "type": "webhook",
+      "enabled": true,
+      "source": "golden-declared",
+      "payloadConstraints": {
+        "env": "prod"
+      }
+    },
+    {
+      "type": "docker",
+      "enabled": true,
+      "account": "no-such-registry",
+      "organization": "golden",
+      "registry": "index.docker.io",
+      "repository": "golden/app",
+      "tag": ""
+    },
+    {
+      "type": "git",
+      "enabled": true,
+      "source": "github",
+      "project": "golden",
+      "slug": "app",
+      "branch": "main"
+    }
+  ],
+  "notifications": [
+    {
+      "type": "email",
+      "address": "golden@example.invalid",
+      "level": "pipeline",
+      "when": [
+        "pipeline.starting",
+        "pipeline.complete",
+        "pipeline.failed"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "wait",
+      "name": "Short",
+      "waitTime": 1
+    }
+  ]
+}

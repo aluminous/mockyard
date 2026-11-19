@@ -1,0 +1,93 @@
+{
+  "application": "trigapp",
+  "name": "hook-target",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "release",
+      "default": "none",
+      "required": false
+    }
+  ],
+  "triggers": [
+    {
+      "type": "webhook",
+      "enabled": true,
+      "source": "golden-hook",
+      "payloadConstraints": {
+        "env": "prod"
+      },
+      "expectedArtifactIds": [
+        "hook-cm"
+      ]
+    }
+  ],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "evaluateVariables",
+      "name": "Read trigger",
+      "variables": [
+        {
+          "key": "trigger_type",
+          "value": "${trigger.type}"
+        },
+        {
+          "key": "trigger_source",
+          "value": "${trigger.source}"
+        },
+        {
+          "key": "trigger_payload_env",
+          "value": "${trigger.payload.env}"
+        },
+        {
+          "key": "release",
+          "value": "${parameters.release}"
+        },
+        {
+          "key": "artifact_names",
+          "value": "${trigger.artifacts.![name]}"
+        }
+      ]
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "deployManifest",
+      "name": "Deploy hook artifact",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "trigapp"
+      },
+      "source": "artifact",
+      "manifestArtifactId": "hook-cm",
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      }
+    }
+  ],
+  "expectedArtifacts": [
+    {
+      "id": "hook-cm",
+      "displayName": "hook-cm",
+      "useDefaultArtifact": false,
+      "usePriorArtifact": false,
+      "matchArtifact": {
+        "type": "http/file",
+        "name": "manifests/hook-cm.yaml",
+        "artifactAccount": "no-auth-http-account"
+      }
+    }
+  ]
+}

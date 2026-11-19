@@ -1,0 +1,49 @@
+{
+  "application": "refapp",
+  "name": "art-bake-trigger",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "bakeManifest",
+      "name": "Bake by id",
+      "templateRenderer": "KUSTOMIZE",
+      "inputArtifact": {
+        "account": "gitea",
+        "id": "kustomize-repo-t"
+      },
+      "kustomizeFilePath": "kustomize/base/kustomization.yaml",
+      "outputName": "golden-baked-t",
+      "expectedArtifacts": [
+        {
+          "id": "baked-t",
+          "displayName": "baked-t",
+          "matchArtifact": {
+            "type": "embedded/base64",
+            "name": "golden-baked-t",
+            "artifactAccount": "embedded-artifact"
+          },
+          "useDefaultArtifact": false,
+          "usePriorArtifact": false
+        }
+      ]
+    }
+  ],
+  "expectedArtifacts": [
+    {
+      "id": "kustomize-repo-t",
+      "displayName": "kustomize-repo-t",
+      "matchArtifact": {
+        "type": "git/repo",
+        "name": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-kustomize.git"
+      },
+      "useDefaultArtifact": false,
+      "usePriorArtifact": false
+    }
+  ]
+}

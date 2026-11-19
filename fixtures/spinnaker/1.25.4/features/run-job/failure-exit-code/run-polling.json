@@ -1,0 +1,172 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 27 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M7T529R4XAQY79KC2HDPYP4T",
+  "intervalSeconds": 1.0,
+  "totalPolls": 27,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-19T14:58:41.726+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run job",
+          "type": "runJobManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T529R4DFSWXGMNY88DWPZK",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.01,
+      "at": "2026-11-19T14:58:42.736+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run job",
+          "type": "runJobManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T529R4DFSWXGMNY88DWPZK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "runJob",
+              "RUNNING"
+            ],
+            [
+              "monitorDeploy",
+              "NOT_STARTED"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitOnJobCompletion",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 2,
+      "t": 2.019,
+      "at": "2026-11-19T14:58:43.811+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run job",
+          "type": "runJobManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T529R4DFSWXGMNY88DWPZK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "runJob",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitOnJobCompletion",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 12,
+      "t": 12.077,
+      "at": "2026-11-19T14:58:53.936+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run job",
+          "type": "runJobManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T529R4DFSWXGMNY88DWPZK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "runJob",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitOnJobCompletion",
+              "RUNNING"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 26,
+      "t": 26.148,
+      "at": "2026-11-19T14:59:07.890+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run job",
+          "type": "runJobManifest",
+          "status": "TERMINAL",
+          "syntheticStageOwner": null,
+          "id": "01M7T529R4DFSWXGMNY88DWPZK",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "runJob",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitOnJobCompletion",
+              "TERMINAL"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

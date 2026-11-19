@@ -1,0 +1,1277 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T526C51J8KJ9DFFVVK3BJB",
+  "application": "refapp",
+  "name": "ro-second-deploy-while-paused",
+  "buildTime": 1795100318086,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T526C50104B3N6KS2A8YJK",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Deploy rollout",
+      "startTime": 1795100318277,
+      "status": "RUNNING",
+      "context": {
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-ro",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-ro",
+            "location": "golden-ro",
+            "type": "kubernetes/Rollout.argoproj.io",
+            "version": ""
+          }
+        ],
+        "source": "text",
+        "stableManifests": [
+          {
+            "manifestName": "Rollout.argoproj.io golden-ro",
+            "location": "golden-ro"
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": true,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "699f6a32-b1cf-4f01-8716-27a942005372"
+        },
+        "requiredArtifacts": [],
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-ro",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-ro",
+            "location": "golden-ro",
+            "type": "kubernetes/Rollout.argoproj.io",
+            "version": ""
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-ro": [
+            "Rollout.argoproj.io golden-ro"
+          ]
+        },
+        "optionalArtifacts": [],
+        "outputs.boundArtifacts": [],
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-ro",
+              "namespace": "golden-ro",
+              "annotations": {
+                "golden.example/revision": "rev-3"
+              }
+            },
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-ro"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "readinessProbe": {
+                        "periodSeconds": 2,
+                        "exec": {
+                          "command": [
+                            "true"
+                          ]
+                        }
+                      },
+                      "env": [
+                        {
+                          "name": "REVISION",
+                          "value": "rev-3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 2,
+              "revisionHistoryLimit": 3,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-ro"
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "steps": [
+                    {
+                      "setWeight": 50
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "messages": [],
+        "failedManifests": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "golden-ro",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-ro",
+                    "location": "golden-ro",
+                    "type": "kubernetes/Rollout.argoproj.io",
+                    "version": ""
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "generation": 5.0,
+                      "uid": "0f4749b2-91bb-4483-82b5-87516ddbd95f",
+                      "managedFields": [
+                        {
+                          "apiVersion": "argoproj.io/v1alpha1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:rollout.argoproj.io/revision": {}
+                              }
+                            }
+                          },
+                          "manager": "rollouts-controller",
+                          "time": "2026-11-19T14:58:08Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        },
+                        {
+                          "apiVersion": "argoproj.io/v1alpha1",
+                          "fieldsV1": {
+                            "f:status": {
+                              "f:message": {},
+                              "f:observedGeneration": {},
+                              "f:phase": {},
+                              "f:readyReplicas": {},
+                              "f:availableReplicas": {},
+                              "f:stableRS": {},
+                              "f:controllerPause": {},
+                              ".": {},
+                              "f:replicas": {},
+                              "f:conditions": {},
+                              "f:HPAReplicas": {},
+                              "f:blueGreen": {},
+                              "f:currentStepIndex": {},
+                              "f:currentStepHash": {},
+                              "f:updatedReplicas": {},
+                              "f:currentPodHash": {},
+                              "f:canary": {},
+                              "f:pauseConditions": {},
+                              "f:selector": {}
+                            }
+                          },
+                          "manager": "rollouts-controller",
+                          "subresource": "status",
+                          "time": "2026-11-19T14:58:12Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        },
+                        {
+                          "apiVersion": "argoproj.io/v1alpha1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:golden.example/revision": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:spec": {
+                              "f:template": {
+                                "f:metadata": {
+                                  "f:annotations": {
+                                    "f:artifact.spinnaker.io/version": {},
+                                    "f:artifact.spinnaker.io/name": {},
+                                    "f:moniker.spinnaker.io/cluster": {},
+                                    "f:artifact.spinnaker.io/type": {},
+                                    "f:moniker.spinnaker.io/application": {},
+                                    "f:artifact.spinnaker.io/location": {},
+                                    ".": {}
+                                  },
+                                  "f:labels": {
+                                    "f:app": {},
+                                    "f:app.kubernetes.io/name": {},
+                                    ".": {},
+                                    "f:app.kubernetes.io/managed-by": {}
+                                  },
+                                  ".": {}
+                                },
+                                "f:spec": {
+                                  "f:containers": {},
+                                  ".": {}
+                                },
+                                ".": {}
+                              },
+                              "f:strategy": {
+                                "f:canary": {
+                                  "f:steps": {},
+                                  ".": {}
+                                },
+                                ".": {}
+                              },
+                              "f:selector": {},
+                              ".": {},
+                              "f:replicas": {},
+                              "f:revisionHistoryLimit": {}
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-19T14:58:44Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "1961",
+                      "creationTimestamp": "2026-11-19T14:57:14Z",
+                      "name": "golden-ro",
+                      "namespace": "golden-ro",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-ro",
+                        "rollout.argoproj.io/revision": "2",
+                        "artifact.spinnaker.io/location": "golden-ro",
+                        "golden.example/revision": "rev-3",
+                        "artifact.spinnaker.io/type": "kubernetes/Rollout.argoproj.io",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Rollout\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ro\",\"artifact.spinnaker.io/name\":\"golden-ro\",\"artifact.spinnaker.io/type\":\"kubernetes/Rollout.argoproj.io\",\"artifact.spinnaker.io/version\":\"\",\"golden.example/revision\":\"rev-3\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"Rollout.argoproj.io golden-ro\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-ro\",\"namespace\":\"golden-ro\"},\"spec\":{\"replicas\":2,\"revisionHistoryLimit\":3,\"selector\":{\"matchLabels\":{\"app\":\"golden-ro\"}},\"strategy\":{\"canary\":{\"steps\":[{\"setWeight\":50},{\"pause\":{}}]}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ro\",\"artifact.spinnaker.io/name\":\"golden-ro\",\"artifact.spinnaker.io/type\":\"kubernetes/Rollout.argoproj.io\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"Rollout.argoproj.io golden-ro\"},\"labels\":{\"app\":\"golden-ro\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"env\":[{\"name\":\"REVISION\",\"value\":\"rev-3\"}],\"image\":\"docker.io/library/redis:7.2.7-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\",\"readinessProbe\":{\"exec\":{\"command\":[\"true\"]},\"periodSeconds\":2}}]}}}}\n",
+                        "moniker.spinnaker.io/cluster": "Rollout.argoproj.io golden-ro",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp"
+                      }
+                    },
+                    "apiVersion": "argoproj.io/v1alpha1",
+                    "kind": "Rollout",
+                    "spec": {
+                      "template": {
+                        "metadata": {
+                          "annotations": {
+                            "artifact.spinnaker.io/version": "",
+                            "artifact.spinnaker.io/name": "golden-ro",
+                            "artifact.spinnaker.io/location": "golden-ro",
+                            "artifact.spinnaker.io/type": "kubernetes/Rollout.argoproj.io",
+                            "moniker.spinnaker.io/cluster": "Rollout.argoproj.io golden-ro",
+                            "moniker.spinnaker.io/application": "refapp"
+                          },
+                          "labels": {
+                            "app": "golden-ro",
+                            "app.kubernetes.io/managed-by": "spinnaker",
+                            "app.kubernetes.io/name": "refapp"
+                          }
+                        },
+                        "spec": {
+                          "containers": [
+                            {
+                              "image": "docker.io/library/redis:7.2.7-alpine",
+                              "imagePullPolicy": "IfNotPresent",
+                              "name": "app",
+                              "readinessProbe": {
+                                "periodSeconds": 2.0,
+                                "exec": {
+                                  "command": [
+                                    "true"
+                                  ]
+                                }
+                              },
+                              "env": [
+                                {
+                                  "name": "REVISION",
+                                  "value": "rev-3"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "replicas": 2.0,
+                      "revisionHistoryLimit": 3.0,
+                      "selector": {
+                        "matchLabels": {
+                          "app": "golden-ro"
+                        }
+                      },
+                      "strategy": {
+                        "canary": {
+                          "steps": [
+                            {
+                              "setWeight": 50.0
+                            },
+                            {
+                              "pause": {}
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "status": {
+                      "phase": "Paused",
+                      "canary": {},
+                      "currentStepHash": "757f5f97b",
+                      "replicas": 2.0,
+                      "blueGreen": {},
+                      "HPAReplicas": 2.0,
+                      "pauseConditions": [
+                        {
+                          "reason": "CanaryPauseStep",
+                          "startTime": "2026-11-19T14:58:11Z"
+                        }
+                      ],
+                      "readyReplicas": 2.0,
+                      "controllerPause": true,
+                      "stableRS": "6df5db8475",
+                      "message": "CanaryPauseStep",
+                      "updatedReplicas": 1.0,
+                      "availableReplicas": 2.0,
+                      "currentPodHash": "8fdf6cdf4",
+                      "currentStepIndex": 1.0,
+                      "selector": "app=golden-ro",
+                      "conditions": [
+                        {
+                          "reason": "AvailableReason",
+                          "lastTransitionTime": "2026-11-19T14:57:20Z",
+                          "message": "Rollout has minimum availability",
+                          "type": "Available",
+                          "lastUpdateTime": "2026-11-19T14:57:20Z",
+                          "status": "True"
+                        },
+                        {
+                          "reason": "RolloutHealthy",
+                          "lastTransitionTime": "2026-11-19T14:58:08Z",
+                          "message": "Rollout is not healthy",
+                          "type": "Healthy",
+                          "lastUpdateTime": "2026-11-19T14:58:08Z",
+                          "status": "False"
+                        },
+                        {
+                          "reason": "RolloutCompleted",
+                          "lastTransitionTime": "2026-11-19T14:58:08Z",
+                          "message": "RolloutCompleted",
+                          "type": "Completed",
+                          "lastUpdateTime": "2026-11-19T14:58:08Z",
+                          "status": "False"
+                        },
+                        {
+                          "reason": "RolloutPaused",
+                          "lastTransitionTime": "2026-11-19T14:58:12Z",
+                          "message": "Rollout is paused",
+                          "type": "Progressing",
+                          "lastUpdateTime": "2026-11-19T14:58:12Z",
+                          "status": "Unknown"
+                        },
+                        {
+                          "reason": "RolloutPaused",
+                          "lastTransitionTime": "2026-11-19T14:58:12Z",
+                          "message": "Rollout is paused",
+                          "type": "Paused",
+                          "lastUpdateTime": "2026-11-19T14:58:12Z",
+                          "status": "True"
+                        }
+                      ],
+                      "observedGeneration": "4"
+                    }
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-ro": [
+                    "Rollout.argoproj.io golden-ro"
+                  ]
+                },
+                "boundArtifacts": []
+              }
+            ],
+            "id": "699f6a32-b1cf-4f01-8716-27a942005372",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in Rollout.argoproj.io golden-ro from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for Rollout.argoproj.io..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: Rollout.argoproj.io golden-ro"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for Rollout.argoproj.io..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest Rollout.argoproj.io golden-ro with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in Rollout.argoproj.io golden-ro from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest Rollout.argoproj.io golden-ro to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "generation": 5.0,
+              "uid": "0f4749b2-91bb-4483-82b5-87516ddbd95f",
+              "managedFields": [
+                {
+                  "apiVersion": "argoproj.io/v1alpha1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:rollout.argoproj.io/revision": {}
+                      }
+                    }
+                  },
+                  "manager": "rollouts-controller",
+                  "time": "2026-11-19T14:58:08Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                },
+                {
+                  "apiVersion": "argoproj.io/v1alpha1",
+                  "fieldsV1": {
+                    "f:status": {
+                      "f:message": {},
+                      "f:observedGeneration": {},
+                      "f:phase": {},
+                      "f:readyReplicas": {},
+                      "f:availableReplicas": {},
+                      "f:stableRS": {},
+                      "f:controllerPause": {},
+                      ".": {},
+                      "f:replicas": {},
+                      "f:conditions": {},
+                      "f:HPAReplicas": {},
+                      "f:blueGreen": {},
+                      "f:currentStepIndex": {},
+                      "f:currentStepHash": {},
+                      "f:updatedReplicas": {},
+                      "f:currentPodHash": {},
+                      "f:canary": {},
+                      "f:pauseConditions": {},
+                      "f:selector": {}
+                    }
+                  },
+                  "manager": "rollouts-controller",
+                  "subresource": "status",
+                  "time": "2026-11-19T14:58:12Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                },
+                {
+                  "apiVersion": "argoproj.io/v1alpha1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:golden.example/revision": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app": {},
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          },
+                          ".": {}
+                        },
+                        "f:spec": {
+                          "f:containers": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      },
+                      "f:strategy": {
+                        "f:canary": {
+                          "f:steps": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      },
+                      "f:selector": {},
+                      ".": {},
+                      "f:replicas": {},
+                      "f:revisionHistoryLimit": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T14:58:44Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "1961",
+              "creationTimestamp": "2026-11-19T14:57:14Z",
+              "name": "golden-ro",
+              "namespace": "golden-ro",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-ro",
+                "rollout.argoproj.io/revision": "2",
+                "artifact.spinnaker.io/location": "golden-ro",
+                "golden.example/revision": "rev-3",
+                "artifact.spinnaker.io/type": "kubernetes/Rollout.argoproj.io",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Rollout\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ro\",\"artifact.spinnaker.io/name\":\"golden-ro\",\"artifact.spinnaker.io/type\":\"kubernetes/Rollout.argoproj.io\",\"artifact.spinnaker.io/version\":\"\",\"golden.example/revision\":\"rev-3\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"Rollout.argoproj.io golden-ro\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-ro\",\"namespace\":\"golden-ro\"},\"spec\":{\"replicas\":2,\"revisionHistoryLimit\":3,\"selector\":{\"matchLabels\":{\"app\":\"golden-ro\"}},\"strategy\":{\"canary\":{\"steps\":[{\"setWeight\":50},{\"pause\":{}}]}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ro\",\"artifact.spinnaker.io/name\":\"golden-ro\",\"artifact.spinnaker.io/type\":\"kubernetes/Rollout.argoproj.io\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"Rollout.argoproj.io golden-ro\"},\"labels\":{\"app\":\"golden-ro\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"env\":[{\"name\":\"REVISION\",\"value\":\"rev-3\"}],\"image\":\"docker.io/library/redis:7.2.7-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\",\"readinessProbe\":{\"exec\":{\"command\":[\"true\"]},\"periodSeconds\":2}}]}}}}\n",
+                "moniker.spinnaker.io/cluster": "Rollout.argoproj.io golden-ro",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-ro",
+                    "artifact.spinnaker.io/location": "golden-ro",
+                    "artifact.spinnaker.io/type": "kubernetes/Rollout.argoproj.io",
+                    "moniker.spinnaker.io/cluster": "Rollout.argoproj.io golden-ro",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app": "golden-ro",
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "app.kubernetes.io/name": "refapp"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "readinessProbe": {
+                        "periodSeconds": 2.0,
+                        "exec": {
+                          "command": [
+                            "true"
+                          ]
+                        }
+                      },
+                      "env": [
+                        {
+                          "name": "REVISION",
+                          "value": "rev-3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 2.0,
+              "revisionHistoryLimit": 3.0,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-ro"
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "steps": [
+                    {
+                      "setWeight": 50.0
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "status": {
+              "phase": "Paused",
+              "canary": {},
+              "currentStepHash": "757f5f97b",
+              "replicas": 2.0,
+              "blueGreen": {},
+              "HPAReplicas": 2.0,
+              "pauseConditions": [
+                {
+                  "reason": "CanaryPauseStep",
+                  "startTime": "2026-11-19T14:58:11Z"
+                }
+              ],
+              "readyReplicas": 2.0,
+              "controllerPause": true,
+              "stableRS": "6df5db8475",
+              "message": "CanaryPauseStep",
+              "updatedReplicas": 1.0,
+              "availableReplicas": 2.0,
+              "currentPodHash": "8fdf6cdf4",
+              "currentStepIndex": 1.0,
+              "selector": "app=golden-ro",
+              "conditions": [
+                {
+                  "reason": "AvailableReason",
+                  "lastTransitionTime": "2026-11-19T14:57:20Z",
+                  "message": "Rollout has minimum availability",
+                  "type": "Available",
+                  "lastUpdateTime": "2026-11-19T14:57:20Z",
+                  "status": "True"
+                },
+                {
+                  "reason": "RolloutHealthy",
+                  "lastTransitionTime": "2026-11-19T14:58:08Z",
+                  "message": "Rollout is not healthy",
+                  "type": "Healthy",
+                  "lastUpdateTime": "2026-11-19T14:58:08Z",
+                  "status": "False"
+                },
+                {
+                  "reason": "RolloutCompleted",
+                  "lastTransitionTime": "2026-11-19T14:58:08Z",
+                  "message": "RolloutCompleted",
+                  "type": "Completed",
+                  "lastUpdateTime": "2026-11-19T14:58:08Z",
+                  "status": "False"
+                },
+                {
+                  "reason": "RolloutPaused",
+                  "lastTransitionTime": "2026-11-19T14:58:12Z",
+                  "message": "Rollout is paused",
+                  "type": "Progressing",
+                  "lastUpdateTime": "2026-11-19T14:58:12Z",
+                  "status": "Unknown"
+                },
+                {
+                  "reason": "RolloutPaused",
+                  "lastTransitionTime": "2026-11-19T14:58:12Z",
+                  "message": "Rollout is paused",
+                  "type": "Paused",
+                  "lastUpdateTime": "2026-11-19T14:58:12Z",
+                  "status": "True"
+                }
+              ],
+              "observedGeneration": "4"
+            }
+          }
+        ],
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "kato.task.lastStatus": "SUCCEEDED"
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-ro",
+              "namespace": "golden-ro",
+              "annotations": {
+                "golden.example/revision": "rev-3"
+              }
+            },
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-ro"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "readinessProbe": {
+                        "periodSeconds": 2,
+                        "exec": {
+                          "command": [
+                            "true"
+                          ]
+                        }
+                      },
+                      "env": [
+                        {
+                          "name": "REVISION",
+                          "value": "rev-3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 2,
+              "revisionHistoryLimit": 3,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-ro"
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "steps": [
+                    {
+                      "setWeight": 50
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/Rollout.argoproj.io",
+            "customKind": false,
+            "name": "golden-ro",
+            "version": "",
+            "location": "golden-ro",
+            "reference": "golden-ro",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-ro": [
+            "Rollout.argoproj.io golden-ro"
+          ]
+        },
+        "outputs.boundArtifacts": [],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "generation": 5.0,
+              "uid": "0f4749b2-91bb-4483-82b5-87516ddbd95f",
+              "managedFields": [
+                {
+                  "apiVersion": "argoproj.io/v1alpha1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:rollout.argoproj.io/revision": {}
+                      }
+                    }
+                  },
+                  "manager": "rollouts-controller",
+                  "time": "2026-11-19T14:58:08Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                },
+                {
+                  "apiVersion": "argoproj.io/v1alpha1",
+                  "fieldsV1": {
+                    "f:status": {
+                      "f:message": {},
+                      "f:observedGeneration": {},
+                      "f:phase": {},
+                      "f:readyReplicas": {},
+                      "f:availableReplicas": {},
+                      "f:stableRS": {},
+                      "f:controllerPause": {},
+                      ".": {},
+                      "f:replicas": {},
+                      "f:conditions": {},
+                      "f:HPAReplicas": {},
+                      "f:blueGreen": {},
+                      "f:currentStepIndex": {},
+                      "f:currentStepHash": {},
+                      "f:updatedReplicas": {},
+                      "f:currentPodHash": {},
+                      "f:canary": {},
+                      "f:pauseConditions": {},
+                      "f:selector": {}
+                    }
+                  },
+                  "manager": "rollouts-controller",
+                  "subresource": "status",
+                  "time": "2026-11-19T14:58:12Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                },
+                {
+                  "apiVersion": "argoproj.io/v1alpha1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:golden.example/revision": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app": {},
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          },
+                          ".": {}
+                        },
+                        "f:spec": {
+                          "f:containers": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      },
+                      "f:strategy": {
+                        "f:canary": {
+                          "f:steps": {},
+                          ".": {}
+                        },
+                        ".": {}
+                      },
+                      "f:selector": {},
+                      ".": {},
+                      "f:replicas": {},
+                      "f:revisionHistoryLimit": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T14:58:44Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "1961",
+              "creationTimestamp": "2026-11-19T14:57:14Z",
+              "name": "golden-ro",
+              "namespace": "golden-ro",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-ro",
+                "rollout.argoproj.io/revision": "2",
+                "artifact.spinnaker.io/location": "golden-ro",
+                "golden.example/revision": "rev-3",
+                "artifact.spinnaker.io/type": "kubernetes/Rollout.argoproj.io",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Rollout\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ro\",\"artifact.spinnaker.io/name\":\"golden-ro\",\"artifact.spinnaker.io/type\":\"kubernetes/Rollout.argoproj.io\",\"artifact.spinnaker.io/version\":\"\",\"golden.example/revision\":\"rev-3\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"Rollout.argoproj.io golden-ro\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-ro\",\"namespace\":\"golden-ro\"},\"spec\":{\"replicas\":2,\"revisionHistoryLimit\":3,\"selector\":{\"matchLabels\":{\"app\":\"golden-ro\"}},\"strategy\":{\"canary\":{\"steps\":[{\"setWeight\":50},{\"pause\":{}}]}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-ro\",\"artifact.spinnaker.io/name\":\"golden-ro\",\"artifact.spinnaker.io/type\":\"kubernetes/Rollout.argoproj.io\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"Rollout.argoproj.io golden-ro\"},\"labels\":{\"app\":\"golden-ro\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"env\":[{\"name\":\"REVISION\",\"value\":\"rev-3\"}],\"image\":\"docker.io/library/redis:7.2.7-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\",\"readinessProbe\":{\"exec\":{\"command\":[\"true\"]},\"periodSeconds\":2}}]}}}}\n",
+                "moniker.spinnaker.io/cluster": "Rollout.argoproj.io golden-ro",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-ro",
+                    "artifact.spinnaker.io/location": "golden-ro",
+                    "artifact.spinnaker.io/type": "kubernetes/Rollout.argoproj.io",
+                    "moniker.spinnaker.io/cluster": "Rollout.argoproj.io golden-ro",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app": "golden-ro",
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "app.kubernetes.io/name": "refapp"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "readinessProbe": {
+                        "periodSeconds": 2.0,
+                        "exec": {
+                          "command": [
+                            "true"
+                          ]
+                        }
+                      },
+                      "env": [
+                        {
+                          "name": "REVISION",
+                          "value": "rev-3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 2.0,
+              "revisionHistoryLimit": 3.0,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-ro"
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "steps": [
+                    {
+                      "setWeight": 50.0
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "status": {
+              "phase": "Paused",
+              "canary": {},
+              "currentStepHash": "757f5f97b",
+              "replicas": 2.0,
+              "blueGreen": {},
+              "HPAReplicas": 2.0,
+              "pauseConditions": [
+                {
+                  "reason": "CanaryPauseStep",
+                  "startTime": "2026-11-19T14:58:11Z"
+                }
+              ],
+              "readyReplicas": 2.0,
+              "controllerPause": true,
+              "stableRS": "6df5db8475",
+              "message": "CanaryPauseStep",
+              "updatedReplicas": 1.0,
+              "availableReplicas": 2.0,
+              "currentPodHash": "8fdf6cdf4",
+              "currentStepIndex": 1.0,
+              "selector": "app=golden-ro",
+              "conditions": [
+                {
+                  "reason": "AvailableReason",
+                  "lastTransitionTime": "2026-11-19T14:57:20Z",
+                  "message": "Rollout has minimum availability",
+                  "type": "Available",
+                  "lastUpdateTime": "2026-11-19T14:57:20Z",
+                  "status": "True"
+                },
+                {
+                  "reason": "RolloutHealthy",
+                  "lastTransitionTime": "2026-11-19T14:58:08Z",
+                  "message": "Rollout is not healthy",
+                  "type": "Healthy",
+                  "lastUpdateTime": "2026-11-19T14:58:08Z",
+                  "status": "False"
+                },
+                {
+                  "reason": "RolloutCompleted",
+                  "lastTransitionTime": "2026-11-19T14:58:08Z",
+                  "message": "RolloutCompleted",
+                  "type": "Completed",
+                  "lastUpdateTime": "2026-11-19T14:58:08Z",
+                  "status": "False"
+                },
+                {
+                  "reason": "RolloutPaused",
+                  "lastTransitionTime": "2026-11-19T14:58:12Z",
+                  "message": "Rollout is paused",
+                  "type": "Progressing",
+                  "lastUpdateTime": "2026-11-19T14:58:12Z",
+                  "status": "Unknown"
+                },
+                {
+                  "reason": "RolloutPaused",
+                  "lastTransitionTime": "2026-11-19T14:58:12Z",
+                  "message": "Rollout is paused",
+                  "type": "Paused",
+                  "lastUpdateTime": "2026-11-19T14:58:12Z",
+                  "status": "True"
+                }
+              ],
+              "observedGeneration": "4"
+            }
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/Rollout.argoproj.io",
+            "customKind": false,
+            "name": "golden-ro",
+            "version": "",
+            "location": "golden-ro",
+            "reference": "golden-ro",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1795100318367,
+          "endTime": 1795100318543,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1795100318628,
+          "endTime": 1795100321046,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1795100321108,
+          "endTime": 1795100326862,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1795100326949,
+          "endTime": 1795100327081,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1795100327144,
+          "endTime": 1795100329841,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "startTime": 1795100329897,
+          "status": "RUNNING",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1795100318198,
+  "status": "RUNNING",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "db907e19-0bfd-4968-a6ff-e7d91a805e7a",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

@@ -1,0 +1,81 @@
+{
+  "application": "refapp",
+  "name": "art-prior",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Deploy by id",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "artifact",
+      "manifests": [],
+      "manifestArtifactId": "app-prior",
+      "requiredArtifactIds": [
+        "app-image"
+      ]
+    },
+    {
+      "refId": "9",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "evaluateVariables",
+      "name": "Read artifacts",
+      "variables": [
+        {
+          "key": "trigger_artifacts",
+          "value": "${trigger.artifacts}"
+        },
+        {
+          "key": "resolved_expected",
+          "value": "${trigger.resolvedExpectedArtifacts}"
+        },
+        {
+          "key": "expected_ids",
+          "value": "${trigger.expectedArtifacts.![id]}"
+        }
+      ]
+    }
+  ],
+  "expectedArtifacts": [
+    {
+      "id": "app-prior",
+      "displayName": "app-prior",
+      "matchArtifact": {
+        "type": "http/file",
+        "name": "manifests/app.yaml",
+        "artifactAccount": "no-auth-http-account"
+      },
+      "useDefaultArtifact": false,
+      "usePriorArtifact": true
+    },
+    {
+      "id": "app-image",
+      "displayName": "app-image",
+      "matchArtifact": {
+        "type": "docker/image",
+        "name": "golden/app"
+      },
+      "useDefaultArtifact": false,
+      "usePriorArtifact": true
+    }
+  ]
+}

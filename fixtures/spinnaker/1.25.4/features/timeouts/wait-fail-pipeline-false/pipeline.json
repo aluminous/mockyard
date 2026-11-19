@@ -1,0 +1,31 @@
+{
+  "application": "refapp",
+  "name": "to-wait-continue",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "wait",
+      "name": "Long wait",
+      "waitTime": 120,
+      "failPipeline": false,
+      "continuePipeline": true,
+      "overrideTimeout": true,
+      "stageTimeoutMs": 20000
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "After",
+      "waitTime": 1
+    }
+  ]
+}

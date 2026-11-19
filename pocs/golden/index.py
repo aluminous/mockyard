@@ -26,6 +26,11 @@ SCENARIOS = {
                "r_composite.py, s_expressions2.py (session 2)", "Session 2: checkPreconditions, wait, manualJudgment, "
                "findArtifactsFromResource, patchManifest, deleteManifest, bakeManifest (Kustomize), pipeline, "
                "a composite v2 template, stage helper expressions, versions with Rosco"),
+    "features": ("S3", "t_concurrency.py, u_triggers.py, v_artifacts.py, w_run_job.py, x_timeouts.py, y_rollouts.py, "
+                 "z_auth.py (session 3; helpers in features.py)", "Session 3: limitConcurrent/keepWaitingPipelines queueing, "
+                 "declared and webhook triggers, pipeline expectedArtifacts, runJobManifest, stage timeouts and an execution "
+                 "window, deployManifest of a Rollout with the Argo Rollouts controller running, anonymous auth. Findings: "
+                 "docs/poc-findings/golden-capture-3.md. Not enumerated by the conformance tests"),
     "expressions-stages": ("S2-F", "s_expressions2.py", "Second expression corpus built from the session-2 executions"),
 }
 

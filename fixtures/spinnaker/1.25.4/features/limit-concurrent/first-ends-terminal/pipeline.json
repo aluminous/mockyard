@@ -1,0 +1,29 @@
+{
+  "application": "cqterm",
+  "name": "hold",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": true,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "manualJudgment",
+      "name": "Hold",
+      "instructions": "golden capture hold",
+      "judgmentInputs": [],
+      "failPipeline": true
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "wait",
+      "name": "After",
+      "waitTime": 1
+    }
+  ]
+}

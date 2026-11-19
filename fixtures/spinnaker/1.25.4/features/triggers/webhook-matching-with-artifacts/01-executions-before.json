@@ -1,0 +1,265 @@
+{
+  "note": "execution list before the webhook POST",
+  "startedAt": "2026-11-19T14:58:48.638+00:00",
+  "elapsedMs": 861.4,
+  "request": {
+    "method": "GET",
+    "path": "/applications/trigapp/pipelines?limit=20",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:53663"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "7eded39c-9690-47e3-9724-52539fc62c18"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Thu, 19 Nov 2026 14:58:48 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": [
+      {
+        "type": "PIPELINE",
+        "id": "01M7T4Z0D5PDTA3S6XYR73EQD7",
+        "application": "trigapp",
+        "name": "plain-manual",
+        "buildTime": 1795100213687,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M7T4Z0DQKZ83BAGCWNKRWVGE",
+            "refId": "1",
+            "type": "wait",
+            "name": "Short",
+            "startTime": 1795100214722,
+            "endTime": 1795100216013,
+            "status": "SUCCEEDED",
+            "context": {
+              "waitTime": 1
+            },
+            "outputs": {},
+            "tasks": [
+              {
+                "id": "1",
+                "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+                "name": "wait",
+                "startTime": 1795100214859,
+                "endTime": 1795100215919,
+                "status": "SUCCEEDED",
+                "stageStart": true,
+                "stageEnd": true,
+                "loopStart": false,
+                "loopEnd": false
+              }
+            ],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1795100214553,
+        "endTime": 1795100216069,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "d7184218-8979-491a-b819-95645e4e0a2f",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M7T4ZF414Z1WGSH311M9W254",
+        "application": "trigapp",
+        "name": "declared-manual",
+        "buildTime": 1795100228756,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M7T4ZF4MPEQFQRWYYCMEMYYS",
+            "refId": "1",
+            "type": "wait",
+            "name": "Short",
+            "startTime": 1795100229343,
+            "endTime": 1795100230556,
+            "status": "SUCCEEDED",
+            "context": {
+              "waitTime": 1
+            },
+            "outputs": {},
+            "tasks": [
+              {
+                "id": "1",
+                "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+                "name": "wait",
+                "startTime": 1795100229420,
+                "endTime": 1795100230478,
+                "status": "SUCCEEDED",
+                "stageStart": true,
+                "stageEnd": true,
+                "loopStart": false,
+                "loopEnd": false
+              }
+            ],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1795100229260,
+        "endTime": 1795100230629,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [],
+          "expectedArtifacts": []
+        },
+        "pipelineConfigId": "29b0dd0b-38c0-49c3-8e15-be4b36e6f646",
+        "notifications": [
+          {
+            "address": "golden@example.invalid",
+            "level": "pipeline",
+            "type": "email",
+            "when": [
+              "pipeline.starting",
+              "pipeline.complete",
+              "pipeline.failed"
+            ]
+          }
+        ],
+        "initialConfig": {},
+        "systemNotifications": []
+      }
+    ]
+  }
+}

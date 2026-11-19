@@ -1,0 +1,125 @@
+{
+  "generated": "index of recorded Gate exchanges in this folder",
+  "exchanges": [
+    {
+      "file": "01-save-pipeline.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 200,
+      "note": "save pipeline config"
+    },
+    {
+      "file": "02-stored-config.json",
+      "method": "GET",
+      "path": "/applications/cqterm/pipelineConfigs/hold",
+      "status": 200,
+      "note": "config as stored by Front50"
+    },
+    {
+      "file": "03-trigger-a.json",
+      "method": "POST",
+      "path": "/pipelines/cqterm/hold",
+      "status": 202,
+      "note": "trigger execution a"
+    },
+    {
+      "file": "04-trigger-b.json",
+      "method": "POST",
+      "path": "/pipelines/cqterm/hold",
+      "status": 202,
+      "note": "trigger execution b"
+    },
+    {
+      "file": "05-b-waiting-app-executions.json",
+      "method": "GET",
+      "path": "/applications/cqterm/pipelines",
+      "status": 200,
+      "note": "GET /applications/{app}/pipelines, default parameters"
+    },
+    {
+      "file": "06-b-waiting-app-executions-active.json",
+      "method": "GET",
+      "path": "/applications/cqterm/pipelines?expand=false&statuses=RUNNING%2CSUSPENDED%2CPAUSED%2CNOT_STARTED&limit=10",
+      "status": 200,
+      "note": "Deck-style filtered list"
+    },
+    {
+      "file": "07-b-waiting-executions-by-config.json",
+      "method": "GET",
+      "path": "/executions?pipelineConfigIds=5d32e165-7111-4c4d-aa30-e7eec381fe34&limit=10",
+      "status": 200,
+      "note": "GET /executions by config id"
+    },
+    {
+      "file": "08-b-waiting-a.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T50GX1X5QJZMVYVD0R5WDT",
+      "status": 200,
+      "note": "execution a at 'b-waiting'"
+    },
+    {
+      "file": "09-b-waiting-b.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T50K0AXQXF7G5VA014B11Y",
+      "status": 200,
+      "note": "execution b at 'b-waiting'"
+    },
+    {
+      "file": "10-judgment-stop-a.json",
+      "method": "PATCH",
+      "path": "/pipelines/01M7T50GX1X5QJZMVYVD0R5WDT/stages/01M7T50GX2CW6S1K5VBF7Y8294",
+      "status": 200,
+      "note": "manual judgment stop on execution a"
+    },
+    {
+      "file": "11-after-a-terminal-app-executions.json",
+      "method": "GET",
+      "path": "/applications/cqterm/pipelines",
+      "status": 200,
+      "note": "GET /applications/{app}/pipelines, default parameters"
+    },
+    {
+      "file": "12-after-a-terminal-app-executions-active.json",
+      "method": "GET",
+      "path": "/applications/cqterm/pipelines?expand=false&statuses=RUNNING%2CSUSPENDED%2CPAUSED%2CNOT_STARTED&limit=10",
+      "status": 200,
+      "note": "Deck-style filtered list"
+    },
+    {
+      "file": "13-after-a-terminal-executions-by-config.json",
+      "method": "GET",
+      "path": "/executions?pipelineConfigIds=5d32e165-7111-4c4d-aa30-e7eec381fe34&limit=10",
+      "status": 200,
+      "note": "GET /executions by config id"
+    },
+    {
+      "file": "14-after-a-terminal-a.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T50GX1X5QJZMVYVD0R5WDT",
+      "status": 200,
+      "note": "execution a at 'after-a-terminal'"
+    },
+    {
+      "file": "15-after-a-terminal-b.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T50K0AXQXF7G5VA014B11Y",
+      "status": 200,
+      "note": "execution b at 'after-a-terminal'"
+    },
+    {
+      "file": "16-judgment-continue-b.json",
+      "method": "PATCH",
+      "path": "/pipelines/01M7T50K0AXQXF7G5VA014B11Y/stages/01M7T50K0C05J4X57JPCE3JT60",
+      "status": 200,
+      "note": "manual judgment continue on execution b"
+    }
+  ],
+  "executions": {
+    "a": "01M7T50GX1X5QJZMVYVD0R5WDT",
+    "b": "01M7T50K0AXQXF7G5VA014B11Y"
+  },
+  "statuses": {
+    "a": "TERMINAL",
+    "b": "SUCCEEDED"
+  }
+}

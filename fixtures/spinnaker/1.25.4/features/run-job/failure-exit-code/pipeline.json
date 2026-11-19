@@ -1,0 +1,61 @@
+{
+  "application": "refapp",
+  "name": "job-fail",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "runJobManifest",
+      "name": "Run job",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "source": "text",
+      "manifest": {
+        "apiVersion": "batch/v1",
+        "kind": "Job",
+        "metadata": {
+          "namespace": "golden-job",
+          "name": "golden-job-fail",
+          "labels": {
+            "golden": "run-job"
+          }
+        },
+        "spec": {
+          "backoffLimit": 0,
+          "template": {
+            "metadata": {
+              "labels": {
+                "golden": "run-job"
+              }
+            },
+            "spec": {
+              "restartPolicy": "Never",
+              "containers": [
+                {
+                  "name": "main",
+                  "image": "docker.io/library/redis:7.2.7-alpine",
+                  "imagePullPolicy": "IfNotPresent",
+                  "command": [
+                    "sh",
+                    "-c",
+                    "echo SPINNAKER_PROPERTY_REASON=boom; echo failing >&2; exit 3"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "application": "refapp",
+      "credentials": "target-a",
+      "alias": "runJob",
+      "consumeArtifactSource": "propertyFile",
+      "propertyFile": "main"
+    }
+  ]
+}

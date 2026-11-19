@@ -1,0 +1,30 @@
+{
+  "application": "refapp",
+  "name": "to-webhook",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "webhook",
+      "name": "Webhook never done",
+      "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/to-running",
+      "method": "POST",
+      "payload": {
+        "stage": "Webhook never done"
+      },
+      "waitForCompletion": true,
+      "statusUrlResolution": "getMethod",
+      "statusJsonPath": "$.path",
+      "successStatuses": "DONE",
+      "canceledStatuses": "",
+      "terminalStatuses": "",
+      "overrideTimeout": true,
+      "stageTimeoutMs": 20000
+    }
+  ]
+}

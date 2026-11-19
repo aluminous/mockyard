@@ -1,0 +1,30 @@
+{
+  "generated": "index of recorded Gate exchanges in this folder",
+  "exchanges": [
+    {
+      "file": "01-executions-before.json",
+      "method": "GET",
+      "path": "/applications/trigapp/pipelines?limit=20",
+      "status": 200,
+      "note": "execution list before the webhook POST"
+    },
+    {
+      "file": "02-webhook.json",
+      "method": "POST",
+      "path": "/webhooks/webhook/no-such-source",
+      "status": 200,
+      "note": "Gate -> Echo webhook event"
+    },
+    {
+      "file": "03-executions-after.json",
+      "method": "GET",
+      "path": "/applications/trigapp/pipelines?limit=20",
+      "status": 200,
+      "note": "execution list 60 s after the POST (or once a new execution appeared)"
+    }
+  ],
+  "executions": {},
+  "statuses": {},
+  "newExecutions": [],
+  "waitedSeconds": 60
+}

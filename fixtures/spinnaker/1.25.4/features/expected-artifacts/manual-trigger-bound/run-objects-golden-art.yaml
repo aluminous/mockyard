@@ -1,0 +1,143 @@
+apiVersion: v1
+items:
+- apiVersion: v1
+  data:
+    source: http-file
+  kind: ConfigMap
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-art
+      artifact.spinnaker.io/name: golden-art-cm
+      artifact.spinnaker.io/type: kubernetes/configMap
+      artifact.spinnaker.io/version: v000
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"source":"http-file"},"kind":"ConfigMap","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-art","artifact.spinnaker.io/name":"golden-art-cm","artifact.spinnaker.io/type":"kubernetes/configMap","artifact.spinnaker.io/version":"v000","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"configMap golden-art-cm","moniker.spinnaker.io/sequence":"0"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","moniker.spinnaker.io/sequence":"0"},"name":"golden-art-cm-v000","namespace":"golden-art"}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: configMap golden-art-cm
+      moniker.spinnaker.io/sequence: "0"
+    creationTimestamp: "2026-11-19T14:57:20Z"
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      moniker.spinnaker.io/sequence: "0"
+    name: golden-art-cm-v000
+    namespace: golden-art
+    resourceVersion: "1746"
+    uid: 919c3ec7-f75d-4e2d-94a4-a014c7554d51
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIAMLywc5YoQMwDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjExMTkxNDQ0NDJaFw0zNjExMTYxNDQ5NDJaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQD8a8/XZUpbCKr6Lw7vNITNEyF3lfeRMtp1tTSsR+gUEjyPmEAqsWYAlNbR
+      ecQrsGTtoUDf4iH+IuHVwGs1ujW1SD/wOpcGhzE/uXHH0IfIbnpBMEy61dbZ/9/Z
+      xaWRX1ibwUoNkxxlGcNIHfa+Q2Ato90vXpTdBhBx2HHU0BUj1TEKL+NcV8ksMTUy
+      S2qUasb4iTPfFI1Y4ltYGw5UuKWStTgRP2Eptum3ybYK/Gnhp5NM5JiQdGznINTJ
+      s93RG4rL9dXPSLIWtt+0Z8t1n9FiJV9p8aZ8BqXz8SnoCBFYTkHy+Vlc8V+0G2Lk
+      PSW7oHcYWpUFeXrJMu2832LFNnhlAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTmNuKIm8I4q4Lg/BRdAxaqxAS+5jAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCYjQ8EMC2T
+      TSoy7HKcbnVAffcTa1CxUs/rpnk71PbU0whcQBvn8fVhPxSXB416UKZEz3aFtiJS
+      a5qVe6o9GgkXZvAI5SwOzm3jQIQrZ50bg5G0+fCTH/tiPxuscy6ORHe6iGG/TDib
+      /6WNuo868EQXyhRjE7MtO/zEQ97+3yDGYVhbly8MnAGAcRNuYDnPt1MtYNgA4HSh
+      HblcEZiAcPBWyz90I9lK/ccjjX0zVLgwPeUbgmXLAzp6HKb/LFjGl5EqYOh/SxIM
+      Csd9H1kkkk/eRhLzJC+IQbaL9GJ9gs7LVEc2ymIyLkiuSbh3aaD18Fiq2Rg0K9pb
+      e4Oh0M4w0RjC
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-11-19T14:56:40Z"
+    name: kube-root-ca.crt
+    namespace: golden-art
+    resourceVersion: "1620"
+    uid: e5dda65f-0418-4068-ad23-74fb328757ef
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-art
+      artifact.spinnaker.io/name: golden-art-app
+      artifact.spinnaker.io/type: kubernetes/deployment
+      artifact.spinnaker.io/version: ""
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-art","artifact.spinnaker.io/name":"golden-art-app","artifact.spinnaker.io/type":"kubernetes/deployment","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"deployment golden-art-app"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp"},"name":"golden-art-app","namespace":"golden-art"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"golden-art-app"}},"template":{"metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-art","artifact.spinnaker.io/name":"golden-art-app","artifact.spinnaker.io/type":"kubernetes/deployment","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"deployment golden-art-app"},"labels":{"app":"golden-art-app","app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp"}},"spec":{"containers":[{"image":"docker.io/library/redis:7.2.7-alpine","imagePullPolicy":"IfNotPresent","name":"app"}]}}}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: deployment golden-art-app
+    creationTimestamp: "2026-11-19T14:57:26Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+    name: golden-art-app
+    namespace: golden-art
+    resourceVersion: "1787"
+    uid: b08051f1-5f91-4d5a-83b4-ef6ddc63d2fb
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: golden-art-app
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-art
+          artifact.spinnaker.io/name: golden-art-app
+          artifact.spinnaker.io/type: kubernetes/deployment
+          artifact.spinnaker.io/version: ""
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: deployment golden-art-app
+        creationTimestamp: null
+        labels:
+          app: golden-art-app
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: refapp
+      spec:
+        containers:
+        - image: docker.io/library/redis:7.2.7-alpine
+          imagePullPolicy: IfNotPresent
+          name: app
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-19T14:57:31Z"
+      lastUpdateTime: "2026-11-19T14:57:31Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-19T14:57:26Z"
+      lastUpdateTime: "2026-11-19T14:57:31Z"
+      message: ReplicaSet "golden-art-app-66d666cf7f" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+kind: List
+metadata:
+  resourceVersion: ""

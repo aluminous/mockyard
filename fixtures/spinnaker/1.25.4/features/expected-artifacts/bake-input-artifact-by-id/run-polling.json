@@ -1,0 +1,162 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 14 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M7T541ABPDFN2KD4RGAZCF9A",
+  "intervalSeconds": 1.0,
+  "totalPolls": 14,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-19T14:59:38.584+00:00",
+      "http": 200,
+      "status": "NOT_STARTED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake by id",
+          "type": "bakeManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T541ABP5S2Y2STJ5STW9XT",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "9",
+          "name": "Read artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T541ABKRYA27KSQ6MNDQR6",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.002,
+      "at": "2026-11-19T14:59:39.621+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake by id",
+          "type": "bakeManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T541ABP5S2Y2STJ5STW9XT",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "RUNNING"
+            ],
+            [
+              "bindProducedArtifacts",
+              "NOT_STARTED"
+            ]
+          ]
+        },
+        {
+          "refId": "9",
+          "name": "Read artifacts",
+          "type": "evaluateVariables",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T541ABKRYA27KSQ6MNDQR6",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 12,
+      "t": 12.079,
+      "at": "2026-11-19T14:59:51.331+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake by id",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M7T541ABP5S2Y2STJ5STW9XT",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "9",
+          "name": "Read artifacts",
+          "type": "evaluateVariables",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T541ABKRYA27KSQ6MNDQR6",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "RUNNING"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 13,
+      "t": 13.087,
+      "at": "2026-11-19T14:59:51.815+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Bake by id",
+          "type": "bakeManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M7T541ABP5S2Y2STJ5STW9XT",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "createBake",
+              "SUCCEEDED"
+            ],
+            [
+              "bindProducedArtifacts",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "9",
+          "name": "Read artifacts",
+          "type": "evaluateVariables",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M7T541ABKRYA27KSQ6MNDQR6",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "evaluateVariables",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

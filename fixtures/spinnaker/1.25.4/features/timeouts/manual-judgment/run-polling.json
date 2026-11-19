@@ -1,0 +1,76 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 32 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M7T52XMWGQNV5KX7Q43Y2HGC",
+  "intervalSeconds": 1.0,
+  "totalPolls": 32,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-19T14:59:02.497+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Approve",
+          "type": "manualJudgment",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T52XMW6DR96SA37QK07FRG",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.007,
+      "at": "2026-11-19T14:59:03.360+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Approve",
+          "type": "manualJudgment",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T52XMW6DR96SA37QK07FRG",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "waitForJudgment",
+              "RUNNING"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 31,
+      "t": 31.188,
+      "at": "2026-11-19T14:59:33.513+00:00",
+      "http": 200,
+      "status": "TERMINAL",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Approve",
+          "type": "manualJudgment",
+          "status": "TERMINAL",
+          "syntheticStageOwner": null,
+          "id": "01M7T52XMW6DR96SA37QK07FRG",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "waitForJudgment",
+              "TERMINAL"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
