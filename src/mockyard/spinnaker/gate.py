@@ -679,25 +679,41 @@ class Gate:
         """``48``-``53``: oldest first among the newest ``limit``; ``statuses`` filter;
         ``expand=false`` empties stage contexts; unknown application -> ``[]``."""
         app = request.path_params["app"]
+        return self._listing(self.store.executions_of(app), request.query_params, True)
+
+    async def executions_by_config(self, request: Request) -> Response:
+        """``GET /executions?pipelineConfigIds=a,b`` (features/limit-concurrent/*/
+        *-executions-by-config.json): the same listing over those configs' executions
+        (``expand`` defaults to false here: assumed, Gate's ExecutionsController)."""
         q = request.query_params
+        ids = {i.strip() for i in q.get("pipelineConfigIds", "").split(",") if i.strip()}
+        execs = [e for e in list(self.store.executions.values()) if e.pipeline_config_id in ids]
+        return self._listing(execs, q, False)
+
+    @staticmethod
+    def _listing(execs: list[Execution], q: Any, expand_default: bool) -> Response:
         try:
             limit = int(q.get("limit", "10"))
         except ValueError:
             limit = 10
         statuses = {s.strip() for s in q.get("statuses", "").split(",") if s.strip()}
-        expand = q.get("expand", "true").lower() != "false"
-        execs = sorted(self.store.executions_of(app), key=lambda e: (e.build_time, e.id))
+        expand = q.get("expand", "true" if expand_default else "false").lower() != "false"
+        execs = sorted(execs, key=lambda e: (e.build_time, e.id))
         if statuses:
             execs = [e for e in execs if e.status in statuses]
         # ``limit`` applies per pipeline config (stages/pipeline/*/04-executions-list.json:
-        # limit=2 lists up to two executions of each config, parents and children, oldest
-        # first overall).
+        # limit=2 lists up to two executions of each config, parents and children).
         by_config: dict[str | None, list[Execution]] = {}
         for e in execs:
             by_config.setdefault(e.pipeline_config_id, []).append(e)
         keep = {id(e) for group in by_config.values()
                 for e in (group[-limit:] if limit > 0 else [])}
         execs = [e for e in execs if id(e) in keep]
+        # Orca TaskController's startTimeOrId: startTime ascending (none counts as 0, so
+        # waiting executions come first), ties by id descending (features/limit-concurrent:
+        # C, B waiting, then A running; started ones oldest first, gate-api/48-53).
+        execs.sort(key=lambda e: e.id, reverse=True)
+        execs.sort(key=lambda e: e.start_time or 0)
         return json_response([e.to_json(expand=expand) for e in execs])
 
     async def execution_cancel(self, request: Request) -> Response:
@@ -1129,6 +1145,7 @@ def build_gate(emu: SpinnakerEmulator) -> ASGIApp:
         Route("/credentials/{name}", wrap(gate.credential), methods=G),
         Route("/artifacts/credentials", wrap(gate.artifact_credentials), methods=G),
         Route("/webhooks/{type}/{source}", wrap(gate.webhook), methods=["POST"]),
+        Route("/executions", wrap(gate.executions_by_config), methods=G),
     ]
     router = Router(routes=routes)
     admin = build_admin(emu)
