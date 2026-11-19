@@ -547,7 +547,10 @@ def format_validation_error(err: ValidationError) -> list[str]:
     return problems
 
 
-def parse_topology(data: object, source: str, base_dir: Path) -> Topology:
+def parse_topology(data: object, source: str, base_dir: Path, *,
+                   strict: bool = True) -> Topology:
+    """`strict=False` (what `mockyard down` uses): folders and files the topology names need
+    not exist (a branch switch may have removed them); keys are still validated."""
     if not isinstance(data, Mapping):
         raise TopologyError(source, ["expected a mapping at the top level"])
     try:
@@ -555,7 +558,7 @@ def parse_topology(data: object, source: str, base_dir: Path) -> Topology:
     except ValidationError as e:
         raise TopologyError(source, format_validation_error(e)) from None
     topo, problems = resolve_paths(topo, base_dir)
-    if problems:
+    if problems and strict:
         raise TopologyError(source, problems)
     return topo
 
@@ -606,8 +609,9 @@ def resolve_paths(topo: Topology, base_dir: Path) -> tuple[Topology, list[str]]:
     return (topo.model_copy(update=updates) if updates else topo), problems
 
 
-def load_topology(path: Path) -> Topology:
-    """Load and validate a topology file. Relative paths resolve against its directory."""
+def load_topology(path: Path, *, strict: bool = True) -> Topology:
+    """Load and validate a topology file. Relative paths resolve against its directory;
+    `strict=False` skips the check that the folders and files it names exist."""
     path = path.resolve()
     if not path.is_file():
         raise TopologyError(
@@ -620,7 +624,7 @@ def load_topology(path: Path) -> Topology:
         data = yaml.safe_load(path.read_text())
     except yaml.YAMLError as e:
         raise TopologyError(f"topology file {path}", [f"not valid YAML: {e}"]) from None
-    topo = parse_topology(data, f"topology file {path}", path.parent)
+    topo = parse_topology(data, f"topology file {path}", path.parent, strict=strict)
     topo._source = path
     return topo
 

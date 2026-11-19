@@ -9,6 +9,7 @@ Jenkins and the emulator pod (later milestones) add their own figures.
 
 from __future__ import annotations
 
+import os
 import re
 import shlex
 import sys
@@ -109,23 +110,32 @@ def check_inotify(engine: ContainerEngine) -> Check:
     return Check("inotify", "ok", detail)
 
 
+def _seen_in_vm(engine: ContainerEngine, folder: Path) -> bool | str:
+    """Write a sentinel file into `folder` and read it from inside the Podman VM: True when
+    seen, False when not, a message when the file cannot be written."""
+    token = uuid.uuid4().hex
+    sentinel = folder / f".doctor-{token}"
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        sentinel.write_text(token)
+    except OSError as e:
+        return f"cannot write in {folder}: {e}"
+    try:
+        seen = engine.host_command(f"cat {shlex.quote(str(sentinel.resolve()))}")
+    finally:
+        sentinel.unlink(missing_ok=True)
+    return seen is not None and seen.strip() == token
+
+
 def check_workspace_shared(engine: ContainerEngine, workspace: Path) -> Check | None:
     """macOS + Podman: the workspace must be in a folder shared into the Podman VM, or the
     hub's `share/` mount is empty. Verified with a sentinel file read from inside the VM."""
     if sys.platform != "darwin" or engine.provider != "podman":
         return None
-    token = uuid.uuid4().hex
-    sentinel = workspace / ".mockyard" / f".doctor-{token}"
-    try:
-        sentinel.parent.mkdir(parents=True, exist_ok=True)
-        sentinel.write_text(token)
-    except OSError as e:
-        return Check("workspace-shared", "fail", f"cannot write in {workspace}: {e}")
-    try:
-        seen = engine.host_command(f"cat {shlex.quote(str(sentinel.resolve()))}")
-    finally:
-        sentinel.unlink(missing_ok=True)
-    if seen is not None and seen.strip() == token:
+    seen = _seen_in_vm(engine, workspace / ".mockyard")
+    if isinstance(seen, str):
+        return Check("workspace-shared", "fail", seen)
+    if seen:
         return Check("workspace-shared", "ok", f"{workspace} is visible inside the Podman VM")
     return Check(
         "workspace-shared",
@@ -134,6 +144,61 @@ def check_workspace_shared(engine: ContainerEngine, workspace: Path) -> Check | 
         "empty; use a workspace under a shared folder (default: /Users) or add a volume to the "
         "Podman machine",
     )
+
+
+def check_folder_shared(engine: ContainerEngine, name: str, folder: Path,
+                        mount: str) -> Check | None:
+    """The same check for a folder mounted from outside the workspace (the fetch cache, the
+    mocks folder); a folder that does not exist yet is checked through its nearest parent."""
+    if sys.platform != "darwin" or engine.provider != "podman":
+        return None
+    probe = folder
+    while not probe.is_dir() and probe.parent != probe:
+        probe = probe.parent
+    seen = _seen_in_vm(engine, probe)
+    if isinstance(seen, str):
+        return Check(name, "fail", seen)
+    if seen:
+        return Check(name, "ok", f"{folder} is visible inside the Podman VM")
+    return Check(name, "fail", f"{folder} is not visible inside the Podman VM, so {mount} would "
+                 "be empty; move it under a shared folder (default: /Users) or add a volume to "
+                 "the Podman machine")
+
+
+def outside_folders(topology: Topology | None, workspace: Path) -> list[tuple[str, Path, str]]:
+    """Mounted folders that do not lie in the workspace: (check name, folder, what mounts it)."""
+    from mockyard.fetch.cache import default_cache_dir
+
+    found = [("cache-shared", default_cache_dir(workspace),
+              "the registry proxy's cache mount")]
+    if topology is not None and topology.mounts.mocks is not None:
+        found.append(("mocks-shared", topology.mounts.mocks, "the hub's mocks mount"))
+    ws = workspace.resolve()
+    return [(n, f.resolve(), m) for n, f, m in found if not f.resolve().is_relative_to(ws)]
+
+
+PROXY_VARIABLES = ("HTTP_PROXY", "http_proxy", "HTTPS_PROXY", "https_proxy", "ALL_PROXY",
+                   "all_proxy")
+
+
+def check_loopback_proxy(environ: dict[str, str] | None = None) -> Check | None:
+    """Information: a proxy is set and NO_PROXY does not list 127.0.0.1 and localhost. Mockyard
+    sends its own loopback calls (port-forwards, the local backend) past the proxy; other
+    clients honouring the variables (test code, scripts) would send them to the proxy."""
+    env = os.environ if environ is None else environ
+    proxies = [k for k in PROXY_VARIABLES if env.get(k)]
+    if not proxies:
+        return None
+    listed = {e.strip().lower() for e in
+              (env.get("NO_PROXY") or env.get("no_proxy") or "").split(",")}
+    missing = [h for h in ("127.0.0.1", "localhost") if h not in listed]
+    if not missing:
+        return None
+    return Check("loopback-proxy", "ok",
+                 f"{', '.join(proxies)} set and NO_PROXY lacks {', '.join(missing)}: Mockyard "
+                 "skips the proxy for loopback URLs itself, but other HTTP clients (your test "
+                 "code) would send calls to 127.0.0.1 port-forwards to the proxy; add "
+                 "127.0.0.1,localhost to NO_PROXY")
 
 
 KUBECTL_MINIMUM = (1, 26)
@@ -275,8 +340,13 @@ def run_doctor(
         shared = check_workspace_shared(engine, workspace)
         if shared is not None:
             checks.append(shared)
+        for name, folder, mount in outside_folders(topology, workspace):
+            if (other := check_folder_shared(engine, name, folder, mount)) is not None:
+                checks.append(other)
         if topology is not None:
             checks += check_local_images(engine, topology)
+    if (proxy := check_loopback_proxy()) is not None:
+        checks.append(proxy)
     checks.append(check_kubectl(runner))
     checks.append(check_helm(runner))
     checks += check_kind(profiles, workspace / ".tools", runner)

@@ -82,6 +82,25 @@ def _setting(config: pytest.Config, name: str) -> Any:
     return value
 
 
+TRUE = ("1", "true", "yes", "on")
+FALSE = ("", "0", "false", "no", "off")
+
+
+def _flag(config: pytest.Config, name: str) -> bool:
+    """A boolean setting: the command-line flag, else ``MOCKYARD_<NAME>`` (1/true/yes/on or
+    0/false/no/off, any case; anything else is a usage error)."""
+    if config.getoption(f"--mockyard-{name.replace('_', '-')}"):
+        return True
+    variable = f"MOCKYARD_{name.upper()}"
+    raw = os.environ.get(variable, "")
+    if raw.strip().lower() in TRUE:
+        return True
+    if raw.strip().lower() in FALSE:
+        return False
+    raise pytest.UsageError(f"{variable}={raw!r} is not a boolean: use 1, true, yes or on "
+                            "(or 0, false, no, off)")
+
+
 def _path(config: pytest.Config, value: str | None) -> Path | None:
     if value is None:
         return None
@@ -102,11 +121,8 @@ def make_backend(config: pytest.Config) -> Backend:
         topology = _path(config, _setting(config, "topology"))
         if topology is None:
             raise pytest.UsageError("--mockyard-backend cluster needs --mockyard-topology FILE")
-        keep = bool(_setting(config, "keep")) or os.environ.get("MOCKYARD_KEEP") == "1"
-        no_up = bool(_setting(config, "no_up")) or os.environ.get("MOCKYARD_NO_UP") == "1"
+        keep, no_up, offline = (_flag(config, n) for n in ("keep", "no_up", "offline"))
         # --mockyard-workspace: where .mockyard/ and .tools/ live (default: the topology's folder)
-        offline = bool(_setting(config, "offline")) or os.environ.get("MOCKYARD_OFFLINE", "") \
-            .lower() in ("1", "true", "yes")
         return ClusterBackend(topology, workspace=_path(config, _setting(config, "workspace")),
                               env_name=_setting(config, "env_name"), up=not no_up, keep=keep,
                               offline=offline, bundle=_path(config, _setting(config, "bundle")))
@@ -114,10 +130,11 @@ def make_backend(config: pytest.Config) -> Backend:
     mocks = _path(config, _setting(config, "mocks"))
     if mocks is None and (root / "mocks").is_dir():
         mocks = root / "mocks"
-    keep = bool(_setting(config, "keep")) or os.environ.get("MOCKYARD_KEEP") == "1"
-    workspace = _path(config, _setting(config, "workspace")) or root / ".mockyard" / "pytest"
-    return LocalBackend(workspace, config=_path(config, _setting(config, "config")),
-                        mocks=mocks, keep=keep)
+    keep = _flag(config, "keep")
+    workspace = _path(config, _setting(config, "workspace"))
+    return LocalBackend(workspace or root / ".mockyard" / "pytest",
+                        config=_path(config, _setting(config, "config")), mocks=mocks, keep=keep,
+                        default=workspace is None)
 
 
 @pytest.fixture(scope="session")
@@ -127,7 +144,11 @@ def mockyard_session(request: pytest.FixtureRequest) -> Iterator[YardSession]:
     from mockyard.testing.timings import SessionTimings
     from mockyard.testing.yard import YardSession
 
-    backend = make_backend(request.config)
+    try:
+        backend = make_backend(request.config)
+        _timings_wanted(request.config)  # a bad MOCKYARD_TIMINGS fails here, not in the summary
+    except pytest.UsageError as exc:
+        pytest.fail(f"mockyard: {exc}", pytrace=False)
     timings = SessionTimings(getattr(backend, "name", type(backend).__name__))
     timings.created = request.config.stash.get(_START_KEY, timings.created)
     request.config.stash[_TIMINGS_KEY] = timings
@@ -135,6 +156,11 @@ def mockyard_session(request: pytest.FixtureRequest) -> Iterator[YardSession]:
         with timings.session_start():
             endpoints = backend.start()
     except (BackendError, NotImplementedError) as exc:
+        try:  # what start() created (a cluster backend's environment unless --mockyard-keep)
+            backend.stop()
+        except Exception as stop_exc:  # noqa: BLE001 - never hide the error that matters
+            exc = BackendError(f"{exc} (and cleaning up failed: {type(stop_exc).__name__}: "
+                               f"{stop_exc})")
         pytest.fail(f"mockyard: {exc}", pytrace=False)
     session = YardSession(endpoints, timings=timings)
     try:
@@ -205,8 +231,7 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[None]
 
 
 def _timings_wanted(config: pytest.Config) -> bool:
-    return bool(config.getoption("--mockyard-timings")) or os.environ.get(
-        "MOCKYARD_TIMINGS", "").lower() in ("1", "true", "yes")
+    return _flag(config, "timings")
 
 
 def pytest_terminal_summary(terminalreporter: Any, config: pytest.Config) -> None:

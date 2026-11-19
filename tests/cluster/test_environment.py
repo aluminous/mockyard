@@ -328,3 +328,151 @@ def test_cli_kubeconfig_and_kubectl(tmp_path: Path, capsys, monkeypatch) -> None
     assert seen == [["kubectl", "--kubeconfig", str(env.hub.kubeconfig), "get", "ns"]]
     assert cli_main(["kubeconfig", "ghost"]) == 1
     assert "no cluster 'ghost'" in capsys.readouterr().err
+
+
+# -- ownership of the names (two checkouts of one topology) -------------------------------------
+def _proxy(runner: FakeRunner, env: Environment, workspace: str | None) -> None:
+    from mockyard.cluster.mirror_env import ENV_LABEL, ROLE, ROLE_LABEL, WORKSPACE_LABEL
+
+    labels = {ENV_LABEL: env.name, ROLE_LABEL: ROLE}
+    if workspace is not None:
+        labels[WORKSPACE_LABEL] = workspace
+    runner.on("inspect", env.proxy_name,
+              stdout=[{"State": {"Status": "running"}, "Config": {"Labels": labels}}])
+
+
+def _removals(runner: FakeRunner) -> list[str]:
+    removed: list[str] = []
+
+    def rm(argv: tuple[str, ...], _i: str | None) -> tuple[int, str, str]:
+        removed.append(argv[-1])
+        runner.on("ps", stdout="[]")
+        return 0, "", ""
+
+    runner.on("podman", "rm", "-f", fn=rm)
+    return removed
+
+
+def test_down_and_up_refuse_an_environment_of_another_workspace(tmp_path: Path) -> None:
+    runner = FakeRunner()
+    env = three(tmp_path, runner)
+    runner.on("ps", stdout=ps(("my-demo-hub", "running", env.network)))
+    _proxy(runner, env, "/elsewhere/checkout")
+    removed = _removals(runner)
+    with pytest.raises(MockyardError, match="belongs to the workspace /elsewhere/checkout") as ei:
+        env.down()
+    assert "--force" in (ei.value.hint or "")
+    with pytest.raises(MockyardError, match="belongs to the workspace /elsewhere/checkout"):
+        env.up()
+    assert removed == [] and not runner.commands("create", "cluster")
+    env.down(force=True)  # that workspace is gone
+    assert "my-demo-hub-control-plane" in removed
+
+
+@pytest.mark.parametrize("owner", ["self", None])
+def test_down_removes_an_environment_of_this_or_an_unknown_workspace(
+        tmp_path: Path, owner: str | None) -> None:
+    runner = FakeRunner()
+    env = three(tmp_path, runner)
+    runner.on("ps", stdout=ps(("my-demo-hub", "running", env.network)))
+    _proxy(runner, env, str(env.workspace) if owner == "self" else None)  # None: older proxy
+    removed = _removals(runner)
+    assert env.down().deleted == ["my-demo-hub"]
+    assert "my-demo-hub-control-plane" in removed
+
+
+def test_down_skips_a_same_named_container_on_another_network(tmp_path: Path) -> None:
+    runner = FakeRunner()
+    env = three(tmp_path, runner)
+    runner.on("ps", stdout=ps(("my-demo-hub", "running", "kind")))
+    removed = _removals(runner)
+    assert env.down().deleted == []
+    assert "my-demo-hub-control-plane" not in removed  # `up` refuses it as foreign, too
+
+
+def test_proxy_is_labelled_with_its_workspace_and_seen_started_across_a_rotation(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    runner = FakeRunner()
+    env = three(tmp_path, runner)
+    log = env.layout.registry_log
+    log.parent.mkdir(parents=True)
+    old = {"event": "start", "t": 1.0, "pid": 1}
+    log.with_name(log.name + ".1").write_text(json.dumps(old) + "\n")
+    log.write_text(json.dumps({**old, "t": 2.0}) + "\n")
+
+    def run(argv: tuple[str, ...], _i: str | None) -> tuple[int, str, str]:
+        # the new proxy starts and its first record rotates the log: one old start is lost
+        log.replace(log.with_name(log.name + ".1"))
+        log.write_text(json.dumps({**old, "t": 3.0}) + "\n")
+        return 0, "", ""
+
+    runner.on("podman", "run", "-d", fn=run)
+    monkeypatch.setattr("mockyard.cluster.mirror_env.time.sleep", lambda _s: None)
+    env._start_proxy("img", "code", False)
+    [argv] = runner.commands("run", "-d")
+    assert f"io.mockyard.workspace={env.workspace}" in argv
+
+
+# -- down with a topology whose files are gone --------------------------------------------------
+LEFTOVER_TOPOLOGY = """\
+schema: 1
+name: gone
+clusters:
+  main: {profile: profiles/custom.yaml, roles: [hub, target]}
+mounts: {mocks: mocks}
+hub_setup:
+  - setup/app.yaml
+"""
+
+
+def test_down_works_when_files_the_topology_names_are_gone(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+    from mockyard.cluster.environment import DownResult
+
+    topo = tmp_path / "mockyard.yaml"
+    topo.write_text(LEFTOVER_TOPOLOGY)  # profile file, mocks folder and hub_setup file missing
+    (tmp_path / "mockyard.lock.yaml").write_text("not: [a lock")
+    seen: list[Environment] = []
+
+    def down(self: Environment, *, purge: bool = False, force: bool = False) -> DownResult:
+        seen.append(self)
+        return DownResult([], False, purge, 0.0)
+
+    monkeypatch.setattr(Environment, "down", down)
+    assert cli_main(["down", "-f", str(topo), "--workspace", str(tmp_path)]) == 0
+    [env] = seen
+    assert env.name == "gone" and env.hub.name == "my-gone-main" and env.lock is None
+    assert cli_main(["status", "-f", str(topo), "--workspace", str(tmp_path)]) == 1
+    assert "file not found" in capsys.readouterr().err  # status stays strict
+
+
+def test_down_with_an_unreadable_topology_says_why(tmp_path: Path, capsys) -> None:
+    topo = tmp_path / "mockyard.yaml"
+    topo.write_text("schema: 1\nname: [broken\n")
+    assert cli_main(["down", "-f", str(topo), "--workspace", str(tmp_path)]) == 1
+    err = capsys.readouterr().err
+    assert "not valid YAML" in err and "reads the environment's name" in err
+
+
+def test_wire_without_an_environment_fails_before_doing_work(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    env = three(tmp_path, FakeRunner())
+    monkeypatch.setattr(Environment, "sync_emulator_config",
+                        lambda self, **_k: pytest.fail("config synced"))
+    monkeypatch.setattr(Environment, "derived_images", lambda self: pytest.fail("image built"))
+    with pytest.raises(MockyardError, match="is not up") as ei:
+        env.wire()
+    assert ei.value.hint == "run `mockyard up`"
+
+
+def test_messages_name_the_state_file(tmp_path: Path, caplog) -> None:
+    runner = FakeRunner()
+    env = three(tmp_path, runner)
+    runner.on("ps", stdout=ps(("my-demo-hub", "running", env.network)))
+    with pytest.raises(MockyardError, match=r"state file \(env.json\) missing"):
+        env._existing_state()
+    runner.on("ps", stdout="[]")
+    _record(env, env.topology_hash)
+    with caplog.at_level("INFO"):
+        assert env._existing_state() == "absent"
+    assert "removing stale state file (env.json)" in caplog.text

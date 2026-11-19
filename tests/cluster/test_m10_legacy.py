@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import tarfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fakes import FakeRunner, fake_fetcher
@@ -158,6 +159,37 @@ def test_extract_charts_from_the_release_archive(tmp_path: Path) -> None:
     assert extract_charts(archive, tmp_path / "charts", LEGACY_1_10.chart_paths) == out
     with pytest.raises(MockyardError, match="has no chart"):
         extract_charts(archive, tmp_path / "other", {"x": "manifests/charts/nope"})
+
+
+def test_extract_charts_one_thread_at_a_time(tmp_path: Path,
+                                            monkeypatch: pytest.MonkeyPatch) -> None:
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    archive = tmp_path / "istio.tar.gz"
+    _release_archive(archive)
+    real = tarfile.TarFile.extractall
+    active, peak, extractions = [0], [0], []
+
+    def slow(self: tarfile.TarFile, *args: Any, **kwargs: Any) -> None:
+        with lock:
+            active[0] += 1
+            peak[0] = max(peak[0], active[0])
+            extractions.append(1)
+        time.sleep(0.2)  # long enough for the other thread to arrive
+        try:
+            real(self, *args, **kwargs)
+        finally:
+            with lock:
+                active[0] -= 1
+
+    lock = threading.Lock()
+    monkeypatch.setattr(tarfile.TarFile, "extractall", slow)
+    with ThreadPoolExecutor(2) as ex:  # two legacy targets on a cold cache
+        outs = list(ex.map(lambda _i: extract_charts(archive, tmp_path / "charts",
+                                                       LEGACY_1_10.chart_paths), range(2)))
+    assert outs[0] == outs[1] and peak[0] == 1 and len(extractions) == 1
 
 
 def test_install_needs_the_node_platform(tmp_path: Path) -> None:

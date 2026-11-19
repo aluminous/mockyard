@@ -122,3 +122,20 @@ def test_conflicting_entries_are_refused(server: FakeServer, cache: Cache):
         derive(cache, base, [Layer((file_entry("a", b"1"), file_entry("a", b"2")), "x")])
     with pytest.raises(FetchError, match="invalid path"):
         derive(cache, base, [Layer((file_entry("../etc/passwd", b"1"),), "x")])
+
+
+@pytest.mark.parametrize("damage", ['{"digest": "sha256:', '{"size": 1}', ""])
+def test_an_unreadable_layer_memo_is_a_miss(cache: Cache, damage: str):
+    import json
+
+    from mockyard.fetch.derive import build_layer
+
+    entries = [file_entry("opt/x.txt", b"x\n")]
+    first = build_layer(cache, entries, media_type="application/vnd.oci.image.layer.v1.tar+gzip")
+    folder = cache.derived_dir / "layers"
+    [memo] = list(folder.glob("*.json"))
+    memo.write_text(damage)  # e.g. a write cut short before the memo became atomic
+    again = build_layer(cache, entries, media_type="application/vnd.oci.image.layer.v1.tar+gzip")
+    assert again == first
+    assert json.loads(memo.read_text())["digest"] == first.digest
+    assert sorted(p.name for p in folder.iterdir()) == [memo.name]  # no temp file left

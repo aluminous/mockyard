@@ -264,9 +264,12 @@ def build_layer(
     key = _layer_key(planned, media_type, mtime)
     memo = cache.derived_dir / "layers" / f"{key}.json"
     if memo.is_file():
-        info = json.loads(memo.read_text())
-        if cache.has(info["digest"]):
-            return LayerBlob(info["digest"], info["diff_id"], info["size"], media_type)
+        try:
+            info = json.loads(memo.read_text())
+            if cache.has(info["digest"]):
+                return LayerBlob(info["digest"], info["diff_id"], info["size"], media_type)
+        except (OSError, ValueError, KeyError, TypeError):
+            pass  # unreadable memo: a miss, rebuilt below
     with cache.temp_file(".tar") as raw, cache.temp_file(".tar.gz") as gz:
         with tarfile.open(raw, "w", format=tarfile.PAX_FORMAT) as tf:
             for e in planned:
@@ -295,7 +298,9 @@ def build_layer(
         size = gz.stat().st_size
         digest = cache.put_file(gz)
     memo.parent.mkdir(parents=True, exist_ok=True)
-    memo.write_text(json.dumps({"digest": digest, "diff_id": diff_id, "size": size}))
+    tmp = memo.with_name(f".{memo.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps({"digest": digest, "diff_id": diff_id, "size": size}))
+    os.replace(tmp, memo)
     return LayerBlob(digest, diff_id, size, media_type)
 
 

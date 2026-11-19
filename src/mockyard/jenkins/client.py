@@ -19,6 +19,7 @@ from urllib.parse import quote
 
 import httpx
 
+from mockyard.core.http import trust_env
 from mockyard.jenkins import scripts
 from mockyard.jenkins.jobs import BranchJob, JobConfig, parse_job_config
 from mockyard.jenkins.scripts import Library
@@ -152,7 +153,8 @@ class JenkinsClient:
                  auth: tuple[str, str] | None = None) -> None:
         self.base_url = base_url.rstrip("/")
         self._http = httpx.Client(base_url=self.base_url, timeout=timeout, transport=transport,
-                                  auth=auth, follow_redirects=False)
+                                  auth=auth, follow_redirects=False,
+                                  trust_env=trust_env(self.base_url))
         self._crumb: tuple[str, str] | None = None
         self._crumb_checked = False
 

@@ -63,6 +63,8 @@ def parse_ref(ref: str) -> ImageRef:
         name = f"docker.io/library/{name}"
     elif not ("." in first or ":" in first or first == "localhost"):
         name = f"docker.io/{name}"
+    elif first == "docker.io" and name.count("/") == 1:  # as containerd and the fetch side
+        name = f"docker.io/library/{name.split('/', 1)[1]}"
     if not re.match(r"^[a-z0-9.:/_-]+$", name) or not re.match(r"^[A-Za-z0-9_][\w.-]{0,127}$", tag):
         raise ValueError(f"image {ref!r} is not a valid reference")
     return ImageRef(name, tag, digest)

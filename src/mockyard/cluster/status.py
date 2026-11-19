@@ -88,11 +88,14 @@ class EnvironmentStatus:
     clusters: list[ClusterStatus] = field(default_factory=list)
     wiring: list[Check] = field(default_factory=list)
     hint: str | None = None
+    complete: bool = True
+    """False when the last `up` recorded the nodes but did not finish (`env.json`)."""
 
     @property
     def healthy(self) -> bool:
         return (
             self.exists
+            and self.complete
             and self.network_exists
             and bool(self.clusters)
             and all(c.healthy for c in self.clusters)
@@ -103,6 +106,9 @@ class EnvironmentStatus:
         out: list[str] = []
         if not self.exists:
             return ["environment does not exist"]
+        if not self.complete:
+            out.append("the last `mockyard up` did not finish: components or wiring may be "
+                       "missing")
         if not self.network_exists:
             out.append(f"network {self.network} is missing")
         for c in self.clusters:

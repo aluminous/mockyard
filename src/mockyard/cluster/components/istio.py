@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import re
 import tarfile
+import threading
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -322,9 +323,20 @@ def gateway_manifest(family: Family = MODERN) -> dict[str, Any]:
     }
 
 
+_EXTRACT_LOCK = threading.Lock()
+"""Clusters are provisioned one thread each: two legacy targets on a cold cache would extract
+into the same folder at once, and helm could read a half-written chart."""
+
+
 def extract_charts(archive: Path, dest: Path, paths: Mapping[str, str]) -> dict[str, Path]:
     """Unpack the chart folders `paths` (relative to the archive's single top folder) from a
-    release archive into `dest` (once; a marker file records completion)."""
+    release archive into `dest` (once; a marker file records completion; one thread at a
+    time)."""
+    with _EXTRACT_LOCK:
+        return _extract_charts(archive, dest, paths)
+
+
+def _extract_charts(archive: Path, dest: Path, paths: Mapping[str, str]) -> dict[str, Path]:
     marker = dest / ".mockyard-charts"
     out = {chart: dest / rel for chart, rel in paths.items()}
     if marker.is_file() and all((p / "Chart.yaml").is_file() for p in out.values()):

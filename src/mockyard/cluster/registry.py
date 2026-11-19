@@ -127,6 +127,10 @@ class EnvRecord(BaseModel):
     node_config: int = 0
     """Version of the nodes' registry configuration (`cluster/mirror.py`); 0: created before
     the nodes pulled through the registry proxy (must be recreated)."""
+    complete: bool = True
+    """False from when `up` records the nodes until it has finished (components, wiring): the
+    next `up` then runs the remaining steps. Records written before this field count as
+    complete."""
 
 
 def save_record(path: Path, record: EnvRecord) -> None:

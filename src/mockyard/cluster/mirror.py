@@ -97,6 +97,8 @@ def normalize_name(name: str) -> str:
     first, _, rest = name.partition("/")
     if not rest:
         return f"docker.io/library/{name}"
+    if first == "docker.io" and "/" not in rest:
+        return f"docker.io/library/{rest}"
     if "." in first or ":" in first or first == "localhost":
         return name
     return f"docker.io/{name}"

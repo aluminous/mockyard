@@ -35,6 +35,7 @@ class StatusMixin(DevMixin, EgressMixin, MirrorMixin, HubMixin, EnvironmentBase)
             exists=exists,
             network=self.network,
             network_exists=self.engine.network_exists(self.network) if exists else False,
+            complete=record is None or record.complete,
         )
         if not exists:
             st.hint = "run `mockyard up`"
@@ -53,6 +54,8 @@ class StatusMixin(DevMixin, EgressMixin, MirrorMixin, HubMixin, EnvironmentBase)
         self._status_records = None
         if any(c.container == "missing" for c in st.clusters) or record is None:
             st.hint = DOWN_HINT
+        elif not st.complete:
+            st.hint = "run `mockyard up` again: it finishes the steps the last one did not reach"
         elif not st.healthy:
             st.hint = status_hint(st)
         return st

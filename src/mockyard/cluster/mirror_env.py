@@ -29,6 +29,9 @@ ROLE = "registry-proxy"
 IMAGE_LABEL = "io.mockyard.image"
 SOCKET_LABEL = "io.mockyard.runtime-socket"
 CODE_LABEL = "io.mockyard.code"
+WORKSPACE_LABEL = "io.mockyard.workspace"
+"""The workspace whose `mockyard up` started the proxy: two checkouts of one topology have the
+same container names, and `down` must not delete the other one's environment."""
 CONTAINER_SOCKET = "/run/mockyard/runtime.sock"
 OLD_ENVIRONMENT = (
     "environment {name!r} was created by an older Mockyard: its nodes are not configured to "
@@ -233,7 +236,8 @@ class MirrorMixin(HubMixin, EnvironmentBase):
                         f"{self.name!r}", hint="rename the environment or delete that container")
                 if (st == "running" and labels.get(IMAGE_LABEL) == image
                         and labels.get(CODE_LABEL) == code
-                        and labels.get(SOCKET_LABEL) == str(int(socket))):
+                        and labels.get(SOCKET_LABEL) == str(int(socket))
+                        and labels.get(WORKSPACE_LABEL) == str(self.workspace)):
                     s.detail["state"] = "running"
                     return
                 self.engine.remove_container(self.proxy_name)
@@ -252,9 +256,13 @@ class MirrorMixin(HubMixin, EnvironmentBase):
             # connect without label=disable (docs/topology.md, "Security").
             volumes.append(f"{self.engine.runtime_socket()}:{CONTAINER_SOCKET}")
             options += ["--security-opt", "label=disable"]
-        def starts() -> int:
-            return sum(1 for r in mirror.read_records(self.layout.registry_log)
-                       if r.get("event") == "start")
+        def starts() -> set[str]:
+            # Each start record is unique (its time and pid); a set, not a count, so a log
+            # rotation that drops an old start record cannot hide the new one. No comparison
+            # with this machine's clock either: the VM's clock may drift from it.
+            return {json.dumps(r, sort_keys=True)
+                    for r in mirror.read_records(self.layout.registry_log)
+                    if r.get("event") == "start"}
 
         before = starts()
         self.engine.run_detached(
@@ -262,13 +270,14 @@ class MirrorMixin(HubMixin, EnvironmentBase):
             ["python", "-m", "mockyard.registry_proxy", "/registry/config.json"],
             network=self.network,
             labels={ENV_LABEL: self.name, ROLE_LABEL: ROLE, IMAGE_LABEL: image,
-                    CODE_LABEL: code, SOCKET_LABEL: str(int(socket))},
+                    CODE_LABEL: code, SOCKET_LABEL: str(int(socket)),
+                    WORKSPACE_LABEL: str(self.workspace)},
             volumes=volumes,
             options=[*options, "-e", "PYTHONPATH=/opt/mockyard-registry",
                      "-e", "PYTHONDONTWRITEBYTECODE=1"])
         deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
-            if starts() > before:
+            if starts() - before:
                 log.info("registry proxy %s started (%s)", self.proxy_name, image)
                 return
             state = self.proxy_state()

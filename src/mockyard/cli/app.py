@@ -21,7 +21,7 @@ from mockyard.cluster.status import Check
 from mockyard.cluster.topology import DEFAULT_TOPOLOGY_FILE
 from mockyard.cluster.topology_check import check_topology, summary_lines
 from mockyard.core import timing
-from mockyard.core.errors import MockyardError
+from mockyard.core.errors import MockyardError, TopologyError
 from mockyard.core.runner import CommandRunner
 
 
@@ -63,7 +63,8 @@ _HANDLER_MARK = "_mockyard_cli_handler"
 # The module is imported only when that command runs, so `mockyard up` stays light.
 # Adding one is a one-line entry here.
 EXTENSIONS: dict[str, tuple[str, str]] = {
-    "mock": ("mockyard.mocks.cli", "project mocks: new, scan, check, run, calls, coverage"),
+    "mock": ("mockyard.mocks.cli", "project mocks: new, capture, from-spec, check, run, stop, "
+                                   "calls, ..."),
     "ghes": ("mockyard.ghes.cli", "GHES emulator: serve it standalone"),
     "spinnaker": ("mockyard.spinnaker.cli", "Spinnaker emulator: check a template, serve"),
     "serve": ("mockyard.serve.cli", "run the emulator processes: control, ghes, mocks, all"),
@@ -125,6 +126,9 @@ def build_parser(argv: Sequence[str] = ()) -> argparse.ArgumentParser:
                     help="fetch cache (default: $MOCKYARD_CACHE or <workspace>/.tools/cache)")
     down = sub.add_parser("down", parents=[common, timed], help="delete clusters and network")
     down.add_argument("--purge", action="store_true", help="also delete .mockyard/<env>/")
+    down.add_argument("--force", action="store_true",
+                      help="also when the registry proxy names another workspace as the owner "
+                      "(that workspace is gone)")
     sub.add_parser("wire", parents=[common, timed], help="re-apply cross-cluster wiring")
     status = sub.add_parser("status", parents=[common], help="health of the environment")
     status.add_argument("--json", action="store_true", help="machine-readable output")
@@ -277,8 +281,16 @@ def cmd_up(args: argparse.Namespace) -> int:
 
 
 def cmd_down(args: argparse.Namespace) -> int:
-    env = _environment(args)
-    result = _timed_command(args, env, lambda: env.down(purge=args.purge))
+    # Lenient: a branch switch may have removed a file the topology names; `down` needs only
+    # the environment's name, its clusters and `env.json`.
+    try:
+        env = Environment.load(args.file, workspace=args.workspace, lenient=True)
+    except TopologyError as e:
+        raise TopologyError(e.source, e.problems, hint=(
+            (e.hint + "; " if e.hint else "") + "`mockyard down` reads the environment's name "
+            "and clusters from this file: restore it (for example from version control), or "
+            "pass -f <an earlier copy of it>")) from None
+    result = _timed_command(args, env, lambda: env.down(purge=args.purge, force=args.force))
     if args.json:
         _json_out({"environment": env.name, "deleted": result.deleted,
                    "network_removed": result.network_removed, "purged": result.purged,

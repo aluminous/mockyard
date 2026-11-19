@@ -34,7 +34,7 @@ from mockyard.cluster.images import (
 from mockyard.cluster.inventory import topology_lock_path
 from mockyard.cluster.kind import KindTool, kind_config, ready_after
 from mockyard.cluster.mirror import NODE_CONFIG_VERSION
-from mockyard.cluster.mirror_env import MirrorMixin
+from mockyard.cluster.mirror_env import ENV_LABEL, ROLE, ROLE_LABEL, WORKSPACE_LABEL, MirrorMixin
 from mockyard.cluster.mounts import hub_mounts, prepare_share
 from mockyard.cluster.offline import OfflineMixin
 from mockyard.cluster.profiles import Profile, load_profile
@@ -109,13 +109,16 @@ class Environment(
         cache_dir: Path | None = None,
         lock: Lock | None = None,
         lock_path: Path | None = None,
+        lenient: bool = False,
     ) -> None:
         """`fetcher` (a `mockyard.fetch.Fetcher`) is the only way out to the network; by
         default one on `cache_dir` (`$MOCKYARD_CACHE`, else `<workspace>/.tools/cache`).
         `offline` (default `$MOCKYARD_OFFLINE`, forced by `bundle`) refuses every network
         request and fails `up` before anything is created if an artifact is missing. `lock`
         (default: `<topology>.lock.yaml` next to the topology file, when present) pins image
-        tags and records the derived images' digests."""
+        tags and records the derived images' digests. `lenient` (`down`, which needs only the
+        names, the network and `env.json`): no lock is read, and a profile file or component
+        that cannot be loaded does not stop it."""
         self.topology = topology
         self.name = topology.name
         self.workspace = (workspace or topology.base_dir).resolve()
@@ -137,12 +140,18 @@ class Environment(
         src = topology.source
         self.lock_path = lock_path or (topology_lock_path(src) if src else None)
         self.lock = lock
-        if self.lock is None and self.lock_path is not None and self.lock_path.is_file():
+        if (self.lock is None and not lenient and self.lock_path is not None
+                and self.lock_path.is_file()):
             self.lock = load_lock(self.lock_path)
         by_ref: dict[str, Profile] = {}
         for c in topology.clusters.values():
             if c.profile not in by_ref:
-                by_ref[c.profile] = load_profile(c.profile, topology.base_dir)
+                try:
+                    by_ref[c.profile] = load_profile(c.profile, topology.base_dir)
+                except TopologyError:
+                    if not lenient:
+                        raise
+                    by_ref[c.profile] = load_profile("modern", topology.base_dir)  # names only
         self.profiles = {k: by_ref[c.profile] for k, c in topology.clusters.items()}
         self.subnets = topology.subnets()
         self.registry = registry or default_registry()
@@ -151,6 +160,9 @@ class Environment(
             try:
                 self.components[key] = self.registry.resolve(spec.roles, spec.components)
             except MockyardError as e:
+                if lenient:
+                    self.components[key] = []
+                    continue
                 raise TopologyError(
                     str(topology.source or "topology"), [f"clusters.{key}.components: {e}"]
                 ) from None
@@ -202,12 +214,15 @@ class Environment(
         return RuntimeImageSource(self.engine)
 
     @classmethod
-    def load(cls, path: Path, *, name: str | None = None, **kwargs: object) -> Environment:
-        """Load a topology file; `name` overrides the environment name (tests)."""
-        topology = load_topology(path)
+    def load(cls, path: Path, *, name: str | None = None, lenient: bool = False,
+             **kwargs: object) -> Environment:
+        """Load a topology file; `name` overrides the environment name (tests). `lenient`
+        (what `down` uses): folders and files the topology names need not exist, and no lock
+        is read."""
+        topology = load_topology(path, strict=not lenient)
         if name is not None:
             topology = topology.renamed(name)
-        return cls(topology, **kwargs)  # type: ignore[arg-type]
+        return cls(topology, lenient=lenient, **kwargs)  # type: ignore[arg-type]
 
     # -- up ----------------------------------------------------------------------------------
     def up(self) -> UpResult:
@@ -219,6 +234,8 @@ class Environment(
         return result
 
     def wire(self) -> WiringReport:
+        if self.record() is None:  # before the config sync or an image build
+            raise MockyardError(f"environment {self.name!r} is not up", hint="run `mockyard up`")
         with self._timed("wire"):
             record = self.record()
             if record is not None and not self.node_config_current(record):
@@ -309,20 +326,34 @@ class Environment(
         with timing.span("local images"):
             self.check_local_images()
         if state == "running":
-            log.info("environment %s is already running; re-applying wiring", self.name)
+            record = self.record()
+            resume = record is not None and not record.complete
+            if resume:
+                log.warning("the previous `up` of environment %s did not finish; running its "
+                            "remaining steps", self.name)
+            else:
+                log.info("environment %s is already running; re-applying wiring", self.name)
             with timing.span("dev takeovers"):
                 self.dev_restore_stale()
             self.ensure_registry()
             self.canary()
-            # A new emulator image (code change) rolls the pod; Jenkins is (re)applied too.
-            reapply = [n for n in REAPPLIED if n in self.hub.components]
-            if reapply:
-                self.wire_spinnaker_accounts()
-                self.install_components(only=reapply)
+            dns_changed: list[str] = []
+            if resume:  # what creation runs after the record (installs are idempotent)
+                dns_changed = self._finish_up()
+            else:
+                # A new emulator image (code change) rolls the pod; Jenkins is (re)applied too.
+                reapply = [n for n in REAPPLIED if n in self.hub.components]
+                if reapply:
+                    self.wire_spinnaker_accounts()
+                    self.install_components(only=reapply)
             with timing.span("wire"):
                 report = self._wire()
+            if resume:
+                report.dns_changed = dns_changed
             self.dev_reassert()
             self._record_derived()
+            if resume:
+                self._mark_complete()
             return UpResult(False, time.monotonic() - start, report)
 
         log.info("creating environment %s (%d clusters)", self.name, len(self.clusters))
@@ -362,9 +393,22 @@ class Environment(
         self._parallel(self._wait_ready, self.clusters.values(), "waiting for clusters",
                        span="wait ready")
         with timing.span("registry"):
-            self._write_record(tools)
+            self._write_record(tools)  # complete=False until the end of this `up`
         self.write_proxy_config()  # now with the node names
         self.canary()
+        dns_changed = self._finish_up()
+        with timing.span("wire"):
+            report = self._wire()
+        report.dns_changed = dns_changed
+        self._record_derived()
+        self._mark_complete()
+        seconds = time.monotonic() - start
+        log.info("environment %s is up in %.1fs", self.name, seconds)
+        return UpResult(True, seconds, report)
+
+    def _finish_up(self) -> list[str]:
+        """The steps of `up` after the nodes are recorded (also run by an `up` that finds the
+        record of one that did not finish); returns what `_apply_dns` changed."""
         # CoreDNS first, before any hook starts a workload that could cache a negative answer.
         dns_changed = self._apply_dns()
         self.apply_egress()  # packet rules before any workload starts
@@ -374,17 +418,34 @@ class Environment(
         self.install_components()
         for hook in self.hooks.components:
             self._parallel(lambda h, hook=hook: hook(self, h), self.clusters.values(), "components")
-        with timing.span("wire"):
-            report = self._wire()
-        report.dns_changed = dns_changed
-        self._record_derived()
-        seconds = time.monotonic() - start
-        log.info("environment %s is up in %.1fs", self.name, seconds)
-        return UpResult(True, seconds, report)
+        return dns_changed
+
+    def _mark_complete(self) -> None:
+        record = self.record()
+        if record is not None and not record.complete:
+            save_record(self.layout.env_json, record.model_copy(update={"complete": True}))
+
+    def foreign_workspace(self) -> str | None:
+        """The workspace named on this environment's registry proxy when it is not this one
+        (another checkout of the same topology has the same container names); None when the
+        proxy is absent or carries no workspace label (started by an older Mockyard)."""
+        state = self.proxy_state()
+        if state is None:
+            return None
+        labels = state[1]
+        if labels.get(ENV_LABEL) != self.name or labels.get(ROLE_LABEL) != ROLE:
+            return None
+        owner = labels.get(WORKSPACE_LABEL)
+        return owner if owner and owner != str(self.workspace) else None
 
     def _existing_state(self) -> str:
         """'absent' (create it) or 'running' (healthy, same shape). Raises otherwise."""
         record = self.record()
+        if record is None and (owner := self.foreign_workspace()):
+            raise MockyardError(
+                f"environment {self.name!r} belongs to the workspace {owner}",
+                hint="run `mockyard down` there (or `mockyard down --force` here if that "
+                "workspace is gone), or give this checkout another environment name")
         nodes = self._nodes()
         present = [h for h in self.clusters.values() if h.node_name in nodes]
         foreign = [h for h in present if self.network not in nodes[h.node_name].networks]
@@ -398,7 +459,7 @@ class Environment(
         on_network = [n for n in nodes.values() if self.network in n.networks]
         if not present and not on_network:
             if record is not None:
-                log.info("removing stale registry %s", self.layout.env_json)
+                log.info("removing stale state file (env.json) %s", self.layout.env_json)
                 self.layout.env_json.unlink(missing_ok=True)
             return "absent"
         if record is not None and not self.node_config_current(record):
@@ -412,7 +473,7 @@ class Environment(
         if record is None or len(present) != len(self.clusters) or len(on_network) != len(present):
             raise MockyardError(
                 f"environment {self.name!r} is incomplete ({len(present)} of "
-                f"{len(self.clusters)} clusters present, registry "
+                f"{len(self.clusters)} clusters present, state file (env.json) "
                 f"{'found' if record else 'missing'})",
                 hint=DOWN_HINT,
             )
@@ -481,26 +542,35 @@ class Environment(
             tool_versions=versions,
             clusters=clusters,
             node_config=NODE_CONFIG_VERSION,
+            complete=False,
         )
         save_record(self.layout.env_json, record)
 
     # -- down --------------------------------------------------------------------------------
-    def down(self, *, purge: bool = False) -> DownResult:
+    def down(self, *, purge: bool = False, force: bool = False) -> DownResult:
+        """`force`: also when the registry proxy names another workspace as the owner (that
+        workspace is gone)."""
         # A purge deletes .mockyard/<env>/ (timings included): nothing is written then.
         with self._timed("down", persist=not purge):
-            result = self._down(purge=purge)
+            result = self._down(purge=purge, force=force)
         result.timings = self.last_timings
         return result
 
-    def _down(self, *, purge: bool = False) -> DownResult:
+    def _down(self, *, purge: bool = False, force: bool = False) -> DownResult:
         start = time.monotonic()
         record = self.record()
+        if record is None and not force and (owner := self.foreign_workspace()):
+            raise MockyardError(
+                f"environment {self.name!r} belongs to the workspace {owner}",
+                hint="run `mockyard down` there, or pass --force (when that workspace is gone)")
         with timing.span("list nodes"):
             nodes = self._nodes()
         names = {h.name: h.kubeconfig for h in self.clusters.values()}
+        recorded = set()
         if record:
             for c in record.clusters.values():
                 names.setdefault(c.kind_name, Path(c.kubeconfig))
+                recorded.add(c.node_name)
         for n in nodes.values():
             if self.network in n.networks and n.cluster:
                 names.setdefault(n.cluster, self.layout.kubeconfig_dir / f"{n.cluster}.yaml")
@@ -508,6 +578,8 @@ class Environment(
             n.cluster or n.name.removesuffix(naming.NODE_SUFFIX): n
             for n in nodes.values()
             if (n.cluster or n.name.removesuffix(naming.NODE_SUFFIX)) in names
+            # a same-named container elsewhere is not ours (`up` refuses it too)
+            and (self.network in n.networks or n.name in recorded)
         }
         def delete(item: tuple[str, NodeContainer]) -> str:
             cluster, node = item

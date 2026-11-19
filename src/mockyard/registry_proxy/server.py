@@ -69,10 +69,13 @@ def split_name(name: str, ns: str | None) -> tuple[str, str]:
 
 
 def normalize_name(ref_name: str) -> str:
-    """`python` -> `docker.io/library/python`; `istio/pilot` -> `docker.io/istio/pilot`."""
+    """`python` and `docker.io/python` -> `docker.io/library/python`; `istio/pilot` ->
+    `docker.io/istio/pilot`."""
     first, _, rest = ref_name.partition("/")
     if not rest:
         return f"docker.io/library/{ref_name}"
+    if first == "docker.io" and "/" not in rest:
+        return f"docker.io/library/{rest}"
     if "." in first or ":" in first or first == "localhost":
         return ref_name
     return f"docker.io/{ref_name}"
@@ -104,6 +107,7 @@ class Proxy:
         self._closure: dict[str, set[str]] = {}
         self._names: dict[str, str] = {}
         self.store: LocalStore | None = None
+        self._store_key: tuple[str, str] | None = None
         self.config()
 
     # -- configuration ---------------------------------------------------------------------
@@ -123,9 +127,17 @@ class Proxy:
                     self._mtime = m
                     self._closure.clear()
                     rt = cfg.get("runtime") or None
-                    api = RuntimeAPI(rt["socket"], rt.get("api", "podman")) if rt else None
-                    self.store = LocalStore(Path(cfg["store"]), api,
-                                            keep=int(cfg.get("keep", 3)), log=self.log)
+                    keep = int(cfg.get("keep", 3))
+                    # A new store clears tmp/ (an export in progress) and has its own lock:
+                    # keep the one there is while its store folder and runtime are the same.
+                    key = (str(cfg["store"]), json.dumps(rt, sort_keys=True))
+                    if self.store is None or key != self._store_key:
+                        api = RuntimeAPI(rt["socket"], rt.get("api", "podman")) if rt else None
+                        self.store = LocalStore(Path(cfg["store"]), api, keep=keep,
+                                                log=self.log)
+                        self._store_key = key
+                    else:
+                        self.store.keep = max(1, keep)
         return self._cfg
 
     # -- records ---------------------------------------------------------------------------

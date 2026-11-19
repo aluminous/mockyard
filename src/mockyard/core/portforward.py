@@ -11,6 +11,8 @@ from pathlib import Path
 
 import httpx
 
+from mockyard.core.http import trust_env
+
 
 class PortForwardError(RuntimeError):
     """kubectl port-forward could not be started; the message carries its last output."""
@@ -60,6 +62,7 @@ class PortForward:
         self._stop = False
         self._ready = threading.Event()
         self._watchdog: threading.Thread | None = None
+        self._reader: threading.Thread | None = None
 
     def url(self, remote_port: int) -> str:
         return f"http://127.0.0.1:{self.local[remote_port]}"
@@ -67,12 +70,16 @@ class PortForward:
     def _launch(self) -> None:
         self._ready.clear()
         pairs = [f"{lp}:{rp}" for rp, lp in self.local.items()]
-        self.proc = subprocess.Popen(
-            [self.kubectl, "--kubeconfig", str(self.kubeconfig), "-n", self.namespace,
-             "port-forward", "--address", "127.0.0.1", self.target, *pairs],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-            text=True, start_new_session=True,
-        )
+        try:
+            self.proc = subprocess.Popen(
+                [self.kubectl, "--kubeconfig", str(self.kubeconfig), "-n", self.namespace,
+                 "port-forward", "--address", "127.0.0.1", self.target, *pairs],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                text=True, start_new_session=True,
+            )
+        except FileNotFoundError:
+            raise PortForwardError(f"cannot run {self.kubectl!r} for the port-forward to "
+                                   f"{self.target}: not found (is kubectl on PATH?)") from None
         proc = self.proc
         if self.on_launch is not None:
             self.on_launch(proc.pid)
@@ -87,22 +94,33 @@ class PortForward:
                     if seen >= len(self.local):
                         self._ready.set()
 
-        threading.Thread(target=read, daemon=True, name="port-forward-log").start()
+        self._reader = threading.Thread(target=read, daemon=True, name="port-forward-log")
+        self._reader.start()
 
     def _healthy(self) -> bool:
         try:
             base = self.url(min(self.local))
-            status = httpx.get(base + self.health_path, timeout=3.0).status_code
+            status = httpx.get(base + self.health_path, timeout=3.0,
+                               trust_env=trust_env(base)).status_code
             return self.any_response or status < 500
         except httpx.HTTPError:
             return False
 
     def start(self, timeout: float = 60.0) -> None:
         self._launch()
-        if not self._ready.wait(timeout):
-            self.stop()
-            raise PortForwardError("kubectl port-forward did not start: "
-                                   + " | ".join(self.log[-5:]))
+        deadline = time.monotonic() + timeout
+        while not self._ready.wait(0.05):
+            proc = self.proc
+            if proc is not None and proc.poll() is not None:  # exited: no point in waiting
+                if self._reader is not None:
+                    self._reader.join(1.0)  # the rest of its output
+                self.stop()
+                raise PortForwardError(f"kubectl port-forward to {self.target} exited with "
+                                       f"{proc.returncode}: " + " | ".join(self.log[-5:]))
+            if time.monotonic() > deadline:
+                self.stop()
+                raise PortForwardError("kubectl port-forward did not start: "
+                                       + " | ".join(self.log[-5:]))
         self._watchdog = threading.Thread(target=self._watch, daemon=True, name="port-forward")
         self._watchdog.start()
 
@@ -121,7 +139,11 @@ class PortForward:
                 if self._stop:
                     return
                 self.restarts += 1
-                self._launch()
+                try:
+                    self._launch()
+                except PortForwardError as exc:  # kubectl gone: try again on the next round
+                    self.log = (self.log + [str(exc)])[-50:]
+                    continue
                 self._ready.wait(30)
                 failures = 0
 

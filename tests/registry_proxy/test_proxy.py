@@ -357,3 +357,24 @@ def test_oci_manifest_is_deterministic() -> None:
     a = oci_manifest(("sha256:" + "a" * 64, 10), [("sha256:" + "b" * 64, 20)])
     assert a == oci_manifest(("sha256:" + "a" * 64, 10), [("sha256:" + "b" * 64, 20)])
     assert b" " not in a
+
+
+def test_config_change_keeps_the_local_store(proxy: dict[str, Any]) -> None:
+    p: Proxy = proxy["proxy"]
+    store = p.store
+    assert store is not None
+    in_progress = store.tmp / "export-in-progress"
+    in_progress.write_bytes(b"partial")
+    path: Path = proxy["config"]
+
+    def rewrite(cfg: dict[str, Any]) -> None:
+        path.write_text(json.dumps(cfg))
+        st = path.stat()
+        os.utime(path, (st.st_atime, st.st_mtime + 1))  # a new mtime, whatever the clock
+        p.config()
+
+    rewrite({**proxy["cfg"], "declared": ["docker.io/library/redis:8"], "keep": 4})
+    assert p.store is store and store.keep == 4
+    assert in_progress.exists()  # an export in progress survives a config change
+    rewrite({**proxy["cfg"], "runtime": None})
+    assert p.store is not store and p.store.api is None

@@ -23,6 +23,7 @@ from typing import Any, Protocol
 import httpx
 
 from mockyard.core import timing
+from mockyard.core.http import trust_env
 from mockyard.core.portforward import PortForward, PortForwardError
 
 
@@ -81,7 +82,7 @@ def wait_healthy(control: str, timeout: float, *, alive: Callable[[], str | None
     """Poll ``GET /__admin/healthz`` until ``ok``; ``alive()`` returns an error to stop early."""
     deadline = time.monotonic() + timeout
     last: Any = None
-    with httpx.Client(timeout=5.0) as http:
+    with httpx.Client(timeout=5.0, trust_env=trust_env(control)) as http:
         while True:
             if alive is not None and (problem := alive()):
                 raise BackendError(problem)
@@ -101,7 +102,8 @@ def wait_healthy(control: str, timeout: float, *, alive: Callable[[], str | None
 def endpoints_from_control(control: str, *, timeout: float = 10.0) -> Endpoints:
     """Ask a running control for its components and state directory (attach mode)."""
     try:
-        info = httpx.get(control.rstrip("/") + "/__admin/info", timeout=timeout).json()
+        info = httpx.get(control.rstrip("/") + "/__admin/info", timeout=timeout,
+                         trust_env=trust_env(control)).json()
     except (httpx.HTTPError, ValueError) as exc:
         raise BackendError(f"cannot reach mockyard control at {control}: {exc}; start it with "
                            "`mockyard serve all ...` or check the URL") from None
@@ -121,17 +123,26 @@ class LocalBackend:
         <workspace>/data             pod-local: journal, GHES bare repositories
         <workspace>/serve.log        the subprocess's structured log
         <workspace>/endpoints.json   actual ports (free ports are picked at start)
+        <workspace>/.mockyard-local-backend   marker: this backend made the folder
 
-    The mocks directory is used in place (it hot-reloads). The workspace is wiped at start and,
-    unless ``keep``, at stop.
+    The mocks directory is used in place (it hot-reloads). Only these entries are removed at
+    start and, unless ``keep``, at stop (then the folder too, when it is empty). A folder with
+    other content and no marker is refused: ``--mockyard-workspace .`` must not delete a
+    project. ``default`` (the plugin's ``.mockyard/pytest``) is reused without a marker, as
+    kept by a Mockyard from before the marker.
     """
 
     name = "local"
+    MARKER = ".mockyard-local-backend"
+    OWNED = ("share", "data", "serve.log", "endpoints.json")
 
     def __init__(self, workspace: Path, *, config: Path | None = None,
                  mocks: Path | None = None, keep: bool = False, timeout: float = 60.0,
-                 python: str = sys.executable, extra_args: tuple[str, ...] = ()) -> None:
+                 python: str = sys.executable, extra_args: tuple[str, ...] = (),
+                 default: bool = False) -> None:
         self.workspace = workspace.resolve()
+        self.default = default
+        self.claimed = False  # the workspace is ours: stop() may remove what start() wrote
         self.config = config.resolve() if config else None
         self.mocks = mocks.resolve() if mocks else None
         self.keep = keep
@@ -151,6 +162,29 @@ class LocalBackend:
         except OSError:
             return "(no log)"
 
+    def _claim(self) -> None:
+        """Refuse an existing non-empty folder this backend did not make; mark it ours."""
+        ws = self.workspace
+        if ws.exists() and not ws.is_dir():
+            raise BackendError(f"local backend workspace {ws} is not a folder")
+        if ws.is_dir() and not self.default and not (ws / self.MARKER).exists():
+            entries = sorted(p.name for p in ws.iterdir())
+            if entries:
+                old = set(entries) <= set(self.OWNED)
+                raise BackendError(
+                    f"local backend workspace {ws} is an existing folder Mockyard did not create "
+                    f"({', '.join(entries[:5])}{', ...' if len(entries) > 5 else ''}); the "
+                    "backend removes share/ and data/ in its workspace, so it only uses a new "
+                    "or empty folder. "
+                    + (f"It looks like a workspace kept by an earlier run: remove {ws}, or "
+                       if old else "")
+                    + "pass a new folder to --mockyard-workspace (MOCKYARD_WORKSPACE); the "
+                    "cluster backend's workspace is another thing (--mockyard-backend cluster)")
+        ws.mkdir(parents=True, exist_ok=True)
+        (ws / self.MARKER).write_text("made by the mockyard pytest local backend; removed with "
+                                      "the workspace\n")
+        self.claimed = True
+
     def _prepare(self) -> tuple[Path, Path, Path]:
         share = self.workspace / "share"
         for stale in (share, self.workspace / "data"):
@@ -168,7 +202,7 @@ class LocalBackend:
     def start(self) -> Endpoints:
         if self.mocks is not None and not self.mocks.is_dir():
             raise BackendError(f"--mockyard-mocks {self.mocks} is not a directory")
-        self.workspace.mkdir(parents=True, exist_ok=True)
+        self._claim()
         with timing.span("prepare workspace"):
             config, state, data = self._prepare()
         endpoints_file = self.workspace / "endpoints.json"
@@ -224,8 +258,19 @@ class LocalBackend:
             except subprocess.TimeoutExpired:
                 os.killpg(proc.pid, signal.SIGKILL)
                 proc.wait(5)
-        if not self.keep and self.workspace.exists():
-            shutil.rmtree(self.workspace, ignore_errors=True)
+        if not self.keep and self.claimed:  # only what start() wrote, never the folder's rest
+            for name in self.OWNED:
+                path = self.workspace / name
+                if path.is_dir() and not path.is_symlink():
+                    shutil.rmtree(path, ignore_errors=True)
+                else:
+                    path.unlink(missing_ok=True)
+            (self.workspace / self.MARKER).unlink(missing_ok=True)
+            try:
+                self.workspace.rmdir()
+            except OSError:  # not empty: something else lives there
+                pass
+            self.claimed = False
 
 
 class AttachBackend:
@@ -343,6 +388,11 @@ class ClusterBackend:
             elif not all(c.infra_healthy for c in st.clusters):
                 raise BackendError(f"environment {env.name!r} is not healthy: "
                                    f"{'; '.join(st.problems())}; {st.hint or ''}")
+            elif not st.complete:  # the last `up` failed late: this `up` finishes it
+                if not self.up:
+                    raise BackendError(f"environment {env.name!r}: {'; '.join(st.problems())}; "
+                                       f"run `mockyard up -f {env.topology.source}` again")
+                env.up()
             with timing.span("dev takeovers"):
                 takeovers = check_takeovers(env.dev_takeovers(), offline=self.offline)
             with timing.span("emulator deployment"):
@@ -404,7 +454,8 @@ class ClusterBackend:
         last = ""
         while True:
             try:
-                resp = httpx.get(url + "/api/json", params={"tree": "mode"}, timeout=5.0)
+                resp = httpx.get(url + "/api/json", params={"tree": "mode"}, timeout=5.0,
+                                 trust_env=trust_env(url))
                 if resp.status_code == 200:
                     break
                 last = f"HTTP {resp.status_code}"
@@ -432,7 +483,8 @@ class ClusterBackend:
         last = ""
         while True:
             try:
-                resp = httpx.get(url + (spec.health or "/"), timeout=5.0)
+                resp = httpx.get(url + (spec.health or "/"), timeout=5.0,
+                                 trust_env=trust_env(url))
                 if spec.health is None or resp.status_code < 500:
                     break
                 last = f"HTTP {resp.status_code}"
