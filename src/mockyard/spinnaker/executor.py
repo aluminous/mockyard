@@ -62,7 +62,13 @@ from mockyard.spinnaker.model import (
     now_ms,
     ulid,
 )
-from mockyard.spinnaker.stages import Canceled, StageRegistry, StageRun, TaskResult
+from mockyard.spinnaker.stages import (
+    Canceled,
+    StageRegistry,
+    StageRun,
+    TaskResult,
+    TimedOut,
+)
 from mockyard.spinnaker.store import SpinnakerStore
 from mockyard.spinnaker.timing import Timing
 
@@ -664,11 +670,14 @@ class Executor:
 
     async def _run_task_timed(self, srun: StageRun, stage_type: Any, stage: Stage,
                               task: Task) -> TaskResult:
-        """Run a task under its timeout. Orca checks it each time the task runs (every
-        backoff period); the emulator interrupts the task at the deadline (its next poll
-        would have seen it). A timed-out task fails with Orca's ``TimeoutException``
-        (``failureStatus`` decides the status), or succeeds with ``markSuccessfulOnTimeout``.
-        """
+        """Run a task under its timeout. Orca checks it only when a task runs (before its
+        first execution and after each backoff), so a timed-out task fails at its first
+        run after the deadline (features/timeouts: a judgment polled every 15 s with a 20 s
+        timeout fails after 30 s; a 120 s wait with a 20 s timeout runs 120 s, then fails).
+        The emulator's equivalent of "runs again" is the end of a ``StageRun.sleep``. A
+        timed-out task fails with Orca's ``TimeoutException`` (``failureStatus`` decides
+        the status: TERMINAL, or FAILED_CONTINUE with ``continuePipeline``), or succeeds
+        with ``markSuccessfulOnTimeout``."""
         limit = self._timeout_of(srun.execution, stage, stage_type, task)
         if limit is None:
             return await stage_type.run_task(srun, task)
@@ -681,23 +690,13 @@ class Executor:
 
         if self.timing.now() > deadline:
             return timed_out()
-        fired = asyncio.Event()
-
-        async def watchdog() -> None:
-            await self.timing.sleep(max(deadline - self.timing.now(), 0.0) + 0.001)
-            fired.set()
-            srun.cancel()
-
-        dog = asyncio.create_task(watchdog())
+        srun.deadline = deadline
         try:
             return await stage_type.run_task(srun, task)
-        except Canceled:
-            if not fired.is_set() or srun.execution.canceled:
-                raise
-            srun.reset_cancel()
+        except TimedOut:
             return timed_out()
         finally:
-            dog.cancel()
+            srun.deadline = None
 
     async def _finish_stage(self, run: _ExecutionRun, stage: Stage, final: str, *,
                             own_tasks: bool = True) -> None:

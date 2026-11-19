@@ -14,7 +14,8 @@ Gate -> Echo). Echo 2.15.0 sources:
 * ``ArtifactMatcher.anyArtifactsMatchExpected``: with ``expectedArtifactIds``, at least one
   event artifact must match one of those expected artifacts, else the trigger is skipped;
 * ``WebhookEventHandler.buildTrigger``: the configured trigger ``atParameters``,
-  ``atPayload``, ``atEventId``; Orca then adds ``user`` (the propagated ``anonymous``),
+  ``atPayload``, ``atEventId``; Orca then adds ``user`` (``[anonymous]``: no user is
+  propagated; the execution's ``authentication`` has no user either),
   parameter defaults and the expected-artifact resolution (``gate.create_execution``).
 
 Every other trigger type (docker, git, jenkins, cron, pubsub, pipeline, ...) is accepted and
@@ -25,12 +26,15 @@ fields an Echo event would carry (Gate passes the trigger body to Orca as it is)
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import re
+import uuid
 from collections.abc import Mapping
 from typing import Any
 
 from mockyard.spinnaker.artifacts import artifact_matches
+from mockyard.spinnaker.model import java_hash_order
 
 FIRED = frozenset({"webhook"})
 """Trigger types the emulator fires itself."""
@@ -114,16 +118,25 @@ def webhook_trigger(trig: Mapping[str, Any], payload: Mapping[str, Any], event_i
     """The trigger body Echo sends to Orca for a fired webhook trigger (assumed shape: the
     configured trigger, ``parameters`` from the payload, ``payload``, ``eventId``; the event
     artifacts as ``artifacts``)."""
-    body = copy.deepcopy(dict(trig))
-    body["type"] = "webhook"
-    body["user"] = "anonymous"
+    body: dict[str, Any] = {"type": "webhook", "user": "[anonymous]"}
     params = payload.get("parameters")
     if isinstance(params, Mapping):
         body["parameters"] = copy.deepcopy(dict(params))
     body["artifacts"] = [copy.deepcopy(dict(a)) for a in payload.get("artifacts") or []
                          if isinstance(a, Mapping)]
-    body["payload"] = copy.deepcopy(dict(payload))
-    body["eventId"] = event_id
+    extra = {k: copy.deepcopy(v) for k, v in trig.items() if k not in body}
+    extra["payload"] = copy.deepcopy(dict(payload))
+    extra["eventId"] = event_id
+    # Echo's Trigger.generateFallbackId: UUID.nameUUIDFromBytes(toString()) (a v3 UUID)
+    digest = hashlib.md5(json.dumps(dict(trig), sort_keys=True).encode()).digest()
+    extra.setdefault("id", str(uuid.UUID(bytes=digest, version=3)))
+    extra["preferred"] = False
+    # Orca's DefaultTrigger keeps unknown keys in a HashMap filled from the whole trigger
+    # (recorded order: eventId, payloadConstraints, source, enabled, payload, id, ...).
+    base = ["type", "user", "parameters", "artifacts", "notifications", "rebake", "dryRun",
+            "strategy", "resolvedExpectedArtifacts", "expectedArtifacts"]
+    for key in [k for k in java_hash_order(base + list(extra)) if k in extra]:
+        body[key] = extra[key]
     return body
 
 

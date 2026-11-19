@@ -866,9 +866,10 @@ def resolve_trigger_artifacts(emu: SpinnakerEmulator, cfg: Mapping[str, Any],
         artifacts, bound = resolve_expected_artifacts(expected, received, prior)
     except ArtifactResolutionError as exc:
         return str(exc)
-    trigger["artifacts"] = artifacts
-    trigger["expectedArtifacts"] = copy.deepcopy(bound)
-    trigger["resolvedExpectedArtifacts"] = bound
+    # Jackson writes them from HashMaps (features/triggers/webhook-matching-with-artifacts)
+    trigger["artifacts"] = [jmap(a) for a in artifacts]
+    trigger["expectedArtifacts"] = [jmap(b) for b in bound]
+    trigger["resolvedExpectedArtifacts"] = [jmap(b) for b in bound]
     return None
 
 
@@ -944,7 +945,10 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
         # config; templates.plan applies V2SchemaExecutionGenerator's defaults.
         limit_concurrent=java_bool(pipeline.get("limitConcurrent")),
         keep_waiting_pipelines=java_bool(pipeline.get("keepWaitingPipelines")),
-        pipeline=dict(pipeline), templated=templated, origin=origin)
+        pipeline=dict(pipeline), templated=templated, origin=origin,
+        auth_user=None if trigger.get("user") == "[anonymous]" else "anonymous",
+        notifications=[dict(n) for n in pipeline.get("notifications") or []
+                       if isinstance(n, Mapping)])
     if startup_error is not None:
         # ExecutionLauncher.fail -> handleStartupFailure: stored TERMINAL, canceled by
         # "system", never started (no Echo events); Gate answers Orca's 400.
@@ -952,6 +956,8 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
         execution.canceled = True
         execution.canceled_by = "system"
         execution.cancellation_reason = f"Failed on startup: {startup_error}"
+        if "expectedArtifacts" not in body:  # resolution never wrote it (recorded)
+            execution.trigger.pop("expectedArtifacts", None)
         emu.store.add_execution(execution)
         raise GateHttpError(gate_error(400, "400 "))
     try:

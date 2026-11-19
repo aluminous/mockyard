@@ -54,9 +54,9 @@ class Timing:
     cancel_siblings: float = 0.4
     """A failed branch makes the execution TERMINAL while siblings still run; they become
     CANCELED this long after (gate-api/exec-by-name vs exec-by-id)."""
-    start_waiting: float = 0.066
-    """limitConcurrent: a queued execution handed back by ``StartWaitingExecutions`` starts
-    this long later (one queue hop; assumed, as ``execution_start``)."""
+    start_waiting: float = 0.2
+    """limitConcurrent: a queued execution starts this long after the running one ended
+    (features/limit-concurrent/second-trigger-waits: within about 0.2 s)."""
     # --- Echo triggers
     webhook_trigger: float = 0.3
     """``POST /webhooks/webhook/{source}`` answers at once; Echo starts the matching

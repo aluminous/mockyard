@@ -21,6 +21,11 @@ class Canceled(Exception):
     """The stage was canceled while a task waited (raised out of :meth:`StageRun.sleep`)."""
 
 
+class TimedOut(Exception):
+    """The task ran again (its backoff ended) after its timeout: Orca's
+    ``RunTaskHandler.checkForTimeout`` (raised out of :meth:`StageRun.sleep`)."""
+
+
 @dataclass
 class TaskResult:
     status: str
@@ -86,6 +91,8 @@ class StageRun:
         """False while blocked in a synchronous call (a canceled stage then stays RUNNING)."""
         self._cancel = asyncio.Event()
         self._updated = asyncio.Event()
+        self.deadline: float | None = None
+        """The running task's timeout (emulated seconds), set by the executor."""
 
     @property
     def context(self) -> dict[str, Any]:
@@ -102,16 +109,21 @@ class StageRun:
     def cancel(self) -> None:
         self._cancel.set()
 
-    def reset_cancel(self) -> None:
-        """After a timeout interrupted a task (the stage may go on: markSuccessfulOnTimeout)."""
-        self._cancel = asyncio.Event()
+    def check_timeout(self) -> None:
+        """The task runs again now: past its deadline it times out (Orca checks before
+        each execution of a task, never in between)."""
+        if self.deadline is not None and self.timing.now() > self.deadline:
+            raise TimedOut()
 
     @property
     def canceled(self) -> bool:
         return self._cancel.is_set()
 
-    async def sleep(self, seconds: float) -> None:
-        """Sleep ``seconds`` emulated (scaled) seconds; raises :class:`Canceled`."""
+    async def sleep(self, seconds: float, *, rerun: bool = True) -> None:
+        """Sleep ``seconds`` emulated (scaled) seconds; raises :class:`Canceled`. A sleep is
+        a task's backoff: afterwards the task "runs again" and its timeout is checked
+        (:class:`TimedOut`) unless ``rerun`` is false (a sleep Orca has no counterpart for,
+        e.g. the wait stage's one-second skip checks)."""
         if self.canceled:
             raise Canceled()
         sleeper = asyncio.ensure_future(self.timing.sleep(seconds))
@@ -124,6 +136,8 @@ class StageRun:
                     t.cancel()
         if self.canceled:
             raise Canceled()
+        if rerun:
+            self.check_timeout()
 
     def notify_update(self) -> None:
         """The stage context was changed from outside (``PATCH .../stages/{stageId}``)."""
@@ -151,6 +165,7 @@ class StageRun:
         if self._updated.is_set():
             self._updated.clear()
             return True
+        self.check_timeout()
         return False
 
     def update(self, values: Mapping[str, Any]) -> None:
@@ -276,4 +291,4 @@ def builtin_registry() -> StageRegistry:
 
 
 __all__ = ["Canceled", "StageRegistry", "StageRun", "StageType", "SyntheticStage", "TaskDef",
-           "TaskResult", "builtin_registry"]
+           "TaskResult", "TimedOut", "builtin_registry"]
