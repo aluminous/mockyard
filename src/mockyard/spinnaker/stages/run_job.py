@@ -109,8 +109,14 @@ def job_status(job: Mapping[str, Any], account: str, pods: list[Mapping[str, Any
     out: dict[str, Any] = {"name": meta.get("name"), "account": account,
                            "location": meta.get("namespace"), "provider": "kubernetes"}
     created = meta.get("creationTimestamp")
-    if created:
-        out["createdTime"] = created
+    if created:  # Joda millis (recorded: 1795100236000)
+        from datetime import datetime
+
+        try:
+            out["createdTime"] = int(datetime.fromisoformat(
+                str(created).replace("Z", "+00:00")).timestamp() * 1000)
+        except ValueError:
+            out["createdTime"] = created
     out["jobState"] = job_state(job)
     out["completionDetails"] = completion_details()
     out["pods"] = [{"name": (p.get("metadata") or {}).get("name"), "status": p.get("status")}
@@ -277,21 +283,38 @@ class RunJobStage(StageType):
         namespace = str(meta.get("namespace") or run.services.default_namespace(account))
         meta["namespace"] = namespace
         generate = not meta.get("name") and bool(meta.get("generateName"))
-        if not generate:
-            ann = dict(meta.get("annotations") or {})
-            ann["strategy.spinnaker.io/recreate"] = "true"
-            meta["annotations"] = ann
+        # recorded for both named and generateName Jobs (features/run-job)
+        ann = dict(meta.get("annotations") or {})
+        ann["strategy.spinnaker.io/recreate"] = "true"
+        meta["annotations"] = ann
+        kind = spinnaker_kind(manifest)
+        title = f"{kind} {meta.get('name')}" if not generate else f"{kind} null"
+        D = "DEPLOY_KUBERNETES_MANIFEST"
+        history += [(D, "Beginning deployment of manifest..."),
+                    (D, f"Swapping out artifacts in {title} from context..."),
+                    (D, f"Finding deployer for {kind}...")]
         context = [a for a in optional if isinstance(a, Mapping)] + required
         manifest, bound = replace_artifacts(manifest, context, namespace, account.name)
+        history.append((D, "Checking if all requested artifacts were bound..."))
         unbound = unbound_required(required, bound)
         if unbound is not None:
             return fail(kato_id, history, unbound, prefix="",
                         exception="IllegalArgumentException")
+        history += [(D, "Sorting manifests by priority..."), (D, f"Deploy order is: {title}"),
+                    (D, f"Finding deployer for {kind}..."),
+                    (D, f"Annotating manifest {title} with artifact, relationships & "
+                        "moniker...")]
         app = str(ctx.get("application") or run.execution.application)
-        base = str(manifest["metadata"].get("name") or manifest["metadata"].get("generateName"))
-        annotate(manifest, app=app, kind=spinnaker_kind(manifest), base_name=base,
-                 namespace=namespace,
+        base = str(manifest["metadata"].get("name") or "null")
+        annotate(manifest, app=app, kind=kind, base_name=base, namespace=namespace,
                  version="", sequence=None)
+        if generate:
+            # the artifact has no name: no name annotation, cluster "job null" (recorded)
+            template = (manifest.get("spec") or {}).get("template") or {}
+            for m in (manifest["metadata"], template.get("metadata") or {}):
+                m.get("annotations", {}).pop("artifact.spinnaker.io/name", None)
+        history += [(D, f"Swapping out artifacts in {title} from other deployments..."),
+                    (D, f"Submitting manifest {title} to kubernetes master...")]
         deployer = run.services.deployer
         await run.timing.sleep(run.timing.apply_manifest)
         try:
@@ -306,13 +329,17 @@ class RunJobStage(StageType):
             return fail(kato_id, history, exc.text)
         live = result.live
         job_name = str((live.get("metadata") or {}).get("name"))
-        item = Prepared(live, job_name, spinnaker_kind(live), "", namespace, manifest)
+        item = Prepared(live, job_name, kind, "", namespace, manifest)
         run.services.record_applied(run.execution, run.stage, account.name, item,
                                     created_namespace=False)
+        created = item.created_artifact(account.name)
+        if generate:  # ArtifactConverter: name and reference from metadata.name (unset)
+            created.pop("name", None)
+            created.pop("reference", None)
         history += [("DEPLOY_KUBERNETES_MANIFEST", "Deploy manifest task completed "
                      "successfully."), ("ORCHESTRATION", "Orchestration completed.")]
         names = {namespace: [f"job {job_name}"]}
-        result_object = {"createdArtifacts": [item.created_artifact(account.name)],
+        result_object = {"createdArtifacts": [created],
                          "manifests": [to_floats(live)], "manifestNamesByNamespace": names,
                          "boundArtifacts": bound, "deployedNamesByLocation": names}
         return {"ok": True, "job": (account, namespace, job_name), "kato": {
@@ -330,7 +357,13 @@ class RunJobStage(StageType):
         return result
 
     async def _promote(self, run: StageRun, task: Task) -> TaskResult:
-        return await DeployManifestStage()._promote(run, task)
+        """PromoteManifestKatoOutputsTask; the created artifacts also become ``artifacts``
+        (recorded for runJob, which has no bindProducedArtifacts)."""
+        result = await DeployManifestStage()._promote(run, task)
+        created = list(result.context.get("outputs.createdArtifacts") or [])
+        result.context["artifacts"] = created
+        result.outputs["artifacts"] = created
+        return result
 
     # ------------------------------------------------------------- the waiting
 
@@ -351,8 +384,21 @@ class RunJobStage(StageType):
                 return TaskResult.fail(exception=task_exception(
                     exc.text.strip(), "RetrofitError", task.name))
             if job is None:
-                return TaskResult.fail(exception=task_exception(
-                    f"Job {name} not found in {namespace}", "RetrofitError", task.name))
+                # collectJob is retried 6 times 5 s apart, then Clouddriver's 404
+                # (features/run-job/ttl-seconds-after-finished-0)
+                missing = run.stage.scratch.get("job_missing", 0) + 1
+                run.stage.scratch["job_missing"] = missing
+                if missing < 7:
+                    await run.sleep(5.0)
+                    continue
+                app = str((run.context.get("moniker") or {}).get("app") or
+                          run.context.get("application") or run.execution.application)
+                msg = (f"Job not found (account: {account.name}, location: {namespace}, "
+                       f"id: job {name})")
+                return TaskResult.fail(exception=retrofit_error(
+                    status=404, error="Not Found", errors=[msg],
+                    url=f"{CLOUDDRIVER}/applications/{app}/jobs/{account.name}/{namespace}/"
+                        f"job%20{name}", operation=task.name))
             status = job_status(job, account.name, pods)
             state = status["jobState"]
             values: dict[str, Any] = {"jobStatus": status,

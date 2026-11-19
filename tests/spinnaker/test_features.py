@@ -281,5 +281,58 @@ def test_bake_input_artifact_by_id(h: Harness, case: str, tmp_path: Path) -> Non
     assert not problems, "\n".join(problems)
 
 
+# ------------------------------------------------------------------------- runJob
+
+JOBS = FEATURES / "run-job"
+JOB_WAIVERS = {
+    r"(jobStatus|job_status\]?(\.value)?)\.(pods|createdTime)":
+        "pods and times of the capture's real Job (the recording deployer has no pods)",
+    r"(outputs\.manifests|resultObjects\[\d+\]\.manifests)\[[^\]]+\]\.(spec|status|metadata\."
+    r"(uid|managedFields|resourceVersion|creationTimestamp|generation|labels\.(controller-uid|"
+    r"batch\.kubernetes\.io/.*|job-name)))": "server-populated fields of the live Job",
+    r"\.stackTrace$": "frames",
+}
+
+
+def job_outcome(account: str, job: dict[str, Any]) -> dict[str, Any]:
+    """What the capture's Job containers did: their ``echo`` lines are the log; ``exit N``
+    fails the Job; ``ttlSecondsAfterFinished: 0`` deletes it before Orca looks."""
+    import shlex
+
+    spec = job.get("spec") or {}
+    if spec.get("ttlSecondsAfterFinished") == 0:
+        return {"state": "Deleted"}
+    script = " ".join((((spec.get("template") or {}).get("spec") or {}).get(
+        "containers") or [{}])[0].get("command") or [])
+    lines = []
+    for part in script.split(";"):
+        part = part.strip()
+        if part.startswith(("sh -c echo", "echo")):
+            lines.append(" ".join(shlex.split(part[part.index("echo") + 5:])))
+    failed = any(p.strip().startswith("exit ") and p.strip() != "exit 0"
+                 for p in script.split(";"))
+    return {"state": "Failed" if failed else "Succeeded", "logs": "\n".join(lines)}
+
+
+JOB_CASES = sorted(p.name for p in JOBS.iterdir() if p.is_dir())
+
+
+@pytest.mark.parametrize("case", JOB_CASES)
+def test_run_job(case: str) -> None:
+    from mockyard.spinnaker.deployer import RecordingDeployer
+
+    deployer = RecordingDeployer(job_outcome=job_outcome,
+                                 generate_suffix=lambda: "c945k")  # the recorded name
+    with running(scale=0.01, deployer=deployer) as h:
+        folder = JOBS / case
+        h.ensure_app("refapp")
+        r = replay(h, folder)
+        problems = check_finals(r, JOB_WAIVERS)
+        got = echo_types(h, r.labels["run"])
+        if sorted(got) != sorted(recorded_echo_types(folder, "run")):
+            problems.append(f"echo: {got}")
+    assert not problems, "\n".join(problems)
+
+
 def _unused(*_: Any) -> None:
     return None
