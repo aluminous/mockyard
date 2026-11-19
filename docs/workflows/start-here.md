@@ -30,7 +30,7 @@ section you need (`mockyard docs mocks#recordings-recordingsyaml`), or find line
 | Tests get `501` from a mock, or you need to fake service X | `mockyard docs workflows/add-a-mock` |
 | You can reach the real service and want to record it | `mockyard docs workflows/add-a-mock` (start A: record through the proxy) |
 | `mockyard up` failed, `status` says `UNHEALTHY`, or the environment misbehaves | `mockyard docs workflows/troubleshoot` |
-| Write a test against the environment | `mockyard docs testing` |
+| Write a test against the environment | `mockyard docs testing#the-yard-object` (Argo Rollouts: `mockyard docs testing#rollouts-in-tests`) |
 
 ## Commands everything builds on
 

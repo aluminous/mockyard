@@ -193,6 +193,8 @@ class Environment(
                 images_source=lambda key=key, since=None: self.undeclared_images(
                     key, since=since),
                 node_engine=lambda: self.engine,
+                node_exec=lambda cmd, kind_name=kind_name: self.engine.exec(
+                    naming.node_name(kind_name), cmd),
             )
 
     @property

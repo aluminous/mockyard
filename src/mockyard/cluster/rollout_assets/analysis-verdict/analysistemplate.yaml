@@ -1,0 +1,48 @@
+# AnalysisTemplates whose verdict a test sets (docs/testing.md, "Analysis verdicts").
+# Apply them with your Rollout (target_setup, or the test) and reference one from
+# `strategy.canary.steps[].analysis` or `strategy.canary.analysis` with the argument `key`.
+# The mock must be reachable from the target: `emulators.expose_to_targets: [analysis-verdict]`.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: mockyard-verdict
+spec:
+  args:
+    - name: key
+      value: default
+  metrics:
+    - name: verdict
+      interval: 10s
+      count: 2
+      failureLimit: 0
+      inconclusiveLimit: 0
+      consecutiveErrorLimit: 100000   # `hang`: every measurement errors, the run stays Running
+      successCondition: result == 1
+      failureCondition: result == 0   # 0.5 (inconclusive) meets neither: Inconclusive
+      provider:
+        web:
+          url: http://analysis-verdict/verdict/{{args.key}}
+          jsonPath: "{$.value}"
+---
+# The same verdicts through Argo's Prometheus provider (it POSTs the query, form-encoded).
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: mockyard-verdict-prometheus
+spec:
+  args:
+    - name: key
+      value: default
+  metrics:
+    - name: verdict
+      interval: 10s
+      count: 2
+      failureLimit: 0
+      inconclusiveLimit: 0
+      consecutiveErrorLimit: 100000
+      successCondition: result[0] == 1
+      failureCondition: result[0] == 0
+      provider:
+        prometheus:
+          address: http://analysis-verdict
+          query: mockyard_verdict{key="{{args.key}}"}

@@ -67,6 +67,8 @@ EXTENSIONS: dict[str, tuple[str, str]] = {
                                    "calls, ..."),
     "ghes": ("mockyard.ghes.cli", "GHES emulator: serve it standalone"),
     "spinnaker": ("mockyard.spinnaker.cli", "Spinnaker emulator: check a template, serve"),
+    "rollouts": ("mockyard.cluster.rollouts_cli", "Argo Rollouts in tests: record, promote, "
+                                                "abort, retry, undo, time-scale, verdict-mock"),
     "serve": ("mockyard.serve.cli", "run the emulator processes: control, ghes, mocks, all"),
     "fault": ("mockyard.cli.faults", "inject faults into ghes, spinnaker or a mock: add, list, "
                                      "clear"),
@@ -530,7 +532,8 @@ COMMANDS = {
 MISTAKEN_COMMANDS = {
     # words that are not commands but name a task (evals/results/2026-11-14-smoke)
     "record": "`mockyard mock new <name> --proxy <base-url>`, then `mockyard mock run --reload` "
-              "(steps: `mockyard docs workflows/add-a-mock#a-record-through-the-proxy`)",
+              "(steps: `mockyard docs workflows/add-a-mock#a-record-through-the-proxy`); "
+              "for a Rollout's status timeline `mockyard rollouts record <cluster>/<ns>/<name>`",
     "capture": "`mockyard mock capture <name>`",
     "proxy": "`mockyard mock new <name> --proxy <base-url>`",
     "new": "`mockyard mock new <name>` (a mock) or `mockyard docs workflows/new-environment` "

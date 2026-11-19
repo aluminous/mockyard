@@ -47,6 +47,9 @@ class ClusterHandle:
     """The registry proxy's refused requests for this cluster (set by `Environment`)."""
     node_engine: Callable[[], Any] | None = field(default=None, repr=False, compare=False)
     """The container engine running the node (set by `Environment`): pause/resume."""
+    node_exec: Callable[[list[str]], CommandResult] | None = field(default=None, repr=False,
+                                                                    compare=False)
+    """Runs a command in this cluster's node container (set by `Environment`)."""
 
     @property
     def is_hub(self) -> bool:
@@ -81,7 +84,10 @@ class ClusterHandle:
         self.kubectl.rollout_status(f"deployment/{name}", namespace=namespace, timeout=timeout)
 
     def rollout(self, name: str, *, namespace: str) -> RolloutProbe:
-        return RolloutProbe(self.kubectl, name, namespace)
+        pin = self.profile.argo_rollouts
+        return RolloutProbe(self.kubectl, name, namespace, cluster=self.key,
+                            controller_version=pin.version if pin is not None else None,
+                            node_exec=self.node_exec)
 
     def wait_rollout(
         self, name: str, *, namespace: str, phase: str = "Healthy", timeout: float = 300

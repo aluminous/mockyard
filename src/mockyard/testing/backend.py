@@ -433,7 +433,8 @@ class ClusterBackend:
                    "egress": {"mode": egress.mode, "fail_tests": egress.fail_tests,
                               "allow": list(egress.allow)},
                    "topology": str(env.topology.source), "forwards": dict(self.forward.local),
-                   "variables": env.emulator_variables()}
+                   "variables": env.emulator_variables(),
+                   "rollouts": {"time_scale": env.topology.rollouts.time_scale}}
         try:
             if env.jenkins_enabled:
                 with timing.span("port-forward jenkins"):

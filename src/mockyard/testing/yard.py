@@ -117,12 +117,13 @@ class YardSession:
             raise ResetFailed(f"setting the test id failed: {resp.text}")
 
     def close(self) -> None:
-        from mockyard.testing import jenkins
+        from mockyard.testing import jenkins, rollouts
 
         jenkins.close_session(self)
         from mockyard.testing.cluster import resume_paused
 
         resume_paused()
+        rollouts.close_session(self)
         self.admin.close()
         self.control.close()
         if self._ghes is not None:
@@ -164,8 +165,11 @@ class Yard:
 
     def begin(self) -> None:
         """Set the test id and reset to baseline (what the fixture does before each test)."""
+        from mockyard.testing import rollouts
+
         self.session.set_test(self.test_id)
         self.reset()
+        rollouts.begin(self)
         self._egress_before = self._egress_counts() if self._egress_fail_tests() else None
         self._images_since = time.time()
 
@@ -311,6 +315,14 @@ class Yard:
                    interval: float = 0.1) -> Any:
         return wait_until(probe, predicate, description=description, timeout=timeout,
                           interval=interval)
+
+    @cached_property
+    def rollouts(self) -> Any:
+        """The real Argo Rollouts: drive, record, time scale, analysis verdicts (cluster
+        backend; docs/testing.md, "Rollouts in tests")."""
+        from mockyard.testing.rollouts import Rollouts
+
+        return Rollouts(self)
 
     @property
     def spinnaker(self) -> Spinnaker:

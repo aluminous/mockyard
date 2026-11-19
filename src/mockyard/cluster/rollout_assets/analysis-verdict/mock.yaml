@@ -1,0 +1,12 @@
+name: analysis-verdict
+hostnames: []
+description: >-
+  Analysis verdicts on demand for Argo Rollouts AnalysisTemplates (web and Prometheus
+  providers); tests set pass, fail, inconclusive or hang per key. Written by
+  `mockyard rollouts verdict-mock`.
+client_calls:
+  - {method: GET, path: "/verdict/{key}", source: "mocks/analysis-verdict/analysistemplate.yaml:24", note: web provider of AnalysisTemplate mockyard-verdict}
+  - {method: POST, path: /api/v1/query, source: "mocks/analysis-verdict/analysistemplate.yaml:44", note: Prometheus provider (POSTs form-encoded queries)}
+  - {method: GET, path: /api/v1/query, source: "mocks/analysis-verdict/analysistemplate.yaml:44", note: Prometheus provider GET fallback}
+  - {method: PUT, path: "/control/{key}", source: recorded, note: "the test: yard.rollouts.verdict(key, ...)"}
+  - {method: GET, path: /control, source: recorded, note: "the test: yard.rollouts.verdicts()"}
