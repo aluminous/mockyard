@@ -44,6 +44,10 @@ def print_status(st: EnvironmentStatus) -> None:
         for k in c.checks:
             if k.level == "warn":
                 print(f"  {_MARK[k.level]:4}  {c.key}: {k.name}: {k.detail}")
+    for c in st.clusters:
+        if c.paused:
+            print(f"  paused  {c.key}: unreachable on purpose; `mockyard cluster {c.key} "
+                  "resume` brings it back")
     for w in st.wiring:
         print(f"  {_MARK[w.level]:4}  {w.name}: {w.detail}")
     problems = st.problems()

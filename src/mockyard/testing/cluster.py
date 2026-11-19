@@ -11,11 +11,14 @@ A thin facade over :class:`mockyard.cluster.ClusterHandle`::
     target.kubectl("get", "pods", "-n", "demo")     # stdout
     assert target.undeclared_images() == []         # every image a pod uses is declared
     assert target.egress_attempts() == []           # nothing tried to reach outside
+    with target.unreachable():                      # API server and pods frozen (paused)
+        ...                                         # resumed on exit, failure, reset
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import contextlib
+from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -27,6 +30,21 @@ if TYPE_CHECKING:
     from mockyard.cluster.mirror import Violation
     from mockyard.cluster.rollout import RolloutProbe, RolloutState
     from mockyard.core.runner import CommandResult
+
+
+_PAUSED: dict[str, ClusterHandle] = {}
+"""Clusters this process paused (node name -> handle): ``resume_paused()`` restores them."""
+
+
+def resume_paused() -> list[str]:
+    """Resume every cluster a test paused and did not resume (``yard.reset()`` and the end of
+    the session call this); returns their keys."""
+    resumed = []
+    for node, handle in list(_PAUSED.items()):
+        YardCluster(handle).resume()
+        resumed.append(handle.key)
+        _PAUSED.pop(node, None)
+    return resumed
 
 
 class YardCluster:
@@ -90,6 +108,44 @@ class YardCluster:
         `protocol`, `namespace`/`pod` of the source, `count`, `first_seen`/`last_seen` and
         `blocked` (docs/offline.md, "Egress")."""
         return list(self.handle.egress_attempts())
+
+    # -- unreachable on purpose (docs/testing.md)
+
+    def _engine(self) -> Any:
+        if self.handle.node_engine is None:
+            raise RuntimeError(f"{self.name}: no container engine to pause the node with")
+        return self.handle.node_engine()
+
+    def pause(self) -> None:
+        """Freeze the cluster's node (API server and pods): clients time out. Prefer
+        ``unreachable()``; a paused cluster is resumed by the next ``yard.reset()``."""
+        from mockyard.cluster import pause
+
+        _PAUSED[self.handle.node_name] = self.handle
+        pause.pause(self._engine(), self.handle)
+
+    def resume(self) -> None:
+        """Unpause and wait until the API server is ready again."""
+        from mockyard.cluster import pause
+
+        pause.resume(self._engine(), self.handle)
+        _PAUSED.pop(self.handle.node_name, None)
+
+    @property
+    def paused(self) -> bool:
+        from mockyard.cluster import pause
+
+        return pause.state(self._engine(), self.handle) == "paused"
+
+    @contextlib.contextmanager
+    def unreachable(self) -> Iterator[YardCluster]:
+        """``with target.unreachable(): ...``: the cluster's API server (and every pod on it)
+        stops answering for the block; it is resumed on exit, also when the block raises."""
+        self.pause()
+        try:
+            yield self
+        finally:
+            self.resume()
 
     def __repr__(self) -> str:
         return f"YardCluster({self.name!r}, {self.kind_name!r})"

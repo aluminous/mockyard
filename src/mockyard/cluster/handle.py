@@ -45,6 +45,8 @@ class ClusterHandle:
     images_source: Callable[..., list[Any]] | None = field(default=None, repr=False,
                                                          compare=False)
     """The registry proxy's refused requests for this cluster (set by `Environment`)."""
+    node_engine: Callable[[], Any] | None = field(default=None, repr=False, compare=False)
+    """The container engine running the node (set by `Environment`): pause/resume."""
 
     @property
     def is_hub(self) -> bool:

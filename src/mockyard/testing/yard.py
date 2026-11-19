@@ -120,6 +120,9 @@ class YardSession:
         from mockyard.testing import jenkins
 
         jenkins.close_session(self)
+        from mockyard.testing.cluster import resume_paused
+
+        resume_paused()
         self.admin.close()
         self.control.close()
         if self._ghes is not None:
@@ -231,6 +234,10 @@ class Yard:
                  else timing.span("reset"))
         control: timing.Span | None = None
         with outer as span:
+            from mockyard.testing.cluster import resume_paused
+
+            with timing.span("resume paused clusters"):
+                resume_paused()  # before Spinnaker's reset deletes what it applied there
             with timing.span("jenkins reset"):
                 jenkins.reset(self)  # back to baseline first (no builds still calling mocks)
             with timing.span("control reset") as cs:
