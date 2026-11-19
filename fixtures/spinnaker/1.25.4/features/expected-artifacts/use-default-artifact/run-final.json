@@ -1,0 +1,817 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T50X69NR0S5MR97TJEJJ7E",
+  "application": "refapp",
+  "name": "art-default",
+  "buildTime": 1795100275916,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T50X69EDB598Y32KRJKQ72",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Deploy by id",
+      "startTime": 1795100276322,
+      "endTime": 1795100289543,
+      "status": "SUCCEEDED",
+      "context": {
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-art-cm-v001",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-art-cm",
+            "location": "golden-art",
+            "type": "kubernetes/configMap",
+            "version": "v001"
+          }
+        ],
+        "source": "artifact",
+        "manifestArtifactId": "app-default",
+        "stableManifests": [
+          {
+            "manifestName": "configMap golden-art-cm-v001",
+            "location": "golden-art"
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": false,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "1ed79e3c-35ed-49bf-8c43-495ede77f1d2"
+        },
+        "requiredArtifacts": [],
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-art-cm-v001",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-art-cm",
+            "location": "golden-art",
+            "type": "kubernetes/configMap",
+            "version": "v001"
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-art": [
+            "configMap golden-art-cm-v001"
+          ]
+        },
+        "optionalArtifacts": [
+          {
+            "customKind": false,
+            "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+            "metadata": {},
+            "name": "default.yaml",
+            "artifactAccount": "embedded-artifact",
+            "type": "embedded/base64"
+          }
+        ],
+        "outputs.boundArtifacts": [],
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-art-cm",
+              "namespace": "golden-art"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "default-artifact"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "messages": [],
+        "failedManifests": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "golden-art-cm-v001",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-art-cm",
+                    "location": "golden-art",
+                    "type": "kubernetes/configMap",
+                    "version": "v001"
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "uid": "54988353-a81e-400b-99e7-88482d588d27",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:data": {
+                              ".": {},
+                              "f:source": {}
+                            },
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-19T14:58:04Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "1848",
+                      "creationTimestamp": "2026-11-19T14:58:04Z",
+                      "name": "golden-art-cm-v001",
+                      "namespace": "golden-art",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "v001",
+                        "artifact.spinnaker.io/name": "golden-art-cm",
+                        "artifact.spinnaker.io/location": "golden-art",
+                        "artifact.spinnaker.io/type": "kubernetes/configMap",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"source\":\"default-artifact\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-art\",\"artifact.spinnaker.io/name\":\"golden-art-cm\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v001\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-art-cm\",\"moniker.spinnaker.io/sequence\":\"1\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"1\"},\"name\":\"golden-art-cm-v001\",\"namespace\":\"golden-art\"}}\n",
+                        "moniker.spinnaker.io/cluster": "configMap golden-art-cm",
+                        "moniker.spinnaker.io/sequence": "1",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "moniker.spinnaker.io/sequence": "1"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "data": {
+                      "source": "default-artifact"
+                    },
+                    "kind": "ConfigMap"
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-art": [
+                    "configMap golden-art-cm-v001"
+                  ]
+                },
+                "boundArtifacts": []
+              }
+            ],
+            "id": "bcfa2df5-0e20-4c83-ab98-f978f91d7f32",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-art-cm from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap golden-art-cm"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap golden-art-cm with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-art-cm-v001 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap golden-art-cm-v001 to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          },
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [],
+                "manifestNamesByNamespace": {},
+                "boundArtifacts": []
+              }
+            ],
+            "id": "1ed79e3c-35ed-49bf-8c43-495ede77f1d2",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesCleanupArtifactsOperation"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "54988353-a81e-400b-99e7-88482d588d27",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:source": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T14:58:04Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "1848",
+              "creationTimestamp": "2026-11-19T14:58:04Z",
+              "name": "golden-art-cm-v001",
+              "namespace": "golden-art",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v001",
+                "artifact.spinnaker.io/name": "golden-art-cm",
+                "artifact.spinnaker.io/location": "golden-art",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"source\":\"default-artifact\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-art\",\"artifact.spinnaker.io/name\":\"golden-art-cm\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v001\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-art-cm\",\"moniker.spinnaker.io/sequence\":\"1\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"1\"},\"name\":\"golden-art-cm-v001\",\"namespace\":\"golden-art\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-art-cm",
+                "moniker.spinnaker.io/sequence": "1",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "1"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "default-artifact"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "kato.task.lastStatus": "SUCCEEDED"
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-art-cm",
+              "namespace": "golden-art"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "default-artifact"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [
+          {
+            "type": "embedded/base64",
+            "customKind": false,
+            "name": "default.yaml",
+            "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+            "metadata": {},
+            "artifactAccount": "embedded-artifact"
+          }
+        ],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-art-cm",
+            "version": "v001",
+            "location": "golden-art",
+            "reference": "golden-art-cm-v001",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-art": [
+            "configMap golden-art-cm-v001"
+          ]
+        },
+        "outputs.boundArtifacts": [],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "54988353-a81e-400b-99e7-88482d588d27",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:source": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T14:58:04Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "1848",
+              "creationTimestamp": "2026-11-19T14:58:04Z",
+              "name": "golden-art-cm-v001",
+              "namespace": "golden-art",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v001",
+                "artifact.spinnaker.io/name": "golden-art-cm",
+                "artifact.spinnaker.io/location": "golden-art",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"source\":\"default-artifact\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-art\",\"artifact.spinnaker.io/name\":\"golden-art-cm\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v001\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-art-cm\",\"moniker.spinnaker.io/sequence\":\"1\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"1\"},\"name\":\"golden-art-cm-v001\",\"namespace\":\"golden-art\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-art-cm",
+                "moniker.spinnaker.io/sequence": "1",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "1"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "default-artifact"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-art-cm",
+            "version": "v001",
+            "location": "golden-art",
+            "reference": "golden-art-cm-v001",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1795100276471,
+          "endTime": 1795100277274,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1795100277351,
+          "endTime": 1795100278609,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1795100278678,
+          "endTime": 1795100285360,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1795100285458,
+          "endTime": 1795100285707,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1795100285854,
+          "endTime": 1795100288161,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "startTime": 1795100288175,
+          "endTime": 1795100288733,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "startTime": 1795100288788,
+          "endTime": 1795100289059,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1795100289136,
+          "endTime": 1795100289297,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1795100289358,
+          "endTime": 1795100289480,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M7T50X699D2607SKN547PZ1W",
+      "refId": "9",
+      "type": "evaluateVariables",
+      "name": "Read artifacts",
+      "startTime": 1795100289632,
+      "endTime": 1795100289934,
+      "status": "SUCCEEDED",
+      "context": {
+        "variables": [
+          {
+            "value": [
+              {
+                "customKind": false,
+                "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+                "metadata": {},
+                "name": "default.yaml",
+                "artifactAccount": "embedded-artifact",
+                "type": "embedded/base64"
+              }
+            ],
+            "key": "trigger_artifacts"
+          },
+          {
+            "value": [
+              {
+                "usePriorArtifact": false,
+                "useDefaultArtifact": true,
+                "defaultArtifact": {
+                  "customKind": false,
+                  "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+                  "metadata": {},
+                  "name": "default.yaml",
+                  "artifactAccount": "embedded-artifact",
+                  "type": "embedded/base64"
+                },
+                "id": "app-default",
+                "boundArtifact": {
+                  "customKind": false,
+                  "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+                  "metadata": {},
+                  "name": "default.yaml",
+                  "artifactAccount": "embedded-artifact",
+                  "type": "embedded/base64"
+                },
+                "matchArtifact": {
+                  "customKind": false,
+                  "metadata": {},
+                  "name": "manifests/app.yaml",
+                  "artifactAccount": "no-auth-http-account",
+                  "type": "http/file"
+                }
+              }
+            ],
+            "key": "resolved_expected"
+          },
+          {
+            "value": [
+              "app-default"
+            ],
+            "key": "expected_ids"
+          }
+        ]
+      },
+      "outputs": {
+        "trigger_artifacts": [
+          {
+            "customKind": false,
+            "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+            "metadata": {},
+            "name": "default.yaml",
+            "artifactAccount": "embedded-artifact",
+            "type": "embedded/base64"
+          }
+        ],
+        "expected_ids": [
+          "app-default"
+        ],
+        "resolved_expected": [
+          {
+            "usePriorArtifact": false,
+            "useDefaultArtifact": true,
+            "defaultArtifact": {
+              "customKind": false,
+              "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+              "metadata": {},
+              "name": "default.yaml",
+              "artifactAccount": "embedded-artifact",
+              "type": "embedded/base64"
+            },
+            "id": "app-default",
+            "boundArtifact": {
+              "customKind": false,
+              "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+              "metadata": {},
+              "name": "default.yaml",
+              "artifactAccount": "embedded-artifact",
+              "type": "embedded/base64"
+            },
+            "matchArtifact": {
+              "customKind": false,
+              "metadata": {},
+              "name": "manifests/app.yaml",
+              "artifactAccount": "no-auth-http-account",
+              "type": "http/file"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1795100289681,
+          "endTime": 1795100289868,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1795100276187,
+  "endTime": 1795100289994,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [
+      {
+        "customKind": false,
+        "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+        "metadata": {},
+        "name": "default.yaml",
+        "artifactAccount": "embedded-artifact",
+        "type": "embedded/base64"
+      }
+    ],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [
+      {
+        "usePriorArtifact": false,
+        "useDefaultArtifact": true,
+        "defaultArtifact": {
+          "customKind": false,
+          "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+          "metadata": {},
+          "name": "default.yaml",
+          "artifactAccount": "embedded-artifact",
+          "type": "embedded/base64"
+        },
+        "id": "app-default",
+        "boundArtifact": {
+          "customKind": false,
+          "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+          "metadata": {},
+          "name": "default.yaml",
+          "artifactAccount": "embedded-artifact",
+          "type": "embedded/base64"
+        },
+        "matchArtifact": {
+          "customKind": false,
+          "metadata": {},
+          "name": "manifests/app.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file"
+        }
+      }
+    ],
+    "expectedArtifacts": [
+      {
+        "usePriorArtifact": false,
+        "useDefaultArtifact": true,
+        "defaultArtifact": {
+          "customKind": false,
+          "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+          "metadata": {},
+          "name": "default.yaml",
+          "artifactAccount": "embedded-artifact",
+          "type": "embedded/base64"
+        },
+        "id": "app-default",
+        "boundArtifact": {
+          "customKind": false,
+          "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+          "metadata": {},
+          "name": "default.yaml",
+          "artifactAccount": "embedded-artifact",
+          "type": "embedded/base64"
+        },
+        "matchArtifact": {
+          "customKind": false,
+          "metadata": {},
+          "name": "manifests/app.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file"
+        }
+      }
+    ]
+  },
+  "pipelineConfigId": "98b91b15-7a0e-4154-af1b-4069373bdfd8",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

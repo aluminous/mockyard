@@ -1,0 +1,147 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-19T14:58:45.783+00:00",
+  "elapsedMs": 1225.7,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:53635"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "396"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "cqpurge",
+      "name": "hold",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": true,
+      "parameterConfig": [],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "manualJudgment",
+          "name": "Hold",
+          "instructions": "golden capture hold",
+          "judgmentInputs": [],
+          "failPipeline": true
+        },
+        {
+          "refId": "2",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "wait",
+          "name": "After",
+          "waitTime": 1
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "d8325469-7918-4002-8ff8-9628085a4e1c"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Thu, 19 Nov 2026 14:58:46 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

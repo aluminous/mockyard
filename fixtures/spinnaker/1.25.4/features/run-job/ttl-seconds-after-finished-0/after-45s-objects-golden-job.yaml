@@ -1,0 +1,727 @@
+apiVersion: v1
+items:
+- apiVersion: batch/v1
+  kind: Job
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-job
+      artifact.spinnaker.io/name: golden-job-fail
+      artifact.spinnaker.io/type: kubernetes/job
+      artifact.spinnaker.io/version: ""
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"batch/v1","kind":"Job","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-job","artifact.spinnaker.io/name":"golden-job-fail","artifact.spinnaker.io/type":"kubernetes/job","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"job golden-job-fail","strategy.spinnaker.io/recreate":"true"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","golden":"run-job"},"name":"golden-job-fail","namespace":"golden-job"},"spec":{"backoffLimit":0,"template":{"metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-job","artifact.spinnaker.io/name":"golden-job-fail","artifact.spinnaker.io/type":"kubernetes/job","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"job golden-job-fail"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","golden":"run-job"}},"spec":{"containers":[{"command":["sh","-c","echo SPINNAKER_PROPERTY_REASON=boom; echo failing \u003e\u00262; exit 3"],"image":"docker.io/library/redis:7.2.7-alpine","imagePullPolicy":"IfNotPresent","name":"main"}],"restartPolicy":"Never"}}}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: job golden-job-fail
+      strategy.spinnaker.io/recreate: "true"
+    creationTimestamp: "2026-11-19T14:58:48Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      golden: run-job
+    name: golden-job-fail
+    namespace: golden-job
+    resourceVersion: "2033"
+    uid: 5267613a-4d61-4914-8a4d-e1c3c7c53722
+  spec:
+    backoffLimit: 0
+    completionMode: NonIndexed
+    completions: 1
+    manualSelector: false
+    parallelism: 1
+    podReplacementPolicy: TerminatingOrFailed
+    selector:
+      matchLabels:
+        batch.kubernetes.io/controller-uid: 5267613a-4d61-4914-8a4d-e1c3c7c53722
+    suspend: false
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-job
+          artifact.spinnaker.io/name: golden-job-fail
+          artifact.spinnaker.io/type: kubernetes/job
+          artifact.spinnaker.io/version: ""
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: job golden-job-fail
+        creationTimestamp: null
+        labels:
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: refapp
+          batch.kubernetes.io/controller-uid: 5267613a-4d61-4914-8a4d-e1c3c7c53722
+          batch.kubernetes.io/job-name: golden-job-fail
+          controller-uid: 5267613a-4d61-4914-8a4d-e1c3c7c53722
+          golden: run-job
+          job-name: golden-job-fail
+      spec:
+        containers:
+        - command:
+          - sh
+          - -c
+          - echo SPINNAKER_PROPERTY_REASON=boom; echo failing >&2; exit 3
+          image: docker.io/library/redis:7.2.7-alpine
+          imagePullPolicy: IfNotPresent
+          name: main
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Never
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    conditions:
+    - lastProbeTime: "2026-11-19T14:58:52Z"
+      lastTransitionTime: "2026-11-19T14:58:52Z"
+      message: Job has reached the specified backoff limit
+      reason: BackoffLimitExceeded
+      status: "True"
+      type: FailureTarget
+    - lastProbeTime: "2026-11-19T14:58:52Z"
+      lastTransitionTime: "2026-11-19T14:58:52Z"
+      message: Job has reached the specified backoff limit
+      reason: BackoffLimitExceeded
+      status: "True"
+      type: Failed
+    failed: 1
+    ready: 0
+    startTime: "2026-11-19T14:58:48Z"
+    terminating: 0
+    uncountedTerminatedPods: {}
+- apiVersion: batch/v1
+  kind: Job
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-job
+      artifact.spinnaker.io/type: kubernetes/job
+      artifact.spinnaker.io/version: ""
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: job null
+      strategy.spinnaker.io/recreate: "true"
+    creationTimestamp: "2026-11-19T15:00:08Z"
+    generateName: golden-job-gen-
+    generation: 1
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      golden: run-job
+    name: golden-job-gen-c945k
+    namespace: golden-job
+    resourceVersion: "2347"
+    uid: a0861b63-8aa8-4dd4-aaa8-c0e94148bb56
+  spec:
+    backoffLimit: 0
+    completionMode: NonIndexed
+    completions: 1
+    manualSelector: false
+    parallelism: 1
+    podReplacementPolicy: TerminatingOrFailed
+    selector:
+      matchLabels:
+        batch.kubernetes.io/controller-uid: a0861b63-8aa8-4dd4-aaa8-c0e94148bb56
+    suspend: false
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-job
+          artifact.spinnaker.io/type: kubernetes/job
+          artifact.spinnaker.io/version: ""
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: job null
+        creationTimestamp: null
+        labels:
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: refapp
+          batch.kubernetes.io/controller-uid: a0861b63-8aa8-4dd4-aaa8-c0e94148bb56
+          batch.kubernetes.io/job-name: golden-job-gen-c945k
+          controller-uid: a0861b63-8aa8-4dd4-aaa8-c0e94148bb56
+          golden: run-job
+          job-name: golden-job-gen-c945k
+      spec:
+        containers:
+        - command:
+          - sh
+          - -c
+          - echo plain; echo SPINNAKER_PROPERTY_IGNORED=yes
+          image: docker.io/library/redis:7.2.7-alpine
+          imagePullPolicy: IfNotPresent
+          name: main
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Never
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    completionTime: "2026-11-19T15:00:11Z"
+    conditions:
+    - lastProbeTime: "2026-11-19T15:00:11Z"
+      lastTransitionTime: "2026-11-19T15:00:11Z"
+      message: Reached expected number of succeeded pods
+      reason: CompletionsReached
+      status: "True"
+      type: SuccessCriteriaMet
+    - lastProbeTime: "2026-11-19T15:00:11Z"
+      lastTransitionTime: "2026-11-19T15:00:11Z"
+      message: Reached expected number of succeeded pods
+      reason: CompletionsReached
+      status: "True"
+      type: Complete
+    ready: 0
+    startTime: "2026-11-19T15:00:08Z"
+    succeeded: 1
+    terminating: 0
+    uncountedTerminatedPods: {}
+- apiVersion: batch/v1
+  kind: Job
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-job
+      artifact.spinnaker.io/name: golden-job-ok
+      artifact.spinnaker.io/type: kubernetes/job
+      artifact.spinnaker.io/version: ""
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"batch/v1","kind":"Job","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-job","artifact.spinnaker.io/name":"golden-job-ok","artifact.spinnaker.io/type":"kubernetes/job","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"job golden-job-ok","strategy.spinnaker.io/recreate":"true"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","golden":"run-job"},"name":"golden-job-ok","namespace":"golden-job"},"spec":{"backoffLimit":0,"template":{"metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-job","artifact.spinnaker.io/name":"golden-job-ok","artifact.spinnaker.io/type":"kubernetes/job","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"job golden-job-ok"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp","golden":"run-job"}},"spec":{"containers":[{"command":["sh","-c","echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue; echo 'SPINNAKER_CONFIG_JSON={\"nested\": {\"a\": 1}, \"list\": [1, 2]}'; echo done"],"image":"docker.io/library/redis:7.2.7-alpine","imagePullPolicy":"IfNotPresent","name":"main"}],"restartPolicy":"Never"}}}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: job golden-job-ok
+      strategy.spinnaker.io/recreate: "true"
+    creationTimestamp: "2026-11-19T14:57:16Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      golden: run-job
+    name: golden-job-ok
+    namespace: golden-job
+    resourceVersion: "1750"
+    uid: c8f26d82-c103-4065-b3c5-5439eb3ef0be
+  spec:
+    backoffLimit: 0
+    completionMode: NonIndexed
+    completions: 1
+    manualSelector: false
+    parallelism: 1
+    podReplacementPolicy: TerminatingOrFailed
+    selector:
+      matchLabels:
+        batch.kubernetes.io/controller-uid: c8f26d82-c103-4065-b3c5-5439eb3ef0be
+    suspend: false
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-job
+          artifact.spinnaker.io/name: golden-job-ok
+          artifact.spinnaker.io/type: kubernetes/job
+          artifact.spinnaker.io/version: ""
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: job golden-job-ok
+        creationTimestamp: null
+        labels:
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: refapp
+          batch.kubernetes.io/controller-uid: c8f26d82-c103-4065-b3c5-5439eb3ef0be
+          batch.kubernetes.io/job-name: golden-job-ok
+          controller-uid: c8f26d82-c103-4065-b3c5-5439eb3ef0be
+          golden: run-job
+          job-name: golden-job-ok
+      spec:
+        containers:
+        - command:
+          - sh
+          - -c
+          - 'echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue;
+            echo ''SPINNAKER_CONFIG_JSON={"nested": {"a": 1}, "list": [1, 2]}''; echo
+            done'
+          image: docker.io/library/redis:7.2.7-alpine
+          imagePullPolicy: IfNotPresent
+          name: main
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Never
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    completionTime: "2026-11-19T14:57:21Z"
+    conditions:
+    - lastProbeTime: "2026-11-19T14:57:21Z"
+      lastTransitionTime: "2026-11-19T14:57:21Z"
+      message: Reached expected number of succeeded pods
+      reason: CompletionsReached
+      status: "True"
+      type: SuccessCriteriaMet
+    - lastProbeTime: "2026-11-19T14:57:21Z"
+      lastTransitionTime: "2026-11-19T14:57:21Z"
+      message: Reached expected number of succeeded pods
+      reason: CompletionsReached
+      status: "True"
+      type: Complete
+    ready: 0
+    startTime: "2026-11-19T14:57:16Z"
+    succeeded: 1
+    terminating: 0
+    uncountedTerminatedPods: {}
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-job
+      artifact.spinnaker.io/name: golden-job-fail
+      artifact.spinnaker.io/type: kubernetes/job
+      artifact.spinnaker.io/version: ""
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: job golden-job-fail
+    creationTimestamp: "2026-11-19T14:58:48Z"
+    generateName: golden-job-fail-
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      batch.kubernetes.io/controller-uid: 5267613a-4d61-4914-8a4d-e1c3c7c53722
+      batch.kubernetes.io/job-name: golden-job-fail
+      controller-uid: 5267613a-4d61-4914-8a4d-e1c3c7c53722
+      golden: run-job
+      job-name: golden-job-fail
+    name: golden-job-fail-dkmnd
+    namespace: golden-job
+    ownerReferences:
+    - apiVersion: batch/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Job
+      name: golden-job-fail
+      uid: 5267613a-4d61-4914-8a4d-e1c3c7c53722
+    resourceVersion: "2032"
+    uid: 74218059-d346-42d1-9ddd-58ca1dbf653c
+  spec:
+    containers:
+    - command:
+      - sh
+      - -c
+      - echo SPINNAKER_PROPERTY_REASON=boom; echo failing >&2; exit 3
+      image: docker.io/library/redis:7.2.7-alpine
+      imagePullPolicy: IfNotPresent
+      name: main
+      resources: {}
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+      - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        name: kube-api-access-nmj28
+        readOnly: true
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: golden-capture-control-plane
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Never
+    schedulerName: default-scheduler
+    securityContext: {}
+    serviceAccount: default
+    serviceAccountName: default
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: kube-api-access-nmj28
+      projected:
+        defaultMode: 420
+        sources:
+        - serviceAccountToken:
+            expirationSeconds: 3607
+            path: token
+        - configMap:
+            items:
+            - key: ca.crt
+              path: ca.crt
+            name: kube-root-ca.crt
+        - downwardAPI:
+            items:
+            - fieldRef:
+                apiVersion: v1
+                fieldPath: metadata.namespace
+              path: namespace
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:58:51Z"
+      status: "False"
+      type: PodReadyToStartContainers
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:58:48Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:58:48Z"
+      reason: PodFailed
+      status: "False"
+      type: Ready
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:58:48Z"
+      reason: PodFailed
+      status: "False"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:58:48Z"
+      status: "True"
+      type: PodScheduled
+    containerStatuses:
+    - containerID: containerd://cbe9f343c5b77bbc585ccbbdaf86d28762dfee94c72dfdea72b99a1d8acd431f
+      image: docker.io/library/redis:7.2.7-alpine
+      imageID: docker.io/library/redis@sha256:ddd16a9b1575a774c7e62956be8daa1de5b32cfb5c25b7a216aefed8e0919f9b
+      lastState: {}
+      name: main
+      ready: false
+      restartCount: 0
+      started: false
+      state:
+        terminated:
+          containerID: containerd://cbe9f343c5b77bbc585ccbbdaf86d28762dfee94c72dfdea72b99a1d8acd431f
+          exitCode: 3
+          finishedAt: "2026-11-19T14:58:49Z"
+          reason: Error
+          startedAt: "2026-11-19T14:58:49Z"
+      volumeMounts:
+      - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        name: kube-api-access-nmj28
+        readOnly: true
+        recursiveReadOnly: Disabled
+    hostIP: 10.89.0.2
+    hostIPs:
+    - ip: 10.89.0.2
+    phase: Failed
+    podIP: 10.244.0.25
+    podIPs:
+    - ip: 10.244.0.25
+    qosClass: BestEffort
+    startTime: "2026-11-19T14:58:48Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-job
+      artifact.spinnaker.io/type: kubernetes/job
+      artifact.spinnaker.io/version: ""
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: job null
+    creationTimestamp: "2026-11-19T15:00:08Z"
+    generateName: golden-job-gen-c945k-
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      batch.kubernetes.io/controller-uid: a0861b63-8aa8-4dd4-aaa8-c0e94148bb56
+      batch.kubernetes.io/job-name: golden-job-gen-c945k
+      controller-uid: a0861b63-8aa8-4dd4-aaa8-c0e94148bb56
+      golden: run-job
+      job-name: golden-job-gen-c945k
+    name: golden-job-gen-c945k-thrtv
+    namespace: golden-job
+    ownerReferences:
+    - apiVersion: batch/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Job
+      name: golden-job-gen-c945k
+      uid: a0861b63-8aa8-4dd4-aaa8-c0e94148bb56
+    resourceVersion: "2346"
+    uid: 3d6be1a1-f15a-4a01-99cd-f83d596440dc
+  spec:
+    containers:
+    - command:
+      - sh
+      - -c
+      - echo plain; echo SPINNAKER_PROPERTY_IGNORED=yes
+      image: docker.io/library/redis:7.2.7-alpine
+      imagePullPolicy: IfNotPresent
+      name: main
+      resources: {}
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+      - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        name: kube-api-access-wtrsg
+        readOnly: true
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: golden-capture-control-plane
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Never
+    schedulerName: default-scheduler
+    securityContext: {}
+    serviceAccount: default
+    serviceAccountName: default
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: kube-api-access-wtrsg
+      projected:
+        defaultMode: 420
+        sources:
+        - serviceAccountToken:
+            expirationSeconds: 3607
+            path: token
+        - configMap:
+            items:
+            - key: ca.crt
+              path: ca.crt
+            name: kube-root-ca.crt
+        - downwardAPI:
+            items:
+            - fieldRef:
+                apiVersion: v1
+                fieldPath: metadata.namespace
+              path: namespace
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T15:00:10Z"
+      status: "False"
+      type: PodReadyToStartContainers
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T15:00:08Z"
+      reason: PodCompleted
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T15:00:08Z"
+      reason: PodCompleted
+      status: "False"
+      type: Ready
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T15:00:08Z"
+      reason: PodCompleted
+      status: "False"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T15:00:08Z"
+      status: "True"
+      type: PodScheduled
+    containerStatuses:
+    - containerID: containerd://78b2cf2c4407d497f1faa94802eac01e7fa9dce5cec7e84b8ff57e6eca5ab67a
+      image: docker.io/library/redis:7.2.7-alpine
+      imageID: docker.io/library/redis@sha256:ddd16a9b1575a774c7e62956be8daa1de5b32cfb5c25b7a216aefed8e0919f9b
+      lastState: {}
+      name: main
+      ready: false
+      restartCount: 0
+      started: false
+      state:
+        terminated:
+          containerID: containerd://78b2cf2c4407d497f1faa94802eac01e7fa9dce5cec7e84b8ff57e6eca5ab67a
+          exitCode: 0
+          finishedAt: "2026-11-19T15:00:09Z"
+          reason: Completed
+          startedAt: "2026-11-19T15:00:09Z"
+      volumeMounts:
+      - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        name: kube-api-access-wtrsg
+        readOnly: true
+        recursiveReadOnly: Disabled
+    hostIP: 10.89.0.2
+    hostIPs:
+    - ip: 10.89.0.2
+    phase: Succeeded
+    podIP: 10.244.0.31
+    podIPs:
+    - ip: 10.244.0.31
+    qosClass: BestEffort
+    startTime: "2026-11-19T15:00:08Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-job
+      artifact.spinnaker.io/name: golden-job-ok
+      artifact.spinnaker.io/type: kubernetes/job
+      artifact.spinnaker.io/version: ""
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: job golden-job-ok
+    creationTimestamp: "2026-11-19T14:57:16Z"
+    generateName: golden-job-ok-
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      batch.kubernetes.io/controller-uid: c8f26d82-c103-4065-b3c5-5439eb3ef0be
+      batch.kubernetes.io/job-name: golden-job-ok
+      controller-uid: c8f26d82-c103-4065-b3c5-5439eb3ef0be
+      golden: run-job
+      job-name: golden-job-ok
+    name: golden-job-ok-v575s
+    namespace: golden-job
+    ownerReferences:
+    - apiVersion: batch/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Job
+      name: golden-job-ok
+      uid: c8f26d82-c103-4065-b3c5-5439eb3ef0be
+    resourceVersion: "1749"
+    uid: 42ac2daf-5422-4dbd-a748-b4f00f4f23d8
+  spec:
+    containers:
+    - command:
+      - sh
+      - -c
+      - 'echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue;
+        echo ''SPINNAKER_CONFIG_JSON={"nested": {"a": 1}, "list": [1, 2]}''; echo
+        done'
+      image: docker.io/library/redis:7.2.7-alpine
+      imagePullPolicy: IfNotPresent
+      name: main
+      resources: {}
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+      - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        name: kube-api-access-rcwck
+        readOnly: true
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: golden-capture-control-plane
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Never
+    schedulerName: default-scheduler
+    securityContext: {}
+    serviceAccount: default
+    serviceAccountName: default
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: kube-api-access-rcwck
+      projected:
+        defaultMode: 420
+        sources:
+        - serviceAccountToken:
+            expirationSeconds: 3607
+            path: token
+        - configMap:
+            items:
+            - key: ca.crt
+              path: ca.crt
+            name: kube-root-ca.crt
+        - downwardAPI:
+            items:
+            - fieldRef:
+                apiVersion: v1
+                fieldPath: metadata.namespace
+              path: namespace
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:57:20Z"
+      status: "False"
+      type: PodReadyToStartContainers
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:57:16Z"
+      reason: PodCompleted
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:57:16Z"
+      reason: PodCompleted
+      status: "False"
+      type: Ready
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:57:16Z"
+      reason: PodCompleted
+      status: "False"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:57:16Z"
+      status: "True"
+      type: PodScheduled
+    containerStatuses:
+    - containerID: containerd://d731ad577b185f1e7145811230daa9a2af2cda181d891c1ae1f3da0a469e9516
+      image: docker.io/library/redis:7.2.7-alpine
+      imageID: docker.io/library/redis@sha256:ddd16a9b1575a774c7e62956be8daa1de5b32cfb5c25b7a216aefed8e0919f9b
+      lastState: {}
+      name: main
+      ready: false
+      restartCount: 0
+      started: false
+      state:
+        terminated:
+          containerID: containerd://d731ad577b185f1e7145811230daa9a2af2cda181d891c1ae1f3da0a469e9516
+          exitCode: 0
+          finishedAt: "2026-11-19T14:57:18Z"
+          reason: Completed
+          startedAt: "2026-11-19T14:57:18Z"
+      volumeMounts:
+      - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        name: kube-api-access-rcwck
+        readOnly: true
+        recursiveReadOnly: Disabled
+    hostIP: 10.89.0.2
+    hostIPs:
+    - ip: 10.89.0.2
+    phase: Succeeded
+    podIP: 10.244.0.21
+    podIPs:
+    - ip: 10.244.0.21
+    qosClass: BestEffort
+    startTime: "2026-11-19T14:57:16Z"
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIAMLywc5YoQMwDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjExMTkxNDQ0NDJaFw0zNjExMTYxNDQ5NDJaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQD8a8/XZUpbCKr6Lw7vNITNEyF3lfeRMtp1tTSsR+gUEjyPmEAqsWYAlNbR
+      ecQrsGTtoUDf4iH+IuHVwGs1ujW1SD/wOpcGhzE/uXHH0IfIbnpBMEy61dbZ/9/Z
+      xaWRX1ibwUoNkxxlGcNIHfa+Q2Ato90vXpTdBhBx2HHU0BUj1TEKL+NcV8ksMTUy
+      S2qUasb4iTPfFI1Y4ltYGw5UuKWStTgRP2Eptum3ybYK/Gnhp5NM5JiQdGznINTJ
+      s93RG4rL9dXPSLIWtt+0Z8t1n9FiJV9p8aZ8BqXz8SnoCBFYTkHy+Vlc8V+0G2Lk
+      PSW7oHcYWpUFeXrJMu2832LFNnhlAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTmNuKIm8I4q4Lg/BRdAxaqxAS+5jAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCYjQ8EMC2T
+      TSoy7HKcbnVAffcTa1CxUs/rpnk71PbU0whcQBvn8fVhPxSXB416UKZEz3aFtiJS
+      a5qVe6o9GgkXZvAI5SwOzm3jQIQrZ50bg5G0+fCTH/tiPxuscy6ORHe6iGG/TDib
+      /6WNuo868EQXyhRjE7MtO/zEQ97+3yDGYVhbly8MnAGAcRNuYDnPt1MtYNgA4HSh
+      HblcEZiAcPBWyz90I9lK/ccjjX0zVLgwPeUbgmXLAzp6HKb/LFjGl5EqYOh/SxIM
+      Csd9H1kkkk/eRhLzJC+IQbaL9GJ9gs7LVEc2ymIyLkiuSbh3aaD18Fiq2Rg0K9pb
+      e4Oh0M4w0RjC
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-11-19T14:56:36Z"
+    name: kube-root-ca.crt
+    namespace: golden-job
+    resourceVersion: "1610"
+    uid: 638228ec-ffe8-4b60-92f5-1163957e6048
+kind: List
+metadata:
+  resourceVersion: ""

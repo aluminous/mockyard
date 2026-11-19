@@ -1,0 +1,149 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-19T15:01:07.381+00:00",
+  "elapsedMs": 1063.8,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:54073"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "432"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "to-wait-continue",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "wait",
+          "name": "Long wait",
+          "waitTime": 120,
+          "failPipeline": false,
+          "continuePipeline": true,
+          "overrideTimeout": true,
+          "stageTimeoutMs": 20000
+        },
+        {
+          "refId": "2",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "wait",
+          "name": "After",
+          "waitTime": 1
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "b68280d3-f7c6-4ea4-9407-fc1ac66bc63a"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Thu, 19 Nov 2026 15:01:08 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

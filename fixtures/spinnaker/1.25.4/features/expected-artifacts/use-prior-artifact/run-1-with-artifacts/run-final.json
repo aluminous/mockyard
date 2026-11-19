@@ -1,0 +1,1790 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T51Q104N8Y297CHZCP5C7X",
+  "application": "refapp",
+  "name": "art-prior",
+  "buildTime": 1795100302370,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T51Q11DCH8J1565PJSGTFC",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Deploy by id",
+      "startTime": 1795100302651,
+      "endTime": 1795100315900,
+      "status": "SUCCEEDED",
+      "context": {
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-art-cm-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-art-cm",
+            "location": "golden-art",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-art-app",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-art-app",
+            "location": "golden-art",
+            "type": "kubernetes/deployment",
+            "version": ""
+          }
+        ],
+        "source": "artifact",
+        "manifestArtifactId": "app-prior",
+        "stableManifests": [
+          {
+            "manifestName": "deployment golden-art-app",
+            "location": "golden-art"
+          },
+          {
+            "manifestName": "configMap golden-art-cm-v000",
+            "location": "golden-art"
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": false,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "e55dad8e-88af-4780-834f-b19c20f18336"
+        },
+        "requiredArtifactIds": [
+          "app-image"
+        ],
+        "requiredArtifacts": [
+          {
+            "customKind": false,
+            "reference": "docker.io/library/redis:7.2.7-alpine",
+            "metadata": {},
+            "name": "golden/app",
+            "type": "docker/image",
+            "version": "7.2.7-alpine"
+          }
+        ],
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-art-cm-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-art-cm",
+            "location": "golden-art",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          },
+          {
+            "customKind": false,
+            "reference": "golden-art-app",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-art-app",
+            "location": "golden-art",
+            "type": "kubernetes/deployment",
+            "version": ""
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "refapp"
+        },
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-art": [
+            "deployment golden-art-app",
+            "configMap golden-art-cm-v000"
+          ]
+        },
+        "optionalArtifacts": [
+          {
+            "customKind": false,
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-artifacts/raw/commit/e10a35bfd1a55a693897c1d67d3071516e4c9ea8/manifests/app.yaml",
+            "metadata": {},
+            "name": "manifests/app.yaml",
+            "artifactAccount": "no-auth-http-account",
+            "type": "http/file",
+            "version": "e10a35bfd1a55a693897c1d67d3071516e4c9ea8"
+          },
+          {
+            "customKind": false,
+            "reference": "docker.io/library/redis:7.2.7-alpine",
+            "metadata": {},
+            "name": "golden/app",
+            "type": "docker/image",
+            "version": "7.2.7-alpine"
+          }
+        ],
+        "outputs.boundArtifacts": [
+          {
+            "customKind": false,
+            "reference": "docker.io/library/redis:7.2.7-alpine",
+            "metadata": {},
+            "name": "golden/app",
+            "type": "docker/image",
+            "version": "7.2.7-alpine"
+          }
+        ],
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-art-cm",
+              "namespace": "golden-art"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "http-file"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "name": "golden-art-app",
+              "namespace": "golden-art"
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-art-app"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "golden/app",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app"
+                    }
+                  ]
+                }
+              },
+              "replicas": 1,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-art-app"
+                }
+              }
+            }
+          }
+        ],
+        "messages": [],
+        "failedManifests": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "golden-art-cm-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-art-cm",
+                    "location": "golden-art",
+                    "type": "kubernetes/configMap",
+                    "version": "v000"
+                  },
+                  {
+                    "customKind": false,
+                    "reference": "golden-art-app",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-art-app",
+                    "location": "golden-art",
+                    "type": "kubernetes/deployment",
+                    "version": ""
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "uid": "919c3ec7-f75d-4e2d-94a4-a014c7554d51",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:data": {
+                              ".": {},
+                              "f:source": {}
+                            },
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-19T14:57:20Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "1746",
+                      "creationTimestamp": "2026-11-19T14:57:20Z",
+                      "name": "golden-art-cm-v000",
+                      "namespace": "golden-art",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "v000",
+                        "artifact.spinnaker.io/name": "golden-art-cm",
+                        "artifact.spinnaker.io/location": "golden-art",
+                        "artifact.spinnaker.io/type": "kubernetes/configMap",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"source\":\"http-file\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-art\",\"artifact.spinnaker.io/name\":\"golden-art-cm\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-art-cm\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-art-cm-v000\",\"namespace\":\"golden-art\"}}\n",
+                        "moniker.spinnaker.io/cluster": "configMap golden-art-cm",
+                        "moniker.spinnaker.io/sequence": "0",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "moniker.spinnaker.io/sequence": "0"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "data": {
+                      "source": "http-file"
+                    },
+                    "kind": "ConfigMap"
+                  },
+                  {
+                    "metadata": {
+                      "generation": 1.0,
+                      "uid": "b08051f1-5f91-4d5a-83b4-ef6ddc63d2fb",
+                      "managedFields": [
+                        {
+                          "apiVersion": "apps/v1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:spec": {
+                              "f:template": {
+                                "f:metadata": {
+                                  "f:annotations": {
+                                    "f:artifact.spinnaker.io/version": {},
+                                    "f:artifact.spinnaker.io/name": {},
+                                    "f:moniker.spinnaker.io/cluster": {},
+                                    "f:artifact.spinnaker.io/type": {},
+                                    "f:moniker.spinnaker.io/application": {},
+                                    "f:artifact.spinnaker.io/location": {},
+                                    ".": {}
+                                  },
+                                  "f:labels": {
+                                    "f:app": {},
+                                    "f:app.kubernetes.io/name": {},
+                                    ".": {},
+                                    "f:app.kubernetes.io/managed-by": {}
+                                  }
+                                },
+                                "f:spec": {
+                                  "f:securityContext": {},
+                                  "f:restartPolicy": {},
+                                  "f:schedulerName": {},
+                                  "f:containers": {
+                                    "k:{\"name\":\"app\"}": {
+                                      "f:imagePullPolicy": {},
+                                      "f:terminationMessagePath": {},
+                                      "f:terminationMessagePolicy": {},
+                                      "f:image": {},
+                                      "f:name": {},
+                                      ".": {},
+                                      "f:resources": {}
+                                    }
+                                  },
+                                  "f:dnsPolicy": {},
+                                  "f:terminationGracePeriodSeconds": {}
+                                }
+                              },
+                              "f:strategy": {
+                                "f:rollingUpdate": {
+                                  "f:maxSurge": {},
+                                  "f:maxUnavailable": {},
+                                  ".": {}
+                                },
+                                "f:type": {}
+                              },
+                              "f:selector": {},
+                              "f:progressDeadlineSeconds": {},
+                              "f:replicas": {},
+                              "f:revisionHistoryLimit": {}
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-19T14:57:26Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        },
+                        {
+                          "apiVersion": "apps/v1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:deployment.kubernetes.io/revision": {}
+                              }
+                            },
+                            "f:status": {
+                              "f:conditions": {
+                                "k:{\"type\":\"Progressing\"}": {
+                                  "f:message": {},
+                                  "f:lastTransitionTime": {},
+                                  "f:lastUpdateTime": {},
+                                  "f:type": {},
+                                  "f:status": {},
+                                  ".": {},
+                                  "f:reason": {}
+                                },
+                                ".": {},
+                                "k:{\"type\":\"Available\"}": {
+                                  "f:message": {},
+                                  "f:lastTransitionTime": {},
+                                  "f:lastUpdateTime": {},
+                                  "f:type": {},
+                                  "f:status": {},
+                                  ".": {},
+                                  "f:reason": {}
+                                }
+                              },
+                              "f:observedGeneration": {},
+                              "f:updatedReplicas": {},
+                              "f:readyReplicas": {},
+                              "f:availableReplicas": {},
+                              "f:replicas": {}
+                            }
+                          },
+                          "manager": "kube-controller-manager",
+                          "subresource": "status",
+                          "time": "2026-11-19T14:57:31Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "1787",
+                      "creationTimestamp": "2026-11-19T14:57:26Z",
+                      "name": "golden-art-app",
+                      "namespace": "golden-art",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-art-app",
+                        "artifact.spinnaker.io/location": "golden-art",
+                        "deployment.kubernetes.io/revision": "1",
+                        "artifact.spinnaker.io/type": "kubernetes/deployment",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-art\",\"artifact.spinnaker.io/name\":\"golden-art-app\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-art-app\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-art-app\",\"namespace\":\"golden-art\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-art-app\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-art\",\"artifact.spinnaker.io/name\":\"golden-art-app\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-art-app\"},\"labels\":{\"app\":\"golden-art-app\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"image\":\"docker.io/library/redis:7.2.7-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\"}]}}}}\n",
+                        "moniker.spinnaker.io/cluster": "deployment golden-art-app",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp"
+                      }
+                    },
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "spec": {
+                      "template": {
+                        "metadata": {
+                          "annotations": {
+                            "artifact.spinnaker.io/version": "",
+                            "artifact.spinnaker.io/name": "golden-art-app",
+                            "artifact.spinnaker.io/location": "golden-art",
+                            "artifact.spinnaker.io/type": "kubernetes/deployment",
+                            "moniker.spinnaker.io/cluster": "deployment golden-art-app",
+                            "moniker.spinnaker.io/application": "refapp"
+                          },
+                          "labels": {
+                            "app": "golden-art-app",
+                            "app.kubernetes.io/managed-by": "spinnaker",
+                            "app.kubernetes.io/name": "refapp"
+                          }
+                        },
+                        "spec": {
+                          "dnsPolicy": "ClusterFirst",
+                          "terminationGracePeriodSeconds": 30.0,
+                          "containers": [
+                            {
+                              "image": "docker.io/library/redis:7.2.7-alpine",
+                              "imagePullPolicy": "IfNotPresent",
+                              "terminationMessagePolicy": "File",
+                              "terminationMessagePath": "/dev/termination-log",
+                              "name": "app",
+                              "resources": {}
+                            }
+                          ],
+                          "securityContext": {},
+                          "restartPolicy": "Always",
+                          "schedulerName": "default-scheduler"
+                        }
+                      },
+                      "replicas": 1.0,
+                      "revisionHistoryLimit": 10.0,
+                      "selector": {
+                        "matchLabels": {
+                          "app": "golden-art-app"
+                        }
+                      },
+                      "strategy": {
+                        "type": "RollingUpdate",
+                        "rollingUpdate": {
+                          "maxSurge": "25%",
+                          "maxUnavailable": "25%"
+                        }
+                      },
+                      "progressDeadlineSeconds": 600.0
+                    },
+                    "status": {
+                      "replicas": 1.0,
+                      "readyReplicas": 1.0,
+                      "conditions": [
+                        {
+                          "reason": "MinimumReplicasAvailable",
+                          "lastTransitionTime": "2026-11-19T14:57:31Z",
+                          "message": "Deployment has minimum availability.",
+                          "type": "Available",
+                          "lastUpdateTime": "2026-11-19T14:57:31Z",
+                          "status": "True"
+                        },
+                        {
+                          "reason": "NewReplicaSetAvailable",
+                          "lastTransitionTime": "2026-11-19T14:57:26Z",
+                          "message": "ReplicaSet \"golden-art-app-66d666cf7f\" has successfully progressed.",
+                          "type": "Progressing",
+                          "lastUpdateTime": "2026-11-19T14:57:31Z",
+                          "status": "True"
+                        }
+                      ],
+                      "updatedReplicas": 1.0,
+                      "availableReplicas": 1.0,
+                      "observedGeneration": 1.0
+                    }
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-art": [
+                    "deployment golden-art-app",
+                    "configMap golden-art-cm-v000"
+                  ]
+                },
+                "boundArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "docker.io/library/redis:7.2.7-alpine",
+                    "metadata": {},
+                    "name": "golden/app",
+                    "type": "docker/image",
+                    "version": "7.2.7-alpine"
+                  }
+                ]
+              }
+            ],
+            "id": "1405fd8e-bac9-4a0b-8df8-916769430166",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-art-cm from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in deployment golden-art-app from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for deployment..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for deployment..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap golden-art-cm, deployment golden-art-app"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap golden-art-cm with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-art-cm-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap golden-art-cm-v000 to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for deployment..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest deployment golden-art-app with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in deployment golden-art-app from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest deployment golden-art-app to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          },
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [],
+                "manifestNamesByNamespace": {},
+                "boundArtifacts": []
+              }
+            ],
+            "id": "e55dad8e-88af-4780-834f-b19c20f18336",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesCleanupArtifactsOperation"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "919c3ec7-f75d-4e2d-94a4-a014c7554d51",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:source": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T14:57:20Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "1746",
+              "creationTimestamp": "2026-11-19T14:57:20Z",
+              "name": "golden-art-cm-v000",
+              "namespace": "golden-art",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "golden-art-cm",
+                "artifact.spinnaker.io/location": "golden-art",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"source\":\"http-file\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-art\",\"artifact.spinnaker.io/name\":\"golden-art-cm\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-art-cm\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-art-cm-v000\",\"namespace\":\"golden-art\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-art-cm",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "http-file"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "b08051f1-5f91-4d5a-83b4-ef6ddc63d2fb",
+              "managedFields": [
+                {
+                  "apiVersion": "apps/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app": {},
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          }
+                        },
+                        "f:spec": {
+                          "f:securityContext": {},
+                          "f:restartPolicy": {},
+                          "f:schedulerName": {},
+                          "f:containers": {
+                            "k:{\"name\":\"app\"}": {
+                              "f:imagePullPolicy": {},
+                              "f:terminationMessagePath": {},
+                              "f:terminationMessagePolicy": {},
+                              "f:image": {},
+                              "f:name": {},
+                              ".": {},
+                              "f:resources": {}
+                            }
+                          },
+                          "f:dnsPolicy": {},
+                          "f:terminationGracePeriodSeconds": {}
+                        }
+                      },
+                      "f:strategy": {
+                        "f:rollingUpdate": {
+                          "f:maxSurge": {},
+                          "f:maxUnavailable": {},
+                          ".": {}
+                        },
+                        "f:type": {}
+                      },
+                      "f:selector": {},
+                      "f:progressDeadlineSeconds": {},
+                      "f:replicas": {},
+                      "f:revisionHistoryLimit": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T14:57:26Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                },
+                {
+                  "apiVersion": "apps/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:deployment.kubernetes.io/revision": {}
+                      }
+                    },
+                    "f:status": {
+                      "f:conditions": {
+                        "k:{\"type\":\"Progressing\"}": {
+                          "f:message": {},
+                          "f:lastTransitionTime": {},
+                          "f:lastUpdateTime": {},
+                          "f:type": {},
+                          "f:status": {},
+                          ".": {},
+                          "f:reason": {}
+                        },
+                        ".": {},
+                        "k:{\"type\":\"Available\"}": {
+                          "f:message": {},
+                          "f:lastTransitionTime": {},
+                          "f:lastUpdateTime": {},
+                          "f:type": {},
+                          "f:status": {},
+                          ".": {},
+                          "f:reason": {}
+                        }
+                      },
+                      "f:observedGeneration": {},
+                      "f:updatedReplicas": {},
+                      "f:readyReplicas": {},
+                      "f:availableReplicas": {},
+                      "f:replicas": {}
+                    }
+                  },
+                  "manager": "kube-controller-manager",
+                  "subresource": "status",
+                  "time": "2026-11-19T14:57:31Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "1787",
+              "creationTimestamp": "2026-11-19T14:57:26Z",
+              "name": "golden-art-app",
+              "namespace": "golden-art",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-art-app",
+                "artifact.spinnaker.io/location": "golden-art",
+                "deployment.kubernetes.io/revision": "1",
+                "artifact.spinnaker.io/type": "kubernetes/deployment",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-art\",\"artifact.spinnaker.io/name\":\"golden-art-app\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-art-app\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-art-app\",\"namespace\":\"golden-art\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-art-app\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-art\",\"artifact.spinnaker.io/name\":\"golden-art-app\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-art-app\"},\"labels\":{\"app\":\"golden-art-app\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"image\":\"docker.io/library/redis:7.2.7-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\"}]}}}}\n",
+                "moniker.spinnaker.io/cluster": "deployment golden-art-app",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-art-app",
+                    "artifact.spinnaker.io/location": "golden-art",
+                    "artifact.spinnaker.io/type": "kubernetes/deployment",
+                    "moniker.spinnaker.io/cluster": "deployment golden-art-app",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app": "golden-art-app",
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "app.kubernetes.io/name": "refapp"
+                  }
+                },
+                "spec": {
+                  "dnsPolicy": "ClusterFirst",
+                  "terminationGracePeriodSeconds": 30.0,
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "terminationMessagePolicy": "File",
+                      "terminationMessagePath": "/dev/termination-log",
+                      "name": "app",
+                      "resources": {}
+                    }
+                  ],
+                  "securityContext": {},
+                  "restartPolicy": "Always",
+                  "schedulerName": "default-scheduler"
+                }
+              },
+              "replicas": 1.0,
+              "revisionHistoryLimit": 10.0,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-art-app"
+                }
+              },
+              "strategy": {
+                "type": "RollingUpdate",
+                "rollingUpdate": {
+                  "maxSurge": "25%",
+                  "maxUnavailable": "25%"
+                }
+              },
+              "progressDeadlineSeconds": 600.0
+            },
+            "status": {
+              "replicas": 1.0,
+              "readyReplicas": 1.0,
+              "conditions": [
+                {
+                  "reason": "MinimumReplicasAvailable",
+                  "lastTransitionTime": "2026-11-19T14:57:31Z",
+                  "message": "Deployment has minimum availability.",
+                  "type": "Available",
+                  "lastUpdateTime": "2026-11-19T14:57:31Z",
+                  "status": "True"
+                },
+                {
+                  "reason": "NewReplicaSetAvailable",
+                  "lastTransitionTime": "2026-11-19T14:57:26Z",
+                  "message": "ReplicaSet \"golden-art-app-66d666cf7f\" has successfully progressed.",
+                  "type": "Progressing",
+                  "lastUpdateTime": "2026-11-19T14:57:31Z",
+                  "status": "True"
+                }
+              ],
+              "updatedReplicas": 1.0,
+              "availableReplicas": 1.0,
+              "observedGeneration": 1.0
+            }
+          }
+        ],
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "kato.task.lastStatus": "SUCCEEDED"
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-art-cm",
+              "namespace": "golden-art"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "http-file"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "name": "golden-art-app",
+              "namespace": "golden-art"
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-art-app"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "golden/app",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app"
+                    }
+                  ]
+                }
+              },
+              "replicas": 1,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-art-app"
+                }
+              }
+            }
+          }
+        ],
+        "requiredArtifacts": [
+          {
+            "type": "docker/image",
+            "customKind": false,
+            "name": "golden/app",
+            "version": "7.2.7-alpine",
+            "reference": "docker.io/library/redis:7.2.7-alpine",
+            "metadata": {}
+          }
+        ],
+        "optionalArtifacts": [
+          {
+            "type": "http/file",
+            "customKind": false,
+            "name": "manifests/app.yaml",
+            "version": "e10a35bfd1a55a693897c1d67d3071516e4c9ea8",
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-artifacts/raw/commit/e10a35bfd1a55a693897c1d67d3071516e4c9ea8/manifests/app.yaml",
+            "metadata": {},
+            "artifactAccount": "no-auth-http-account"
+          },
+          {
+            "type": "docker/image",
+            "customKind": false,
+            "name": "golden/app",
+            "version": "7.2.7-alpine",
+            "reference": "docker.io/library/redis:7.2.7-alpine",
+            "metadata": {}
+          }
+        ],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-art-cm",
+            "version": "v000",
+            "location": "golden-art",
+            "reference": "golden-art-cm-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/deployment",
+            "customKind": false,
+            "name": "golden-art-app",
+            "version": "",
+            "location": "golden-art",
+            "reference": "golden-art-app",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-art": [
+            "deployment golden-art-app",
+            "configMap golden-art-cm-v000"
+          ]
+        },
+        "outputs.boundArtifacts": [
+          {
+            "type": "docker/image",
+            "customKind": false,
+            "name": "golden/app",
+            "version": "7.2.7-alpine",
+            "reference": "docker.io/library/redis:7.2.7-alpine",
+            "metadata": {}
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "919c3ec7-f75d-4e2d-94a4-a014c7554d51",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:source": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T14:57:20Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "1746",
+              "creationTimestamp": "2026-11-19T14:57:20Z",
+              "name": "golden-art-cm-v000",
+              "namespace": "golden-art",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "golden-art-cm",
+                "artifact.spinnaker.io/location": "golden-art",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"source\":\"http-file\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-art\",\"artifact.spinnaker.io/name\":\"golden-art-cm\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-art-cm\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-art-cm-v000\",\"namespace\":\"golden-art\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-art-cm",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "http-file"
+            },
+            "kind": "ConfigMap"
+          },
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "b08051f1-5f91-4d5a-83b4-ef6ddc63d2fb",
+              "managedFields": [
+                {
+                  "apiVersion": "apps/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app": {},
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          }
+                        },
+                        "f:spec": {
+                          "f:securityContext": {},
+                          "f:restartPolicy": {},
+                          "f:schedulerName": {},
+                          "f:containers": {
+                            "k:{\"name\":\"app\"}": {
+                              "f:imagePullPolicy": {},
+                              "f:terminationMessagePath": {},
+                              "f:terminationMessagePolicy": {},
+                              "f:image": {},
+                              "f:name": {},
+                              ".": {},
+                              "f:resources": {}
+                            }
+                          },
+                          "f:dnsPolicy": {},
+                          "f:terminationGracePeriodSeconds": {}
+                        }
+                      },
+                      "f:strategy": {
+                        "f:rollingUpdate": {
+                          "f:maxSurge": {},
+                          "f:maxUnavailable": {},
+                          ".": {}
+                        },
+                        "f:type": {}
+                      },
+                      "f:selector": {},
+                      "f:progressDeadlineSeconds": {},
+                      "f:replicas": {},
+                      "f:revisionHistoryLimit": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T14:57:26Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                },
+                {
+                  "apiVersion": "apps/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:deployment.kubernetes.io/revision": {}
+                      }
+                    },
+                    "f:status": {
+                      "f:conditions": {
+                        "k:{\"type\":\"Progressing\"}": {
+                          "f:message": {},
+                          "f:lastTransitionTime": {},
+                          "f:lastUpdateTime": {},
+                          "f:type": {},
+                          "f:status": {},
+                          ".": {},
+                          "f:reason": {}
+                        },
+                        ".": {},
+                        "k:{\"type\":\"Available\"}": {
+                          "f:message": {},
+                          "f:lastTransitionTime": {},
+                          "f:lastUpdateTime": {},
+                          "f:type": {},
+                          "f:status": {},
+                          ".": {},
+                          "f:reason": {}
+                        }
+                      },
+                      "f:observedGeneration": {},
+                      "f:updatedReplicas": {},
+                      "f:readyReplicas": {},
+                      "f:availableReplicas": {},
+                      "f:replicas": {}
+                    }
+                  },
+                  "manager": "kube-controller-manager",
+                  "subresource": "status",
+                  "time": "2026-11-19T14:57:31Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "1787",
+              "creationTimestamp": "2026-11-19T14:57:26Z",
+              "name": "golden-art-app",
+              "namespace": "golden-art",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-art-app",
+                "artifact.spinnaker.io/location": "golden-art",
+                "deployment.kubernetes.io/revision": "1",
+                "artifact.spinnaker.io/type": "kubernetes/deployment",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-art\",\"artifact.spinnaker.io/name\":\"golden-art-app\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-art-app\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-art-app\",\"namespace\":\"golden-art\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-art-app\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-art\",\"artifact.spinnaker.io/name\":\"golden-art-app\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-art-app\"},\"labels\":{\"app\":\"golden-art-app\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"image\":\"docker.io/library/redis:7.2.7-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\"}]}}}}\n",
+                "moniker.spinnaker.io/cluster": "deployment golden-art-app",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-art-app",
+                    "artifact.spinnaker.io/location": "golden-art",
+                    "artifact.spinnaker.io/type": "kubernetes/deployment",
+                    "moniker.spinnaker.io/cluster": "deployment golden-art-app",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app": "golden-art-app",
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "app.kubernetes.io/name": "refapp"
+                  }
+                },
+                "spec": {
+                  "dnsPolicy": "ClusterFirst",
+                  "terminationGracePeriodSeconds": 30.0,
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "terminationMessagePolicy": "File",
+                      "terminationMessagePath": "/dev/termination-log",
+                      "name": "app",
+                      "resources": {}
+                    }
+                  ],
+                  "securityContext": {},
+                  "restartPolicy": "Always",
+                  "schedulerName": "default-scheduler"
+                }
+              },
+              "replicas": 1.0,
+              "revisionHistoryLimit": 10.0,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-art-app"
+                }
+              },
+              "strategy": {
+                "type": "RollingUpdate",
+                "rollingUpdate": {
+                  "maxSurge": "25%",
+                  "maxUnavailable": "25%"
+                }
+              },
+              "progressDeadlineSeconds": 600.0
+            },
+            "status": {
+              "replicas": 1.0,
+              "readyReplicas": 1.0,
+              "conditions": [
+                {
+                  "reason": "MinimumReplicasAvailable",
+                  "lastTransitionTime": "2026-11-19T14:57:31Z",
+                  "message": "Deployment has minimum availability.",
+                  "type": "Available",
+                  "lastUpdateTime": "2026-11-19T14:57:31Z",
+                  "status": "True"
+                },
+                {
+                  "reason": "NewReplicaSetAvailable",
+                  "lastTransitionTime": "2026-11-19T14:57:26Z",
+                  "message": "ReplicaSet \"golden-art-app-66d666cf7f\" has successfully progressed.",
+                  "type": "Progressing",
+                  "lastUpdateTime": "2026-11-19T14:57:31Z",
+                  "status": "True"
+                }
+              ],
+              "updatedReplicas": 1.0,
+              "availableReplicas": 1.0,
+              "observedGeneration": 1.0
+            }
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-art-cm",
+            "version": "v000",
+            "location": "golden-art",
+            "reference": "golden-art-cm-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          },
+          {
+            "type": "kubernetes/deployment",
+            "customKind": false,
+            "name": "golden-art-app",
+            "version": "",
+            "location": "golden-art",
+            "reference": "golden-art-app",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1795100302732,
+          "endTime": 1795100303225,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1795100303281,
+          "endTime": 1795100304104,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1795100304184,
+          "endTime": 1795100309850,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1795100309918,
+          "endTime": 1795100310094,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1795100310188,
+          "endTime": 1795100314259,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "startTime": 1795100314349,
+          "endTime": 1795100315149,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "startTime": 1795100315255,
+          "endTime": 1795100315455,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1795100315524,
+          "endTime": 1795100315670,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "startTime": 1795100315725,
+          "endTime": 1795100315836,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M7T51Q1119YEYJMBW1FMF0ZP",
+      "refId": "9",
+      "type": "evaluateVariables",
+      "name": "Read artifacts",
+      "startTime": 1795100316000,
+      "endTime": 1795100316861,
+      "status": "SUCCEEDED",
+      "context": {
+        "variables": [
+          {
+            "value": [
+              {
+                "customKind": false,
+                "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-artifacts/raw/commit/e10a35bfd1a55a693897c1d67d3071516e4c9ea8/manifests/app.yaml",
+                "metadata": {},
+                "name": "manifests/app.yaml",
+                "artifactAccount": "no-auth-http-account",
+                "type": "http/file",
+                "version": "e10a35bfd1a55a693897c1d67d3071516e4c9ea8"
+              },
+              {
+                "customKind": false,
+                "reference": "docker.io/library/redis:7.2.7-alpine",
+                "metadata": {},
+                "name": "golden/app",
+                "type": "docker/image",
+                "version": "7.2.7-alpine"
+              }
+            ],
+            "key": "trigger_artifacts"
+          },
+          {
+            "value": [
+              {
+                "usePriorArtifact": true,
+                "useDefaultArtifact": false,
+                "id": "app-prior",
+                "boundArtifact": {
+                  "customKind": false,
+                  "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-artifacts/raw/commit/e10a35bfd1a55a693897c1d67d3071516e4c9ea8/manifests/app.yaml",
+                  "metadata": {},
+                  "name": "manifests/app.yaml",
+                  "artifactAccount": "no-auth-http-account",
+                  "type": "http/file",
+                  "version": "e10a35bfd1a55a693897c1d67d3071516e4c9ea8"
+                },
+                "matchArtifact": {
+                  "customKind": false,
+                  "metadata": {},
+                  "name": "manifests/app.yaml",
+                  "artifactAccount": "no-auth-http-account",
+                  "type": "http/file"
+                }
+              },
+              {
+                "usePriorArtifact": true,
+                "useDefaultArtifact": false,
+                "id": "app-image",
+                "boundArtifact": {
+                  "customKind": false,
+                  "reference": "docker.io/library/redis:7.2.7-alpine",
+                  "metadata": {},
+                  "name": "golden/app",
+                  "type": "docker/image",
+                  "version": "7.2.7-alpine"
+                },
+                "matchArtifact": {
+                  "customKind": false,
+                  "metadata": {},
+                  "name": "golden/app",
+                  "type": "docker/image"
+                }
+              }
+            ],
+            "key": "resolved_expected"
+          },
+          {
+            "value": [
+              "app-prior",
+              "app-image"
+            ],
+            "key": "expected_ids"
+          }
+        ]
+      },
+      "outputs": {
+        "trigger_artifacts": [
+          {
+            "customKind": false,
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-artifacts/raw/commit/e10a35bfd1a55a693897c1d67d3071516e4c9ea8/manifests/app.yaml",
+            "metadata": {},
+            "name": "manifests/app.yaml",
+            "artifactAccount": "no-auth-http-account",
+            "type": "http/file",
+            "version": "e10a35bfd1a55a693897c1d67d3071516e4c9ea8"
+          },
+          {
+            "customKind": false,
+            "reference": "docker.io/library/redis:7.2.7-alpine",
+            "metadata": {},
+            "name": "golden/app",
+            "type": "docker/image",
+            "version": "7.2.7-alpine"
+          }
+        ],
+        "expected_ids": [
+          "app-prior",
+          "app-image"
+        ],
+        "resolved_expected": [
+          {
+            "usePriorArtifact": true,
+            "useDefaultArtifact": false,
+            "id": "app-prior",
+            "boundArtifact": {
+              "customKind": false,
+              "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-artifacts/raw/commit/e10a35bfd1a55a693897c1d67d3071516e4c9ea8/manifests/app.yaml",
+              "metadata": {},
+              "name": "manifests/app.yaml",
+              "artifactAccount": "no-auth-http-account",
+              "type": "http/file",
+              "version": "e10a35bfd1a55a693897c1d67d3071516e4c9ea8"
+            },
+            "matchArtifact": {
+              "customKind": false,
+              "metadata": {},
+              "name": "manifests/app.yaml",
+              "artifactAccount": "no-auth-http-account",
+              "type": "http/file"
+            }
+          },
+          {
+            "usePriorArtifact": true,
+            "useDefaultArtifact": false,
+            "id": "app-image",
+            "boundArtifact": {
+              "customKind": false,
+              "reference": "docker.io/library/redis:7.2.7-alpine",
+              "metadata": {},
+              "name": "golden/app",
+              "type": "docker/image",
+              "version": "7.2.7-alpine"
+            },
+            "matchArtifact": {
+              "customKind": false,
+              "metadata": {},
+              "name": "golden/app",
+              "type": "docker/image"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1795100316030,
+          "endTime": 1795100316523,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1795100302579,
+  "endTime": 1795100316951,
+  "status": "SUCCEEDED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [
+      {
+        "customKind": false,
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-artifacts/raw/commit/e10a35bfd1a55a693897c1d67d3071516e4c9ea8/manifests/app.yaml",
+        "metadata": {},
+        "name": "manifests/app.yaml",
+        "artifactAccount": "no-auth-http-account",
+        "type": "http/file",
+        "version": "e10a35bfd1a55a693897c1d67d3071516e4c9ea8"
+      },
+      {
+        "customKind": false,
+        "reference": "docker.io/library/redis:7.2.7-alpine",
+        "metadata": {},
+        "name": "golden/app",
+        "type": "docker/image",
+        "version": "7.2.7-alpine"
+      }
+    ],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [
+      {
+        "usePriorArtifact": true,
+        "useDefaultArtifact": false,
+        "id": "app-prior",
+        "boundArtifact": {
+          "customKind": false,
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-artifacts/raw/commit/e10a35bfd1a55a693897c1d67d3071516e4c9ea8/manifests/app.yaml",
+          "metadata": {},
+          "name": "manifests/app.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "e10a35bfd1a55a693897c1d67d3071516e4c9ea8"
+        },
+        "matchArtifact": {
+          "customKind": false,
+          "metadata": {},
+          "name": "manifests/app.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file"
+        }
+      },
+      {
+        "usePriorArtifact": true,
+        "useDefaultArtifact": false,
+        "id": "app-image",
+        "boundArtifact": {
+          "customKind": false,
+          "reference": "docker.io/library/redis:7.2.7-alpine",
+          "metadata": {},
+          "name": "golden/app",
+          "type": "docker/image",
+          "version": "7.2.7-alpine"
+        },
+        "matchArtifact": {
+          "customKind": false,
+          "metadata": {},
+          "name": "golden/app",
+          "type": "docker/image"
+        }
+      }
+    ],
+    "expectedArtifacts": [
+      {
+        "usePriorArtifact": true,
+        "useDefaultArtifact": false,
+        "id": "app-prior",
+        "boundArtifact": {
+          "customKind": false,
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-artifacts/raw/commit/e10a35bfd1a55a693897c1d67d3071516e4c9ea8/manifests/app.yaml",
+          "metadata": {},
+          "name": "manifests/app.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "e10a35bfd1a55a693897c1d67d3071516e4c9ea8"
+        },
+        "matchArtifact": {
+          "customKind": false,
+          "metadata": {},
+          "name": "manifests/app.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file"
+        }
+      },
+      {
+        "usePriorArtifact": true,
+        "useDefaultArtifact": false,
+        "id": "app-image",
+        "boundArtifact": {
+          "customKind": false,
+          "reference": "docker.io/library/redis:7.2.7-alpine",
+          "metadata": {},
+          "name": "golden/app",
+          "type": "docker/image",
+          "version": "7.2.7-alpine"
+        },
+        "matchArtifact": {
+          "customKind": false,
+          "metadata": {},
+          "name": "golden/app",
+          "type": "docker/image"
+        }
+      }
+    ]
+  },
+  "pipelineConfigId": "4c0b7fd2-f8d8-42df-8e12-02c12787ed0d",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

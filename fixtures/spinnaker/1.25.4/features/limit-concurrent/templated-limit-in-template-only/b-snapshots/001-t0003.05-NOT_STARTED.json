@@ -1,0 +1,69 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T59SYHHWHW4Q5W8M7E02WC",
+  "application": "cqtpl2",
+  "name": "hold-tpl2",
+  "buildTime": 1795100567506,
+  "canceled": false,
+  "limitConcurrent": true,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T59SYJH4BEXAZ7PAT6JVEE",
+      "refId": "1",
+      "type": "manualJudgment",
+      "name": "Hold",
+      "status": "NOT_STARTED",
+      "context": {
+        "judgmentInputs": [],
+        "instructions": "golden capture hold",
+        "failPipeline": true,
+        "notifications": []
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M7T59SYJKTJ6H2MEFBSGQKKC",
+      "refId": "2",
+      "type": "wait",
+      "name": "After",
+      "status": "NOT_STARTED",
+      "context": {
+        "waitTime": 1,
+        "notifications": []
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "status": "NOT_STARTED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "445b449c-d50f-4866-aa59-2dcc5bca220b",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

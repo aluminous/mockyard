@@ -1,0 +1,11 @@
+{
+  "artifactsCommit": "e2f657e662bb7a77c64da18197d9987c2c5e9465",
+  "artifactsUrl": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-artifacts/raw/commit/e2f657e662bb7a77c64da18197d9987c2c5e9465/manifests/app.yaml",
+  "manifest": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: golden-art-cm\n  namespace: golden-art\ndata:\n  source: ARTIFACT_SOURCE\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: golden-art-app\n  namespace: golden-art\nspec:\n  replicas: 1\n  selector:\n    matchLabels: {app: golden-art-app}\n  template:\n    metadata:\n      labels: {app: golden-art-app}\n    spec:\n      containers:\n        - name: app\n          image: golden/app\n          imagePullPolicy: IfNotPresent\n",
+  "kustomizeCommit": "c0c5bf7cbe04bcd018ee74aa6eba569c3c274f58",
+  "kustomizeFiles": {
+    "kustomize/base/kustomization.yaml": "apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n  - deployment.yaml\n  - configmap.yaml\n",
+    "kustomize/base/deployment.yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: golden-baked\nspec:\n  replicas: 1\n  selector:\n    matchLabels: {app: golden-baked}\n  template:\n    metadata:\n      labels: {app: golden-baked}\n    spec:\n      containers:\n        - name: web\n          image: docker.io/library/python:3.12-alpine\n          imagePullPolicy: IfNotPresent\n          command: [\"python\", \"-m\", \"http.server\", \"8080\"]\n          envFrom:\n            - configMapRef: {name: golden-baked-cfg}\n",
+    "kustomize/base/configmap.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: golden-baked-cfg\ndata:\n  greeting: base\n"
+  }
+}

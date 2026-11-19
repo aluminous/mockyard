@@ -1,0 +1,192 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-19T14:57:51.894+00:00",
+  "elapsedMs": 1374.7,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:53460"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "1333"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "art-default",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "deployManifest",
+          "name": "Deploy by id",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "moniker": {
+            "app": "refapp"
+          },
+          "skipExpressionEvaluation": false,
+          "trafficManagement": {
+            "enabled": false,
+            "options": {
+              "enableTraffic": false,
+              "services": []
+            }
+          },
+          "source": "artifact",
+          "manifests": [],
+          "manifestArtifactId": "app-default"
+        },
+        {
+          "refId": "9",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "evaluateVariables",
+          "name": "Read artifacts",
+          "variables": [
+            {
+              "key": "trigger_artifacts",
+              "value": "${trigger.artifacts}"
+            },
+            {
+              "key": "resolved_expected",
+              "value": "${trigger.resolvedExpectedArtifacts}"
+            },
+            {
+              "key": "expected_ids",
+              "value": "${trigger.expectedArtifacts.![id]}"
+            }
+          ]
+        }
+      ],
+      "expectedArtifacts": [
+        {
+          "id": "app-default",
+          "displayName": "app-default",
+          "matchArtifact": {
+            "type": "http/file",
+            "name": "manifests/app.yaml",
+            "artifactAccount": "no-auth-http-account"
+          },
+          "useDefaultArtifact": true,
+          "usePriorArtifact": false,
+          "defaultArtifact": {
+            "type": "embedded/base64",
+            "name": "default.yaml",
+            "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+            "artifactAccount": "embedded-artifact"
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "f671c278-d685-47c6-9997-b61e1bc38c42"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Thu, 19 Nov 2026 14:57:52 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

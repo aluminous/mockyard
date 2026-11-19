@@ -1,0 +1,75 @@
+{
+  "application": "refapp",
+  "name": "to-deploy",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Deploy never ready",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "text",
+      "manifests": [
+        {
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "metadata": {
+            "name": "golden-never-ready",
+            "namespace": "golden-to"
+          },
+          "spec": {
+            "replicas": 1,
+            "selector": {
+              "matchLabels": {
+                "app": "golden-never-ready"
+              }
+            },
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app": "golden-never-ready"
+                }
+              },
+              "spec": {
+                "containers": [
+                  {
+                    "name": "app",
+                    "image": "docker.io/library/redis:7.2.7-alpine",
+                    "imagePullPolicy": "IfNotPresent",
+                    "readinessProbe": {
+                      "exec": {
+                        "command": [
+                          "false"
+                        ]
+                      },
+                      "periodSeconds": 2
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "overrideTimeout": true,
+      "stageTimeoutMs": 45000
+    }
+  ]
+}

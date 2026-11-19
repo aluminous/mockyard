@@ -1,0 +1,74 @@
+{
+  "application": "refapp",
+  "name": "art-default",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Deploy by id",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "artifact",
+      "manifests": [],
+      "manifestArtifactId": "app-default"
+    },
+    {
+      "refId": "9",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "evaluateVariables",
+      "name": "Read artifacts",
+      "variables": [
+        {
+          "key": "trigger_artifacts",
+          "value": "${trigger.artifacts}"
+        },
+        {
+          "key": "resolved_expected",
+          "value": "${trigger.resolvedExpectedArtifacts}"
+        },
+        {
+          "key": "expected_ids",
+          "value": "${trigger.expectedArtifacts.![id]}"
+        }
+      ]
+    }
+  ],
+  "expectedArtifacts": [
+    {
+      "id": "app-default",
+      "displayName": "app-default",
+      "matchArtifact": {
+        "type": "http/file",
+        "name": "manifests/app.yaml",
+        "artifactAccount": "no-auth-http-account"
+      },
+      "useDefaultArtifact": true,
+      "usePriorArtifact": false,
+      "defaultArtifact": {
+        "type": "embedded/base64",
+        "name": "default.yaml",
+        "reference": "YXBpVmVyc2lvbjogdjEKa2luZDogQ29uZmlnTWFwCm1ldGFkYXRhOgogIG5hbWU6IGdvbGRlbi1hcnQtY20KICBuYW1lc3BhY2U6IGdvbGRlbi1hcnQKZGF0YToKICBzb3VyY2U6IGRlZmF1bHQtYXJ0aWZhY3QK",
+        "artifactAccount": "embedded-artifact"
+      }
+    }
+  ]
+}

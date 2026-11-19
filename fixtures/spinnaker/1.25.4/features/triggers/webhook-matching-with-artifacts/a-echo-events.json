@@ -1,0 +1,2833 @@
+{
+ "_note": "slimmed by pocs/golden/slim.py: bodyText -> bodyTextLength/bodyTextSha256; content.execution -> summary + executionSha256 (see slim.py docstring). Raw: pocs/golden/out/raw/<path>.gz; session-2 compact rule: only /echo/plain/ kept (counts per endpoint in deliveriesPerEndpoint), execution.stages -> stageCount + stagesSha256",
+ "note": "raw requests received by the sink from Echo's rest.endpoints, arrival order",
+ "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+ "requests": [
+  {
+   "seq": 1845,
+   "receivedAt": 1795100338.418236,
+   "receivedAtIso": "2026-11-19T14:58:58.418+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "5680"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 5680,
+   "bodyTextSha256": "fb0e2f7d2d1ed4a72946498edd7b71d0b52374516c8f63a36449f9380bb49d09",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100338385",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "variables": [
+       {
+        "value": "webhook",
+        "key": "trigger_type"
+       },
+       {
+        "value": "golden-hook",
+        "key": "trigger_source"
+       },
+       {
+        "value": "prod",
+        "key": "trigger_payload_env"
+       },
+       {
+        "value": "r-hook-1",
+        "key": "release"
+       },
+       {
+        "value": [
+         "manifests/hook-cm.yaml"
+        ],
+        "key": "artifact_names"
+       }
+      ]
+     },
+     "startTime": 1795100338258,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5ECBWQFXNTBKWFMJ0",
+     "isSynthetic": false,
+     "name": "Read trigger",
+     "taskName": "evaluateVariables.evaluateVariables",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "af311b53d506790ffb4590c1c207f30d44dac20a040afd77547863204d483c9a"
+     },
+     "executionSha256": "1a5b54187e87792b232255fa80d0235251e6c928630063265155c9c5545be7cb"
+    },
+    "eventId": "6bf342c6-8991-4a30-b8fd-0fb107a9d867"
+   }
+  },
+  {
+   "seq": 1846,
+   "receivedAt": 1795100338.4195378,
+   "receivedAtIso": "2026-11-19T14:58:58.419+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "5610"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 5610,
+   "bodyTextSha256": "ccce6cea3abc10bea831a69f21dc6a303b83e8c9287dabae6a33ea47b1337645",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1795100338336",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "variables": [
+       {
+        "value": "webhook",
+        "key": "trigger_type"
+       },
+       {
+        "value": "golden-hook",
+        "key": "trigger_source"
+       },
+       {
+        "value": "prod",
+        "key": "trigger_payload_env"
+       },
+       {
+        "value": "r-hook-1",
+        "key": "release"
+       },
+       {
+        "value": [
+         "manifests/hook-cm.yaml"
+        ],
+        "key": "artifact_names"
+       }
+      ]
+     },
+     "startTime": 1795100338258,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5ECBWQFXNTBKWFMJ0",
+     "isSynthetic": false,
+     "name": "Read trigger",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "af311b53d506790ffb4590c1c207f30d44dac20a040afd77547863204d483c9a"
+     },
+     "executionSha256": "c084ac490e502dabc11b0eab7e4aca176e8b3512c3f0193f8d3bc94c04135fb9"
+    },
+    "eventId": "a43e1190-b844-442d-b359-5f5d54539597"
+   }
+  },
+  {
+   "seq": 1853,
+   "receivedAt": 1795100339.2894418,
+   "receivedAtIso": "2026-11-19T14:58:59.289+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "5855"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 5855,
+   "bodyTextSha256": "d274778fc293ca8be37b3767198f85d75c627919fe26bd93f56a20f8ae55773e",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100339135",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "variables": [
+       {
+        "value": "webhook",
+        "key": "trigger_type"
+       },
+       {
+        "value": "golden-hook",
+        "key": "trigger_source"
+       },
+       {
+        "value": "prod",
+        "key": "trigger_payload_env"
+       },
+       {
+        "value": "r-hook-1",
+        "key": "release"
+       },
+       {
+        "value": [
+         "manifests/hook-cm.yaml"
+        ],
+        "key": "artifact_names"
+       }
+      ]
+     },
+     "startTime": 1795100338258,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5ECBWQFXNTBKWFMJ0",
+     "isSynthetic": false,
+     "name": "Read trigger",
+     "taskName": "evaluateVariables.evaluateVariables",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "af311b53d506790ffb4590c1c207f30d44dac20a040afd77547863204d483c9a"
+     },
+     "executionSha256": "09bcf01c0fea2e7cc0bb12bdd2a45c94f88c5cd8565d3b87aa5a18de362bb550"
+    },
+    "eventId": "f12184bd-e8a9-49d4-8409-04a53ab0d14e"
+   }
+  },
+  {
+   "seq": 1854,
+   "receivedAt": 1795100339.307298,
+   "receivedAtIso": "2026-11-19T14:58:59.307+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "7932"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 7932,
+   "bodyTextSha256": "5ffe2cf5d06354b1414c6a6e58c230e6e403e09d704790cc331cb8b106b91411",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1795100338864",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "manifestArtifactId": "hook-cm",
+      "cloudProvider": "kubernetes",
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "moniker": {
+       "app": "trigapp"
+      },
+      "source": "artifact",
+      "account": "target-a",
+      "skipExpressionEvaluation": false
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "1a85a5655a4a10cea47c03b97ac765aa6b3cb55ff5c365143b95a25a85f9dd62"
+    },
+    "eventId": "7001f8b9-abb5-4189-8e67-f120bc75073c"
+   }
+  },
+  {
+   "seq": 1855,
+   "receivedAt": 1795100339.3097968,
+   "receivedAtIso": "2026-11-19T14:58:59.309+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "5857"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 5857,
+   "bodyTextSha256": "3bd2047c984eb4a997ab41f3bd1ceb523e2bce11cfe40eff30f4da5229697cc5",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1795100339152",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "variables": [
+       {
+        "value": "webhook",
+        "key": "trigger_type"
+       },
+       {
+        "value": "golden-hook",
+        "key": "trigger_source"
+       },
+       {
+        "value": "prod",
+        "key": "trigger_payload_env"
+       },
+       {
+        "value": "r-hook-1",
+        "key": "release"
+       },
+       {
+        "value": [
+         "manifests/hook-cm.yaml"
+        ],
+        "key": "artifact_names"
+       }
+      ]
+     },
+     "startTime": 1795100338258,
+     "endTime": 1795100338574,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5ECBWQFXNTBKWFMJ0",
+     "isSynthetic": false,
+     "name": "Read trigger",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "80926a411c5cbc437976c7713726cba07b081067ce74ce3dc4c259fd2cf7c441"
+     },
+     "executionSha256": "9affbc68b48e6bfd04c49737f2ef7d263947fe7c2ae7daf7244ecfbf59f1f834"
+    },
+    "eventId": "0f116e61-a182-4a39-9f4a-a604d65209ed"
+   }
+  },
+  {
+   "seq": 1856,
+   "receivedAt": 1795100339.3130531,
+   "receivedAtIso": "2026-11-19T14:58:59.313+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4978"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4978,
+   "bodyTextSha256": "12fb2e7b0fd22cfc49c48a3596fc04f11e716cb6081aae057c02acba1920137f",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:pipeline:starting",
+     "created": "1795100339119",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "db1c8101a1155aae5a2417731603cf242527441387deeb2158e441a8d7af4d70"
+     },
+     "executionSha256": "17b1b9ccc0f876c7534ddfebad4e992e2746ac88149de0f392addcbe3fe28d26"
+    },
+    "eventId": "ce9481ff-74c3-42d0-8dfc-4a047949dc22"
+   }
+  },
+  {
+   "seq": 1861,
+   "receivedAt": 1795100339.3827496,
+   "receivedAtIso": "2026-11-19T14:58:59.382+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "8009"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 8009,
+   "bodyTextSha256": "99065573fa49fc4ff66fedd79ce3a2859884a85b6f470983a6cf505563a0a599",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100339326",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "manifestArtifactId": "hook-cm",
+      "cloudProvider": "kubernetes",
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "moniker": {
+       "app": "trigapp"
+      },
+      "source": "artifact",
+      "account": "target-a",
+      "skipExpressionEvaluation": false
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.resolveDeploySourceManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "76fe823f518afab9fdb11f16540432ed978d304d2e027cb4ed605cb952c69bff"
+    },
+    "eventId": "5ecc47da-b03b-4c98-8ac7-b27720ed6f63"
+   }
+  },
+  {
+   "seq": 1866,
+   "receivedAt": 1795100339.4199607,
+   "receivedAtIso": "2026-11-19T14:58:59.419+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "9651"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 9651,
+   "bodyTextSha256": "0412ea264f87d6bbaa984731a7afb94abf339048b304d26c345a27e6c14065fd",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100339312",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "manifestArtifactId": "hook-cm",
+      "optionalArtifacts": [
+       {
+        "customKind": false,
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+        "metadata": {},
+        "name": "manifests/hook-cm.yaml",
+        "artifactAccount": "no-auth-http-account",
+        "type": "http/file",
+        "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+       }
+      ],
+      "cloudProvider": "kubernetes",
+      "manifests": [
+       {
+        "metadata": {
+         "name": "golden-hook-cm",
+         "namespace": "golden-trig"
+        },
+        "apiVersion": "v1",
+        "data": {
+         "source": "webhook-artifact"
+        },
+        "kind": "ConfigMap"
+       }
+      ],
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "moniker": {
+       "app": "trigapp"
+      },
+      "source": "artifact",
+      "account": "target-a",
+      "skipExpressionEvaluation": false,
+      "requiredArtifacts": []
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.resolveDeploySourceManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "91d17d7ee2e524f9d472ea71daa0bff7300c599c3de3d7846f5697c75e8a70e6"
+    },
+    "eventId": "17090aa1-0db0-42e9-a6c8-abc173b548f6"
+   }
+  },
+  {
+   "seq": 1877,
+   "receivedAt": 1795100339.7509758,
+   "receivedAtIso": "2026-11-19T14:58:59.750+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "9660"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 9660,
+   "bodyTextSha256": "572bca42765859ca5f406b6b2a3d9da8c58de8204f009a23d2c3d423179dfde9",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100339707",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "manifestArtifactId": "hook-cm",
+      "optionalArtifacts": [
+       {
+        "customKind": false,
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+        "metadata": {},
+        "name": "manifests/hook-cm.yaml",
+        "artifactAccount": "no-auth-http-account",
+        "type": "http/file",
+        "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+       }
+      ],
+      "cloudProvider": "kubernetes",
+      "manifests": [
+       {
+        "metadata": {
+         "name": "golden-hook-cm",
+         "namespace": "golden-trig"
+        },
+        "apiVersion": "v1",
+        "data": {
+         "source": "webhook-artifact"
+        },
+        "kind": "ConfigMap"
+       }
+      ],
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "moniker": {
+       "app": "trigapp"
+      },
+      "source": "artifact",
+      "account": "target-a",
+      "skipExpressionEvaluation": false,
+      "requiredArtifacts": []
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.deployManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "e3a515e54abc441a65c3e342b9819b5f70cef96964b6eeeb758e128e45e5754e"
+    },
+    "eventId": "d32da624-8012-4f9a-8722-8dccb6536136"
+   }
+  },
+  {
+   "seq": 1881,
+   "receivedAt": 1795100341.913826,
+   "receivedAtIso": "2026-11-19T14:59:01.913+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "9940"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 9940,
+   "bodyTextSha256": "c4ee27ce310a3c460c04c3f802c961fe98874d7bd0a63ac7a34f59c1a6fecea6",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100341895",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "deploy.account.name": "target-a",
+      "moniker": {
+       "app": "trigapp"
+      },
+      "source": "artifact",
+      "manifestArtifactId": "hook-cm",
+      "optionalArtifacts": [
+       {
+        "customKind": false,
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+        "metadata": {},
+        "name": "manifests/hook-cm.yaml",
+        "artifactAccount": "no-auth-http-account",
+        "type": "http/file",
+        "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+       }
+      ],
+      "cloudProvider": "kubernetes",
+      "kato.result.expected": true,
+      "manifests": [
+       {
+        "metadata": {
+         "name": "golden-hook-cm",
+         "namespace": "golden-trig"
+        },
+        "apiVersion": "v1",
+        "data": {
+         "source": "webhook-artifact"
+        },
+        "kind": "ConfigMap"
+       }
+      ],
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "kato.last.task.id": {
+       "id": "56fab91f-7c09-42f9-89fb-e9cf238d8bc6"
+      },
+      "account": "target-a",
+      "skipExpressionEvaluation": false,
+      "requiredArtifacts": []
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.deployManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "44fde6f39f4af4e2dc28ff8adca6261501941d9a2fa2b4dbf04da23bd4e24b00"
+    },
+    "eventId": "a8437b3b-3475-4013-a2cf-4efea2947581"
+   }
+  },
+  {
+   "seq": 1885,
+   "receivedAt": 1795100342.067236,
+   "receivedAtIso": "2026-11-19T14:59:02.067+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "9961"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 9961,
+   "bodyTextSha256": "fd7f57f996ee8c1d39e1facaeba549f7b23b14c55b48b7eb7a093e79a69e24bf",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100342049",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "deploy.account.name": "target-a",
+      "moniker": {
+       "app": "trigapp"
+      },
+      "source": "artifact",
+      "manifestArtifactId": "hook-cm",
+      "optionalArtifacts": [
+       {
+        "customKind": false,
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+        "metadata": {},
+        "name": "manifests/hook-cm.yaml",
+        "artifactAccount": "no-auth-http-account",
+        "type": "http/file",
+        "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+       }
+      ],
+      "cloudProvider": "kubernetes",
+      "kato.result.expected": true,
+      "manifests": [
+       {
+        "metadata": {
+         "name": "golden-hook-cm",
+         "namespace": "golden-trig"
+        },
+        "apiVersion": "v1",
+        "data": {
+         "source": "webhook-artifact"
+        },
+        "kind": "ConfigMap"
+       }
+      ],
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "kato.last.task.id": {
+       "id": "56fab91f-7c09-42f9-89fb-e9cf238d8bc6"
+      },
+      "account": "target-a",
+      "skipExpressionEvaluation": false,
+      "requiredArtifacts": []
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.monitorDeploy",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "7a14d0083749e415a67cc108dcf5b5a2808f21a3584cc0c3de968a733b93a0df"
+    },
+    "eventId": "62947c0b-0d21-434c-b2fb-5106ab47df00"
+   }
+  },
+  {
+   "seq": 1981,
+   "receivedAt": 1795100353.1716337,
+   "receivedAtIso": "2026-11-19T14:59:13.171+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "18163"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 18163,
+   "bodyTextSha256": "d5b0a72449afe622597ad7268799b2b2247172023d9fba1c210667131147864c",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100353107",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "704d22f180145bd378541f4f93ec8ce3ad9797545b1e1eda367384323994fbbf"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.monitorDeploy",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "878b6c0a3d58631df9e92fe218e1bc32be418057d5b047bfd6f3900658c934c4"
+    },
+    "eventId": "5bd540b8-d5a6-4628-b37e-cf7bf0c2a249"
+   }
+  },
+  {
+   "seq": 1987,
+   "receivedAt": 1795100353.277669,
+   "receivedAtIso": "2026-11-19T14:59:13.277+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "18186"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 18186,
+   "bodyTextSha256": "0c25761171c971a7c2cd8577f63ec76a826fc36d0b5917ed27a1da9f79c3cff2",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100353215",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "704d22f180145bd378541f4f93ec8ce3ad9797545b1e1eda367384323994fbbf"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "96e4bd96a5f9ea66a8a48005544b2ea5606d7a8115a8d4815338ba93872fab1b"
+    },
+    "eventId": "de9d70af-3f79-4ee5-90c4-72fb0efc2301"
+   }
+  },
+  {
+   "seq": 2005,
+   "receivedAt": 1795100353.455481,
+   "receivedAtIso": "2026-11-19T14:59:13.455+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "26171"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 26171,
+   "bodyTextSha256": "4de6f935ec36185593d335a568780a59188fa85bfc9e2bae555a86578646bc19",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100353393",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "d0269674444a2b08508d7a9b54abbd72fac84ff08e4dac166fc1a28acaebb127"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "5c95af78ea3229e1bf621be1ed0c5445e01396c0131783b58a19d8617c2ea0e6"
+    },
+    "eventId": "9c251b71-3924-409a-a286-204e569084ed"
+   }
+  },
+  {
+   "seq": 2016,
+   "receivedAt": 1795100353.7185292,
+   "receivedAtIso": "2026-11-19T14:59:13.718+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "26205"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 26205,
+   "bodyTextSha256": "6e236b668de4c94dec36df97a9ee70c98468f3e7e66559a7f3de3aadab0ec773",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100353590",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "d0269674444a2b08508d7a9b54abbd72fac84ff08e4dac166fc1a28acaebb127"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.waitForManifestToStabilize",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "601a632dbc1d34fb43bd9b5a99c496572245412667fb64a2f40e6afbd0a169e9"
+    },
+    "eventId": "4e6031bd-2782-4934-8857-bf435dfefa33"
+   }
+  },
+  {
+   "seq": 2049,
+   "receivedAt": 1795100356.1199756,
+   "receivedAtIso": "2026-11-19T14:59:16.119+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "26489"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 26489,
+   "bodyTextSha256": "d6c3ef01cb5a25829f1cc1392b02e83c87f29b844a76d1ce94e34185332a1481",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100356069",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "8f16d8c31897d81f6768aabd6eaa11bfcee3951e8ea326556730c4becadc16a8"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.waitForManifestToStabilize",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "c6b64630378452a5d31ce6c3c03b50e43f3e94e2cd2fdad4b661e0721adf3212"
+    },
+    "eventId": "ef774b1f-95ab-4996-8f87-ddcb9b263380"
+   }
+  },
+  {
+   "seq": 2050,
+   "receivedAt": 1795100356.129933,
+   "receivedAtIso": "2026-11-19T14:59:16.129+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "26501"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 26501,
+   "bodyTextSha256": "1d9d4dca9b56a0756ff83ac0e9e1cb410dfb5833d0310aad91c2b311a487d2ce",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100356104",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "8f16d8c31897d81f6768aabd6eaa11bfcee3951e8ea326556730c4becadc16a8"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.cleanupArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "bbb890364d069d3635cf0a60c9ff7c5401ca67c9f3e19bf665cc233a7318294d"
+    },
+    "eventId": "ebf1f704-d324-46cc-8655-86fa607746cd"
+   }
+  },
+  {
+   "seq": 2057,
+   "receivedAt": 1795100356.5187035,
+   "receivedAtIso": "2026-11-19T14:59:16.518+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "26529"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 26529,
+   "bodyTextSha256": "620ccb16b0f46393f77b94f6ffd7a809a014518aa1bda5331ce71c523d23e965",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100356474",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "914b40ccca8344d18983ee7ba083d03035d3c7856b1d75a8de3672a87f805114"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.cleanupArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "acb37d94bdb38dcf677e70dc8ad2d667f1e532189a335dd30c395c0fcb5d1f51"
+    },
+    "eventId": "408dbf7d-e9a2-4b27-836f-8cb4036781c0"
+   }
+  },
+  {
+   "seq": 2059,
+   "receivedAt": 1795100356.5747778,
+   "receivedAtIso": "2026-11-19T14:59:16.574+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "26549"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 26549,
+   "bodyTextSha256": "e5d7684ab22e72d31c1c401cff9bc12c5a2222ac7251dcb782cc1835bdb1b222",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100356537",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "914b40ccca8344d18983ee7ba083d03035d3c7856b1d75a8de3672a87f805114"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.monitorCleanup",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "e35dc1ed05b0e0d7fa524838846b6cf95cefe45981c5f25536e5685b1be7f755"
+    },
+    "eventId": "36d1e0fd-1416-46c7-ba9b-f426c3854d67"
+   }
+  },
+  {
+   "seq": 2065,
+   "receivedAt": 1795100356.9522545,
+   "receivedAtIso": "2026-11-19T14:59:16.952+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "27435"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 27435,
+   "bodyTextSha256": "4d8280bd01d9f0d90aa7fe5a8d608735d65562335a2b696ba039066d21072b20",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100356796",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "2e7922f5fcf8375f044f4db70426647be8d2e6c3e1da83d9831b9f9ace64ee40"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.monitorCleanup",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "ba3e5b740f1549dd40f171cdd9e8b82f4efca27833ff113922bf2910aa461d92"
+    },
+    "eventId": "3f2deaab-82fc-4f16-b027-cc6153c8d12a"
+   }
+  },
+  {
+   "seq": 2066,
+   "receivedAt": 1795100356.9573572,
+   "receivedAtIso": "2026-11-19T14:59:16.957+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "27457"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 27457,
+   "bodyTextSha256": "57670d5499588f753ce424e3dd14f542159cbd5428dac0578aa4ec40b3563836",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100356900",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "2e7922f5fcf8375f044f4db70426647be8d2e6c3e1da83d9831b9f9ace64ee40"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "7b64c0064186f39dd2c526880ba8e3a93ed5791a50fcb2322751a8b78bf83b9f"
+    },
+    "eventId": "91cee643-3a17-458a-a7f5-d921f3a3b6bc"
+   }
+  },
+  {
+   "seq": 2078,
+   "receivedAt": 1795100357.3682504,
+   "receivedAtIso": "2026-11-19T14:59:17.368+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "27483"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 27483,
+   "bodyTextSha256": "4ab0c473918bb4df18e0a239945054249f139975b3c27300025768f4172717c2",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100357225",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "2e7922f5fcf8375f044f4db70426647be8d2e6c3e1da83d9831b9f9ace64ee40"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "0caf1a6f6ff30c3964e9ee6f6d213de27687065ce684c8ccad5882eeb27972c2"
+    },
+    "eventId": "e8e3cd35-a5a3-4319-9fa7-13a61c21a507"
+   }
+  },
+  {
+   "seq": 2079,
+   "receivedAt": 1795100357.3983898,
+   "receivedAtIso": "2026-11-19T14:59:17.398+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "27512"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 27512,
+   "bodyTextSha256": "061b2f1343b139a36759e3881ae8848dca40909df7dbecf9a4afdb5656e6ab3e",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100357290",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "2e7922f5fcf8375f044f4db70426647be8d2e6c3e1da83d9831b9f9ace64ee40"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.bindProducedArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "50d45bf9045d285e8c0cbcfe8693adfd6bed7a18fc580f7c491c3be79f40ef61"
+    },
+    "eventId": "792983d5-59f2-41b2-a0dc-e6681af3aaa3"
+   }
+  },
+  {
+   "seq": 2083,
+   "receivedAt": 1795100357.4627118,
+   "receivedAtIso": "2026-11-19T14:59:17.462+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "27538"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 27538,
+   "bodyTextSha256": "f7a878d473a1950f6f4c05ab717736a8c110b9ef768a35b2e2a9e3d6272a8672",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100357424",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "2e7922f5fcf8375f044f4db70426647be8d2e6c3e1da83d9831b9f9ace64ee40"
+     },
+     "startTime": 1795100338726,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "taskName": "deployManifest.bindProducedArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "ec247f809e4c7fcab7a3528872f8e6ddb40fb62a395b62d8368a843e7b9960f4"
+     },
+     "executionSha256": "07144f618d953bc278deb1512a8587b3aab23d73880b361513be7d497bfa45a7"
+    },
+    "eventId": "2123ae16-eef7-4946-8c33-96a5a9617914"
+   }
+  },
+  {
+   "seq": 2089,
+   "receivedAt": 1795100357.5701187,
+   "receivedAtIso": "2026-11-19T14:59:17.570+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "27539"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 27539,
+   "bodyTextSha256": "befa34f0ccdf1981d49da8b46f9768e9654e1c8382b29bd90bd39badbad66234",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1795100357485",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifestArtifactId",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "2e7922f5fcf8375f044f4db70426647be8d2e6c3e1da83d9831b9f9ace64ee40"
+     },
+     "startTime": 1795100338726,
+     "endTime": 1795100357414,
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "stageId": "01M7T52ST5QTGN8EFXTSTPEZ57",
+     "isSynthetic": false,
+     "name": "Deploy hook artifact",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "RUNNING",
+      "startTime": 1795100338186,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "4c18ed2d160daf59a72291a0c985c4316a9709d72f3fb43034ed6dd4d11af5b2"
+     },
+     "executionSha256": "26f2d87dba0fa4fc22c4c67654fca8781f8abae8a9dabd6f54139a650042267a"
+    },
+    "eventId": "883ac742-ea89-43ed-933d-f9fc7f588a52"
+   }
+  },
+  {
+   "seq": 2097,
+   "receivedAt": 1795100358.235418,
+   "receivedAtIso": "2026-11-19T14:59:18.235+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "19166"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 19166,
+   "bodyTextSha256": "ea6c04f3ebcce66dcb0e01d76221eaa3adafc9b3577057c890ad47a6951e1467",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:pipeline:complete",
+     "created": "1795100358213",
+     "application": "trigapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "executionId": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+      "application": "trigapp",
+      "name": "hook-target",
+      "status": "SUCCEEDED",
+      "startTime": 1795100338186,
+      "endTime": 1795100357449,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "release": "r-hook-1"
+       }
+      },
+      "stageCount": 2,
+      "stagesSha256": "4c18ed2d160daf59a72291a0c985c4316a9709d72f3fb43034ed6dd4d11af5b2"
+     },
+     "executionSha256": "94c1a6ea0c0c62b62b5368a45cfd8226658b9df61db31988efc51945843d6b91"
+    },
+    "eventId": "398b17c8-a511-4715-9b46-e857ae880120"
+   }
+  }
+ ],
+ "deliveriesPerEndpoint": {
+  "/echo/plain/": 26,
+  "/echo/wrap/": 26,
+  "/echo/flatten/": 26,
+  "/echo/toggle/": 26
+ }
+}

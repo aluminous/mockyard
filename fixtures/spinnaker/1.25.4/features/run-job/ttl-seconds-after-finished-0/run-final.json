@@ -1,0 +1,842 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T57468065N89YFW006RH2G",
+  "application": "refapp",
+  "name": "job-ttl",
+  "buildTime": 1795100479688,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T57468NTE3GBYZ3Q0YM2JM",
+      "refId": "1",
+      "type": "runJobManifest",
+      "name": "Run job",
+      "startTime": 1795100479902,
+      "endTime": 1795100516320,
+      "status": "TERMINAL",
+      "context": {
+        "exception": {
+          "exceptionType": "RetrofitError",
+          "shouldRetry": false,
+          "details": {
+            "responseBody": "{\"error\":\"Not Found\",\"message\":\"Job not found (account: target-a, location: golden-job, id: job golden-job-ttl)\",\"status\":404,\"timestamp\":\"2026-11-19T15:01:55.694+00:00\"}",
+            "kind": "HTTP",
+            "error": "Not Found",
+            "errors": [
+              "Job not found (account: target-a, location: golden-job, id: job golden-job-ttl)"
+            ],
+            "url": "http://spin-clouddriver.spinnaker.svc.cluster.local:7002/applications/refapp/jobs/target-a/golden-job/job%20golden-job-ttl",
+            "status": 404
+          },
+          "operation": "waitOnJobCompletion",
+          "timestamp": 1795100516215
+        },
+        "notification.type": "runjob",
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-job-ttl",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-job-ttl",
+            "location": "golden-job",
+            "type": "kubernetes/job",
+            "version": ""
+          }
+        ],
+        "propertyFile": "main",
+        "credentials": "target-a",
+        "consumeArtifactSource": "propertyFile",
+        "source": "text",
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": false,
+        "alias": "runJob",
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "0cca282b-5368-42d4-910e-2eb0af91939f"
+        },
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-job-ttl",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-job-ttl",
+            "location": "golden-job",
+            "type": "kubernetes/job",
+            "version": ""
+          }
+        ],
+        "manifest": {
+          "metadata": {
+            "name": "golden-job-ttl",
+            "namespace": "golden-job",
+            "labels": {
+              "golden": "run-job"
+            }
+          },
+          "apiVersion": "batch/v1",
+          "kind": "Job",
+          "spec": {
+            "template": {
+              "metadata": {
+                "labels": {
+                  "golden": "run-job"
+                }
+              },
+              "spec": {
+                "containers": [
+                  {
+                    "image": "docker.io/library/redis:7.2.7-alpine",
+                    "imagePullPolicy": "IfNotPresent",
+                    "name": "main",
+                    "command": [
+                      "sh",
+                      "-c",
+                      "echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue; echo 'SPINNAKER_CONFIG_JSON={\"nested\": {\"a\": 1}, \"list\": [1, 2]}'; echo done"
+                    ]
+                  }
+                ],
+                "restartPolicy": "Never"
+              }
+            },
+            "backoffLimit": 0,
+            "ttlSecondsAfterFinished": 0
+          }
+        },
+        "kato.task.terminalRetryCount": 0,
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-job": [
+            "job golden-job-ttl"
+          ]
+        },
+        "application": "refapp",
+        "outputs.boundArtifacts": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "golden-job-ttl",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-job-ttl",
+                    "location": "golden-job",
+                    "type": "kubernetes/job",
+                    "version": ""
+                  }
+                ],
+                "deployedNamesByLocation": {
+                  "golden-job": [
+                    "job golden-job-ttl"
+                  ]
+                },
+                "manifests": [
+                  {
+                    "metadata": {
+                      "generation": 1.0,
+                      "uid": "c85668b9-e5e0-4fc1-bfca-4edf0bfcc5e8",
+                      "managedFields": [
+                        {
+                          "apiVersion": "batch/v1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:strategy.spinnaker.io/recreate": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:golden": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:spec": {
+                              "f:completions": {},
+                              "f:template": {
+                                "f:metadata": {
+                                  "f:annotations": {
+                                    "f:artifact.spinnaker.io/version": {},
+                                    "f:artifact.spinnaker.io/name": {},
+                                    "f:moniker.spinnaker.io/cluster": {},
+                                    "f:artifact.spinnaker.io/type": {},
+                                    "f:moniker.spinnaker.io/application": {},
+                                    "f:artifact.spinnaker.io/location": {},
+                                    ".": {}
+                                  },
+                                  "f:labels": {
+                                    "f:app.kubernetes.io/name": {},
+                                    ".": {},
+                                    "f:golden": {},
+                                    "f:app.kubernetes.io/managed-by": {}
+                                  }
+                                },
+                                "f:spec": {
+                                  "f:securityContext": {},
+                                  "f:restartPolicy": {},
+                                  "f:schedulerName": {},
+                                  "f:containers": {
+                                    "k:{\"name\":\"main\"}": {
+                                      "f:imagePullPolicy": {},
+                                      "f:terminationMessagePath": {},
+                                      "f:terminationMessagePolicy": {},
+                                      "f:image": {},
+                                      "f:command": {},
+                                      "f:name": {},
+                                      ".": {},
+                                      "f:resources": {}
+                                    }
+                                  },
+                                  "f:dnsPolicy": {},
+                                  "f:terminationGracePeriodSeconds": {}
+                                }
+                              },
+                              "f:backoffLimit": {},
+                              "f:parallelism": {},
+                              "f:completionMode": {},
+                              "f:ttlSecondsAfterFinished": {},
+                              "f:podReplacementPolicy": {},
+                              "f:suspend": {},
+                              "f:manualSelector": {}
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-19T15:01:22Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "2531",
+                      "creationTimestamp": "2026-11-19T15:01:22Z",
+                      "name": "golden-job-ttl",
+                      "namespace": "golden-job",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-job-ttl",
+                        "artifact.spinnaker.io/location": "golden-job",
+                        "strategy.spinnaker.io/recreate": "true",
+                        "artifact.spinnaker.io/type": "kubernetes/job",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"batch/v1\",\"kind\":\"Job\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-job\",\"artifact.spinnaker.io/name\":\"golden-job-ttl\",\"artifact.spinnaker.io/type\":\"kubernetes/job\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"job golden-job-ttl\",\"strategy.spinnaker.io/recreate\":\"true\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"golden\":\"run-job\"},\"name\":\"golden-job-ttl\",\"namespace\":\"golden-job\"},\"spec\":{\"backoffLimit\":0,\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-job\",\"artifact.spinnaker.io/name\":\"golden-job-ttl\",\"artifact.spinnaker.io/type\":\"kubernetes/job\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"job golden-job-ttl\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"golden\":\"run-job\"}},\"spec\":{\"containers\":[{\"command\":[\"sh\",\"-c\",\"echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue; echo 'SPINNAKER_CONFIG_JSON={\\\"nested\\\": {\\\"a\\\": 1}, \\\"list\\\": [1, 2]}'; echo done\"],\"image\":\"docker.io/library/redis:7.2.7-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"main\"}],\"restartPolicy\":\"Never\"}},\"ttlSecondsAfterFinished\":0}}\n",
+                        "moniker.spinnaker.io/cluster": "job golden-job-ttl",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp",
+                        "golden": "run-job"
+                      }
+                    },
+                    "apiVersion": "batch/v1",
+                    "kind": "Job",
+                    "spec": {
+                      "suspend": false,
+                      "template": {
+                        "metadata": {
+                          "annotations": {
+                            "artifact.spinnaker.io/version": "",
+                            "artifact.spinnaker.io/name": "golden-job-ttl",
+                            "artifact.spinnaker.io/location": "golden-job",
+                            "artifact.spinnaker.io/type": "kubernetes/job",
+                            "moniker.spinnaker.io/cluster": "job golden-job-ttl",
+                            "moniker.spinnaker.io/application": "refapp"
+                          },
+                          "labels": {
+                            "app.kubernetes.io/managed-by": "spinnaker",
+                            "job-name": "golden-job-ttl",
+                            "app.kubernetes.io/name": "refapp",
+                            "golden": "run-job",
+                            "batch.kubernetes.io/controller-uid": "c85668b9-e5e0-4fc1-bfca-4edf0bfcc5e8",
+                            "batch.kubernetes.io/job-name": "golden-job-ttl",
+                            "controller-uid": "c85668b9-e5e0-4fc1-bfca-4edf0bfcc5e8"
+                          }
+                        },
+                        "spec": {
+                          "dnsPolicy": "ClusterFirst",
+                          "terminationGracePeriodSeconds": 30.0,
+                          "containers": [
+                            {
+                              "image": "docker.io/library/redis:7.2.7-alpine",
+                              "imagePullPolicy": "IfNotPresent",
+                              "terminationMessagePolicy": "File",
+                              "terminationMessagePath": "/dev/termination-log",
+                              "name": "main",
+                              "resources": {},
+                              "command": [
+                                "sh",
+                                "-c",
+                                "echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue; echo 'SPINNAKER_CONFIG_JSON={\"nested\": {\"a\": 1}, \"list\": [1, 2]}'; echo done"
+                              ]
+                            }
+                          ],
+                          "securityContext": {},
+                          "restartPolicy": "Never",
+                          "schedulerName": "default-scheduler"
+                        }
+                      },
+                      "podReplacementPolicy": "TerminatingOrFailed",
+                      "backoffLimit": 0.0,
+                      "manualSelector": false,
+                      "parallelism": 1.0,
+                      "completions": 1.0,
+                      "completionMode": "NonIndexed",
+                      "selector": {
+                        "matchLabels": {
+                          "batch.kubernetes.io/controller-uid": "c85668b9-e5e0-4fc1-bfca-4edf0bfcc5e8"
+                        }
+                      },
+                      "ttlSecondsAfterFinished": 0.0
+                    },
+                    "status": {}
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-job": [
+                    "job golden-job-ttl"
+                  ]
+                },
+                "boundArtifacts": []
+              }
+            ],
+            "id": "0cca282b-5368-42d4-910e-2eb0af91939f",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesRunJobOperation"
+              },
+              {
+                "phase": "RUN_KUBERNETES_JOB",
+                "status": "Running Kubernetes job..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in job golden-job-ttl from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for job..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: job golden-job-ttl"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for job..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest job golden-job-ttl with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in job golden-job-ttl from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest job golden-job-ttl to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "deploy.jobs": {
+          "golden-job": [
+            "job golden-job-ttl"
+          ]
+        },
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "c85668b9-e5e0-4fc1-bfca-4edf0bfcc5e8",
+              "managedFields": [
+                {
+                  "apiVersion": "batch/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:strategy.spinnaker.io/recreate": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:golden": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:completions": {},
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:golden": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          }
+                        },
+                        "f:spec": {
+                          "f:securityContext": {},
+                          "f:restartPolicy": {},
+                          "f:schedulerName": {},
+                          "f:containers": {
+                            "k:{\"name\":\"main\"}": {
+                              "f:imagePullPolicy": {},
+                              "f:terminationMessagePath": {},
+                              "f:terminationMessagePolicy": {},
+                              "f:image": {},
+                              "f:command": {},
+                              "f:name": {},
+                              ".": {},
+                              "f:resources": {}
+                            }
+                          },
+                          "f:dnsPolicy": {},
+                          "f:terminationGracePeriodSeconds": {}
+                        }
+                      },
+                      "f:backoffLimit": {},
+                      "f:parallelism": {},
+                      "f:completionMode": {},
+                      "f:ttlSecondsAfterFinished": {},
+                      "f:podReplacementPolicy": {},
+                      "f:suspend": {},
+                      "f:manualSelector": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T15:01:22Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2531",
+              "creationTimestamp": "2026-11-19T15:01:22Z",
+              "name": "golden-job-ttl",
+              "namespace": "golden-job",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-job-ttl",
+                "artifact.spinnaker.io/location": "golden-job",
+                "strategy.spinnaker.io/recreate": "true",
+                "artifact.spinnaker.io/type": "kubernetes/job",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"batch/v1\",\"kind\":\"Job\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-job\",\"artifact.spinnaker.io/name\":\"golden-job-ttl\",\"artifact.spinnaker.io/type\":\"kubernetes/job\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"job golden-job-ttl\",\"strategy.spinnaker.io/recreate\":\"true\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"golden\":\"run-job\"},\"name\":\"golden-job-ttl\",\"namespace\":\"golden-job\"},\"spec\":{\"backoffLimit\":0,\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-job\",\"artifact.spinnaker.io/name\":\"golden-job-ttl\",\"artifact.spinnaker.io/type\":\"kubernetes/job\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"job golden-job-ttl\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"golden\":\"run-job\"}},\"spec\":{\"containers\":[{\"command\":[\"sh\",\"-c\",\"echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue; echo 'SPINNAKER_CONFIG_JSON={\\\"nested\\\": {\\\"a\\\": 1}, \\\"list\\\": [1, 2]}'; echo done\"],\"image\":\"docker.io/library/redis:7.2.7-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"main\"}],\"restartPolicy\":\"Never\"}},\"ttlSecondsAfterFinished\":0}}\n",
+                "moniker.spinnaker.io/cluster": "job golden-job-ttl",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "golden": "run-job"
+              }
+            },
+            "apiVersion": "batch/v1",
+            "kind": "Job",
+            "spec": {
+              "suspend": false,
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-job-ttl",
+                    "artifact.spinnaker.io/location": "golden-job",
+                    "artifact.spinnaker.io/type": "kubernetes/job",
+                    "moniker.spinnaker.io/cluster": "job golden-job-ttl",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "job-name": "golden-job-ttl",
+                    "app.kubernetes.io/name": "refapp",
+                    "golden": "run-job",
+                    "batch.kubernetes.io/controller-uid": "c85668b9-e5e0-4fc1-bfca-4edf0bfcc5e8",
+                    "batch.kubernetes.io/job-name": "golden-job-ttl",
+                    "controller-uid": "c85668b9-e5e0-4fc1-bfca-4edf0bfcc5e8"
+                  }
+                },
+                "spec": {
+                  "dnsPolicy": "ClusterFirst",
+                  "terminationGracePeriodSeconds": 30.0,
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "terminationMessagePolicy": "File",
+                      "terminationMessagePath": "/dev/termination-log",
+                      "name": "main",
+                      "resources": {},
+                      "command": [
+                        "sh",
+                        "-c",
+                        "echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue; echo 'SPINNAKER_CONFIG_JSON={\"nested\": {\"a\": 1}, \"list\": [1, 2]}'; echo done"
+                      ]
+                    }
+                  ],
+                  "securityContext": {},
+                  "restartPolicy": "Never",
+                  "schedulerName": "default-scheduler"
+                }
+              },
+              "podReplacementPolicy": "TerminatingOrFailed",
+              "backoffLimit": 0.0,
+              "manualSelector": false,
+              "parallelism": 1.0,
+              "completions": 1.0,
+              "completionMode": "NonIndexed",
+              "selector": {
+                "matchLabels": {
+                  "batch.kubernetes.io/controller-uid": "c85668b9-e5e0-4fc1-bfca-4edf0bfcc5e8"
+                }
+              },
+              "ttlSecondsAfterFinished": 0.0
+            },
+            "status": {}
+          }
+        ],
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "kato.task.lastStatus": "SUCCEEDED"
+      },
+      "outputs": {
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/job",
+            "customKind": false,
+            "name": "golden-job-ttl",
+            "version": "",
+            "location": "golden-job",
+            "reference": "golden-job-ttl",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-job": [
+            "job golden-job-ttl"
+          ]
+        },
+        "outputs.boundArtifacts": [],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "c85668b9-e5e0-4fc1-bfca-4edf0bfcc5e8",
+              "managedFields": [
+                {
+                  "apiVersion": "batch/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:strategy.spinnaker.io/recreate": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:golden": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:completions": {},
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:golden": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          }
+                        },
+                        "f:spec": {
+                          "f:securityContext": {},
+                          "f:restartPolicy": {},
+                          "f:schedulerName": {},
+                          "f:containers": {
+                            "k:{\"name\":\"main\"}": {
+                              "f:imagePullPolicy": {},
+                              "f:terminationMessagePath": {},
+                              "f:terminationMessagePolicy": {},
+                              "f:image": {},
+                              "f:command": {},
+                              "f:name": {},
+                              ".": {},
+                              "f:resources": {}
+                            }
+                          },
+                          "f:dnsPolicy": {},
+                          "f:terminationGracePeriodSeconds": {}
+                        }
+                      },
+                      "f:backoffLimit": {},
+                      "f:parallelism": {},
+                      "f:completionMode": {},
+                      "f:ttlSecondsAfterFinished": {},
+                      "f:podReplacementPolicy": {},
+                      "f:suspend": {},
+                      "f:manualSelector": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T15:01:22Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2531",
+              "creationTimestamp": "2026-11-19T15:01:22Z",
+              "name": "golden-job-ttl",
+              "namespace": "golden-job",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-job-ttl",
+                "artifact.spinnaker.io/location": "golden-job",
+                "strategy.spinnaker.io/recreate": "true",
+                "artifact.spinnaker.io/type": "kubernetes/job",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"batch/v1\",\"kind\":\"Job\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-job\",\"artifact.spinnaker.io/name\":\"golden-job-ttl\",\"artifact.spinnaker.io/type\":\"kubernetes/job\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"job golden-job-ttl\",\"strategy.spinnaker.io/recreate\":\"true\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"golden\":\"run-job\"},\"name\":\"golden-job-ttl\",\"namespace\":\"golden-job\"},\"spec\":{\"backoffLimit\":0,\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-job\",\"artifact.spinnaker.io/name\":\"golden-job-ttl\",\"artifact.spinnaker.io/type\":\"kubernetes/job\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"job golden-job-ttl\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\",\"golden\":\"run-job\"}},\"spec\":{\"containers\":[{\"command\":[\"sh\",\"-c\",\"echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue; echo 'SPINNAKER_CONFIG_JSON={\\\"nested\\\": {\\\"a\\\": 1}, \\\"list\\\": [1, 2]}'; echo done\"],\"image\":\"docker.io/library/redis:7.2.7-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"main\"}],\"restartPolicy\":\"Never\"}},\"ttlSecondsAfterFinished\":0}}\n",
+                "moniker.spinnaker.io/cluster": "job golden-job-ttl",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp",
+                "golden": "run-job"
+              }
+            },
+            "apiVersion": "batch/v1",
+            "kind": "Job",
+            "spec": {
+              "suspend": false,
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-job-ttl",
+                    "artifact.spinnaker.io/location": "golden-job",
+                    "artifact.spinnaker.io/type": "kubernetes/job",
+                    "moniker.spinnaker.io/cluster": "job golden-job-ttl",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "job-name": "golden-job-ttl",
+                    "app.kubernetes.io/name": "refapp",
+                    "golden": "run-job",
+                    "batch.kubernetes.io/controller-uid": "c85668b9-e5e0-4fc1-bfca-4edf0bfcc5e8",
+                    "batch.kubernetes.io/job-name": "golden-job-ttl",
+                    "controller-uid": "c85668b9-e5e0-4fc1-bfca-4edf0bfcc5e8"
+                  }
+                },
+                "spec": {
+                  "dnsPolicy": "ClusterFirst",
+                  "terminationGracePeriodSeconds": 30.0,
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "terminationMessagePolicy": "File",
+                      "terminationMessagePath": "/dev/termination-log",
+                      "name": "main",
+                      "resources": {},
+                      "command": [
+                        "sh",
+                        "-c",
+                        "echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue; echo 'SPINNAKER_CONFIG_JSON={\"nested\": {\"a\": 1}, \"list\": [1, 2]}'; echo done"
+                      ]
+                    }
+                  ],
+                  "securityContext": {},
+                  "restartPolicy": "Never",
+                  "schedulerName": "default-scheduler"
+                }
+              },
+              "podReplacementPolicy": "TerminatingOrFailed",
+              "backoffLimit": 0.0,
+              "manualSelector": false,
+              "parallelism": 1.0,
+              "completions": 1.0,
+              "completionMode": "NonIndexed",
+              "selector": {
+                "matchLabels": {
+                  "batch.kubernetes.io/controller-uid": "c85668b9-e5e0-4fc1-bfca-4edf0bfcc5e8"
+                }
+              },
+              "ttlSecondsAfterFinished": 0.0
+            },
+            "status": {}
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/job",
+            "customKind": false,
+            "name": "golden-job-ttl",
+            "version": "",
+            "location": "golden-job",
+            "reference": "golden-job-ttl",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.job.RunJobTask",
+          "name": "runJob",
+          "startTime": 1795100479990,
+          "endTime": 1795100480387,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.job.MonitorJobTask",
+          "name": "monitorDeploy",
+          "startTime": 1795100480439,
+          "endTime": 1795100485680,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1795100485733,
+          "endTime": 1795100485845,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.job.WaitOnJobCompletion",
+          "name": "waitOnJobCompletion",
+          "startTime": 1795100485896,
+          "endTime": 1795100516266,
+          "status": "TERMINAL",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1795100479840,
+  "endTime": 1795100516380,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "2063018a-a738-4907-b6ea-3fcd467d7647",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

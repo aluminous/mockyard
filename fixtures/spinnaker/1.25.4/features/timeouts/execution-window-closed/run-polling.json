@@ -1,0 +1,87 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 2 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M7T5ARZQN2XA4E1MBKJ6PDAC",
+  "intervalSeconds": 1.0,
+  "totalPolls": 2,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-19T15:03:44.489+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1<1",
+          "name": "restrictExecutionDuringTimeWindow",
+          "type": "restrictExecutionDuringTimeWindow",
+          "status": "RUNNING",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M7T5AS3K7HQJ5GGCA6R2APVK",
+          "parentStageId": "01M7T5ARZR44BJ91PPAEPHTQFA",
+          "tasks": [
+            [
+              "suspendExecutionDuringTimeWindow",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "1",
+          "name": "Windowed wait",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T5ARZR44BJ91PPAEPHTQFA",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.004,
+      "at": "2026-11-19T15:03:45.653+00:00",
+      "http": 200,
+      "status": "CANCELED",
+      "stages": [
+        {
+          "refId": "1<1",
+          "name": "restrictExecutionDuringTimeWindow",
+          "type": "restrictExecutionDuringTimeWindow",
+          "status": "CANCELED",
+          "syntheticStageOwner": "STAGE_BEFORE",
+          "id": "01M7T5AS3K7HQJ5GGCA6R2APVK",
+          "parentStageId": "01M7T5ARZR44BJ91PPAEPHTQFA",
+          "tasks": [
+            [
+              "suspendExecutionDuringTimeWindow",
+              "CANCELED"
+            ]
+          ]
+        },
+        {
+          "refId": "1",
+          "name": "Windowed wait",
+          "type": "wait",
+          "status": "CANCELED",
+          "syntheticStageOwner": null,
+          "id": "01M7T5ARZR44BJ91PPAEPHTQFA",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-11-19T15:02:47.470+00:00",
+  "elapsedMs": 1054.7,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:54253"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ],
+      [
+        "content-length",
+        "1470"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "refapp",
+      "name": "job-ok",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "runJobManifest",
+          "name": "Run job",
+          "account": "target-a",
+          "cloudProvider": "kubernetes",
+          "source": "text",
+          "manifest": {
+            "apiVersion": "batch/v1",
+            "kind": "Job",
+            "metadata": {
+              "namespace": "golden-job",
+              "name": "golden-job-ok",
+              "labels": {
+                "golden": "run-job"
+              }
+            },
+            "spec": {
+              "backoffLimit": 0,
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "golden": "run-job"
+                  }
+                },
+                "spec": {
+                  "restartPolicy": "Never",
+                  "containers": [
+                    {
+                      "name": "main",
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "command": [
+                        "sh",
+                        "-c",
+                        "echo starting; echo SPINNAKER_PROPERTY_RELEASE=r-job-1; echo SPINNAKER_PROPERTY_COLOR=blue; echo 'SPINNAKER_CONFIG_JSON={\"nested\": {\"a\": 1}, \"list\": [1, 2]}'; echo done"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "application": "refapp",
+          "credentials": "target-a",
+          "alias": "runJob",
+          "consumeArtifactSource": "propertyFile",
+          "propertyFile": "main"
+        },
+        {
+          "refId": "2",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "evaluateVariables",
+          "name": "Read job output",
+          "variables": [
+            {
+              "key": "pfc",
+              "value": "${#stage('Run job').context.propertyFileContents}"
+            },
+            {
+              "key": "release_ctx",
+              "value": "${#stage('Run job').context.RELEASE}"
+            },
+            {
+              "key": "release_bare",
+              "value": "${RELEASE}"
+            },
+            {
+              "key": "nested",
+              "value": "${#stage('Run job').context.nested}"
+            },
+            {
+              "key": "job_status",
+              "value": "${#stage('Run job').context.jobStatus}"
+            }
+          ]
+        }
+      ],
+      "id": "6b24f140-74e7-4d41-8f86-f63e4edf520f"
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "d8f157dd-d17f-447c-82a5-a941dcd5e2a1"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Thu, 19 Nov 2026 15:02:48 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

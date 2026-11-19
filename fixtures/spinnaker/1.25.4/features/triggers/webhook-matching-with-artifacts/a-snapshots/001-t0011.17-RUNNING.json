@@ -1,0 +1,354 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+  "application": "trigapp",
+  "name": "hook-target",
+  "buildTime": 1795100337990,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T52ST5ECBWQFXNTBKWFMJ0",
+      "refId": "1",
+      "type": "evaluateVariables",
+      "name": "Read trigger",
+      "startTime": 1795100338258,
+      "endTime": 1795100338574,
+      "status": "SUCCEEDED",
+      "context": {
+        "variables": [
+          {
+            "value": "webhook",
+            "key": "trigger_type"
+          },
+          {
+            "value": "golden-hook",
+            "key": "trigger_source"
+          },
+          {
+            "value": "prod",
+            "key": "trigger_payload_env"
+          },
+          {
+            "value": "r-hook-1",
+            "key": "release"
+          },
+          {
+            "value": [
+              "manifests/hook-cm.yaml"
+            ],
+            "key": "artifact_names"
+          }
+        ]
+      },
+      "outputs": {
+        "trigger_payload_env": "prod",
+        "artifact_names": [
+          "manifests/hook-cm.yaml"
+        ],
+        "release": "r-hook-1",
+        "trigger_type": "webhook",
+        "trigger_source": "golden-hook"
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1795100338291,
+          "endTime": 1795100338508,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M7T52ST5QTGN8EFXTSTPEZ57",
+      "refId": "2",
+      "type": "deployManifest",
+      "name": "Deploy hook artifact",
+      "startTime": 1795100338726,
+      "status": "RUNNING",
+      "context": {
+        "manifestArtifactId": "hook-cm",
+        "optionalArtifacts": [
+          {
+            "customKind": false,
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+            "metadata": {},
+            "name": "manifests/hook-cm.yaml",
+            "artifactAccount": "no-auth-http-account",
+            "type": "http/file",
+            "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+          }
+        ],
+        "cloudProvider": "kubernetes",
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-hook-cm",
+              "namespace": "golden-trig"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "webhook-artifact"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "trigapp"
+        },
+        "source": "artifact",
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "requiredArtifacts": []
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-hook-cm",
+              "namespace": "golden-trig"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "webhook-artifact"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [
+          {
+            "type": "http/file",
+            "customKind": false,
+            "name": "manifests/hook-cm.yaml",
+            "version": "2c9326d5c149d502a17a6a65876eaae498a4854b",
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+            "metadata": {},
+            "artifactAccount": "no-auth-http-account"
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1795100338827,
+          "endTime": 1795100339235,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1795100339293,
+          "status": "RUNNING",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1795100338186,
+  "status": "RUNNING",
+  "authentication": {
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "webhook",
+    "user": "[anonymous]",
+    "parameters": {
+      "release": "r-hook-1"
+    },
+    "artifacts": [
+      {
+        "customKind": false,
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+        "metadata": {},
+        "name": "manifests/hook-cm.yaml",
+        "artifactAccount": "no-auth-http-account",
+        "type": "http/file",
+        "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+      }
+    ],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [
+      {
+        "usePriorArtifact": false,
+        "useDefaultArtifact": false,
+        "id": "hook-cm",
+        "boundArtifact": {
+          "customKind": false,
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+          "metadata": {},
+          "name": "manifests/hook-cm.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+        },
+        "matchArtifact": {
+          "customKind": false,
+          "metadata": {},
+          "name": "manifests/hook-cm.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file"
+        }
+      }
+    ],
+    "expectedArtifacts": [
+      {
+        "usePriorArtifact": false,
+        "useDefaultArtifact": false,
+        "id": "hook-cm",
+        "boundArtifact": {
+          "customKind": false,
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+          "metadata": {},
+          "name": "manifests/hook-cm.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+        },
+        "matchArtifact": {
+          "customKind": false,
+          "metadata": {},
+          "name": "manifests/hook-cm.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file"
+        }
+      }
+    ],
+    "eventId": "a4a7c28b-6243-40ba-a746-a07eaeaf227f",
+    "payloadConstraints": {
+      "env": "prod"
+    },
+    "source": "golden-hook",
+    "enabled": true,
+    "payload": {
+      "note": "golden",
+      "env": "prod",
+      "parameters": {
+        "release": "r-hook-1"
+      },
+      "artifacts": [
+        {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+          "name": "manifests/hook-cm.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+        }
+      ]
+    },
+    "id": "7e6fb3b2-deed-3b37-9e1f-817f151adb8e",
+    "expectedArtifactIds": [
+      "hook-cm"
+    ],
+    "preferred": false
+  },
+  "pipelineConfigId": "71f188bc-784d-4bb8-acfd-1a9062a29636",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

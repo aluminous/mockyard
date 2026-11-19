@@ -1,0 +1,720 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T52ST1Q9A1Z37TVET7F4Z7",
+  "application": "trigapp",
+  "name": "hook-target",
+  "buildTime": 1795100337990,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T52ST5ECBWQFXNTBKWFMJ0",
+      "refId": "1",
+      "type": "evaluateVariables",
+      "name": "Read trigger",
+      "startTime": 1795100338258,
+      "endTime": 1795100338574,
+      "status": "SUCCEEDED",
+      "context": {
+        "variables": [
+          {
+            "value": "webhook",
+            "key": "trigger_type"
+          },
+          {
+            "value": "golden-hook",
+            "key": "trigger_source"
+          },
+          {
+            "value": "prod",
+            "key": "trigger_payload_env"
+          },
+          {
+            "value": "r-hook-1",
+            "key": "release"
+          },
+          {
+            "value": [
+              "manifests/hook-cm.yaml"
+            ],
+            "key": "artifact_names"
+          }
+        ]
+      },
+      "outputs": {
+        "trigger_payload_env": "prod",
+        "artifact_names": [
+          "manifests/hook-cm.yaml"
+        ],
+        "release": "r-hook-1",
+        "trigger_type": "webhook",
+        "trigger_source": "golden-hook"
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+          "name": "evaluateVariables",
+          "startTime": 1795100338291,
+          "endTime": 1795100338508,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M7T52ST5QTGN8EFXTSTPEZ57",
+      "refId": "2",
+      "type": "deployManifest",
+      "name": "Deploy hook artifact",
+      "startTime": 1795100338726,
+      "status": "RUNNING",
+      "context": {
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-hook-cm-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-hook-cm",
+            "location": "golden-trig",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "moniker": {
+          "app": "trigapp"
+        },
+        "source": "artifact",
+        "kato.task.firstNotFoundRetry": -1,
+        "manifestArtifactId": "hook-cm",
+        "outputs.manifestNamesByNamespace": {
+          "golden-trig": [
+            "configMap golden-hook-cm-v000"
+          ]
+        },
+        "optionalArtifacts": [
+          {
+            "customKind": false,
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+            "metadata": {},
+            "name": "manifests/hook-cm.yaml",
+            "artifactAccount": "no-auth-http-account",
+            "type": "http/file",
+            "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+          }
+        ],
+        "outputs.boundArtifacts": [],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": true,
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-hook-cm",
+              "namespace": "golden-trig"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "webhook-artifact"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "golden-hook-cm-v000",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-hook-cm",
+                    "location": "golden-trig",
+                    "type": "kubernetes/configMap",
+                    "version": "v000"
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "uid": "cf53236d-f389-4b00-b8c0-0bba715e5b96",
+                      "managedFields": [
+                        {
+                          "apiVersion": "v1",
+                          "fieldsV1": {
+                            "f:data": {
+                              ".": {},
+                              "f:source": {}
+                            },
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                "f:moniker.spinnaker.io/sequence": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-19T14:59:07Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "2060",
+                      "creationTimestamp": "2026-11-19T14:59:07Z",
+                      "name": "golden-hook-cm-v000",
+                      "namespace": "golden-trig",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "v000",
+                        "artifact.spinnaker.io/name": "golden-hook-cm",
+                        "artifact.spinnaker.io/location": "golden-trig",
+                        "artifact.spinnaker.io/type": "kubernetes/configMap",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"source\":\"webhook-artifact\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-trig\",\"artifact.spinnaker.io/name\":\"golden-hook-cm\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"trigapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-hook-cm\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"trigapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-hook-cm-v000\",\"namespace\":\"golden-trig\"}}\n",
+                        "moniker.spinnaker.io/cluster": "configMap golden-hook-cm",
+                        "moniker.spinnaker.io/sequence": "0",
+                        "moniker.spinnaker.io/application": "trigapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "trigapp",
+                        "moniker.spinnaker.io/sequence": "0"
+                      }
+                    },
+                    "apiVersion": "v1",
+                    "data": {
+                      "source": "webhook-artifact"
+                    },
+                    "kind": "ConfigMap"
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-trig": [
+                    "configMap golden-hook-cm-v000"
+                  ]
+                },
+                "boundArtifacts": []
+              }
+            ],
+            "id": "56fab91f-7c09-42f9-89fb-e9cf238d8bc6",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-hook-cm from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: configMap golden-hook-cm"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for configMap..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest configMap golden-hook-cm with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in configMap golden-hook-cm-v000 from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest configMap golden-hook-cm-v000 to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "cf53236d-f389-4b00-b8c0-0bba715e5b96",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:source": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T14:59:07Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2060",
+              "creationTimestamp": "2026-11-19T14:59:07Z",
+              "name": "golden-hook-cm-v000",
+              "namespace": "golden-trig",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "golden-hook-cm",
+                "artifact.spinnaker.io/location": "golden-trig",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"source\":\"webhook-artifact\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-trig\",\"artifact.spinnaker.io/name\":\"golden-hook-cm\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"trigapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-hook-cm\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"trigapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-hook-cm-v000\",\"namespace\":\"golden-trig\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-hook-cm",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "trigapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "trigapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "webhook-artifact"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "kato.last.task.id": {
+          "id": "56fab91f-7c09-42f9-89fb-e9cf238d8bc6"
+        },
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "requiredArtifacts": [],
+        "kato.task.lastStatus": "SUCCEEDED",
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-hook-cm-v000",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-hook-cm",
+            "location": "golden-trig",
+            "type": "kubernetes/configMap",
+            "version": "v000"
+          }
+        ]
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-hook-cm",
+              "namespace": "golden-trig"
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "webhook-artifact"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [
+          {
+            "type": "http/file",
+            "customKind": false,
+            "name": "manifests/hook-cm.yaml",
+            "version": "2c9326d5c149d502a17a6a65876eaae498a4854b",
+            "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+            "metadata": {},
+            "artifactAccount": "no-auth-http-account"
+          }
+        ],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-hook-cm",
+            "version": "v000",
+            "location": "golden-trig",
+            "reference": "golden-hook-cm-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-trig": [
+            "configMap golden-hook-cm-v000"
+          ]
+        },
+        "outputs.boundArtifacts": [],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "uid": "cf53236d-f389-4b00-b8c0-0bba715e5b96",
+              "managedFields": [
+                {
+                  "apiVersion": "v1",
+                  "fieldsV1": {
+                    "f:data": {
+                      ".": {},
+                      "f:source": {}
+                    },
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        "f:moniker.spinnaker.io/sequence": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T14:59:07Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2060",
+              "creationTimestamp": "2026-11-19T14:59:07Z",
+              "name": "golden-hook-cm-v000",
+              "namespace": "golden-trig",
+              "annotations": {
+                "artifact.spinnaker.io/version": "v000",
+                "artifact.spinnaker.io/name": "golden-hook-cm",
+                "artifact.spinnaker.io/location": "golden-trig",
+                "artifact.spinnaker.io/type": "kubernetes/configMap",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"source\":\"webhook-artifact\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-trig\",\"artifact.spinnaker.io/name\":\"golden-hook-cm\",\"artifact.spinnaker.io/type\":\"kubernetes/configMap\",\"artifact.spinnaker.io/version\":\"v000\",\"moniker.spinnaker.io/application\":\"trigapp\",\"moniker.spinnaker.io/cluster\":\"configMap golden-hook-cm\",\"moniker.spinnaker.io/sequence\":\"0\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"trigapp\",\"moniker.spinnaker.io/sequence\":\"0\"},\"name\":\"golden-hook-cm-v000\",\"namespace\":\"golden-trig\"}}\n",
+                "moniker.spinnaker.io/cluster": "configMap golden-hook-cm",
+                "moniker.spinnaker.io/sequence": "0",
+                "moniker.spinnaker.io/application": "trigapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "trigapp",
+                "moniker.spinnaker.io/sequence": "0"
+              }
+            },
+            "apiVersion": "v1",
+            "data": {
+              "source": "webhook-artifact"
+            },
+            "kind": "ConfigMap"
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/configMap",
+            "customKind": false,
+            "name": "golden-hook-cm",
+            "version": "v000",
+            "location": "golden-trig",
+            "reference": "golden-hook-cm-v000",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1795100338827,
+          "endTime": 1795100339235,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1795100339293,
+          "endTime": 1795100341741,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1795100341904,
+          "endTime": 1795100352999,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1795100353130,
+          "endTime": 1795100353300,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1795100353367,
+          "status": "RUNNING",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1795100338186,
+  "status": "RUNNING",
+  "authentication": {
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "webhook",
+    "user": "[anonymous]",
+    "parameters": {
+      "release": "r-hook-1"
+    },
+    "artifacts": [
+      {
+        "customKind": false,
+        "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+        "metadata": {},
+        "name": "manifests/hook-cm.yaml",
+        "artifactAccount": "no-auth-http-account",
+        "type": "http/file",
+        "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+      }
+    ],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [
+      {
+        "usePriorArtifact": false,
+        "useDefaultArtifact": false,
+        "id": "hook-cm",
+        "boundArtifact": {
+          "customKind": false,
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+          "metadata": {},
+          "name": "manifests/hook-cm.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+        },
+        "matchArtifact": {
+          "customKind": false,
+          "metadata": {},
+          "name": "manifests/hook-cm.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file"
+        }
+      }
+    ],
+    "expectedArtifacts": [
+      {
+        "usePriorArtifact": false,
+        "useDefaultArtifact": false,
+        "id": "hook-cm",
+        "boundArtifact": {
+          "customKind": false,
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+          "metadata": {},
+          "name": "manifests/hook-cm.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+        },
+        "matchArtifact": {
+          "customKind": false,
+          "metadata": {},
+          "name": "manifests/hook-cm.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file"
+        }
+      }
+    ],
+    "eventId": "a4a7c28b-6243-40ba-a746-a07eaeaf227f",
+    "payloadConstraints": {
+      "env": "prod"
+    },
+    "source": "golden-hook",
+    "enabled": true,
+    "payload": {
+      "note": "golden",
+      "env": "prod",
+      "parameters": {
+        "release": "r-hook-1"
+      },
+      "artifacts": [
+        {
+          "reference": "http://gitea.harness-system.svc.cluster.local:3000/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/manifests/hook-cm.yaml",
+          "name": "manifests/hook-cm.yaml",
+          "artifactAccount": "no-auth-http-account",
+          "type": "http/file",
+          "version": "2c9326d5c149d502a17a6a65876eaae498a4854b"
+        }
+      ]
+    },
+    "id": "7e6fb3b2-deed-3b37-9e1f-817f151adb8e",
+    "expectedArtifactIds": [
+      "hook-cm"
+    ],
+    "preferred": false
+  },
+  "pipelineConfigId": "71f188bc-784d-4bb8-acfd-1a9062a29636",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

@@ -148,7 +148,7 @@ def slim_request(r: dict) -> dict:
     return out
 
 
-COMPACT_PREFIXES = ("stages/",)
+COMPACT_PREFIXES = ("stages/", "features/")
 
 
 def compact_echo(data: dict) -> dict:

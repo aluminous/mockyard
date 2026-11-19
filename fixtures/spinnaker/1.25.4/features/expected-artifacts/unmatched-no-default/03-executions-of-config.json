@@ -1,0 +1,308 @@
+{
+  "note": "executions of this config after the rejected trigger",
+  "startedAt": "2026-11-19T15:06:21.968+00:00",
+  "elapsedMs": 451.0,
+  "request": {
+    "method": "GET",
+    "path": "/executions?pipelineConfigIds=74a882c2-8eec-4d6e-818d-6d5bbaadb913&limit=5",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:58674"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "adcdc84e-805f-4b33-b45c-b919d81ae738"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Thu, 19 Nov 2026 15:06:21 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": [
+      {
+        "type": "PIPELINE",
+        "id": "01M7T5G61E0KX9MZ0C7EGRAJGP",
+        "application": "refapp",
+        "name": "art-unmatched",
+        "buildTime": 1795100776495,
+        "canceled": true,
+        "canceledBy": "system",
+        "cancellationReason": "Failed on startup: Unmatched expected artifact ExpectedArtifact(matchArtifact=Artifact(type=http/file, customKind=false, name=manifests/app.yaml, version=null, location=null, reference=null, metadata={}, artifactAccount=no-auth-http-account, provenance=null, uuid=null), usePriorArtifact=false, useDefaultArtifact=false, defaultArtifact=null, id=app-missing, boundArtifact=null) could not be resolved.",
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M7T5G61E79ZRFRZKMJQ76KBQ",
+            "refId": "1",
+            "type": "deployManifest",
+            "name": "Deploy by id",
+            "status": "NOT_STARTED",
+            "context": {
+              "manifestArtifactId": "app-missing",
+              "cloudProvider": "kubernetes",
+              "manifests": [],
+              "trafficManagement": {
+                "options": {
+                  "enableTraffic": false,
+                  "services": []
+                },
+                "enabled": false
+              },
+              "moniker": {
+                "app": "refapp"
+              },
+              "source": "artifact",
+              "account": "target-a",
+              "skipExpressionEvaluation": false
+            },
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M7T5G61EP79607DN4B4KG7GM",
+            "refId": "9",
+            "type": "evaluateVariables",
+            "name": "Read artifacts",
+            "status": "NOT_STARTED",
+            "context": {
+              "variables": [
+                {
+                  "value": "${trigger.artifacts}",
+                  "key": "trigger_artifacts"
+                },
+                {
+                  "value": "${trigger.resolvedExpectedArtifacts}",
+                  "key": "resolved_expected"
+                },
+                {
+                  "value": "${trigger.expectedArtifacts.![id]}",
+                  "key": "expected_ids"
+                }
+              ]
+            },
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": []
+        },
+        "pipelineConfigId": "74a882c2-8eec-4d6e-818d-6d5bbaadb913",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01M7T53RKSKV1AQ7XSZVF2W0K7",
+        "application": "refapp",
+        "name": "art-unmatched",
+        "buildTime": 1795100369530,
+        "canceled": true,
+        "canceledBy": "system",
+        "cancellationReason": "Failed on startup: Unmatched expected artifact ExpectedArtifact(matchArtifact=Artifact(type=http/file, customKind=false, name=manifests/app.yaml, version=null, location=null, reference=null, metadata={}, artifactAccount=no-auth-http-account, provenance=null, uuid=null), usePriorArtifact=false, useDefaultArtifact=false, defaultArtifact=null, id=app-missing, boundArtifact=null) could not be resolved.",
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01M7T53RKT572GK9E78CNE1F5H",
+            "refId": "1",
+            "type": "deployManifest",
+            "name": "Deploy by id",
+            "status": "NOT_STARTED",
+            "context": {
+              "manifestArtifactId": "app-missing",
+              "cloudProvider": "kubernetes",
+              "manifests": [],
+              "trafficManagement": {
+                "options": {
+                  "enableTraffic": false,
+                  "services": []
+                },
+                "enabled": false
+              },
+              "moniker": {
+                "app": "refapp"
+              },
+              "source": "artifact",
+              "account": "target-a",
+              "skipExpressionEvaluation": false
+            },
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          },
+          {
+            "id": "01M7T53RKTW4X9CFW3Y42NJYW8",
+            "refId": "9",
+            "type": "evaluateVariables",
+            "name": "Read artifacts",
+            "status": "NOT_STARTED",
+            "context": {
+              "variables": [
+                {
+                  "value": "${trigger.artifacts}",
+                  "key": "trigger_artifacts"
+                },
+                {
+                  "value": "${trigger.resolvedExpectedArtifacts}",
+                  "key": "resolved_expected"
+                },
+                {
+                  "value": "${trigger.expectedArtifacts.![id]}",
+                  "key": "expected_ids"
+                }
+              ]
+            },
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": [
+              "1"
+            ]
+          }
+        ],
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {},
+          "artifacts": [],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": []
+        },
+        "pipelineConfigId": "74a882c2-8eec-4d6e-818d-6d5bbaadb913",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      }
+    ]
+  }
+}

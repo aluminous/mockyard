@@ -1,0 +1,154 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 32 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -snapshots/ and -final.json); t is seconds since the case's watcher started",
+  "executionId": "01M7T545A5PCDN5Q1TXMSWAXV8",
+  "intervalSeconds": 1.0,
+  "totalPolls": 32,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 4.205,
+      "at": "2026-11-19T14:59:43.151+00:00",
+      "http": 200,
+      "status": "NOT_STARTED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Hold",
+          "type": "manualJudgment",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T545A6Z1TNATWMRWGJPMR6",
+          "parentStageId": null,
+          "tasks": []
+        },
+        {
+          "refId": "2",
+          "name": "After",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T545A7FMJ2J7RC158HC9QV",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ],
+      "snapshot": 1
+    },
+    {
+      "pollIndex": 22,
+      "t": 26.939,
+      "at": "2026-11-19T15:00:05.885+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Hold",
+          "type": "manualJudgment",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T545A6Z1TNATWMRWGJPMR6",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "waitForJudgment",
+              "RUNNING"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After",
+          "type": "wait",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T545A7FMJ2J7RC158HC9QV",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ],
+      "snapshot": 2
+    },
+    {
+      "pollIndex": 30,
+      "t": 34.234,
+      "at": "2026-11-19T15:00:13.180+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Hold",
+          "type": "manualJudgment",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M7T545A6Z1TNATWMRWGJPMR6",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "waitForJudgment",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T545A7FMJ2J7RC158HC9QV",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        }
+      ],
+      "snapshot": 3
+    },
+    {
+      "pollIndex": 31,
+      "t": 35.246,
+      "at": "2026-11-19T15:00:14.192+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Hold",
+          "type": "manualJudgment",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M7T545A6Z1TNATWMRWGJPMR6",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "waitForJudgment",
+              "SUCCEEDED"
+            ]
+          ]
+        },
+        {
+          "refId": "2",
+          "name": "After",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M7T545A7FMJ2J7RC158HC9QV",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ],
+      "snapshot": 4
+    }
+  ]
+}

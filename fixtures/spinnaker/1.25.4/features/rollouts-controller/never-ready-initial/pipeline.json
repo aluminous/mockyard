@@ -1,0 +1,98 @@
+{
+  "application": "refapp",
+  "name": "ro-never-ready-initial",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "deployManifest",
+      "name": "Deploy rollout",
+      "account": "target-a",
+      "cloudProvider": "kubernetes",
+      "moniker": {
+        "app": "refapp"
+      },
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false,
+        "options": {
+          "enableTraffic": false,
+          "services": []
+        }
+      },
+      "source": "text",
+      "manifests": [
+        {
+          "apiVersion": "argoproj.io/v1alpha1",
+          "kind": "Rollout",
+          "metadata": {
+            "name": "golden-ro-bad",
+            "namespace": "golden-ro",
+            "annotations": {
+              "golden.example/revision": "bad-1"
+            }
+          },
+          "spec": {
+            "replicas": 2,
+            "revisionHistoryLimit": 3,
+            "selector": {
+              "matchLabels": {
+                "app": "golden-ro-bad"
+              }
+            },
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app": "golden-ro-bad"
+                }
+              },
+              "spec": {
+                "containers": [
+                  {
+                    "name": "app",
+                    "image": "docker.io/library/redis:7.2.7-alpine",
+                    "imagePullPolicy": "IfNotPresent",
+                    "env": [
+                      {
+                        "name": "REVISION",
+                        "value": "bad-1"
+                      }
+                    ],
+                    "readinessProbe": {
+                      "exec": {
+                        "command": [
+                          "false"
+                        ]
+                      },
+                      "periodSeconds": 2
+                    }
+                  }
+                ]
+              }
+            },
+            "strategy": {
+              "canary": {
+                "steps": [
+                  {
+                    "setWeight": 50
+                  },
+                  {
+                    "pause": {}
+                  }
+                ]
+              }
+            },
+            "progressDeadlineSeconds": 60
+          }
+        }
+      ],
+      "overrideTimeout": true,
+      "stageTimeoutMs": 240000
+    }
+  ]
+}

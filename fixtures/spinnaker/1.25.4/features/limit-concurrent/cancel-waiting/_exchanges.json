@@ -1,0 +1,160 @@
+{
+  "generated": "index of recorded Gate exchanges in this folder",
+  "exchanges": [
+    {
+      "file": "01-save-pipeline.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 200,
+      "note": "save pipeline config"
+    },
+    {
+      "file": "02-stored-config.json",
+      "method": "GET",
+      "path": "/applications/cqcw/pipelineConfigs/hold",
+      "status": 200,
+      "note": "config as stored by Front50"
+    },
+    {
+      "file": "03-trigger-a.json",
+      "method": "POST",
+      "path": "/pipelines/cqcw/hold",
+      "status": 202,
+      "note": "trigger execution a"
+    },
+    {
+      "file": "04-trigger-b.json",
+      "method": "POST",
+      "path": "/pipelines/cqcw/hold",
+      "status": 202,
+      "note": "trigger execution b"
+    },
+    {
+      "file": "05-b-waiting-app-executions.json",
+      "method": "GET",
+      "path": "/applications/cqcw/pipelines",
+      "status": 200,
+      "note": "GET /applications/{app}/pipelines, default parameters"
+    },
+    {
+      "file": "06-b-waiting-app-executions-active.json",
+      "method": "GET",
+      "path": "/applications/cqcw/pipelines?expand=false&statuses=RUNNING%2CSUSPENDED%2CPAUSED%2CNOT_STARTED&limit=10",
+      "status": 200,
+      "note": "Deck-style filtered list"
+    },
+    {
+      "file": "07-b-waiting-executions-by-config.json",
+      "method": "GET",
+      "path": "/executions?pipelineConfigIds=9a263346-bec3-4773-aeeb-b05fdff23ad1&limit=10",
+      "status": 200,
+      "note": "GET /executions by config id"
+    },
+    {
+      "file": "08-b-waiting-a.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T55RM6CKWNCTMVY2H6W24F",
+      "status": 200,
+      "note": "execution a at 'b-waiting'"
+    },
+    {
+      "file": "09-b-waiting-b.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T55ST1XTMGGKJS009Y6M75",
+      "status": 200,
+      "note": "execution b at 'b-waiting'"
+    },
+    {
+      "file": "10-cancel-b.json",
+      "method": "PUT",
+      "path": "/pipelines/01M7T55ST1XTMGGKJS009Y6M75/cancel?reason=golden+capture%3A+cancel+the+waiting+execution",
+      "status": 200,
+      "note": "cancel execution b"
+    },
+    {
+      "file": "11-b-canceled-app-executions.json",
+      "method": "GET",
+      "path": "/applications/cqcw/pipelines",
+      "status": 200,
+      "note": "GET /applications/{app}/pipelines, default parameters"
+    },
+    {
+      "file": "12-b-canceled-app-executions-active.json",
+      "method": "GET",
+      "path": "/applications/cqcw/pipelines?expand=false&statuses=RUNNING%2CSUSPENDED%2CPAUSED%2CNOT_STARTED&limit=10",
+      "status": 200,
+      "note": "Deck-style filtered list"
+    },
+    {
+      "file": "13-b-canceled-executions-by-config.json",
+      "method": "GET",
+      "path": "/executions?pipelineConfigIds=9a263346-bec3-4773-aeeb-b05fdff23ad1&limit=10",
+      "status": 200,
+      "note": "GET /executions by config id"
+    },
+    {
+      "file": "14-b-canceled-a.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T55RM6CKWNCTMVY2H6W24F",
+      "status": 200,
+      "note": "execution a at 'b-canceled'"
+    },
+    {
+      "file": "15-b-canceled-b.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T55ST1XTMGGKJS009Y6M75",
+      "status": 200,
+      "note": "execution b at 'b-canceled'"
+    },
+    {
+      "file": "16-judgment-continue-a.json",
+      "method": "PATCH",
+      "path": "/pipelines/01M7T55RM6CKWNCTMVY2H6W24F/stages/01M7T55RM79T3Z7817YD3BGV0N",
+      "status": 200,
+      "note": "manual judgment continue on execution a"
+    },
+    {
+      "file": "17-after-a-app-executions.json",
+      "method": "GET",
+      "path": "/applications/cqcw/pipelines",
+      "status": 200,
+      "note": "GET /applications/{app}/pipelines, default parameters"
+    },
+    {
+      "file": "18-after-a-app-executions-active.json",
+      "method": "GET",
+      "path": "/applications/cqcw/pipelines?expand=false&statuses=RUNNING%2CSUSPENDED%2CPAUSED%2CNOT_STARTED&limit=10",
+      "status": 200,
+      "note": "Deck-style filtered list"
+    },
+    {
+      "file": "19-after-a-executions-by-config.json",
+      "method": "GET",
+      "path": "/executions?pipelineConfigIds=9a263346-bec3-4773-aeeb-b05fdff23ad1&limit=10",
+      "status": 200,
+      "note": "GET /executions by config id"
+    },
+    {
+      "file": "20-after-a-a.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T55RM6CKWNCTMVY2H6W24F",
+      "status": 200,
+      "note": "execution a at 'after-a'"
+    },
+    {
+      "file": "21-after-a-b.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T55ST1XTMGGKJS009Y6M75",
+      "status": 200,
+      "note": "execution b at 'after-a'"
+    }
+  ],
+  "executions": {
+    "a": "01M7T55RM6CKWNCTMVY2H6W24F",
+    "b": "01M7T55ST1XTMGGKJS009Y6M75"
+  },
+  "statuses": {
+    "a": "SUCCEEDED",
+    "b": "CANCELED"
+  }
+}

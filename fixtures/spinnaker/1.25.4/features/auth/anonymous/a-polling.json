@@ -1,0 +1,59 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 2 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -snapshots/ and -final.json); t is seconds since the case's watcher started",
+  "executionId": "01M7T4XFH1PMDJHJQ6A8RYPJSQ",
+  "intervalSeconds": 1.0,
+  "totalPolls": 2,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 2.419,
+      "at": "2026-11-19T14:56:04.757+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Short",
+          "type": "wait",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T4XFH5Y4TG4RDHEZXBRQYM",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "RUNNING"
+            ]
+          ]
+        }
+      ],
+      "snapshot": 1
+    },
+    {
+      "pollIndex": 1,
+      "t": 3.42,
+      "at": "2026-11-19T14:56:05.758+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Short",
+          "type": "wait",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M7T4XFH5Y4TG4RDHEZXBRQYM",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "wait",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ],
+      "snapshot": 2
+    }
+  ]
+}

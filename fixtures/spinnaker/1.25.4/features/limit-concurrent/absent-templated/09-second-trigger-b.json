@@ -1,0 +1,183 @@
+{
+  "note": "execution b at 'second-trigger'",
+  "startedAt": "2026-11-19T15:02:29.466+00:00",
+  "elapsedMs": 14.9,
+  "request": {
+    "method": "GET",
+    "path": "/pipelines/01M7T58WAMKC7JKF2XNH9Z64ZM",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:54186"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "593b208e-6e49-4310-9c96-ba09dcd7be66"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "content-length",
+        "1105"
+      ],
+      [
+        "date",
+        "Thu, 19 Nov 2026 15:02:28 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "type": "PIPELINE",
+      "id": "01M7T58WAMKC7JKF2XNH9Z64ZM",
+      "application": "cqtpl",
+      "name": "hold-tpl",
+      "buildTime": 1795100537173,
+      "canceled": false,
+      "limitConcurrent": true,
+      "keepWaitingPipelines": false,
+      "stages": [
+        {
+          "id": "01M7T58WAN5VD21RJWAPAACRRP",
+          "refId": "1",
+          "type": "manualJudgment",
+          "name": "Hold",
+          "status": "NOT_STARTED",
+          "context": {
+            "judgmentInputs": [],
+            "instructions": "golden capture hold",
+            "failPipeline": true,
+            "notifications": []
+          },
+          "outputs": {},
+          "tasks": [],
+          "requisiteStageRefIds": []
+        },
+        {
+          "id": "01M7T58WANP22TC8JV3KF1KXHV",
+          "refId": "2",
+          "type": "wait",
+          "name": "After",
+          "status": "NOT_STARTED",
+          "context": {
+            "waitTime": 1,
+            "notifications": []
+          },
+          "outputs": {},
+          "tasks": [],
+          "requisiteStageRefIds": [
+            "1"
+          ]
+        }
+      ],
+      "status": "NOT_STARTED",
+      "authentication": {
+        "user": "anonymous",
+        "allowedAccounts": [
+          "target-b",
+          "target-a"
+        ]
+      },
+      "origin": "api",
+      "trigger": {
+        "type": "manual",
+        "user": "golden-capture",
+        "parameters": {},
+        "artifacts": [],
+        "notifications": [],
+        "rebake": false,
+        "dryRun": false,
+        "strategy": false,
+        "resolvedExpectedArtifacts": [],
+        "expectedArtifacts": []
+      },
+      "pipelineConfigId": "c1eaa6c7-094b-45fb-8e4f-759fa7582dff",
+      "notifications": [],
+      "initialConfig": {},
+      "systemNotifications": []
+    }
+  }
+}

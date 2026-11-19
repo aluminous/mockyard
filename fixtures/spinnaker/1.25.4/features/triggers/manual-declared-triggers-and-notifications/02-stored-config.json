@@ -1,0 +1,173 @@
+{
+  "note": null,
+  "startedAt": "2026-11-19T14:57:06.328+00:00",
+  "elapsedMs": 241.4,
+  "request": {
+    "method": "GET",
+    "path": "/applications/trigapp/pipelineConfigs/declared-manual",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:52824"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "12ea9bd1-5d5b-4849-b7c2-c96fa210a066"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "content-length",
+        "839"
+      ],
+      [
+        "date",
+        "Thu, 19 Nov 2026 14:57:05 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "application": "trigapp",
+      "parameterConfig": [],
+      "lastModifiedBy": "anonymous",
+      "name": "declared-manual",
+      "stages": [
+        {
+          "name": "Short",
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "wait",
+          "waitTime": 1
+        }
+      ],
+      "index": 0,
+      "id": "29b0dd0b-38c0-49c3-8e15-be4b36e6f646",
+      "triggers": [
+        {
+          "payloadConstraints": {
+            "env": "prod"
+          },
+          "source": "golden-declared",
+          "type": "webhook",
+          "enabled": true
+        },
+        {
+          "registry": "index.docker.io",
+          "organization": "golden",
+          "tag": "",
+          "repository": "golden/app",
+          "type": "docker",
+          "account": "no-such-registry",
+          "enabled": true
+        },
+        {
+          "project": "golden",
+          "source": "github",
+          "type": "git",
+          "branch": "main",
+          "enabled": true,
+          "slug": "app"
+        }
+      ],
+      "updateTs": "1795100224000",
+      "notifications": [
+        {
+          "address": "golden@example.invalid",
+          "level": "pipeline",
+          "type": "email",
+          "when": [
+            "pipeline.starting",
+            "pipeline.complete",
+            "pipeline.failed"
+          ]
+        }
+      ]
+    }
+  }
+}
