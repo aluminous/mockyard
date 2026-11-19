@@ -227,20 +227,27 @@ def test_run_job_and_expected_artifacts_on_a_real_cluster(stack: ref.Stack) -> N
     Deployment's image (golden capture 3 semantics, here with the KubectlDeployer)."""
     y = new_yard(stack, "run-job-artifacts")
     c = y.cluster("main")
-    c.apply({"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": NS}})
+    ns = "deployer-job"  # not NS: the previous test's namespace may still be terminating
+    c.apply({"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": ns}})
     try:
         spin = y.spinnaker
         spin.ensure_application(DEPLOYER_APP)
         job = {"apiVersion": "batch/v1", "kind": "Job",
-               "metadata": {"generateName": "live-job-", "namespace": NS},
+               "metadata": {"generateName": "live-job-", "namespace": ns},
                "spec": {"backoffLimit": 0, "template": {"spec": {
                    "restartPolicy": "Never",
                    "containers": [{"name": "main", "image": PY, "imagePullPolicy": "IfNotPresent",
                                    "command": ["sh", "-c",
                                                "echo SPINNAKER_PROPERTY_RELEASE=r-live"]}]}}}}
-        dep = config_manifests("art")[2]
-        dep["spec"]["template"]["spec"]["containers"][0]["image"] = "golden/app"
-        pipeline = deploy_pipeline("job-and-artifact", [dep])
+        dep = {"apiVersion": "apps/v1", "kind": "Deployment",
+               "metadata": {"name": "art-user", "namespace": ns},
+               "spec": {"replicas": 1, "selector": {"matchLabels": {"app": "art-user"}},
+                        "template": {"metadata": {"labels": {"app": "art-user"}}, "spec": {
+                            "terminationGracePeriodSeconds": 1,
+                            "containers": [{"name": "c", "image": "golden/app",
+                                            "imagePullPolicy": "IfNotPresent",
+                                            "command": ["sleep", "3600"]}]}}}}
+        pipeline = deploy_pipeline("job-and-artifact", [dep], namespace=ns)
         pipeline["stages"][0]["requiredArtifactIds"] = ["img"]
         pipeline["expectedArtifacts"] = [{"id": "img", "matchArtifact": {
             "type": "docker/image", "name": "golden/app"}}]
@@ -253,19 +260,23 @@ def test_run_job_and_expected_artifacts_on_a_real_cluster(stack: ref.Stack) -> N
         spin.save_pipeline(pipeline)
         ex = spin.trigger(DEPLOYER_APP, "job-and-artifact", artifacts=[
             {"type": "docker/image", "name": "golden/app", "reference": PY}])
-        ex = ex.wait(timeout=300, expected_status="SUCCEEDED")
-        d = c.get("deployment", "cfg-user", namespace=NS)
+        ex = ex.wait(timeout=300)
+        assert ex.status == "SUCCEEDED", [
+            (s["name"], s["status"], s["context"].get("exception"),
+             [k.get("exception") for k in s["context"].get("kato.tasks") or []])
+            for s in ex.stages()]
+        d = c.get("deployment", "art-user", namespace=ns)
         assert d is not None
         assert d["spec"]["template"]["spec"]["containers"][0]["image"] == PY
         ctx = ex.stage("job")["context"]
         assert ctx["jobStatus"]["jobState"] == "Succeeded"
         assert ctx["propertyFileContents"] == {"release": "r-live"} and ctx["release"] == "r-live"
         name = ctx["jobStatus"]["name"]
-        assert name.startswith("live-job-") and c.get("job", name, namespace=NS) is not None
+        assert name.startswith("live-job-") and c.get("job", name, namespace=ns) is not None
         y.reset()
-        assert c.get("job", name, namespace=NS) is None  # the ledger had it
+        assert c.get("job", name, namespace=ns) is None  # the ledger had it
     finally:
-        c.kubectl("delete", "namespace", NS, "--ignore-not-found", "--wait=false")
+        c.kubectl("delete", "namespace", ns, "--ignore-not-found", "--wait=false")
 
 
 def test_no_undeclared_image_and_teardown(stack: ref.Stack) -> None:
