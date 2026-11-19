@@ -135,7 +135,11 @@ def webhook_trigger(trig: Mapping[str, Any], payload: Mapping[str, Any], event_i
     # (recorded order: eventId, payloadConstraints, source, enabled, payload, id, ...).
     base = ["type", "user", "parameters", "artifacts", "notifications", "rebake", "dryRun",
             "strategy", "resolvedExpectedArtifacts", "expectedArtifacts"]
-    for key in [k for k in java_hash_order(base + list(extra)) if k in extra]:
+    # insertion order within a bucket: Echo's Trigger field order (id first)
+    echo_order = ["id", "type", "enabled", "source", "payloadConstraints",
+                  "expectedArtifactIds", "payload", "eventId", "preferred"]
+    ordered = [k for k in echo_order if k in extra] + [k for k in extra if k not in echo_order]
+    for key in [k for k in java_hash_order(base + ordered) if k in extra]:
         body[key] = extra[key]
     return body
 

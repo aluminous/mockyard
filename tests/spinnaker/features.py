@@ -92,8 +92,13 @@ def _learn_stage_ids(r: Replay, recorded_eid: str) -> None:
 
 
 def replay(h: Harness, case: Path, *, before_request: Callable[[Replay, dict[str, Any]],
-                                                                None] | None = None) -> Replay:
+                                                                None] | None = None,
+           lists: bool = True) -> Replay:
+    """``lists``: compare execution listings (off where the capture's application held
+    executions of other cases)."""
     meta = load(case / "_exchanges.json")
+    new_labels = [lb for lb, eid in (meta.get("executions") or {}).items()
+                  if eid in (meta.get("newExecutions") or [])]
     r = Replay(case, h)
     labels = dict(meta.get("executions") or {})
     if meta.get("execution"):
@@ -142,15 +147,21 @@ def replay(h: Harness, case: Path, *, before_request: Callable[[Replay, dict[str
                     r.labels[label] = mine
             _learn_stage_ids(r, recorded)
         if method == "POST" and "/webhooks/" in path:
+            known = set(h.emu.store.executions)
             time.sleep(0.05)
             quiet(h)
+            fresh = sorted(e for e in h.emu.store.executions if e not in known)
+            for label, eid in zip(new_labels, fresh, strict=False):
+                r.labels[label] = eid
+                r.ids[meta["executions"][label]] = eid
+            r.answers["new"] = fresh
         if method == "PUT" and "/cancel" in path:
             time.sleep(0.05)
         if method == "GET" and rec.get("body") is not None and path.startswith("/pipelines/"):
             c = compare_execution(rec["body"], resp.json())
             if c.diffs:
                 r.problems.append(f"{entry['file']}: {explain(c, 12)}")
-        elif method == "GET" and isinstance(rec.get("body"), list) and \
+        elif lists and method == "GET" and isinstance(rec.get("body"), list) and \
                 "pipelineConfigs" not in path:
             got = resp.json()
             want = [(e["id"], e["status"]) for e in rec["body"]]

@@ -102,5 +102,83 @@ def test_reset_clears_the_queue(h: Harness) -> None:
     assert h.emu.store.executions[c].status == "RUNNING"
 
 
+# ----------------------------------------------------------------------- triggers
+
+TRIGGERS = FEATURES / "triggers"
+
+
+def webhook_setup(h: Harness) -> None:
+    setup = TRIGGERS / "_webhook-setup"
+    h.ensure_app("trigapp")
+    for name in ("pipeline-hook-target.json", "pipeline-hook-disabled.json",
+                 "pipeline-hook-any.json"):
+        h.save_pipeline(h.rewrite(load(setup / name)))
+    source = load(setup / "artifact-source.json")
+    h.serve_manifests(source["url"], source["content"])
+
+
+@pytest.mark.parametrize("case", ["manual-declared-triggers-and-notifications",
+                                  "manual-no-triggers"])
+def test_manual_trigger_of_a_pipeline_declaring_triggers(h: Harness, case: str) -> None:
+    folder = TRIGGERS / case
+    setup_case(h, folder)
+    r = replay(h, folder)
+    assert not check_finals(r), "\n".join(check_finals(r))
+
+
+WEBHOOK_CASES = sorted(p.name for p in TRIGGERS.iterdir() if p.name.startswith("webhook-"))
+
+
+@pytest.mark.parametrize("case", WEBHOOK_CASES)
+def test_webhook(h: Harness, case: str) -> None:
+    folder = TRIGGERS / case
+    webhook_setup(h)
+    meta = load(folder / "_exchanges.json")
+    r = replay(h, folder, lists=False)
+    answer = r.answers["02-webhook.json"].json()
+    assert answer["eventProcessed"] is True and len(answer["eventId"]) == 36
+    assert len(r.answers["new"]) == len(meta["newExecutions"])
+    problems = check_finals(r)
+    for label, eid in r.labels.items():
+        got, want = echo_types(h, eid), recorded_echo_types(folder, label)
+        if sorted(got) != sorted(want):
+            problems.append(f"echo {label}: {got}, recorded {want}")
+        trigger = h.gate.get(f"/pipelines/{eid}").json()["trigger"]
+        recorded = load(folder / f"{label}-final.json")["trigger"]
+        assert list(trigger) == list(recorded), "trigger key order (Java HashMap)"
+        assert trigger["eventId"] == answer["eventId"]
+    assert not problems, "\n".join(problems)
+
+
+def test_webhook_bad_types_and_payloads(h: Harness) -> None:
+    webhook_setup(h)
+    assert h.gate.post("/webhooks/git/github", json={}).status_code == 501  # not emulated
+    resp = h.gate.post("/webhooks/webhook/golden-hook", content=b"",
+                       headers={"content-type": "application/json"})
+    assert resp.status_code == 200 and resp.json()["eventProcessed"] is True
+    assert h.gate.post("/webhooks/webhook/golden-hook", content=b"[1]",
+                       headers={"content-type": "application/json"}).status_code == 400
+
+
+def test_trigger_matching_rules() -> None:
+    from mockyard.spinnaker.triggers import constraints_match, webhook_matches
+
+    assert constraints_match({"env": "prod"}, {"env": "preprod"})  # a regex search (Java)
+    assert not constraints_match({"env": "^prod$"}, {"env": "preprod"})
+    assert not constraints_match({"env": None}, {"env": None})
+    assert constraints_match({"n": "1"}, {"n": 1}) and constraints_match({"b": "true"},
+                                                                         {"b": True})
+    pipe = {"triggers": [{"type": "webhook", "enabled": True, "source": "s",
+                          "expectedArtifactIds": ["x"]}],
+            "expectedArtifacts": [{"id": "x", "matchArtifact": {"type": "docker/image",
+                                                                "name": "a/.*"}}]}
+    assert not webhook_matches(pipe, "s", {"artifacts": [{"type": "docker/image",
+                                                          "name": "b/c"}]})
+    assert webhook_matches(pipe, "s", {"artifacts": [{"type": "docker/image",
+                                                      "name": "a/c"}]})
+    assert not webhook_matches({**pipe, "disabled": True}, "s", {
+        "artifacts": [{"type": "docker/image", "name": "a/c"}]})
+
+
 def _unused(*_: Any) -> None:
     return None
