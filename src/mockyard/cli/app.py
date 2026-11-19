@@ -68,6 +68,9 @@ EXTENSIONS: dict[str, tuple[str, str]] = {
     "ghes": ("mockyard.ghes.cli", "GHES emulator: serve it standalone"),
     "spinnaker": ("mockyard.spinnaker.cli", "Spinnaker emulator: check a template, serve"),
     "serve": ("mockyard.serve.cli", "run the emulator processes: control, ghes, mocks, all"),
+    "fault": ("mockyard.cli.faults", "inject faults into ghes, spinnaker or a mock: add, list, "
+                                     "clear"),
+    "calls": ("mockyard.cli.faults", "what was called on ghes, spinnaker or a mock"),
     # One module may provide several commands; its register() adds all of them at once.
     "fetch": ("mockyard.fetch.cli", "download pinned artifacts into the cache"),
     "lock": ("mockyard.fetch.cli", "update or verify the lock of pinned artifacts"),

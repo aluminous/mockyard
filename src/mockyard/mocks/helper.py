@@ -153,6 +153,8 @@ class Mock:
         self._keys: set[tuple[str, str]] = set()
         self._router: Router | None = None
         self._observers: list[Observer] = []
+        self.fault_renderer: FaultRenderer | None = None
+        """Set by :meth:`fault_response`: how injected fault statuses look for this mock."""
 
     # ---------------------------------------------------------------------------- routing
 
@@ -245,6 +247,24 @@ class Mock:
         """Route template that serves ``method path``, or None."""
         return route_template(self.routes, method, path)
 
+    def fault_response(
+        self, *, presets: Mapping[str, int] | None = None
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        """Render injected fault statuses the way the real service does::
+
+            @mock.fault_response(presets={"throttled": 429})
+            def error(request, status, preset):
+                return {"code": preset or status, "message": "Service unavailable"}, status
+
+        A plain (not async) function returning what a handler returns. ``presets`` names
+        errors a fault can ask for (``preset="throttled"``) with their default status."""
+
+        def decorator(fn: Callable[..., Any]) -> Callable[..., Any]:
+            self.fault_renderer = FaultRenderer(fn, dict(presets or {}))
+            return fn
+
+        return decorator
+
     # ---------------------------------------------------------------------------- helpers
 
     def reset(self) -> None:
@@ -313,3 +333,17 @@ class Mock:
         await self._router(scope, receive, observe)
         for obs in list(self._observers):
             obs(scope["method"], scope["path"], status, b"".join(chunks), ctype)
+
+
+class FaultRenderer:
+    """A mock's ``@mock.fault_response`` (``mockyard.runtime.service.NativeErrors``)."""
+
+    def __init__(self, fn: Callable[..., Any], presets: dict[str, int]) -> None:
+        self.fn = fn
+        self.presets = presets
+
+    def __call__(self, status: int, preset: str | None, scope: Scope) -> Any:
+        from mockyard.runtime.service import response_answer
+
+        result = self.fn(Request(scope), status, preset)
+        return response_answer(to_response(result, where=f"fault_response {self.fn.__name__}"))

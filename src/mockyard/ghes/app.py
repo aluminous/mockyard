@@ -48,6 +48,7 @@ from mockyard.ghes.rest.render import Urls
 from mockyard.ghes.service import GhesService, ServiceError, now_iso
 from mockyard.runtime import EventSink
 from mockyard.runtime.config import ConfigRegistry, content_hash
+from mockyard.runtime.service import ServiceLayer
 
 log = logging.getLogger(__name__)
 
@@ -97,6 +98,10 @@ class GhesEmulator:
         self._started = False
         self._start_lock: asyncio.Lock | None = None
         self._admin = self._build_admin()
+        from mockyard.ghes.faults import GhesErrors
+
+        self.layer = ServiceLayer("ghes", ADMIN_PREFIX, errors=GhesErrors(self), sink=sink)
+        """Faults and the call journal (``/__ghes/faults``, ``/__ghes/calls``; docs/runtime.md)."""
 
     @property
     def events(self) -> Any:
@@ -133,6 +138,7 @@ class GhesEmulator:
         await self.start()
         await self.service.reset()
         self.rate.reset()
+        self.layer.reset()
 
     def publish_baseline(self) -> None:
         """Emit every baseline entity (after the epoch bump): repositories and config status."""
@@ -197,6 +203,9 @@ class GhesEmulator:
         if scope["type"] != "http":
             return
         await self.start()
+        await self.layer(scope, receive, send, self._route)
+
+    async def _route(self, scope: Scope, receive: Receive, send: Send) -> None:
         root = scope.get("root_path", "")
         path = scope["path"]
         rel = path[len(root) :] if root and path.startswith(root) else path

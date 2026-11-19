@@ -21,6 +21,7 @@ from typing import Any
 import httpx
 
 from mockyard.ghes.gitexec import isolated_env
+from mockyard.runtime.service import FaultsClient, InjectedFault
 
 
 class GhesError(RuntimeError):
@@ -118,6 +119,26 @@ class GhesAdmin:
 
     def reconcile(self) -> dict[str, Any]:
         return self._call("POST", "/__ghes/reconcile")
+
+    # ------------------------------------------------------- faults, calls (docs/runtime.md)
+
+    @property
+    def faults(self) -> FaultsClient:
+        return FaultsClient(self._http, "/__ghes")
+
+    def fault(self, **kw: Any) -> InjectedFault:
+        """Inject a fault (``preset="bad_credentials"``, ``"rate_limited"``, ``status=503``,
+        ``delay_after_ms=...``, ``drop=True``, ...; matched by ``method``, ``path``, ``header``,
+        ``times``). The answer is GHES-shaped; a reset clears it."""
+        return self.faults.fault(**kw)
+
+    def clear_faults(self) -> None:
+        self.faults.clear_faults()
+
+    def calls(self, *, method: str | None = None, path: str | None = None,
+              status: int | None = None, after: int = 0) -> list[dict[str, Any]]:
+        """What was called since the last reset (the newest 500; ``path`` takes patterns)."""
+        return self.faults.calls(method=method, path=path, status=status, after=after)
 
     # ------------------------------------------------------------------- repositories
 

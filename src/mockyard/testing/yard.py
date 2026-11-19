@@ -278,6 +278,12 @@ class Yard:
         return GitHub(self.session.endpoints.component("ghes"), self.session.ghes)
 
     @property
+    def ghes(self) -> GhesAdmin:
+        """The GHES emulator's admin client (``fault``, ``calls``, ...; ``yard.github`` is the
+        test-friendly facade on top of it)."""
+        return self.session.ghes
+
+    @property
     def mocks(self) -> Mocks:
         return self.session.mocks
 

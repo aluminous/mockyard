@@ -21,6 +21,7 @@ from starlette.testclient import TestClient
 from starlette.types import ASGIApp
 
 from mockyard.core.http import trust_env
+from mockyard.runtime.service import FaultsClient, InjectedFault
 
 CONTROL = "/__mocks"
 
@@ -63,7 +64,7 @@ class RequestRecord:
         req, resp = rec["request"], rec["response"]
         return cls(
             id=rec["id"],
-            mock=rec["mock"],
+            mock=rec.get("mock") or rec["service"],
             method=req["method"],
             url=req["url"],
             host=req["host"],
@@ -75,7 +76,7 @@ class RequestRecord:
             response_headers=resp["headers"],
             response_body=resp["body"],
             duration_ms=rec["duration_ms"],
-            matched_by=rec["matched_by"],
+            matched_by=rec.get("matched_by", "emulator"),
             expectation=rec.get("expectation"),
             raw=rec,
         )
@@ -212,21 +213,20 @@ class MockEndpoint:
         info = self.client._call("POST", "/expectations", json=payload)
         return Expectation(self.client, info)
 
-    def fault(
-        self,
-        *,
-        delay_ms: int = 0,
-        status: int | None = None,
-        method: str | None = None,
-        path: str | None = None,
-    ) -> dict[str, Any]:
-        """Inject a delay and/or status override for this mock (optionally one route)."""
-        body = {"mock": self.name, "delay_ms": delay_ms, "status": status, "method": method,
-                "path": path}
-        return dict(self.client._call("PUT", "/faults", json=body))
+    def fault(self, **kw: Any) -> InjectedFault:
+        """Inject a fault for this mock (optionally one route): the keys of
+        ``mockyard.runtime.service.Fault`` (``delay_ms``, ``delay_after_ms``, ``status``,
+        ``body``, ``headers``, ``preset``, ``handled``, ``reset``, ``drop``, ``slow_body_ms``;
+        matched by ``method``, ``path``, ``header``, ``times``, ``probability``). Returns the
+        fault as the host reported it (a dict; ``.clear()``, context manager)."""
+        return self.faults.fault(**kw)
+
+    @property
+    def faults(self) -> FaultsClient:
+        return FaultsClient(self.client.http, CONTROL, self.name, service_key="mock")
 
     def clear_faults(self) -> None:
-        self.client._call("DELETE", "/faults", params={"mock": self.name})
+        self.faults.clear_faults()
 
     def records(self, method: str | None = None, path: str | None = None) -> list[dict[str, Any]]:
         return self.client._records(mock=self.name, method=method, path=path)
