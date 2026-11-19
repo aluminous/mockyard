@@ -507,10 +507,28 @@ class SpinnakerExecution:
 class Spinnaker:
     """``yard.spinnaker``: the Spinnaker emulator's Gate API plus its admin API."""
 
-    def __init__(self, base_url: str, *, timeout: float = 30.0) -> None:
+    def __init__(self, base_url: str, *, timeout: float = 30.0,
+                 auth: tuple[str, str] | None = None) -> None:
         self.url = base_url.rstrip("/")
+        self.timeout = timeout
         self.gate = httpx.Client(base_url=self.url, timeout=timeout,
-                                 trust_env=trust_env(self.url))
+                                 trust_env=trust_env(self.url), auth=auth)
+
+    def as_user(self, username: str, password: str) -> Spinnaker:
+        """The same emulator called with HTTP Basic credentials (``auth.yaml`` ``basic``)."""
+        return Spinnaker(self.url, timeout=self.timeout, auth=(username, password))
+
+    def whoami(self, user: str) -> dict[str, Any]:
+        """What the emulator's Fiat says about ``user``: roles, admin, allowed accounts,
+        READ/WRITE/EXECUTE per application, account permissions, usable service accounts."""
+        return dict(self._ok(self.gate.get(f"/__spinnaker/auth/users/{user}"),
+                             "whoami").json())
+
+    def auth_denials(self) -> list[dict[str, Any]]:
+        """Recent authentication failures and permission denials, oldest first: who, what was
+        required, why, the answer given and the upstream check it follows."""
+        return list(self._ok(self.gate.get("/__spinnaker/auth/denials"),
+                             "denials").json()["denials"])
 
     def close(self) -> None:
         self.gate.close()

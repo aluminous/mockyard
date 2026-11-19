@@ -251,6 +251,13 @@ class DeployManifestStage(StageType):
             return TaskResult.fail(exception=retrofit_error(
                 status=400, error="Bad Request", errors=[msg], url=url,
                 operation="deployManifest"))
+        from mockyard.spinnaker.auth import account_denial
+
+        denied = account_denial(run.services.emulator, run.execution, run.stage, name)
+        if denied:
+            return TaskResult.fail(exception=retrofit_error(
+                status=400, error="Bad Request", errors=[denied], url=url,
+                operation="deployManifest", message="Validation Failed"))
         manifests = [m for m in ctx.get("manifests") or [] if isinstance(m, Mapping)]
         if account.kinds is not None:
             allowed = {k.lower() for k in account.kinds}

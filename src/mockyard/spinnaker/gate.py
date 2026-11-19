@@ -24,6 +24,7 @@ from starlette.routing import Route, Router
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from mockyard.runtime import entity_path
+from mockyard.spinnaker.auth import Identity, identity_of, user_name
 from mockyard.spinnaker.compat import check_document, check_pipeline
 from mockyard.spinnaker.expressions import ExpressionsUnavailable, off_loop, reaches_url
 from mockyard.spinnaker.model import (
@@ -276,7 +277,10 @@ class Gate:
             if name in out:
                 entry["accounts"] = out[name]["accounts"]
             out[name] = entry
-        return json_response([out[k] for k in sorted(out)])
+        from mockyard.spinnaker.auth import readable_applications
+
+        return json_response(readable_applications(self.emu, request.scope,
+                                                   [out[k] for k in sorted(out)]))
 
     async def application(self, request: Request) -> Response:
         name = request.path_params["app"]
@@ -544,7 +548,7 @@ class Gate:
         cfg["id"] = str(pid) if pid else new_uuid()
         if isinstance(cfg.get("variables"), Mapping):
             cfg["variables"] = sort_keys(cfg["variables"])
-        cfg["lastModifiedBy"] = "anonymous"
+        cfg["lastModifiedBy"] = user_name(request.scope)
         cfg["updateTs"] = str(int(time.time()) * 1000)
         cfg["index"] = 0  # recomputed on read: position by name (gate-api/67)
         cfg = ordered(cfg, CONFIG_KEY_ORDER)
@@ -603,8 +607,12 @@ class Gate:
         cfg = self.store.find_pipeline(app, ident, now=self.emu.now())
         if cfg is None:
             return gate_error(404, f"Pipeline configuration not found (id: {ident})")
+        identity = identity_of(request.scope)
+        body = dict(body or {})
+        if identity is not None and not body.get("user"):
+            body["user"] = identity.user  # PipelineController: trigger.user ?: spinnakerUser
         try:
-            execution = await self.emu.create_execution(cfg, dict(body or {}), v2=v2)
+            execution = await self.emu.create_execution(cfg, body, v2=v2, identity=identity)
         except GateHttpError as exc:
             return exc.response
         ref = f"/pipelines/{execution.id}"
@@ -655,7 +663,8 @@ class Gate:
             return downstream_404(f"No pipeline found for {eid}",
                                   f"{ORCA}/pipelines/{eid}/cancel?force=false", iso=False)
         reason = request.query_params.get("reason")
-        asyncio.create_task(self.emu.executor.cancel(ex, user="anonymous", reason=reason))
+        asyncio.create_task(self.emu.executor.cancel(ex, user=user_name(request.scope),
+                                                     reason=reason))
         await asyncio.sleep(0)
         return empty(200)
 
@@ -675,7 +684,8 @@ class Gate:
             return empty(400)
         stage = ex.stage_by_id(request.path_params["stageId"])
         if stage is not None:
-            self.emu.executor.update_stage(ex, stage, dict(body), user="anonymous")
+            self.emu.executor.update_stage(ex, stage, dict(body),
+                                           user=user_name(request.scope))
         return json_response(ex.to_json())
 
     async def evaluate_expression(self, request: Request) -> Response:
@@ -792,7 +802,8 @@ def _sorted_stages(stages: list[Stage]) -> list[Stage]:
 
 async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body: Mapping[str, Any],
                      *, v2: bool, trigger: dict[str, Any] | None = None,
-                     origin: str | None = "api") -> Execution:
+                     origin: str | None = "api", identity: Identity | None = None
+                     ) -> Execution:
     templated = is_templated(cfg)
     if templated:
         tid, tag = template_reference(cfg)
@@ -848,10 +859,13 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
         stages=_sorted_stages(stages), trigger=trigger,
         pipeline_config_id=str(cfg.get("id")),
         build_time=build,
-        allowed_accounts=allowed_accounts_order(emu.config.accounts.names),
+        allowed_accounts=allowed_accounts_order(identity.allowed_accounts if identity
+                                                else emu.config.accounts.names),
         limit_concurrent=bool(cfg.get("limitConcurrent", False)),
         keep_waiting_pipelines=bool(cfg.get("keepWaitingPipelines", False)),
         pipeline=dict(pipeline), templated=templated, origin=origin)
+    if identity is not None:
+        execution.user = identity.user
     try:
         await emu.executor.prepare(execution)
     except ExpressionsUnavailable as exc:
@@ -951,6 +965,11 @@ def build_admin(emu: SpinnakerEmulator) -> Router:
                     setattr(emu.config.timing, key, value)
         return JSONResponse(emu.config.timing.to_json())
 
+    async def auth_admin(request: Request) -> Response:
+        from mockyard.spinnaker.auth import admin_answer
+
+        return admin_answer(emu, "/__spinnaker/auth" + request.path_params["rest"])
+
     return Router(routes=[
         Route("/healthz", healthz),
         Route("/reset", reset, methods=["POST"]),
@@ -963,6 +982,7 @@ def build_admin(emu: SpinnakerEmulator) -> Router:
         Route("/executions/{id}/wait", wait_execution),
         Route("/deployer/objects", deployer_objects),
         Route("/timing", timing, methods=["GET", "PUT"]),
+        Route("/auth{rest:path}", auth_admin),
     ])
 
 
@@ -1023,6 +1043,7 @@ def build_gate(emu: SpinnakerEmulator) -> ASGIApp:
     ]
     router = Router(routes=routes)
     admin = build_admin(emu)
+    from mockyard.spinnaker.auth import gate_hook
 
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -1053,6 +1074,10 @@ def build_gate(emu: SpinnakerEmulator) -> ASGIApp:
                 message["headers"] = headers + existing
             await send(message)
 
+        hooked = await gate_hook(emu, scope, receive, send_with_headers)
+        if hooked is None:
+            return
+        scope, receive = hooked
         if not matched:
             request = Request(scope, receive)
             response = gate.unimplemented_response(request)
