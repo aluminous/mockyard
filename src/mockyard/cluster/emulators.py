@@ -62,6 +62,8 @@ class ContainerExtras:
     env: tuple[dict[str, Any], ...] = ()
     volume_mounts: tuple[dict[str, Any], ...] = ()
     volumes: tuple[dict[str, Any], ...] = ()
+    ports: tuple[tuple[str, int], ...] = ()
+    """Extra named ports of the container, also on the component's Service."""
 
 
 @dataclass(frozen=True)
@@ -177,7 +179,8 @@ def _container(name: str, port: int, args: list[str], plan_: EmulatorPlan) -> di
         "command": ["python", "-m", "mockyard.serve"],
         "args": [*args, *extras.args],
         "env": [{"name": "PYTHONUNBUFFERED", "value": "1"}, *extras.env],
-        "ports": [{"name": "http", "containerPort": port}],
+        "ports": [{"name": "http", "containerPort": port},
+                  *({"name": n, "containerPort": p} for n, p in extras.ports)],
         "readinessProbe": _probe(port),
         "volumeMounts": mounts,
         "resources": {"requests": {"cpu": "20m", "memory": "64Mi"}},
@@ -250,13 +253,13 @@ def manifests(plan_: EmulatorPlan) -> list[dict[str, Any]]:
         },
     }
     services = [
-        _service(name, port)
+        _service(name, port, EXTRAS[name](plan_).ports if name in EXTRAS else ())
         for name, port in [(CONTROL, CONTROL_PORT), *[(c.name, c.port) for c in plan_.components]]
     ]
     return [namespace_manifest(NAMESPACE), deployment, *services]
 
 
-def _service(name: str, port: int) -> dict[str, Any]:
+def _service(name: str, port: int, extra: tuple[tuple[str, int], ...] = ()) -> dict[str, Any]:
     return {
         "apiVersion": "v1",
         "kind": "Service",
@@ -270,6 +273,7 @@ def _service(name: str, port: int) -> dict[str, Any]:
             "ports": [
                 {"name": "http", "port": 80, "targetPort": port},
                 {"name": "native", "port": port, "targetPort": port},
+                *({"name": n, "port": p, "targetPort": p} for n, p in extra),
             ],
         },
     }

@@ -255,6 +255,27 @@ class JenkinsSpec(_Strict):
         return v
 
 
+class SpinnakerClientCert(_Strict):
+    """A client certificate for Gate's x509 API port, signed by the test CA of the synced
+    config (`spinnaker/x509/`), stored as Secret `<namespace>/<secret>` (`tls.crt`,
+    `tls.key`, `ca.crt`) in the hub."""
+
+    user: str = Field(min_length=1, description="e-mail (the e-mail SAN) or a name (the CN)")
+    namespace: str
+    secret: str
+    roles: list[str] = Field(default_factory=list, description="roles in the role OID")
+
+    @field_validator("namespace")
+    @classmethod
+    def _ns(cls, v: str) -> str:
+        return naming.check_dns_label(v)
+
+    @field_validator("secret")
+    @classmethod
+    def _secret(cls, v: str) -> str:
+        return naming.check_dns_name(v, "secret name")
+
+
 class SpinnakerSpec(_Strict):
     """The Spinnaker emulator's Kubernetes accounts (docs/topology.md, "Spinnaker accounts").
 
@@ -265,6 +286,9 @@ class SpinnakerSpec(_Strict):
 
     accounts: dict[str, str] = Field(min_length=1, description="account name -> cluster key")
     secret: str = "spinnaker-kubeconfig"
+    client_certs: list[SpinnakerClientCert] = Field(
+        default_factory=list,
+        description="Gate x509 client certificates as hub Secrets (docs/spinnaker.md)")
 
     @field_validator("accounts")
     @classmethod

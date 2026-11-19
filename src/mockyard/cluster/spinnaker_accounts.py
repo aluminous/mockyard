@@ -29,6 +29,7 @@ from mockyard.cluster.emulators import (
     EmulatorPlan,
 )
 from mockyard.cluster.kubectl import Kubectl
+from mockyard.cluster.spinnaker_x509 import X509_PORT
 from mockyard.cluster.status import Check
 from mockyard.cluster.topology import KubeconfigSpec, SpinnakerSpec
 
@@ -38,6 +39,8 @@ KUBE_KEY = "config"
 ACCOUNTS_FILE = "spinnaker/accounts.yaml"
 """Relative to `share/config`; generated, never copied from the consumer's folder."""
 SECRET_OPTION = "spinnaker_secret"
+X509_HOST_ENV = "MOCKYARD_SPINNAKER_X509_HOST"
+"""= `mockyard.spinnaker.x509.HOST_ENV` (not imported: the cluster side stays light)."""
 
 
 def kubeconfig_spec(spec: SpinnakerSpec) -> KubeconfigSpec:
@@ -71,10 +74,16 @@ def generated_files(spec: SpinnakerSpec | None) -> dict[str, str]:
 
 
 def _extras(plan: EmulatorPlan) -> ContainerExtras:
+    # Gate's x509 API port (config/spinnaker/auth.yaml): bound on all interfaces in the Pod,
+    # on the `spinnaker` Service as port 8085 (docs/spinnaker.md)
+    env = ({"name": X509_HOST_ENV, "value": "0.0.0.0"},)
+    ports = (("x509", X509_PORT),)
     secret = plan.options.get(SECRET_OPTION)
     if not secret:
-        return ContainerExtras()
+        return ContainerExtras(env=env, ports=ports)
     return ContainerExtras(
+        env=env,
+        ports=ports,
         volume_mounts=({"name": "spinnaker-kube", "mountPath": KUBE_DIR, "readOnly": True},),
         volumes=(
             {

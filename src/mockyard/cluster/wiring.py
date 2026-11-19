@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from mockyard.cluster import dns, expose, probe, spinnaker_accounts
+from mockyard.cluster import dns, expose, probe, spinnaker_accounts, spinnaker_x509
 from mockyard.cluster.egress_env import EgressMixin
 from mockyard.cluster.env_base import VERIFY_TIMEOUT, EnvironmentBase, log
 from mockyard.cluster.handle import ClusterHandle
@@ -122,6 +122,15 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
             hub = self.hub.kubectl
             hub.apply([namespace_manifest(kc.namespace)])
             hub.apply(kubeconfig_secret(kc, build_kubeconfig(kc, creds)), server_side=True)
+            certs = spinnaker_x509.client_cert_secrets(
+                spec, self.topology.emulators.config if self.topology.emulators else None,
+                self.layout.kubeconfig_dir / "spinnaker-x509")
+            if certs:
+                namespaces = sorted({c["metadata"]["namespace"] for c in certs})
+                hub.apply([namespace_manifest(ns) for ns in namespaces])
+                hub.apply(certs, server_side=True)
+                log.info("spinnaker x509 client certificate Secrets: %s", ", ".join(
+                    f"{c['metadata']['namespace']}/{c['metadata']['name']}" for c in certs))
         log.info(
             "spinnaker accounts Secret %s/%s (%s)",
             kc.namespace,
