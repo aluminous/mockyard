@@ -334,5 +334,87 @@ def test_run_job(case: str) -> None:
     assert not problems, "\n".join(problems)
 
 
+# ----------------------------------------------------------------------- timeouts
+
+TIMEOUTS = FEATURES / "timeouts"
+NOT_REPLAYED = {
+    "deploy-manifest-never-ready": "needs a Deployment that never becomes ready: only the "
+    "kubectl deployer reads readiness (the recording deployer's objects are stable at once); "
+    "the 5 s poll and the overridable 30-minute timeout are unit-tested below",
+    "webhook-wait-for-completion": "webhook waitForCompletion is still refused",
+    "execution-window-closed": "execution windows are still refused",
+}
+
+
+@pytest.mark.parametrize("case", sorted(p.name for p in TIMEOUTS.iterdir() if p.is_dir()))
+def test_stage_timeout(h: Harness, case: str) -> None:
+    if case in NOT_REPLAYED:
+        pytest.skip(NOT_REPLAYED[case])
+    h.ensure_app("refapp")
+    r = replay(h, TIMEOUTS / case)
+    problems = check_finals(r)
+    got = echo_types(h, r.labels["run"])
+    if sorted(got) != sorted(recorded_echo_types(TIMEOUTS / case, "run")):
+        problems.append(f"echo: {got}")
+    assert not problems, "\n".join(problems)
+
+
+def test_timeout_is_checked_when_the_task_runs_again(h: Harness) -> None:
+    """A judgment polled every 15 s with a 20 s timeout fails after 30 s, not 20 s."""
+    h.ensure_app("refapp")
+    r = replay(h, TIMEOUTS / "manual-judgment")
+    stage = r.actual("run")["stages"][0]
+    assert stage["context"]["exception"]["details"]["errors"] == [
+        "Stage Approve timed out after 30 seconds"]
+
+
+def test_deploy_stability_wait_takes_the_stage_timeout() -> None:
+    """features/timeouts/deploy-manifest-never-ready (45 s timeout, polled every 5 s): the
+    stability wait fails with the stage timeout after 49 s; later tasks never start."""
+    from mockyard.spinnaker.deployer import KubectlDeployer, RecordingDeployer
+
+    class NeverReady(KubectlDeployer):
+        """A cluster whose Deployments never become available."""
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.inner = RecordingDeployer()
+
+        async def apply(self, account: Any, manifest: dict[str, Any]) -> Any:
+            return await self.inner.apply(account, manifest)
+
+        async def list(self, *a: Any) -> Any:
+            return await self.inner.list(*a)
+
+        async def exists(self, *a: Any) -> Any:
+            return await self.inner.exists(*a)
+
+        async def delete(self, *a: Any, **kw: Any) -> Any:
+            return await self.inner.delete(*a, **kw)
+
+        async def get(self, *a: Any) -> Any:
+            live = await self.inner.get(*a)
+            if live is not None:
+                live["status"] = {"observedGeneration": 1, "availableReplicas": 0}
+            return live
+
+    rec = load(TIMEOUTS / "deploy-manifest-never-ready" / "run-final.json")
+    with running(scale=0.01, deployer=NeverReady()) as h:
+        h.ensure_app("refapp")
+        r = replay(h, TIMEOUTS / "deploy-manifest-never-ready")
+        actual = r.actual("run")
+    stage, want = actual["stages"][0], rec["stages"][0]
+    assert [(t["name"], t["status"]) for t in stage["tasks"]] == \
+        [(t["name"], t["status"]) for t in want["tasks"]]
+    # recorded "... timed out after 49 seconds": the first 5 s poll past 45 s; the exact
+    # second depends on the earlier tasks' durations (the emulator's are shorter)
+    import re
+
+    text = stage["context"]["exception"]["details"]["errors"][0]
+    assert re.fullmatch(r"Stage Deploy never ready timed out after (4[6-9]|50) seconds", text)
+    assert want["context"]["exception"]["details"]["errors"][0].startswith(text[:40])
+    assert actual["status"] == "TERMINAL"
+
+
 def _unused(*_: Any) -> None:
     return None

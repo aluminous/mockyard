@@ -100,20 +100,24 @@ def timeout_exception(stage_name: str, elapsed: float, timeout: float,
 
 
 STAGE_TIMEOUT_FRAMES = (
-    "\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.checkForStageTimeout"
+    "\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$checkForStageTimeout$1.accept"
     "(RunTaskHandler.kt:354)\n"
+    "\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$checkForStageTimeout$1.accept"
+    "(RunTaskHandler.kt:75)\n"
+    "\tat java.base/java.util.Optional.ifPresent(Optional.java:183)\n"
+    "\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.checkForStageTimeout"
+    "(RunTaskHandler.kt:346)\n"
     "\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.checkForTimeout"
     "(RunTaskHandler.kt:314)\n"
-    "\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.access$checkForTimeout"
-    "(RunTaskHandler.kt:75)\n"
 )
+"""The first frames recorded in features/timeouts/*/run-final.json."""
 
 
 def stage_timeout_exception(stage_name: str, elapsed: float, operation: str
                             ) -> dict[str, Any]:
     """``stageTimeoutMs`` exceeded: ``RunTaskHandler.checkForStageTimeout`` (orca-queue
     2.19.0, line 354) throws ``TimeoutException("Stage <name> timed out after <words>")``;
-    the context shape is the task-timeout one above (assumed: same handler, same class)."""
+    recorded in features/timeouts/ (judgment, wait, deployManifest)."""
     msg = f"Stage {stage_name} timed out after {duration_words(elapsed)}"
     return {
         "exceptionType": "TimeoutException",
