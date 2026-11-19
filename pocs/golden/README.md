@@ -46,6 +46,17 @@ uv run python pocs/golden/r_composite.py [case ...]
 uv run python pocs/golden/s_expressions2.py            # one extra run + builds expressions-stages/corpus.json
 GOLDEN_VERSIONS_DIR=stages/versions uv run python pocs/golden/g_versions.py
 uv run python pocs/golden/slim.py --only stages/ expressions-stages/   # never rewrites session-1 files
+# session 3 (fixtures/spinnaker/1.25.4/features/; the capture worktree's manifest also lists
+# `job` in both accounts' kinds; ROLLOUTS_ARCHIVE = the Argo Rollouts v1.8.3 arm64 archive)
+uv run python pocs/golden/z_auth.py                    # first: creates refapp
+uv run python pocs/golden/y_rollouts.py install        # Argo Rollouts controller into the cluster
+uv run python pocs/golden/t_concurrency.py [case ...]  # these six can run in parallel
+uv run python pocs/golden/u_triggers.py
+uv run python pocs/golden/v_artifacts.py [case ...]
+uv run python pocs/golden/w_run_job.py [case ...]
+uv run python pocs/golden/x_timeouts.py [case ...]
+uv run python pocs/golden/y_rollouts.py [case ...]
+uv run python pocs/golden/slim.py --only features/
 uv run python pocs/golden/index.py       # regenerates fixtures/spinnaker/1.25.4/README.md
 uv run python pocs/golden/stack.py reset # wipe Front50/Redis state without recreating the cluster
 uv run python pocs/golden/stack.py down
