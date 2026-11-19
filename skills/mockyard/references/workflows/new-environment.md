@@ -92,7 +92,7 @@ root.
    ```
 
 8. **Write the first test**, `tests/test_environment.py` (the `yard` fixture comes with
-   Mockyard; pytest must be installed; `mockyard docs testing`). Replace `main` with your cluster key; drop the `yard.app`
+   Mockyard; pytest must be installed; `mockyard docs testing#the-yard-object`). Replace `main` with your cluster key; drop the `yard.app`
    line if the topology has no `app:`:
 
    ```python

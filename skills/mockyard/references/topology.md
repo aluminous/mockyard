@@ -129,6 +129,7 @@ emulators:
 | `app` | The application under test for `yard.app`: `{name, namespace, service, port, health: /healthz, reset: <path>, reset_quiet: 2}` (see The application under test). |
 | `target_setup[]` | Manifest files applied to every target cluster, rendered per cluster (see below). |
 | `istio.harness_tuning` | `true` (default): Mockyard's Istio value overrides (see Istio harness tuning); `false`: the charts' defaults. |
+| `rollouts.time_scale` | `0 < x <= 1`, default `1` (untouched): `yard` runs timed Rollout pauses, AnalysisRun intervals and scale-down delays at `x` times their duration, without changing the manifests (docs/testing.md, "Time scale"); overridable per test. Not part of the shape hash. |
 | `egress` | `{mode: report \| block \| off, allow: [hostnames or CIDRs], fail_tests: false}`: traffic from the clusters to outside the environment (default `report`; see Egress). |
 
 **Single-cluster mode:** give one cluster the roles `[hub, target]` and map every context name to
@@ -709,6 +710,7 @@ Pods see host changes under `share/` but inotify does not fire for them: poll.
 | `mockyard kubeconfig <cluster>` | Prints the host kubeconfig path. |
 | `mockyard kubeconfig --secret [<ns>/<secret>]` | Writes a host kubeconfig with a `kubeconfigs` entry's context names and tokens ([Kubeconfigs for the hub](#kubeconfigs-for-the-hub)) and prints its path. |
 | `mockyard kubectl <cluster> -- <args>` | Runs kubectl against that cluster. |
+| `mockyard rollouts record\|promote\|abort\|retry\|undo\|pods-ready\|time-scale\|verdict-mock` | The real Argo Rollouts of a running environment: record status timelines as JSON, drive a Rollout as `kubectl argo rollouts` does, fail its canary's readiness probes, run timed waits at a time scale, write the analysis-verdict mock (docs/testing.md, "Rollouts in tests"). A Rollout is `<cluster>/<namespace>/<name>`. |
 | `mockyard config push [--no-reconcile]` | Mirrors `emulators.config` into `share/config` (with the generated files) and asks control to reconcile now. |
 | `mockyard config export -o FOLDER [--offline] [--json]` | Writes the same mirror into `FOLDER` (a new or empty folder, or one an earlier export wrote) for `mockyard serve all --config FOLDER` or `--mockyard-config FOLDER`: the config folder plus the GHES `source:` bundles. No environment needed. |
 

@@ -105,7 +105,8 @@ the configured webhook), so each test points it where it wants.
 | `yard.wait_until(probe, predicate=, description=, timeout=10, interval=0.1)` | returns the value; raises `WaitTimeout` (an `AssertionError`) with the description and the last value or exception |
 | `yard.timings` | where the session's time goes: `session_setup` (attach or bring-up, port-forwards, health), `to_first_body`, `resets` (each with control's phases, the app's reset and quiet period), `reset_stats()`, per test `tests[<id>]` (`setup`, `body`, `teardown`, `waits` = time inside `wait_*` helpers during the body), `to_dict()`, `tree()` (docs/performance.md) |
 | `yard.reset()`, `yard.epoch`, `yard.test_id`, `yard.unique_name(prefix)` | another reset mid-test; the current epoch; the pytest node id; `<prefix>-<hash of the test id>-<n>`, the same on every run |
-| `yard.cluster(name)` | cluster backend: one cluster by topology key (`hub`, `target-a`): `apply`/`delete` (dict, list, YAML text or a Path), `wait_deployment`, `rollout(name, namespace=)` (a probe: `state()` with phase, paused, stable/canary/old ReplicaSets with ready counts and scale-down deadlines, VirtualService route weights; `wait_paused`, `wait_phase`, `promote`, `abort`), `wait_rollout`, `kubectl(*args)` (stdout), `get`, `undeclared_images()` (images a pod asks for that are not declared under `images:`, from the registry proxy's records: each has `pod`, `image`, `message()`), `egress_attempts()` (attempts to reach outside the environment: destination, kind, port, protocol, source namespace/pod, count, first/last seen, blocked; docs/offline.md), `kubeconfig`. Other backends raise `NotYetAvailable` |
+| `yard.cluster(name)` | cluster backend: one cluster by topology key (`hub`, `target-a`): `apply`/`delete` (dict, list, YAML text or a Path), `wait_deployment`, `rollout(name, namespace=)` (a probe: `state()` with phase, paused, stable/canary/old ReplicaSets with ready counts and scale-down deadlines, VirtualService route weights, canary step; `wait_for` (watched), `wait_paused`, `wait_phase`, `promote(full=)`, `abort`, `retry`, `undo`, `set_pods_ready`; see [Rollouts in tests](#rollouts-in-tests)), `wait_rollout`, `kubectl(*args)` (stdout), `get`, `undeclared_images()` (images a pod asks for that are not declared under `images:`, from the registry proxy's records: each has `pod`, `image`, `message()`), `egress_attempts()` (attempts to reach outside the environment: destination, kind, port, protocol, source namespace/pod, count, first/last seen, blocked; docs/offline.md), `kubeconfig`. Other backends raise `NotYetAvailable` |
+| `yard.rollouts` | cluster backend: the real Argo Rollouts. `rollout(cluster, name, namespace=)` (the probe above), `record("<cluster>/<ns>/<name>", ..., out=, normalised=, times=)` (status timeline fixtures), `time_scale` / `scaled(x)` / `actions` (timed pauses and analysis intervals at a fraction of their duration), `verdict(key, "pass"\|"fail"\|"inconclusive"\|"hang", value=)` / `verdicts()` (the analysis-verdict mock); [Rollouts in tests](#rollouts-in-tests) |
 | `yard.jenkins` | cluster backend with a `jenkins:` topology section: the real Jenkins. `run(job, parameters=, timeout=, expected_result="SUCCESS")` -> `JenkinsBuild` (`number`, `result`, `console`, `artifacts()`, `artifact(path)`), `wait_for_build(job, after=)`, `latest_build_number`, `create_branch_job(repo, branch, ...)`, `list_jobs`, `wait_for_job`, `inspect_job`, `assert_job`, `configure_library`, `list_libraries`, `create_credential`; see docs/jenkins.md. Elsewhere raises `JenkinsUnavailable` |
 | `yard.spinnaker` | the Spinnaker emulator's Gate API (when `config/spinnaker/` or the topology's `spinnaker:` exists): `ensure_application`, `save_template`, `save_pipeline`, `trigger`, `execution(id)`, `executions(app, pipeline=)`, `wait_for_execution(app, pipeline=, excluding=, timeout=, expected_status=)` -> `SpinnakerExecution` (`status`, `stages()`, `stage(name or refId)`, `assert_stage`, `events()` = Echo deliveries, `applied()` = the ledger), `cancel`, `check(doc)`, `applied(account=)`, `echo(execution=)`, `gate` (the httpx client); docs/spinnaker.md |
 | `yard.app` | cluster backend with a topology `app:` section: the application under test through a supervised port-forward to its Service. `url`, `get/post/put/patch/delete/request(method, path, **httpx kwargs)`, `json(method, path)` (parsed 2xx body, else `AppError`), `wait_healthy(timeout=)`, `reset()`, `in_cluster_url`. Elsewhere raises `BackendError` |
@@ -289,6 +290,302 @@ The worked example above passes unchanged on the cluster backend
 
 The contract, `mockyard.testing.Backend`: `start() -> Endpoints(control, components, state_dir,
 workspace, clusters, info, close)` and `stop()`; the facades only use `Endpoints`.
+
+## Rollouts in tests
+
+Argo Rollouts is real in every target cluster (1.8.3 on `modern`, 1.4.1 on `legacy`). These
+helpers drive it, record what it reports and shorten its timed waits, on the cluster backend
+(`yard.rollouts`, `yard.cluster(name).rollout(...)`) and from the command line
+(`mockyard rollouts ...`, against a running environment).
+
+```python
+def test_canary_is_promoted(yard):
+    main = yard.cluster("main")
+    ro = main.rollout("checkout", namespace="checkout")          # RolloutProbe
+    with yard.rollouts.record("main/checkout/checkout", out="tests/fixtures/rollouts"):
+        trigger_my_tool()                                         # the tool under test deploys
+        ro.wait_for("Paused", step=1)                             # every write is watched
+        ro.promote()                                              # or let the tool do it
+        ro.wait_for("Healthy")
+```
+
+### Driving a Rollout
+
+`RolloutProbe` (`yard.rollouts.rollout(cluster, name, namespace=)` or
+`yard.cluster(cluster).rollout(name, namespace=)`) sends the patches `kubectl argo rollouts`
+sends; the plugin is not needed. Source read: `pkg/kubectl-argo-rollouts/cmd/*/` in
+argoproj/argo-rollouts at v1.8.3 and v1.4.1 (the probe picks the version of the cluster's
+profile).
+
+| Method | What it sends | Who does this in production |
+|---|---|---|
+| `promote()` | `getPatches` default case: `{"status":{"pauseConditions":null}}` on the status subresource while paused (plus `{"spec":{"paused":false}}` if `spec.paused`); in the middle of an analysis or experiment step, `currentStepIndex + 1`; paused on an inconclusive analysis (1.8 only), also `controllerPause: false` and the next step. On NotFound from the status subresource, the unified patch on the main resource | the tool under test, or a person (`kubectl argo rollouts promote`) |
+| `promote(full=True)` | `{"status":{"promoteFull":true}}`, only while the canary is not the stable ReplicaSet | the tool / a person |
+| `promote(skip_current_step=True)`, `promote(skip_all_steps=True)` | `currentStepIndex` + 1 / = number of steps (refused for blue-green and step-less canaries, as the plugin does) | a person |
+| `abort()` | `{"status":{"abort":true}}` (status subresource, NotFound fallback) | the tool / a person |
+| `retry()` | `{"status":{"abort":false}}` | the tool / a person |
+| `undo(to_revision=0)` | JSON patch `replace /spec/template` with the previous (or given) revision's ReplicaSet template, hash label removed; a new revision. `workloadRef` Rollouts are refused | a person (tools usually re-apply the old manifest) |
+| `wait_for(phase, step=, paused=, aborted=, predicate=, current=True, timeout=300)` | nothing: watches the Rollout (`kubectl get -w`), so a status that lasts 50 ms is not missed; `current` requires `observedGeneration == generation`, so the stale `Healthy` reported right after a spec change does not match; `predicate` gets the full `RolloutState` (ReplicaSets with ready counts, weights) | test only |
+| `state()`, `wait_phase`, `wait_paused`, `wait(predicate)` | as before (polling every 2 s); `RolloutState` also has `step`, `steps`, `aborted`, `generation`, `observed_generation`, `current` | test only |
+| `set_pods_ready(False/True, role="canary", wait=True)` | see below | **test lever** (an outage, a bad build) |
+| `yard.rollouts.verdict(key, ...)` | see Analysis verdicts | **test lever** (a metric going bad) |
+| `yard.rollouts.time_scale`, `scaled(x)` | see Time scale | **test lever** (the clock) |
+
+A tool that promotes or aborts itself should do it itself in the test; the probe's methods are
+for the person or system the test plays (an approver, an on-call aborting by hand).
+
+### Pod readiness
+
+`set_pods_ready(False, role="canary")` makes the Rollout's canary pods (or `stable`, `all`)
+fail their readiness probes without anything in the image and without changing an object:
+in the Kind node, an iptables rule rejects the node's own TCP connections to each pod's probe
+port (`OUTPUT -d <pod IP> --dport <port> -j REJECT`, comment `mockyard-unready <ns>/<pod>`).
+The kubelet probes from the node, so its probes fail and the pod turns NotReady after the
+probe's `failureThreshold x periodSeconds`; traffic from other pods to the app still works.
+`set_pods_ready(True)` deletes the rules; with `wait` (default) both wait until each pod's
+Ready condition matches.
+
+Limits: the pod needs an `httpGet`, `tcpSocket` or `grpc` readiness probe (an `exec` probe, or
+no probe, is refused with that reason: a pod without a probe is Ready whenever it runs); it
+applies to the pods that exist at the call (call it again after the canary scales up); a
+liveness probe on the same port fails too, and the kubelet restarts the container. Rejected
+alternatives: patching the pod's `Ready` condition (the kubelet owns it and writes it back on
+its next status sync, about 10 s) and readiness gates (`spec.readinessGates` must be in the
+Rollout's template: a change to the manifest under test and a new revision).
+
+### Recorder
+
+`yard.rollouts.record("<cluster>/<namespace>/<name>", ..., out=folder)` (a context manager; or
+`.stop()`) and `mockyard rollouts record <cluster>/<namespace>/<name>... [-o DIR] [--for S]
+[--until Healthy] [--raw] [--no-times]` watch each Rollout, its AnalysisRuns and its ReplicaSets
+(three watches per namespace; nothing is polled) and write one file per Rollout,
+`<cluster>.<namespace>.<name>.json`, after every new entry. Both modern and legacy controllers
+work the same way.
+
+An **entry** is written for every distinct combination of: the Rollout's `status`,
+`metadata.generation`, a spec summary (`replicas`, `paused`, container `images`, `strategy`,
+number of `steps`), each owned AnalysisRun's phase, message and per-metric counts, and each
+owned ReplicaSet's `hash`, `revision`, `replicas`, `ready`, `available` and whether a
+scale-down deadline is pending. `cause` says which watch event produced it. A real sample,
+trimmed (`...`): the live test's canary `setWeight 50, pause 5m, setWeight 100, analysis`
+updated to v2 on Rollouts 1.8.3 under `time_scale: 0.01`, 32 entries, Healthy after 6.5 s; the
+entry where it reached the pause:
+
+```json
+{
+  "format": "mockyard.rollout-timeline/1",
+  "cluster": "main",
+  "namespace": "timed",
+  "name": "demo",
+  "controller": "1.8.3",
+  "time_scale": 0.01,
+  "normalised": true,
+  "volatile": "[...]",
+  "entries": [
+    "... 13 entries ...",
+    {
+      "seq": 13,
+      "t": 1.5,
+      "cause": "rollout MODIFIED demo",
+      "generation": 4,
+      "spec": {
+        "replicas": 2,
+        "paused": false,
+        "images": ["docker.io/library/python:3.12-alpine"],
+        "strategy": "canary",
+        "steps": 4
+      },
+      "status": {
+        "availableReplicas": 2,
+        "conditions": [
+          {
+            "message": "Rollout has minimum availability",
+            "reason": "AvailableReason",
+            "status": "True",
+            "type": "Available"
+          },
+          "... 3 more, sorted by type"
+        ],
+        "controllerPause": true,
+        "currentPodHash": "865b5f49c4",
+        "currentStepIndex": 1,
+        "message": "CanaryPauseStep",
+        "observedGeneration": "4",
+        "pauseConditions": [{"reason": "CanaryPauseStep"}],
+        "phase": "Paused",
+        "readyReplicas": 2,
+        "replicas": 2,
+        "stableRS": "7ff988b55c",
+        "updatedReplicas": 1
+      },
+      "analysis_runs": [],
+      "replica_sets": [
+        {
+          "name": "demo-7ff988b55c",
+          "hash": "7ff988b55c",
+          "revision": "1",
+          "replicas": 1,
+          "ready": 1,
+          "available": 1,
+          "scale_down_pending": false
+        },
+        {
+          "name": "demo-865b5f49c4",
+          "hash": "865b5f49c4",
+          "revision": "2",
+          "replicas": 1,
+          "ready": 1,
+          "available": 1,
+          "scale_down_pending": false
+        }
+      ]
+    },
+    "... 18 more: Progressing 2..4, the AnalysisRun Running -> Successful, Healthy ..."
+  ],
+  "time_scale_actions": [
+    {
+      "action": "pause_skipped",
+      "cluster": "main",
+      "namespace": "timed",
+      "rollout": "demo",
+      "scale": 0.01,
+      "after": 3.1,
+      "reason": "CanaryPauseStep",
+      "duration": 300.0,
+      "started": "2026-11-19T15:16:43Z",
+      "step": 1,
+      "start_time_moved_to": "2026-11-19T15:11:45Z",
+      "t": 4.5
+    },
+    "... analysis_scaled ..."
+  ]
+}
+```
+
+**Normalised** (the default): timestamps are removed from `status` at any depth
+(`lastUpdateTime`, `lastTransitionTime`, `startTime`, `abortedAt`, `restartedAt`, `startedAt`,
+`finishedAt`, `resumeAt`; listed in the file's `volatile`), conditions are sorted by type, and
+AnalysisRun measurements are left out. What remains (order, names, pod-template hashes,
+AnalysisRun names, messages, counts, generations) is the same on every run of the same
+manifests, so re-recording gives a small diff. `t` (seconds since the recording started, 0.1 s)
+differs between runs: `--no-times` / `times=False` leaves it out for a byte-stable fixture that
+keeps only the order. `--raw` / `normalised=False` keeps every field and measurement and adds
+`time` (epoch seconds) per entry. Consecutive writes that differ only in removed fields make no
+entry. A deleted Rollout gives `{"deleted": true}`.
+
+**Loading**: the file is plain JSON (`json.load`); no Mockyard import is needed. Optional
+helpers: `mockyard.cluster.rollout_record.load_timeline(path)` (checks `format:
+mockyard.rollout-timeline/1`) and `statuses(doc)` (the `status` objects in order), so a unit
+test can feed the real sequence to the tool's status interpreter:
+
+```python
+doc = json.load(open("tests/fixtures/rollouts/main.checkout.checkout.json"))
+for entry in doc["entries"]:
+    assert interpret(entry["status"], generation=entry["generation"]) in KNOWN_STATES
+```
+
+**Under a time scale** the file says so: `time_scale` is the smallest scale seen (from the
+accelerator, or the Rollout's `mockyard.io/time-scale` annotation when the recorder runs in
+another process), and `time_scale_actions` lists what the accelerator did to this Rollout
+(`pause_skipped` with the step, duration and when, `analysis_scaled`,
+`scale_down_delay_scaled`). Durations between entries in such a file are not the real ones.
+
+The only gap: when kubectl's watch ends (the API server closes long watches), it is restarted
+after a second and the relist repeats the current objects; a write made and overwritten within
+that second is not seen.
+
+### Analysis verdicts
+
+`mockyard rollouts verdict-mock [mocks]` writes a project mock, `mocks/analysis-verdict/`
+(`mock.py`, `mock.yaml`, `test_mock.py`; `mockyard mock check` passes it), and
+`analysistemplate.yaml` with two AnalysisTemplates: `mockyard-verdict` (the `web` provider,
+`http://analysis-verdict/verdict/{{args.key}}`) and `mockyard-verdict-prometheus` (the
+Prometheus provider, `address: http://analysis-verdict`). Apply the templates where the Rollout
+runs (`target_setup`, or the test), reference one from a canary `analysis` step or background
+analysis with the argument `key`, and add `analysis-verdict` to `emulators.expose_to_targets`
+(not needed in single-cluster mode). Then, in a test:
+
+```python
+yard.rollouts.verdict("checkout", "fail")          # the next measurement fails
+yard.rollouts.verdict("checkout", "inconclusive")  # neither condition: Inconclusive (paused)
+yard.rollouts.verdict("checkout", "hang")          # 503: each measurement is an Error
+yard.rollouts.verdict("checkout", value=0.07)      # a raw value for your own conditions
+yard.rollouts.verdicts()                           # what every key answers now
+```
+
+`pass` answers value 1, `fail` 0, `inconclusive` 0.5 (the templates' conditions are
+`result == 1` / `result == 0`); unknown keys get key `default`'s verdict, `pass`; mocks reset
+with every test, so each test starts at `pass`. `hang` keeps the AnalysisRun `Running` because
+the template sets `consecutiveErrorLimit: 100000`; Argo retries an errored measurement every
+10 s (its fixed `DefaultErrorRetryInterval`, not changed by the time scale). The Prometheus
+endpoint answers `GET` and `POST /api/v1/query`: **Argo's Prometheus provider POSTs its
+queries** (form-encoded), so a mock that only answers `GET` sees an unmatched call. It returns
+an instant vector whose value is that of the longest key that appears in the query
+(`mockyard_verdict{key="checkout"}`), else `default`. To keep your own Prometheus template
+unchanged, add its server's hostname to the mock's `hostnames`; its `address` must then use port
+80 (the mock's port in the cluster).
+
+### Time scale
+
+The controllers run in real time and Mockyard does not patch them. To get a canary with a
+10-minute pause through in seconds **without editing the manifests under test**, set
+`rollouts: {time_scale: 0.01}` in the topology (default 1: untouched), or per test
+`yard.rollouts.time_scale = 0.01` / `with yard.rollouts.scaled(0.01):` (back to the topology's
+value at the next test), or run `mockyard rollouts time-scale 0.01` next to a tool you run by
+hand. A **harness-side accelerator** (in the test process, or that command) watches every
+Rollout, AnalysisRun and ReplicaSet in the clusters with Argo Rollouts and does three things:
+
+| Timed wait | What the accelerator does | What the tool under test can observe |
+|---|---|---|
+| canary `pause: {duration: D}`, blue-green `autoPromotionSeconds: D` | `scale x D` after the pause condition's `startTime` it moves that `startTime` back to `now - D - 1 s` (a merge patch on the status subresource, guarded by the resourceVersion it decided on); the controller then finds the pause expired and ends it itself, through the same branch as a real expiry ("has waited the duration", rollout/pause.go `CompletedCanaryPauseStep`) | no spec change, no new generation; the pause condition's `startTime` is earlier than the real one by `D x (1 - scale)` (so "startTime + duration" is already past, consistent with an expired pause); the status sequence is the controller's own (verified below); one annotation write on the Rollout |
+| AnalysisRun `interval`, `initialDelay` | multiplies them by `scale` (interval at least 1 s) in the AnalysisRun's spec, once, when it first sees the run unfinished; the originals in `mockyard.io/time-scale-original` | the AnalysisRun (made by the controller, not by the tool) has the shorter intervals; the AnalysisTemplate and the Rollout are untouched; measurement counts, limits and verdicts unchanged |
+| `scaleDownDelaySeconds`, `abortScaleDownDelaySeconds` | moves the old ReplicaSet's `scale-down-deadline` annotation to `now + scale x remaining`; the original in `mockyard.io/time-scale-original-deadline` | the old ReplicaSet goes away sooner (unit-tested; the live test's canaries have no traffic routing, so no delay) |
+
+Every action is visible: the Rollout gets `mockyard.io/time-scale: "<scale>"` (once), the
+AnalysisRun and ReplicaSet the annotations above, each action is a journal event
+(`rollouts.time_scale.pause_skipped`, `.analysis_scaled`, `.scale_down_delay_scaled`, source
+`rollouts`; `yard.events.wait_for(kind="rollouts.time_scale.*")`) and in
+`yard.rollouts.actions`, and the recorder marks the timeline. Indefinite pauses (`pause: {}`,
+`spec.paused`, a pause after an inconclusive analysis, a pause with other pause conditions) are
+never ended: they stay for the tool or the test to promote.
+
+**What is not real under a time scale:** the wall-clock length of timed pauses, analysis
+intervals and scale-down delays (and anything a tool derives from them, such as "remaining
+pause = startTime + duration - now", which now ends early); the pause condition's
+`startTime` (backdated when the pause is ended); the AnalysisRun's spec intervals;
+the extra annotation writes (one `MODIFIED` watch event each on the Rollout, AnalysisRun and
+ReplicaSet). Not scaled, so still real-time: `progressDeadlineSeconds` (pods take as long as
+they take), the analysis error retry (10 s), `minReadySeconds`, Experiment durations, and
+everything outside Argo (pod start, readiness).
+
+**Verified live** (tests/live/test_live_rollouts_tools.py, Rollouts 1.8.3 and 1.4.1): a 20 s
+pause that expired on its own and one ended after 2 s (`scale 0.1`) give the same sequence of
+`(phase, currentStepIndex, pauseConditions set, controllerPause)` in their recorded timelines,
+and a canary with a 5-minute pause and an analysis every minute is Healthy within seconds at
+`0.01`. Ending the pause with the plugin's promote patch (`pauseConditions: null`) was tried
+first and is **not** equivalent: the controller then takes its "has been unpaused" branch, and
+two statuses appear that a real expiry never shows (`Paused` with no pause condition and
+`controllerPause: true`, then `Progressing` still at the pause step). Events and notifications
+were not compared; since the controller ends the pause through its own expiry branch, they are
+expected to be those of a real expiry. Blue-green `autoPromotionSeconds` and the scale-down
+deadline are unit-tested only.
+
+**Mechanisms compared** (the choice above is (a), plus the AnalysisRun and ReplicaSet patches):
+
+| | (a) harness-side skipper (built) | (b) admission webhook rewriting durations (not built) | (c) Spinnaker emulator's deployer rewrites at apply (not built) |
+|---|---|---|---|
+| spec the tool reads back | unchanged | durations differ from what it applied (a diff or drift check sees it; `last-applied-configuration` keeps the original) | differs, for objects deployed through the emulator only |
+| generation | unchanged | unchanged (rewritten before storage) | unchanged |
+| status fields | the controller's own sequence (pauses expire through the controller's expiry branch); the pause condition's `startTime` is backdated | the controller's own; pauses expire naturally | as (b) |
+| events and notifications | the controller's own (not compared live) | the controller's own | the controller's own |
+| extra writes | one annotation per object it changes, and the patches themselves (`MODIFIED` events) | none after admission | none |
+| covers | every Rollout in the cluster, however applied | every object, however applied, while the webhook runs | only `deployManifest` through the emulator; `kubectl apply` by the tool or a GitOps controller is untouched |
+| moving parts | watches from the test process (or a CLI) | a TLS webhook server reachable from each target's API server, its CA, a `MutatingWebhookConfiguration`, a failure policy when the harness is down | none beyond the emulator |
+
+(b) leaves the pause timestamps real but changes the spec the tool reads back and needs a
+webhook server in each target; (c) misses every deploy path but Spinnaker's. (a) leaves every
+object the tool applied as it applied it, changes only the controller-owned timestamps and
+AnalysisRun intervals, and is visible in every place a test looks.
 
 ## Running the stack by hand and attaching
 
