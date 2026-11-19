@@ -1,0 +1,32 @@
+# Least-privilege cluster credentials: the tool under test calls two target clusters (Kubernetes
+# 1.31 and 1.21) as its own ServiceAccount, with token, CA and server files per cluster
+# (docs/topology.md, "Kubeconfigs for the hub").
+#   mockyard up -f examples/topologies/least-privilege.yaml
+schema: 1
+name: creds
+clusters:
+  hub:      {profile: modern, roles: [hub], components: []}
+  target-a: {profile: modern, roles: [target], components: []}
+  target-b: {profile: legacy, roles: [target], components: []}
+kubeconfigs:
+  # Inline rules: Mockyard creates the ClusterRole and binds it in `demo` only.
+  - namespace: tool
+    secret: reader-kubeconfig
+    files: reader-clusters        # tool/reader-clusters: prod-a.token, prod-a.ca.crt, ...
+    contexts: {prod-a: target-a, prod-b: target-b}
+    service_account: {namespace: tool-access, name: reader}
+    rbac:
+      rules:
+        - {apiGroups: [""], resources: [configmaps], verbs: [get, list]}
+      namespaces: [demo]
+  # A role your own manifests define (here in target_setup): Mockyard binds it cluster-wide.
+  - namespace: tool
+    secret: auditor-kubeconfig
+    contexts: {prod-a: target-a, prod-b: target-b}
+    service_account: {namespace: tool-access, name: auditor}
+    rbac:
+      role: {kind: ClusterRole, name: tool-auditor}
+images:
+  - docker.io/library/python:3.12-alpine
+target_setup:
+  - setup/auditor-role.yaml

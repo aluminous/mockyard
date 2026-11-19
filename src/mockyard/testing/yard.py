@@ -358,6 +358,18 @@ class Yard:
 
         return lookup(clusters, name)
 
+    def credentials(self, entry: str | None = None) -> Any:
+        """A `kubeconfigs` entry (`<namespace>/<secret>`; omitted: the only one): rotate or
+        revoke its token, list what it may do (cluster backend only)."""
+        session = getattr(self, "session", None)
+        env = session.endpoints.environment if session is not None else None
+        if env is None:
+            raise placeholder(f"credentials({entry!r})", "the cluster backend: run pytest "
+                              "with `--mockyard-backend cluster --mockyard-topology FILE`")
+        from mockyard.testing.credentials import YardCredentials
+
+        return YardCredentials(env, entry)
+
     # ----------------------------------------------------------- verification, artifacts
 
     def verify_mocks(self) -> None:

@@ -71,6 +71,28 @@ def python_pod(k: Kubectl, namespace: str, code: str, **kw: Any) -> str:
     return run_pod(k, namespace, {"image": PY_IMAGE, "command": ["python3", "-c", code]}, **kw)
 
 
+def pvc_write_read(k: Kubectl, namespace: str = "mockyard-pvc-test") -> str:
+    """A PVC of Kind's default StorageClass binds and a pod writes and reads a file on it
+    (Kind's local-path provisioner runs its helper image, baked into the node image, for the
+    first time here). Cleans up; returns what the pod read."""
+    claim = f"c-{uuid.uuid4().hex[:6]}"
+    k.apply([{"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": namespace}},
+             {"apiVersion": "v1", "kind": "PersistentVolumeClaim",
+              "metadata": {"name": claim, "namespace": namespace},
+              "spec": {"accessModes": ["ReadWriteOnce"],
+                       "resources": {"requests": {"storage": "10Mi"}}}}])
+    try:
+        out = run_pod(k, namespace, {
+            "image": PY_IMAGE, "volumeMounts": [{"name": "d", "mountPath": "/data"}],
+            "command": ["sh", "-c", "echo written > /data/f && cat /data/f"]},
+            volumes=[{"name": "d", "persistentVolumeClaim": {"claimName": claim}}],
+            prefix="pvc", timeout=180)
+        assert k.get_json("pvc", claim, namespace=namespace)["status"]["phase"] == "Bound"
+        return out.strip()
+    finally:
+        k.run("delete", "namespace", namespace, "--wait=false", check=False)
+
+
 def resolve_in_fresh_pod(k: Kubectl, names: Sequence[str]) -> dict[str, list[str]]:
     code = (
         "import json,socket,sys\n"

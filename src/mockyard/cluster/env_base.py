@@ -17,11 +17,15 @@ from mockyard.cluster.images import (
 )
 from mockyard.cluster.kind import KindTool
 from mockyard.cluster.kubeconfig import (
+    ClusterCredentials,
     build_kubeconfig,
+    credential_files,
     current_server,
     host_file_name,
+    host_files_name,
     read_credentials,
     write_private,
+    write_private_files,
 )
 from mockyard.cluster.profiles import Profile
 from mockyard.cluster.registry import (
@@ -104,6 +108,9 @@ class EnvironmentBase:
             )
         if ref in names:
             return specs[names.index(ref)]
+        files = [f"{s.namespace}/{s.files}" for s in specs]
+        if ref in files:
+            return specs[files.index(ref)]
         raise MockyardError(f"no kubeconfigs entry {ref!r}", hint=f"entries: {', '.join(names)}")
 
     def host_kubeconfig(self, ref: str | None = None) -> Path:
@@ -114,19 +121,45 @@ class EnvironmentBase:
         if self.record() is None:
             raise MockyardError(f"environment {self.name!r} is not running",
                                 hint="run `mockyard up`")
+        path = self.layout.kubeconfig_dir / host_file_name(spec)
+        write_private(path, build_kubeconfig(spec, self._host_credentials(spec)))
+        return path
+
+    def host_credential_files(self, ref: str | None = None) -> Path:
+        """Write the token, CA and server files of a `kubeconfigs` entry (the keys of its
+        `files` Secret, with the host's server URLs) into a folder; returns the folder."""
+        spec = self.kubeconfig_entry(ref)
+        if self.record() is None:
+            raise MockyardError(f"environment {self.name!r} is not running",
+                                hint="run `mockyard up`")
+        folder = self.layout.kubeconfig_dir / host_files_name(spec)
+        write_private_files(folder, credential_files(spec, self._host_credentials(spec)))
+        return folder
+
+    def _host_credentials(self, spec: KubeconfigSpec) -> dict[str, ClusterCredentials]:
         creds = {}
         for key in dict.fromkeys(spec.contexts.values()):
             h = self.cluster(key)
             if not h.kubeconfig.is_file():
                 raise MockyardError(f"no kubeconfig for {key} yet", hint="run `mockyard up`")
-            cred = read_credentials(h.kubectl, current_server(h.kubeconfig))
+            cred = read_credentials(h.kubectl, current_server(h.kubeconfig),
+                                    spec.service_account)
             if cred is None:
                 raise MockyardError(f"no service-account token in cluster {key} yet",
                                     hint="run `mockyard wire`")
             creds[key] = cred
-        path = self.layout.kubeconfig_dir / host_file_name(spec)
-        write_private(path, build_kubeconfig(spec, creds))
-        return path
+        return creds
+
+    def refresh_host_credentials(self, spec: KubeconfigSpec) -> list[Path]:
+        """Rewrite the host files of `spec` that exist (after a token rotation)."""
+        out = []
+        kc = self.layout.kubeconfig_dir / host_file_name(spec)
+        folder = self.layout.kubeconfig_dir / host_files_name(spec)
+        if kc.is_file():
+            out.append(self.host_kubeconfig(f"{spec.namespace}/{spec.secret}"))
+        if folder.is_dir():
+            out.append(self.host_credential_files(f"{spec.namespace}/{spec.secret}"))
+        return out
 
     def kind_tool(self, profile: Profile) -> KindTool:
         return KindTool(profile.kind, self.layout.tools_dir, self.runner, fetcher=self._fetcher)

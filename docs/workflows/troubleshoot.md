@@ -76,6 +76,8 @@ You need: the topology file (`mockyard.yaml`, or pass `-f <file>` to every comma
 | `registry: registry proxy my-<name>-registry is missing: no pod can pull an image; run `mockyard up` to restart it` (or `... cannot reach ...`) | the proxy container was removed or stopped | `mockyard up` |
 | `registry: environment '<name>' was created by an older Mockyard ...` | the environment predates the registry proxy | `mockyard down`, then `mockyard up` |
 | `WARN <cluster>: egress: report: <n> attempt(s): <host>:<port>/<proto> from <ns>/<pod>` | a pod reaches outside the environment | point it at an emulator or a mock; or allow it: `egress: {allow: [<host>]}`, `mockyard wire`. Full list: `.mockyard/<env>/egress/<cluster>.json` |
+| a PersistentVolumeClaim stays `Pending`; events in `local-path-storage`: `error unpacking image: ... local-path-helper ... content digest sha256:...: not found`, then `ProvisioningFailed ... create process timeout` | an environment created by a Mockyard before the fix deleted the layer blobs of Kind's storage helper image | `mockyard down`, then `mockyard up` |
+| a tool in the hub gets `403 Forbidden` from a target API; or `kubeconfigs[<i>].rbac.role: ClusterRole <name> not found in cluster <key>` | the entry's service account lacks the verb, or the role it is bound to is not defined (its name differs from your manifests') | `mockyard kubeconfig --secret <ns>/<secret> --can-i --context <ctx> -n <namespace>` lists what it may do; fix `rbac` or your role, `mockyard wire` |
 | `expose <ns>/<name> ... pending` | the Service behind the `expose` entry does not exist yet | deploy it (`hub_setup`), then `mockyard wire` |
 | `istio` warning on a legacy cluster on arm64 | the 1.10 ingress gateway is a placeholder | expected; ingress traffic is not proxied there (`mockyard docs legacy`) |
 | `no cluster '<x>' in environment '<name>'` with `hint: clusters: ...` | wrong cluster key | use a key from the hint |
@@ -93,11 +95,7 @@ You need: the topology file (`mockyard.yaml`, or pass `-f <file>` to every comma
 | `JenkinsBuildStuck` naming a label | a pipeline waits for `node('<label>')` | `jenkins: {labels: [<label>]}`, `mockyard up` |
 | `environment '<name>' is not up and --mockyard-no-up was given` | the environment is down | `mockyard up` |
 | local backend or `mockyard serve`: `GHES config rejected: ... repository <owner>/<name>: the bundle of its source (<src>) is missing: ghes/source-bundles/<owner>/<name>.bundle` | the config folder has a `source:` repository; only Mockyard's config preparation writes its bundle | `mockyard config export -f <topology> -o <folder>`, then `--mockyard-config <folder>` (or `serve all --config <folder>`) |
-| a failing test | | read `artifacts/mockyard/<test id>/` (state, journal `events.jsonl`, `mockyard.json`) |
-
-Unmatched mock calls of a cluster run are also files:
-`.mockyard/<env>/share/state/mocks/<name>/unmatched/<n>.yaml` (each with a ready-to-paste
-`suggestion`).
+| a failing test | | read `artifacts/mockyard/<test id>/` (state, journal `events.jsonl`, `mockyard.json`); unmatched mock calls of a cluster run are also files, `.mockyard/<env>/share/state/mocks/<name>/unmatched/<n>.yaml`, each with a ready-to-paste `suggestion` |
 
 ## `mockyard dev`
 

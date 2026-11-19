@@ -167,6 +167,13 @@ class StatusMixin(DevMixin, EgressMixin, MirrorMixin, HubMixin, EnvironmentBase)
                     "present" if ok else "missing; run `mockyard wire`",
                 )
             )
+            if spec.files is not None:
+                obj = hub.get_optional("secret", spec.files, namespace=spec.namespace)
+                want = {f"{c}.{x}" for c in spec.contexts for x in ("token", "ca.crt", "server")}
+                ok = obj is not None and want <= set(obj.get("data") or {})
+                checks.append(Check(f"credential-files {spec.namespace}/{spec.files}",
+                                    "ok" if ok else "fail",
+                                    "present" if ok else "missing; run `mockyard wire`"))
         checks += self.emulator_checks()
         checks += self.jenkins_checks()
         for spec in self.effective_exposes():

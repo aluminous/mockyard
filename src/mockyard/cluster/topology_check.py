@@ -284,6 +284,17 @@ def _setup_files(topo: Any) -> list[Path]:
     return files
 
 
+def _rbac_summary(kc: Any) -> str:
+    r = kc.rbac
+    if kc.service_account is None:
+        return "cluster-admin"
+    if r is None:
+        return "bound by your manifests"
+    what = (f"{len(r.rules)} inline rule(s)" if r.rules is not None
+            else f"{r.role.kind} {r.role.name} from your manifests")
+    return what + (f" in {', '.join(r.namespaces)}" if r.namespaces else ", cluster-wide")
+
+
 def _check_mocks(topo: Any, add: Any) -> None:
     """Each mock folder's `mock.yaml` loads (the host would serve a broken one as 503)."""
     from mockyard.mocks.check import find_mock_folders
@@ -311,7 +322,12 @@ def _summary(topo: Any, env: Any) -> dict[str, Any]:
         }
     out["kube_contexts"] = [
         {"secret": f"{kc.namespace}/{kc.secret}", "contexts": dict(kc.contexts),
-         "current": kc.effective_current_context} for kc in topo.kubeconfigs]
+         "current": kc.effective_current_context,
+         "identity": (f"{kc.service_account.namespace}/{kc.service_account.name}"
+                      if kc.service_account else "cluster-admin"),
+         "rbac": _rbac_summary(kc),
+         "files": f"{kc.namespace}/{kc.files}" if kc.files else None}
+        for kc in topo.kubeconfigs]
     out["exposed"] = [
         {"name": f"{e.namespace}/{e.name}", "service": f"{e.service}:{e.port}",
          "node_port": e.node_port, "hostnames": list(e.hostnames)} for e in topo.expose]
@@ -353,6 +369,11 @@ def summary_lines(summary: dict[str, Any]) -> list[str]:
         ctx = ", ".join(f"{n} -> {k}" + (" (current)" if n == kc["current"] else "")
                         for n, k in kc["contexts"].items())
         lines.append(f"  kube contexts in Secret {kc['secret']}: {ctx}")
+        if kc.get("identity", "cluster-admin") != "cluster-admin":
+            lines.append(f"    as service account {kc['identity']} ({kc['rbac']})"
+                         + (f"; files in Secret {kc['files']}" if kc.get("files") else ""))
+        elif kc.get("files"):
+            lines.append(f"    cluster-admin; files in Secret {kc['files']}")
     for e in summary["exposed"]:
         names = ", ".join(e["hostnames"]) or "(no hostname: the hub node's name)"
         lines.append(f"  exposed {e['name']} ({e['service']}) on node port {e['node_port']} "

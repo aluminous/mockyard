@@ -39,6 +39,31 @@ def test_layer_blobs_only_present_layers() -> None:
     assert layer_blobs("DIGEST\tSIZE\tAGE\tLABELS\n") == {}
 
 
+def test_layer_blobs_keep_images_not_unpacked_yet() -> None:
+    """Kind's local-path-helper is only unpacked when the first PVC is provisioned: its config
+    has no snapshot label, so its layers stay (else: `content digest ...: not found`). A
+    manifest of another platform (config present, layers absent) is not such an image."""
+    H0, HCFG, HMAN, F0, FCFG, FMAN, SHARED = ("sha256:" + c * 64 for c in "456789a")
+    listing = CONTENT_LS + (
+        f"{HMAN}\t500B\t1 year\tcontainerd.io/gc.ref.content.config={HCFG},"
+        f"containerd.io/gc.ref.content.l.0={H0},containerd.io/gc.ref.content.l.1={SHARED}\n"
+        f"{HCFG}\t1kB\t1 year\tcontainerd.io/distribution.source.docker.io=kindest/helper\n"
+        f"{H0}\t1.5MB\t1 year\tcontainerd.io/uncompressed=sha256:dddd\n"
+        f"{SHARED}\t2MB\t1 year\tcontainerd.io/uncompressed=sha256:cccc\n"
+        f"{FMAN}\t500B\t1 year\tcontainerd.io/gc.ref.content.config={FCFG},"
+        f"containerd.io/gc.ref.content.l.0={F0},containerd.io/gc.ref.content.l.1={SHARED}\n"
+        f"{FCFG}\t1kB\t1 year\tcontainerd.io/distribution.source.docker.io=kindest/helper\n"
+        # an unpacked image sharing a layer with the pending one: the layer stays
+        f"{MAN[:-1]}e\t949B\t1 year\tcontainerd.io/gc.ref.content.config={CFG},"
+        f"containerd.io/gc.ref.content.l.0={SHARED}\n"
+    )
+    from mockyard.cluster.images import pending_images
+
+    assert pending_images(listing) == {HCFG: 3_500_000}
+    assert layer_blobs(listing) == {L0: 30_500_000}
+    assert pending_images(CONTENT_LS) == {}
+
+
 def test_discard_layer_blobs_removes_layers_only() -> None:
     runner = FakeRunner()
     runner.on("exec", "node", "ctr", "content", "ls", stdout=CONTENT_LS)

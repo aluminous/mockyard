@@ -66,6 +66,8 @@ declares. Exit 0 when the topology is valid, 1 with one line per problem:
 | each mock's `mock.yaml` under `mounts.mocks` | `mounts.mocks: mock billing: proxy target 'x' must be an absolute http:// or https:// URL` |
 | `${...}` in `target_setup` and `hub_setup` (rendered for every cluster), and that every document is a Kubernetes object | `target_setup[0]: setup/notify.yaml:4: unknown variable ${expose.sink.url}` with the known variables |
 | hostnames | an `expose` hostname a mock or emulator already answers |
+| `kubeconfigs` service accounts and RBAC | `kubeconfigs.0.rbac: give either ... not both or neither` (inline `rules` or a `role`), `rbac` without `service_account`, a `Role` without `namespaces` |
+| `hub_setup` against `target_setup` and `app` | `hub_setup[0]: Secret reader/creds is in namespace 'reader', which only target_setup creates (rbac.yaml): ...`, `app.port: Service promoter/promoter (hub_setup[0]) has no port 8080 (its ports: 80)` |
 
 The summary lists the clusters (profile, roles, components), the kube contexts with their
 clusters, the exposed hub services with their hostnames and node ports, what targets can reach
@@ -118,7 +120,7 @@ emulators:
 | `clusters.<key>.roles` | Non-empty list of `hub` and/or `target`. Exactly one cluster is the hub. |
 | `clusters.<key>.pod_subnet`, `service_subnet` | Optional overrides of the default subnets. |
 | `clusters.<key>.components` | Optional list replacing the role defaults (see Components). |
-| `kubeconfigs[]` | Kubeconfig Secrets created in the hub (see below). |
+| `kubeconfigs[]` | Kubeconfig Secrets created in the hub, cluster-admin or as a ServiceAccount with the RBAC you give, optionally also as token/CA/server files (see Kubeconfigs for the hub). |
 | `expose[]` | Hub Services reachable from the other clusters (see below). |
 | `mounts.mocks` | Consumer folder mounted read-only into the hub node. |
 | `images` | Every image a pod uses: a list (shorthand) or `{source: runtime\|curl-oci, refs: [...]}`; each entry is a string or `{ref, clusters, roles, local}` (see Images and the registry proxy). |
@@ -417,6 +419,13 @@ with `ctr content rm` of the digests that manifests name in their
 `containerd.io/gc.ref.content.l.*` labels; manifests and configs stay, and the config's GC label
 keeps the snapshots. Images pulled later keep no layer blobs: Kind's containerd config discards
 them once unpacked (`discard_unpacked_layers = true`).
+The layers of a baked image that no container has run yet (its config has no
+`containerd.io/gc.ref.snapshot.*` label: it is not unpacked) are kept, because containerd
+unpacks it from them on first use. On both profiles that is only Kind's
+`docker.io/kindest/local-path-helper`, which the `standard` StorageClass's provisioner runs
+when the first PersistentVolumeClaim is provisioned (2.9 MB kept on modern, 2.7 MB on legacy;
+`up` logs it). Without them no PVC could ever bind (`error unpacking image: ... content digest
+sha256:...: not found`, then `ProvisioningFailed ... create process timeout`).
 
 `status` checks per cluster:
 
@@ -560,7 +569,15 @@ Profiles pin `jenkins.version` (`2.479.1`), which must equal `core` in `src/mock
 
 `hub_setup` deploys the application under test in the hub, after the emulators are healthy, on
 every `up` and `wire` (server-side apply; Deployments, StatefulSets and DaemonSets are waited
-for). Manifest files are rendered with the target_setup variables (for the hub) plus:
+for). **Order** (every `up` and `wire`): CoreDNS and egress rules, probe pods, the
+`kubeconfigs` and `spinnaker` Secrets (with their service accounts in the other clusters),
+**`hub_setup`**, exposed Services, emulator aliases in the targets, **`target_setup`**, the
+`rbac.role` check, verification. So on a cluster that is both hub and target, `hub_setup` runs
+first: an object of it in a namespace that only `target_setup` creates would fail (`namespaces
+"<ns>" not found`); `topology check` and `up` refuse that before anything is created
+(`hub_setup[0]: Secret <ns>/<name> is in namespace '<ns>', which only target_setup creates
+...`): put the Namespace into `hub_setup` too (applying it twice is harmless). They also refuse
+an `app.port` that the app's Service in `hub_setup` does not have. Manifest files are rendered with the target_setup variables (for the hub) plus:
 
 | Variable | Value |
 |---|---|
@@ -634,6 +651,70 @@ topology and the clusters' token Secrets on every call (it never lags behind a `
 `wire` has run, the error says so), to `.mockyard/<env>/kubeconfig/<namespace>.<secret>.yaml`
 with mode 0600, and `down` deletes it.
 
+### Least-privilege credentials
+
+A tool that should call the clusters as its own, restricted identity names it in the entry:
+
+```yaml
+kubeconfigs:
+  - namespace: shipwatch            # hub namespace of both Secrets
+    secret: shipwatch-kubeconfig    # the kubeconfig, as above (always written)
+    files: shipwatch-clusters       # optional: token, CA and server files per context
+    contexts: {prod-use1: target-a, prod-euw1: target-b}
+    service_account: {namespace: shipwatch-reader, name: shipwatch}
+    rbac:                           # optional: without it, your own manifests bind the account
+      rules:                        # inline PolicyRules: Mockyard creates the ClusterRole
+        - {apiGroups: [argoproj.io], resources: [rollouts], verbs: [get, list, watch]}
+      namespaces: [checkout]        # RoleBindings there; without: one ClusterRoleBinding
+```
+
+| Key | Meaning |
+|---|---|
+| `service_account` | `{namespace, name}`: created by Mockyard (with its namespace) in each cluster the entry's contexts name, with a token Secret `<namespace>/<name>-mockyard-token-<random>` (label `mockyard.io/token-for: <name>`). Without it the entry is cluster-admin as above (no change for existing topologies). |
+| `rbac.rules` | Inline rules: ClusterRole `mockyard:<sa namespace>:<sa name>`. |
+| `rbac.role` | `{kind: ClusterRole \| Role, name}`: a role **your** manifests define (the tool's own RBAC, in `target_setup` or `hub_setup`). A `Role` needs `namespaces`. Give `rules` or `role`, not both. |
+| `rbac.namespaces` | Bind with a RoleBinding `mockyard:<sa namespace>:<sa name>` in each (Mockyard creates the namespaces); without it, one ClusterRoleBinding of that name. |
+| `rbac` left out | The ServiceAccount and token only: bind it in your own manifests (a binding naming `system:serviceaccount:<namespace>:<name>`). |
+| `files` | A second hub Secret `<namespace>/<files>` with, per context, `<context>.token`, `<context>.ca.crt` (PEM) and `<context>.server` (`https://<node>:6443`). For a tool that reads one cluster from fixed file names, mount single keys with `items` (`{key: prod-use1.token, path: token}`). |
+
+**Order.** Mockyard creates the service account, its namespace, the binding and the token
+itself, before `hub_setup`, so neither the hub's Secrets nor the tool's pods wait for your
+manifests. A binding may name a role that does not exist yet (it grants nothing until then);
+after `hub_setup` and `target_setup` have been applied, `up` and `wire` check that every
+`rbac.role` exists in each of the entry's clusters (for up to 30 s) and otherwise fail with
+`kubeconfigs[<i>].rbac.role: ClusterRole <name> not found in cluster <key>`.
+
+**On this machine:** `mockyard kubeconfig --secret <ns>/<secret> --files` writes the same
+files, with the host's server URLs, into `.mockyard/<env>/kubeconfig/<namespace>.<files>/`
+(folder 0700, files 0600) and prints the folder; `--secret` alone, the kubeconfig as above.
+Under `mockyard dev` the pod's mounted Secret is copied as it is (in-cluster server names
+resolve through the bridge; docs/dev-bridge.md).
+
+**What may this identity do?** `mockyard kubeconfig --secret <ns>/<secret> --can-i [--context
+<ctx>] [-n <namespace>]` prints `kubectl auth can-i --list` per context, run with the cluster's
+admin kubeconfig as `--as=system:serviceaccount:<namespace>:<name>`: the first thing to look at
+after a 403. In tests: `yard.credentials("<ns>/<secret>").can_i("prod-use1", namespace="checkout")`.
+
+**Rotation and revocation.** `mockyard kubeconfig --secret <ns>/<secret> --rotate` (in tests
+`yard.credentials(...).rotate()`) creates a token Secret under a new name in each of the
+entry's clusters and deletes the old one (a legacy token is a signed JWT of the Secret's name
+and the account, so a Secret re-created under the same name would carry the same token). The
+API server then rejects the old token (401) within about 10 s (it caches a token's
+authentication for 10 s; measured 6 s), and the kubeconfig and `files` Secrets of every entry
+using that account, and the host files written for them, are rewritten with the new one. A pod
+that mounts the Secret sees the new files after the kubelet's next sync (up to about a minute;
+a tool that re-reads its token file picks it up without a restart). `--revoke`
+(`.revoke()`) only deletes the token: calls get 401 (after the same cache delay) until
+`--rotate` or the next `wire`, which makes a new one.
+Mockyard's own cluster-admin account is shared with the emulators and is never rotated.
+
+**Kubernetes versions.** The tokens are `kubernetes.io/service-account-token` Secrets, which
+work the same on 1.21 and 1.31: they do not expire, and deleting the Secret revokes them. Bound
+tokens (TokenRequest, `kubectl create token`) are not used: they cannot be revoked one by one
+and expire after at least ten minutes, too slow for a test of expiry. On 1.31 the API server
+records the last use of such a Secret (label `kubernetes.io/legacy-token-last-used`); nothing
+else differs.
+
 ## Exposed hub services
 
 A NodePort cannot point at another Service, and Mockyard does not edit your Service. For each
@@ -675,6 +756,7 @@ receiving service cannot tell which cluster called it from the address.
   kubeconfig/<cluster>.yaml host-usable admin kubeconfigs (`mockyard kubeconfig <cluster>`)
   kubeconfig/<ns>.<secret>.yaml  a kubeconfigs entry for the host, written by
                             `mockyard kubeconfig --secret <ns>/<secret>`
+  kubeconfig/<ns>.<files>/  its token/CA/server files (`... --files`)
   share/config/             mounted at /mockyard/share/config in the hub node
   share/state/              mounted at /mockyard/share/state in the hub node
   registry/                 the registry proxy's folder, mounted at /registry in it:
@@ -709,6 +791,7 @@ Pods see host changes under `share/` but inotify does not fire for them: poll.
 | `mockyard mock ...` | Project mocks (see the mock guide). |
 | `mockyard kubeconfig <cluster>` | Prints the host kubeconfig path. |
 | `mockyard kubeconfig --secret [<ns>/<secret>]` | Writes a host kubeconfig with a `kubeconfigs` entry's context names and tokens ([Kubeconfigs for the hub](#kubeconfigs-for-the-hub)) and prints its path. |
+| `mockyard kubeconfig --secret [<ns>/<secret>] --files \| --can-i [--context C] [-n NS] \| --rotate \| --revoke` | The entry's token/CA/server files for this machine (prints the folder); what its service account may do; a new token (the old one stops working); delete the token ([Least-privilege credentials](#least-privilege-credentials)). |
 | `mockyard kubectl <cluster> -- <args>` | Runs kubectl against that cluster. |
 | `mockyard rollouts record\|promote\|abort\|retry\|undo\|pods-ready\|time-scale\|verdict-mock` | The real Argo Rollouts of a running environment: record status timelines as JSON, drive a Rollout as `kubectl argo rollouts` does, fail its canary's readiness probes, run timed waits at a time scale, write the analysis-verdict mock (docs/testing.md, "Rollouts in tests"). A Rollout is `<cluster>/<namespace>/<name>`. |
 | `mockyard config push [--no-reconcile]` | Mirrors `emulators.config` into `share/config` (with the generated files) and asks control to reconcile now. |
