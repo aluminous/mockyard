@@ -13,7 +13,7 @@ installation tokens) and App webhooks. Everything observable is reported to the 
 | `/api/v3/...` | REST (`servers[0].url` of the description is `{protocol}://{hostname}/api/v3`) |
 | `/<owner>/<repo>.git/info/refs`, `/git-upload-pack`, `/git-receive-pack` (also without `.git`) | git smart HTTP (protocol v0 and v2) |
 | `/raw/<owner>/<repo>/<ref>/<path>` and `/<owner>/<repo>/raw/<ref>/<path>` | raw file content (`<ref>` may contain `/`; the longest existing ref wins) |
-| `/__ghes/healthz`, `POST /__ghes/reset`, `POST /__ghes/baseline`, `GET /__ghes/repos`, `POST /__ghes/reconcile`, `GET /__ghes/operations` | admin |
+| `/__ghes/healthz`, `POST /__ghes/reset`, `POST /__ghes/baseline`, `GET /__ghes/repos`, `POST /__ghes/reconcile`, `GET /__ghes/operations`, `/__ghes/faults`, `GET /__ghes/calls` | admin |
 
 URLs in responses (`url`, `html_url`, `clone_url`, `download_url`, `Link`) are built from the
 request's scheme and `Host` (plus the mount prefix), so they work from wherever the client
@@ -478,6 +478,26 @@ domain events exist (and webhook deliveries are queued; they are sent afterwards
 delay the push). No sockets, no polling; concurrent pushes each get their own file.
 REST writes (contents, refs) move refs with compare-and-swap `update-ref` under a per-repository
 lock and report through the same code path.
+
+## Faults and the call journal
+
+GHES takes the faults every service shares (docs/runtime.md, "Service capabilities"; keys in
+docs/mocks.md, "Faults"): `PUT /__ghes/faults`, `yard.ghes.fault(...)`, `mockyard fault add
+ghes ...`. Paths are the request paths (`/api/v3/repos/{owner}/{repo}/pulls`, smart HTTP and
+raw paths). An injected `status` without `body` answers like the emulator's own errors: under
+`/api/v3` the error JSON (`message`, `documentation_url`, `status`) with `Server`,
+`X-GitHub-*` and, when enabled, rate-limit headers; elsewhere `<status>: <phrase>` as text.
+Presets:
+
+| Preset | Answer |
+|---|---|
+| `bad_credentials`, `expired_token` | 401 `Bad credentials`: what an unknown installation token, an expired or revoked one gets |
+| `rate_limited` | 403 `API rate limit exceeded for <login>.` with `X-RateLimit-Remaining: 0`, `Used` = `Limit` |
+
+`GET /__ghes/calls?method=&path=&status=&after=` (`yard.ghes.calls()`, `mockyard calls
+ghes`) lists the newest 500 requests since the reset with headers (credentials redacted),
+bodies up to 64 KiB, status and the fault that applied; `ghes.api.request` events stay as
+they are, and each injected fault adds a `ghes.fault.injected` event. A reset clears both.
 
 ## Reporting
 

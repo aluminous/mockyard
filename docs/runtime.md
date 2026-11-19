@@ -260,3 +260,85 @@ serve(app, port=8080)                                 # or: with BackgroundServe
 
 In the pod, `control` runs `build_control_app` alone; the other containers build their own
 Starlette app with an `HttpEventSink` pointing at `control`.
+
+## Service capabilities (faults, call journal)
+
+Design note (2026-11-19). Three CD tools written without knowledge of Mockyard wanted fault
+injection between the tool and each dependency; only project mocks had it. The product wish:
+custom mocks and the built-in emulators share one interface, so either has what the other has.
+
+**Before** (what each side had):
+
+| Capability | Project mocks (`MockHost`) | GHES emulator | Spinnaker emulator |
+|---|---|---|---|
+| Faults | delay (before handling, documented as "delays the response"), status with a Mockyard body; per mock, method, path | none | none |
+| Call journal | in memory (`GET /__mocks/calls`, full records) + `mocks.call` entities; `mockyard mock calls` | `ghes.api.request` journal events (no bodies, no query endpoint) | none per request |
+| Expectations / verify | yes | no | no |
+| Reset | `POST /__mocks/reset`, component reset | `/__ghes/reset`, component reset | `/__spinnaker/reset`, component reset |
+| State projection | `mocks/<name>/...` entities | `ghes/...` | `spinnaker/...` |
+| Admin API | `/__mocks` | `/__ghes` | `/__spinnaker` |
+| Clock / time scale | `delay_ms` only | injected timestamp clock, no scale | `timing.scale`, virtual clock |
+| Proxy / capture | proxy mode, capture into recordings | no | no |
+| Health | `/__mocks/healthz` | `/__ghes/healthz` | `/__spinnaker/healthz` |
+| Native error shapes | Mockyard JSON only | GitHub JSON for real errors | Gate JSON for real errors |
+
+**The interface** (`mockyard.runtime.service`, one module): a service is a name (a mock's,
+`ghes`, `spinnaker`) with an admin prefix. It has
+
+* fault **rules** (`Fault`, kept in a `FaultSet`): a matcher (method, path pattern with
+  `{param}`, `*`, `**`; request headers by glob; `times` = the next N matching calls;
+  `probability`) and effects applied in a fixed order around the real handling
+  (`run_fault`): `delay_ms` (before handling), `reset` (connection reset, nothing handled),
+  `status` (answer this instead, or with `handled: true` after the real handler ran),
+  `delay_after_ms` (handled, answer late), `drop` (handled, connection closed without an
+  answer), `slow_body_ms` (the body trickles out). The newest matching rule applies; a rule
+  with the same matcher replaces the old one. Reset clears them.
+* a **native error renderer** (`NativeErrors`: `presets` plus `(status, preset, scope) ->
+  (status, headers, body)`): what an injected status looks like when the fault gives no
+  `body`. GHES and Gate supply theirs (`ghes/faults.py`, `spinnaker/faults.py`); a project mock
+  may supply one with `@mock.fault_response(presets=...)`; the default is Mockyard's JSON.
+* a **call journal**: every call with method, host, path, query, headers (credentials
+  redacted), request and response bodies (up to 64 KiB), status, duration, and the fault that
+  applied. Emulators keep the newest 500 in memory (`ServiceLayer`); the mock host keeps its
+  own, richer records (`matched_by`, suggestions), in the same shape.
+* the **admin endpoints**, the same shape everywhere: `PUT <prefix>/faults` (one rule),
+  `GET <prefix>/faults`, `DELETE <prefix>/faults[?mock=]`, `GET|DELETE <prefix>/faults/<id>`,
+  `GET <prefix>/calls?method=&path=&status=&after=`. Prefixes: `/__mocks` (rules name `mock`),
+  `/__ghes`, `/__spinnaker`.
+* the **test-side API**: `FaultsClient` returning `InjectedFault` (a dict with `id`, matcher,
+  effects, `hits`; `.clear()`, `.refresh()`, a context manager) from `yard.ghes.fault(...)`,
+  `yard.spinnaker.fault(...)` and `mocks.service(name).fault(...)` alike; `.calls(...)` on
+  `yard.ghes` and `yard.spinnaker` (mocks: `service(name).requests()`).
+* the **CLI**: `mockyard fault add|list|clear <service>` and `mockyard calls <service>`.
+
+Where it sits: each emulator runs every HTTP request through its `ServiceLayer`
+(`GhesEmulator.app`, `SpinnakerEmulator.__call__`: one call each); the mock host applies the
+same rules inside its dispatch so that faulted calls keep their mock records. So it works in
+every way the services run (`serve all`, the pod, standalone, in-process). Connection effects
+(`reset`, `drop`) close the socket under uvicorn (RST via `SO_LINGER 0`, or a plain close);
+in-process (httpx's ASGI transport, Starlette's TestClient) the client gets the exception it
+would get on a socket (`ReadError`, `RemoteProtocolError`). Injected faults are journaled as
+`<service>.fault.injected` events by the emulators (mock calls carry `fault` in their record).
+
+**Cluster level** (not part of this module): `mockyard cluster <key> pause|resume` and
+`yard.cluster(key).unreachable()` pause the cluster's node container (docs/testing.md).
+
+**Left for later**, ranked by value for the effort:
+
+1. **Expectations and `verify` for emulators** ("Gate is triggered exactly once with these
+   parameters"). Today: assert on `calls()`. Would take: `RequestPattern` from the mocks
+   package moved to the shared module and an `expect`/`verify` pair on `ServiceLayer`.
+2. **Time scale beyond Spinnaker** (Rollouts pauses, GHES token expiry). A clock interface
+   (`spinnaker/clock.py`) exists; GHES takes a timestamp clock but no scale; Rollouts would
+   need controller flags. Its own design (report gap 3).
+3. **A per-request `spinnaker.api.request` journal event** like GHES's: one emit in
+   `ServiceLayer`, but Gate pollers would multiply the journal's volume; the in-memory call
+   journal answers the question without that.
+4. **Test id on emulator call records** (mocks have it): `ServiceLayer` would need
+   `set_test`, which the component protocol already calls.
+5. **Faults on outbound calls** (GHES webhooks, Echo, Spinnaker webhook stages): put a fault
+   on the receiving mock instead, which already covers it.
+6. **Proxy/capture for emulators**: recording real Gate or GHES into the emulator is not
+   meaningful; a proxy mock in front of an emulator already works.
+7. **TLS failures, DNS failures, half-open connections**: below HTTP; need network-level
+   tooling (a cluster's NetworkPolicy, or `pause`).
