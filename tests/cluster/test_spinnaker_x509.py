@@ -35,6 +35,18 @@ def test_spinnaker_container_and_service_carry_the_x509_port() -> None:
     assert len(control["spec"]["ports"]) == 2
 
 
+def test_the_test_backend_does_not_forward_the_x509_port() -> None:
+    """The live failure: the backend forwarded every container port, 8085 included, and one
+    connection to 127.0.0.1:8085 (nothing listens there without x509 in auth.yaml) made kubectl
+    port-forward exit, refusing control and Gate until the watchdog restarted it."""
+    from mockyard.testing.backend import forwarded_ports
+
+    plan = EmulatorPlan("img", (EmulatorComponent("ghes", 7301, ("ghes",)),
+                                EmulatorComponent("spinnaker", 7303, ("gate",))), False)
+    pod = manifests(plan)[1]["spec"]["template"]["spec"]
+    assert forwarded_ports(pod["containers"]) == [7300, 7301, 7303]
+
+
 @pytest.mark.skipif(shutil.which("openssl") is None, reason="needs openssl")
 def test_client_cert_secrets(tmp_path: Path) -> None:
     config = tmp_path / "config"

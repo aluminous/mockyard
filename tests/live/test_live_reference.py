@@ -194,10 +194,21 @@ def release_of(y: Yard, sha: str) -> dict[str, Any] | None:
 
 def wait_release(y: Yard, sha: str, *, final: Sequence[str] = ("rolled_out", "failed"),
                  timeout: float = 300) -> dict[str, Any]:
-    return dict(y.wait_until(lambda: release_of(y, sha),
-                             lambda r: r is not None and r["state"] in final,
-                             description=f"the stand-in release of {sha[:12]} to finish",
-                             timeout=timeout, interval=1.0))
+    try:
+        return dict(y.wait_until(lambda: release_of(y, sha),
+                                 lambda r: r is not None and r["state"] in final,
+                                 description=f"the stand-in release of {sha[:12]} to finish",
+                                 timeout=timeout, interval=1.0))
+    except Exception as exc:  # say whether the webhook got there (a timeout with value None)
+        try:
+            sent = [{k: d.get(k) for k in ("id", "event", "action", "status", "status_code",
+                                           "duration", "delivered_at")}
+                    for d in y.github.deliveries()][-6:]
+            got = y.app.json("GET", "/deliveries")["deliveries"][-6:]
+        except Exception as probe:  # noqa: BLE001 - the original failure matters more
+            sent, got = [f"unavailable: {probe}"], []
+        raise AssertionError(f"{exc}\nGHES deliveries: {sent}\nstand-in deliveries: {got}"
+                             ) from exc
 
 
 @dataclass(frozen=True)

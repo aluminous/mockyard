@@ -334,6 +334,16 @@ def check_app_service(kubectl: Any, spec: Any) -> None:
             "in the topology to one of them")
 
 
+def forwarded_ports(containers: list[dict[str, Any]]) -> list[int]:
+    """The emulator Pod ports forwarded to this machine: each container's ``http`` port only.
+    Extra ports (Spinnaker's ``x509``, 8085) are for workloads in the hub; nothing listens on
+    8085 unless ``auth.yaml`` enables x509, and one connection to a forwarded port nothing
+    listens on makes ``kubectl port-forward`` exit ("lost connection to pod"), taking control,
+    GHES, mocks and Gate down with it until the watchdog restarts it."""
+    return sorted(p["containerPort"] for c in containers for p in c.get("ports", [])
+                  if p.get("name", "http") == "http")
+
+
 def _start_forward(forward: PortForward) -> None:
     try:
         forward.start()
@@ -423,7 +433,7 @@ class ClusterBackend:
         except MockyardError as exc:
             raise BackendError(f"{exc.message}" + (f" ({exc.hint})" if exc.hint else "")) from None
         containers = deploy["spec"]["template"]["spec"]["containers"]
-        ports = sorted(p["containerPort"] for c in containers for p in c.get("ports", []))
+        ports = forwarded_ports(containers)
         self.forward = PortForward(env.hub.kubeconfig, NAMESPACE, f"deployment/{DEPLOYMENT}",
                                    ports)
         with timing.span("port-forward emulators", ports=len(ports)):

@@ -314,7 +314,8 @@ The server certificate names `localhost`, `127.0.0.1`, `gate`, `spinnaker` and t
 `mockyard-system` Service names (`--san` adds more). The CA files live in the config folder, so
 the hub uses the same CA. In a Mockyard environment the `spinnaker` container listens on all
 interfaces and its Service has port `8085` (`x509`): keep the default port, and clients in the
-hub use `https://gate:8085`. Topology `spinnaker.client_certs` delivers client certificates
+hub use `https://gate:8085` (the test backend's port-forward to this machine carries only the
+emulators' HTTP ports, not 8085). Topology `spinnaker.client_certs` delivers client certificates
 like the `kubeconfigs` Secrets:
 
 ```yaml
