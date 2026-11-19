@@ -32,6 +32,7 @@ from starlette.routing import Route, Router
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from mockyard import __version__
+from mockyard.core.http import trust_env
 from mockyard.serve.components import Component
 
 log = logging.getLogger(__name__)
@@ -173,7 +174,7 @@ class Registrar:
 
     def _run(self) -> None:
         delay = self.retry
-        with httpx.Client(timeout=5.0) as http:
+        with httpx.Client(timeout=5.0, trust_env=trust_env(self.control_url)) as http:
             while not self._stop.is_set():
                 try:
                     resp = http.post(f"{self.control_url}/__admin/components", json=self.body)

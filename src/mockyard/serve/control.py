@@ -33,6 +33,7 @@ from starlette.routing import Mount, Route
 from starlette.types import ASGIApp
 
 from mockyard import __version__
+from mockyard.core.http import trust_env
 from mockyard.runtime.admin import create_admin_app
 from mockyard.runtime.app import ADMIN_PREFIX, ControlRuntime
 from mockyard.serve.components import COMPONENTS, Component
@@ -110,7 +111,8 @@ class HttpHandle:
         self.name = name
         self.url = url.rstrip("/")
         self.version = version
-        self._http = httpx.AsyncClient(base_url=f"{self.url}{COMPONENT_PREFIX}/{name}")
+        self._http = httpx.AsyncClient(base_url=f"{self.url}{COMPONENT_PREFIX}/{name}",
+                                       trust_env=trust_env(self.url))
 
     async def _request(self, method: str, path: str, timeout: float, **kw: Any) -> Any:
         try:

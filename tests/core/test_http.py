@@ -41,6 +41,10 @@ def local_server() -> Iterator[str]:
             self.end_headers()
             self.wfile.write(body)
 
+        def do_POST(self) -> None:  # noqa: N802
+            self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            self.do_GET()
+
         def log_message(self, *args: object) -> None:
             pass
 
@@ -84,3 +88,44 @@ def test_jenkins_client_ignores_proxy_for_loopback(dead_proxy: None) -> None:
         assert local._http.trust_env is False
     with JenkinsClient("https://jenkins.example.com") as remote:
         assert remote._http.trust_env is True
+
+
+def test_admin_ghes_and_component_clients_ignore_proxy_for_loopback(dead_proxy: None) -> None:
+    from mockyard.ghes.client import GhesAdmin
+    from mockyard.runtime.client import AdminClient, AsyncAdminClient
+    from mockyard.serve.control import HttpHandle
+
+    for make in (AdminClient, AsyncAdminClient, GhesAdmin,
+                 lambda url: HttpHandle("ghes", url)):
+        assert make("http://127.0.0.1:7300/__admin")._http.trust_env is False
+        assert make("https://mockyard.example.com/__admin")._http.trust_env is True
+
+
+def test_registrar_ignores_proxy_for_loopback(local_server: str, dead_proxy: None) -> None:
+    from mockyard.serve.endpoint import Registrar
+
+    registrar = Registrar(local_server, name="ghes", url="http://127.0.0.1:7301").start()
+    try:
+        assert registrar.registered.wait(3.0), registrar.last_error
+    finally:
+        registrar.stop()
+
+
+def test_serve_ignores_proxy_for_loopback(local_server: str, dead_proxy: None) -> None:
+    """Clients built inside ``mockyard serve`` (webhook delivery, a mock's proxy) reach loopback
+    targets directly; other hosts keep the proxy."""
+    import argparse
+    import os
+
+    import httpx
+
+    from mockyard.serve.cli import dispatch
+
+    def serve_func(args: argparse.Namespace) -> int:
+        with httpx.Client() as http:
+            return http.get(local_server + "/x").status_code
+
+    assert dispatch(argparse.Namespace(serve_func=serve_func)) == 200
+    assert os.environ["NO_PROXY"] == os.environ["no_proxy"] == "127.0.0.1,localhost,::1"
+    with httpx.Client() as http:
+        assert http._transport_for_url(httpx.URL("https://example.com/")) is not http._transport

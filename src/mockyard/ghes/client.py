@@ -20,6 +20,7 @@ from typing import Any
 
 import httpx
 
+from mockyard.core.http import loopback, trust_env
 from mockyard.ghes.gitexec import isolated_env
 from mockyard.runtime.service import FaultsClient, InjectedFault
 
@@ -78,7 +79,8 @@ class GhesAdmin:
             headers["Authorization"] = f"token {token}"
         self.base_url = base_url.rstrip("/")
         self._http = httpx.Client(
-            base_url=self.base_url, headers=headers, timeout=timeout, transport=transport
+            base_url=self.base_url, headers=headers, timeout=timeout, transport=transport,
+            trust_env=trust_env(self.base_url),
         )
 
     def close(self) -> None:
@@ -239,6 +241,9 @@ class GhesAdmin:
             env = isolated_env({"GIT_AUTHOR_NAME": "Mockyard", "GIT_AUTHOR_EMAIL":
                                 "mockyard@mockyard.invalid", "GIT_COMMITTER_NAME": "Mockyard",
                                 "GIT_COMMITTER_EMAIL": "mockyard@mockyard.invalid"})
+            if loopback(self.base_url):  # git honours the proxy variables too (core/http.py)
+                env = {k: v for k, v in env.items()
+                       if k.lower() not in {"http_proxy", "https_proxy", "all_proxy"}}
 
             def run(*args: str) -> str:
                 proc = subprocess.run(["git", *args], cwd=work, env=env, capture_output=True,

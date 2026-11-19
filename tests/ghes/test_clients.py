@@ -18,6 +18,17 @@ from .openapi import validate
 GH = shutil.which("gh")
 
 
+def test_admin_commit_ignores_proxy_for_loopback(admin: GhesAdmin,
+                                                 monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy",
+                 "all_proxy"):
+        monkeypatch.setenv(name, "http://127.0.0.1:9")  # discard port: nothing answers
+    for name in ("NO_PROXY", "no_proxy"):
+        monkeypatch.delenv(name, raising=False)
+    admin.create_repo("acme", "proxied", files={"a.txt": "x"})  # first commit: a git push
+    assert admin.branch_sha("acme", "proxied", "main") is not None
+
+
 def gh(ghes: Server, tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
     host = f"127.0.0.1:{ghes.port}"
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GH_", "GITHUB_"))}

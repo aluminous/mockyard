@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -149,7 +150,19 @@ def register(subparsers: Any) -> argparse.ArgumentParser:
     return parser
 
 
+def _no_proxy_for_loopback() -> None:
+    """Add the loopback hosts to this process's ``NO_PROXY``/``no_proxy`` before any client
+    exists: httpx (GHES webhook delivery, a mock's proxy, ...) would otherwise send
+    calls to receivers and processes on this machine to a proxy set in the shell. Other hosts
+    keep the proxy."""
+    for name in ("NO_PROXY", "no_proxy"):
+        hosts = [h.strip() for h in os.environ.get(name, "").split(",") if h.strip()]
+        os.environ[name] = ",".join(hosts + [h for h in ("127.0.0.1", "localhost", "::1")
+                                             if h not in hosts])
+
+
 def dispatch(args: argparse.Namespace) -> int:
+    _no_proxy_for_loopback()
     return int(args.serve_func(args))
 
 

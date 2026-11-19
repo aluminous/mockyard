@@ -13,6 +13,7 @@ from typing import Any, Protocol, runtime_checkable
 
 import httpx
 
+from mockyard.core.http import trust_env
 from mockyard.runtime.journal import Event, EventDraft, Journal, Redactor
 from mockyard.runtime.store import EntityRecord
 
@@ -61,7 +62,8 @@ class AdminClient:
         self, base_url: str, *, timeout: float = 10.0, transport: httpx.BaseTransport | None = None
     ) -> None:
         self._http = httpx.Client(
-            base_url=base_url.rstrip("/"), timeout=timeout, transport=transport
+            base_url=base_url.rstrip("/"), timeout=timeout, transport=transport,
+            trust_env=trust_env(base_url),
         )
 
     def close(self) -> None:
@@ -133,7 +135,8 @@ class AsyncAdminClient:
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._http = httpx.AsyncClient(
-            base_url=base_url.rstrip("/"), timeout=timeout, transport=transport
+            base_url=base_url.rstrip("/"), timeout=timeout, transport=transport,
+            trust_env=trust_env(base_url),
         )
 
     async def aclose(self) -> None:
