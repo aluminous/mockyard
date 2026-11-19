@@ -13,6 +13,7 @@ from live_support import (
     http_get_in_fresh_pod,
     kubectl_with_secret,
     leftovers,
+    pvc_write_read,
     resolve_in_fresh_pod,
     undeclared_by_cluster,
 )
@@ -40,6 +41,7 @@ def test_single_cluster_end_to_end(env: Environment) -> None:
     assert hub.is_hub and hub.is_target and hub.name == "my-m1b-solo-main"
     assert hub.components == ("istio", "argo-rollouts")
 
+    assert pvc_write_read(hub.kubectl) == "written"  # the node image's storage helper runs
     res = resolve_in_fresh_pod(hub.kubectl, ["release-api.corp.test"])
     assert res["release-api.corp.test"]
 

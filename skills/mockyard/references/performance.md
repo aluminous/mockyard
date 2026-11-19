@@ -75,7 +75,9 @@ measured.
 "Free before minus minimum free" in the Podman VM (`df -m /var`, sampled every second from
 before `up` until after `status`; 100 GiB disk, about 69 GiB free before). Pulled images keep
 no layer blobs and `up` discards the node image's own once (docs/topology.md, "Pulls and the
-`images` check").
+`images` check"): 430 MB per modern node and 454 MB per legacy node; the blobs of the one baked
+image not unpacked by then (Kind's `local-path-helper`, needed for PersistentVolumeClaims) are
+kept, 2.9 MB and 2.7 MB per node.
 
 | Environment | VM disk used (2 runs) | VM memory used (`free -m`), before -> peak |
 |---|---|---|

@@ -416,6 +416,13 @@ with `ctr content rm` of the digests that manifests name in their
 `containerd.io/gc.ref.content.l.*` labels; manifests and configs stay, and the config's GC label
 keeps the snapshots. Images pulled later keep no layer blobs: Kind's containerd config discards
 them once unpacked (`discard_unpacked_layers = true`).
+The layers of a baked image that no container has run yet (its config has no
+`containerd.io/gc.ref.snapshot.*` label: it is not unpacked) are kept, because containerd
+unpacks it from them on first use. On both profiles that is only Kind's
+`docker.io/kindest/local-path-helper`, which the `standard` StorageClass's provisioner runs
+when the first PersistentVolumeClaim is provisioned (2.9 MB kept on modern, 2.7 MB on legacy;
+`up` logs it). Without them no PVC could ever bind (`error unpacking image: ... content digest
+sha256:...: not found`, then `ProvisioningFailed ... create process timeout`).
 
 `status` checks per cluster:
 

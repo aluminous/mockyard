@@ -12,6 +12,7 @@ provider only finds a local image by tag. Loading never re-points a tag the user
 
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -157,24 +158,68 @@ def _size(text: str) -> int:
     return int(float(m.group(1)) * _SIZE_UNITS.get(m.group(2), 1))
 
 
-def layer_blobs(content_ls: str) -> dict[str, int]:
-    """Layer blobs in a node's containerd content store, from `ctr content ls`: every digest
-    that a manifest names in a `containerd.io/gc.ref.content.l.<n>` label and that is present,
-    with its size in bytes. Manifests, indexes and configs are never included."""
+def _content(content_ls: str) -> tuple[dict[str, int], dict[str, dict[str, str]]]:
+    """`ctr content ls` as {digest: size} and {digest: labels}."""
     present: dict[str, int] = {}
-    layers: set[str] = set()
+    labels: dict[str, dict[str, str]] = {}
     for line in content_ls.splitlines()[1:]:
-        cols = line.split("\t")
-        cols = [c for c in cols if c != ""]
+        cols = [c for c in line.split("\t") if c != ""]
         if not cols or not cols[0].startswith("sha256:"):
             continue
         present[cols[0]] = _size(cols[1]) if len(cols) > 1 else 0
-        labels = cols[-1] if len(cols) >= 4 else ""
-        for item in labels.split(","):
-            key, _, value = item.partition("=")
-            if key.startswith("containerd.io/gc.ref.content.l.") and value.startswith("sha256:"):
-                layers.add(value)
-    return {d: present[d] for d in sorted(layers) if d in present}
+        text = cols[-1] if len(cols) >= 4 else ""
+        labels[cols[0]] = dict(i.partition("=")[::2] for i in text.split(",") if "=" in i)
+    return present, labels
+
+
+def _layers(manifest: dict[str, str]) -> set[str]:
+    return {v for k, v in manifest.items()
+            if k.startswith("containerd.io/gc.ref.content.l.") and v.startswith("sha256:")}
+
+
+def pending_images(content_ls: str) -> dict[str, int]:
+    """Images that are complete in a node's content store but not unpacked yet: {config
+    digest: bytes of its layer blobs}. An image is unpacked when its config carries a
+    `containerd.io/gc.ref.snapshot.<snapshotter>` label (containerd sets it on unpack).
+    Manifests of other platforms (config present, layers not) are not images of this node."""
+    present, labels = _content(content_ls)
+    out: dict[str, int] = {}
+    for lab in labels.values():
+        config, layers = lab.get("containerd.io/gc.ref.content.config", ""), _layers(lab)
+        if config in labels and layers and layers <= present.keys() and not any(
+                k.startswith("containerd.io/gc.ref.snapshot.") for k in labels[config]):
+            out[config] = sum(present[d] for d in layers)
+    return out
+
+
+def layer_blobs(content_ls: str) -> dict[str, int]:
+    """The layer blobs that may be deleted from a node's containerd content store, from
+    `ctr content ls`: every present digest that a manifest names in a
+    `containerd.io/gc.ref.content.l.<n>` label, with its size in bytes, except the layers of
+    images not unpacked yet (`pending_images`): such an image (Kind's `local-path-helper`,
+    first run when a PVC is provisioned) needs them to be unpacked on first use, or it can
+    never start (`error unpacking image: ... content digest ...: not found`). Manifests,
+    indexes and configs are never included."""
+    present, labels = _content(content_ls)
+    pending = pending_images(content_ls)
+    layers: set[str] = set()
+    keep: set[str] = set()
+    for lab in labels.values():
+        mine = _layers(lab)
+        (keep if lab.get("containerd.io/gc.ref.content.config") in pending else layers).update(mine)
+    return {d: present[d] for d in sorted(layers - keep) if d in present}
+
+
+def _names(content_ls: str, configs: dict[str, int]) -> list[str]:
+    """Repository names of those configs, from the manifests' distribution-source labels."""
+    _, labels = _content(content_ls)
+    out = []
+    for c in configs:
+        src = [k.removeprefix("containerd.io/distribution.source.") + "/" + v
+               for k, v in labels.get(c, {}).items()
+               if k.startswith("containerd.io/distribution.source.")]
+        out.append(src[0] if src else c[:19])
+    return out
 
 
 def discard_layer_blobs(engine: ContainerEngine, node: str) -> int:
@@ -185,9 +230,15 @@ def discard_layer_blobs(engine: ContainerEngine, node: str) -> int:
     unpacked snapshots containers run from. Only the snapshots are needed: manifests and
     configs stay (the image is still listed, and the config's GC label keeps the snapshots
     alive). Images the node pulls keep no layer blobs in the first place (Kind's
-    `discard_unpacked_layers = true`), so this runs once, right after the node is Ready."""
+    `discard_unpacked_layers = true`), so this runs once, right after the node is Ready.
+    The layers of images no container has run yet are kept (`layer_blobs`)."""
     listing = engine.exec(node, ["ctr", "-n", "k8s.io", "content", "ls"], timeout=60).stdout
     blobs = layer_blobs(listing)
+    pending = pending_images(listing)
+    if pending:
+        logging.getLogger("mockyard").info(
+            "%s: kept %.1f MB of layer blobs of %d image(s) not unpacked yet (%s)", node,
+            sum(pending.values()) / 1e6, len(pending), ", ".join(_names(listing, pending)))
     digests = list(blobs)
     for i in range(0, len(digests), 100):
         engine.exec(node, ["ctr", "-n", "k8s.io", "content", "rm", *digests[i : i + 100]],
