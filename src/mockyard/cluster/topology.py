@@ -365,6 +365,14 @@ class IstioSpec(_Strict):
     )
 
 
+class RolloutsSpec(_Strict):
+    """Argo Rollouts in tests (docs/testing.md, "Time scale")."""
+
+    time_scale: float = Field(default=1.0, gt=0, le=1, description="`yard` runs timed "
+                              "pauses, analysis intervals and scale-down delays at this "
+                              "fraction of their duration (1: untouched)")
+
+
 class Topology(_Strict):
     schema_version: Literal[1] = Field(alias="schema")
     name: str
@@ -386,6 +394,7 @@ class Topology(_Strict):
     app: AppSpec | None = None
     egress: EgressSpec = Field(default_factory=EgressSpec)
     istio: IstioSpec = Field(default_factory=IstioSpec)
+    rollouts: RolloutsSpec = Field(default_factory=RolloutsSpec)
 
     _source: Path | None = PrivateAttr(default=None)
 
