@@ -52,8 +52,11 @@ class WaitStage(StageType):
             if _truthy(run.context.get("skipRemainingWait")):
                 return TaskResult.ok()
             if timing.now() - started >= duration:
+                # WaitTask's backoff is the remaining wait: Orca runs the task again only
+                # now, and that run checks the stage timeout (features/timeouts/wait).
+                run.check_timeout()
                 return TaskResult.ok()
-            await run.sleep(timing.wait_poll)
+            await run.sleep(timing.wait_poll, rerun=False)
 
     def check(self, stage: Mapping[str, Any]) -> list[str]:
         return []

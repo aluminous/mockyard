@@ -8,29 +8,28 @@ that have a ``stageEnabled`` condition (they fail only if such a stage actually 
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
 from mockyard.spinnaker.expressions import Expressions, ExpressionsUnavailable
 from mockyard.spinnaker.stages import StageRegistry
+from mockyard.spinnaker.triggers import declared
 
 COMMON_KEYS = frozenset({"refId", "requisiteStageRefIds", "type", "name", "notifications",
                          "stageEnabled", "failPipeline", "continuePipeline",
                          "completeOtherBranchesThenFail", "failOnFailedExpressions",
-                         "comments", "sendNotifications", "isNew", "group"})
+                         "comments", "sendNotifications", "isNew", "group",
+                         "stageTimeoutMs", "overrideTimeout", "markSuccessfulOnTimeout"})
 UNSUPPORTED_STAGE_OPTIONS = {
     "restrictExecutionDuringTimeWindow": "execution windows",
     "restrictedExecutionWindow": "execution windows",
-    "stageTimeoutMs": "custom stage timeouts",
-    "overrideTimeout": "custom stage timeouts",
     "skipWindowText": "execution windows",
     "manualSkip": "manual skip",
 }
 UNSUPPORTED_TYPES_NOTE = {
     # Never recorded:
-    "runJob": "running jobs (no recording)",
-    "runJobManifest": "running jobs (no recording)",
     "scaleManifest": "scaling manifests (no recording)",
     "undoRolloutManifest": "rollback (no recording)",
     "jenkins": "Jenkins stages (no recording)",
@@ -45,6 +44,12 @@ class Report:
     expressions: list[dict[str, Any]] = field(default_factory=list)
     features: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    """Accepted parts that behave differently from a real installation (triggers the
+    emulator never fires, notifications it never sends)."""
+    failures: list[str] = field(default_factory=list)
+    """Parts real Spinnaker 1.25.4 accepts and then fails at runtime (the emulator fails them
+    the same way): the pipeline runs, but not to success."""
 
     @property
     def blocking(self) -> list[str]:
@@ -77,7 +82,8 @@ class Report:
             unsupported += [f"expression {e['expression']!r} in stage {e['stage']!r}: {p}"
                             for p in e["problems"]]
         return {"name": self.name, "kind": self.kind, "supported": self.supported,
-                "unsupported": unsupported, "warnings": self.warnings, "stages": self.stages,
+                "unsupported": unsupported, "warnings": self.warnings,
+                "failures": self.failures, "notes": self.notes, "stages": self.stages,
                 "expressions": self.expressions, "features": self.features}
 
     def text(self) -> str:
@@ -101,6 +107,10 @@ class Report:
                 lines.append(f"feature NO: {f['feature']}: {f['detail']}")
         for w in self.warnings:
             lines.append(f"warning: {w}")
+        for f in self.failures:
+            lines.append(f"WILL FAIL (in Spinnaker 1.25.4 too): {f}")
+        for n in self.notes:
+            lines.append(f"note: {n}")
         return "\n".join(lines)
 
 
@@ -115,16 +125,24 @@ def check_pipeline(pipeline: Mapping[str, Any], registry: StageRegistry,
     report = Report(str(name or pipeline.get("name") or pipeline.get("id") or "?"), kind)
     app = str(application or pipeline.get("application") or "*")
     pname = str(pipeline.get("name") or "*")
-    for key, what in (("triggers", "pipeline triggers (the emulator is triggered through "
-                                   "Gate only)"),
-                      ("notifications", "pipeline notifications"),
-                      ("expectedArtifacts", "expected artifacts")):
-        if pipeline.get(key):
-            report.features.append(_feature(key, False, what))
-    for key in ("limitConcurrent", "keepWaitingPipelines"):
-        if pipeline.get(key):
-            report.features.append(_feature(key, False, "concurrency limits have no "
-                                            "recording; only false is supported"))
+    for t in declared(pipeline):
+        report.notes.append(f"trigger {t['trigger']} ({t['type']}): {t['note']}")
+    if pipeline.get("notifications"):
+        report.notes.append("notifications: accepted, never sent (no Slack/email/... senders; "
+                            "the Echo REST events carry the same pipeline and stage events)")
+    for e in pipeline.get("expectedArtifacts") or []:
+        if not isinstance(e, Mapping):
+            continue
+        fallback = []
+        if e.get("usePriorArtifact"):
+            fallback.append("a prior execution's artifact")
+        if e.get("useDefaultArtifact"):
+            fallback.append("its default artifact")
+        report.notes.append(f"expected artifact {e.get('id')!r}: bound at trigger time to a "
+                            "trigger artifact matching "
+                            + json.dumps(e.get("matchArtifact") or {}, sort_keys=True)
+                            + (", else " + " or ".join(fallback) if fallback else "")
+                            + "; unbound -> the execution fails at startup (Gate 400)")
     if pipeline.get("exclude"):
         report.features.append(_feature("exclude", False, "template stage exclusion has no "
                                         "recording"))
@@ -144,6 +162,14 @@ def check_pipeline(pipeline: Mapping[str, Any], registry: StageRegistry,
                             "under config/spinnaker/plugins/")
         else:
             problems += impl.check(stage)
+            report.failures += [f"stage {sname!r} ({stype}): {f}"
+                                for f in impl.predicted_failures(stage)]
+            if stage.get("requiredArtifactIds") or stage.get("requiredArtifacts"):
+                report.notes.append(
+                    f"stage {sname!r}: required artifacts are swapped in by Clouddriver's "
+                    "replacers only (docker images into Deployment, ReplicaSet, StatefulSet, "
+                    "DaemonSet, Job, CronJob and Pod containers; never into a Rollout or "
+                    "another custom resource); one bound nowhere fails the deploy")
             for key, what in UNSUPPORTED_STAGE_OPTIONS.items():
                 if stage.get(key) not in (None, False, "", [], {}):
                     problems.append(f"{key} ({what}) is not supported")

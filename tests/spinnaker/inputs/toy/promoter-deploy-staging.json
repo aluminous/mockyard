@@ -1,0 +1,146 @@
+{
+  "application": "checkout",
+  "name": "deploy-staging",
+  "description": "Deploy checkout to staging. Triggered by CI when an image is pushed. promoter only watches the result.",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": true,
+  "parameterConfig": [
+    {
+      "name": "version",
+      "required": true
+    }
+  ],
+  "triggers": [
+    {
+      "type": "docker",
+      "enabled": true,
+      "account": "registry-example",
+      "registry": "registry.example.com",
+      "repository": "checkout",
+      "tag": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    }
+  ],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "checkPreconditions",
+      "name": "Validate version",
+      "preconditions": [
+        {
+          "type": "expression",
+          "failPipeline": true,
+          "context": {
+            "expression": "${parameters.version matches '^[0-9]+\\.[0-9]+\\.[0-9]+$'}",
+            "failureMessage": "version must be semver"
+          }
+        }
+      ]
+    },
+    {
+      "refId": "2",
+      "requisiteStageRefIds": [
+        "1"
+      ],
+      "type": "deployManifest",
+      "name": "Deploy (Manifest)",
+      "cloudProvider": "kubernetes",
+      "account": "k8s-staging",
+      "source": "text",
+      "moniker": {
+        "app": "checkout"
+      },
+      "skipExpressionEvaluation": false,
+      "trafficManagement": {
+        "enabled": false
+      },
+      "manifests": [
+        {
+          "apiVersion": "argoproj.io/v1alpha1",
+          "kind": "Rollout",
+          "metadata": {
+            "name": "checkout",
+            "namespace": "checkout",
+            "annotations": {
+              "notifications.argoproj.io/subscribe.on-rollout-completed.promoter": "",
+              "notifications.argoproj.io/subscribe.on-rollout-aborted.promoter": "",
+              "notifications.argoproj.io/subscribe.on-rollout-paused.promoter": ""
+            }
+          },
+          "spec": {
+            "replicas": 6,
+            "revisionHistoryLimit": 5,
+            "progressDeadlineSeconds": 600,
+            "selector": {
+              "matchLabels": {
+                "app": "checkout"
+              }
+            },
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app": "checkout"
+                }
+              },
+              "spec": {
+                "containers": [
+                  {
+                    "name": "app",
+                    "image": "registry.example.com/checkout:${trigger['tag'] ?: parameters.version}",
+                    "ports": [
+                      {
+                        "name": "http",
+                        "containerPort": 8080
+                      }
+                    ],
+                    "readinessProbe": {
+                      "httpGet": {
+                        "path": "/ready",
+                        "port": "http"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "strategy": {
+              "canary": {
+                "stableService": "checkout-stable",
+                "canaryService": "checkout-canary",
+                "analysis": {
+                  "templates": [
+                    {
+                      "templateName": "error-rate"
+                    }
+                  ],
+                  "startingStep": 1
+                },
+                "steps": [
+                  {
+                    "setWeight": 10
+                  },
+                  {
+                    "pause": {
+                      "duration": "5m"
+                    }
+                  },
+                  {
+                    "setWeight": 50
+                  },
+                  {
+                    "pause": {
+                      "duration": "10m"
+                    }
+                  },
+                  {
+                    "setWeight": 100
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

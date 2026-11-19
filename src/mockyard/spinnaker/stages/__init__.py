@@ -21,6 +21,11 @@ class Canceled(Exception):
     """The stage was canceled while a task waited (raised out of :meth:`StageRun.sleep`)."""
 
 
+class TimedOut(Exception):
+    """The task ran again (its backoff ended) after its timeout: Orca's
+    ``RunTaskHandler.checkForTimeout`` (raised out of :meth:`StageRun.sleep`)."""
+
+
 @dataclass
 class TaskResult:
     status: str
@@ -68,8 +73,11 @@ class SyntheticStage:
 class TaskDef:
     name: str
     implementing_class: str
-    timeout: float | None = None
-    """Emulated seconds; the task fails with Orca's TimeoutException past it."""
+    timeout: float | str | None = None
+    """Emulated seconds (or the name of a :class:`Timing` field); the task fails with
+    Orca's TimeoutException past it (the executor checks it, ``RunTaskHandler``)."""
+    overridable: bool = False
+    """An ``OverridableTimeoutRetryableTask``: a ``stageTimeoutMs`` replaces ``timeout``."""
 
 
 class StageRun:
@@ -83,6 +91,8 @@ class StageRun:
         """False while blocked in a synchronous call (a canceled stage then stays RUNNING)."""
         self._cancel = asyncio.Event()
         self._updated = asyncio.Event()
+        self.deadline: float | None = None
+        """The running task's timeout (emulated seconds), set by the executor."""
 
     @property
     def context(self) -> dict[str, Any]:
@@ -99,12 +109,21 @@ class StageRun:
     def cancel(self) -> None:
         self._cancel.set()
 
+    def check_timeout(self) -> None:
+        """The task runs again now: past its deadline it times out (Orca checks before
+        each execution of a task, never in between)."""
+        if self.deadline is not None and self.timing.now() > self.deadline:
+            raise TimedOut()
+
     @property
     def canceled(self) -> bool:
         return self._cancel.is_set()
 
-    async def sleep(self, seconds: float) -> None:
-        """Sleep ``seconds`` emulated (scaled) seconds; raises :class:`Canceled`."""
+    async def sleep(self, seconds: float, *, rerun: bool = True) -> None:
+        """Sleep ``seconds`` emulated (scaled) seconds; raises :class:`Canceled`. A sleep is
+        a task's backoff: afterwards the task "runs again" and its timeout is checked
+        (:class:`TimedOut`) unless ``rerun`` is false (a sleep Orca has no counterpart for,
+        e.g. the wait stage's one-second skip checks)."""
         if self.canceled:
             raise Canceled()
         sleeper = asyncio.ensure_future(self.timing.sleep(seconds))
@@ -117,6 +136,8 @@ class StageRun:
                     t.cancel()
         if self.canceled:
             raise Canceled()
+        if rerun:
+            self.check_timeout()
 
     def notify_update(self) -> None:
         """The stage context was changed from outside (``PATCH .../stages/{stageId}``)."""
@@ -144,6 +165,7 @@ class StageRun:
         if self._updated.is_set():
             self._updated.clear()
             return True
+        self.check_timeout()
         return False
 
     def update(self, values: Mapping[str, Any]) -> None:
@@ -177,6 +199,16 @@ class StageType:
         """Called after ``PATCH /pipelines/{id}/stages/{stageId}`` merged ``values`` into
         the context (``run`` is None when the stage is not running)."""
         return None
+
+    def planning_error(self, stage: Stage) -> dict[str, Any] | None:
+        """An exception (Orca's ``exceptionDetails`` shape) that real Orca raises while
+        planning this stage, before any task: the stage then fails at start."""
+        return None
+
+    def predicted_failures(self, stage: Mapping[str, Any]) -> list[str]:
+        """For the compatibility report: configurations real Spinnaker 1.25.4 accepts but
+        fails at runtime (the emulator fails them the same way)."""
+        return []
 
     def implicit_expressions(self, stage: Mapping[str, Any]) -> list[str]:
         """Expressions the stage evaluates that are not written as ``${...}`` in its
@@ -245,6 +277,7 @@ def builtin_registry() -> StageRegistry:
     )
     from mockyard.spinnaker.stages.pipeline import PipelineStage
     from mockyard.spinnaker.stages.preconditions import CheckPreconditionsStage
+    from mockyard.spinnaker.stages.run_job import RunJobManifestStage, RunJobStage
     from mockyard.spinnaker.stages.wait import WaitStage
     from mockyard.spinnaker.stages.webhook import WebhookStage
 
@@ -252,10 +285,10 @@ def builtin_registry() -> StageRegistry:
     for stage in (WebhookStage(), DeployManifestStage(), EvaluateVariablesStage(), WaitStage(),
                   CheckPreconditionsStage(), ManualJudgmentStage(), PatchManifestStage(),
                   DeleteManifestStage(), FindArtifactsFromResourceStage(), PipelineStage(),
-                  BakeManifestStage()):
+                  BakeManifestStage(), RunJobStage(), RunJobManifestStage()):
         reg.register(stage)
     return reg
 
 
 __all__ = ["Canceled", "StageRegistry", "StageRun", "StageType", "SyntheticStage", "TaskDef",
-           "TaskResult", "builtin_registry"]
+           "TaskResult", "TimedOut", "builtin_registry"]

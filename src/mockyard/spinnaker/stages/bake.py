@@ -32,7 +32,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Protocol
 
-from mockyard.spinnaker.artifacts import ArtifactError
+from mockyard.spinnaker.artifacts import ArtifactError, resolved_expected, with_account
 from mockyard.spinnaker.model import Task, now_ms
 from mockyard.spinnaker.stages import StageRun, StageType, TaskDef, TaskResult
 
@@ -106,16 +106,17 @@ def bind_expected(expected: list[Mapping[str, Any]], produced: list[Mapping[str,
         if found is None:
             missing.append(str(exp.get("displayName") or exp.get("id")))
             continue
-        resolved.append({
+        # kork ExpectedArtifact: customKind/metadata always there, defaultArtifact only
+        # when configured (features/expected-artifacts/bake-input-artifact-by-id).
+        entry: dict[str, Any] = {
             "usePriorArtifact": bool(exp.get("usePriorArtifact", False)),
-            "useDefaultArtifact": bool(exp.get("useDefaultArtifact", False)),
-            "defaultArtifact": {"customKind": False, "metadata": {},
-                                **{k: v for k, v in (exp.get("defaultArtifact") or {}).items()
-                                   if v is not None}},
-            "id": exp.get("id"),
-            "boundArtifact": dict(found),
-            "matchArtifact": {"metadata": {}, **match},
-        })
+            "useDefaultArtifact": bool(exp.get("useDefaultArtifact", False))}
+        if isinstance(exp.get("defaultArtifact"), Mapping):
+            entry["defaultArtifact"] = {"customKind": False, "metadata": {}, **{
+                k: v for k, v in exp["defaultArtifact"].items() if v is not None}}
+        entry.update({"id": exp.get("id"), "boundArtifact": dict(found),
+                      "matchArtifact": {"customKind": False, "metadata": {}, **match}})
+        resolved.append(entry)
     return resolved, missing
 
 
@@ -135,9 +136,13 @@ class BakeManifestStage(StageType):
         if renderer.upper() != "KUSTOMIZE":
             problems.append(f"bakeManifest.templateRenderer {renderer!r} is not supported "
                             "(only KUSTOMIZE; HELM2/HELM3 have no recording)")
-        art = (stage.get("inputArtifact") or {}).get("artifact") or {}
-        if str(art.get("type") or "") != "git/repo":
-            problems.append("bakeManifest needs inputArtifact.artifact of type git/repo")
+        holder = stage.get("inputArtifact") or {}
+        art = holder.get("artifact") or {}
+        if not art and holder.get("id"):
+            pass  # bound at runtime (an expected artifact); must be a git/repo then
+        elif str(art.get("type") or "") != "git/repo":
+            problems.append("bakeManifest needs inputArtifact.artifact of type git/repo (or "
+                            "inputArtifact.id naming an expected git/repo artifact)")
         if not stage.get("kustomizeFilePath"):
             problems.append("bakeManifest needs kustomizeFilePath")
         return problems
@@ -152,6 +157,22 @@ class BakeManifestStage(StageType):
         timing = run.timing
         holder = ctx.get("inputArtifact") or {}
         artifact = dict(holder.get("artifact") or {})
+        if not artifact and holder.get("id"):
+            # CreateBakeManifestTask: getBoundArtifactForStage(id) + withAccount(account)
+            bound = resolved_expected(run.execution, [run.stage] + run.executor.ancestors(
+                run.execution, run.stage), str(holder["id"]))
+            if bound is None:
+                from mockyard.spinnaker.stages.deploy import task_exception
+
+                return TaskResult.fail(exception=task_exception(
+                    f"Input artifact (id: {holder.get('id')}, account: "
+                    f"{holder.get('account')}) could not be found in execution "
+                    f"({run.execution.id}).", "IllegalArgumentException", "createBake"))
+            artifact = with_account(bound, holder.get("account"))
+            if str(artifact.get("type") or "") != "git/repo":
+                return TaskResult.fail(exception=rosco_error(
+                    f"Bake failed: the emulator bakes git/repo inputs only, not "
+                    f"{artifact.get('type')!r}"))
         account = run.services.accounts.artifact(str(holder.get("account") or
                                                      artifact.get("artifactAccount") or ""))
         output = str(ctx.get("outputArtifactName") or ctx.get("outputName") or "")

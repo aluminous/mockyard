@@ -319,8 +319,13 @@ def prepare(manifests: list[dict[str, Any]], *, app: str, override: str | None,
                 seq = sequence_of(obj)
                 if seq is not None and (best is None or seq > best[0]):
                     best = (seq, obj)
-            if best is not None and payload(best[1]) == current:
-                sequence = best[0]
+            # ResourceVersioner.getVersion: any existing version with the same content is
+            # reused (features/expected-artifacts/use-prior-artifact/run-1: v000 reused
+            # although v001 existed), else the latest + 1.
+            same = sorted(seq for obj in found if (seq := sequence_of(obj)) is not None
+                          and payload(obj) == current)
+            if same:
+                sequence = same[0]
             else:
                 sequence = 0 if best is None else best[0] + 1
             version = f"v{sequence:03d}"
@@ -349,3 +354,165 @@ def to_floats(value: Any) -> Any:
     if isinstance(value, list):
         return [to_floats(v) for v in value]
     return value
+
+
+# ------------------------------------------------------------- artifact replacement
+#
+# Clouddriver 7.3.3 ``KubernetesDeployManifestOperation``: before annotating, each manifest's
+# handler swaps in the stage's artifacts (optional ones first, then required ones, so a
+# required artifact wins) with its ``Replacer``s (``kubernetes/artifact/Replacer.java``);
+# required artifacts that no replacer bound fail the operation. The replacers per kind come
+# from the handlers: Deployment, DaemonSet, ReplicaSet, StatefulSet, Job and CronJob carry the
+# docker image and ConfigMap/Secret replacers; Pod only ``$.spec.containers[?].image``; a
+# HorizontalPodAutoscaler its ``scaleTargetRef``; every other kind (Service, ConfigMap,
+# ``Rollout`` and other custom resources: ``KubernetesUnregisteredCustomResourceHandler``)
+# none: a docker/image artifact is never swapped into a Rollout.
+
+TEMPLATE_WORKLOADS = frozenset({"Deployment", "DaemonSet", "ReplicaSet", "StatefulSet", "Job",
+                                "CronJob"})
+
+
+def docker_name(reference: str) -> str:
+    """``Replacer.DOCKER_IMAGE.nameFromReference``: cut at ``@`` (digest), else at the last
+    ``:`` (a tag, or a registry port: Clouddriver does not tell them apart)."""
+    if "@" in reference:
+        return reference[:reference.index("@")]
+    if ":" in reference:
+        return reference[:reference.rindex(":")]
+    return reference
+
+
+def _same(reference: str) -> str:
+    return reference
+
+
+def _template_specs(node: Any) -> list[dict[str, Any]]:
+    """``$..spec.template.spec``: every pod spec under a ``spec.template`` at any depth."""
+    out: list[dict[str, Any]] = []
+
+    def walk(value: Any) -> None:
+        if isinstance(value, dict):
+            spec = value.get("spec")
+            if isinstance(spec, dict) and isinstance(spec.get("template"), dict) and \
+                    isinstance(spec["template"].get("spec"), dict):
+                if not any(s is spec["template"]["spec"] for s in out):
+                    out.append(spec["template"]["spec"])
+            for v in value.values():
+                walk(v)
+        elif isinstance(value, list):
+            for v in value:
+                walk(v)
+
+    walk(node)
+    return out
+
+
+Slot = tuple[str, dict[str, Any], str, Callable[[str], str]]
+
+
+def _slots(manifest: dict[str, Any], kind: str) -> list[Slot]:
+    """(artifact type, holder dict, key, nameFromReference) for every replaceable field."""
+    slots: list[Slot] = []
+
+    def add(atype: str, holder: Any, key: str, name: Callable[[str], str] = _same) -> None:
+        if isinstance(holder, dict) and isinstance(holder.get(key), str):
+            slots.append((atype, holder, key, name))
+
+    if kind == "Pod":
+        for c in (manifest.get("spec") or {}).get("containers") or []:
+            add("docker/image", c, "image")
+        return slots
+    if kind == "HorizontalPodAutoscaler":
+        target = (manifest.get("spec") or {}).get("scaleTargetRef") or {}
+        kind_of = str(target.get("kind") or "")
+        if kind_of in ("Deployment", "deployment"):
+            add("kubernetes/deployment", target, "name")
+        elif kind_of in ("ReplicaSet", "replicaSet"):
+            add("kubernetes/replicaSet", target, "name")
+        return slots
+    if kind not in TEMPLATE_WORKLOADS:
+        return slots
+    for pod in _template_specs(manifest):
+        containers = [c for key in ("containers", "initContainers")
+                      for c in pod.get(key) or [] if isinstance(c, dict)]
+        for c in containers:
+            add("docker/image", c, "image", docker_name)
+        for vol in pod.get("volumes") or []:
+            if not isinstance(vol, dict):
+                continue
+            add("kubernetes/configMap", vol.get("configMap"), "name")
+            add("kubernetes/secret", vol.get("secret"), "secretName")
+            for src in (vol.get("projected") or {}).get("sources") or []:
+                if isinstance(src, dict):
+                    add("kubernetes/configMap", src.get("configMap"), "name")
+                    add("kubernetes/secret", src.get("secret"), "name")
+        for c in containers:
+            for env in c.get("env") or []:
+                ref = (env.get("valueFrom") or {}) if isinstance(env, dict) else {}
+                add("kubernetes/configMap", ref.get("configMapKeyRef"), "name")
+                add("kubernetes/secret", ref.get("secretKeyRef"), "name")
+            for env in c.get("envFrom") or []:
+                if isinstance(env, dict):
+                    add("kubernetes/configMap", env.get("configMapRef"), "name")
+                    add("kubernetes/secret", env.get("secretRef"), "name")
+    return slots
+
+
+def replace_artifacts(manifest: Mapping[str, Any], artifacts: list[Mapping[str, Any]],
+                      namespace: str, account: str
+                      ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """``ArtifactReplacer.replaceAll``: the manifest with swapped values and the artifacts
+    that were bound. ``kubernetes/*`` artifacts only apply in their own namespace
+    (``location``) and account (``metadata.account``, when set)."""
+    out = copy.deepcopy(dict(manifest))
+    usable = []
+    for a in artifacts:
+        atype = str(a.get("type") or "")
+        if not atype:
+            continue
+        if atype.startswith("kubernetes/"):
+            acct = str((a.get("metadata") or {}).get("account") or "")
+            if str(a.get("location") or "") != namespace or (acct and acct != account):
+                continue
+        usable.append(a)
+    bound: list[dict[str, Any]] = []
+    slots = _slots(out, str(out.get("kind") or ""))
+    for a in usable:
+        hit = False
+        for atype, holder, key, name in slots:
+            if atype == a.get("type") and name(str(holder[key])) == a.get("name"):
+                holder[key] = a.get("reference")
+                hit = True
+        if hit and dict(a) not in bound:
+            bound.append(dict(a))
+    return out, bound
+
+
+def artifact_key(artifact: Mapping[str, Any]) -> str:
+    """Clouddriver's ``ArtifactKey.toString()`` (Lombok)."""
+    def v(key: str) -> str:
+        value = artifact.get(key)
+        return "null" if value is None else str(value)
+
+    return (f"ArtifactKey(type={v('type')}, name={v('name')}, version={v('version')}, "
+            f"location={v('location')}, reference={v('reference')})")
+
+
+def _key_tuple(a: Mapping[str, Any]) -> tuple[Any, ...]:
+    return tuple(a.get(k) for k in ("type", "name", "version", "location", "reference"))
+
+
+def unbound_required(required: list[Mapping[str, Any]], bound: list[Mapping[str, Any]]
+                     ) -> str | None:
+    """The operation's failure when a required artifact was bound nowhere."""
+    done = {_key_tuple(b) for b in bound}
+    missing: list[str] = []
+    for r in required:
+        if _key_tuple(r) not in done and artifact_key(r) not in missing:
+            missing.append(artifact_key(r))
+    if not missing:
+        return None
+    return ("The following required artifacts could not be bound: '[" + ", ".join(missing)
+            + "]'. Check that the Docker image name above matches the name used in the image "
+            "field of your manifest. Failing the stage as this is likely a configuration "
+            "error.")

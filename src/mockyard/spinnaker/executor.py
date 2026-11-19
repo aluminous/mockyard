@@ -62,7 +62,13 @@ from mockyard.spinnaker.model import (
     now_ms,
     ulid,
 )
-from mockyard.spinnaker.stages import Canceled, StageRegistry, StageRun, TaskResult
+from mockyard.spinnaker.stages import (
+    Canceled,
+    StageRegistry,
+    StageRun,
+    TaskResult,
+    TimedOut,
+)
 from mockyard.spinnaker.store import SpinnakerStore
 from mockyard.spinnaker.timing import Timing
 
@@ -70,6 +76,10 @@ log = logging.getLogger(__name__)
 
 FAILED_TASK = frozenset({TERMINAL, CANCELED, FAILED_CONTINUE})
 NO_EVAL_KEYS = frozenset({"expressionEvaluationSummary", "exception"})
+PURGED_REASON = ("This execution was queued but then canceled because a newer queued execution "
+                 "superceded it. This pipeline is configured to automatically cancel waiting "
+                 "executions.")
+"""``StartWaitingExecutionsHandler`` (orca-queue 2.19.0), spelling included."""
 
 
 class Listener(Protocol):
@@ -107,6 +117,11 @@ class _ExecutionRun:
         """Stages a cancel could not interrupt (blocked in a synchronous call): they stay
         RUNNING when the call returns after the execution ended."""
         self.done = asyncio.Event()
+        self.waiting: asyncio.Future[str] | None = None
+        """Set while queued by ``limitConcurrent`` (Orca's pending execution queue): resolved
+        with ``start`` (handle StartExecution again) or ``drop`` (purged)."""
+        self.released = False
+        """``StartWaitingExecutions`` was sent for this execution's completion."""
 
 
 class Executor:
@@ -120,6 +135,9 @@ class Executor:
         self.services = services
         self.listener: Listener = listener or _NoListener()
         self.runs: dict[str, _ExecutionRun] = {}
+        self.pending: dict[str, list[_ExecutionRun]] = {}
+        """Orca's ``PendingExecutionService``: queued executions per pipeline config id,
+        oldest first."""
 
     # ------------------------------------------------------------------ plumbing
 
@@ -273,10 +291,95 @@ class Executor:
         if run is not None:
             await asyncio.wait_for(run.done.wait(), timeout)
 
+    # ------------------------------------------------------ limitConcurrent queue
+
+    def _should_queue(self, ex: Execution) -> bool:
+        """Orca ``OrcaMessageHandler.shouldQueue`` (orca-queue 2.19.0): ``limitConcurrent``
+        and another execution of the same pipeline config RUNNING."""
+        cid = ex.pipeline_config_id
+        if not ex.limit_concurrent or not cid:
+            return False
+        return any(o.id != ex.id and o.pipeline_config_id == cid and o.status == RUNNING
+                   for o in self.store.executions.values())
+
+    async def _admit(self, run: _ExecutionRun) -> bool:
+        """Orca ``StartExecutionHandler``: start (True), queue behind a running execution of
+        the same config until ``StartWaitingExecutions`` hands it back (then decide again),
+        or terminate a canceled one: ``ExecutionComplete`` (an Echo event) and
+        ``StartWaitingExecutions`` for the next one (False)."""
+        ex = run.execution
+        while True:
+            if ex.status != NOT_STARTED or ex.canceled:
+                if ex.status == CANCELED or ex.canceled:
+                    self.emit("pipeline:failed", ex)
+                    self._start_waiting(ex)
+                return False
+            if not self._should_queue(ex):
+                return True
+            cid = str(ex.pipeline_config_id)
+            run.waiting = asyncio.get_running_loop().create_future()
+            self.pending.setdefault(cid, []).append(run)
+            ex.waiting_behind = [o.id for o in self.store.executions.values()
+                                 if o.pipeline_config_id == cid and o.status == RUNNING]
+            self.changed(ex, now=True)
+            log.info("queueing %s %s %s", ex.application, ex.name, ex.id)
+            verdict = await run.waiting
+            run.waiting = None
+            ex.waiting_behind = None
+            self.changed(ex, now=True)
+            if verdict == "drop":
+                return False
+            # StartWaitingExecutions -> StartExecution, handled again (assumed delay)
+            await self.timing.sleep(self.timing.start_waiting)
+
+    def _completed(self, run: _ExecutionRun) -> None:
+        """``CompleteExecutionHandler`` pushes ``StartWaitingExecutions`` once the execution
+        is complete (once per execution here; Orca may push it again for a repeated
+        ``CompleteExecution``: not modelled)."""
+        if run.released:
+            return
+        run.released = True
+        self._start_waiting(run.execution)
+
+    def _start_waiting(self, ex: Execution) -> None:
+        """Orca ``StartWaitingExecutionsHandler``: ``purgeQueue = !keepWaitingPipelines`` of
+        the execution that just completed. Purging starts the newest waiting execution and
+        cancels the others (oldest first: ``CancelExecution`` by ``spinnaker`` with Orca's
+        reason, an ``ExecutionComplete`` each); otherwise the oldest starts."""
+        queue = self.pending.get(str(ex.pipeline_config_id)) or []
+        queue[:] = [r for r in queue if r.waiting is not None and not r.waiting.done()]
+        if not queue:
+            return
+        if not ex.keep_waiting_pipelines:
+            chosen = queue.pop()
+            dropped, queue[:] = list(queue), []
+            for other in dropped:
+                self._drop_waiting(other)
+        else:
+            chosen = queue.pop(0)
+        assert chosen.waiting is not None
+        chosen.waiting.set_result("start")
+
+    def _drop_waiting(self, run: _ExecutionRun) -> None:
+        ex = run.execution
+        # RedisExecutionRepository.cancel: canceled/canceledBy/cancellationReason, and a
+        # NOT_STARTED execution becomes CANCELED (no endTime).
+        ex.canceled = True
+        ex.canceled_by = "spinnaker"
+        ex.cancellation_reason = PURGED_REASON
+        if ex.status == NOT_STARTED:
+            ex.status = CANCELED
+        self.changed(ex, now=True)
+        self.emit("pipeline:failed", ex)  # CancelExecutionHandler publishes ExecutionComplete
+        assert run.waiting is not None
+        run.waiting.set_result("drop")
+
     async def _run(self, run: _ExecutionRun) -> None:
         ex = run.execution
         try:
             await self.timing.sleep(self.timing.execution_start)
+            if not await self._admit(run):
+                return
             ex.status = RUNNING
             ex.start_time = now_ms()
             self.changed(ex, now=True)
@@ -299,8 +402,11 @@ class Executor:
                                         "errors": [f"{type(exc).__name__}: {exc}"]}}},
                             deep=False)
                 self.changed(ex, now=True)
+                self._completed(run)
                 self.emit("pipeline:failed", ex)
         finally:
+            if ex.start_time is not None:
+                self._completed(run)  # safety net: every started execution releases waiters
             # Spawned jobs are Clouddriver-side operations (a deployManifest's kato task):
             # ending or canceling the Orca execution does not stop them. They run to completion
             # (failures/deploy-namespace-missing: deployA is CANCELED, yet its kato task applied
@@ -361,6 +467,7 @@ class Executor:
                 ex.status = SUCCEEDED
             ex.end_time = now_ms()
             self.changed(ex, now=True)
+            self._completed(run)
             await self.timing.sleep(self.timing.complete_event)
             self.emit("pipeline:complete" if ex.status == SUCCEEDED else "pipeline:failed", ex)
 
@@ -430,6 +537,19 @@ class Executor:
         stage_type = self.registry.for_stage(ex, stage)
         stage.status = RUNNING
         stage.start_time = now_ms()
+        stage.scratch["started"] = self.timing.now()
+        planning = stage_type.planning_error(stage) if stage_type is not None else None
+        if planning is not None:
+            # StartStageHandler: an exception while planning (e.g. Orca's stage resolver
+            # finding no builder) -> exception + beforeStagePlanningFailed, CompleteStage.
+            stage.status = TERMINAL
+            stage.end_time = now_ms()
+            stage.context = jmap({**stage.context, "exception": planning,
+                                  "beforeStagePlanningFailed": True}, deep=False)
+            self.changed(ex, now=True)
+            self.emit("stage:failed", ex, stage)
+            self._fail_execution(run, stage)
+            return
         if stage_type is None:
             stage.status = TERMINAL
             stage.end_time = now_ms()
@@ -471,7 +591,7 @@ class Executor:
             self.changed(ex)
             self.emit("task:starting", ex, stage, task)
             try:
-                result = await stage_type.run_task(srun, task)
+                result = await self._run_task_timed(srun, stage_type, stage, task)
             except Canceled:
                 self._cancel_stage(run, stage, task)
                 return
@@ -499,6 +619,84 @@ class Executor:
                       task)
             break
         await self._finish_stage(run, stage, final)
+
+    # ------------------------------------------------------------------ timeouts
+
+    def _parent_with_timeout(self, ex: Execution, stage: Stage) -> tuple[Stage, float] | None:
+        """``StageExecutionImpl.getParentWithTimeout``: this stage or the nearest parent
+        whose context has a numeric ``stageTimeoutMs`` (a string, e.g. an unevaluated
+        expression, does not count). Returns the stage and the timeout in seconds."""
+        current: Stage | None = stage
+        while current is not None:
+            value = current.context.get("stageTimeoutMs")
+            if isinstance(value, int | float) and not isinstance(value, bool):
+                return current, float(value) / 1000.0
+            current = ex.stage_by_id(current.parent_stage_id) \
+                if current.parent_stage_id else None
+        return None
+
+    def _timeout_of(self, ex: Execution, stage: Stage, stage_type: Any, task: Task
+                    ) -> tuple[float, Any] | None:
+        """Orca ``RunTaskHandler.checkForTimeout`` (orca-queue 2.19.0): the stage timeout,
+        counted from the start of the stage that carries ``stageTimeoutMs``, then the task's
+        own timeout (``TaskDef.timeout``; an ``overridable`` task takes the stage timeout
+        instead). Returns (emulated deadline, exception builder) or None."""
+        from mockyard.spinnaker.stages.webhook import stage_timeout_exception, timeout_exception
+
+        now = self.timing.now()
+        found = self._parent_with_timeout(ex, stage)
+        candidates: list[tuple[float, Any]] = []
+        if found is not None:
+            owner, seconds = found
+            start = float(owner.scratch.get("started", now))
+            candidates.append((start + seconds, lambda: stage_timeout_exception(
+                stage.name, self.timing.now() - start, task.name)))
+        try:
+            tdef = stage_type.task_def(task)
+        except (IndexError, ValueError, AttributeError, TypeError):
+            tdef = None
+        if tdef is not None and tdef.timeout is not None:
+            limit = float(getattr(self.timing, tdef.timeout) if isinstance(tdef.timeout, str)
+                          else tdef.timeout)
+            if tdef.overridable and found is not None:
+                limit = found[1]
+            cls = tdef.implementing_class.rsplit(".", 1)[-1]
+            candidates.append((now + limit, lambda: timeout_exception(
+                stage.name, self.timing.now() - now, limit, task_class=cls,
+                operation=task.name)))
+        if not candidates:
+            return None
+        return min(candidates, key=lambda c: c[0])
+
+    async def _run_task_timed(self, srun: StageRun, stage_type: Any, stage: Stage,
+                              task: Task) -> TaskResult:
+        """Run a task under its timeout. Orca checks it only when a task runs (before its
+        first execution and after each backoff), so a timed-out task fails at its first
+        run after the deadline (features/timeouts: a judgment polled every 15 s with a 20 s
+        timeout fails after 30 s; a 120 s wait with a 20 s timeout runs 120 s, then fails).
+        The emulator's equivalent of "runs again" is the end of a ``StageRun.sleep``. A
+        timed-out task fails with Orca's ``TimeoutException`` (``failureStatus`` decides
+        the status: TERMINAL, or FAILED_CONTINUE with ``continuePipeline``), or succeeds
+        with ``markSuccessfulOnTimeout``."""
+        limit = self._timeout_of(srun.execution, stage, stage_type, task)
+        if limit is None:
+            return await stage_type.run_task(srun, task)
+        deadline, build = limit
+
+        def timed_out() -> TaskResult:
+            if _truthy(stage.context.get("markSuccessfulOnTimeout")):
+                return TaskResult.ok()
+            return TaskResult.fail(exception=build())
+
+        if self.timing.now() > deadline:
+            return timed_out()
+        srun.deadline = deadline
+        try:
+            return await stage_type.run_task(srun, task)
+        except TimedOut:
+            return timed_out()
+        finally:
+            srun.deadline = None
 
     async def _finish_stage(self, run: _ExecutionRun, stage: Stage, final: str, *,
                             own_tasks: bool = True) -> None:
@@ -722,6 +920,7 @@ class Executor:
         ex.status = TERMINAL
         ex.end_time = now_ms()
         self.changed(ex, now=True)
+        self._completed(run)
 
         async def finish() -> None:
             await self.timing.sleep(self.timing.complete_event)
@@ -776,6 +975,18 @@ class Executor:
         execution.canceled_by = user
         if reason:
             execution.cancellation_reason = reason
+        if execution.status == NOT_STARTED:
+            # Waiting (limitConcurrent) or not started yet: RedisExecutionRepository.cancel
+            # makes it CANCELED now (no endTime); it stays in the pending queue and, when
+            # its turn comes, StartExecutionHandler.terminate emits another ExecutionComplete
+            # and starts the next waiting execution.
+            execution.status = CANCELED
+            self.changed(execution, now=True)
+            if announce:
+                self.emit("pipeline:failed", execution)
+            if run.waiting is not None:
+                run.done.set()  # settled: nothing more happens until its turn
+            return
         self.changed(execution, now=True)
         if announce:
             self.emit("pipeline:failed", execution)
@@ -799,12 +1010,15 @@ class Executor:
             execution.status = CANCELED
             execution.end_time = now_ms()
             self.changed(execution, now=True)
+            self._completed(run)
             self.emit("pipeline:failed", execution)
 
     async def cancel_all(self, timeout: float = 5.0) -> None:
         """Reset: stop every running execution at once (no events of the old epoch matter)."""
         mains: list[asyncio.Task[Any]] = []
+        self.pending.clear()  # the queue goes with the executions
         for run in list(self.runs.values()):
+            run.released = True
             ex = run.execution
             if ex.status not in COMPLETED:
                 ex.canceled = True

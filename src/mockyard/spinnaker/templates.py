@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from mockyard.spinnaker.expressions import Expressions
-from mockyard.spinnaker.model import java_hash_order, jmap
+from mockyard.spinnaker.model import java_bool, java_hash_order, jmap
 
 TEMPLATE_NAME = re.compile(r"^[a-zA-z0-9-&\s]+$")
 """``SaveV2PipelineTemplateTask.validate`` (the ``A-z`` range is upstream's, kept)."""
@@ -77,6 +77,18 @@ def template_variables(template: Mapping[str, Any], config: Mapping[str, Any]) -
     return out
 
 
+def _concurrency(tpipe: Mapping[str, Any], config: Mapping[str, Any], key: str,
+                 default: bool) -> bool:
+    """``V2SchemaExecutionGenerator.generate`` (orca-pipelinetemplate 2.19.0): the
+    template's ``pipeline`` value when it has the key, else the templated config's
+    (``TemplatedPipelineRequest``: ``limitConcurrent = true``, ``keepWaitingPipelines =
+    false`` when the config omits them). So an absent ``limitConcurrent`` means *true* for
+    a templated pipeline and false for a plain one (``ExecutionLauncher.getBoolean``)."""
+    if key in tpipe:
+        return java_bool(tpipe[key])
+    return java_bool(config[key]) if key in config else default
+
+
 @dataclass
 class Plan:
     pipeline: dict[str, Any]
@@ -117,10 +129,8 @@ def plan(template: Mapping[str, Any], config: Mapping[str, Any], expressions: Ex
         params.append(jmap(entry))
     params += [jmap(dict(p)) for p in config.get("parameterConfig") or []]
     pipeline = {
-        "keepWaitingPipelines": bool(config.get("keepWaitingPipelines",
-                                                tpipe.get("keepWaitingPipelines", False))),
-        "limitConcurrent": bool(config.get("limitConcurrent",
-                                           tpipe.get("limitConcurrent", False))),
+        "keepWaitingPipelines": _concurrency(tpipe, config, "keepWaitingPipelines", False),
+        "limitConcurrent": _concurrency(tpipe, config, "limitConcurrent", True),
         "application": config.get("application"),
         "parameterConfig": params,
         "stages": ordered,

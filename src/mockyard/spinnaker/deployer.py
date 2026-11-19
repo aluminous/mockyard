@@ -89,6 +89,21 @@ class Deployer(Protocol):
     async def exists(self, account: KubeAccount, kind: str, api_version: str, name: str,
                      namespace: str) -> bool: ...
 
+    async def create(self, account: KubeAccount, manifest: dict[str, Any]) -> Applied:
+        """``kubectl create`` (a ``generateName`` object: Clouddriver's ``CanDeploy.deploy``
+        creates instead of applying); the live object carries the generated name."""
+        ...
+
+    async def job_logs(self, account: KubeAccount, namespace: str, job: str,
+                       container: str) -> str:
+        """``kubectl logs job/<job> -c <container>`` (Clouddriver ``jobLogs``)."""
+        ...
+
+
+JobOutcome = Callable[[str, dict[str, Any]], "dict[str, Any] | None"]
+"""``(account, job manifest) -> {"state": "Succeeded"|"Failed"|"Running", "logs": str}`` or
+None (the default: Succeeded, no logs) for the recording deployer's Jobs."""
+
 
 def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -99,7 +114,13 @@ def last_applied(manifest: Mapping[str, Any]) -> str:
     body = copy.deepcopy(dict(manifest))
     ann = (body.get("metadata") or {}).get("annotations") or {}
     ann.pop("kubectl.kubernetes.io/last-applied-configuration", None)
-    return json.dumps(body, sort_keys=True, separators=(",", ":")) + "\n"
+    text = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    # Go's encoding/json escapes HTML characters (features/run-job/failure-exit-code:
+    # ``echo failing \u003e\u00262``)
+    for ch, esc in (("&", "\\u0026"), ("<", "\\u003c"), (">", "\\u003e"),
+                    ("\u2028", "\\u2028"), ("\u2029", "\\u2029")):
+        text = text.replace(ch, esc)
+    return text + "\n"
 
 
 # ---------------------------------------------------------------------------- recording
@@ -168,6 +189,11 @@ class RecordingDeployer:
     applied_log: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
     deleted_log: list[tuple[str, str, str, str]] = field(default_factory=list)
     patched_log: list[tuple[str, str, str, str, str]] = field(default_factory=list)
+    job_outcome: JobOutcome | None = None
+    generate_suffix: Callable[[], str] | None = None
+    """The 5 characters after a ``generateName`` (default random; tests pin them)."""
+    logs: dict[tuple[str, str, str], str] = field(default_factory=dict)
+    """Job logs by (account, namespace, job name), from ``job_outcome``."""
 
     def _store(self, account: str) -> dict[tuple[str, str, str], dict[str, Any]]:
         return self.objects.setdefault(account, {})
@@ -249,7 +275,11 @@ class RecordingDeployer:
             meta["generation"] = om.get("generation", 1) + (1 if changed else 0)
         store[key] = body
         self.applied_log.append((account.name, copy.deepcopy(body)))
-        return Applied(copy.deepcopy(body), old is None)
+        live = copy.deepcopy(body)
+        if body.get("kind") == "Job":
+            self._finish_job(account.name, key)
+            live = copy.deepcopy(store.get(key, live))
+        return Applied(live, old is None)
 
     async def list(self, account: KubeAccount, kind: str, api_version: str,
                    namespace: str) -> list[dict[str, Any]]:
@@ -308,6 +338,61 @@ class RecordingDeployer:
         store[(kind, namespace, name)] = new
         self.patched_log.append((account.name, kind, namespace, name, patch_type))
         return copy.deepcopy(new)
+
+    async def create(self, account: KubeAccount, manifest: dict[str, Any]) -> Applied:
+        """``kubectl create``: ``generateName`` + 5 random characters (as the API server);
+        an existing name is ``AlreadyExists``."""
+        import secrets
+
+        body = copy.deepcopy(manifest)
+        meta = body.setdefault("metadata", {})
+        if not meta.get("name") and meta.get("generateName"):
+            alphabet = "bcdfghjklmnpqrstvwxz2456789"  # the API server's (no vowels)
+            suffix = self.generate_suffix() if self.generate_suffix else "".join(
+                secrets.choice(alphabet) for _ in range(5))
+            meta["name"] = str(meta["generateName"]) + suffix
+        key = (str(body.get("kind")), str(meta.get("namespace") or ""), str(meta.get("name")))
+        if key in self._store(account.name):
+            resource = resource_name(str(body.get("kind")), str(body.get("apiVersion", "")))
+            raise DeployError(f"Error from server (AlreadyExists): error when creating "
+                              f"\"STDIN\": {resource} \"{meta['name']}\" already exists\n")
+        applied = await self.apply(account, body)
+        stored = self._store(account.name).get(key)
+        if stored is None:  # a Job deleted at once (ttlSecondsAfterFinished: 0)
+            return applied
+        # kubectl create writes no last-applied-configuration
+        ann = (stored.get("metadata") or {}).get("annotations") or {}
+        ann.pop("kubectl.kubernetes.io/last-applied-configuration", None)
+        return Applied(copy.deepcopy(stored), True)
+
+    def _finish_job(self, account: str, key: tuple[str, str, str]) -> None:
+        """No Job controller: the Job is finished as soon as it exists; ``job_outcome``
+        says how (``Succeeded`` (default), ``Failed``, ``Running``, or ``Deleted``: gone at
+        once, as with ``ttlSecondsAfterFinished: 0``; assumed)."""
+        store = self._store(account)
+        job = store[key]
+        outcome = (self.job_outcome(account, copy.deepcopy(job)) if self.job_outcome
+                   else None) or {}
+        state = str(outcome.get("state") or "Succeeded")
+        self.logs[(account,) + key[1:]] = str(outcome.get("logs") or "")
+        if state == "Deleted":
+            store.pop(key, None)
+            return
+        status: dict[str, Any] = {"startTime": _now()}
+        if state == "Succeeded":
+            status.update({"succeeded": 1, "completionTime": _now(), "conditions": [
+                {"type": "Complete", "status": "True"}]})
+        elif state == "Failed":
+            status.update({"failed": 1, "conditions": [
+                {"type": "Failed", "status": "True", "reason": "BackoffLimitExceeded",
+                 "message": "Job has reached the specified backoff limit"}]})
+        else:
+            status["active"] = 1
+        job["status"] = status
+
+    async def job_logs(self, account: KubeAccount, namespace: str, job: str,
+                       container: str) -> str:
+        return self.logs.get((account.name, namespace, job), "")
 
     def seed(self, account: str, objects: list[dict[str, Any]]) -> None:
         """Objects that exist before a run (not applied by the emulator: no ledger entry)."""
@@ -375,6 +460,27 @@ class KubectlDeployer:
         except ValueError as exc:
             raise DeployError(f"kubectl apply printed no JSON: {out[:200]}") from exc
         return Applied(live, not existed)
+
+    async def create(self, account: KubeAccount, manifest: dict[str, Any]) -> Applied:
+        code, out, err = await self._run(self._base(account) + ["create", "-f", "-", "-o",
+                                                                "json"],
+                                         json.dumps(manifest).encode())
+        if code != 0:
+            raise DeployError(err or out)
+        try:
+            return Applied(json.loads(out), True)
+        except ValueError as exc:
+            raise DeployError(f"kubectl create printed no JSON: {out[:200]}") from exc
+
+    async def job_logs(self, account: KubeAccount, namespace: str, job: str,
+                       container: str) -> str:
+        args = self._base(account) + ["logs", f"job/{job}", "-c", container]
+        if namespace:
+            args += ["-n", namespace]
+        code, out, err = await self._run(args)
+        if code != 0:
+            raise DeployError(err or out)
+        return out
 
     async def list(self, account: KubeAccount, kind: str, api_version: str,
                    namespace: str) -> list[dict[str, Any]]:

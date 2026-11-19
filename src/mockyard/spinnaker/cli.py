@@ -4,7 +4,8 @@
     mockyard spinnaker serve --config config [--port 8084] [--scale 0.1] [--state dir]
 
 ``x509 init|issue`` writes test certificates for Gate's x509 port.
-``check`` prints the compatibility report (exit 0 when fully supported, 1 when not, 2 for
+``check`` prints the compatibility report (exit 0 when fully supported, 1 when not or when
+real Spinnaker would fail the pipeline at runtime (``WILL FAIL`` lines), 2 for
 bad input). ``serve`` runs the emulator standalone with an in-process journal; Gate at ``/``,
 the emulator admin API at ``/__spinnaker``, the journal at ``/__admin``.
 """
@@ -44,7 +45,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         print(json.dumps(report.to_json(), indent=2))
     else:
         print(report.text())
-    return 0 if report.supported else 1
+    return 0 if report.supported and not report.failures else 1
 
 
 def cmd_serve(args: argparse.Namespace) -> int:

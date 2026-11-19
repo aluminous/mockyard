@@ -21,7 +21,12 @@ from typing import Any
 
 import yaml
 
-from mockyard.spinnaker.artifacts import ArtifactError, resolved_expected
+from mockyard.spinnaker.artifacts import (
+    ArtifactError,
+    artifact_json,
+    resolved_expected,
+    with_account,
+)
 from mockyard.spinnaker.deployer import DeployError
 from mockyard.spinnaker.manifests import (
     VERSIONED,
@@ -30,9 +35,11 @@ from mockyard.spinnaker.manifests import (
     is_versioned,
     manifest_name,
     prepare,
+    replace_artifacts,
     spinnaker_kind,
     target_namespace,
     to_floats,
+    unbound_required,
 )
 from mockyard.spinnaker.model import Task, java_hash_order, jmap, now_ms
 from mockyard.spinnaker.stages import StageRun, StageType, TaskDef, TaskResult
@@ -45,7 +52,8 @@ TASKS = (
     TaskDef("deployManifest", f"{P}.manifest.DeployManifestTask"),
     TaskDef("monitorDeploy", f"{P}.MonitorKatoTask"),
     TaskDef("promoteOutputs", f"{P}.manifest.PromoteManifestKatoOutputsTask"),
-    TaskDef("waitForManifestToStabilize", f"{P}.manifest.WaitForManifestStableTask"),
+    TaskDef("waitForManifestToStabilize", f"{P}.manifest.WaitForManifestStableTask",
+            timeout="stable_timeout", overridable=True),
     TaskDef("cleanupArtifacts", f"{P}.artifacts.CleanupArtifactsTask"),
     TaskDef("monitorCleanup", f"{P}.MonitorKatoTask"),
     TaskDef("promoteOutputs", f"{P}.manifest.PromoteManifestKatoOutputsTask"),
@@ -134,6 +142,49 @@ def bound_artifacts(prepared: list[Prepared], account: str) -> list[dict[str, An
             if (str(p.manifest.get("kind")), p.name) in refs]
 
 
+def task_exception(message: str, exc_type: str, operation: str) -> dict[str, Any]:
+    """An exception thrown by an Orca task, as ``DefaultExceptionHandler`` stores it
+    (assumed: the webhook timeout shape, without the stack frames)."""
+    return {"exceptionType": exc_type, "shouldRetry": False,
+            "details": {"stackTrace": f"java.lang.{exc_type}: {message}\n",
+                        "error": "Unexpected Task Failure", "errors": [message]},
+            "operation": operation, "timestamp": now_ms()}
+
+
+def required_artifacts(run: StageRun) -> tuple[list[dict[str, Any]], str | None]:
+    """``ManifestEvaluator.getRequiredArtifacts`` (orca-clouddriver 2.19.0):
+    ``requiredArtifactIds`` (bound expected artifacts of this stage, upstream stages or the
+    trigger) and ``requiredArtifacts`` (``{expectedArtifactId}`` or an inline ``artifact``).
+    Returns the artifacts, or the IllegalStateException message."""
+    stages = [run.stage] + run.executor.ancestors(run.execution, run.stage)
+    out: list[dict[str, Any]] = []
+    for aid in run.context.get("requiredArtifactIds") or []:
+        bound = resolved_expected(run.execution, stages, str(aid))
+        if bound is None:
+            return [], f"No artifact with id {aid} could be found in the pipeline context."
+        out.append(artifact_json(bound))
+    for entry in run.context.get("requiredArtifacts") or []:
+        if not isinstance(entry, Mapping):
+            continue
+        aid = entry.get("expectedArtifactId")
+        bound = resolved_expected(run.execution, stages, str(aid)) if aid else \
+            (dict(entry["artifact"]) if isinstance(entry.get("artifact"), Mapping) else None)
+        if bound is None:
+            return [], f"No artifact with id {aid} could be found in the pipeline context."
+        out.append(artifact_json(bound))
+    return out, None
+
+
+def optional_artifacts(run: StageRun) -> list[Any]:
+    """``ArtifactUtils.getArtifacts``: every ``artifacts`` list in reach (``StageContext
+    .getAll``: upstream stages' outputs, nearest first, then the trigger's)."""
+    optional: list[Any] = []
+    for ancestor in run.executor.ancestors(run.execution, run.stage):
+        optional += list(ancestor.outputs.get("artifacts") or [])
+    optional += list(run.execution.trigger.get("artifacts") or [])
+    return optional
+
+
 class DeployManifestStage(StageType):
     type = "deployManifest"
     task_defs = TASKS
@@ -186,18 +237,19 @@ class DeployManifestStage(StageType):
         if ctx.get("source", "text") == "artifact":
             artifact = dict(ctx.get("manifestArtifact") or {})
             if not artifact and ctx.get("manifestArtifactId"):
-                # stages/bake-manifest/overlay-then-deploy: the bake's expected artifact
-                bound = resolved_expected(run.execution,
-                                          run.executor.ancestors(run.execution, run.stage),
-                                          str(ctx["manifestArtifactId"]))
+                # stages/bake-manifest/overlay-then-deploy: the bake's expected artifact; a
+                # pipeline expected artifact bound at trigger time (ManifestEvaluator).
+                bound = resolved_expected(run.execution, [run.stage] + run.executor.ancestors(
+                    run.execution, run.stage), str(ctx["manifestArtifactId"]))
                 if bound is None:
-                    return TaskResult.fail(exception=retrofit_error(
-                        status=500, error="Internal Server Error",
-                        errors=["No artifact could be bound to "
-                                f"'{ctx['manifestArtifactId']}'"],
-                        url=f"{CLOUDDRIVER}/artifacts/fetch/",
-                        operation="resolveDeploySourceManifest"))
-                artifact = bound
+                    return TaskResult.fail(exception=task_exception(
+                        "No manifest artifact was specified.", "IllegalArgumentException",
+                        "resolveDeploySourceManifest"))
+                artifact = with_account(bound, ctx.get("manifestArtifactAccount"))
+                if not artifact.get("artifactAccount"):
+                    return TaskResult.fail(exception=task_exception(
+                        "No manifest artifact account was specified.",
+                        "IllegalArgumentException", "resolveDeploySourceManifest"))
             fetcher = run.services.artifacts
             deadline = run.timing.now() + run.timing.artifact_timeout
             while True:
@@ -233,10 +285,12 @@ class DeployManifestStage(StageType):
         else:
             manifests = list(ctx.get("manifests") or [])
         manifests = [jmap(m) for m in manifests if isinstance(m, Mapping)]
-        optional: list[Any] = []
-        for ancestor in run.executor.ancestors(run.execution, run.stage):
-            optional += list(ancestor.outputs.get("artifacts") or [])
-        values = {"manifests": manifests, "requiredArtifacts": [], "optionalArtifacts": optional}
+        required, problem = required_artifacts(run)  # after the manifests (ManifestEvaluator)
+        if problem is not None:
+            return TaskResult.fail(exception=task_exception(
+                problem, "IllegalStateException", "resolveDeploySourceManifest"))
+        values = {"manifests": manifests, "requiredArtifacts": required,
+                  "optionalArtifacts": optional_artifacts(run)}
         return TaskResult.ok(values, values)
 
     async def _deploy(self, run: StageRun, task: Task) -> TaskResult:
@@ -296,13 +350,28 @@ class DeployManifestStage(StageType):
                 return self._kato_failed(kato_id, history, "error: error validating "
                                          "\"STDIN\": error validating data: [apiVersion, kind "
                                          "or metadata.name not set]")
+        required = [a for a in ctx.get("requiredArtifacts") or [] if isinstance(a, Mapping)]
+        context_artifacts = [a for a in ctx.get("optionalArtifacts") or []
+                             if isinstance(a, Mapping)] + required
+        swapped: list[dict[str, Any]] = []
+        replaced_bound: list[dict[str, Any]] = []
         for m in raw:
             history.append(("DEPLOY_KUBERNETES_MANIFEST",
                             f"Swapping out artifacts in {manifest_name(m)} from context..."))
             history.append(("DEPLOY_KUBERNETES_MANIFEST",
                             f"Finding deployer for {spinnaker_kind(m)}..."))
+            new, hits = replace_artifacts(m, context_artifacts,
+                                          target_namespace(m, override, default_ns),
+                                          account.name)
+            swapped.append(new)
+            replaced_bound += [h for h in hits if h not in replaced_bound]
+        raw = swapped
         history.append(("DEPLOY_KUBERNETES_MANIFEST",
                         "Checking if all requested artifacts were bound..."))
+        unbound = unbound_required(required, replaced_bound)
+        if unbound is not None:
+            return self._kato_failed(kato_id, history, unbound, prefix="",
+                                     exception="IllegalArgumentException")
         history.append(("DEPLOY_KUBERNETES_MANIFEST", "Sorting manifests by priority..."))
         existing: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
         try:
@@ -363,7 +432,8 @@ class DeployManifestStage(StageType):
         history += [("DEPLOY_KUBERNETES_MANIFEST", "Deploy manifest task completed successfully."),
                     ("ORCHESTRATION", "Orchestration completed.")]
         created = [p.created_artifact(account.name) for p in prepared]
-        bound = bound_artifacts(prepared, account.name)
+        bound = replaced_bound + [b for b in bound_artifacts(prepared, account.name)
+                                  if b not in replaced_bound]
         # A Set<String> per namespace in Clouddriver: Java HashSet order (recorded).
         by_ns: dict[str, list[str]] = {}
         for p in ordered:
@@ -378,12 +448,14 @@ class DeployManifestStage(StageType):
             "status": {"retryable": False, "completed": True, "failed": False}}}
 
     @staticmethod
-    def _kato_failed(kato_id: str, history: list[tuple[str, str]], text: str) -> dict[str, Any]:
-        message = f"Deploy failed: {text}"
+    def _kato_failed(kato_id: str, history: list[tuple[str, str]], text: str, *,
+                     prefix: str = "Deploy failed: ", exception: str = "KubectlException"
+                     ) -> dict[str, Any]:
+        message = f"{prefix}{text}"
         exc = {"cause": message, "details": [{"message": message}], "message": message,
                "type": "EXCEPTION", "operation": "KubernetesDeployManifestOperation"}
         history = history + [("ORCHESTRATION", "Orchestration failed: "
-                               f"KubernetesDeployManifestOperation | KubectlException: "
+                               f"KubernetesDeployManifestOperation | {exception}: "
                                f"[{message}]")]
         return {"ok": False, "kato": {
             "exception": exc, "resultObjects": [dict(exc)], "id": kato_id,

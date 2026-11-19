@@ -30,9 +30,11 @@ from mockyard.spinnaker.expressions import ExpressionsUnavailable, off_loop, rea
 from mockyard.spinnaker.model import (
     COMPLETED,
     STAGE_KEYS,
+    TERMINAL,
     Execution,
     Stage,
     allowed_accounts_order,
+    java_bool,
     jmap,
     new_uuid,
     now_ms,
@@ -620,6 +622,57 @@ class Gate:
             return json_response({"eventId": execution.trigger.get("eventId"), "ref": ref}, 202)
         return json_response({"ref": ref}, 202)
 
+    async def webhook(self, request: Request) -> Response:
+        """``POST /webhooks/{type}/{source}`` (Gate's WebhookController -> Echo's
+        WebhooksController; triggers.py): type ``webhook`` only. Answers
+        ``{eventProcessed, eventId}`` at once (assumed: Gate relays Echo's body with 200);
+        the matching pipelines start ``timing.webhook_trigger`` later."""
+        from mockyard.spinnaker.triggers import parse_payload, webhook_matches, webhook_trigger
+
+        wtype, source = request.path_params["type"], request.path_params["source"]
+        if wtype != "webhook":
+            return self.unimplemented_response(request, f"webhook type {wtype!r}: only "
+                                               "'webhook' triggers are emulated")
+        try:
+            payload = parse_payload(await request.body())
+        except ValueError as exc:
+            return gate_error(400, f"Failed to parse payload: {exc}")
+        event_id = new_uuid()
+        fired: list[tuple[dict[str, Any], dict[str, Any]]] = []
+        for cfg in self.store.pipelines_of_all(now=self.emu.now()):
+            view: Mapping[str, Any] = cfg
+            if is_templated(cfg):
+                tid, tag = template_reference(cfg)
+                template = self.store.template(tid, tag)
+                if template is None:
+                    continue
+                try:
+                    view = {**plan(template, cfg, self.emu.expressions).pipeline,
+                            "expectedArtifacts": cfg.get("expectedArtifacts") or []}
+                except PlanError:
+                    continue
+            for trig in webhook_matches(view, source, payload):
+                fired.append((cfg, webhook_trigger(trig, payload, event_id)))
+        self.store.sink.emit("spinnaker.webhook", {
+            "source": source, "eventId": event_id, "fired": [
+                f"{c.get('application')}/{c.get('name')}" for c, _ in fired]})
+        generation = self.store.generation
+
+        async def start() -> None:
+            await self.timing.sleep(self.timing.webhook_trigger)
+            if self._reset_since(generation, f"webhook {source}"):
+                return
+            for cfg, body in fired:
+                try:
+                    await self.emu.create_execution(cfg, body, v2=False)
+                except GateHttpError as exc:
+                    log.info("webhook %s: %s/%s not started (%s)", source,
+                             cfg.get("application"), cfg.get("name"), exc.response.status_code)
+
+        if fired:
+            self.emu.track(asyncio.create_task(start()))
+        return json_response({"eventProcessed": True, "eventId": event_id})
+
     # ------------------------------------------------------------- executions
 
     async def execution_get(self, request: Request) -> Response:
@@ -634,25 +687,41 @@ class Gate:
         """``48``-``53``: oldest first among the newest ``limit``; ``statuses`` filter;
         ``expand=false`` empties stage contexts; unknown application -> ``[]``."""
         app = request.path_params["app"]
+        return self._listing(self.store.executions_of(app), request.query_params, True)
+
+    async def executions_by_config(self, request: Request) -> Response:
+        """``GET /executions?pipelineConfigIds=a,b`` (features/limit-concurrent/*/
+        *-executions-by-config.json): the same listing over those configs' executions
+        (``expand`` defaults to false here: assumed, Gate's ExecutionsController)."""
         q = request.query_params
+        ids = {i.strip() for i in q.get("pipelineConfigIds", "").split(",") if i.strip()}
+        execs = [e for e in list(self.store.executions.values()) if e.pipeline_config_id in ids]
+        return self._listing(execs, q, False)
+
+    @staticmethod
+    def _listing(execs: list[Execution], q: Any, expand_default: bool) -> Response:
         try:
             limit = int(q.get("limit", "10"))
         except ValueError:
             limit = 10
         statuses = {s.strip() for s in q.get("statuses", "").split(",") if s.strip()}
-        expand = q.get("expand", "true").lower() != "false"
-        execs = sorted(self.store.executions_of(app), key=lambda e: (e.build_time, e.id))
+        expand = q.get("expand", "true" if expand_default else "false").lower() != "false"
+        execs = sorted(execs, key=lambda e: (e.build_time, e.id))
         if statuses:
             execs = [e for e in execs if e.status in statuses]
         # ``limit`` applies per pipeline config (stages/pipeline/*/04-executions-list.json:
-        # limit=2 lists up to two executions of each config, parents and children, oldest
-        # first overall).
+        # limit=2 lists up to two executions of each config, parents and children).
         by_config: dict[str | None, list[Execution]] = {}
         for e in execs:
             by_config.setdefault(e.pipeline_config_id, []).append(e)
         keep = {id(e) for group in by_config.values()
                 for e in (group[-limit:] if limit > 0 else [])}
         execs = [e for e in execs if id(e) in keep]
+        # Orca TaskController's startTimeOrId: startTime ascending (none counts as 0, so
+        # waiting executions come first), ties by id descending (features/limit-concurrent:
+        # C, B waiting, then A running; started ones oldest first, gate-api/48-53).
+        execs.sort(key=lambda e: e.id, reverse=True)
+        execs.sort(key=lambda e: e.start_time or 0)
         return json_response([e.to_json(expand=expand) for e in execs])
 
     async def execution_cancel(self, request: Request) -> Response:
@@ -795,6 +864,41 @@ def build_trigger(body: Mapping[str, Any], parameter_config: list[Mapping[str, A
     return trigger
 
 
+def resolve_trigger_artifacts(emu: SpinnakerEmulator, cfg: Mapping[str, Any],
+                              trigger: dict[str, Any]) -> str | None:
+    """``ArtifactUtils.resolveArtifacts`` (orca-core 2.19.0), run by
+    ``OperationsController.parsePipelineTrigger`` for every started pipeline: the config's
+    ``expectedArtifacts`` are bound against the trigger's artifacts (Echo's received
+    artifacts are passed in ``trigger.artifacts`` too); the trigger then carries all
+    artifacts, and ``expectedArtifacts`` = ``resolvedExpectedArtifacts`` = the bound
+    expected artifacts. Returns the startup failure message, or None."""
+    from mockyard.spinnaker.artifacts import (
+        ArtifactResolutionError,
+        execution_artifacts,
+        resolve_expected_artifacts,
+    )
+
+    expected = [e for e in cfg.get("expectedArtifacts") or [] if isinstance(e, Mapping)]
+    received = [a for a in trigger.get("artifacts") or [] if isinstance(a, Mapping)]
+
+    def prior() -> list[dict[str, Any]]:
+        # getPriorArtifacts: the config's most recent execution (latest startTime).
+        runs = [e for e in emu.store.executions.values()
+                if e.pipeline_config_id == str(cfg.get("id"))]
+        runs.sort(key=lambda e: (e.start_time is not None, e.start_time or 0, e.id))
+        return execution_artifacts(runs[-1]) if runs else []
+
+    try:
+        artifacts, bound = resolve_expected_artifacts(expected, received, prior)
+    except ArtifactResolutionError as exc:
+        return str(exc)
+    # Jackson writes them from HashMaps (features/triggers/webhook-matching-with-artifacts)
+    trigger["artifacts"] = [jmap(a) for a in artifacts]
+    trigger["expectedArtifacts"] = [jmap(b) for b in bound]
+    trigger["resolvedExpectedArtifacts"] = [jmap(b) for b in bound]
+    return None
+
+
 def _sorted_stages(stages: list[Stage]) -> list[Stage]:
     order = execution_stage_order([{"refId": s.ref_id, "i": i} for i, s in enumerate(stages)])
     return [stages[o["i"]] for o in order]
@@ -832,6 +936,7 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
             "mockyard": {"compatibility": report.to_json()}}, status_code=501))
     # Direct triggers apply the *saved* config's parameter defaults (empty for templated
     # pipelines: gate-api/43, exec-by-id); the v2 (Echo) trigger applies the template's.
+    direct = trigger is None
     if trigger is None:
         trigger = build_trigger(body, param_config if (v2 or not templated) else [], v2=v2,
                                 apply_defaults=v2 or not templated)
@@ -840,6 +945,9 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
         for p in param_config:  # a pipeline stage's trigger gets the child's defaults
             if p.get("name") and p["name"] not in params and "default" in p:
                 params[str(p["name"])] = p.get("default")
+    startup_error = None
+    if direct or cfg.get("expectedArtifacts"):
+        startup_error = resolve_trigger_artifacts(emu, cfg, trigger)
     build = now_ms()
     eid = ulid(build)
     if v2:
@@ -861,11 +969,27 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
         build_time=build,
         allowed_accounts=allowed_accounts_order(identity.allowed_accounts if identity
                                                 else emu.config.accounts.names),
-        limit_concurrent=bool(cfg.get("limitConcurrent", False)),
-        keep_waiting_pipelines=bool(cfg.get("keepWaitingPipelines", False)),
-        pipeline=dict(pipeline), templated=templated, origin=origin)
+        # ExecutionLauncher.getBoolean over the (planned) pipeline: absent = false for a plain
+        # config; templates.plan applies V2SchemaExecutionGenerator's defaults.
+        limit_concurrent=java_bool(pipeline.get("limitConcurrent")),
+        keep_waiting_pipelines=java_bool(pipeline.get("keepWaitingPipelines")),
+        pipeline=dict(pipeline), templated=templated, origin=origin,
+        user=None if trigger.get("user") == "[anonymous]" else "anonymous",
+        notifications=[dict(n) for n in pipeline.get("notifications") or []
+                       if isinstance(n, Mapping)])
     if identity is not None:
         execution.user = identity.user
+    if startup_error is not None:
+        # ExecutionLauncher.fail -> handleStartupFailure: stored TERMINAL, canceled by
+        # "system", never started (no Echo events); Gate answers Orca's 400.
+        execution.status = TERMINAL
+        execution.canceled = True
+        execution.canceled_by = "system"
+        execution.cancellation_reason = f"Failed on startup: {startup_error}"
+        if "expectedArtifacts" not in body:  # resolution never wrote it (recorded)
+            execution.trigger.pop("expectedArtifacts", None)
+        emu.store.add_execution(execution)
+        raise GateHttpError(gate_error(400, "400 "))
     try:
         await emu.executor.prepare(execution)
     except ExpressionsUnavailable as exc:
@@ -1040,6 +1164,8 @@ def build_gate(emu: SpinnakerEmulator) -> ASGIApp:
         Route("/credentials", wrap(gate.credentials), methods=G),
         Route("/credentials/{name}", wrap(gate.credential), methods=G),
         Route("/artifacts/credentials", wrap(gate.artifact_credentials), methods=G),
+        Route("/webhooks/{type}/{source}", wrap(gate.webhook), methods=["POST"]),
+        Route("/executions", wrap(gate.executions_by_config), methods=G),
     ]
     router = Router(routes=routes)
     admin = build_admin(emu)

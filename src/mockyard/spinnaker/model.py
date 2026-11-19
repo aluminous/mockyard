@@ -37,6 +37,17 @@ def now_ms() -> int:
     return int(time.time() * 1000)
 
 
+def java_bool(value: Any) -> bool:
+    """``Boolean.parseBoolean(value.toString())``: only the text ``true`` (any case) is true
+    (Orca ``ExecutionLauncher.getBoolean`` for ``limitConcurrent``/``keepWaitingPipelines``;
+    absent is false)."""
+    if value is None:
+        return False
+    if isinstance(value, bool):
+        return value
+    return str(value).lower() == "true"
+
+
 # ------------------------------------------------------------------------------------ ids
 
 _CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -231,8 +242,16 @@ class Execution:
     origin: str | None = "api"
     """``api`` for Gate triggers; executions started by a ``pipeline`` stage have none
     (stages/pipeline/*/child-final.json)."""
-    user: str = "anonymous"
-    """``authentication.user``: the caller with auth on (``config/spinnaker/auth.yaml``)."""
+    user: str | None = "anonymous"
+    """``authentication.user``: the caller with auth on (``config/spinnaker/auth.yaml``); None
+    for an Echo-started (webhook) execution
+    (features/triggers/webhook-matching-with-artifacts: ``{allowedAccounts}`` only)."""
+    notifications: list[dict[str, Any]] = field(default_factory=list)
+    """The config's ``notifications``, copied onto the execution
+    (features/triggers/manual-declared-triggers-and-notifications)."""
+    waiting_behind: list[str] | None = None
+    """While queued by ``limitConcurrent``: the RUNNING executions of the same pipeline
+    config it waits for (state projection only, never serialized)."""
 
     def stage(self, ref_id: str) -> Stage | None:
         return next((s for s in self.stages if s.ref_id == ref_id), None)
@@ -279,7 +298,8 @@ class Execution:
             out["endTime"] = self.end_time
         out.update({
             "status": self.status,
-            "authentication": {"user": self.user, "allowedAccounts": list(self.allowed_accounts)},
+            "authentication": ({"user": self.user} if self.user else {})
+            | {"allowedAccounts": list(self.allowed_accounts)},
         })
         if self.origin is not None:
             out["origin"] = self.origin
@@ -288,7 +308,8 @@ class Execution:
         })
         if self.pipeline_config_id is not None:
             out["pipelineConfigId"] = self.pipeline_config_id
-        out.update({"notifications": [], "initialConfig": {}, "systemNotifications": []})
+        out.update({"notifications": [jmap(n) for n in self.notifications],
+                    "initialConfig": {}, "systemNotifications": []})
         return out
 
     def trigger_json(self) -> dict[str, Any]:
@@ -343,6 +364,12 @@ class Execution:
                  "answer": f"PATCH /pipelines/{self.id}/stages/{s.id} "
                            '{"judgmentStatus": "continue"|"stop", "judgmentInput": ...}'}
                 for s in self.stages if s.type == "manualJudgment" and s.status == RUNNING],
+            # limitConcurrent: queued behind a RUNNING execution of the same config.
+            **({"waiting": {
+                "reason": "limitConcurrent: another execution of this pipeline is running",
+                "behind": list(self.waiting_behind),
+                "keepWaitingPipelines": self.keep_waiting_pipelines}}
+               if self.waiting_behind is not None and self.status == NOT_STARTED else {}),
         }
 
 
