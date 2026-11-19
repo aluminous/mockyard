@@ -26,6 +26,8 @@ from mockyard.fetch.lock import Lock, LockedDerived, LockedImage, dump_lock, loa
 from mockyard.fetch.recipes import PYTHON_BASE
 
 HOST = platform_key()
+# A second host platform, different from this machine's (CI runs on linux-amd64).
+OTHER_HOST = "linux-amd64" if HOST != "linux-amd64" else "darwin-arm64"
 NODE = "docker.io/kindest/node:v1.31.14@sha256:" + "aa" * 32
 BLOBS = {
     "kind": b"kind-cli",
@@ -54,7 +56,7 @@ def write_profile(tmp_path: Path, **override: str) -> Path:
     prof = {
         "schema": 1,
         "name": "fake",
-        "kind": {"version": "0.31.0", "sha256": {HOST: shas["kind"], "linux-amd64": "b" * 64}},
+        "kind": {"version": "0.31.0", "sha256": {HOST: shas["kind"], OTHER_HOST: "b" * 64}},
         "node_image": NODE,
         "argo_rollouts": {
             "version": "1.8.3",
@@ -119,9 +121,9 @@ def test_inventory_lists_exactly_what_up_needs(tmp_path: Path) -> None:
     assert inv.used_by["image docker.io/library/python:3.12-slim-bookworm"] == [
         "registry proxy: its image"]
     # Kind for every pinned host platform when asked (what `lock update -f` writes)
-    both = build_inventory(env, platforms=["linux/arm64"], hosts=["linux-amd64", HOST])
+    both = build_inventory(env, platforms=["linux/arm64"], hosts=[OTHER_HOST, HOST])
     assert {f.host_platform for f in both.lock.files if f.purpose == "kind-binary"} == {
-        "linux-amd64", HOST}
+        OTHER_HOST, HOST}
     with pytest.raises(MockyardError, match="pins no Kind 0.31.0 binary for host platform"):
         build_inventory(env, platforms=["linux/arm64"], hosts=["plan9-mips"])
 
@@ -288,7 +290,7 @@ def test_drift_names_missing_stale_and_changed_artifacts(tmp_path: Path) -> None
 
 def test_lock_round_trip_keeps_hosts_and_derived(tmp_path: Path) -> None:
     env = env_for(tmp_path)
-    inv = build_inventory(env, platforms=["linux/arm64"], hosts=[HOST, "linux-amd64"])
+    inv = build_inventory(env, platforms=["linux/arm64"], hosts=[HOST, OTHER_HOST])
     lock = Lock(images=inv.lock.images, files=inv.lock.files, derived=[LockedDerived(
         recipe="jenkins", name="localhost/mockyard/jenkins:2.426.1-abc", platform="linux/arm64",
         manifest_digest="sha256:" + "44" * 32)])
@@ -298,7 +300,7 @@ def test_lock_round_trip_keeps_hosts_and_derived(tmp_path: Path) -> None:
     assert back == Lock.model_validate(yaml.safe_load(dump_lock(lock)))
     assert back.derived_for("jenkins", "linux/arm64") is not None
     assert {f.host_platform for f in back.files if f.purpose == "kind-binary"} == {
-        HOST, "linux-amd64"}
+        HOST, OTHER_HOST}
 
 
 def test_doctor_checks_helm_kubectl_and_lists_hosts_offline(tmp_path: Path,

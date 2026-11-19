@@ -29,6 +29,8 @@ from mockyard.core.errors import MockyardError, TopologyError
 from mockyard.fetch.lock import Lock, dump_lock, load_lock
 
 HOST = platform_key()
+# A second host platform, different from this machine's (CI runs on linux-amd64).
+OTHER_HOST = "linux-amd64" if HOST != "linux-amd64" else "darwin-arm64"
 REPO = Path(__file__).resolve().parents[2]
 REFERENCE = REPO / "examples" / "reference"
 LEGACY = load_profile("legacy", Path("."))
@@ -223,7 +225,7 @@ def test_environment_images_per_platform(tmp_path: Path) -> None:
 
 def test_legacy_inventory_has_everything(tmp_path: Path) -> None:
     env = _env(tmp_path, "mockyard-legacy-single.yaml")
-    inv = build_inventory(env, platforms=BOTH, hosts=[HOST, "linux-amd64"])
+    inv = build_inventory(env, platforms=BOTH, hosts=[HOST, OTHER_HOST])
     files = {f.name: f for f in inv.lock.files}
     kinds = [f for f in inv.lock.files if f.purpose == "kind-binary"]
     assert {f.version for f in kinds} == {"0.17.0"} and len(kinds) == 2
