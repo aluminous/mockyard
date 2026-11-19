@@ -68,6 +68,9 @@ EXTENSIONS: dict[str, tuple[str, str]] = {
     "ghes": ("mockyard.ghes.cli", "GHES emulator: serve it standalone"),
     "spinnaker": ("mockyard.spinnaker.cli", "Spinnaker emulator: check a template, serve"),
     "serve": ("mockyard.serve.cli", "run the emulator processes: control, ghes, mocks, all"),
+    "fault": ("mockyard.cli.faults", "inject faults into ghes, spinnaker or a mock: add, list, "
+                                     "clear"),
+    "calls": ("mockyard.cli.faults", "what was called on ghes, spinnaker or a mock"),
     # One module may provide several commands; its register() adds all of them at once.
     "fetch": ("mockyard.fetch.cli", "download pinned artifacts into the cache"),
     "lock": ("mockyard.fetch.cli", "update or verify the lock of pinned artifacts"),
@@ -206,6 +209,16 @@ def build_parser(argv: Sequence[str] = ()) -> argparse.ArgumentParser:
     kcfg.add_argument("cluster", nargs="?", help="cluster key from the topology file")
     kcfg.add_argument("--secret", nargs="?", const="", metavar="NAMESPACE/SECRET",
                       help="a kubeconfigs entry, by its hub Secret")
+    clu = sub.add_parser(
+        "cluster", parents=[common],
+        help="make a cluster unreachable on purpose: cluster <key> pause|resume",
+        description="pause freezes the cluster's node container (API server and pods): "
+        "clients see timeouts, as with a region off the network; resume continues where it "
+        "stopped. `status` shows it as paused. In tests: yard.cluster(key).unreachable().")
+    clu.add_argument("cluster", help="cluster key from the topology file")
+    clu.add_argument("action", choices=["pause", "resume"])
+    clu.add_argument("--force", action="store_true", help="also the hub (stops the emulators)")
+    clu.add_argument("--json", action="store_true", help="machine-readable output")
     kctl = sub.add_parser(
         "kubectl", parents=[common], help="run kubectl against a cluster: kubectl <cluster> -- ..."
     )
@@ -470,6 +483,28 @@ def cmd_kubectl(args: argparse.Namespace) -> int:
     return env.runner.passthrough(["kubectl", "--kubeconfig", str(h.kubeconfig), *rest])
 
 
+def cmd_cluster(args: argparse.Namespace) -> int:
+    from mockyard.cluster import pause
+
+    env = _environment(args)
+    h = env.cluster(args.cluster)
+    if args.action == "pause":
+        changed = pause.pause(env.engine, h, allow_hub=args.force)
+        text = (f"{args.cluster} ({h.node_name}) paused: its API server and pods are "
+                f"unreachable; `mockyard cluster {args.cluster} resume` brings it back"
+                if changed else f"{args.cluster} was already paused")
+    else:
+        changed = pause.resume(env.engine, h)
+        text = (f"{args.cluster} resumed; its API server is ready" if changed
+                else f"{args.cluster} was not paused")
+    if args.json:
+        print(json.dumps({"cluster": args.cluster, "action": args.action,
+                          "changed": changed}))
+    else:
+        print(text)
+    return 0
+
+
 def cmd_dev(args: argparse.Namespace) -> int:
     from mockyard.cli.dev import cmd_dev as run
 
@@ -488,6 +523,7 @@ COMMANDS = {
     "dev": cmd_dev,
     "kubeconfig": cmd_kubeconfig,
     "kubectl": cmd_kubectl,
+    "cluster": cmd_cluster,
 }
 
 
@@ -507,7 +543,6 @@ MISTAKEN_COMMANDS = {
     "run": "`mockyard mock run` (serve mocks) or `mockyard up` (the environment)",
     "stop": "`mockyard mock stop` (a `mock run` host) or `mockyard down` (the environment)",
     "scan": "`mockyard mock scan <source>`",
-    "calls": "`mockyard mock calls <name>`",
     "search": "`mockyard docs search <words>`",
     "topics": "`mockyard docs topics`",
     "help": "`mockyard docs workflows/start-here`",

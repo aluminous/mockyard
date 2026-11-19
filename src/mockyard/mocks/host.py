@@ -14,7 +14,8 @@ convenience prefix ``/_/<name>/...``; then the first of these answers it:
 A handler that returns ``mock.unhandled()`` declines the call: it goes on to 3-6 as if the
 handler had not matched (its ``otherwise=`` answer, if any, comes after the proxy).
 
-Injected faults (delay, status override) apply on top of whichever matched. Every call is
+Injected faults (``mockyard.runtime.service``: delays before or after handling, a status,
+a reset or dropped connection, a slow body) apply around whichever matched. Every call is
 recorded (credential headers and query parameters redacted) and reported through the
 ``EventSink`` as ``mocks.call``.
 """
@@ -36,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from starlette.responses import Response
 from starlette.types import Message, Receive, Scope, Send
 
 from mockyard.mocks import openapi, skeleton
@@ -49,7 +51,6 @@ from mockyard.mocks.spec import (
     RequestPattern,
     ResponseSpec,
     check_hostname,
-    check_method,
     check_name,
     check_upstream_url,
     normalize_host,
@@ -58,6 +59,18 @@ from mockyard.mocks.spec import (
     redact_query,
 )
 from mockyard.runtime import EventSink, entity_path
+from mockyard.runtime.service import (
+    Answer,
+    Disconnect,
+    Fault,
+    FaultError,
+    FaultSet,
+    MockyardErrors,
+    disconnect,
+    response_answer,
+    run_fault,
+    send_answer,
+)
 
 log = logging.getLogger(__name__)
 
@@ -184,31 +197,6 @@ class Expectation:
 
 
 @dataclass
-class Fault:
-    mock: str
-    method: str | None
-    path: str | None
-    delay_ms: int = 0
-    status: int | None = None
-
-    def applies(self, mock: str, method: str, path: str) -> bool:
-        return (
-            self.mock == mock
-            and (self.method is None or self.method == method)
-            and (self.path is None or path_matches(self.path, path))
-        )
-
-    def to_dict(self) -> dict[str, Any]:
-        return {
-            "mock": self.mock,
-            "method": self.method,
-            "path": self.path,
-            "delay_ms": self.delay_ms,
-            "status": self.status,
-        }
-
-
-@dataclass
 class Entry:
     """Everything served under one mock name."""
 
@@ -277,7 +265,8 @@ class MockHost:
         self._exp_ids = itertools.count(1)
         self._call_numbers: dict[str, itertools.count[int]] = {}  # survive resets
         self._expectations: list[Expectation] = []
-        self._faults: list[Fault] = []
+        self.faults = FaultSet()
+        """Every mock's fault rules (service = the mock's name; docs/runtime.md)."""
         self._poller: threading.Thread | None = None
         self._stop = threading.Event()
         self.shutdown_hook: Callable[[], None] | None = None
@@ -560,40 +549,31 @@ class MockHost:
         return entry
 
     def set_fault(self, raw: Mapping[str, Any]) -> Fault:
-        unknown = sorted(set(raw) - {"mock", "method", "path", "delay_ms", "status"})
-        if unknown:
-            raise MockSpecError(
-                f"fault: unknown key(s) {', '.join(map(repr, unknown))}; "
-                "allowed keys are mock, method, path, delay_ms, status"
-            )
-        mock = raw.get("mock")
+        """Add (or replace: same mock, method, path and header) a fault; see
+        ``mockyard.runtime.service.Fault``. ``mock`` names the mock (``service`` is accepted
+        too)."""
+        raw = dict(raw)
+        mock = raw.pop("mock", None) or raw.pop("service", None)
+        raw.pop("service", None)
         if not isinstance(mock, str) or mock not in self._entries:
             raise MockSpecError(f"fault: unknown mock {mock!r}; known: {self.names()}")
-        path = raw.get("path")
-        if path is not None and (not isinstance(path, str) or not path.startswith("/")):
-            raise MockSpecError("fault.path must start with '/' ({param} segments allowed)")
-        spec = ResponseSpec.parse(
-            {k: raw[k] for k in ("delay_ms", "status") if raw.get(k) is not None},
-            where="fault",
-        )
-        fault = Fault(
-            mock,
-            check_method(raw["method"]) if raw.get("method") else None,
-            path,
-            spec.delay_ms,
-            raw.get("status"),
-        )
-        with self._lock:
-            self._faults = [
-                f for f in self._faults
-                if (f.mock, f.method, f.path) != (fault.mock, fault.method, fault.path)
-            ]
-            self._faults.append(fault)
-        return fault
+        try:
+            return self.faults.add(raw, service=mock, presets=self._errors(mock).presets)
+        except FaultError as exc:
+            raise MockSpecError(str(exc)) from None
 
     def clear_faults(self, mock: str | None = None) -> None:
-        with self._lock:
-            self._faults = [f for f in self._faults if mock is not None and f.mock != mock]
+        self.faults.clear(mock)
+
+    def fault_info(self, fault: Fault) -> dict[str, Any]:
+        return {"mock": fault.service, **fault.to_dict()}
+
+    def _errors(self, mock: str) -> Any:
+        """The mock's own fault renderer (``@mock.fault_response``), else Mockyard's."""
+        entry = self._entries.get(mock)
+        loaded = entry.loaded if entry is not None else None
+        renderer = getattr(loaded.app, "fault_renderer", None) if loaded is not None else None
+        return renderer or MockyardErrors(mock, key="mock")
 
     def count(self, exp: Expectation) -> int:
         """Calls matching the expectation's pattern since it was registered."""
@@ -661,7 +641,7 @@ class MockHost:
         with self._lock:
             expectations, self._expectations = self._expectations, []
             self._calls = []
-            self._faults = []
+            self.faults.clear()
             for name, entry in list(self._entries.items()):
                 if entry.dynamic:
                     del self._entries[name]
@@ -731,9 +711,20 @@ class MockHost:
             body=body,
             test=self.test,
         )
-        status, resp_headers, content = await self._respond(
-            entry, call, scope, path, raw_body, headers
-        )
+        try:
+            status, resp_headers, content = await self._respond(
+                entry, call, scope, path, raw_body, headers
+            )
+        except Disconnect as exc:
+            call.error = ("connection reset before handling (fault)" if exc.how == "reset"
+                          else "handled, then connection closed without an answer (fault)")
+            call.duration_ms = (time.perf_counter() - started) * 1000
+            with self._lock:
+                call.seq = next(self._seq)
+                self._calls.append(call)
+            self._record(call)
+            await disconnect(send, exc.how)
+            return
         call.status = status
         call.response_headers = _join_headers(resp_headers)
         call.response_body = _parse_body(content)
@@ -742,13 +733,8 @@ class MockHost:
             call.seq = next(self._seq)
             self._calls.append(call)
         self._record(call)
-        await send({
-            "type": "http.response.start",
-            "status": status,
-            "headers": [(k.lower().encode("latin-1"), v.encode("latin-1"))
-                        for k, v in resp_headers],
-        })
-        await send({"type": "http.response.body", "body": content})
+        await send_answer(send, (status, resp_headers, content),
+                          slow_body_ms=int((call.fault or {}).get("slow_body_ms", 0)))
 
     async def _respond(
         self,
@@ -780,21 +766,35 @@ class MockHost:
             op := openapi.find_operation(loaded.spec, method, path)
         ):
             call.matched_by, call.route = "spec", op.path
-        fault = next(
-            (f for f in reversed(self._faults) if f.applies(entry.name, method, path)), None
+        fault = self.faults.pick(entry.name, method, path, headers)
+        if fault is None:
+            return await self._answer(entry, call, scope, path, raw_body, headers, exp, stub)
+        call.fault = fault.to_dict()
+
+        def render(status: int, preset: str | None) -> Answer:
+            if call.matched_by == "none":
+                self._unmatched(call)
+            answer = self._errors(entry.name)(status, preset, scope)
+            return response_answer(answer) if isinstance(answer, Response) else answer
+
+        return await run_fault(
+            fault,
+            lambda: self._answer(entry, call, scope, path, raw_body, headers, exp, stub),
+            render,
         )
-        if fault is not None:
-            call.fault = fault.to_dict()
-            if fault.delay_ms:
-                await asyncio.sleep(fault.delay_ms / 1000)
-            if fault.status is not None:
-                body = {"error": "mockyard: injected fault", "mock": entry.name,
-                        "status": fault.status}
-                if call.matched_by == "none":
-                    self._unmatched(call)
-                return fault.status, [("content-type", "application/json")], (
-                    json.dumps(body).encode()
-                )
+
+    async def _answer(
+        self,
+        entry: Entry,
+        call: Call,
+        scope: Scope,
+        path: str,
+        raw_body: bytes,
+        headers: dict[str, str],
+        exp: Expectation | None,
+        stub: Any,
+    ) -> tuple[int, list[tuple[str, str]], bytes]:
+        loaded = entry.loaded
         if call.matched_by == "expectation" and exp is not None:
             await exp.response.wait()
             return exp.response.render()

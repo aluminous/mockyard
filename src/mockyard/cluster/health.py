@@ -68,7 +68,8 @@ class StatusMixin(DevMixin, EgressMixin, MirrorMixin, HubMixin, EnvironmentBase)
         probes: bool,
     ) -> ClusterStatus:
         node = nodes.get(h.node_name)
-        state = "missing" if node is None else ("running" if node.running else "stopped")
+        state = "missing" if node is None else (
+            "running" if node.running else "paused" if node.paused else "stopped")
         cs = ClusterStatus(h.key, h.name, h.node_name, list(h.roles), state)  # type: ignore[arg-type]
         if node is None or not node.running:
             return cs

@@ -257,7 +257,7 @@ reset (a host with a journal also writes them to disk).
 | `GET /calls` | `mock, method, path, unmatched=true, after=<seq>` | `{calls}` |
 | `POST /verify` | `after=<seq>` (unmatched calls up to it are ignored; `yard` passes the last call before the test began) | `{ok, failures, unmatched}` |
 | `POST /reset` | | clears expectations, calls, faults, test-registered mocks/proxies; resets state |
-| `PUT /faults`, `GET /faults`, `DELETE /faults?mock=` | `{mock, method?, path?, delay_ms?, status?}` | faults |
+| `PUT /faults`, `GET /faults`, `DELETE /faults?mock=`, `GET\|DELETE /faults/<id>` | `{mock, method?, path?, header?, times?, probability?, delay_ms?, delay_after_ms?, status?, body?, headers?, preset?, handled?, reset?, drop?, slow_body_ms?}` | faults ([below](#faults)) |
 | `PUT /test` | `{test}` | current test id (when the journal's is not available) |
 | `POST /shutdown` | | `{ok, stopping}`: the host exits cleanly (journal flushed, port freed). Only a host started by `mockyard mock run` accepts it; any other host (the mocks container of an environment, a host embedded in tests) answers 409 |
 
@@ -391,15 +391,54 @@ and a spec that does not load is then a load error.
 
 ## Faults
 
-`PUT /__mocks/faults` or `mocks.service(name).fault(delay_ms=, status=, method=, path=)`:
-`path` may use `{param}` segments; the newest matching fault applies. `delay_ms` delays the
-response; `status` short-circuits with `{"error": "mockyard: injected fault", ...}` without
-running the handler. The record keeps the original `matched_by` plus `fault`. Expectations can
-also set `status` and `delay_ms`. Cleared by `reset()`.
+Mock faults use the model every service shares (GHES and Spinnaker too): docs/runtime.md,
+"Service capabilities". `PUT /__mocks/faults`, `mocks.service(name).fault(...)` or
+`mockyard fault add <name> ...`:
 
-**Not expressible in plain ASGI** (not faked): abrupt TCP reset or half-closed connections,
-TLS failures, partial/slow response bodies (bodies are buffered), DNS failures. Use network
-level tooling or an unreachable proxy target (502) for those.
+```python
+gate = mocks.proxy("gate", target="http://spinnaker:7303")
+gate.fault(method="POST", path="/pipelines/{app}/{name}", delay_after_ms=3000, times=1)
+items.fault(status=503, path="/v1/items/{item_id}")      # answered without running the handler
+items.fault(drop=True, method="POST")                     # handled, then no answer at all
+with items.fault(reset=True):                             # cleared when the block ends
+    ...
+```
+
+Matched by `method`, `path` (`{param}` segments, `*` within a segment, `**` any rest),
+`header` (`{name: glob}`; `*` = present), `times` (only the next N matching calls) and
+`probability`; the newest matching fault applies, and one with the same mock, method, path
+and header replaces the old one. Effects, in this order around whichever source answers
+(expectation, handler, stub, proxy, spec):
+
+| Key | Effect |
+|---|---|
+| `delay_ms` | wait **before** handling: a handler runs late, a proxy forwards late |
+| `reset: true` | reset the connection before handling (nothing done) |
+| `status` (+ `body`, `headers`, `preset`) | answer this instead of handling; with `handled: true` after the real answer was produced (a gateway timing out on finished work) |
+| `delay_after_ms` | handle (a proxy forwards at once), then wait before answering |
+| `drop: true` | handle, then close the connection without an answer (the double-trigger case) |
+| `slow_body_ms` | send the answer's body in pieces over this long |
+
+A `status` without `body` answers `{"error": "mockyard: injected fault", "mock": ..., "status":
+...}`, or what the mock's own renderer returns:
+
+```python
+@mock.fault_response(presets={"throttled": 429})
+def error(request, status, preset):          # a plain function, returns what a handler returns
+    return {"code": preset or "unavailable"}, status, {"retry-after": "7"}
+```
+
+`preset="throttled"` then means that error with status 429. The call record keeps the source
+that matched (`matched_by`) plus `fault` (with `id`, `effect`, `hits`); dropped and reset
+calls are recorded with status 0 and `error`. `fault()` returns the fault as recorded (a
+dict; `.clear()`, `.refresh()` for `hits`, a context manager). Expectations can also set
+`status` and `delay_ms`. Cleared by `reset()`.
+
+`reset` and `drop` close the real socket under uvicorn (`mock run`, an environment); in
+process (`MocksClient(app=host)`) the client raises what httpx raises for them
+(`ReadError`, `RemoteProtocolError`). **Not faked**: TLS failures, DNS failures, half-open
+connections. Use network-level tooling, an unreachable proxy target (502), or a paused
+cluster (`mockyard cluster <key> pause`) for those.
 
 ## `MocksClient` (tests)
 
@@ -410,7 +449,7 @@ svc = mocks.service("scanner")                 # host="scanner.corp.test" to bin
 exp = svc.expect(method="POST", path="/v1/scans", response={"status": 202, "json": {}},
                  headers=None, json_paths=None, times=1, name=None)
 exp.count(); exp.verify(); exp.requests(); exp.records(); exp.wait(calls=1, timeout=60)
-svc.requests(method=, path=); svc.records(...); svc.fault(...); svc.clear_faults()
+svc.requests(method=, path=); svc.records(...); svc.fault(...); svc.faults; svc.clear_faults()
 gh = mocks.proxy("github", target="https://ghe.internal/api/v3")
 gh.intercept(...); gh.assert_called(method="GET", path="/repos/a/b", times=1)
 mocks.reset(); mocks.verify(after=0); mocks.last_seq(); mocks.requests(unmatched_only=False)

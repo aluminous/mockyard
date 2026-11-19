@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, field, replace
 from typing import Any, Literal
 
 Level = Literal["ok", "warn", "fail"]
-ContainerState = Literal["running", "stopped", "missing"]
+ContainerState = Literal["running", "paused", "stopped", "missing"]
 
 RECREATE_HINT = (
     "node IPs changed or cross-cluster DNS is broken (container or VM restart?); environments "
@@ -69,6 +69,12 @@ class ClusterStatus:
         )
 
     @property
+    def paused(self) -> bool:
+        """Made unreachable on purpose (`mockyard cluster <key> pause`, a test's
+        `unreachable()`); `mockyard cluster <key> resume` brings it back."""
+        return self.container == "paused"
+
+    @property
     def infra_healthy(self) -> bool:
         """Container, API and node are fine and the node IP did not change (ignores probes)."""
         return (
@@ -98,7 +104,7 @@ class EnvironmentStatus:
             and self.complete
             and self.network_exists
             and bool(self.clusters)
-            and all(c.healthy for c in self.clusters)
+            and all(c.healthy or c.paused for c in self.clusters)
             and all(c.ok for c in self.wiring)
         )
 
@@ -112,6 +118,8 @@ class EnvironmentStatus:
         if not self.network_exists:
             out.append(f"network {self.network} is missing")
         for c in self.clusters:
+            if c.paused:  # on purpose (`mockyard cluster <key> pause`): not a problem
+                continue
             if c.container != "running":
                 out.append(f"{c.key}: node container {c.node} is {c.container}")
                 continue

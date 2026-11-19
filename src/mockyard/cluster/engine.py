@@ -27,6 +27,7 @@ class NodeContainer:
     cluster: str
     running: bool
     networks: tuple[str, ...]
+    paused: bool = False
 
 
 class ContainerEngine:
@@ -294,4 +295,5 @@ def _node_from_ps(entry: dict[str, Any]) -> NodeContainer:
         cluster=_labels(entry).get(KIND_CLUSTER_LABEL, ""),
         running=state == "running",
         networks=tuple(nets),
+        paused=state == "paused",
     )

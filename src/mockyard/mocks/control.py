@@ -12,6 +12,7 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Route, Router
 
 from mockyard.mocks.spec import MockSpecError
+from mockyard.runtime.service import faults_endpoint
 
 if TYPE_CHECKING:
     from mockyard.mocks.host import Expectation, MockHost
@@ -109,6 +110,8 @@ def build_control_router(host: MockHost) -> Router:
             unmatched=q.get("unmatched", "").lower() in ("1", "true", "yes"),
             after=int(q.get("after", "0") or 0),
         )
+        if q.get("status"):
+            found = [c for c in found if str(c.status) == q["status"]]
         return {"calls": [c.public() for c in found]}
 
     @route("/verify", ["POST"])
@@ -121,14 +124,21 @@ def build_control_router(host: MockHost) -> Router:
         return {"ok": True}
 
     @route("/faults", ["GET", "PUT", "DELETE"])
-    def faults(request: Request, body: Any) -> Any:
-        if request.method == "PUT":
-            if not isinstance(body, dict):
-                raise ControlError(400, "PUT /__mocks/faults needs a JSON object")
-            return host.set_fault(body).to_dict()
-        if request.method == "DELETE":
-            host.clear_faults(request.query_params.get("mock"))
-        return {"faults": [f.to_dict() for f in host._faults]}
+    async def faults(request: Request, body: Any) -> Any:
+        if request.method == "PUT" and not isinstance(body, dict):
+            raise ControlError(400, "PUT /__mocks/faults needs a JSON object")
+        return await fault_endpoint(request, "/faults")
+
+    @route("/faults/{id}", ["GET", "DELETE"])
+    async def fault_one(request: Request, body: Any) -> Any:
+        return await fault_endpoint(request, f"/faults/{request.path_params['id']}")
+
+    async def fault_endpoint(request: Request, sub: str) -> Response:
+        return await faults_endpoint(request, sub, host.faults, host.set_fault,
+                                     clear=host.clear_faults, decorate=host_fault)
+
+    def host_fault(info: dict[str, Any]) -> dict[str, Any]:
+        return {"mock": info["service"], **info}
 
     @route("/test", ["PUT"])
     def test(request: Request, body: Any) -> Any:
@@ -156,7 +166,8 @@ def build_control_router(host: MockHost) -> Router:
         )
 
     routes = [healthz, mocks, mock_info, reload_one, reload_all, expectations, expectation,
-              expectation_calls, proxies, calls, verify, reset, faults, test, shutdown]
+              expectation_calls, proxies, calls, verify, reset, faults, fault_one, test,
+              shutdown]
     router = Router(routes=routes)
     router.default = not_found  # type: ignore[assignment]
     return router

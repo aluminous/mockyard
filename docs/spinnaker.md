@@ -281,9 +281,24 @@ about 0.3 s after the PATCH). Unknown execution:
 `update_stage(execution_id, stage_id, values)`, `skip_wait(execution_id, stage_name)`,
 `wait_for_judgment(execution_id, stage=None, timeout=)`, `judge(execution_id, stage,
 "continue"|"stop", input=None)`,
-`check(doc)`, `applied(account=)`, `echo(execution=)`, `url`. An execution has `status`,
+`check(doc)`, `applied(account=)`, `echo(execution=)`, `fault(...)`, `clear_faults()`,
+`calls(...)`, `url`. An execution has `status`,
 `data`, `refresh()`, `stages(name=, type=)`, `stage(name)`, `assert_stage(name, status=)`,
 `wait()`, `events()` (Echo deliveries), `applied(account=)`.
+
+## Faults and the call journal
+
+Gate takes the faults every service shares (docs/runtime.md, "Service capabilities"; keys in
+docs/mocks.md, "Faults"): `PUT /__spinnaker/faults`, `yard.spinnaker.fault(...)`,
+`mockyard fault add spinnaker ...` (`gate` works as the name too). For "Gate started the
+execution but the answer was lost" use `drop: true` or `delay_after_ms` on
+`POST /pipelines/{app}/{name}`. An injected `status` without `body` answers like Gate itself:
+the error JSON `{timestamp, status, error, message}` (message = the status phrase) with the
+recorded Gate headers. No load balancer is modelled in front of Gate: for an ingress-shaped
+502 or 504 give the fault a `body` and `headers`. There are no presets (no auth model yet).
+`GET /__spinnaker/calls?method=&path=&status=&after=` (`yard.spinnaker.calls()`,
+`mockyard calls spinnaker`) lists the newest 500 Gate requests since the reset; injected
+faults are journaled as `spinnaker.fault.injected`. A reset clears both.
 
 ## Checking a template
 

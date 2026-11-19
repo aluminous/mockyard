@@ -9,6 +9,8 @@ Every behaviour the emulators imitate is listed here with its evidence. An entry
 
 Rule: no emulated behaviour is added without an entry.
 
+The answers of injected faults are listed separately, at the end ("Injected faults").
+
 ## Spinnaker
 
 | Behaviour | Evidence | Notes |
@@ -205,3 +207,17 @@ Rule: no emulated behaviour is added without an entry.
 | Commit statuses: create (push access; states error/failure/pending/success; `context` default `default`, case-insensitive), list newest first, combined status (failure/pending/success rules), 1000 per sha and context | spec: descriptions of `repos/create-commit-status`, `repos/list-commit-statuses-for-ref`, `repos/get-combined-status-for-ref` | Installations need `statuses: write` (assumed) |
 | `status` webhook to installed Apps subscribed to `status` | spec: `x-webhooks.status` payload (validated) | `branches` = branches whose tip is the sha (assumed) |
 | PR `mergeable_state: unstable` when a latest check run or status of the head is failing; `blocked` never reported | assumed | The description only types `mergeable_state` as a string |
+
+## Injected faults (both emulators)
+
+What an injected `status` without `body` looks like (docs/runtime.md, "Service
+capabilities"). These are answers a fault asks for, not behaviour the real systems show on
+their own: the shapes are cited, the occasions are the test's.
+
+| Behaviour | Evidence | Notes |
+|---|---|---|
+| Gate: `{timestamp, status, error, message}` with `error` = the HTTP reason phrase and `message` = the same phrase; Gate's CORS, `x-spinnaker-request-id` and security headers; JSON as `application/json;charset=UTF-8` | golden: gate-api/08, 27, 28 (body shape), 40-trigger-by-name.json (headers) | The message text for a status Gate never answered in the captures (503, 504) is assumed; what a load balancer in front of Gate would send is not modelled |
+| GHES REST: `{message, documentation_url, status}` with `message` = the reason phrase (`Server Error` for 500), the operation's documentation URL, `Server: GitHub.com`, `X-GitHub-*`, rate-limit headers when enabled; the same code as the emulator's real errors | spec: `basic-error` schema; assumed for the texts | What the appliance's front end (HAProxy/nginx) sends for 502/503/504 is not modelled |
+| GHES preset `bad_credentials` / `expired_token`: 401 `Bad credentials`, no `X-OAuth-Scopes` | as the emulator's own expired/revoked token answer (GHES table, "Installation tokens") | |
+| GHES preset `rate_limited`: 403 `API rate limit exceeded for <login>.` (`this IP address` when anonymous), `X-RateLimit-Remaining: 0`, `X-RateLimit-Used` = `X-RateLimit-Limit` | as the emulator's own rate limit (GHES table, "Rate limit") | Secondary rate limits (`retry-after`) are not modelled |
+| GHES outside `/api/v3` (smart HTTP, raw): `<status>: <phrase>` as `text/plain` | assumed | |

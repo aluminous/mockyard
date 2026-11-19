@@ -378,6 +378,13 @@ class ClusterBackend:
                                    "`emulators: {enabled: true}` (docs/topology.md)")
             with timing.span("environment status"):
                 st = env.status(probes=False)
+            if st.exists and any(c.paused for c in st.clusters):  # left paused (a killed run)
+                from mockyard.cluster import pause
+
+                with timing.span("resume paused clusters"):
+                    for c in st.clusters:
+                        if c.paused:
+                            pause.resume(env.engine, env.cluster(c.key))
             if not st.exists:
                 if not self.up:
                     raise BackendError(
@@ -385,7 +392,7 @@ class ClusterBackend:
                         f"run `mockyard up -f {env.topology.source}`")
                 self.created = True  # also when `up` fails half-way: stop() cleans up
                 env.up()
-            elif not all(c.infra_healthy for c in st.clusters):
+            elif not all(c.infra_healthy or c.paused for c in st.clusters):
                 raise BackendError(f"environment {env.name!r} is not healthy: "
                                    f"{'; '.join(st.problems())}; {st.hint or ''}")
             elif not st.complete:  # the last `up` failed late: this `up` finishes it

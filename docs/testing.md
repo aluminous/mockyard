@@ -99,15 +99,16 @@ the configured webhook), so each test points it where it wants.
 | Attribute | What |
 |---|---|
 | `yard.github` | GHES: `create_repo("owner/name", files)` (mapping or directory: the first commit), `commit(repo, files, branch=, message=)` (`None` deletes a path), `create_branch`, `branch_sha`, `open_pr`, `pull`, `merge_pr`, `close_pr`, `comment`, `installation_token(app_id, installation_id)`, `set_app_webhook`, `deliveries(event=, action=, app_id=, status=)`, `wait_for_delivery(...)`, `drain_webhooks`, `redeliver`, `ping`, `api(method, path)`, `api_url`, `clone_url(repo, token=)`, `url`; `.admin` is the underlying `GhesAdmin` |
+| `yard.ghes` | the GHES admin client (`GhesAdmin`): `fault(...)` (`preset="rate_limited"`, ...), `clear_faults()`, `calls(...)`, `repos()`; [Faults](#faults) |
 | `yard.mocks` | `MocksClient` (`service(name).expect(...)`, `proxy(...)`, `requests()`, `verify()`, faults; `docs/mocks.md`) plus `url(name, path)` and `base_url` |
 | `yard.events` | the journal: `wait_for(kind=, source=, where=, since=, timeout=)` returns the first matching `Event` (long-poll), `list(...)`, iteration, `since()` (a marker: pass it as `since=` to ignore earlier events). Default start: this test's reset. `kind`/`source` take globs (`ghes.pull_request.*`); `where` is a callable on the event or a mapping of dotted `data` keys (plus `entity`, `test`, `correlation`) |
 | `yard.state` | `path` (the `state/` directory), `read(entity)` (parsed YAML, after flushing every sink and waiting for the projector), `wait(entity, predicate=, timeout=)`, `file(entity)`, `sync()`, `entity(entity)` and `entities(prefix)` through the admin API (strongly consistent; no files). An entity is `"ghes/repos/acme/app"` or raw parts `("ghes", "repos", "acme", "app")` |
 | `yard.wait_until(probe, predicate=, description=, timeout=10, interval=0.1)` | returns the value; raises `WaitTimeout` (an `AssertionError`) with the description and the last value or exception |
 | `yard.timings` | where the session's time goes: `session_setup` (attach or bring-up, port-forwards, health), `to_first_body`, `resets` (each with control's phases, the app's reset and quiet period), `reset_stats()`, per test `tests[<id>]` (`setup`, `body`, `teardown`, `waits` = time inside `wait_*` helpers during the body), `to_dict()`, `tree()` (docs/performance.md) |
 | `yard.reset()`, `yard.epoch`, `yard.test_id`, `yard.unique_name(prefix)` | another reset mid-test; the current epoch; the pytest node id; `<prefix>-<hash of the test id>-<n>`, the same on every run |
-| `yard.cluster(name)` | cluster backend: one cluster by topology key (`hub`, `target-a`): `apply`/`delete` (dict, list, YAML text or a Path), `wait_deployment`, `rollout(name, namespace=)` (a probe: `state()` with phase, paused, stable/canary/old ReplicaSets with ready counts and scale-down deadlines, VirtualService route weights; `wait_paused`, `wait_phase`, `promote`, `abort`), `wait_rollout`, `kubectl(*args)` (stdout), `get`, `undeclared_images()` (images a pod asks for that are not declared under `images:`, from the registry proxy's records: each has `pod`, `image`, `message()`), `egress_attempts()` (attempts to reach outside the environment: destination, kind, port, protocol, source namespace/pod, count, first/last seen, blocked; docs/offline.md), `kubeconfig`. Other backends raise `NotYetAvailable` |
+| `yard.cluster(name)` | cluster backend: one cluster by topology key (`hub`, `target-a`): `apply`/`delete` (dict, list, YAML text or a Path), `wait_deployment`, `rollout(name, namespace=)` (a probe: `state()` with phase, paused, stable/canary/old ReplicaSets with ready counts and scale-down deadlines, VirtualService route weights; `wait_paused`, `wait_phase`, `promote`, `abort`), `wait_rollout`, `kubectl(*args)` (stdout), `get`, `undeclared_images()` (images a pod asks for that are not declared under `images:`, from the registry proxy's records: each has `pod`, `image`, `message()`), `egress_attempts()` (attempts to reach outside the environment: destination, kind, port, protocol, source namespace/pod, count, first/last seen, blocked; docs/offline.md), `unreachable()` (a context manager: the cluster's node is paused for the block, so its API server and pods stop answering; resumed on exit and on failure), `pause()`/`resume()`/`paused`, `kubeconfig`. Other backends raise `NotYetAvailable` |
 | `yard.jenkins` | cluster backend with a `jenkins:` topology section: the real Jenkins. `run(job, parameters=, timeout=, expected_result="SUCCESS")` -> `JenkinsBuild` (`number`, `result`, `console`, `artifacts()`, `artifact(path)`), `wait_for_build(job, after=)`, `latest_build_number`, `create_branch_job(repo, branch, ...)`, `list_jobs`, `wait_for_job`, `inspect_job`, `assert_job`, `configure_library`, `list_libraries`, `create_credential`; see docs/jenkins.md. Elsewhere raises `JenkinsUnavailable` |
-| `yard.spinnaker` | the Spinnaker emulator's Gate API (when `config/spinnaker/` or the topology's `spinnaker:` exists): `ensure_application`, `save_template`, `save_pipeline`, `trigger`, `execution(id)`, `executions(app, pipeline=)`, `wait_for_execution(app, pipeline=, excluding=, timeout=, expected_status=)` -> `SpinnakerExecution` (`status`, `stages()`, `stage(name or refId)`, `assert_stage`, `events()` = Echo deliveries, `applied()` = the ledger), `cancel`, `check(doc)`, `applied(account=)`, `echo(execution=)`, `gate` (the httpx client); docs/spinnaker.md |
+| `yard.spinnaker` | the Spinnaker emulator's Gate API (when `config/spinnaker/` or the topology's `spinnaker:` exists): `ensure_application`, `save_template`, `save_pipeline`, `trigger`, `execution(id)`, `executions(app, pipeline=)`, `wait_for_execution(app, pipeline=, excluding=, timeout=, expected_status=)` -> `SpinnakerExecution` (`status`, `stages()`, `stage(name or refId)`, `assert_stage`, `events()` = Echo deliveries, `applied()` = the ledger), `cancel`, `check(doc)`, `applied(account=)`, `echo(execution=)`, `fault(...)`, `clear_faults()`, `calls(method=, path=, status=)` ([Faults](#faults)), `gate` (the httpx client); docs/spinnaker.md |
 | `yard.app` | cluster backend with a topology `app:` section: the application under test through a supervised port-forward to its Service. `url`, `get/post/put/patch/delete/request(method, path, **httpx kwargs)`, `json(method, path)` (parsed 2xx body, else `AppError`), `wait_healthy(timeout=)`, `reset()`, `in_cluster_url`. Elsewhere raises `BackendError` |
 
 Use the admin API (`yard.events`, `yard.state.entity`) for assertions; read files
@@ -118,6 +119,8 @@ Use the admin API (`yard.events`, `yard.state.entity`) for assertions; read file
 `yard.reset()` (run before every test by the fixture) resets in this order, each step complete
 before the next:
 
+0. **Paused clusters** a test left paused (`yard.cluster(key).pause()` without `resume()`)
+   are resumed, so Spinnaker's reset can delete what it applied there.
 1. **Jenkins** (topology `jenkins:`): jobs, libraries and credentials back to baseline.
 2. **Control's reset** (`POST /__admin/reset`, docs/serve.md): **Spinnaker first**: cancel
    running executions, delete every object they applied from the target clusters through the
@@ -137,6 +140,29 @@ before the next:
 Spinnaker goes first so no pipeline is still fetching manifests from GHES or calling the
 application while those reset; the app goes last because the emulators' reset (deleting the
 Rollouts) is what produces its late notifications.
+
+## Faults
+
+Every service takes the same faults (docs/runtime.md, "Service capabilities"; keys in
+docs/mocks.md, "Faults"); each call returns an `InjectedFault` (a dict; `.clear()`,
+`.refresh()`, a context manager); the next reset clears them:
+
+```python
+def test_trigger_is_not_repeated_when_the_answer_is_lost(yard):
+    yard.spinnaker.fault(method="POST", path="/pipelines/{app}/{name}", drop=True, times=1)
+    run_release(yard)                    # Gate starts the execution; the tool hears nothing
+    assert len(yard.spinnaker.executions("shop")) == 1
+    yard.ghes.fault(preset="bad_credentials", path="/api/v3/repos/**")   # 401
+    yard.mocks.service("prometheus").fault(status=503, times=3)          # a 5xx burst
+    with yard.cluster("target-b").unreachable():                         # region gone
+        ...
+```
+
+Injected statuses look native (Gate's or GitHub's error JSON and headers; a mock's
+`@mock.fault_response`). `yard.ghes.calls()` and `yard.spinnaker.calls()` list what was
+called since the reset, like `yard.mocks.service(name).requests()`. `unreachable()` pauses
+the cluster's node container (API server and pods stop answering; the hub is refused); a
+cluster left paused is resumed by the next reset, the session end and the backend's start.
 
 ## Lifecycle and what is verified automatically
 

@@ -17,6 +17,7 @@ from mockyard.ghes.client import CommitResult, FileContent, GhesAdmin
 from mockyard.mocks.client import MocksClient
 from mockyard.runtime.client import AdminClient
 from mockyard.runtime.journal import Event, entity_path, validate_entity_path
+from mockyard.runtime.service import FaultsClient, InjectedFault
 
 if TYPE_CHECKING:
     from mockyard.testing.yard import Yard
@@ -519,6 +520,26 @@ class Spinnaker:
         if resp.status_code >= 300:
             raise SpinnakerError(f"{what}: Gate answered {resp.status_code}: {resp.text[:800]}")
         return resp
+
+    # -- faults and calls (the shared model: docs/runtime.md "Service capabilities")
+
+    @property
+    def faults(self) -> FaultsClient:
+        return FaultsClient(self.gate, "/__spinnaker")
+
+    def fault(self, **kw: Any) -> InjectedFault:
+        """Inject a fault in front of Gate (``status=503``, ``delay_after_ms=3000``,
+        ``drop=True``, ``reset=True``, ...; matched by ``method``, ``path``, ``header``,
+        ``times``). Answers are Gate-shaped; a reset clears it."""
+        return self.faults.fault(**kw)
+
+    def clear_faults(self) -> None:
+        self.faults.clear_faults()
+
+    def calls(self, *, method: str | None = None, path: str | None = None,
+              status: int | None = None, after: int = 0) -> list[dict[str, Any]]:
+        """What was called on Gate since the last reset (the newest 500)."""
+        return self.faults.calls(method=method, path=path, status=status, after=after)
 
     # -- applications, templates, pipelines
 
