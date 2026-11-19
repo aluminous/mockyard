@@ -7,6 +7,7 @@ to a plain dump, which loses comments, and say so).
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from typing import Any
 
 import yaml
@@ -19,10 +20,12 @@ def _block_yaml(item: dict[str, Any], indent: str) -> str:
 
 
 def append_list_items(
-    text: str, key: str, items: list[tuple[list[str], dict[str, Any]]]
+    text: str, key: str, items: list[tuple[list[str], dict[str, Any]]],
+    render_item: Callable[[dict[str, Any], str], str] = _block_yaml,
 ) -> str | None:
-    """Append block-style ``items`` (each with comment lines written above it) to the top-level
-    list ``key``; the key is created at the end when missing."""
+    """Append ``items`` (each with comment lines written above it) to the top-level list
+    ``key``; the key is created at the end when missing. ``render_item(item, indent)`` gives an
+    item's lines (default: block style)."""
     lines = text.splitlines(keepends=True)
     if lines and not lines[-1].endswith("\n"):
         lines[-1] += "\n"
@@ -33,7 +36,7 @@ def append_list_items(
         out = []
         for comments, item in items:
             out += [f"{indent}# {c}\n" for c in comments]
-            out.append(_block_yaml(item, indent))
+            out.append(render_item(item, indent))
         return out
 
     if header is None:

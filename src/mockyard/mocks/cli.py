@@ -17,6 +17,7 @@ from typing import Any
 
 import httpx
 
+from mockyard.core.http import trust_env
 from mockyard.mocks.check import check_all, default_upstream_root, find_mock_folders, stamp
 from mockyard.mocks.loader import load_mock
 from mockyard.mocks.recordings import RECORDINGS_FILE
@@ -60,7 +61,8 @@ def _upstream_root(args: argparse.Namespace) -> Path:
 
 def fetch_calls(url: str, name: str) -> list[dict[str, Any]]:
     """Call records of one mock from a running host's control API (raises httpx.HTTPError)."""
-    resp = httpx.get(url + "/__mocks/calls", params={"mock": name}, timeout=30)
+    resp = httpx.get(url + "/__mocks/calls", params={"mock": name}, timeout=30,
+                     trust_env=trust_env(url))
     resp.raise_for_status()
     return list(resp.json()["calls"])
 
@@ -364,7 +366,8 @@ def cmd_calls(args: argparse.Namespace) -> int:
     error = None
     if not args.from_state:
         try:
-            resp = httpx.get(_url(args) + "/__mocks/calls", params=params, timeout=10)
+            resp = httpx.get(_url(args) + "/__mocks/calls", params=params, timeout=10,
+                             trust_env=trust_env(_url(args)))
             resp.raise_for_status()
             live = list(resp.json()["calls"])
         except httpx.HTTPError as exc:
@@ -447,7 +450,8 @@ def cmd_calls(args: argparse.Namespace) -> int:
 def cmd_coverage(args: argparse.Namespace) -> int:
     folders = find_mock_folders(Path(args.dir), args.names or None)
     try:
-        resp = httpx.get(_url(args) + "/__mocks/calls", timeout=10)
+        resp = httpx.get(_url(args) + "/__mocks/calls", timeout=10,
+                         trust_env=trust_env(_url(args)))
         resp.raise_for_status()
     except httpx.HTTPError as exc:
         return _fail(args, EXIT_UNREACHABLE, f"cannot read calls from {_url(args)}: {exc}")
@@ -554,13 +558,23 @@ def cmd_run(args: argparse.Namespace) -> int:
         server.run()
     finally:
         host.close()
+        _remove_pid_file(Path(args.state_dir) / f"host-{args.port}.pid")
     return EXIT_OK
+
+
+def _remove_pid_file(path: Path) -> None:
+    """Remove the ``run --detach`` pid file when it names this process (the host exits)."""
+    try:
+        if path.read_text().strip() == str(os.getpid()):
+            path.unlink()
+    except OSError:
+        pass
 
 
 def _host_at(url: str) -> dict[str, Any] | None:
     """The health answer of a Mockyard mock host at ``url``, or None when none answers."""
     try:
-        resp = httpx.get(url + "/__mocks/healthz", timeout=1)
+        resp = httpx.get(url + "/__mocks/healthz", timeout=1, trust_env=trust_env(url))
         data = resp.json()
     except (httpx.HTTPError, ValueError):
         return None
@@ -667,7 +681,7 @@ def cmd_stop(args: argparse.Namespace) -> int:
         raise MockSpecError("give either --url or --port, not both")
     url = (f"http://127.0.0.1:{args.port}" if args.port else _url(args)).rstrip("/")
     try:
-        resp = httpx.post(url + "/__mocks/shutdown", timeout=10)
+        resp = httpx.post(url + "/__mocks/shutdown", timeout=10, trust_env=trust_env(url))
     except httpx.HTTPError as exc:
         return _fail(args, EXIT_UNREACHABLE,
                      f"no mock host answers at {url} ({exc.__class__.__name__}): it is already "
@@ -684,7 +698,7 @@ def cmd_stop(args: argparse.Namespace) -> int:
     deadline = time.monotonic() + 15
     while time.monotonic() < deadline:  # wait until the port is free for the next `mock run`
         try:
-            httpx.get(url + "/__mocks/healthz", timeout=1)
+            httpx.get(url + "/__mocks/healthz", timeout=1, trust_env=trust_env(url))
         except httpx.HTTPError:
             _out(args, {"ok": True, "url": url, "stopped": True},
                  lambda: f"stopped the mock host at {url}")

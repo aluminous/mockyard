@@ -34,7 +34,12 @@ def _loaded_for(folder: Path) -> LoadedMock:
 
 class MockTestModule(pytest.Module):
     def _getobj(self) -> Any:
-        return _loaded_for(self.path.parent).import_submodule("test_mock")
+        module = _loaded_for(self.path.parent).import_submodule("test_mock")
+        # module-level fixtures win over the project's conftest ones (a web project's own
+        # `client` fixture must not reach a mock's self-tests)
+        module._mockyard_mock_fixture = mock
+        module._mockyard_client_fixture = client
+        return module
 
 
 def pytest_pycollect_makemodule(module_path: Path, parent: Any) -> Any:
@@ -49,7 +54,7 @@ def pytest_sessionfinish(session: Any) -> None:
     _LOADED.clear()
 
 
-@pytest.fixture
+@pytest.fixture(name="mock")
 def mock(request: pytest.FixtureRequest) -> Any:
     loaded = _loaded_for(Path(request.node.path).parent)
     if loaded.mock is None:
@@ -58,7 +63,7 @@ def mock(request: pytest.FixtureRequest) -> Any:
     return loaded.mock
 
 
-@pytest.fixture
+@pytest.fixture(name="client")
 def client(request: pytest.FixtureRequest) -> Iterator[TestClient]:
     loaded = _loaded_for(Path(request.node.path).parent)
     if loaded.app is None:

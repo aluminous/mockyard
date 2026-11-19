@@ -15,6 +15,7 @@ from typing import Any
 import httpx
 
 from mockyard.core import timing
+from mockyard.core.http import trust_env
 from mockyard.ghes.client import GhesAdmin
 from mockyard.runtime.client import AdminClient
 from mockyard.testing.backend import BackendError, Endpoints
@@ -23,6 +24,7 @@ from mockyard.testing.facades import (
     Events,
     GitHub,
     Mocks,
+    Spinnaker,
     State,
     placeholder,
     wait_until,
@@ -51,9 +53,11 @@ class YardSession:
         self.timings = timings or SessionTimings()
         """Where the session's time goes (``yard.timings``; docs/performance.md)."""
         self.admin = AdminClient(endpoints.admin, timeout=30.0)
-        self.control = httpx.Client(base_url=endpoints.control, timeout=60.0)
+        self.control = httpx.Client(base_url=endpoints.control, timeout=60.0,
+                                    trust_env=trust_env(endpoints.control))
         self._ghes: GhesAdmin | None = None
         self._mocks: Mocks | None = None
+        self._spinnaker: Spinnaker | None = None
         self._app: App | None = None
 
     @property
@@ -78,6 +82,20 @@ class YardSession:
         if self._mocks is None:
             self._mocks = Mocks(self.endpoints.component("mocks"))
         return self._mocks
+
+    @property
+    def spinnaker(self) -> Spinnaker:
+        """The Spinnaker emulator's Gate API (docs/spinnaker.md)."""
+        if self._spinnaker is None:
+            try:
+                url = self.endpoints.component("spinnaker")
+            except (KeyError, BackendError) as exc:
+                raise BackendError(
+                    "the Spinnaker emulator is not running in this environment: add a "
+                    "spinnaker/ folder to the emulator config (docs/spinnaker.md)"
+                ) from exc
+            self._spinnaker = Spinnaker(url)
+        return self._spinnaker
 
     def has(self, component: str) -> bool:
         return component in self.endpoints.components
@@ -108,6 +126,8 @@ class YardSession:
             self._ghes.close()
         if self._mocks is not None:
             self._mocks.close()
+        if self._spinnaker is not None:
+            self._spinnaker.close()
         if self._app is not None:
             self._app.close()
 
@@ -127,6 +147,9 @@ class Yard:
         self.epoch_start = 1
         """Seq of this test's ``control.epoch.bumped`` event (start of its journal slice)."""
         self.last_reset: dict[str, Any] = {}
+        self.mocks_after = 0
+        """Seq of the mock host's newest call when the last reset finished: calls up to it
+        (late calls of the previous test, during the app's quiet period) are not verified."""
 
     # -------------------------------------------------------------------- lifecycle
 
@@ -225,6 +248,8 @@ class Yard:
                     with timing.span("app reset again"):
                         app.reset()
                 self.last_reset["app"] = first
+            if self.session.has("mocks"):
+                self.mocks_after = self.session.mocks.last_seq()
         if tm is not None and isinstance(span, timing.Span):
             tm.record_reset(span, control, self.last_reset, test=self.test_id)
         return self._epoch
@@ -274,21 +299,10 @@ class Yard:
         return wait_until(probe, predicate, description=description, timeout=timeout,
                           interval=interval)
 
-    # -- later milestones (names as docs/plan.md lists them)
-
-    @cached_property
-    def spinnaker(self) -> Any:
-        """The Spinnaker emulator's Gate API (docs/spinnaker.md)."""
-        from mockyard.testing.facades import Spinnaker
-
-        try:
-            url = self.session.endpoints.component("spinnaker")
-        except (KeyError, BackendError) as exc:
-            raise BackendError(
-                "the Spinnaker emulator is not running in this environment: add a "
-                "spinnaker/ folder to the emulator config (docs/spinnaker.md)"
-            ) from exc
-        return Spinnaker(url)
+    @property
+    def spinnaker(self) -> Spinnaker:
+        """The Spinnaker emulator's Gate API (docs/spinnaker.md); shared by the session."""
+        return self.session.spinnaker
 
     @cached_property
     def jenkins(self) -> Any:
@@ -313,8 +327,8 @@ class Yard:
         session = getattr(self, "session", None)
         clusters = session.endpoints.clusters if session is not None else {}
         if not clusters:
-            raise placeholder(f"cluster({name!r})", "the cluster backend "
-                              "(--mockyard-backend cluster --mockyard-topology <file>)")
+            raise placeholder(f"cluster({name!r})", "the cluster backend: run pytest with "
+                              "`--mockyard-backend cluster --mockyard-topology FILE`")
         from mockyard.testing.cluster import lookup
 
         return lookup(clusters, name)
@@ -324,7 +338,7 @@ class Yard:
     def verify_mocks(self) -> None:
         """Unmatched calls and unmet expectations raise AssertionError (after a passing test)."""
         if self.session.has("mocks"):
-            self.session.mocks.verify()
+            self.session.mocks.verify(after=self.mocks_after)
 
     def write_artifacts(self, root: Path) -> Path:
         """Copy this epoch's ``state/`` tree and journal slice to ``root/<test id>/``."""
@@ -354,7 +368,8 @@ class Yard:
             notes["events_error"] = f"{type(exc).__name__}: {exc}"
         if self.session.has("mocks"):
             try:
-                notes["mocks_verify"] = self.session.mocks._call("POST", "/verify")
+                notes["mocks_verify"] = self.session.mocks._call(
+                    "POST", "/verify", params={"after": self.mocks_after})
             except Exception as exc:
                 notes["mocks_verify_error"] = f"{type(exc).__name__}: {exc}"
         try:

@@ -70,9 +70,9 @@ All three end in the same loop: [Check until clean](#check-until-clean) and
    ```
 
    It writes:
-   * `recordings.yaml`: each distinct exchange (request, response, time, base URL), redacted
-     like the journal. **Response bodies are not redacted**: replace tokens and personal data
-     with fake values there and in `stubs.yaml` before committing.
+   * `recordings.yaml`: each distinct exchange (request, response, time, base URL); credential
+     headers and query parameters are redacted. **Bodies are recorded as received**: replace
+     tokens and personal data with fake values there and in `stubs.yaml` before committing.
    * `stubs.yaml`: one stub per call that always got the same answer; when the answer depends
      on one request-body field, stubs with `json_paths` (marked `REVIEW`).
    * `{param}` families: paths that differ in one segment (`/v2/invoices/inv_1`,

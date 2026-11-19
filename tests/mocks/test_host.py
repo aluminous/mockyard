@@ -182,10 +182,11 @@ def test_faults_delay_and_status(mocks_dir, make_host):
     started = time.perf_counter()
     assert mocks.http.post("http://items/v1/items", json={}).status_code == 201
     assert time.perf_counter() - started >= 0.15
-    mocks.reset()  # reset clears faults
-    started = time.perf_counter()
+    mocks.reset()  # reset clears faults: the next call is recorded without one
+    assert mocks.http.get("/__mocks/faults").json() == {"faults": []}
     mocks.http.post("http://items/v1/items", json={})
-    assert time.perf_counter() - started < 0.15
+    [after] = items.requests()
+    assert "fault" not in after.raw and after.matched_by == "handler"
 
 
 def test_hot_reload_resets_one_mock_and_survives_broken_edit(mocks_dir, make_host, journal):

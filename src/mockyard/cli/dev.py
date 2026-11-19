@@ -17,7 +17,6 @@ import contextlib
 import json
 import os
 import secrets
-import shlex
 import signal
 import subprocess
 import sys
@@ -34,7 +33,6 @@ from mockyard.cluster import devenv
 from mockyard.cluster import devtakeover as dt
 from mockyard.core.errors import CommandError, MockyardError
 
-FORWARDED = (signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT, signal.SIGUSR1, signal.SIGUSR2)
 READY_TIMEOUT = 120.0
 
 
@@ -473,61 +471,43 @@ class Session:
 
     # -- the process -------------------------------------------------------------------------
     def _run_command(self, argv: list[str], child_env: dict[str, str]) -> int:
-        try:
-            self.child = subprocess.Popen(argv, env=child_env)
-        except OSError as e:
-            say(f"cannot start {shlex.join(argv)}: {e.strerror or e}")
-            return 127
-        de.update_session(self.dir, command_pid=self.child.pid)
-        child = self.child
-        previous: dict[int, Any] = {}
+        from mockyard.devbridge.run import run_command
 
-        def forward(signum: int, _frame: Any) -> None:
-            with contextlib.suppress(ProcessLookupError):
-                child.send_signal(signum)
+        def started(child: subprocess.Popen[bytes]) -> None:
+            self.child = child
+            de.update_session(self.dir, command_pid=child.pid)
 
-        def interrupt(signum: int, _frame: Any) -> None:
-            if not _terminal_delivers_sigint():
-                forward(signum, _frame)
-
-        for sig in FORWARDED:
-            previous[sig] = signal.signal(sig, forward)
-        previous[signal.SIGINT] = signal.signal(signal.SIGINT, interrupt)
-        try:
-            return self._watch(lambda: child.poll())
-        finally:
-            for sig, handler in previous.items():
-                signal.signal(sig, handler)
+        return run_command(argv, child_env, self.agent, say=say, started=started,
+                           check=self._forward_check())
 
     def _serve_ide(self) -> int:
+        from mockyard.devbridge.run import watch
+
         say("no command: start the application yourself with the environment above "
             "(--env-file for an IDE); Ctrl-C here ends the session")
         previous = {}
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             previous[sig] = signal.signal(sig, lambda *_: self.stop_requested.set())
         try:
-            return self._watch(lambda: 0 if self.stop_requested.is_set() else None)
+            return watch(lambda: 0 if self.stop_requested.is_set() else None, self.agent,
+                         say=say, check=self._forward_check())
         finally:
             for sig, handler in previous.items():
                 signal.signal(sig, handler)
 
-    def _watch(self, done: Callable[[], int | None]) -> int:
-        told_agent = False
+    def _forward_check(self) -> Callable[[], None]:
+        """Says when the port-forward to the bridge pod was restarted (for the watch loop)."""
         restarts = 0
-        while True:
-            code = done()
-            if code is not None:
-                return 128 - code if code < 0 else code
-            time.sleep(0.3)
-            if self.agent is not None and self.agent.failed and not told_agent:
-                told_agent = True
-                say("the dev bridge agent stopped (see its error above); the process keeps "
-                    "running without the bridge")
+
+        def check() -> None:
+            nonlocal restarts
             if self.forward is not None and self.forward.restarts != restarts:
                 restarts = self.forward.restarts
                 say(f"the port-forward to the bridge pod dropped and was restarted ({restarts}"
                     f"x); the agent reconnects by itself: "
                     f"{' | '.join(self.forward.log[-2:])}")
+
+        return check
 
     # -- shutdown ----------------------------------------------------------------------------
     def _start_janitor(self) -> None:
@@ -595,14 +575,6 @@ def local_listener(port: int) -> str | None:
     pid = next((ln[1:] for ln in out.splitlines() if ln.startswith("p")), None)
     cmd = next((ln[1:] for ln in out.splitlines() if ln.startswith("c")), None)
     return f"pid {pid}, {cmd}" if pid else "another program"
-
-
-def _terminal_delivers_sigint() -> bool:
-    """True when Ctrl-C in our terminal already reaches the child (same foreground group)."""
-    try:
-        return os.tcgetpgrp(sys.stdin.fileno()) == os.getpgrp()
-    except (OSError, ValueError):
-        return False
 
 
 # ----------------------------------------------------------------------------- the janitor

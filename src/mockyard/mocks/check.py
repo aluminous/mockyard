@@ -27,6 +27,7 @@ from starlette.testclient import TestClient
 from mockyard.mocks.loader import LoadedMock, is_mock_folder, load_mock
 from mockyard.mocks.recordings import RECORDINGS_FILE, Recordings, load_recordings, replay
 from mockyard.mocks.spec import (
+    REDACTED,
     MockSpecError,
     normalize_template,
     path_matches,
@@ -145,6 +146,7 @@ def check_mock(
                        f"fix {RECORDINGS_FILE} (or regenerate it with `mockyard mock capture`)")
         report.routes = _routes(loaded)
         generated = _check_generated(loaded, report)
+        _check_redacted(loaded, report)
         if run_tests:
             _run_self_tests(loaded, report, generated)
         _check_coverage(loaded, report, project_root)
@@ -797,6 +799,27 @@ def _check_generated(loaded: LoadedMock, report: Report) -> set[str]:
             "the recorded tables, or, if the recorded values are all the application can ask "
             f"for, accept it: `mockyard mock accept {loaded.name} '{route}'`")
     return set(unreviewed) | set(accepted)
+
+
+def _check_redacted(loaded: LoadedMock, report: Report) -> None:
+    """``redacted_value`` for a ``<redacted>`` in mock.py or stubs.yaml: copied from redacted
+    call records (`capture`), it never matches a real request, while the replay of the same
+    redacted recording passes."""
+    for name in ("mock.py", "stubs.yaml"):
+        path = loaded.folder / name
+        if not path.is_file():
+            continue
+        lines = [n for n, line in enumerate(path.read_text().splitlines(), 1)
+                 if REDACTED in line]
+        if lines:
+            report.add(
+                "warning", "redacted_value",
+                f"{name} line(s) {', '.join(map(str, lines[:5]))} contain {REDACTED!r}, a value "
+                "redaction replaced in the recorded calls: a handler keyed on it or a stub "
+                "matching it never matches a real request (the replay sends the placeholder "
+                "too, so it passes), and a response with it answers the placeholder",
+                f"replace {REDACTED!r} with the fake value your tests send (also in "
+                f"{RECORDINGS_FILE}), or key the handler on another field")
 
 
 # ------------------------------------------------------------------------------- openapi

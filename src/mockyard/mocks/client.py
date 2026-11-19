@@ -20,6 +20,8 @@ import httpx
 from starlette.testclient import TestClient
 from starlette.types import ASGIApp
 
+from mockyard.core.http import trust_env
+
 CONTROL = "/__mocks"
 
 
@@ -29,7 +31,7 @@ class MocksError(RuntimeError):
 
 @dataclass(frozen=True)
 class RequestRecord:
-    """One recorded call (headers redacted)."""
+    """One recorded call (credential headers and query parameters redacted; bodies as sent)."""
 
     id: str
     mock: str
@@ -97,7 +99,7 @@ class MocksClient:
             self._http: httpx.Client = self._test_client
         elif base_url is not None:
             self._http = httpx.Client(base_url=base_url.rstrip("/"), transport=transport,
-                                      timeout=timeout)
+                                      timeout=timeout, trust_env=trust_env(base_url))
         else:
             raise ValueError("MocksClient needs base_url (a running host) or app (in-process)")
 
@@ -147,12 +149,16 @@ class MocksClient:
     def reset(self) -> None:
         self._call("POST", "/reset")
 
-    def verify(self) -> None:
+    def verify(self, *, after: int = 0) -> None:
         """Raise AssertionError unless every expectation has its exact count and nothing is
-        unmatched."""
-        result = self._call("POST", "/verify")
+        unmatched (only calls with a ``seq`` above ``after`` count as unmatched)."""
+        result = self._call("POST", "/verify", params={"after": after} if after else None)
         if not result["ok"]:
             raise AssertionError("mock verification failed:\n  " + "\n  ".join(result["failures"]))
+
+    def last_seq(self) -> int:
+        """``seq`` of the host's newest recorded call (0 when none since its last reset)."""
+        return max((int(r["seq"]) for r in self._records()), default=0)
 
     def requests(self, unmatched_only: bool = False) -> list[RequestRecord]:
         return [RequestRecord.from_public(r) for r in self._records(unmatched=unmatched_only)]

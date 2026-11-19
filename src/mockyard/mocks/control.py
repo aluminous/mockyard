@@ -113,7 +113,7 @@ def build_control_router(host: MockHost) -> Router:
 
     @route("/verify", ["POST"])
     def verify(request: Request, body: Any) -> Any:
-        return host.verify()
+        return host.verify(after=int(request.query_params.get("after", "0") or 0))
 
     @route("/reset", ["POST"])
     def reset(request: Request, body: Any) -> Any:

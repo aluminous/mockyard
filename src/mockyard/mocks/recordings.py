@@ -41,6 +41,7 @@ from mockyard.mocks.spec import (
     MockSpecError,
     check_method,
     is_redacted_header,
+    redact_query,
 )
 
 if TYPE_CHECKING:
@@ -162,7 +163,7 @@ class Recording:
             base_url=record.get("target"),
             method=req["method"],
             path=req["path"],
-            query=req.get("query") or "",
+            query=redact_query(req.get("query") or ""),
             request_headers=req_headers,
             request_body=req.get("body"),
             status=resp["status"],

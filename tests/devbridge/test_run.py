@@ -98,6 +98,31 @@ def test_forwards_sigterm_and_returns_the_status(make_lab, tmp_path) -> None:
     assert running_agent_pid(lab.session) is None
 
 
+def test_forwards_sigint_sent_by_pid_and_returns_the_status(make_lab, tmp_path) -> None:
+    """SIGINT sent to the run process alone (an IDE's stop button, `kill -INT`), not by the
+    terminal, reaches the command, and run exits with the command's status."""
+    lab = make_lab()
+    lab.start_server()
+    cmd = script(tmp_path, """
+        import signal, sys, time
+        def bye(*_):
+            print("got SIGINT", flush=True)
+            sys.exit(5)
+        signal.signal(signal.SIGINT, bye)
+        print("CHILD-READY", flush=True)
+        time.sleep(60)
+    """)
+    proc = Proc("run", run_argv(lab, "--", PY, "-u", cmd), lab.workdir / "run.log",
+                env={"PYTHONPATH": ""})
+    lab.procs.append(proc)
+    wait_for(lambda: "CHILD-READY" in proc.text(), 15, "command start")
+    os.kill(proc.popen.pid, signal.SIGINT)  # only the run process, not its group
+    code = proc.popen.wait(15)
+    assert code == 5, proc.text()
+    assert "got SIGINT" in proc.text()
+    assert running_agent_pid(lab.session) is None
+
+
 def test_server_unreachable(make_lab, tmp_path) -> None:
     lab = make_lab()
     lab.server_port = free_port()

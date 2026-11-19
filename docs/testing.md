@@ -128,7 +128,11 @@ before the next:
 3. **The application under test** (topology `app.reset`): POST its reset path, wait
    `app.reset_quiet` seconds (default 2: Rollouts notifications and other calls of the old
    epoch that were already in flight land now), then POST the reset again so whatever arrived
-   in between is discarded. The app's reset must therefore be idempotent.
+   in between is discarded. The app's reset must therefore be idempotent. Mocks are not
+   reset again: a call the application makes to a mock in this window gets the new epoch's
+   answer (often a 501), and the end-of-test verification ignores it (it counts only calls
+   after the last one recorded when the reset finished). State such a call changes in a mock
+   is not undone.
 
 Spinnaker goes first so no pipeline is still fetching manifests from GHES or calling the
 application while those reset; the app goes last because the emulators' reset (deleting the
@@ -140,9 +144,9 @@ Rollouts) is what produces its late notifications.
   carries it), then `POST /__admin/reset` (`docs/serve.md`, "Reset sequence"): GHES back to
   its seed, mocks cleared, new epoch with only baseline entities. A reset failure fails the
   test's setup with the component named.
-* **After a passing test**: global mock verification. Any unmatched call (including a call to a
-  hostname no mock claims) or an expectation whose call count is not exactly `times` fails the
-  test with the list and a pointer to the ready-to-paste stub.
+* **After a passing test**: global mock verification. Any unmatched call made after the reset
+  finished (including a call to a hostname no mock claims) or an expectation whose call count
+  is not exactly `times` fails the test with the list and a pointer to the ready-to-paste stub.
 * **After a passing test, with `egress.fail_tests: true`** in the topology (cluster backend):
   attempts to reach outside the environment made while the test ran fail it, listed with
   their source pod (docs/offline.md, "Egress").
@@ -176,8 +180,8 @@ the takeovers.
 | `--mockyard-config <dir>` | `MOCKYARD_CONFIG`, `mockyard_config` | none: empty config, GHES not started |
 | `--mockyard-mocks <dir>` | `MOCKYARD_MOCKS`, `mockyard_mocks` | `./mocks` when it exists |
 | `--mockyard-attach <control URL>` | `MOCKYARD_ATTACH` | |
-| `--mockyard-keep` | `MOCKYARD_KEEP=1` | remove the workspace at the end |
-| `--mockyard-workspace <dir>` | `MOCKYARD_WORKSPACE` | local: `.mockyard/pytest`; cluster: the topology's folder (where `.mockyard/` and `.tools/` live) |
+| `--mockyard-keep` | `MOCKYARD_KEEP=1` | remove the workspace at the end (local: only what the backend wrote) |
+| `--mockyard-workspace <dir>` | `MOCKYARD_WORKSPACE` | local: `.mockyard/pytest` (another folder must be new, empty or made by the local backend); cluster: the topology's folder (where `.mockyard/` and `.tools/` live) |
 | `--mockyard-topology <file>` | `MOCKYARD_TOPOLOGY`, `mockyard_topology` | cluster backend: required |
 | `--mockyard-no-up` | `MOCKYARD_NO_UP=1` | cluster backend: bring the environment up if needed |
 | `--mockyard-env-name <name>` | `MOCKYARD_ENV_NAME` | cluster backend: the topology's `name` |
@@ -186,7 +190,10 @@ the takeovers.
 | `--mockyard-bundle <tar>` | `MOCKYARD_BUNDLE` | cluster backend: import this offline bundle first, then run offline |
 | `--mockyard-timings` | `MOCKYARD_TIMINGS=1` | off: print a short `mockyard` section with where the session's time went (below) |
 
-Relative paths are relative to pytest's rootdir.
+Relative paths are relative to pytest's rootdir. The boolean variables (`MOCKYARD_KEEP`,
+`MOCKYARD_NO_UP`, `MOCKYARD_OFFLINE`, `MOCKYARD_TIMINGS`) take `1`, `true`, `yes`, `on` or `0`,
+`false`, `no`, `off` (any case; empty is off); any other value is a usage error naming the
+variable. A command-line flag always turns its option on.
 
 **The fastest loop for what you change** (measured on a kept single-cluster environment,
 docs/performance.md):
@@ -223,7 +230,13 @@ process: mocks and emulators never share its interpreter), with free ports, in a
 out like the cluster share: `<workspace>/share/config` (a copy of `--mockyard-config`, taken at
 session start), `<workspace>/share/state`, `<workspace>/data` (journal, bare repositories),
 `<workspace>/serve.log` (the structured log: look here when startup fails; the error shows its
-tail) and `endpoints.json`. The mocks directory is used in place, so edits hot-reload. Startup
+tail) and `endpoints.json`, plus a marker file `.mockyard-local-backend`. The backend removes
+only these (at start `share/` and `data/`; at the end, unless `--mockyard-keep`, all of them and
+then the folder when it is empty). It refuses an existing folder with other content that it
+did not make (`local backend workspace <dir> is an existing folder Mockyard did not create`), so
+`--mockyard-workspace .` cannot delete a project; a kept workspace (marker present) and the
+default `.mockyard/pytest` are reused. The mocks directory is used in place, so edits
+hot-reload. Startup
 waits until control's `/healthz` is ok (60 s limit). A GHES repository with `source:` needs
 the bundle that `mockyard config export -f <topology> -o <folder>` writes: pass that folder as
 `--mockyard-config` (the local backend has no lock or fetch cache of its own; the cluster
@@ -240,7 +253,12 @@ same tests against the emulator Pod in the hub of a Kind environment (the topolo
 * If the environment is up, the backend **attaches** (nothing is created or deleted). Otherwise it
   runs `mockyard up` first and deletes the environment at the end (`down --purge`), unless
   `--mockyard-keep`; with `--mockyard-no-up` a missing environment is a clear error naming the
-  `mockyard up` command.
+  `mockyard up` command. When the session fails to start (the `up` it ran failed half-way, or a
+  forward did not come up), the environment it created is deleted the same way before the error
+  is reported. An environment whose last `up` did not finish (`env.json`) is finished with
+  `mockyard up` first (with `--mockyard-no-up`: an error saying to run it).
+* Calls to `127.0.0.1` and `localhost` (health checks, the port-forwards) ignore `HTTP_PROXY`,
+  `HTTPS_PROXY` and `ALL_PROXY`; a remote `--mockyard-attach` URL still uses them.
 * It opens one supervised `kubectl port-forward` to `deployment/emulators` for control and every
   component; the forward is restarted when kubectl exits (the Pod was replaced) or control stops
   answering through it (a container restarted). Local ports are the Pod's ports (7300, 7301,

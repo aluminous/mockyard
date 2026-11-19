@@ -12,6 +12,7 @@ import httpx
 import yaml
 
 from mockyard.core import timing
+from mockyard.core.http import trust_env
 from mockyard.ghes.client import CommitResult, FileContent, GhesAdmin
 from mockyard.mocks.client import MocksClient
 from mockyard.runtime.client import AdminClient
@@ -508,7 +509,8 @@ class Spinnaker:
 
     def __init__(self, base_url: str, *, timeout: float = 30.0) -> None:
         self.url = base_url.rstrip("/")
-        self.gate = httpx.Client(base_url=self.url, timeout=timeout)
+        self.gate = httpx.Client(base_url=self.url, timeout=timeout,
+                                 trust_env=trust_env(self.url))
 
     def close(self) -> None:
         self.gate.close()
@@ -701,7 +703,8 @@ class App:
         self.reset_quiet = reset_quiet
         self.in_cluster_url = in_cluster_url
         """How workloads in the hub reach it (``http://<service>.<namespace>:<port>``)."""
-        self.http = httpx.Client(base_url=self.url, timeout=timeout)
+        self.http = httpx.Client(base_url=self.url, timeout=timeout,
+                                 trust_env=trust_env(self.url))
 
     def close(self) -> None:
         self.http.close()
@@ -759,13 +762,12 @@ class App:
             return {"status": resp.status_code}
 
 
-# ------------------------------------------------------------------------------- placeholders
+# ------------------------------------------------------------------------- unavailable facades
 
 
 class NotYetAvailable(NotImplementedError):
-    pass
+    """A facade the current backend does not provide (the message says what it needs)."""
 
 
-def placeholder(name: str, milestone: str) -> NotYetAvailable:
-    return NotYetAvailable(f"yard.{name} is not available yet: it lands with {milestone} "
-                           "(see docs/plan.md, Milestones)")
+def placeholder(name: str, needs: str) -> NotYetAvailable:
+    return NotYetAvailable(f"yard.{name} needs {needs}")

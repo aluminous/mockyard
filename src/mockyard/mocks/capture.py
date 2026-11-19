@@ -24,7 +24,13 @@ from mockyard.mocks import jsonpath, skeleton
 from mockyard.mocks.loader import LoadedMock, load_mock
 from mockyard.mocks.openapi import sanitize_template
 from mockyard.mocks.recordings import RECORDINGS_FILE, Recording, Recordings, load_recordings
-from mockyard.mocks.spec import RECORDED_SOURCE, MockConfig, MockSpecError, path_matches
+from mockyard.mocks.spec import (
+    RECORDED_SOURCE,
+    REDACTED,
+    MockConfig,
+    MockSpecError,
+    path_matches,
+)
 from mockyard.mocks.yamledit import append_list_items, remove_top_key
 
 _SIMPLE_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -663,6 +669,7 @@ def _capture(
     stubs: list[dict[str, Any]] = []
     stub_items: list[tuple[list[str], dict[str, Any]]] = []
     handlers: list[dict[str, Any]] = []
+    on_redacted: list[str] = []  # generated matches keyed on a value redaction replaced
 
     def add_stub(entry: dict[str, Any], recs_: list[Recording], kind: str, review: bool,
                  comment: str) -> None:
@@ -691,6 +698,8 @@ def _capture(
             for r in rs:
                 by_value.setdefault(_leaves(r.request_body)[jp], r)
             for value, r in by_value.items():
+                if REDACTED in value:
+                    on_redacted.append(f"stubs.yaml {method} {path} (json_paths {jp})")
                 entry = {"method": method, "path": path, "json_paths": {jp: value},
                          "response": stub_response(r)}
                 add_stub(entry, [x for x in rs if _leaves(x.request_body)[jp] == value],
@@ -709,6 +718,9 @@ def _capture(
         }[key]
         if stateful and key != "none":
             reason += "; the same request also got different responses (state changed)"
+        if any(REDACTED in r.query for r in rs if key in ("query", "request")) or any(
+                REDACTED in _body_key(r.request_body) for r in rs if key in ("body", "request")):
+            on_redacted.append(f"mock.py handler {method} {path} (keyed on the {key})")
         handlers.append({"method": method, "path": path, "reason": reason, "key": key,
                          "recordings": [r.id for r in rs],
                          "code": handler_code(method, path, rs, key, reason)})
@@ -806,6 +818,7 @@ def _capture(
         "success_notes": success_notes,
         "scan_suggested": all(c.recorded for c in config.client_calls),
         "answered_locally": _answered_locally(mine, recs) if config.proxy else [],
+        "keyed_on_redacted": on_redacted,
     }
     if write:
         result["write"] = _write(folder, name, recordings, stub_items, handlers, calls_out,
@@ -920,6 +933,13 @@ def _next_steps(result: dict[str, Any], *, write: bool, drop_proxy: bool) -> lis
     steps = [auth_note(a) for a in result["auth_failures"]]
     steps += result["coverage_notes"]
     steps += result["success_notes"]
+    if result["keyed_on_redacted"]:
+        steps.append("matches keyed on a redacted value (`<redacted>`): "
+                     + ", ".join(result["keyed_on_redacted"]) + ". A real request never "
+                     "carries `<redacted>`, so they never match it (the replay in `mock check` "
+                     "sends the placeholder and passes): key them on another field, or replace "
+                     "`<redacted>` with the fake value your tests send, here and in "
+                     f"{RECORDINGS_FILE}")
     local = result["answered_locally"]
     if local:
         shown = ", ".join(f"{c['method']} {c['path']}" + (f"?{c['query']}" if c["query"] else "")
@@ -963,7 +983,9 @@ def _next_steps(result: dict[str, Any], *, write: bool, drop_proxy: bool) -> lis
                      "its call sites; add the ones the mock lacks to client_calls and model them")
     if result["recordings"]["total"]:
         steps.append(f"replace secrets and personal data in {RECORDINGS_FILE} and stubs.yaml "
-                     "(response bodies are not redacted)")
+                     "(only credential headers and query parameters are always redacted; "
+                     "bodies read from a running host are not, bodies read with --from-state "
+                     "only under credential-like keys)")
         steps.append(f"`mockyard mock check {name}` replays the recordings against the mock")
     else:
         steps.append(f"`mockyard mock check {name}`")

@@ -72,7 +72,8 @@ def get_scan(request, scan_id: str):
   of that prefix). For the service's own format: `f"shp-{mock.state.next_id(start=100001)}"`;
   for arithmetic: `int(mock.state.next_id())`.
   The host resets a mock on `reset()` and starts it fresh on reload. Never use module globals
-  for state.
+  for state: a reset clears only `mock.state` (and the `next_id` counters), so a module-level
+  global in `mock.py` keeps its value across resets, into the next test, until a reload.
 * Sync handlers run on the event loop: keep them tiny, never sleep or do I/O (use `delay_ms`
   faults or expectations for latency).
 * `mock.test_client()` returns a sync httpx client (Starlette `TestClient`) calling the mock
@@ -150,7 +151,9 @@ the failure names the exception.
 To run them under the application's own pytest too (otherwise pytest collects them and fails
 on the unknown `client` fixture, or on two `test_mock.py` files), add to the root `conftest.py`:
 `pytest_plugins = ["mockyard.mocks.pytest_plugin"]`. It imports each `test_mock.py` inside its
-mock's package and provides the same fixtures. Alternatively pass `--ignore=mocks`.
+mock's package and provides the same fixtures to those modules only (they take precedence over
+a `client` or `mock` fixture of the project's own conftest). Alternatively pass
+`--ignore=mocks`.
 
 ## `MockHost`
 
@@ -186,14 +189,32 @@ handler exception answers **500** with the exception and `mock.py:<line>`.
 `duration_ms`, `test`, `at` (UTC, ISO-8601), and when relevant `target` (the proxy base URL of a
 proxied call), `synthesised {spec, operation, operation_id, source}` (a `spec` answer),
 `fault`, `error`, `suggestion {handler, stub, stub_yaml, files, from_spec?}`.
-Bodies are JSON when they parse, else text. Headers `authorization`, `proxy-authorization`,
-`cookie`, `set-cookie`, `x-api-key` are redacted in everything returned, journaled or recorded,
-keeping what says which kind of credential it was but not the credential: the scheme of an
-authorization value (`Bearer <redacted>`, `Basic <redacted>`, `token <redacted>`; an unknown
-scheme is dropped), the cookie names (`sid=<redacted>; theme=<redacted>`), else `<redacted>`.
+Bodies are JSON when they parse, else text.
+
+**Redaction.** Credentials are recognised by name, with the journal's rule: `authorization`,
+`proxy-authorization`, `cookie`, `set-cookie`, `x-api-key`, `api_key`, `apikey`,
+`x-hub-signature(-256)`, `token`, `password`, `secret`, `private_key`, and any name ending in
+`_token`, `_password`, `_secret`, `_private_key` or `_api_key` (case-insensitive, `-` and `_`
+alike; pagination names such as `next_page_token` are exempt). What is redacted where:
+
+* **Headers and query parameters**, everywhere (control API, `yard.mocks`, journal, `state/`,
+  failure artifacts, `recordings.yaml`): the value of each header and query parameter with
+  such a name (`query`, and the query part of `url`), keeping what says which kind of
+  credential it was but not the credential: the scheme of an authorization value
+  (`Bearer <redacted>`, `Basic <redacted>`, `token <redacted>`; an unknown scheme is dropped),
+  the cookie names (`sid=<redacted>; theme=<redacted>`), else `<redacted>`.
+* **Request and response bodies**: the value under such a key, at any depth, in the journal
+  and so in `state/`, failure artifacts and `capture --from-state`. The control API
+  (`GET /__mocks/calls`, `yard.mocks...requests()`) returns bodies as received, so tests can
+  assert on them, and `capture` reading a running host records them as received. A token
+  inside a value under another key (`{"note": "token abc"}`) is never redacted.
+
 A mock that checks for a credential's presence and scheme therefore replays recordings
 faithfully. Recordings from before the scheme was kept hold a bare `<redacted>` and are
-replayed as they are.
+replayed as they are. A handler or stub that matches on a redacted value (`<redacted>` in a
+body or query key `capture` generated) never matches a real request, although the replay
+sends the same placeholder and passes: `capture` names such matches in its next steps and
+`check` reports `redacted_value`.
 
 **Journal** (through the `EventSink`):
 
@@ -214,6 +235,14 @@ untouched. Failure: the previous version keeps serving, the error is in `mocks/<
 also loads new folders and drops removed ones. Polling, not inotify: file events do not cross
 the mount into the pod.
 
+**Limits.** The host reads a whole request body before dispatching and sends a response only
+once the handler, stub or proxied upstream has produced all of it: there is no streaming, so an
+SSE or long-poll endpoint behind `proxy:` or a streaming handler answers nothing while its
+stream is open. Recorded bodies are JSON when they parse, else text decoded as UTF-8 with
+replacement characters: a non-UTF-8 (binary) body is recorded lossily, so do not build a stub
+from a recorded binary response. Calls are kept in memory, without a limit, until the next
+reset (a host with a journal also writes them to disk).
+
 ## Control API (`/__mocks`, on any host)
 
 | Method and path | Body / query | Response |
@@ -226,7 +255,7 @@ the mount into the pod.
 | `GET /expectations/<id>/calls` | | `{calls}` matching since registration |
 | `POST /proxies` | `{name, target, host?}` | mock info |
 | `GET /calls` | `mock, method, path, unmatched=true, after=<seq>` | `{calls}` |
-| `POST /verify` | | `{ok, failures, unmatched}` |
+| `POST /verify` | `after=<seq>` (unmatched calls up to it are ignored; `yard` passes the last call before the test began) | `{ok, failures, unmatched}` |
 | `POST /reset` | | clears expectations, calls, faults, test-registered mocks/proxies; resets state |
 | `PUT /faults`, `GET /faults`, `DELETE /faults?mock=` | `{mock, method?, path?, delay_ms?, status?}` | faults |
 | `PUT /test` | `{test}` | current test id (when the journal's is not available) |
@@ -292,9 +321,11 @@ recordings:
   `retry-after`. Identical exchanges (same method, path, query, request body, status and
   response body) are stored once; order is capture order. The file is written with a fixed
   key order so diffs stay readable.
-* **Response (and request) bodies are not redacted.** Before committing, replace tokens,
-  personal data and anything internal with fake values in `recordings.yaml` and in the
-  `stubs.yaml` entries made from it (edit both: the replay compares them).
+* **Bodies are redacted only by key, and only when read from the journal** (`--from-state`;
+  see Redaction under [`MockHost`](#mockhost)): recorded from a running host they are as
+  received. Before committing, replace tokens, personal data and anything internal with fake
+  values in `recordings.yaml` and in the `stubs.yaml` entries made from it (edit both: the
+  replay compares them).
 
 **Replay.** `mockyard mock check` sends every recording, in file order and from a freshly reset
 mock, through the same dispatch as the host (handlers, stubs, spec fallback; never the proxy or
@@ -382,7 +413,8 @@ exp.count(); exp.verify(); exp.requests(); exp.records(); exp.wait(calls=1, time
 svc.requests(method=, path=); svc.records(...); svc.fault(...); svc.clear_faults()
 gh = mocks.proxy("github", target="https://ghe.internal/api/v3")
 gh.intercept(...); gh.assert_called(method="GET", path="/repos/a/b", times=1)
-mocks.reset(); mocks.verify(); mocks.requests(unmatched_only=False); mocks.mocks()
+mocks.reset(); mocks.verify(after=0); mocks.last_seq(); mocks.requests(unmatched_only=False)
+mocks.mocks()
 mocks.reload("scanner"); mocks.http   # httpx client on the host (in-process: no network)
 ```
 
@@ -404,7 +436,7 @@ existing folder), **3** host unreachable.
 | `from-spec <name> [--dir mocks] [--operation ID]... [--write]` | stubs from the API description (below) |
 | `scan <src> [--name N] [--base-url-hint H]... [--dir mocks] [--write]` | propose `client_calls` from the application's source (below) |
 | `check [name...] [--dir mocks] [--upstream-root R] [--no-tests] [--strict]` | validate (below); `--strict` is the CI mode: warnings fail too |
-| `run [name...] [--dir mocks] [--port 8089] [--reload] [--poll 1.0] [--state-dir .mockyard/mocks-local] [--no-journal] [--detach]` | serve with uvicorn; journal + `state/` files as in a cluster; prints the exact `mock stop` command. `--reload` re-imports a mock within `--poll` seconds of an edit to its folder (a dropped `proxy:` too). `--detach`: below |
+| `run [name...] [--dir mocks] [--host 127.0.0.1] [--port 8089] [--reload] [--poll 1.0] [--state-dir .mockyard/mocks-local] [--no-journal] [--detach]` | serve with uvicorn; journal + `state/` files as in a cluster; prints the exact `mock stop` command. `--reload` re-imports a mock within `--poll` seconds of an edit to its folder (a dropped `proxy:` too). `--detach`: below |
 | `accept <name> [ROUTE...] [--dir mocks]` | accept handlers `capture` generated as they are (all still-generated ones without ROUTE, e.g. `"GET /v1/items/{item_id}"`): `check` stops reporting `capture_review_left` for them. Only when the recorded values are everything the application can send |
 | `stop [--port P \| --url U]` | stop a `mock run` host (`POST /__mocks/shutdown`): exit 0 once the port is free; 3 when nothing answers there; 1 when the host refuses (not started by `mock run`) |
 | `calls <name> [--unmatched] [--url U] [--state-dir D \| --from-state PATH] [--dir mocks]` | recorded calls, from the running host and its journal; unmatched ones with ready-to-paste fixes ([below](#calls)) |
@@ -416,7 +448,8 @@ existing folder), **3** host unreachable.
 
 **`run --detach`** starts the host as a background process (same options, `--reload`
 included) and returns once it answers `/__mocks/healthz`, printing its URL, pid, log file
-(`<state-dir>/host-<port>.log`; the pid is in `host-<port>.pid`) and the `mock stop` command
+(`<state-dir>/host-<port>.log`; the pid is in `host-<port>.pid`, removed when the host exits
+cleanly) and the `mock stop` command
 (JSON: `{ok, url, pid, log, mocks, errors, stop, reload}`). Use it whenever the host must stay
 up while you run other commands; a foreground `mock run` blocks until stopped. It refuses
 (exit 1) when a Mockyard host already serves the port (naming its mocks and the stop command)
@@ -578,6 +611,7 @@ unserved}, "issues": [{level, code, message, hint?, recording?}]}]}`
 | `spec_synthesised` | warning | a client call is answered by `spec_fallback` synthesis |
 | `call_site_missing` | warning | `source` file not found under the application root (not for `recorded`); names the one file with that path suffix or name, when there is exactly one |
 | `lookup_partial` | warning | a `GET .../{param}` lookup does not find ids the mock's own list returns (below) |
+| `redacted_value` | warning | `mock.py` or `stubs.yaml` contains `<redacted>` (copied from a redacted call record): a match on it never matches a real request, a response with it answers the placeholder |
 | `capture_review_left` | warning | a handler `capture` generated still answers from the recorded tables (unchanged, or edited but still calling `_replay` / `_lookup_recorded`) and is not accepted (`generated.yaml`) |
 | `write_not_modelled` | warning | a recorded 2xx create is not a write in the mock (write probe, under [`check`](#check)) |
 | `success_not_recorded` | warning | a call has only error responses recorded and nothing shows the mock answering it with a 2xx (below) |

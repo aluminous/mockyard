@@ -15,7 +15,8 @@ A handler that returns ``mock.unhandled()`` declines the call: it goes on to 3-6
 handler had not matched (its ``otherwise=`` answer, if any, comes after the proxy).
 
 Injected faults (delay, status override) apply on top of whichever matched. Every call is
-recorded (headers redacted) and reported through the ``EventSink`` as ``mocks.call``.
+recorded (credential headers and query parameters redacted) and reported through the
+``EventSink`` as ``mocks.call``.
 """
 
 from __future__ import annotations
@@ -54,6 +55,7 @@ from mockyard.mocks.spec import (
     normalize_host,
     path_matches,
     redact_headers,
+    redact_query,
 )
 from mockyard.runtime import EventSink, entity_path
 
@@ -67,7 +69,7 @@ HOP_BY_HOP = frozenset(
         "accept-encoding", "content-encoding",
     }
 )
-MATCHED_BY = ("expectation", "handler", "stub", "proxy", "spec", "none")
+PROXY_TIMEOUT = 30.0
 
 
 # ----------------------------------------------------------------------------------- records
@@ -75,7 +77,7 @@ MATCHED_BY = ("expectation", "handler", "stub", "proxy", "spec", "none")
 
 @dataclass
 class Call:
-    """One recorded call (raw; :meth:`public` gives the redacted form)."""
+    """One recorded call (raw; :meth:`public` gives the form with credentials redacted)."""
 
     seq: int
     n: int
@@ -115,6 +117,10 @@ class Call:
         return f"{self.scheme}://{self.host}{self.path}" + (f"?{self.query}" if self.query else "")
 
     def public(self) -> dict[str, Any]:
+        """The record the control API, the journal and recordings get: credential headers and
+        query parameters redacted by the journal's key rule, bodies as received (the journal
+        redacts body keys when it stores the record)."""
+        query = redact_query(self.query)
         out: dict[str, Any] = {
             "id": self.id,
             "seq": self.seq,
@@ -124,8 +130,8 @@ class Call:
                 "method": self.method,
                 "host": self.host,
                 "path": self.path,
-                "query": self.query,
-                "url": self.url,
+                "query": query,
+                "url": f"{self.scheme}://{self.host}{self.path}" + (f"?{query}" if query else ""),
                 "headers": redact_headers(self.headers),
                 "body": self.body,
             },
@@ -257,14 +263,10 @@ class MockHost:
         sink: EventSink | None = None,
         proxy_transport: httpx.AsyncBaseTransport | None = None,
         test_id: Callable[[], str | None] | None = None,
-        path_prefix: bool = True,
-        proxy_timeout: float = 30.0,
     ) -> None:
         self.mocks_dir = Path(mocks_dir).resolve() if mocks_dir is not None else None
         self.sink = sink
         self.proxy_transport = proxy_transport
-        self.proxy_timeout = proxy_timeout
-        self.path_prefix = path_prefix
         self._test_provider = test_id
         self._test: str | None = None
         self._lock = threading.RLock()
@@ -633,8 +635,9 @@ class MockHost:
             and (not unmatched or c.matched_by == "none")
         ]
 
-    def verify(self) -> dict[str, Any]:
-        """Every expectation saw exactly ``times`` calls and no call went unmatched."""
+    def verify(self, *, after: int = 0) -> dict[str, Any]:
+        """Every expectation saw exactly ``times`` calls and no call with ``seq`` above ``after``
+        went unmatched."""
         failures = []
         for exp in list(self._expectations):
             got = self.count(exp)
@@ -644,7 +647,7 @@ class MockHost:
                     f"expectation {exp.id} ({exp.mock}: {label}) expected {exp.times} call(s), "
                     f"got {got}"
                 )
-        unmatched = self.calls(unmatched=True)
+        unmatched = self.calls(unmatched=True, after=after)
         for c in unmatched:
             failures.append(
                 f"unmatched call {c.id}: {c.method} {c.host}{c.path}; see "
@@ -704,7 +707,7 @@ class MockHost:
         headers = _headers(scope)
         host = normalize_host(headers.get("host", ""))
         name = self._hosts.get(host)
-        if self.path_prefix and path.startswith(PATH_PREFIX):
+        if path.startswith(PATH_PREFIX):
             prefixed, _, rest = path[len(PATH_PREFIX):].partition("/")
             path = "/" + rest
             host = prefixed.lower()
@@ -979,11 +982,10 @@ class MockHost:
         fwd = {k: v for k, v in call.headers.items() if k not in HOP_BY_HOP}
         try:
             if self.proxy_transport is not None:
-                client = httpx.AsyncClient(transport=self.proxy_transport,
-                                           timeout=self.proxy_timeout)
+                client = httpx.AsyncClient(transport=self.proxy_transport, timeout=PROXY_TIMEOUT)
                 resp = await client.request(call.method, url, headers=fwd, content=raw_body)
             else:
-                async with httpx.AsyncClient(timeout=self.proxy_timeout) as client:
+                async with httpx.AsyncClient(timeout=PROXY_TIMEOUT) as client:
                     resp = await client.request(call.method, url, headers=fwd, content=raw_body)
         except httpx.HTTPError as exc:
             call.error = f"{type(exc).__name__}: {exc}"

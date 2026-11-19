@@ -63,7 +63,9 @@ def test_shutdown_is_refused_where_mock_run_did_not_start_the_host(tmp_path: Pat
     host.close()
 
 
-def test_drop_proxy_takes_effect_in_a_reloading_host(tmp_path: Path, capsys) -> None:
+def test_drop_proxy_takes_effect_in_a_reloading_host(tmp_path: Path, capsys,
+                                                     monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)  # `calls` merges ./.mockyard/mocks-local when it exists
     write_mock(tmp_path / "upstream", "real", stubs=[
         {"method": "GET", "path": "/v1/items/1", "response": {"json": {"id": "1"}}},
         {"method": "GET", "path": "/v1/items/2", "response": {"json": {"id": "2"}}}])

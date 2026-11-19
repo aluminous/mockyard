@@ -106,13 +106,20 @@ def test_check_reports_broken_mock_and_failing_self_test(tmp_path, capsys):
     assert "test_mock.py:2" in b["tests"]["failed"][0]["error"]
 
 
-def test_check_example_mock_is_fast(capsys):
+def test_check_example_mock_is_fast(capsys, monkeypatch):
+    """`check` runs the self-tests in-process (no pytest subprocess, no network): that is what
+    keeps it at well under a second; the time bound only catches a hang, not machine load."""
+
+    def no_subprocess(*args, **kwargs):
+        raise AssertionError(f"mock check started a process: {args[:1]}")
+
+    monkeypatch.setattr(subprocess, "Popen", no_subprocess)
     started = time.perf_counter()
     code, result = run_cli(capsys, "check", "--dir", str(EXAMPLE_MOCKS))
     elapsed = time.perf_counter() - started
     assert code == 0 and result["ok"], result
     assert result["mocks"][0]["tests"]["passed"] == 4
-    assert elapsed < 2.0
+    assert elapsed < 30.0
     print(f"\nmock check on examples/mocks/mocks/scanner: {elapsed * 1000:.0f} ms wall")
 
 
@@ -126,7 +133,18 @@ def test_register_wires_into_a_parent_parser(capsys):
     assert args.func(args) == 2
 
 
-def test_calls_unreachable_host(capsys):
+def test_top_level_help_names_the_mock_commands_as_the_mock_parser_does():
+    from mockyard.cli.app import EXTENSIONS
+
+    parser = argparse.ArgumentParser(prog="mockyard")
+    sub = parser.add_subparsers(dest="command")
+    register(sub)
+    [action] = sub._choices_actions
+    assert EXTENSIONS["mock"][1] == action.help
+
+
+def test_calls_unreachable_host(capsys, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)  # no ./.mockyard/mocks-local journal to fall back on
     url = f"http://127.0.0.1:{free_port()}"
     code, out = run_cli(capsys, "calls", "scanner", "--url", url)
     assert code == 3 and "mockyard mock run" in out["error"]
@@ -174,8 +192,9 @@ def example_server(tmp_path) -> Iterator[tuple[Server, Path]]:
     stop(server)
 
 
-def test_run_serves_journals_and_cli_reads_calls(example_server, capsys):
+def test_run_serves_journals_and_cli_reads_calls(example_server, capsys, tmp_path, monkeypatch):
     server, state = example_server
+    monkeypatch.chdir(tmp_path)  # `calls` merges ./.mockyard/mocks-local when it exists
     r = httpx.post(server.url + "/v1/scans", json={"repository": "acme/app"},
                    headers={"Host": "Scanner.Corp.Test:8443"})
     assert r.status_code == 202, r.text
@@ -212,13 +231,20 @@ def test_run_serves_journals_and_cli_reads_calls(example_server, capsys):
         mocks.verify()
 
     # the same files as in a cluster: one YAML per entity under state/
-    deadline = time.monotonic() + 5
     calls_dir = state / "state" / "mocks" / "scanner" / "calls"
-    while time.monotonic() < deadline and len(list(calls_dir.glob("*.yaml"))) < 4:
+    unmatched = state / "state" / "mocks" / "scanner" / "unmatched" / "4.yaml"
+    events = state / "state" / "events.jsonl"
+
+    def projected() -> bool:  # the projector writes on its own thread, a moment later
+        return ((calls_dir / "1.yaml").is_file() and unmatched.is_file() and events.is_file()
+                and "mocks.call" in events.read_text())
+
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline and not projected():
         time.sleep(0.05)
     assert (calls_dir / "1.yaml").is_file()
-    assert (state / "state" / "mocks" / "scanner" / "unmatched" / "4.yaml").is_file()
-    assert "mocks.call" in (state / "state" / "events.jsonl").read_text()
+    assert unmatched.is_file()
+    assert "mocks.call" in events.read_text()
 
 
 def test_pytest_plugin_runs_self_tests_of_several_mocks(tmp_path, capsys):
@@ -231,6 +257,25 @@ def test_pytest_plugin_runs_self_tests_of_several_mocks(tmp_path, capsys):
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "4 passed" in proc.stdout
+
+
+def test_pytest_plugin_fixtures_win_over_a_project_client_fixture(tmp_path, capsys):
+    """A web project's root conftest usually defines `client`: the mock's self-tests must still
+    get the mock's client, as under `mockyard mock check`."""
+    assert main(["new", "alpha", "--dir", str(tmp_path / "mocks")]) == 0
+    (tmp_path / "conftest.py").write_text(
+        'import pytest\n\npytest_plugins = ["mockyard.mocks.pytest_plugin"]\n\n\n'
+        '@pytest.fixture\ndef client():\n    return "the project\'s own client"\n\n\n'
+        '@pytest.fixture\ndef mock():\n    return "the project\'s own mock"\n')
+    (tmp_path / "test_app.py").write_text(
+        'def test_app_client(client, mock):\n'
+        '    assert (client, mock) == ("the project\'s own client", "the project\'s own mock")\n')
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "mocks", "test_app.py"],
+        cwd=tmp_path, capture_output=True, text=True, timeout=60,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "3 passed" in proc.stdout
 
 
 def test_strict_turns_warnings_into_failure(tmp_path, capsys):

@@ -5,8 +5,9 @@
         [-- COMMAND ...]
 
 With a command: starts the agent, waits until it reaches the server, runs the command with the
-bridge environment (stdio passed through, SIGTERM/SIGHUP/SIGQUIT forwarded; Ctrl-C reaches the
-command from the terminal directly), exits with the command's status and stops the agent.
+bridge environment (stdio passed through, SIGTERM/SIGHUP/SIGQUIT/SIGUSR1/SIGUSR2 forwarded, and
+SIGINT when it was not sent by the terminal, whose Ctrl-C reaches the command directly), exits
+with the command's status and stops the agent.
 
 Without a command: writes the environment to ``--env-file`` (for an IDE run configuration) and
 keeps the agent running in the foreground until interrupted. ``--detach`` starts the agent in the
@@ -25,6 +26,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -135,33 +137,63 @@ def _child_status(code: int) -> int:
     return 128 - code if code < 0 else code
 
 
-def run_command(command: list[str], env: dict[str, str], watch: AgentThread) -> int:
+def terminal_delivers_sigint() -> bool:
+    """True when Ctrl-C in our terminal already reaches the child (same foreground group)."""
+    try:
+        return os.tcgetpgrp(sys.stdin.fileno()) == os.getpgrp()
+    except (OSError, ValueError):
+        return False
+
+
+def watch(done: Callable[[], int | None], agent_thread: AgentThread | None, *,
+          say: Callable[[str], None] = say, check: Callable[[], None] | None = None) -> int:
+    """Until ``done()`` returns an exit code (a negative one is a signal: 128+N); says once
+    when the agent stops and calls ``check`` (other things to report) every 0.3 s."""
+    told = False
+    while True:
+        code = done()
+        if code is not None:
+            return _child_status(code)
+        time.sleep(0.3)
+        if agent_thread is not None and agent_thread.failed and not told:
+            told = True
+            say("the dev bridge agent stopped (see its error above); the process keeps "
+                "running without the bridge")
+        if check is not None:
+            check()
+
+
+def run_command(command: list[str], env: dict[str, str], agent_thread: AgentThread | None, *,
+                say: Callable[[str], None] = say,
+                started: Callable[[subprocess.Popen[bytes]], None] | None = None,
+                check: Callable[[], None] | None = None) -> int:
+    """Run ``command`` (stdio passed through) until it exits; its exit status (127 when it
+    cannot start). SIGTERM, SIGHUP, SIGQUIT, SIGUSR1 and SIGUSR2 are forwarded to it, and
+    SIGINT unless the terminal delivers it (Ctrl-C reaches the child directly: not twice;
+    sent by pid, from an IDE's stop button or ``kill -INT``, it is forwarded). ``started``
+    gets the child once it runs; ``check`` as for :func:`watch`."""
     try:
         child = subprocess.Popen(command, env=env)
     except OSError as e:
         say(f"cannot start {shlex.join(command)}: {e.strerror or e}")
         return 127
+    if started is not None:
+        started(child)
     previous: dict[int, Any] = {}
 
     def forward(signum: int, _frame: Any) -> None:
         with contextlib.suppress(ProcessLookupError):
             child.send_signal(signum)
 
+    def interrupt(signum: int, frame: Any) -> None:
+        if not terminal_delivers_sigint():
+            forward(signum, frame)
+
     for sig in FORWARDED_SIGNALS:
         previous[sig] = signal.signal(sig, forward)
-    # Ctrl-C in a terminal already reaches the child (same process group): do not send it twice.
-    previous[signal.SIGINT] = signal.signal(signal.SIGINT, signal.SIG_IGN)
-    told = False
+    previous[signal.SIGINT] = signal.signal(signal.SIGINT, interrupt)
     try:
-        while True:
-            try:
-                return _child_status(child.wait(0.5))
-            except subprocess.TimeoutExpired:
-                pass
-            if watch.failed and not told:
-                told = True
-                say("the dev bridge agent stopped (see its error above); the command keeps "
-                    "running without the bridge")
+        return watch(child.poll, agent_thread, say=say, check=check)
     finally:
         for sig, handler in previous.items():
             signal.signal(sig, handler)

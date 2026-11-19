@@ -100,6 +100,9 @@ def test_yard_app_facade_and_reset_order(monkeypatch) -> None:
             order.append("control reset")
             return {"epoch": 7, "bump_seq": 42}
 
+        def has(self, component: str) -> bool:
+            return False
+
     monkeypatch.setattr(jenkins, "reset", lambda y: order.append("jenkins reset"))
     y = Yard(Session(), "t")  # type: ignore[arg-type]
     assert y.reset() == 7 and y.epoch_start == 42

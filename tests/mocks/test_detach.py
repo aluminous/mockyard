@@ -71,6 +71,12 @@ def test_detach_returns_once_ready_reloads_refuses_a_second_and_pairs_with_stop(
 
         code, stopped = run_json(capsys, "stop", "--port", port)
         assert code == 0 and stopped["stopped"]
+        pid_file = state / f"host-{port}.pid"  # the host removes it as it exits
+        deadline = time.monotonic() + 10
+        while pid_file.exists() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        assert not pid_file.exists()
+        assert (state / f"host-{port}.log").is_file()  # the log is kept
     finally:
         if pid:
             _kill(pid)

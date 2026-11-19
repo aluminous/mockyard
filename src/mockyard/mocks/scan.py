@@ -19,6 +19,7 @@ from typing import Any
 import yaml
 
 from mockyard.mocks.spec import MockConfig, MockSpecError, normalize_template
+from mockyard.mocks.yamledit import append_list_items
 
 LANGUAGES = {
     ".py": "python",
@@ -561,30 +562,8 @@ def _flow(entry: dict[str, Any]) -> str:
 
 
 def _insert_calls(text: str, entries: list[dict[str, Any]]) -> str:
-    lines = text.splitlines(keepends=True)
-    if lines and not lines[-1].endswith("\n"):
-        lines[-1] += "\n"
-    header = next((i for i, ln in enumerate(lines) if re.match(r"^client_calls\s*:", ln)), None)
-    if header is None:
-        return "".join(lines) + "client_calls:\n" + "".join(f"  - {_flow(e)}\n" for e in entries)
-    rest = lines[header].split(":", 1)[1].split("#", 1)[0].strip()
-    if rest == "[]":
-        comment = lines[header].split("#", 1)[1] if "#" in lines[header] else None
-        lines[header] = "client_calls:" + (f"  #{comment}" if comment else "\n")
-        block = [f"  - {_flow(e)}\n" for e in entries]
-        return "".join(lines[: header + 1] + block + lines[header + 1:])
-    if rest:
-        return text  # flow list with entries: caller falls back to a plain dump
-    last, indent = header, "  "
-    for i in range(header + 1, len(lines)):
-        ln = lines[i]
-        if not ln.strip() or ln.lstrip().startswith("#"):
-            continue
-        if ln[0] in " \t" or ln.startswith("- "):
-            if ln.lstrip().startswith("- ") and last == header:
-                indent = ln[: len(ln) - len(ln.lstrip())]
-            last = i
-        else:
-            break
-    block = [f"{indent}- {_flow(e)}\n" for e in entries]
-    return "".join(lines[: last + 1] + block + lines[last + 1:])
+    """``entries`` appended to ``client_calls`` as one flow-style line each; ``text`` unchanged
+    for a layout it cannot edit (the caller then falls back to a plain dump)."""
+    new = append_list_items(text, "client_calls", [([], e) for e in entries],
+                            lambda e, indent: f"{indent}- {_flow(e)}\n")
+    return text if new is None else new
