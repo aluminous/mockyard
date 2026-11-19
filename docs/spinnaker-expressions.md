@@ -46,7 +46,10 @@ stored = to_json_value(stage)                        # beans -> JSON before pers
   copies a subtree unevaluated. `EvalResult` has `value`, `errors` (`ExpressionError`:
   `expression`, `message`, `level`, `key`, plus `exception_type`, `path`, `timestamp`,
   `unsupported`), `unsupported` (reasons) and `summary()`.
-* `build_functions(execution, current_stage, *, fetcher=None, pipeline_lookup=None)`.
+* `build_functions(execution, current_stage, *, fetcher=None, pipeline_lookup=None)`. The
+  fetcher is synchronous: the emulator runs a pass whose source contains a `#fromUrl`-family
+  call in a worker thread over copies of the execution (`expressions.off_loop`), so a URL
+  served by the same process (`mockyard serve all`) can answer; every other pass runs inline.
 * `plan_template_variables(obj, template_variables)` and `missing_template_variables(result)`.
 * `find_expressions(obj)`, `check_supported(expression, *, url_functions=False,
   pipeline_lookup=False, extra_functions=())`.

@@ -116,7 +116,7 @@ class PipelineStage(StageType):
         from mockyard.spinnaker.gate import GateHttpError
 
         try:
-            child = emu.create_execution(cfg, {}, trigger=trigger, origin=None)
+            child = await emu.create_execution(cfg, {}, trigger=trigger, origin=None)
         except GateHttpError as exc:
             text = exc.response.body.decode(errors="replace")[:500]
             return TaskResult.fail(exception={"details": {

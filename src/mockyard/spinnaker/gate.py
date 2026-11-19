@@ -11,6 +11,7 @@ import asyncio
 import base64
 import copy
 import json
+import logging
 import time
 import uuid
 from collections.abc import Awaitable, Callable, Mapping
@@ -22,8 +23,9 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Route, Router
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from mockyard.runtime import entity_path
 from mockyard.spinnaker.compat import check_document, check_pipeline
-from mockyard.spinnaker.expressions import ExpressionsUnavailable
+from mockyard.spinnaker.expressions import ExpressionsUnavailable, off_loop, reaches_url
 from mockyard.spinnaker.model import (
     COMPLETED,
     STAGE_KEYS,
@@ -48,6 +50,7 @@ from mockyard.spinnaker.templates import (
 if TYPE_CHECKING:
     from mockyard.spinnaker.app import SpinnakerEmulator
 
+log = logging.getLogger(__name__)
 FRONT50 = "http://spin-front50.spinnaker.svc.cluster.local:8080"
 ORCA = "http://spin-orca.spinnaker.svc.cluster.local:8083"
 JSON_TYPE = "application/json;charset=UTF-8"
@@ -228,6 +231,14 @@ class Gate:
     def timing(self) -> Any:
         return self.emu.config.timing
 
+    def _reset_since(self, generation: int, what: str) -> bool:
+        """A reset happened while the request waited: its write belongs to the old epoch and
+        is dropped (the request is answered as accepted; assumed)."""
+        if self.store.generation == generation:
+            return False
+        log.debug("%s straddled a reset: not stored", what)
+        return True
+
     # ------------------------------------------------------------- body parsing
 
     @staticmethod
@@ -302,13 +313,17 @@ class Gate:
                                 task_name=jtype, task_class=task_class, context=context,
                                 status="RUNNING", started=started, ended=None)
         self.store.put_task(running)
+        generation = self.store.generation
 
         async def finish() -> None:
             await self.timing.sleep(self.timing.orca_task)
+            if self._reset_since(generation, f"application task {jtype} {app}"):
+                return
             if jtype == "deleteApplication":
                 self.store.applications.pop(app, None)
                 self.emu.sink.emit("spinnaker.application.deleted", {"application": app},
-                                   entity=f"spinnaker/applications/{app}", deleted=True)
+                                   entity=entity_path("spinnaker", "applications", app),
+                                   deleted=True)
             else:
                 attrs = {"name": app, "email": spec.get("email", ""),
                          "updateTs": str(int(time.time()) * 1000),
@@ -324,7 +339,7 @@ class Gate:
             done["id"] = done["execution"]["id"] = running["id"]
             self.store.put_task(done)
 
-        asyncio.create_task(finish())
+        self.emu.track(asyncio.create_task(finish()))
         return json_response({"ref": f"/tasks/{running['id']}"})
 
     async def task(self, request: Request) -> Response:
@@ -382,6 +397,7 @@ class Gate:
             return gate_error(500, "Pipeline template schema version is invalid")
         tag = request.query_params.get("tag")
         started = now_ms()
+        generation = self.store.generation
         await self.timing.sleep(self.timing.orca_task)
         problem = validate_template(body)
         exception = None
@@ -405,6 +421,8 @@ class Gate:
             extra.update({"skipPlanDependents": False, "id": tid})
         task = self._template_task(verb=verb, template=body, status=status,
                                    exception=exception, extra=extra, started=started)
+        if self._reset_since(generation, f"template {verb} {ident}"):
+            return json_response(task)
         self.store.put_task(task)
         if not exception:
             self.store.put_template(stored_template(body, tag=tag), tag=tag,
@@ -415,13 +433,16 @@ class Gate:
         """``26``: 200 with the SUCCEEDED delete task."""
         tid = request.path_params["id"]
         started = now_ms()
+        generation = self.store.generation
         await self.timing.sleep(self.timing.orca_task)
-        self.store.delete_template(tid)
         task = self._template_task(verb="delete", template={"id": tid}, status="SUCCEEDED",
                                    exception=None, extra={
                                        "notification.type": "deletepipelinetemplate",
                                        "pipeline.id": tid, "pipelineTemplateId": tid},
                                    started=started)
+        if self._reset_since(generation, f"template delete {tid}"):
+            return json_response(task)
+        self.store.delete_template(tid)
         self.store.put_task(task)
         return json_response(task)
 
@@ -477,7 +498,8 @@ class Gate:
                           "message": "unexpected error"}]}
             return gate_error(400, "400 ", body=inner, url=url)
         try:
-            planned = plan_for_endpoint(template, body, self.emu.expressions)
+            planned = await off_loop([template, body], plan_for_endpoint, template, body,
+                                     self.emu.expressions, timing=self.timing)
         except PlanError as exc:
             if exc.kind == "undeclared_variables":
                 inner = {"timestamp": now_ms(), "status": 400, "error": "Bad Request",
@@ -497,6 +519,7 @@ class Gate:
         application is not created), ``62`` (unknown template: 400 ``"null"``), ``63``
         (missing variable saves), ``64`` (malformed: 400 empty), ``65`` (no name), ``70``/``71``
         (re-saving a name without its id: 400)."""
+        generation = self.store.generation
         body = await self.body(request)
         if not isinstance(body, Mapping):
             return empty(400)
@@ -515,6 +538,8 @@ class Gate:
             return gate_error(400, f"A pipeline with name {name} already exists in "
                                    f"application {app}")
         await self.timing.sleep(self.timing.save_pipeline)
+        if self._reset_since(generation, f"pipeline save {app}/{name}"):
+            return empty(200)
         cfg = copy.deepcopy(dict(body))
         cfg["id"] = str(pid) if pid else new_uuid()
         if isinstance(cfg.get("variables"), Mapping):
@@ -579,7 +604,7 @@ class Gate:
         if cfg is None:
             return gate_error(404, f"Pipeline configuration not found (id: {ident})")
         try:
-            execution = self.emu.create_execution(cfg, dict(body or {}), v2=v2)
+            execution = await self.emu.create_execution(cfg, dict(body or {}), v2=v2)
         except GateHttpError as exc:
             return exc.response
         ref = f"/pipelines/{execution.id}"
@@ -662,10 +687,13 @@ class Gate:
             return gate_error(404, f"Pipeline not found (id: {eid})")
         expression = request.query_params.get("expression", "")
         body = ex.to_json()
+        source = {"expression": expression}
+        if reaches_url(source):
+            body = copy.deepcopy(body)  # evaluated in a worker thread (off_loop)
         try:
             root = self.emu.expressions.execution_variables(body)
-            result = self.emu.expressions.evaluate({"expression": expression}, root,
-                                                   execution=body)
+            result = await off_loop(source, self.emu.expressions.evaluate, source, root,
+                                    execution=body, timing=self.timing)
         except ExpressionsUnavailable as exc:
             return self.unimplemented_response(request, str(exc))
         out: dict[str, Any] = {"result": result.value.get("expression")}
@@ -762,7 +790,7 @@ def _sorted_stages(stages: list[Stage]) -> list[Stage]:
     return [stages[o["i"]] for o in order]
 
 
-def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body: Mapping[str, Any],
+async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body: Mapping[str, Any],
                      *, v2: bool, trigger: dict[str, Any] | None = None,
                      origin: str | None = "api") -> Execution:
     templated = is_templated(cfg)
@@ -825,7 +853,7 @@ def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body: Mappi
         keep_waiting_pipelines=bool(cfg.get("keepWaitingPipelines", False)),
         pipeline=dict(pipeline), templated=templated, origin=origin)
     try:
-        emu.executor.prepare(execution)
+        await emu.executor.prepare(execution)
     except ExpressionsUnavailable as exc:
         raise GateHttpError(JSONResponse({
             "error": "Not Implemented", "status": 501,
@@ -953,6 +981,10 @@ def build_gate(emu: SpinnakerEmulator) -> ASGIApp:
                 return await fn(request)
             except GateHttpError as exc:
                 return exc.response
+            except Exception as exc:  # noqa: BLE001 - a Gate-shaped 500, not a bare one
+                log.exception("Gate handler %s failed inside the emulator",
+                              getattr(fn, "__name__", fn))
+                return gate_error(500, f"Mockyard emulator error: {type(exc).__name__}: {exc}")
         return handler
 
     G = ["GET"]

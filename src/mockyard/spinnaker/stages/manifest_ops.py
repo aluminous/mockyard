@@ -345,8 +345,8 @@ class PatchManifestStage(ManifestOperationStage):
                     url=f"{CLOUDDRIVER}/artifacts/fetch/",
                     operation="resolvePatchSourceManifest"))
             if not str(ctx.get("skipExpressionEvaluation")).lower() == "true":
-                evaluated = run.executor.evaluate_for_stage(run.execution, run.stage,
-                                                            manifests)
+                evaluated = await run.executor.evaluate_for_stage_async(
+                    run.execution, run.stage, manifests)
                 manifests = evaluated.value
                 run.executor.merge_summary(run.stage, evaluated.summary)
         else:

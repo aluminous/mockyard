@@ -317,12 +317,6 @@ class RecordingDeployer:
             store[(str(obj.get("kind")), str(meta.get("namespace") or ""),
                    str(meta.get("name")))] = copy.deepcopy(obj)
 
-    def reset(self) -> None:
-        self.objects.clear()
-        self.applied_log.clear()
-        self.deleted_log.clear()
-        self.patched_log.clear()
-
 
 # ------------------------------------------------------------------------------ kubectl
 

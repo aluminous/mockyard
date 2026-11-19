@@ -28,6 +28,7 @@ import json
 import logging
 import random
 import time
+from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -41,6 +42,9 @@ from mockyard.spinnaker.timing import Timing
 
 log = logging.getLogger(__name__)
 USER_AGENT = "okhttp/3.14.9"
+EVENTS_KEPT = 5000
+"""Emitted events kept for ``GET /__spinnaker/echo`` (the most recent; each holds a copy of
+the execution)."""
 
 
 @dataclass
@@ -127,25 +131,43 @@ class EchoPublisher:
         self.inflight: set[asyncio.Task[None]] = set()
         self.deliveries: list[dict[str, Any]] = []
         """Every attempt (also reported as ``spinnaker/echo/<n>-<type>`` entities)."""
-        self.events: list[EchoEvent] = []
+        self.events: deque[EchoEvent] = deque(maxlen=EVENTS_KEPT)
         self.pending = 0
+        self._serving: list[EchoEndpoint] = []
+        """The endpoints the workers were started for."""
+        self._retired: list[asyncio.Task[None]] = []
+        """Workers of a previous endpoint list, finishing what was queued for them."""
 
     def start(self) -> None:
         if self.workers:
             return
-        for endpoint in self.config.endpoints:
+        self._serving = list(self.config.endpoints)
+        for endpoint in self._serving:
             q: asyncio.Queue[EchoEvent | None] = asyncio.Queue()
             self.queues.append(q)
             self.workers.append(asyncio.create_task(self._worker(endpoint, q)))
 
+    def _follow_config(self) -> None:
+        """A config reload changed the endpoint list: the old workers deliver what is
+        already queued for them and end; new events go to new workers (assumed)."""
+        if not self.workers or self._serving == list(self.config.endpoints):
+            return
+        for q in self.queues:
+            q.put_nowait(None)
+        self._retired = [t for t in self._retired if not t.done()] + self.workers
+        self.workers, self.queues = [], []
+        self.start()
+
     async def stop(self) -> None:
-        for task in self.workers + list(self.inflight):
+        tasks = self.workers + self._retired + list(self.inflight)
+        for task in tasks:
             task.cancel()
-        for task in self.workers + list(self.inflight):
+        for task in tasks:
             with contextlib.suppress(asyncio.CancelledError, Exception):
                 await task
         self.workers.clear()
         self.queues.clear()
+        self._retired.clear()
         self.inflight.clear()
 
     async def reset(self) -> None:
@@ -162,6 +184,7 @@ class EchoPublisher:
         self.events.append(event)
         if not self.config.endpoints:
             return
+        self._follow_config()
         if not self.workers:
             self.start()
         self.pending += len(self.config.endpoints)

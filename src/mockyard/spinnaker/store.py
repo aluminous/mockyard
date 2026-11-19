@@ -73,6 +73,9 @@ class SpinnakerStore:
         self._flush_handle: asyncio.TimerHandle | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self.coalesce = 0.02
+        self.generation = 0
+        """Bumped by :meth:`clear` (a reset): a request that waited across it drops its
+        write (it belongs to the old epoch)."""
 
     # ------------------------------------------------------------------ applications
 
@@ -285,6 +288,7 @@ class SpinnakerStore:
 
     def clear(self) -> None:
         with self.lock:
+            self.generation += 1
             self.applications.clear()
             self.templates.clear()
             self.pipelines.clear()

@@ -34,10 +34,16 @@ import asyncio
 import contextlib
 import copy
 import logging
-from collections.abc import Awaitable, Callable, Coroutine, Mapping
+from collections.abc import Awaitable, Coroutine, Mapping
 from typing import Any, Protocol
 
-from mockyard.spinnaker.expressions import Evaluated, Expressions, ExpressionsUnavailable
+from mockyard.spinnaker.expressions import (
+    Evaluated,
+    Expressions,
+    ExpressionsUnavailable,
+    off_loop,
+    reaches_url,
+)
 from mockyard.spinnaker.model import (
     CANCELED,
     COMPLETED,
@@ -168,6 +174,27 @@ class Executor:
         return self.expressions.evaluate(obj, root, execution=execution.to_json(),
                                          stage=stage.to_json(), skip=_skip)
 
+    def _root_copy(self, execution: Execution, stage: Stage) -> Mapping[str, Any]:
+        """:meth:`root_variables` over deep copies (for a pass in a worker thread: it never
+        shares a map with the loop)."""
+        body = copy.deepcopy(execution.to_json())
+        body["trigger"] = copy.deepcopy(execution.trigger)
+        params = copy.deepcopy(execution.trigger.get("parameters") or {})
+        return self.expressions.stage_variables(body, copy.deepcopy(stage.to_json()),
+                                                parameters=params)
+
+    async def evaluate_for_stage_async(self, execution: Execution, stage: Stage,
+                                       obj: Any) -> Evaluated:
+        """:meth:`evaluate_for_stage`, in a worker thread when ``obj`` can reach a
+        ``#fromUrl``-family function (:func:`expressions.off_loop`); inline otherwise."""
+        if not reaches_url(obj):
+            return self.evaluate_for_stage(execution, stage, obj)
+        root = self._root_copy(execution, stage)
+        return await off_loop(obj, self.expressions.evaluate, copy.deepcopy(obj), root,
+                              execution=copy.deepcopy(execution.to_json()),
+                              stage=copy.deepcopy(stage.to_json()), skip=_skip,
+                              timing=self.timing)
+
     def merge_summary(self, stage: Stage, summary: Mapping[str, Any], *,
                       replace: bool = False) -> None:
         """Store a pass's summary: ``replace`` (a whole-context pass: the last pass's summary
@@ -199,14 +226,14 @@ class Executor:
                                             "errors": errors}}
         stage.context = jmap(ctx, deep=False)
 
-    def _evaluate_stage(self, execution: Execution, stage: Stage) -> None:
+    async def _evaluate_stage(self, execution: Execution, stage: Stage) -> None:
         """One whole-context pass (Orca: stage start, task run, task completion). Resolved
         values stay resolved; the stored summary is the last pass's."""
         source = {k: v for k, v in stage.context.items() if k not in NO_EVAL_KEYS}
         prior = stage.context.get("expressionEvaluationSummary")
         if not prior and not any("${" in str(v) for v in source.values()):
             return
-        evaluated = self.evaluate_for_stage(execution, stage, source)
+        evaluated = await self.evaluate_for_stage_async(execution, stage, source)
         value = evaluated.value if isinstance(evaluated.value, Mapping) else source
         merged = dict(stage.context)
         merged.update(value)
@@ -215,8 +242,14 @@ class Executor:
 
     # ---------------------------------------------------------------- creation
 
-    def prepare(self, execution: Execution) -> None:
-        """The creation-time pass over the whole stage list (execution still null)."""
+    async def prepare(self, execution: Execution) -> None:
+        """The creation-time pass over the whole stage list (execution still null); in a
+        worker thread when a stage can reach a ``#fromUrl``-family function (the execution
+        is not started yet: nothing else touches it meanwhile)."""
+        await off_loop([s.context for s in execution.stages], self._prepare, execution,
+                       timing=self.timing)
+
+    def _prepare(self, execution: Execution) -> None:
         trigger = copy.deepcopy(execution.trigger)
         root = self.expressions.creation_variables(trigger, trigger.get("parameters") or {})
         for stage in execution.stages:
@@ -332,6 +365,36 @@ class Executor:
             self.emit("pipeline:complete" if ex.status == SUCCEEDED else "pipeline:failed", ex)
 
     async def _stage(self, run: _ExecutionRun, stage: Stage, *, delay: float) -> None:
+        """One stage; an exception outside its tasks' ``run_task`` (an emulator error, e.g.
+        in a stage type's ``tasks()`` or in applying a task result) makes the stage
+        ``TERMINAL`` and fails the execution like any terminal stage (assumed)."""
+        try:
+            await self._run_stage(run, stage, delay=delay)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - reported on the stage
+            log.exception("stage %s of execution %s failed inside the emulator", stage.name,
+                          run.execution.id)
+            self._emulator_error(run, stage, exc)
+
+    def _emulator_error(self, run: _ExecutionRun, stage: Stage, exc: Exception) -> None:
+        ex = run.execution
+        if stage.status not in COMPLETED:
+            for task in stage.tasks:
+                if task.status == RUNNING:
+                    task.status = TERMINAL
+                    task.end_time = now_ms()
+            stage.status = TERMINAL
+            stage.end_time = now_ms()
+            stage.context = jmap({**stage.context, "exception": {
+                "details": {"error": "Mockyard emulator error",
+                            "errors": [f"{type(exc).__name__}: {exc}"]}}}, deep=False)
+            self.changed(ex, now=True)
+            self.emit("stage:failed", ex, stage)
+        if ex.status not in COMPLETED:
+            self._fail_execution(run, stage)
+
+    async def _run_stage(self, run: _ExecutionRun, stage: Stage, *, delay: float) -> None:
         ex = run.execution
         if delay:
             await self.timing.sleep(delay)
@@ -346,10 +409,13 @@ class Executor:
             # an evaluation pass (stored as a boolean).
             plain = isinstance(value, str) and "${" not in value
             if isinstance(value, str) and "${" in value:
-                value = self.evaluate_for_stage(ex, stage, value).value
+                value = (await self.evaluate_for_stage_async(ex, stage, value)).value
             elif isinstance(value, str) and value.strip():
-                value = self.expressions.evaluate("${" + value + "}",
-                                                  self.root_variables(ex, stage)).value
+                text = "${" + value + "}"
+                root = self._root_copy(ex, stage) if reaches_url(text) else \
+                    self.root_variables(ex, stage)
+                value = (await off_loop(text, self.expressions.evaluate, text, root,
+                                        timing=self.timing)).value
             if isinstance(value, bool) or (isinstance(value, str) and
                                            value.lower() in ("true", "false")):
                 if not plain:
@@ -374,7 +440,7 @@ class Executor:
             self.changed(ex, now=True)
             self._fail_execution(run, stage)
             return
-        self._evaluate_stage(ex, stage)
+        await self._evaluate_stage(ex, stage)
         children = self._plan_before_stages(ex, stage, stage_type)
         stage.tasks = stage_type.tasks(stage)
         self.changed(ex)
@@ -401,7 +467,7 @@ class Executor:
                 return
             task.status = RUNNING
             task.start_time = now_ms()
-            self._evaluate_stage(ex, stage)  # RunTaskHandler's pass
+            await self._evaluate_stage(ex, stage)  # RunTaskHandler's pass
             self.changed(ex)
             self.emit("task:starting", ex, stage, task)
             try:
@@ -418,7 +484,7 @@ class Executor:
                     "errors": [f"{type(exc).__name__}: {exc}"]}})
             if stage.id in run.abandoned and ex.status in COMPLETED:
                 return  # a blocked call returned after the execution ended: stays RUNNING
-            self._apply_result(stage, result)
+            await self._apply_result(stage, result)
             if result.status == SUCCEEDED:
                 task.status = SUCCEEDED
                 task.end_time = now_ms()
@@ -573,7 +639,7 @@ class Executor:
             return SUCCEEDED
         return TERMINAL
 
-    def _apply_result(self, stage: Stage, result: TaskResult) -> None:
+    async def _apply_result(self, stage: Stage, result: TaskResult) -> None:
         ctx = dict(stage.context)
         ctx.update(result.context)
         if result.exception is not None:
@@ -590,7 +656,7 @@ class Executor:
         # manifests are evaluated in the context while the outputs keep what the task wrote
         # (variants/skip-expression-evaluation); an error text quoting a failed URL
         # expression gets its own summary entry (expressions/expr-lenient-fields).
-        self._evaluate_stage(self._execution_of(stage), stage)
+        await self._evaluate_stage(self._execution_of(stage), stage)
 
     @staticmethod
     def _merge_failure_exception(stage: Stage) -> None:
@@ -681,7 +747,7 @@ class Executor:
         deprecated ``lastModifiedBy`` (insertion order until the next evaluation pass
         rebuilds the map: stages/wait/skip-remaining-wait/04). A running task sees the new
         context the next time it looks (``wait`` polls every second; a stage type may
-        override ``StageType.on_update`` to react, e.g. a future manualJudgment)."""
+        override ``StageType.on_update`` to react, as manualJudgment does)."""
         ctx = dict(stage.context)
         ctx.update(copy.deepcopy(dict(values)))
         ctx["lastModifiedBy"] = user
@@ -757,5 +823,3 @@ class Executor:
                 await asyncio.wait(mains, timeout=timeout)
         self.runs.clear()
 
-
-ResultCallback = Callable[[Execution], None]

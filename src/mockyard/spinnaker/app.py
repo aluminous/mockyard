@@ -179,7 +179,8 @@ class SpinnakerEmulator:
         if clock is not None:
             self.config.timing.clock = clock
         self._explicit_deployer = deployer
-        self.deployer: Deployer = deployer or self._make_deployer()
+        self._deployer_key = self._deployer_choice(self.config)
+        self.deployer: Deployer = deployer or self._make_deployer(self.config)
         self.http_transport = http_transport
         self.store = SpinnakerStore(sink)
         self.expressions = Expressions(pipeline_lookup=self._pipeline_id)
@@ -191,8 +192,12 @@ class SpinnakerEmulator:
         self.executor = Executor(self.store, self.registry, self.config.timing,
                                  self.expressions, self.services, self.echo)
         self._client: httpx.AsyncClient | None = None
+        self.background: set[asyncio.Task[Any]] = set()
+        """Gate's background work (application tasks finishing): a reset cancels it."""
         self._loop: asyncio.AbstractEventLoop | None = None
         self._started = False
+        self._start_lock: asyncio.Lock | None = None
+        """Concurrent first requests start the emulator once (as the GHES emulator does)."""
         self.config_registry: ConfigRegistry | None = None
         if self.config_dir is not None and config is None:
             self.config_registry = ConfigRegistry(self.config_dir, sink, "spinnaker")
@@ -220,43 +225,71 @@ class SpinnakerEmulator:
                 follow_redirects=False, trust_env=False)
         return self._client
 
-    def _make_deployer(self) -> Deployer:
-        accounts = self.config.accounts
+    @staticmethod
+    def _deployer_choice(config: SpinnakerConfig) -> tuple[str, float | None]:
+        """The deployer kind and its settings (a reload keeps a deployer whose key is
+        unchanged, with what it recorded)."""
+        accounts = config.accounts
         choice = accounts.deployer
         if choice is None:
             choice = "kubectl" if any(a.kubeconfig for a in accounts.kubernetes) else "recording"
         if choice == "kubectl":
-            return KubectlDeployer(timeout=self.config.timing.kubectl_timeout)
+            return choice, config.timing.kubectl_timeout
+        return "recording", None
+
+    def _make_deployer(self, config: SpinnakerConfig) -> Deployer:
+        choice, timeout = self._deployer_choice(config)
+        if choice == "kubectl":
+            return KubectlDeployer(timeout=timeout or config.timing.kubectl_timeout)
         return RecordingDeployer()
 
     def _load_plugins(self) -> None:
-        self.registry = builtin_registry()
-        self.plugins = load_plugins(self.config.plugin_dir, self.registry)
+        registry = builtin_registry()
+        self.plugins = load_plugins(self.config.plugin_dir, registry)
+        self.registry = registry
         if hasattr(self, "executor"):
-            self.executor.registry = self.registry
+            self.executor.registry = registry
 
     def _pipeline_id(self, application: str, name: str) -> str | None:
         cfg = self.store.find_pipeline(application, name, by_id=False)
         return str(cfg["id"]) if cfg else None
 
+    def track(self, task: asyncio.Task[Any]) -> None:
+        self.background.add(task)
+        task.add_done_callback(self.background.discard)
+
+    async def _cancel_background(self) -> None:
+        tasks = list(self.background)
+        for task in tasks:
+            task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+
     def now(self) -> float:
         """Emulated seconds (the timing's clock)."""
         return self.config.timing.now()
 
-    def create_execution(self, cfg: Mapping[str, Any], body: Mapping[str, Any], *,
+    async def create_execution(self, cfg: Mapping[str, Any], body: Mapping[str, Any], *,
                          v2: bool = False, trigger: dict[str, Any] | None = None,
                          origin: str | None = "api") -> Execution:
         """Plan (templated), check, build and start an execution (Gate's trigger, or a
         ``pipeline`` stage passing the complete ``trigger``)."""
         from mockyard.spinnaker.gate import create_execution
 
-        return create_execution(self, cfg, body, v2=v2, trigger=trigger, origin=origin)
+        return await create_execution(self, cfg, body, v2=v2, trigger=trigger, origin=origin)
 
     # ---------------------------------------------------------------- lifecycle
 
     async def start(self) -> None:
         if self._started:
             return
+        if self._start_lock is None:
+            self._start_lock = asyncio.Lock()
+        async with self._start_lock:
+            if not self._started:
+                await self._start()
+
+    async def _start(self) -> None:
         self._loop = asyncio.get_running_loop()
         self.store.bind_loop(self._loop)
         if self.config_registry is not None:
@@ -274,6 +307,7 @@ class SpinnakerEmulator:
 
     async def stop(self) -> None:
         await self.executor.cancel_all()
+        await self._cancel_background()
         await self.echo.stop()
         stop_clock = getattr(self.config.timing.clock, "stop", None)
         if stop_clock is not None:
@@ -312,6 +346,7 @@ class SpinnakerEmulator:
         """Reset protocol step 1: cancel executions, delete what was applied, re-seed."""
         await self.start()
         await self.executor.cancel_all()
+        await self._cancel_background()
         await self.echo.reset()
         deleted, errors = await self.delete_applied()
         self.store.clear()
@@ -391,7 +426,10 @@ class SpinnakerEmulator:
         return await asyncio.to_thread(self.config_registry.reconcile)
 
     def _load_section(self, path: Path) -> dict[str, Any]:
-        """Config loader (worker thread): reload everything under ``config/spinnaker/``."""
+        """Config loader (worker thread): reload everything under ``config/spinnaker/``, all or
+        nothing: the new config, plugins and deployer are built first and swapped in together
+        only when all of them loaded (a rejected reload leaves the previous state in effect).
+        Echo follows a changed endpoint list with its next event."""
         new = SpinnakerConfig.load(self.config_dir)
         if self._scale_override is not None:
             new.timing.scale = self._scale_override
@@ -399,13 +437,19 @@ class SpinnakerEmulator:
             new.timing.clock = self._clock_override
         if self._io_override is not None:
             new.timing.io_timeout = self._io_override
+        registry = builtin_registry()
+        plugins = load_plugins(new.plugin_dir, registry)
+        deployer, key = self.deployer, self._deployer_choice(new)
+        if self._explicit_deployer is None and key != self._deployer_key:
+            deployer = self._make_deployer(new)
+        # the swap (plain assignments, nothing above can fail any more)
         self.config = new
-        if self._explicit_deployer is None:
-            self.deployer = self._make_deployer()
+        self.registry = self.executor.registry = registry
+        self.plugins = plugins
+        self.deployer, self._deployer_key = deployer, key
         self.echo.config = new.echo
         self.echo.timing = new.timing
         self.executor.timing = new.timing
-        self._load_plugins()
         if self._started and self._loop is not None:
             self._loop.call_soon_threadsafe(self.seed)
         return {"accounts": [a.name for a in new.accounts.kubernetes],

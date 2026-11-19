@@ -160,12 +160,11 @@ class EchoConfig:
     order: str = "emitted"
     """``emitted`` (deterministic) or ``shuffled`` (seeded, bounded reordering)."""
     seed: int = 0
-    timeout: float = 10.0
 
     @classmethod
     def load(cls, path: Path) -> EchoConfig:
         data = _yaml(path)
-        _check_keys(str(path), data, {"endpoints", "order", "seed", "timeout"})
+        _check_keys(str(path), data, {"endpoints", "order", "seed"})
         eps = []
         for i, raw in enumerate(data.get("endpoints") or []):
             where = f"{path}: endpoints[{i}]"
@@ -184,7 +183,7 @@ class EchoConfig:
         order = str(data.get("order", "emitted"))
         if order not in ("emitted", "shuffled"):
             raise ConfigError(f"{path}: order must be emitted or shuffled")
-        return cls(eps, order, int(data.get("seed", 0)), float(data.get("timeout", 10.0)))
+        return cls(eps, order, int(data.get("seed", 0)))
 
 
 # ------------------------------------------------------------------------------------ seeds

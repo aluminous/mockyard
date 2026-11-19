@@ -11,6 +11,7 @@ outside the account's ``kinds`` in ``deployManifest`` (``RetrofitError`` 400 fro
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import time
@@ -225,8 +226,8 @@ class DeployManifestStage(StageType):
             # either way, so the deployed objects are evaluated in both cases
             # (variants/skip-expression-evaluation: stage outputs raw only with skip=true).
             if not _truthy(ctx.get("skipExpressionEvaluation")):
-                evaluated = run.executor.evaluate_for_stage(run.execution, run.stage,
-                                                            manifests)
+                evaluated = await run.executor.evaluate_for_stage_async(
+                    run.execution, run.stage, manifests)
                 manifests = evaluated.value
                 run.executor.merge_summary(run.stage, evaluated.summary)
         else:
@@ -342,6 +343,13 @@ class DeployManifestStage(StageType):
                     result = await deployer.apply(account, item.manifest)
             except DeployError as exc:
                 return self._kato_failed(kato_id, history, exc.text)
+            except asyncio.CancelledError:
+                # A reset interrupts the operation (kubectl is killed), possibly after the
+                # API server accepted the object: the ledger gets it anyway, so the reset's
+                # delete pass (which runs after the interrupted jobs ended) removes it.
+                run.services.record_applied(run.execution, run.stage, account.name, item,
+                                            created_namespace=created_ns)
+                raise
             live.append(result.live)
             run.services.record_applied(run.execution, run.stage, account.name, item,
                                         created_namespace=created_ns)

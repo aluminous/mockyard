@@ -7,7 +7,7 @@ recordings show them) and runs each task with real side effects through :class:`
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -200,9 +200,6 @@ class StageType:
         return []
 
 
-StageFactory = Callable[[], StageType]
-
-
 class StageRegistry:
     def __init__(self) -> None:
         self._types: dict[str, StageType] = {}
@@ -234,12 +231,6 @@ class StageRegistry:
 
     def types(self) -> list[str]:
         return sorted(self._types)
-
-    def copy(self) -> StageRegistry:
-        new = StageRegistry()
-        new._types = dict(self._types)
-        new._overrides = dict(self._overrides)
-        return new
 
 
 def builtin_registry() -> StageRegistry:

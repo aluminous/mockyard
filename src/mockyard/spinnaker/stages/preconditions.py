@@ -22,9 +22,11 @@ refId ``<parent><n``, running in parallel. A child's context is the parent's con
 
 from __future__ import annotations
 
+import copy
 from collections.abc import Mapping
 from typing import Any
 
+from mockyard.spinnaker.expressions import off_loop, precondition_source, reaches_url
 from mockyard.spinnaker.model import Stage, Task, jmap, now_ms
 from mockyard.spinnaker.stages import (
     StageRun,
@@ -113,7 +115,7 @@ class CheckPreconditionsStage(StageType):
         await run.sleep(TASK_SECONDS)
         ptype = run.context.get("preconditionType")
         if ptype == "expression":
-            return self._expression(run)
+            return await self._expression(run)
         if ptype == "stageStatus":
             return self._stage_status(run)
         return TaskResult.fail(exception={"details": {
@@ -121,14 +123,22 @@ class CheckPreconditionsStage(StageType):
             "errors": [f"precondition type {ptype!r} is not implemented by the emulator"]}})
 
     @staticmethod
-    def _expression(run: StageRun) -> TaskResult:
+    async def _expression(run: StageRun) -> TaskResult:
         inner = run.context.get("context")
         inner = dict(inner) if isinstance(inner, Mapping) else {}
         stored = inner.get("expression", "false")
         executor = run.executor
-        variables = executor.root_variables(run.execution, run.stage)
-        result = executor.expressions.evaluate_precondition(
-            stored, variables, execution=run.execution.to_json(), stage=run.stage.to_json())
+        source = precondition_source(stored)
+        if reaches_url(source):  # evaluated in a worker thread: deep copies only
+            variables = executor._root_copy(run.execution, run.stage)
+            execution, stage = copy.deepcopy(run.execution.to_json()), copy.deepcopy(
+                run.stage.to_json())
+        else:
+            variables = executor.root_variables(run.execution, run.stage)
+            execution, stage = run.execution.to_json(), run.stage.to_json()
+        result = await off_loop(source, executor.expressions.evaluate_precondition, stored,
+                                variables, execution=execution, stage=stage,
+                                timing=run.timing)
         text = str(result.value)
         inner["expressionResult"] = text
         context = {"context": jmap(inner, deep=False)}

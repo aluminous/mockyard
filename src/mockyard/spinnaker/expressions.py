@@ -7,15 +7,19 @@ without calling the evaluator at all.
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import re
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, TypeVar
 
 from mockyard.spinnaker import spel
 from mockyard.spinnaker.model import jmap
 from mockyard.spinnaker.spel.render import java_to_string
+
+T = TypeVar("T")
 
 
 class ExpressionsUnavailable(RuntimeError):
@@ -44,6 +48,33 @@ def has_expression(value: Any) -> bool:
     if isinstance(value, list | tuple):
         return any(has_expression(v) for v in value)
     return False
+
+
+_URL_CALL = re.compile(r"fromurl\s*\(", re.IGNORECASE)
+
+
+def reaches_url(value: Any) -> bool:
+    """Whether evaluating ``value`` can call a ``#fromUrl``-family function (a cheap check of
+    the source text: ``fromUrl(``, ``jsonFromUrl(``, ...)."""
+    if isinstance(value, str):
+        return "${" in value and _URL_CALL.search(value) is not None
+    if isinstance(value, Mapping):
+        return any(reaches_url(k) or reaches_url(v) for k, v in value.items())
+    if isinstance(value, list | tuple):
+        return any(reaches_url(v) for v in value)
+    return False
+
+
+async def off_loop(source: Any, fn: Callable[..., T], *args: Any, timing: Any = None,
+                   **kw: Any) -> T:
+    """``fn(*args, **kw)``, in a worker thread when ``source`` can reach a URL function: the
+    fetch is synchronous, and a URL served by the same process (``mockyard serve all``: the
+    GHES emulator, a mock) needs the event loop free to answer. Everything else is evaluated
+    inline, as before. ``timing`` marks the call as real I/O (emulated time stands still)."""
+    if not reaches_url(source):
+        return fn(*args, **kw)
+    with timing.io() if timing is not None else contextlib.nullcontext():
+        return await asyncio.to_thread(fn, *args, **kw)
 
 
 def _summary(result: spel.EvalResult) -> dict[str, list[dict[str, Any]]]:
