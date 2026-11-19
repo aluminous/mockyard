@@ -499,6 +499,37 @@ def test_x509_required_roles(certs: dict[str, Any]) -> None:
 
 
 @needs_openssl
+def test_serve_component_starts_the_x509_port(tmp_path: Path) -> None:
+    """``mockyard serve spinnaker``: auth.yaml in the config folder opens the API port."""
+    from mockyard.runtime.app import ControlRuntime
+    from mockyard.serve.components import ComponentContext, component_spec
+
+    root = tmp_path / "config" / "spinnaker"
+    x509.init_ca(root / "x509")
+    (root / "auth.yaml").write_text("x509: {port: 0}\nusers: [{name: bot@acme.test, "
+                                    "roles: [deployers]}]\n")
+    client_cert = x509.issue(root / "x509", "bot@acme.test", tmp_path / "out")
+    runtime = ControlRuntime.create()
+    ctx = ComponentContext(name="spinnaker", sink=runtime.sink("spinnaker"),
+                           data_dir=tmp_path / "data", config_dir=tmp_path / "config",
+                           config_poll=None)
+
+    async def scenario() -> None:
+        comp = component_spec("spinnaker").build(ctx)
+        await comp.start()
+        url = comp.emulator.config.auth and (await start_listener(comp.emulator))
+        async with httpx.AsyncClient(verify=client_cert.ssl_context()) as c:
+            user = (await c.get(f"{url}/auth/user")).json()
+        assert user["username"] == "bot@acme.test" and "deployers" in user["roles"]
+        await comp.stop()
+        with pytest.raises(httpx.ConnectError):
+            async with httpx.AsyncClient(verify=client_cert.ssl_context()) as c:
+                await c.get(f"{url}/auth/user")
+
+    asyncio.run(scenario())
+
+
+@needs_openssl
 def test_x509_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     from mockyard.spinnaker.cli import main
 
