@@ -218,6 +218,56 @@ def _deployer_scenario(y: Yard, stack: ref.Stack) -> None:
     stack.numbers.put("kubectl_deployer", findings)
 
 
+PY = "docker.io/library/python:3.12-alpine"
+
+
+def test_run_job_and_expected_artifacts_on_a_real_cluster(stack: ref.Stack) -> None:
+    """runJobManifest (kubectl create of a generateName Job, wait for it, property file from
+    the pod log) and a pipeline expected artifact bound from the trigger and swapped into a
+    Deployment's image (golden capture 3 semantics, here with the KubectlDeployer)."""
+    y = new_yard(stack, "run-job-artifacts")
+    c = y.cluster("main")
+    c.apply({"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": NS}})
+    try:
+        spin = y.spinnaker
+        spin.ensure_application(DEPLOYER_APP)
+        job = {"apiVersion": "batch/v1", "kind": "Job",
+               "metadata": {"generateName": "live-job-", "namespace": NS},
+               "spec": {"backoffLimit": 0, "template": {"spec": {
+                   "restartPolicy": "Never",
+                   "containers": [{"name": "main", "image": PY, "imagePullPolicy": "IfNotPresent",
+                                   "command": ["sh", "-c",
+                                               "echo SPINNAKER_PROPERTY_RELEASE=r-live"]}]}}}}
+        dep = config_manifests("art")[2]
+        dep["spec"]["template"]["spec"]["containers"][0]["image"] = "golden/app"
+        pipeline = deploy_pipeline("job-and-artifact", [dep])
+        pipeline["stages"][0]["requiredArtifactIds"] = ["img"]
+        pipeline["expectedArtifacts"] = [{"id": "img", "matchArtifact": {
+            "type": "docker/image", "name": "golden/app"}}]
+        pipeline["stages"].append({
+            "refId": "job", "requisiteStageRefIds": ["deploy"], "type": "runJobManifest",
+            "name": "job", "alias": "runJob", "account": "target-a",
+            "cloudProvider": "kubernetes", "source": "text", "manifest": job,
+            "application": DEPLOYER_APP, "consumeArtifactSource": "propertyFile",
+            "propertyFile": "main"})
+        spin.save_pipeline(pipeline)
+        ex = spin.trigger(DEPLOYER_APP, "job-and-artifact", artifacts=[
+            {"type": "docker/image", "name": "golden/app", "reference": PY}])
+        ex = ex.wait(timeout=300, expected_status="SUCCEEDED")
+        d = c.get("deployment", "cfg-user", namespace=NS)
+        assert d is not None
+        assert d["spec"]["template"]["spec"]["containers"][0]["image"] == PY
+        ctx = ex.stage("job")["context"]
+        assert ctx["jobStatus"]["jobState"] == "Succeeded"
+        assert ctx["propertyFileContents"] == {"release": "r-live"} and ctx["release"] == "r-live"
+        name = ctx["jobStatus"]["name"]
+        assert name.startswith("live-job-") and c.get("job", name, namespace=NS) is not None
+        y.reset()
+        assert c.get("job", name, namespace=NS) is None  # the ledger had it
+    finally:
+        c.kubectl("delete", "namespace", NS, "--ignore-not-found", "--wait=false")
+
+
 def test_no_undeclared_image_and_teardown(stack: ref.Stack) -> None:
     env = stack.env
     assert undeclared_by_cluster(env) == {k: [] for k in env.clusters}
