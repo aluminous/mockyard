@@ -3,7 +3,7 @@ backend; docs/topology.md, "Kubeconfigs for the hub")::
 
     creds = yard.credentials("shipwatch/shipwatch-clusters")
     print(creds.can_i("prod-use1", namespace="checkout"))   # kubectl auth can-i --list
-    creds.rotate()          # new token; the old one gets 401 at once; Secrets rewritten
+    creds.rotate()          # new token; the old one gets 401 within ~10 s; Secrets rewritten
     creds.files()           # host folder of <context>.token/.ca.crt/.server
 """
 
@@ -37,7 +37,7 @@ class YardCredentials:
         return (self.files() / f"{context}.token").read_text()
 
     def rotate(self) -> dict[str, Any]:
-        """A new token in every cluster of the entry: the old one stops working at once; the
+        """A new token in every cluster of the entry: the old one stops working within ~10 s; the
         hub Secrets and host files are rewritten (a pod's mounted Secret follows within the
         kubelet's sync period, about a minute)."""
         return self.env.rotate_credentials(self.ref)

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import base64
 import os
+import secrets
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,7 +27,6 @@ import yaml
 
 from mockyard.cluster.kubectl import Kubectl, namespace_manifest
 from mockyard.cluster.topology import KubeconfigSpec, RbacSpec, ServiceAccountRef
-from mockyard.core.errors import MockyardError
 from mockyard.core.naming import MANAGED_BY, MANAGED_BY_LABEL
 from mockyard.core.readiness import wait_until
 
@@ -43,8 +43,36 @@ class ClusterCredentials:
     token: str
 
 
-def token_secret_name(sa: ServiceAccountRef | None) -> str:
-    return TOKEN_SECRET if sa is None else f"{sa.name}-mockyard-token"
+TOKEN_FOR_LABEL = "mockyard.io/token-for"
+
+
+def token_secrets(kubectl: Kubectl, sa: ServiceAccountRef) -> list[str]:
+    """The token Secrets Mockyard made for `sa`, oldest first. A legacy token is a JWT of the
+    Secret's name and the account (not the Secret's uid), so a Secret re-created under the
+    same name carries the same token again: each rotation uses a new name."""
+    res = kubectl.run("get", "secret", "-n", sa.namespace, "-l",
+                      f"{TOKEN_FOR_LABEL}={sa.name}", "-o", "json", timeout=60)
+    items = (res.json() if res.stdout.strip() else {}).get("items") or []
+    items.sort(key=lambda o: (o["metadata"].get("creationTimestamp", ""),
+                              o["metadata"]["name"]))
+    return [o["metadata"]["name"] for o in items]
+
+
+def _new_token_secret(kubectl: Kubectl, sa: ServiceAccountRef) -> str:
+    name = f"{sa.name}-mockyard-token-{secrets.token_hex(3)}"[:253]
+    obj = _token_secret(sa.namespace, sa.name, name)
+    obj["metadata"]["labels"][TOKEN_FOR_LABEL] = sa.name
+    kubectl.apply([obj])
+    return name
+
+
+def _token_data(kubectl: Kubectl, ns: str, secret: str, what: str,
+                timeout: float) -> dict[str, str]:
+    def token_data() -> dict[str, str] | None:
+        data = kubectl.get_json("secret", secret, namespace=ns).get("data") or {}
+        return data if data.get("token") and data.get("ca.crt") else None
+
+    return wait_until(token_data, timeout=timeout, interval=1.0, what=what)
 
 
 def _token_secret(sa_ns: str, sa_name: str, secret: str) -> dict[str, Any]:
@@ -115,8 +143,7 @@ def service_account_manifests(
             out.append({"apiVersion": rbac_api, "kind": "RoleBinding",
                         "metadata": {"name": name, "namespace": ns, "labels": labels},
                         "roleRef": ref, "subjects": subjects})
-    out.append(_token_secret(sa.namespace, sa.name, token_secret_name(sa)))
-    return out
+    return out  # the token Secret: `issue_credentials` (a new name per token)
 
 
 def binding_name(sa: ServiceAccountRef) -> str:
@@ -127,15 +154,16 @@ def binding_name(sa: ServiceAccountRef) -> str:
 def issue_credentials(kubectl: Kubectl, node: str, *, timeout: float = 90.0,
                       sa: ServiceAccountRef | None = None,
                       rbac: RbacSpec | None = None) -> ClusterCredentials:
-    """Create the service account in one cluster and return credentials for `node`."""
+    """Create the service account in one cluster (and its token Secret, unless it has one)
+    and return credentials for `node`."""
     kubectl.apply(service_account_manifests(sa, rbac))
-    ns, secret = (SA_NAMESPACE if sa is None else sa.namespace), token_secret_name(sa)
-
-    def token_data() -> dict[str, str] | None:
-        data = kubectl.get_json("secret", secret, namespace=ns).get("data") or {}
-        return data if data.get("token") and data.get("ca.crt") else None
-
-    data = wait_until(token_data, timeout=timeout, interval=1.0, what=f"token Secret in {node}")
+    if sa is None:
+        ns, secret = SA_NAMESPACE, TOKEN_SECRET
+    else:
+        ns = sa.namespace
+        current = token_secrets(kubectl, sa)
+        secret = current[-1] if current else _new_token_secret(kubectl, sa)
+    data = _token_data(kubectl, ns, secret, f"token Secret in {node}", timeout)
     token = base64.b64decode(data["token"]).decode()
     kubectl.runner.redactor.add(token)
     return ClusterCredentials(
@@ -147,8 +175,14 @@ def read_credentials(kubectl: Kubectl, server: str,
                      sa: ServiceAccountRef | None = None) -> ClusterCredentials | None:
     """The token and CA of the service account `issue_credentials` created (read only), with
     `server`; None while wiring has not created them."""
-    ns = SA_NAMESPACE if sa is None else sa.namespace
-    secret = kubectl.get_optional("secret", token_secret_name(sa), namespace=ns)
+    if sa is None:
+        ns, name = SA_NAMESPACE, TOKEN_SECRET
+    else:
+        current = token_secrets(kubectl, sa)
+        if not current:
+            return None
+        ns, name = sa.namespace, current[-1]
+    secret = kubectl.get_optional("secret", name, namespace=ns)
     data = (secret or {}).get("data") or {}
     if not data.get("token") or not data.get("ca.crt"):
         return None
@@ -159,22 +193,28 @@ def read_credentials(kubectl: Kubectl, server: str,
 
 def rotate_credentials(kubectl: Kubectl, node: str, sa: ServiceAccountRef,
                        rbac: RbacSpec | None, *, timeout: float = 90.0) -> ClusterCredentials:
-    """A new token for `sa`: its token Secret is deleted (the API server stops accepting the
-    old token at once: legacy service-account tokens are looked up on every request) and
-    created again; returns the new credentials."""
-    old = read_credentials(kubectl, "", sa)
-    revoke_token(kubectl, sa)
-    cred = issue_credentials(kubectl, node, timeout=timeout, sa=sa, rbac=rbac)
-    if old is not None and cred.token == old.token:
-        raise MockyardError(f"rotating the token of {sa.namespace}/{sa.name} in {node}: the "
-                            "new token Secret carries the old token")
-    return cred
+    """A new token for `sa`: a token Secret under a new name, then the old ones are deleted
+    (the API server stops accepting their tokens within its 10 s token cache: they are
+    looked up on every request); returns the new credentials."""
+    kubectl.apply(service_account_manifests(sa, rbac))
+    old = token_secrets(kubectl, sa)
+    name = _new_token_secret(kubectl, sa)
+    data = _token_data(kubectl, sa.namespace, name, f"new token Secret in {node}", timeout)
+    for gone in old:
+        kubectl.run("delete", "secret", gone, "-n", sa.namespace, "--ignore-not-found",
+                    "--wait=true", timeout=60)
+    token = base64.b64decode(data["token"]).decode()
+    kubectl.runner.redactor.add(token)
+    return ClusterCredentials(server=f"https://{node}:{API_PORT}", ca_data=data["ca.crt"],
+                              token=token)
 
 
 def revoke_token(kubectl: Kubectl, sa: ServiceAccountRef) -> None:
-    """Delete `sa`'s token Secret: its token stops working (until the next `wire`)."""
-    kubectl.run("delete", "secret", token_secret_name(sa), "-n", sa.namespace,
-                "--ignore-not-found", "--wait=true", timeout=60)
+    """Delete `sa`'s token Secrets: the token stops working; the next `wire` (or rotation)
+    makes a new one, under a new name."""
+    for name in token_secrets(kubectl, sa):
+        kubectl.run("delete", "secret", name, "-n", sa.namespace, "--ignore-not-found",
+                    "--wait=true", timeout=60)
 
 
 def missing_role(kubectl: Kubectl, rbac: RbacSpec | None) -> str | None:

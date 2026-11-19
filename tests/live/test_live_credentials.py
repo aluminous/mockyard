@@ -6,7 +6,8 @@ Per cluster: a PVC binds and a pod writes to it (Kind's storage helper, whose la
 node-image prune keeps). Per target, with the token, CA and server files: the allowed verb
 works from the hub (files Secret mounted in a pod) and from this machine (host files); other
 verbs and namespaces are 403; `can-i` lists the rule; the role your manifests define is bound;
-rotation makes the old token 401 and the rewritten files work.
+rotation makes the old token 401 (within the API server's 10 s token cache) and the
+rewritten files work.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ import base64
 import json
 import os
 import ssl
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
@@ -24,6 +26,7 @@ import pytest
 from live_support import EXAMPLES, PY_IMAGE, REPO, leftovers, pvc_write_read, run_pod
 
 from mockyard.cluster import Environment
+from mockyard.core.readiness import wait_until
 
 pytestmark = [pytest.mark.live, pytest.mark.timeout(1200)]
 NAME = os.environ.get("MOCKYARD_CREDS_ENV", "creds-lp")
@@ -117,13 +120,18 @@ def test_rotation_invalidates_the_old_token(env: Environment) -> None:
     for ctx in CONTEXTS:
         new = (folder / f"{ctx}.token").read_text()
         assert new != old[ctx]
-        assert call(folder, ctx, "/api/v1/namespaces/demo/configmaps", token=old[ctx]) == 401
+        t0 = time.monotonic()  # the API server caches a token's authentication for 10 s
+        wait_until(lambda c=ctx: call(folder, c, "/api/v1/namespaces/demo/configmaps",
+                                      token=old[c]) == 401 or None, timeout=40, interval=1,
+                   what=f"old token rejected in {ctx}")
+        print(f"\n{ctx}: old token rejected {time.monotonic() - t0:.1f}s after rotation")
         assert call(folder, ctx, "/api/v1/namespaces/demo/configmaps") == 200
     secret = env.hub.kubectl.get_json("secret", "reader-clusters", namespace="tool")
     assert base64.b64decode(secret["data"]["prod-a.token"]).decode() == \
         (folder / "prod-a.token").read_text()
     env.rotate_credentials(READER, revoke=True)
-    assert call(folder, "prod-b", "/api/v1/namespaces/demo/configmaps") == 401
+    wait_until(lambda: call(folder, "prod-b", "/api/v1/namespaces/demo/configmaps") == 401
+               or None, timeout=40, interval=1, what="revoked token rejected")
     env.wire()  # wire issues a token again
     folder = env.host_credential_files(READER)
     assert call(folder, "prod-b", "/api/v1/namespaces/demo/configmaps") == 200

@@ -669,7 +669,7 @@ kubeconfigs:
 
 | Key | Meaning |
 |---|---|
-| `service_account` | `{namespace, name}`: created by Mockyard (with its namespace) in each cluster the entry's contexts name, with a token Secret `<namespace>/<name>-mockyard-token`. Without it the entry is cluster-admin as above (no change for existing topologies). |
+| `service_account` | `{namespace, name}`: created by Mockyard (with its namespace) in each cluster the entry's contexts name, with a token Secret `<namespace>/<name>-mockyard-token-<random>` (label `mockyard.io/token-for: <name>`). Without it the entry is cluster-admin as above (no change for existing topologies). |
 | `rbac.rules` | Inline rules: ClusterRole `mockyard:<sa namespace>:<sa name>`. |
 | `rbac.role` | `{kind: ClusterRole \| Role, name}`: a role **your** manifests define (the tool's own RBAC, in `target_setup` or `hub_setup`). A `Role` needs `namespaces`. Give `rules` or `role`, not both. |
 | `rbac.namespaces` | Bind with a RoleBinding `mockyard:<sa namespace>:<sa name>` in each (Mockyard creates the namespaces); without it, one ClusterRoleBinding of that name. |
@@ -695,13 +695,16 @@ admin kubeconfig as `--as=system:serviceaccount:<namespace>:<name>`: the first t
 after a 403. In tests: `yard.credentials("<ns>/<secret>").can_i("prod-use1", namespace="checkout")`.
 
 **Rotation and revocation.** `mockyard kubeconfig --secret <ns>/<secret> --rotate` (in tests
-`yard.credentials(...).rotate()`) deletes the token Secret in each of the entry's clusters and
-creates it again: the API server rejects the old token at once (401: legacy service-account
-tokens are looked up on every request), and the kubeconfig and `files` Secrets of every entry
+`yard.credentials(...).rotate()`) creates a token Secret under a new name in each of the
+entry's clusters and deletes the old one (a legacy token is a signed JWT of the Secret's name
+and the account, so a Secret re-created under the same name would carry the same token). The
+API server then rejects the old token (401) within about 10 s (it caches a token's
+authentication for 10 s; measured 6 s), and the kubeconfig and `files` Secrets of every entry
 using that account, and the host files written for them, are rewritten with the new one. A pod
 that mounts the Secret sees the new files after the kubelet's next sync (up to about a minute;
 a tool that re-reads its token file picks it up without a restart). `--revoke`
-(`.revoke()`) only deletes the token: calls get 401 until `--rotate` or the next `wire`.
+(`.revoke()`) only deletes the token: calls get 401 (after the same cache delay) until
+`--rotate` or the next `wire`, which makes a new one.
 Mockyard's own cluster-admin account is shared with the emulators and is never rotated.
 
 **Kubernetes versions.** The tokens are `kubernetes.io/service-account-token` Secrets, which

@@ -178,7 +178,7 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
     def rotate_credentials(self, ref: str | None = None, *,
                            revoke: bool = False) -> dict[str, object]:
         """A new token for a `kubeconfigs` entry's service account in each of its clusters:
-        the old one stops working at once; the hub Secrets of every entry using that account
+        the old one stops working within ~10 s; the hub Secrets of every entry using that account
         and the host files written for them are rewritten. `revoke`: only delete the token
         (calls get 401 until the next rotation or `wire`); nothing is rewritten."""
         from mockyard.cluster.kubeconfig import revoke_token, rotate_credentials

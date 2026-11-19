@@ -56,6 +56,49 @@ def _tokens(runner: FakeRunner, secret: str, value: str) -> None:
               stdout={"data": {"token": base64.b64encode(value.encode()).decode(), "ca.crt": CA}})
 
 
+class FakeTokens:
+    """Token Secrets of service accounts per cluster (by kubeconfig): created by apply (token
+    `<sa>-<n>`, n counting per cluster), listed by label, read, deleted."""
+
+    def __init__(self, runner: FakeRunner) -> None:
+        self.secrets: dict[str, dict[str, str]] = {}  # kubeconfig -> {secret: token}
+        self.made: dict[str, int] = {}
+        runner.on("apply", fn=self.apply)
+        runner.on("get", "secret", fn=lambda a, i: (self.list if "-l" in a else self.get)(a, i))
+        runner.on("delete", "secret", fn=self.delete)
+
+    @staticmethod
+    def kc(argv: tuple[str, ...]) -> str:
+        return argv[argv.index("--kubeconfig") + 1]
+
+    def apply(self, argv: tuple[str, ...], i: str | None) -> tuple[int, str, str]:
+        doc = json.loads(i or "{}")
+        for o in doc.get("items") or [doc]:
+            sa = ((o.get("metadata") or {}).get("labels") or {}).get("mockyard.io/token-for")
+            if o.get("kind") == "Secret" and sa:
+                k = self.kc(argv)
+                self.made[k] = self.made.get(k, 0) + 1
+                self.secrets.setdefault(k, {})[o["metadata"]["name"]] = f"{sa}-{self.made[k]}"
+        return 0, "", ""
+
+    def list(self, argv: tuple[str, ...], i: str | None) -> tuple[int, str, str]:
+        names = list(self.secrets.get(self.kc(argv), {}))
+        return 0, json.dumps({"items": [{"metadata": {"name": n, "creationTimestamp": f"{j}"}}
+                                        for j, n in enumerate(names)]}), ""
+
+    def get(self, argv: tuple[str, ...], i: str | None) -> tuple[int, str, str]:
+        name = argv[argv.index("secret") + 1]
+        token = self.secrets.get(self.kc(argv), {}).get(name)
+        if token is None:
+            return 0, "", ""
+        return 0, json.dumps({"data": {"token": base64.b64encode(token.encode()).decode(),
+                                       "ca.crt": CA}}), ""
+
+    def delete(self, argv: tuple[str, ...], i: str | None) -> tuple[int, str, str]:
+        self.secrets.get(self.kc(argv), {}).pop(argv[argv.index("secret") + 1], None)
+        return 0, "", ""
+
+
 def _applied(runner: FakeRunner) -> list[dict]:
     return [o for a, i in runner.calls if "apply" in a and i
             for o in (json.loads(i).get("items") or [json.loads(i)])]
@@ -105,15 +148,12 @@ def test_inline_rules_in_namespaces() -> None:
     assert [(o["kind"], o["metadata"].get("namespace"), o["metadata"]["name"]) for o in objs] == [
         ("Namespace", None, "reader"), ("ServiceAccount", "reader", "reader"),
         ("ClusterRole", None, "mockyard:reader:reader"), ("Namespace", None, "demo"),
-        ("RoleBinding", "demo", "mockyard:reader:reader"), ("Secret", "reader",
-                                                            "reader-mockyard-token")]
+        ("RoleBinding", "demo", "mockyard:reader:reader")]
     assert objs[2]["rules"] == rules
     assert objs[4]["roleRef"] == {"apiGroup": "rbac.authorization.k8s.io",
                                   "kind": "ClusterRole", "name": "mockyard:reader:reader"}
     assert objs[4]["subjects"] == [{"kind": "ServiceAccount", "name": "reader",
                                     "namespace": "reader"}]
-    assert objs[5]["metadata"]["annotations"] == {
-        "kubernetes.io/service-account.name": "reader"}
 
 
 def test_user_role_is_bound_cluster_wide_without_namespaces() -> None:
@@ -122,16 +162,16 @@ def test_user_role_is_bound_cluster_wide_without_namespaces() -> None:
     crb = next(o for o in objs if o["kind"] == "ClusterRoleBinding")
     assert crb["roleRef"]["name"] == "promoter-rollouts"
     assert not any(o["kind"] == "ClusterRole" for o in objs)
-    # No rbac: the service account and token only (your manifests bind it).
-    assert [o["kind"] for o in service_account_manifests(sa)] == [
-        "Namespace", "ServiceAccount", "Secret"]
+    # No rbac: the service account only (your manifests bind it); its token Secret is made
+    # by issue_credentials.
+    assert [o["kind"] for o in service_account_manifests(sa)] == ["Namespace", "ServiceAccount"]
 
 
 # -- wiring ------------------------------------------------------------------------------------
 def test_wire_writes_kubeconfig_and_files_with_the_service_account_token(tmp_path: Path) -> None:
     runner = FakeRunner()
+    tokens = FakeTokens(runner)
     _tokens(runner, "mockyard-hub-token", "admin-token")
-    _tokens(runner, "reader-mockyard-token", "reader-token")
     env = _env(tmp_path, runner)
     from mockyard.cluster.wiring import WiringReport
 
@@ -143,13 +183,13 @@ def test_wire_writes_kubeconfig_and_files_with_the_service_account_token(tmp_pat
     admin = yaml.safe_load(base64.b64decode(secrets["admin-kubeconfig"]["data"]["config"]))
     assert {u["user"]["token"] for u in admin["users"]} == {"admin-token"}
     reader = yaml.safe_load(base64.b64decode(secrets["reader-kubeconfig"]["data"]["config"]))
-    assert {u["user"]["token"] for u in reader["users"]} == {"reader-token"}
+    assert {u["user"]["token"] for u in reader["users"]} == {"reader-1"}
     files = {k: base64.b64decode(v) for k, v in secrets["reader-clusters"]["data"].items()}
     assert files == {
         "prod-a.ca.crt": CA_PEM, "prod-a.server": b"https://my-creds-target-a-control-plane:6443",
-        "prod-a.token": b"reader-token",
+        "prod-a.token": b"reader-1",
         "prod-b.ca.crt": CA_PEM, "prod-b.server": b"https://my-creds-target-b-control-plane:6443",
-        "prod-b.token": b"reader-token"}
+        "prod-b.token": b"reader-1"}
     # The service account, its namespace and binding exist in both of its clusters, before
     # any user manifest: nothing waits for target_setup.
     for key in ("target-a", "target-b"):
@@ -158,7 +198,10 @@ def test_wire_writes_kubeconfig_and_files_with_the_service_account_token(tmp_pat
                 for o in json.loads(i).get("items", [])]
         assert ("ServiceAccount", "reader") in {(o["kind"], o["metadata"]["name"]) for o in objs}
     hub = str(env.hub.kubeconfig)
-    assert not any(hub in a and "reader-mockyard-token" in a for a, _ in runner.calls)
+    assert not any(hub in a and "token-for=reader" in a for a, _ in runner.calls)
+    # A second wire keeps the token (no new Secret).
+    env._wire_kubeconfigs()
+    assert all(len(v) == 1 for v in tokens.secrets.values()) and set(tokens.made.values()) == {1}
 
 
 def test_missing_user_role_fails_naming_the_entry(tmp_path: Path) -> None:
@@ -191,23 +234,15 @@ def _running(env: Environment, runner: FakeRunner) -> None:
 
 def test_host_files_and_rotation(tmp_path: Path) -> None:
     runner = FakeRunner()
-    rotated: set[str] = set()  # kubeconfig paths (one per cluster) whose token was deleted
-
-    def kc(argv: tuple[str, ...]) -> str:
-        return argv[argv.index("--kubeconfig") + 1]
-
-    runner.on("get", "secret", "reader-mockyard-token", fn=lambda a, i: (0, json.dumps(
-        {"data": {"token": base64.b64encode(b"new" if kc(a) in rotated else b"old").decode(),
-                  "ca.crt": CA}}), ""))
-    runner.on("delete", "secret", "reader-mockyard-token",
-              fn=lambda a, i: (rotated.add(kc(a)) or 0, "", ""))
+    tokens = FakeTokens(runner)
     _tokens(runner, "mockyard-hub-token", "admin-token")
     env = _env(tmp_path, runner)
     _running(env, runner)
+    env._wire_kubeconfigs()  # the first tokens
     folder = env.host_credential_files("app/reader-clusters")
     assert folder == env.layout.kubeconfig_dir / "app.reader-clusters"
     assert folder.stat().st_mode & 0o777 == 0o700
-    assert (folder / "prod-a.token").read_text() == "old"
+    assert (folder / "prod-a.token").read_text() == "reader-1"
     assert (folder / "prod-b.server").read_text() == "https://127.0.0.1:41002"
     assert (folder / "prod-a.token").stat().st_mode & 0o777 == 0o600
     host_kc = env.host_kubeconfig("app/reader-kubeconfig")
@@ -215,10 +250,14 @@ def test_host_files_and_rotation(tmp_path: Path) -> None:
     res = env.rotate_credentials("app/reader-kubeconfig")
     assert res["rotated"] == ["target-a", "target-b"]
     assert sorted(res["host_files"]) == sorted([str(host_kc), str(folder)])
-    assert (folder / "prod-a.token").read_text() == "new"
-    assert "token: new" in host_kc.read_text()
-    deletes = runner.commands("delete", "secret", "reader-mockyard-token", "-n", "reader")
-    assert len(deletes) == 2
+    assert (folder / "prod-a.token").read_text() == "reader-2"
+    assert "token: reader-2" in host_kc.read_text()
+    # A new Secret name per token (a re-created name would carry the same token), the old
+    # one deleted in both clusters.
+    assert [len(v) for v in tokens.secrets.values()] == [1, 1]
+    assert len(runner.commands("delete", "secret", "-n", "reader")) == 2
+    env.rotate_credentials("app/reader-kubeconfig", revoke=True)
+    assert [len(v) for v in tokens.secrets.values()] == [0, 0]
     with pytest.raises(MockyardError, match="cluster-admin account"):
         env.rotate_credentials("app/admin-kubeconfig")
 
