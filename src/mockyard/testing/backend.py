@@ -42,6 +42,8 @@ class Endpoints:
     clusters: dict[str, Any] = field(default_factory=dict)
     """Cluster backend: name -> handle (kubeconfig path, contexts); empty locally."""
     info: dict[str, Any] = field(default_factory=dict)
+    environment: Any = None
+    """Cluster backend: the ``mockyard.cluster.Environment`` (``yard.credentials``)."""
     close: Callable[[], None] | None = None
     """Called on session end (port-forwards, temp files); the backend's ``stop`` calls it."""
 
@@ -318,6 +320,20 @@ def check_takeovers(takeovers: list[Any], *, offline: bool = False,
     return takeovers
 
 
+def check_app_service(kubectl: Any, spec: Any) -> None:
+    """Fail at once when the `app:` Service exists without `app.port` (a port-forward to it
+    would fail only after the health wait: `does not have a service port`)."""
+    svc = kubectl.get_optional("service", spec.service, namespace=spec.namespace)
+    if svc is None:
+        return  # still being created: the health wait reports it
+    ports = [p.get("port") for p in (svc.get("spec") or {}).get("ports") or []]
+    if spec.port not in ports:
+        raise BackendError(
+            f"app.port {spec.port}: Service {spec.namespace}/{spec.service} has no port "
+            f"{spec.port} (its ports: {', '.join(map(str, ports)) or 'none'}); set `app.port` "
+            "in the topology to one of them")
+
+
 def _start_forward(forward: PortForward) -> None:
     try:
         forward.start()
@@ -420,6 +436,7 @@ class ClusterBackend:
         ep.state_dir = env.layout.share_state
         ep.workspace = env.workspace
         ep.clusters = dict(env.clusters)
+        ep.environment = env
         egress = env.topology.egress
         ep.info = {**ep.info, "environment": env.name, "created": self.created,
                    "dev_takeovers": [tk.to_dict() for tk in takeovers],
@@ -472,6 +489,7 @@ class ClusterBackend:
         """A supervised forward to the application under test (topology ``app:``), waited
         for until its health path answers; ``Endpoints.info["app"]`` (``yard.app``)."""
         spec = env.topology.app
+        check_app_service(env.hub.kubectl, spec)
         self.app_forward = PortForward(env.hub.kubeconfig, spec.namespace,
                                        f"service/{spec.service}", [spec.port],
                                        health_path=spec.health or "/",

@@ -24,8 +24,9 @@ from typing import Any
 
 import yaml
 
-from mockyard.cluster.kubectl import Kubectl
-from mockyard.cluster.topology import KubeconfigSpec
+from mockyard.cluster.kubectl import Kubectl, namespace_manifest
+from mockyard.cluster.topology import KubeconfigSpec, RbacSpec, ServiceAccountRef
+from mockyard.core.errors import MockyardError
 from mockyard.core.naming import MANAGED_BY, MANAGED_BY_LABEL
 from mockyard.core.readiness import wait_until
 
@@ -42,46 +43,96 @@ class ClusterCredentials:
     token: str
 
 
-def service_account_manifests() -> list[dict[str, Any]]:
+def token_secret_name(sa: ServiceAccountRef | None) -> str:
+    return TOKEN_SECRET if sa is None else f"{sa.name}-mockyard-token"
+
+
+def _token_secret(sa_ns: str, sa_name: str, secret: str) -> dict[str, Any]:
+    return {
+        "apiVersion": "v1",
+        "kind": "Secret",
+        "type": "kubernetes.io/service-account-token",
+        "metadata": {
+            "name": secret,
+            "namespace": sa_ns,
+            "labels": {MANAGED_BY_LABEL: MANAGED_BY},
+            "annotations": {"kubernetes.io/service-account.name": sa_name},
+        },
+    }
+
+
+def service_account_manifests(
+    sa: ServiceAccountRef | None = None, rbac: RbacSpec | None = None
+) -> list[dict[str, Any]]:
+    """The ServiceAccount, its RBAC and its token Secret in one cluster. Without `sa`:
+    Mockyard's own `kube-system/mockyard-hub`, bound to `cluster-admin`. With `sa`: its
+    namespace, the ServiceAccount and, with `rbac`, the binding (and the ClusterRole of inline
+    rules, and the namespaces bound in). A binding to a role your manifests define is valid
+    before that role exists (it grants nothing until then), so none of this waits for them."""
     labels = {MANAGED_BY_LABEL: MANAGED_BY}
-    return [
-        {
-            "apiVersion": "v1",
-            "kind": "ServiceAccount",
-            "metadata": {"name": SA_NAME, "namespace": SA_NAMESPACE, "labels": labels},
-        },
-        {
-            "apiVersion": "rbac.authorization.k8s.io/v1",
-            "kind": "ClusterRoleBinding",
-            "metadata": {"name": SA_NAME, "labels": labels},
-            "roleRef": {
-                "apiGroup": "rbac.authorization.k8s.io",
-                "kind": "ClusterRole",
-                "name": "cluster-admin",
+    if sa is None:
+        return [
+            {
+                "apiVersion": "v1",
+                "kind": "ServiceAccount",
+                "metadata": {"name": SA_NAME, "namespace": SA_NAMESPACE, "labels": labels},
             },
-            "subjects": [{"kind": "ServiceAccount", "name": SA_NAME, "namespace": SA_NAMESPACE}],
-        },
-        {
-            "apiVersion": "v1",
-            "kind": "Secret",
-            "type": "kubernetes.io/service-account-token",
-            "metadata": {
-                "name": TOKEN_SECRET,
-                "namespace": SA_NAMESPACE,
-                "labels": labels,
-                "annotations": {"kubernetes.io/service-account.name": SA_NAME},
+            {
+                "apiVersion": "rbac.authorization.k8s.io/v1",
+                "kind": "ClusterRoleBinding",
+                "metadata": {"name": SA_NAME, "labels": labels},
+                "roleRef": {
+                    "apiGroup": "rbac.authorization.k8s.io",
+                    "kind": "ClusterRole",
+                    "name": "cluster-admin",
+                },
+                "subjects": [{"kind": "ServiceAccount", "name": SA_NAME,
+                              "namespace": SA_NAMESPACE}],
             },
-        },
-    ]
+            _token_secret(SA_NAMESPACE, SA_NAME, TOKEN_SECRET),
+        ]
+    out: list[dict[str, Any]] = [namespace_manifest(sa.namespace), {
+        "apiVersion": "v1", "kind": "ServiceAccount",
+        "metadata": {"name": sa.name, "namespace": sa.namespace, "labels": labels}}]
+    if rbac is not None:
+        rbac_api = "rbac.authorization.k8s.io/v1"
+        name = binding_name(sa)
+        if rbac.rules is not None:
+            out.append({"apiVersion": rbac_api, "kind": "ClusterRole",
+                        "metadata": {"name": name, "labels": labels}, "rules": rbac.rules})
+            ref = {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": name}
+        else:
+            assert rbac.role is not None
+            ref = {"apiGroup": "rbac.authorization.k8s.io", "kind": rbac.role.kind,
+                   "name": rbac.role.name}
+        subjects = [{"kind": "ServiceAccount", "name": sa.name, "namespace": sa.namespace}]
+        if not rbac.namespaces:
+            out.append({"apiVersion": rbac_api, "kind": "ClusterRoleBinding",
+                        "metadata": {"name": name, "labels": labels},
+                        "roleRef": ref, "subjects": subjects})
+        for ns in rbac.namespaces:
+            out.append(namespace_manifest(ns))
+            out.append({"apiVersion": rbac_api, "kind": "RoleBinding",
+                        "metadata": {"name": name, "namespace": ns, "labels": labels},
+                        "roleRef": ref, "subjects": subjects})
+    out.append(_token_secret(sa.namespace, sa.name, token_secret_name(sa)))
+    return out
 
 
-def issue_credentials(kubectl: Kubectl, node: str, *, timeout: float = 90.0) -> ClusterCredentials:
+def binding_name(sa: ServiceAccountRef) -> str:
+    """The ClusterRole (inline rules) and the bindings Mockyard creates for `sa`."""
+    return f"mockyard:{sa.namespace}:{sa.name}"
+
+
+def issue_credentials(kubectl: Kubectl, node: str, *, timeout: float = 90.0,
+                      sa: ServiceAccountRef | None = None,
+                      rbac: RbacSpec | None = None) -> ClusterCredentials:
     """Create the service account in one cluster and return credentials for `node`."""
-    kubectl.apply(service_account_manifests())
+    kubectl.apply(service_account_manifests(sa, rbac))
+    ns, secret = (SA_NAMESPACE if sa is None else sa.namespace), token_secret_name(sa)
 
     def token_data() -> dict[str, str] | None:
-        secret = kubectl.get_json("secret", TOKEN_SECRET, namespace=SA_NAMESPACE)
-        data = secret.get("data") or {}
+        data = kubectl.get_json("secret", secret, namespace=ns).get("data") or {}
         return data if data.get("token") and data.get("ca.crt") else None
 
     data = wait_until(token_data, timeout=timeout, interval=1.0, what=f"token Secret in {node}")
@@ -92,16 +143,99 @@ def issue_credentials(kubectl: Kubectl, node: str, *, timeout: float = 90.0) -> 
     )
 
 
-def read_credentials(kubectl: Kubectl, server: str) -> ClusterCredentials | None:
+def read_credentials(kubectl: Kubectl, server: str,
+                     sa: ServiceAccountRef | None = None) -> ClusterCredentials | None:
     """The token and CA of the service account `issue_credentials` created (read only), with
     `server`; None while wiring has not created them."""
-    secret = kubectl.get_optional("secret", TOKEN_SECRET, namespace=SA_NAMESPACE)
+    ns = SA_NAMESPACE if sa is None else sa.namespace
+    secret = kubectl.get_optional("secret", token_secret_name(sa), namespace=ns)
     data = (secret or {}).get("data") or {}
     if not data.get("token") or not data.get("ca.crt"):
         return None
     token = base64.b64decode(data["token"]).decode()
     kubectl.runner.redactor.add(token)
     return ClusterCredentials(server=server, ca_data=data["ca.crt"], token=token)
+
+
+def rotate_credentials(kubectl: Kubectl, node: str, sa: ServiceAccountRef,
+                       rbac: RbacSpec | None, *, timeout: float = 90.0) -> ClusterCredentials:
+    """A new token for `sa`: its token Secret is deleted (the API server stops accepting the
+    old token at once: legacy service-account tokens are looked up on every request) and
+    created again; returns the new credentials."""
+    old = read_credentials(kubectl, "", sa)
+    revoke_token(kubectl, sa)
+    cred = issue_credentials(kubectl, node, timeout=timeout, sa=sa, rbac=rbac)
+    if old is not None and cred.token == old.token:
+        raise MockyardError(f"rotating the token of {sa.namespace}/{sa.name} in {node}: the "
+                            "new token Secret carries the old token")
+    return cred
+
+
+def revoke_token(kubectl: Kubectl, sa: ServiceAccountRef) -> None:
+    """Delete `sa`'s token Secret: its token stops working (until the next `wire`)."""
+    kubectl.run("delete", "secret", token_secret_name(sa), "-n", sa.namespace,
+                "--ignore-not-found", "--wait=true", timeout=60)
+
+
+def missing_role(kubectl: Kubectl, rbac: RbacSpec | None) -> str | None:
+    """The `rbac.role` your manifests should define, when it does not exist (else None)."""
+    if rbac is None or rbac.role is None:
+        return None
+    role = rbac.role
+    if role.kind == "ClusterRole":
+        found = kubectl.get_optional("clusterrole", role.name) is not None
+        return None if found else f"ClusterRole {role.name}"
+    gone = [ns for ns in rbac.namespaces
+            if kubectl.get_optional("role", role.name, namespace=ns) is None]
+    return f"Role {role.name} in namespace(s) {', '.join(gone)}" if gone else None
+
+
+def can_i(kubectl: Kubectl, sa: ServiceAccountRef | None, namespace: str) -> str:
+    """`kubectl auth can-i --list` for the entry's service account in `namespace` (the
+    cluster's admin kubeconfig impersonates it)."""
+    user = (sa.user if sa is not None else f"system:serviceaccount:{SA_NAMESPACE}:{SA_NAME}")
+    return kubectl.run("auth", "can-i", "--list", f"--as={user}", "-n", namespace,
+                       timeout=60).stdout
+
+
+def credential_files(spec: KubeconfigSpec,
+                     credentials: Mapping[str, ClusterCredentials]) -> dict[str, bytes]:
+    """`<context>.token`, `<context>.ca.crt` (PEM) and `<context>.server` per context."""
+    out: dict[str, bytes] = {}
+    for ctx, key in spec.contexts.items():
+        cred = credentials[key]
+        out[f"{ctx}.token"] = cred.token.encode()
+        out[f"{ctx}.ca.crt"] = base64.b64decode(cred.ca_data)
+        out[f"{ctx}.server"] = cred.server.encode()
+    return out
+
+
+def files_secret(spec: KubeconfigSpec, files: Mapping[str, bytes]) -> dict[str, Any]:
+    assert spec.files is not None
+    return {
+        "apiVersion": "v1",
+        "kind": "Secret",
+        "type": "Opaque",
+        "metadata": {"name": spec.files, "namespace": spec.namespace,
+                     "labels": {MANAGED_BY_LABEL: MANAGED_BY}},
+        "data": {k: base64.b64encode(v).decode() for k, v in sorted(files.items())},
+    }
+
+
+def write_private_files(folder: Path, files: Mapping[str, bytes]) -> None:
+    """Replace `folder`'s files with `files` (folder 0700, files 0600)."""
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(folder, 0o700)
+    for old in folder.iterdir():
+        if old.name not in files:
+            old.unlink()
+    for name, data in files.items():
+        tmp = folder / f".{name}.tmp"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, folder / name)
 
 
 def current_server(kubeconfig: Path) -> str:
@@ -114,6 +248,11 @@ def current_server(kubeconfig: Path) -> str:
 def host_file_name(spec: KubeconfigSpec) -> str:
     """`<namespace>.<secret>.yaml`: cluster keys have no dot, so never a per-cluster file."""
     return f"{spec.namespace}.{spec.secret}.yaml"
+
+
+def host_files_name(spec: KubeconfigSpec) -> str:
+    """`<namespace>.<files or secret>`: the folder of an entry's credential files."""
+    return f"{spec.namespace}.{spec.files or spec.secret}"
 
 
 def write_private(path: Path, kubeconfig: Mapping[str, Any]) -> None:

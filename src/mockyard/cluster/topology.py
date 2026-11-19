@@ -58,14 +58,96 @@ class ClusterSpec(_Strict):
         return v
 
 
+class ServiceAccountRef(_Strict):
+    """A ServiceAccount Mockyard creates (with its namespace) in each cluster of an entry."""
+
+    namespace: str
+    name: str
+
+    @field_validator("namespace")
+    @classmethod
+    def _ns(cls, v: str) -> str:
+        return naming.check_dns_label(v, "namespace")
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        return naming.check_dns_name(v, "service account name")
+
+    @property
+    def user(self) -> str:
+        return f"system:serviceaccount:{self.namespace}:{self.name}"
+
+
+class RoleRef(_Strict):
+    """A Role or ClusterRole your own manifests define (target_setup, hub_setup)."""
+
+    kind: Literal["ClusterRole", "Role"] = "ClusterRole"
+    name: str
+
+
+class RbacSpec(_Strict):
+    """What a `kubeconfigs` entry's ServiceAccount may do: inline `rules` (Mockyard creates a
+    ClusterRole) or a `role` of yours, bound cluster-wide or in `namespaces`."""
+
+    rules: list[dict[str, Any]] | None = None
+    role: RoleRef | None = None
+    namespaces: list[str] = Field(default_factory=list)
+
+    @field_validator("namespaces")
+    @classmethod
+    def _nss(cls, v: list[str]) -> list[str]:
+        return [naming.check_dns_label(n, "namespace") for n in v]
+
+    @model_validator(mode="after")
+    def _one(self) -> RbacSpec:
+        if (self.rules is None) == (self.role is None):
+            raise ValueError("give either `rules` (inline) or `role` (a Role or ClusterRole "
+                             "your manifests define), not both or neither")
+        if self.rules is not None:
+            for i, r in enumerate(self.rules):
+                if not isinstance(r, dict) or not r.get("verbs"):
+                    raise ValueError(f"rules[{i}]: a PolicyRule needs `verbs` (and "
+                                     "`apiGroups`/`resources` or `nonResourceURLs`)")
+        if self.role is not None and self.role.kind == "Role" and not self.namespaces:
+            raise ValueError("a `Role` is namespaced: list the `namespaces` to bind it in")
+        return self
+
+
 class KubeconfigSpec(_Strict):
-    """A kubeconfig Secret created in the hub, with one context per entry of `contexts`."""
+    """A kubeconfig Secret created in the hub, with one context per entry of `contexts`.
+
+    Without `service_account` the credentials are cluster-admin (ServiceAccount
+    `kube-system/mockyard-hub`); with it, that ServiceAccount with `rbac` (or with whatever
+    your own manifests bind to it). `files` adds a Secret of token, CA and server files."""
 
     namespace: str
     secret: str
     key: str = "config"
     contexts: dict[str, str] = Field(min_length=1, description="context name -> cluster key")
     current_context: str | None = None
+    service_account: ServiceAccountRef | None = None
+    rbac: RbacSpec | None = None
+    files: str | None = Field(default=None, description="Secret of <context>.token/.ca.crt/"
+                              ".server files, in `namespace`")
+
+    @field_validator("files")
+    @classmethod
+    def _files(cls, v: str | None) -> str | None:
+        return None if v is None else naming.check_dns_name(v, "secret name")
+
+    @model_validator(mode="after")
+    def _identity(self) -> KubeconfigSpec:
+        if self.rbac is not None and self.service_account is None:
+            raise ValueError("`rbac` needs `service_account` (without one the entry's "
+                             "credentials are cluster-admin)")
+        sa = self.service_account
+        if sa is not None and (sa.namespace, sa.name) == ("kube-system", "mockyard-hub"):
+            raise ValueError("service_account kube-system/mockyard-hub is Mockyard's own "
+                             "(cluster-admin): leave `service_account` out for it")
+        if self.files is not None and self.files == self.secret:
+            raise ValueError(f"files: Secret {self.files!r} is also the kubeconfig `secret`")
+        return self
 
     @field_validator("namespace")
     @classmethod
@@ -424,10 +506,12 @@ class Topology(_Strict):
                         f"kubeconfigs[{i}].contexts.{ctx}: unknown cluster {cluster!r} "
                         f"(clusters: {', '.join(self.clusters)})"
                     )
-            ident = (kc.namespace, kc.secret)
-            if ident in seen_secrets:
-                raise ValueError(f"kubeconfigs[{i}]: Secret {kc.namespace}/{kc.secret} repeats")
-            seen_secrets.add(ident)
+            for name in (kc.secret, kc.files):
+                if name is None:
+                    continue
+                if (kc.namespace, name) in seen_secrets:
+                    raise ValueError(f"kubeconfigs[{i}]: Secret {kc.namespace}/{name} repeats")
+                seen_secrets.add((kc.namespace, name))
         seen_refs: dict[str, bool] = {}
         for i, img in enumerate(self.images.refs):
             for c in img.clusters or []:

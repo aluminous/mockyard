@@ -51,6 +51,7 @@ root.
    | runs in the hub from its own image | the image under `images:` (pullable from a registry by the host: `podman pull <ref>` works), its manifests under `hub_setup:` (`mockyard docs topology#hub-setup`) |
    | is driven by tests through its Service | `app: {name, namespace, service, port, health: /healthz}` (`mockyard docs topology#the-application-under-test`) |
    | reads other clusters through a kubeconfig with fixed context names | `kubeconfigs:` with `contexts: {<context>: <cluster key>}` (`mockyard docs topology#kubeconfigs-for-the-hub`) |
+   | calls other clusters as its own least-privilege ServiceAccount, from a token and CA file | the same entry with `service_account:`, `rbac:` (inline `rules` or your own `role`) and `files: <secret>`; `mockyard kubeconfig --can-i` after a 403 (`mockyard docs topology#least-privilege-credentials`) |
    | must be reachable from the targets under a hostname | `expose:` with `node_port` 30000-32767 and `hostnames:` (`mockyard docs topology#exposed-hub-services`) |
    | calls internal HTTP services | a mock per service: `mockyard docs workflows/add-a-mock` |
    | has a project mock that the target clusters call | `mounts: {mocks: mocks}` and `emulators: {expose_to_targets: [<mock name>]}` (`mockyard docs topology#emulators`) |
@@ -115,3 +116,5 @@ root.
 
 Then put `.mockyard/` and `.tools/` in `.gitignore` (the environment's state and caches), and
 stop the environment when you are done for now: `mockyard down` (`up` brings it back).
+Several topology folders on one machine: `export MOCKYARD_CACHE=~/.cache/mockyard` lets them
+share one download cache (safe for concurrent runs) instead of one `.tools/cache` per folder.

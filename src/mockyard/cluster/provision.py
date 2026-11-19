@@ -53,10 +53,61 @@ class ProvisionMixin(HubMixin, EnvironmentBase):
                     str(self.topology.source or "topology"),
                     [f"expose hostnames also used by the emulators: {', '.join(clash)}"],
                 )
+        target_ns: dict[str, str] = {}  # Namespace -> the target_setup file creating it
         for h in self.targets():
-            render_files(self.topology.target_setup, self.setup_variables(h))
+            for p in self.topology.target_setup:
+                for o in render_files([p], self.setup_variables(h)):
+                    if o.get("kind") == "Namespace":
+                        target_ns.setdefault((o.get("metadata") or {}).get("name", ""), p.name)
         if self.topology.hub_setup:
-            render_hub_setup(self.topology.hub_setup, self.setup_variables(self.hub))
+            hub_vars = self.setup_variables(self.hub)
+            rendered = [render_hub_setup([item], hub_vars) for item in self.topology.hub_setup]
+            self.check_hub_setup(rendered, target_ns)
+
+    def check_hub_setup(self, rendered: list[list[dict[str, Any]]],
+                        target_ns: dict[str, str]) -> None:
+        """Mistakes in `hub_setup` that would fail late: an object in a namespace that only
+        `target_setup` creates (hub_setup is applied first), and an `app.port` its Service
+        does not have (`yard.app` would wait for it)."""
+        topo = self.topology
+        made = {"default", "kube-system", "kube-public", "kube-node-lease", "mockyard-system"}
+        made |= {kc.namespace for kc in topo.kubeconfigs}
+        for kc in topo.kubeconfigs:
+            if kc.service_account is not None and self.hub.key in kc.contexts.values():
+                made.add(kc.service_account.namespace)
+                made |= set(kc.rbac.namespaces if kc.rbac else [])
+        made |= {(o.get("metadata") or {}).get("name") for objs in rendered for o in objs
+                 if o.get("kind") == "Namespace"}
+        problems = []
+        for i, objs in enumerate(rendered):
+            for o in objs:
+                meta = o.get("metadata") or {}
+                ns = meta.get("namespace")
+                if ns and ns not in made and ns in target_ns:
+                    why = ("hub_setup is applied before target_setup, so the namespace does "
+                           "not exist yet" if self.hub.is_target else
+                           "target_setup is not applied to the hub (it has no target role)")
+                    problems.append(
+                        f"hub_setup[{i}]: {o.get('kind')} {ns}/{meta.get('name')} is in "
+                        f"namespace {ns!r}, which only target_setup creates "
+                        f"({target_ns[ns]}): {why}; add its Namespace to hub_setup")
+                    made.add(ns)  # once per namespace
+        app = topo.app
+        if app is not None:
+            for i, objs in enumerate(rendered):
+                for o in objs:
+                    meta = o.get("metadata") or {}
+                    if o.get("kind") != "Service" or meta.get("name") != app.service or \
+                            (meta.get("namespace") or "default") != app.namespace:
+                        continue
+                    ports = [p.get("port") for p in (o.get("spec") or {}).get("ports") or []]
+                    if app.port not in ports:
+                        problems.append(
+                            f"app.port: Service {app.namespace}/{app.service} (hub_setup[{i}]) "
+                            f"has no port {app.port} (its ports: "
+                            f"{', '.join(str(p) for p in ports) or 'none'})")
+        if problems:
+            raise TopologyError(str(topo.source or "topology"), problems)
 
     def targets(self) -> list[ClusterHandle]:
         return [h for h in self.clusters.values() if h.is_target]

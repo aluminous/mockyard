@@ -13,14 +13,18 @@ from mockyard.cluster.kubeconfig import (
     API_PORT,
     ClusterCredentials,
     build_kubeconfig,
+    credential_files,
+    files_secret,
     issue_credentials,
     kubeconfig_secret,
+    missing_role,
 )
 from mockyard.cluster.kubectl import namespace_manifest
 from mockyard.cluster.setup import apply_setup, render_files
 from mockyard.cluster.status import (
     RECREATE_HINT,
 )
+from mockyard.cluster.topology import KubeconfigSpec
 from mockyard.core import timing
 from mockyard.core.errors import MockyardError
 from mockyard.core.readiness import wait_until
@@ -29,6 +33,7 @@ from mockyard.core.readiness import wait_until
 @dataclass
 class WiringReport:
     kubeconfig_secrets: list[str] = field(default_factory=list)
+    credential_files: list[str] = field(default_factory=list)
     spinnaker_accounts: list[str] = field(default_factory=list)
     exposes: list[expose.ExposeResult] = field(default_factory=list)
     dns_changed: list[str] = field(default_factory=list)
@@ -54,7 +59,7 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
         self.apply_egress()
         self._parallel(lambda h: probe.deploy(h.kubectl), self.clusters.values(), "probe pods")
         with timing.span("kubeconfig secrets"):
-            report.kubeconfig_secrets = self._wire_kubeconfigs()
+            report.kubeconfig_secrets = self._wire_kubeconfigs(report)
         report.spinnaker_accounts = self.wire_spinnaker_accounts()
         report.hub_setup = self.apply_hub_setup()
         with timing.span("expose"):
@@ -74,6 +79,7 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
             )
             report.target_setup = {k: len(v) for k, v in setups.items()}
             report.rollouts_restarted = [k for k, v in restarted.items() if v]
+        self._check_roles()
         report.checks = self._verify()
         return report
 
@@ -101,9 +107,13 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
             for key in self.topology.dns_clusters()
         }
 
-    def _credentials(self, keys: list[str]) -> dict[str, ClusterCredentials]:
+    def _credentials(self, keys: list[str],
+                     spec: KubeconfigSpec | None = None) -> dict[str, ClusterCredentials]:
+        """Per cluster key: the token and CA of `spec`'s service account (none or no `spec`:
+        Mockyard's cluster-admin one), created there first if needed."""
+        sa, rbac = (spec.service_account, spec.rbac) if spec is not None else (None, None)
         return self._parallel(
-            lambda h: issue_credentials(h.kubectl, h.node_name),
+            lambda h: issue_credentials(h.kubectl, h.node_name, sa=sa, rbac=rbac),
             [self.clusters[k] for k in dict.fromkeys(keys)],
             "issuing service-account tokens",
             span="service-account tokens",
@@ -130,21 +140,109 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
         )
         return list(spec.accounts)
 
-    def _wire_kubeconfigs(self) -> list[str]:
+    def _wire_kubeconfigs(self, report: WiringReport | None = None) -> list[str]:
+        """The `kubeconfigs` entries' Secrets in the hub: the kubeconfig and, with `files`,
+        the token/CA/server files; returns the kubeconfig Secrets (`namespace/name`)."""
         specs = self.topology.kubeconfigs
         if not specs:
             return []
-        creds = self._credentials([k for s in specs for k in s.contexts.values()])
+        admin = [k for s in specs if s.service_account is None for k in s.contexts.values()]
+        creds: dict[object, dict[str, ClusterCredentials]] = {}
+        if admin:
+            creds[None] = self._credentials(admin)
+        for spec in specs:
+            if spec.service_account is not None:
+                creds[spec.service_account] = {**creds.get(spec.service_account, {}),
+                                               **self._credentials(list(spec.contexts.values()),
+                                                                   spec)}
         hub = self.hub.kubectl
         hub.apply([namespace_manifest(ns) for ns in sorted({s.namespace for s in specs})])
         names = []
         for spec in specs:
-            secret = kubeconfig_secret(spec, build_kubeconfig(spec, creds))
+            cred = creds[spec.service_account]
+            secret = kubeconfig_secret(spec, build_kubeconfig(spec, cred))
             # Server-side apply: no last-applied annotation carrying the token.
             hub.apply(secret, server_side=True)
             names.append(f"{spec.namespace}/{spec.secret}")
-            log.info("kubeconfig Secret %s (contexts: %s)", names[-1], ", ".join(spec.contexts))
+            who = (f"service account {spec.service_account.namespace}/"
+                   f"{spec.service_account.name}" if spec.service_account else "cluster-admin")
+            log.info("kubeconfig Secret %s (contexts: %s; %s)", names[-1],
+                     ", ".join(spec.contexts), who)
+            if spec.files is not None:
+                hub.apply(files_secret(spec, credential_files(spec, cred)), server_side=True)
+                log.info("credential files Secret %s/%s", spec.namespace, spec.files)
+                if report is not None:
+                    report.credential_files.append(f"{spec.namespace}/{spec.files}")
         return names
+
+    def rotate_credentials(self, ref: str | None = None, *,
+                           revoke: bool = False) -> dict[str, object]:
+        """A new token for a `kubeconfigs` entry's service account in each of its clusters:
+        the old one stops working at once; the hub Secrets of every entry using that account
+        and the host files written for them are rewritten. `revoke`: only delete the token
+        (calls get 401 until the next rotation or `wire`); nothing is rewritten."""
+        from mockyard.cluster.kubeconfig import revoke_token, rotate_credentials
+
+        spec = self.kubeconfig_entry(ref)
+        sa = spec.service_account
+        if sa is None:
+            raise MockyardError(
+                f"kubeconfigs entry {spec.namespace}/{spec.secret} uses Mockyard's own "
+                "cluster-admin account, which the emulators share: it is not rotated",
+                hint="give the entry its own `service_account:` (docs/topology.md, "
+                "\"Kubeconfigs for the hub\")")
+        clusters = [self.clusters[k] for k in dict.fromkeys(spec.contexts.values())]
+        if revoke:
+            self._parallel(lambda h: revoke_token(h.kubectl, sa), clusters, "revoking tokens")
+            return {"entry": f"{spec.namespace}/{spec.secret}", "revoked": [h.key for h in
+                                                                          clusters]}
+        self._parallel(lambda h: rotate_credentials(h.kubectl, h.node_name, sa, spec.rbac),
+                       clusters, "rotating tokens", span="rotate tokens")
+        secrets = self._wire_kubeconfigs()
+        files = [str(p) for s in self.topology.kubeconfigs if s.service_account == sa
+                 for p in self.refresh_host_credentials(s)]
+        return {"entry": f"{spec.namespace}/{spec.secret}", "rotated": [h.key for h in clusters],
+                "secrets": secrets, "host_files": files}
+
+    def can_i(self, ref: str | None = None, *, context: str | None = None,
+              namespace: str = "default") -> dict[str, str]:
+        """Per context of a `kubeconfigs` entry: what its service account may do in
+        `namespace` (`kubectl auth can-i --list --as=system:serviceaccount:...`)."""
+        from mockyard.cluster.kubeconfig import can_i
+
+        spec = self.kubeconfig_entry(ref)
+        if context is not None and context not in spec.contexts:
+            raise MockyardError(f"no context {context!r} in kubeconfigs entry "
+                                f"{spec.namespace}/{spec.secret}",
+                                hint=f"contexts: {', '.join(spec.contexts)}")
+        ctxs = [context] if context else list(spec.contexts)
+        return {c: can_i(self.clusters[spec.contexts[c]].kubectl, spec.service_account,
+                         namespace) for c in ctxs}
+
+    def _check_roles(self, timeout: float = 30.0) -> None:
+        """After hub_setup and target_setup: every `rbac.role` an entry binds exists in each
+        of its clusters (a binding to a missing role grants nothing: every call would be a
+        403). Waits briefly, then fails naming the entry and where to define the role."""
+        todo = [(i, s, k) for i, s in enumerate(self.topology.kubeconfigs)
+                for k in dict.fromkeys(s.contexts.values())
+                if s.rbac is not None and s.rbac.role is not None]
+        if not todo:
+            return
+        last: list[str] = []
+
+        def gone() -> bool | None:
+            last[:] = [f"kubeconfigs[{i}].rbac.role: {m} not found in cluster {k}"
+                       for i, s, k in todo
+                       if (m := missing_role(self.clusters[k].kubectl, s.rbac))]
+            return True if not last else None
+
+        try:
+            wait_until(gone, timeout=timeout, interval=2.0, what="roles")
+        except MockyardError:
+            where = ("target_setup (targets) or hub_setup (the hub); both are applied before "
+                     "this check")
+            raise MockyardError("; ".join(last), hint=f"define the role in {where}, fix its "
+                                "name, or give inline `rules:` instead") from None
 
     def expected_checks(self, h: ClusterHandle) -> list[str]:
         """Probe checks for one cluster: the hub reaches every API server its kubeconfigs name;

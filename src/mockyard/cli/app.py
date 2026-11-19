@@ -198,14 +198,29 @@ def build_parser(argv: Sequence[str] = ()) -> argparse.ArgumentParser:
     kcfg = sub.add_parser(
         "kubeconfig", parents=[common],
         help="print a host kubeconfig path: a cluster's, or a kubeconfigs entry's (--secret)",
-        usage="mockyard kubeconfig <cluster> | mockyard kubeconfig --secret [NAMESPACE/SECRET]",
+        usage="mockyard kubeconfig <cluster> | mockyard kubeconfig --secret [NAMESPACE/SECRET] "
+        "[--files | --rotate | --revoke | --can-i [--context CTX] [-n NAMESPACE]]",
         description="With a cluster key: that cluster's admin kubeconfig (Kind's context name). "
         "With --secret: a kubeconfig for this machine with the context names, current context "
         "and service-account tokens of that kubeconfigs entry, rewritten on each call; the "
-        "entry may be omitted when the topology has only one.")
+        "entry may be omitted when the topology has only one. --files: the entry's token, CA "
+        "and server files instead (a folder); --rotate: a new token for the entry's "
+        "service account (the old one stops working; Secrets and host files are rewritten); "
+        "--revoke: delete the token only; --can-i: what the account may do in each cluster.")
     kcfg.add_argument("cluster", nargs="?", help="cluster key from the topology file")
     kcfg.add_argument("--secret", nargs="?", const="", metavar="NAMESPACE/SECRET",
-                      help="a kubeconfigs entry, by its hub Secret")
+                      help="a kubeconfigs entry, by its hub Secret (or its files Secret)")
+    act = kcfg.add_mutually_exclusive_group()
+    act.add_argument("--files", action="store_true",
+                     help="write the entry's <context>.token/.ca.crt/.server files; print the "
+                     "folder")
+    act.add_argument("--rotate", action="store_true", help="rotate the entry's token")
+    act.add_argument("--revoke", action="store_true", help="delete the entry's token")
+    act.add_argument("--can-i", action="store_true", dest="can_i",
+                     help="kubectl auth can-i --list as the entry's service account")
+    kcfg.add_argument("--context", help="with --can-i: one context of the entry")
+    kcfg.add_argument("-n", "--namespace", default="default",
+                      help="with --can-i: the namespace to list (default: default)")
     kctl = sub.add_parser(
         "kubectl", parents=[common], help="run kubectl against a cluster: kubectl <cluster> -- ..."
     )
@@ -264,6 +279,7 @@ def cmd_up(args: argparse.Namespace) -> int:
         _json_out({"environment": env.name, "created": result.created,
                    "seconds": round(result.seconds, 3),
                    "kubeconfig_secrets": result.wiring.kubeconfig_secrets,
+                   "credential_files": result.wiring.credential_files,
                    "exposes": [e.__dict__ for e in result.wiring.exposes],
                    "clusters": {k: {"name": h.name, "kubeconfig": str(h.kubeconfig)}
                                 for k, h in env.clusters.items()}}, result.timings)
@@ -272,6 +288,8 @@ def cmd_up(args: argparse.Namespace) -> int:
     print(f"environment {env.name} {verb} in {result.seconds:.1f}s")
     for name in result.wiring.kubeconfig_secrets:
         print(f"  kubeconfig Secret {name}")
+    for name in result.wiring.credential_files:
+        print(f"  credential files Secret {name}")
     for e in result.wiring.exposes:
         print(f"  expose {e.namespace}/{e.name} :{e.node_port} {e.state}: {e.detail}")
     for key, h in env.clusters.items():
@@ -311,6 +329,7 @@ def cmd_wire(args: argparse.Namespace) -> int:
     report = _timed_command(args, env, env.wire)
     if args.json:
         _json_out({"environment": env.name, "kubeconfig_secrets": report.kubeconfig_secrets,
+                   "credential_files": report.credential_files,
                    "exposes": [e.__dict__ for e in report.exposes],
                    "dns_changed": report.dns_changed}, env.last_timings)
         return 0
@@ -318,6 +337,8 @@ def cmd_wire(args: argparse.Namespace) -> int:
         print(f"expose {e.namespace}/{e.name} :{e.node_port} {e.state}: {e.detail}")
     for name in report.kubeconfig_secrets:
         print(f"kubeconfig Secret {name}")
+    for name in report.credential_files:
+        print(f"credential files Secret {name}")
     _timings_out(args, env.last_timings)
     return 0
 
@@ -439,13 +460,40 @@ def cmd_reload(args: argparse.Namespace) -> int:
 
 
 def cmd_kubeconfig(args: argparse.Namespace) -> int:
+    action = args.files or args.rotate or args.revoke or args.can_i
+    if action and args.secret is None and args.cluster is None:
+        args.secret = ""  # the only entry
     if args.cluster is not None and args.secret is not None:
         raise MockyardError("give a cluster or --secret, not both",
                             hint="`mockyard kubeconfig <cluster>` or `mockyard kubeconfig "
                             "--secret <namespace>/<secret>`")
+    if action and args.secret is None:
+        raise MockyardError("--files, --rotate, --revoke and --can-i act on a kubeconfigs "
+                            "entry, not a cluster", hint="`--secret <namespace>/<secret>`")
     env = _environment(args)
     if args.secret is not None:
-        print(env.host_kubeconfig(args.secret or None))
+        ref = args.secret or None
+        if args.files:
+            print(env.host_credential_files(ref))
+        elif args.rotate or args.revoke:
+            res = env.rotate_credentials(ref, revoke=args.revoke)
+            if args.revoke:
+                print(f"{res['entry']}: token deleted in {', '.join(res['revoked'])}; calls "
+                      "now get 401 until `mockyard kubeconfig --rotate` or `mockyard wire`")
+            else:
+                print(f"{res['entry']}: new token in {', '.join(res['rotated'])}; the old one "
+                      "no longer works")
+                for name in [*res["secrets"], *res["host_files"]]:
+                    print(f"  rewritten: {name}")
+        elif args.can_i:
+            for ctx, text in env.can_i(ref, context=args.context,
+                                       namespace=args.namespace).items():
+                spec = env.kubeconfig_entry(ref)
+                print(f"== context {ctx} (cluster {spec.contexts[ctx]}), namespace "
+                      f"{args.namespace}")
+                print(text.rstrip())
+        else:
+            print(env.host_kubeconfig(ref))
         return 0
     if args.cluster is None:
         raise MockyardError("give a cluster or --secret",

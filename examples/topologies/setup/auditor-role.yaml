@@ -1,0 +1,9 @@
+# The tool's own RBAC (as it would ship it): read-only access to namespaces.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: tool-auditor
+rules:
+  - apiGroups: [""]
+    resources: [namespaces]
+    verbs: [get, list]
