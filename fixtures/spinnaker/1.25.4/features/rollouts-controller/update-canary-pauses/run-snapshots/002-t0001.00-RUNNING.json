@@ -1,0 +1,292 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T516ASGB3BPZEJXEFJ5B29",
+  "application": "refapp",
+  "name": "ro-update-canary-pauses",
+  "buildTime": 1795100285274,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T516ASDBJERSKBXJVE40MA",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Deploy rollout",
+      "startTime": 1795100285567,
+      "status": "RUNNING",
+      "context": {
+        "optionalArtifacts": [],
+        "cloudProvider": "kubernetes",
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-ro",
+              "namespace": "golden-ro",
+              "annotations": {
+                "golden.example/revision": "rev-2"
+              }
+            },
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-ro"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "readinessProbe": {
+                        "periodSeconds": 2,
+                        "exec": {
+                          "command": [
+                            "true"
+                          ]
+                        }
+                      },
+                      "env": [
+                        {
+                          "name": "REVISION",
+                          "value": "rev-2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 2,
+              "revisionHistoryLimit": 3,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-ro"
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "steps": [
+                    {
+                      "setWeight": 50
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "moniker": {
+          "app": "refapp"
+        },
+        "source": "text",
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "requiredArtifacts": []
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-ro",
+              "namespace": "golden-ro",
+              "annotations": {
+                "golden.example/revision": "rev-2"
+              }
+            },
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Rollout",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-ro"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "readinessProbe": {
+                        "periodSeconds": 2,
+                        "exec": {
+                          "command": [
+                            "true"
+                          ]
+                        }
+                      },
+                      "env": [
+                        {
+                          "name": "REVISION",
+                          "value": "rev-2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "replicas": 2,
+              "revisionHistoryLimit": 3,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-ro"
+                }
+              },
+              "strategy": {
+                "canary": {
+                  "steps": [
+                    {
+                      "setWeight": 50
+                    },
+                    {
+                      "pause": {}
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": []
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1795100285701,
+          "endTime": 1795100285923,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1795100285994,
+          "status": "RUNNING",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1795100285493,
+  "status": "RUNNING",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "6e5bb0c8-595e-4cfd-b492-60fd94e35fe3",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

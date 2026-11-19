@@ -1,0 +1,142 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T5ARZQN2XA4E1MBKJ6PDAC",
+  "application": "refapp",
+  "name": "to-window",
+  "buildTime": 1795100599288,
+  "canceled": true,
+  "canceledBy": "anonymous",
+  "cancellationReason": "golden capture: window closed",
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T5AS3K7HQJ5GGCA6R2APVK",
+      "refId": "1<1",
+      "type": "restrictExecutionDuringTimeWindow",
+      "name": "restrictExecutionDuringTimeWindow",
+      "startTime": 1795100599554,
+      "endTime": 1795100624718,
+      "status": "CANCELED",
+      "context": {
+        "restrictedExecutionWindow": {
+          "jitter": {
+            "enabled": false
+          },
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "whitelist": [
+            {
+              "endHour": 14,
+              "endMin": 0,
+              "startHour": 13,
+              "startMin": 0
+            }
+          ]
+        },
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.RestrictExecutionDuringTimeWindow.SuspendExecutionDuringTimeWindowTask",
+          "name": "suspendExecutionDuringTimeWindow",
+          "startTime": 1795100599600,
+          "endTime": 1795100624660,
+          "status": "CANCELED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "syntheticStageOwner": "STAGE_BEFORE",
+      "parentStageId": "01M7T5ARZR44BJ91PPAEPHTQFA",
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M7T5ARZR44BJ91PPAEPHTQFA",
+      "refId": "1",
+      "type": "wait",
+      "name": "Windowed wait",
+      "startTime": 1795100599384,
+      "endTime": 1795100624792,
+      "status": "CANCELED",
+      "context": {
+        "restrictedExecutionWindow": {
+          "jitter": {
+            "enabled": false
+          },
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "whitelist": [
+            {
+              "endHour": 14,
+              "endMin": 0,
+              "startHour": 13,
+              "startMin": 0
+            }
+          ]
+        },
+        "waitTime": 1,
+        "restrictExecutionDuringTimeWindow": true
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.WaitTask",
+          "name": "wait",
+          "status": "NOT_STARTED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1795100599325,
+  "endTime": 1795100624858,
+  "status": "CANCELED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "ee08431f-cdc2-4a24-a2d7-8fe516cfdcf5",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

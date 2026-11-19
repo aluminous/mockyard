@@ -1,0 +1,987 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T5451KJYSZ5XK9PT49NRRT",
+  "application": "refapp",
+  "name": "to-deploy",
+  "buildTime": 1795100382260,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T5451MEQHD1707JAT8G2Q2",
+      "refId": "1",
+      "type": "deployManifest",
+      "name": "Deploy never ready",
+      "startTime": 1795100382482,
+      "endTime": 1795100432379,
+      "status": "TERMINAL",
+      "context": {
+        "exception": {
+          "exceptionType": "TimeoutException",
+          "shouldRetry": false,
+          "details": {
+            "stackTrace": "com.netflix.spinnaker.orca.exceptions.TimeoutException: Stage Deploy never ready timed out after 49 seconds\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$checkForStageTimeout$1.accept(RunTaskHandler.kt:354)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$checkForStageTimeout$1.accept(RunTaskHandler.kt:75)\n\tat java.base/java.util.Optional.ifPresent(Optional.java:183)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.checkForStageTimeout(RunTaskHandler.kt:346)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.checkForTimeout(RunTaskHandler.kt:314)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.access$checkForTimeout(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$handle$1$1$1.invoke(RunTaskHandler.kt:124)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$handle$1$1$1.invoke(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.withLoggingContext(RunTaskHandler.kt:416)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.access$withLoggingContext(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$handle$1$1.invoke(RunTaskHandler.kt:105)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$handle$1$1.invoke(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.AuthenticationAware$sam$java_util_concurrent_Callable$0.call(AuthenticationAware.kt)\n\tat com.netflix.spinnaker.security.AuthenticatedRequest.lambda$wrapCallableForPrincipal$0(AuthenticatedRequest.java:272)\n\tat com.netflix.spinnaker.orca.q.handler.AuthenticationAware$DefaultImpls.withAuth(AuthenticationAware.kt:53)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.withAuth(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$handle$1.invoke(RunTaskHandler.kt:104)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$handle$1.invoke(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$withTask$1.invoke(RunTaskHandler.kt:244)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$withTask$1.invoke(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$withTask$1.invoke(OrcaMessageHandler.kt:68)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$withTask$1.invoke(OrcaMessageHandler.kt:46)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$withStage$1.invoke(OrcaMessageHandler.kt:85)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$withStage$1.invoke(OrcaMessageHandler.kt:46)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$DefaultImpls.withExecution(OrcaMessageHandler.kt:95)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.withExecution(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$DefaultImpls.withStage(OrcaMessageHandler.kt:74)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.withStage(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$DefaultImpls.withTask(OrcaMessageHandler.kt:60)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.withTask(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.withTask(RunTaskHandler.kt:233)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.handle(RunTaskHandler.kt:101)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.handle(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.q.MessageHandler$DefaultImpls.invoke(MessageHandler.kt:36)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$DefaultImpls.invoke(OrcaMessageHandler.kt)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.invoke(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.audit.ExecutionTrackingMessageHandlerPostProcessor$ExecutionTrackingMessageHandlerProxy.invoke(ExecutionTrackingMessageHandlerPostProcessor.kt:72)\n\tat com.netflix.spinnaker.q.QueueProcessor$callback$1$1.run(QueueProcessor.kt:90)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)\n\tat java.base/java.lang.Thread.run(Thread.java:834)\n",
+            "error": "Unexpected Task Failure",
+            "errors": [
+              "Stage Deploy never ready timed out after 49 seconds"
+            ]
+          },
+          "operation": "waitForManifestToStabilize",
+          "timestamp": 1795100432234
+        },
+        "deploy.account.name": "target-a",
+        "outputs.createdArtifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-never-ready",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-never-ready",
+            "location": "golden-to",
+            "type": "kubernetes/deployment",
+            "version": ""
+          }
+        ],
+        "source": "text",
+        "stableManifests": [],
+        "cloudProvider": "kubernetes",
+        "kato.result.expected": true,
+        "stageTimeoutMs": 45000,
+        "trafficManagement": {
+          "options": {
+            "enableTraffic": false,
+            "services": []
+          },
+          "enabled": false
+        },
+        "deploy.server.groups": {},
+        "kato.last.task.id": {
+          "id": "d74acbc0-a798-43d8-a2da-59d830a8d8c3"
+        },
+        "requiredArtifacts": [],
+        "artifacts": [
+          {
+            "customKind": false,
+            "reference": "golden-never-ready",
+            "metadata": {
+              "account": "target-a"
+            },
+            "name": "golden-never-ready",
+            "location": "golden-to",
+            "type": "kubernetes/deployment",
+            "version": ""
+          }
+        ],
+        "kato.task.terminalRetryCount": 0,
+        "overrideTimeout": true,
+        "moniker": {
+          "app": "refapp"
+        },
+        "kato.task.firstNotFoundRetry": -1,
+        "outputs.manifestNamesByNamespace": {
+          "golden-to": [
+            "deployment golden-never-ready"
+          ]
+        },
+        "optionalArtifacts": [],
+        "outputs.boundArtifacts": [],
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-never-ready",
+              "namespace": "golden-to"
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-never-ready"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "readinessProbe": {
+                        "periodSeconds": 2,
+                        "exec": {
+                          "command": [
+                            "false"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "replicas": 1,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-never-ready"
+                }
+              }
+            }
+          }
+        ],
+        "messages": [
+          "'deployment golden-never-ready' in 'golden-to' for account target-a: waiting for manifest to stabilize",
+          "'deployment golden-never-ready' in 'golden-to' for account target-a: waiting for manifest to stabilize",
+          "'deployment golden-never-ready' in 'golden-to' for account target-a: waiting for manifest to stabilize",
+          "'deployment golden-never-ready' in 'golden-to' for account target-a: waiting for manifest to stabilize",
+          "'deployment golden-never-ready' in 'golden-to' for account target-a: waiting for manifest to stabilize",
+          "'deployment golden-never-ready' in 'golden-to' for account target-a: waiting for manifest to stabilize"
+        ],
+        "failedManifests": [],
+        "kato.tasks": [
+          {
+            "resultObjects": [
+              {
+                "createdArtifacts": [
+                  {
+                    "customKind": false,
+                    "reference": "golden-never-ready",
+                    "metadata": {
+                      "account": "target-a"
+                    },
+                    "name": "golden-never-ready",
+                    "location": "golden-to",
+                    "type": "kubernetes/deployment",
+                    "version": ""
+                  }
+                ],
+                "manifests": [
+                  {
+                    "metadata": {
+                      "generation": 1.0,
+                      "uid": "02814129-1152-4ace-b2f8-77aabf4dee94",
+                      "managedFields": [
+                        {
+                          "apiVersion": "apps/v1",
+                          "fieldsV1": {
+                            "f:metadata": {
+                              "f:annotations": {
+                                "f:artifact.spinnaker.io/version": {},
+                                "f:artifact.spinnaker.io/name": {},
+                                "f:moniker.spinnaker.io/cluster": {},
+                                "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                                "f:artifact.spinnaker.io/type": {},
+                                "f:moniker.spinnaker.io/application": {},
+                                "f:artifact.spinnaker.io/location": {},
+                                ".": {}
+                              },
+                              "f:labels": {
+                                "f:app.kubernetes.io/name": {},
+                                ".": {},
+                                "f:app.kubernetes.io/managed-by": {}
+                              }
+                            },
+                            "f:spec": {
+                              "f:template": {
+                                "f:metadata": {
+                                  "f:annotations": {
+                                    "f:artifact.spinnaker.io/version": {},
+                                    "f:artifact.spinnaker.io/name": {},
+                                    "f:moniker.spinnaker.io/cluster": {},
+                                    "f:artifact.spinnaker.io/type": {},
+                                    "f:moniker.spinnaker.io/application": {},
+                                    "f:artifact.spinnaker.io/location": {},
+                                    ".": {}
+                                  },
+                                  "f:labels": {
+                                    "f:app": {},
+                                    "f:app.kubernetes.io/name": {},
+                                    ".": {},
+                                    "f:app.kubernetes.io/managed-by": {}
+                                  }
+                                },
+                                "f:spec": {
+                                  "f:securityContext": {},
+                                  "f:restartPolicy": {},
+                                  "f:schedulerName": {},
+                                  "f:containers": {
+                                    "k:{\"name\":\"app\"}": {
+                                      "f:imagePullPolicy": {},
+                                      "f:terminationMessagePath": {},
+                                      "f:terminationMessagePolicy": {},
+                                      "f:image": {},
+                                      "f:readinessProbe": {
+                                        "f:successThreshold": {},
+                                        "f:failureThreshold": {},
+                                        "f:periodSeconds": {},
+                                        "f:exec": {
+                                          "f:command": {},
+                                          ".": {}
+                                        },
+                                        ".": {},
+                                        "f:timeoutSeconds": {}
+                                      },
+                                      "f:name": {},
+                                      ".": {},
+                                      "f:resources": {}
+                                    }
+                                  },
+                                  "f:dnsPolicy": {},
+                                  "f:terminationGracePeriodSeconds": {}
+                                }
+                              },
+                              "f:strategy": {
+                                "f:rollingUpdate": {
+                                  "f:maxSurge": {},
+                                  "f:maxUnavailable": {},
+                                  ".": {}
+                                },
+                                "f:type": {}
+                              },
+                              "f:selector": {},
+                              "f:progressDeadlineSeconds": {},
+                              "f:replicas": {},
+                              "f:revisionHistoryLimit": {}
+                            }
+                          },
+                          "manager": "kubectl",
+                          "time": "2026-11-19T14:59:46Z",
+                          "operation": "Update",
+                          "fieldsType": "FieldsV1"
+                        }
+                      ],
+                      "resourceVersion": "2242",
+                      "creationTimestamp": "2026-11-19T14:59:46Z",
+                      "name": "golden-never-ready",
+                      "namespace": "golden-to",
+                      "annotations": {
+                        "artifact.spinnaker.io/version": "",
+                        "artifact.spinnaker.io/name": "golden-never-ready",
+                        "artifact.spinnaker.io/location": "golden-to",
+                        "artifact.spinnaker.io/type": "kubernetes/deployment",
+                        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-to\",\"artifact.spinnaker.io/name\":\"golden-never-ready\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-never-ready\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-never-ready\",\"namespace\":\"golden-to\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-never-ready\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-to\",\"artifact.spinnaker.io/name\":\"golden-never-ready\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-never-ready\"},\"labels\":{\"app\":\"golden-never-ready\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"image\":\"docker.io/library/redis:7.2.7-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\",\"readinessProbe\":{\"exec\":{\"command\":[\"false\"]},\"periodSeconds\":2}}]}}}}\n",
+                        "moniker.spinnaker.io/cluster": "deployment golden-never-ready",
+                        "moniker.spinnaker.io/application": "refapp"
+                      },
+                      "labels": {
+                        "app.kubernetes.io/managed-by": "spinnaker",
+                        "app.kubernetes.io/name": "refapp"
+                      }
+                    },
+                    "apiVersion": "apps/v1",
+                    "kind": "Deployment",
+                    "spec": {
+                      "template": {
+                        "metadata": {
+                          "annotations": {
+                            "artifact.spinnaker.io/version": "",
+                            "artifact.spinnaker.io/name": "golden-never-ready",
+                            "artifact.spinnaker.io/location": "golden-to",
+                            "artifact.spinnaker.io/type": "kubernetes/deployment",
+                            "moniker.spinnaker.io/cluster": "deployment golden-never-ready",
+                            "moniker.spinnaker.io/application": "refapp"
+                          },
+                          "labels": {
+                            "app": "golden-never-ready",
+                            "app.kubernetes.io/managed-by": "spinnaker",
+                            "app.kubernetes.io/name": "refapp"
+                          }
+                        },
+                        "spec": {
+                          "dnsPolicy": "ClusterFirst",
+                          "terminationGracePeriodSeconds": 30.0,
+                          "containers": [
+                            {
+                              "image": "docker.io/library/redis:7.2.7-alpine",
+                              "imagePullPolicy": "IfNotPresent",
+                              "terminationMessagePolicy": "File",
+                              "terminationMessagePath": "/dev/termination-log",
+                              "name": "app",
+                              "readinessProbe": {
+                                "failureThreshold": 3.0,
+                                "periodSeconds": 2.0,
+                                "timeoutSeconds": 1.0,
+                                "successThreshold": 1.0,
+                                "exec": {
+                                  "command": [
+                                    "false"
+                                  ]
+                                }
+                              },
+                              "resources": {}
+                            }
+                          ],
+                          "securityContext": {},
+                          "restartPolicy": "Always",
+                          "schedulerName": "default-scheduler"
+                        }
+                      },
+                      "replicas": 1.0,
+                      "revisionHistoryLimit": 10.0,
+                      "selector": {
+                        "matchLabels": {
+                          "app": "golden-never-ready"
+                        }
+                      },
+                      "strategy": {
+                        "type": "RollingUpdate",
+                        "rollingUpdate": {
+                          "maxSurge": "25%",
+                          "maxUnavailable": "25%"
+                        }
+                      },
+                      "progressDeadlineSeconds": 600.0
+                    },
+                    "status": {}
+                  }
+                ],
+                "manifestNamesByNamespace": {
+                  "golden-to": [
+                    "deployment golden-never-ready"
+                  ]
+                },
+                "boundArtifacts": []
+              }
+            ],
+            "id": "d74acbc0-a798-43d8-a2da-59d830a8d8c3",
+            "history": [
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Initializing Orchestration Task"
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Processing op: KubernetesDeployManifestOperation"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Beginning deployment of manifest..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in deployment golden-never-ready from context..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for deployment..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Checking if all requested artifacts were bound..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Sorting manifests by priority..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy order is: deployment golden-never-ready"
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Finding deployer for deployment..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Annotating manifest deployment golden-never-ready with artifact, relationships & moniker..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Swapping out artifacts in deployment golden-never-ready from other deployments..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Submitting manifest deployment golden-never-ready to kubernetes master..."
+              },
+              {
+                "phase": "DEPLOY_KUBERNETES_MANIFEST",
+                "status": "Deploy manifest task completed successfully."
+              },
+              {
+                "phase": "ORCHESTRATION",
+                "status": "Orchestration completed."
+              }
+            ],
+            "status": {
+              "retryable": false,
+              "completed": true,
+              "failed": false
+            }
+          }
+        ],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "02814129-1152-4ace-b2f8-77aabf4dee94",
+              "managedFields": [
+                {
+                  "apiVersion": "apps/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app": {},
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          }
+                        },
+                        "f:spec": {
+                          "f:securityContext": {},
+                          "f:restartPolicy": {},
+                          "f:schedulerName": {},
+                          "f:containers": {
+                            "k:{\"name\":\"app\"}": {
+                              "f:imagePullPolicy": {},
+                              "f:terminationMessagePath": {},
+                              "f:terminationMessagePolicy": {},
+                              "f:image": {},
+                              "f:readinessProbe": {
+                                "f:successThreshold": {},
+                                "f:failureThreshold": {},
+                                "f:periodSeconds": {},
+                                "f:exec": {
+                                  "f:command": {},
+                                  ".": {}
+                                },
+                                ".": {},
+                                "f:timeoutSeconds": {}
+                              },
+                              "f:name": {},
+                              ".": {},
+                              "f:resources": {}
+                            }
+                          },
+                          "f:dnsPolicy": {},
+                          "f:terminationGracePeriodSeconds": {}
+                        }
+                      },
+                      "f:strategy": {
+                        "f:rollingUpdate": {
+                          "f:maxSurge": {},
+                          "f:maxUnavailable": {},
+                          ".": {}
+                        },
+                        "f:type": {}
+                      },
+                      "f:selector": {},
+                      "f:progressDeadlineSeconds": {},
+                      "f:replicas": {},
+                      "f:revisionHistoryLimit": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T14:59:46Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2242",
+              "creationTimestamp": "2026-11-19T14:59:46Z",
+              "name": "golden-never-ready",
+              "namespace": "golden-to",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-never-ready",
+                "artifact.spinnaker.io/location": "golden-to",
+                "artifact.spinnaker.io/type": "kubernetes/deployment",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-to\",\"artifact.spinnaker.io/name\":\"golden-never-ready\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-never-ready\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-never-ready\",\"namespace\":\"golden-to\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-never-ready\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-to\",\"artifact.spinnaker.io/name\":\"golden-never-ready\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-never-ready\"},\"labels\":{\"app\":\"golden-never-ready\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"image\":\"docker.io/library/redis:7.2.7-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\",\"readinessProbe\":{\"exec\":{\"command\":[\"false\"]},\"periodSeconds\":2}}]}}}}\n",
+                "moniker.spinnaker.io/cluster": "deployment golden-never-ready",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-never-ready",
+                    "artifact.spinnaker.io/location": "golden-to",
+                    "artifact.spinnaker.io/type": "kubernetes/deployment",
+                    "moniker.spinnaker.io/cluster": "deployment golden-never-ready",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app": "golden-never-ready",
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "app.kubernetes.io/name": "refapp"
+                  }
+                },
+                "spec": {
+                  "dnsPolicy": "ClusterFirst",
+                  "terminationGracePeriodSeconds": 30.0,
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "terminationMessagePolicy": "File",
+                      "terminationMessagePath": "/dev/termination-log",
+                      "name": "app",
+                      "readinessProbe": {
+                        "failureThreshold": 3.0,
+                        "periodSeconds": 2.0,
+                        "timeoutSeconds": 1.0,
+                        "successThreshold": 1.0,
+                        "exec": {
+                          "command": [
+                            "false"
+                          ]
+                        }
+                      },
+                      "resources": {}
+                    }
+                  ],
+                  "securityContext": {},
+                  "restartPolicy": "Always",
+                  "schedulerName": "default-scheduler"
+                }
+              },
+              "replicas": 1.0,
+              "revisionHistoryLimit": 10.0,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-never-ready"
+                }
+              },
+              "strategy": {
+                "type": "RollingUpdate",
+                "rollingUpdate": {
+                  "maxSurge": "25%",
+                  "maxUnavailable": "25%"
+                }
+              },
+              "progressDeadlineSeconds": 600.0
+            },
+            "status": {}
+          }
+        ],
+        "kato.task.notFoundRetryCount": 0,
+        "account": "target-a",
+        "skipExpressionEvaluation": false,
+        "kato.task.lastStatus": "SUCCEEDED"
+      },
+      "outputs": {
+        "manifests": [
+          {
+            "metadata": {
+              "name": "golden-never-ready",
+              "namespace": "golden-to"
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app": "golden-never-ready"
+                  }
+                },
+                "spec": {
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "app",
+                      "readinessProbe": {
+                        "periodSeconds": 2,
+                        "exec": {
+                          "command": [
+                            "false"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "replicas": 1,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-never-ready"
+                }
+              }
+            }
+          }
+        ],
+        "requiredArtifacts": [],
+        "optionalArtifacts": [],
+        "outputs.createdArtifacts": [
+          {
+            "type": "kubernetes/deployment",
+            "customKind": false,
+            "name": "golden-never-ready",
+            "version": "",
+            "location": "golden-to",
+            "reference": "golden-never-ready",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ],
+        "outputs.manifestNamesByNamespace": {
+          "golden-to": [
+            "deployment golden-never-ready"
+          ]
+        },
+        "outputs.boundArtifacts": [],
+        "outputs.manifests": [
+          {
+            "metadata": {
+              "generation": 1.0,
+              "uid": "02814129-1152-4ace-b2f8-77aabf4dee94",
+              "managedFields": [
+                {
+                  "apiVersion": "apps/v1",
+                  "fieldsV1": {
+                    "f:metadata": {
+                      "f:annotations": {
+                        "f:artifact.spinnaker.io/version": {},
+                        "f:artifact.spinnaker.io/name": {},
+                        "f:moniker.spinnaker.io/cluster": {},
+                        "f:kubectl.kubernetes.io/last-applied-configuration": {},
+                        "f:artifact.spinnaker.io/type": {},
+                        "f:moniker.spinnaker.io/application": {},
+                        "f:artifact.spinnaker.io/location": {},
+                        ".": {}
+                      },
+                      "f:labels": {
+                        "f:app.kubernetes.io/name": {},
+                        ".": {},
+                        "f:app.kubernetes.io/managed-by": {}
+                      }
+                    },
+                    "f:spec": {
+                      "f:template": {
+                        "f:metadata": {
+                          "f:annotations": {
+                            "f:artifact.spinnaker.io/version": {},
+                            "f:artifact.spinnaker.io/name": {},
+                            "f:moniker.spinnaker.io/cluster": {},
+                            "f:artifact.spinnaker.io/type": {},
+                            "f:moniker.spinnaker.io/application": {},
+                            "f:artifact.spinnaker.io/location": {},
+                            ".": {}
+                          },
+                          "f:labels": {
+                            "f:app": {},
+                            "f:app.kubernetes.io/name": {},
+                            ".": {},
+                            "f:app.kubernetes.io/managed-by": {}
+                          }
+                        },
+                        "f:spec": {
+                          "f:securityContext": {},
+                          "f:restartPolicy": {},
+                          "f:schedulerName": {},
+                          "f:containers": {
+                            "k:{\"name\":\"app\"}": {
+                              "f:imagePullPolicy": {},
+                              "f:terminationMessagePath": {},
+                              "f:terminationMessagePolicy": {},
+                              "f:image": {},
+                              "f:readinessProbe": {
+                                "f:successThreshold": {},
+                                "f:failureThreshold": {},
+                                "f:periodSeconds": {},
+                                "f:exec": {
+                                  "f:command": {},
+                                  ".": {}
+                                },
+                                ".": {},
+                                "f:timeoutSeconds": {}
+                              },
+                              "f:name": {},
+                              ".": {},
+                              "f:resources": {}
+                            }
+                          },
+                          "f:dnsPolicy": {},
+                          "f:terminationGracePeriodSeconds": {}
+                        }
+                      },
+                      "f:strategy": {
+                        "f:rollingUpdate": {
+                          "f:maxSurge": {},
+                          "f:maxUnavailable": {},
+                          ".": {}
+                        },
+                        "f:type": {}
+                      },
+                      "f:selector": {},
+                      "f:progressDeadlineSeconds": {},
+                      "f:replicas": {},
+                      "f:revisionHistoryLimit": {}
+                    }
+                  },
+                  "manager": "kubectl",
+                  "time": "2026-11-19T14:59:46Z",
+                  "operation": "Update",
+                  "fieldsType": "FieldsV1"
+                }
+              ],
+              "resourceVersion": "2242",
+              "creationTimestamp": "2026-11-19T14:59:46Z",
+              "name": "golden-never-ready",
+              "namespace": "golden-to",
+              "annotations": {
+                "artifact.spinnaker.io/version": "",
+                "artifact.spinnaker.io/name": "golden-never-ready",
+                "artifact.spinnaker.io/location": "golden-to",
+                "artifact.spinnaker.io/type": "kubernetes/deployment",
+                "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-to\",\"artifact.spinnaker.io/name\":\"golden-never-ready\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-never-ready\"},\"labels\":{\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"},\"name\":\"golden-never-ready\",\"namespace\":\"golden-to\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app\":\"golden-never-ready\"}},\"template\":{\"metadata\":{\"annotations\":{\"artifact.spinnaker.io/location\":\"golden-to\",\"artifact.spinnaker.io/name\":\"golden-never-ready\",\"artifact.spinnaker.io/type\":\"kubernetes/deployment\",\"artifact.spinnaker.io/version\":\"\",\"moniker.spinnaker.io/application\":\"refapp\",\"moniker.spinnaker.io/cluster\":\"deployment golden-never-ready\"},\"labels\":{\"app\":\"golden-never-ready\",\"app.kubernetes.io/managed-by\":\"spinnaker\",\"app.kubernetes.io/name\":\"refapp\"}},\"spec\":{\"containers\":[{\"image\":\"docker.io/library/redis:7.2.7-alpine\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\",\"readinessProbe\":{\"exec\":{\"command\":[\"false\"]},\"periodSeconds\":2}}]}}}}\n",
+                "moniker.spinnaker.io/cluster": "deployment golden-never-ready",
+                "moniker.spinnaker.io/application": "refapp"
+              },
+              "labels": {
+                "app.kubernetes.io/managed-by": "spinnaker",
+                "app.kubernetes.io/name": "refapp"
+              }
+            },
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "spec": {
+              "template": {
+                "metadata": {
+                  "annotations": {
+                    "artifact.spinnaker.io/version": "",
+                    "artifact.spinnaker.io/name": "golden-never-ready",
+                    "artifact.spinnaker.io/location": "golden-to",
+                    "artifact.spinnaker.io/type": "kubernetes/deployment",
+                    "moniker.spinnaker.io/cluster": "deployment golden-never-ready",
+                    "moniker.spinnaker.io/application": "refapp"
+                  },
+                  "labels": {
+                    "app": "golden-never-ready",
+                    "app.kubernetes.io/managed-by": "spinnaker",
+                    "app.kubernetes.io/name": "refapp"
+                  }
+                },
+                "spec": {
+                  "dnsPolicy": "ClusterFirst",
+                  "terminationGracePeriodSeconds": 30.0,
+                  "containers": [
+                    {
+                      "image": "docker.io/library/redis:7.2.7-alpine",
+                      "imagePullPolicy": "IfNotPresent",
+                      "terminationMessagePolicy": "File",
+                      "terminationMessagePath": "/dev/termination-log",
+                      "name": "app",
+                      "readinessProbe": {
+                        "failureThreshold": 3.0,
+                        "periodSeconds": 2.0,
+                        "timeoutSeconds": 1.0,
+                        "successThreshold": 1.0,
+                        "exec": {
+                          "command": [
+                            "false"
+                          ]
+                        }
+                      },
+                      "resources": {}
+                    }
+                  ],
+                  "securityContext": {},
+                  "restartPolicy": "Always",
+                  "schedulerName": "default-scheduler"
+                }
+              },
+              "replicas": 1.0,
+              "revisionHistoryLimit": 10.0,
+              "selector": {
+                "matchLabels": {
+                  "app": "golden-never-ready"
+                }
+              },
+              "strategy": {
+                "type": "RollingUpdate",
+                "rollingUpdate": {
+                  "maxSurge": "25%",
+                  "maxUnavailable": "25%"
+                }
+              },
+              "progressDeadlineSeconds": 600.0
+            },
+            "status": {}
+          }
+        ],
+        "artifacts": [
+          {
+            "type": "kubernetes/deployment",
+            "customKind": false,
+            "name": "golden-never-ready",
+            "version": "",
+            "location": "golden-to",
+            "reference": "golden-never-ready",
+            "metadata": {
+              "account": "target-a"
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.ResolveDeploySourceManifestTask",
+          "name": "resolveDeploySourceManifest",
+          "startTime": 1795100382532,
+          "endTime": 1795100382610,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.DeployManifestTask",
+          "name": "deployManifest",
+          "startTime": 1795100382678,
+          "endTime": 1795100383780,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "3",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorDeploy",
+          "startTime": 1795100383885,
+          "endTime": 1795100389936,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "4",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "startTime": 1795100390015,
+          "endTime": 1795100390232,
+          "status": "SUCCEEDED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "5",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.WaitForManifestStableTask",
+          "name": "waitForManifestToStabilize",
+          "startTime": 1795100390994,
+          "endTime": 1795100432317,
+          "status": "TERMINAL",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "6",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.artifacts.CleanupArtifactsTask",
+          "name": "cleanupArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "7",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.MonitorKatoTask",
+          "name": "monitorCleanup",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "8",
+          "implementingClass": "com.netflix.spinnaker.orca.clouddriver.tasks.manifest.PromoteManifestKatoOutputsTask",
+          "name": "promoteOutputs",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "9",
+          "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.artifacts.BindProducedArtifactsTask",
+          "name": "bindProducedArtifacts",
+          "status": "NOT_STARTED",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1795100382402,
+  "endTime": 1795100432442,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "dca071c4-ec63-4496-92ca-a2de6a04795b",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

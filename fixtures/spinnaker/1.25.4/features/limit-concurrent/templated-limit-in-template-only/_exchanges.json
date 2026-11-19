@@ -1,0 +1,90 @@
+{
+  "generated": "index of recorded Gate exchanges in this folder",
+  "exchanges": [
+    {
+      "file": "01-save-pipeline.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 200,
+      "note": "save pipeline config"
+    },
+    {
+      "file": "02-stored-config.json",
+      "method": "GET",
+      "path": "/applications/cqtpl2/pipelineConfigs/hold-tpl2",
+      "status": 200,
+      "note": "config as stored by Front50"
+    },
+    {
+      "file": "03-trigger-a.json",
+      "method": "POST",
+      "path": "/pipelines/cqtpl2/hold-tpl2",
+      "status": 202,
+      "note": "trigger execution a"
+    },
+    {
+      "file": "04-trigger-b.json",
+      "method": "POST",
+      "path": "/pipelines/cqtpl2/hold-tpl2",
+      "status": 202,
+      "note": "trigger execution b"
+    },
+    {
+      "file": "05-second-trigger-app-executions.json",
+      "method": "GET",
+      "path": "/applications/cqtpl2/pipelines",
+      "status": 200,
+      "note": "GET /applications/{app}/pipelines, default parameters"
+    },
+    {
+      "file": "06-second-trigger-app-executions-active.json",
+      "method": "GET",
+      "path": "/applications/cqtpl2/pipelines?expand=false&statuses=RUNNING%2CSUSPENDED%2CPAUSED%2CNOT_STARTED&limit=10",
+      "status": 200,
+      "note": "Deck-style filtered list"
+    },
+    {
+      "file": "07-second-trigger-executions-by-config.json",
+      "method": "GET",
+      "path": "/executions?pipelineConfigIds=445b449c-d50f-4866-aa59-2dcc5bca220b&limit=10",
+      "status": 200,
+      "note": "GET /executions by config id"
+    },
+    {
+      "file": "08-second-trigger-a.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T59RRS0NCED48VJZK923WC",
+      "status": 200,
+      "note": "execution a at 'second-trigger'"
+    },
+    {
+      "file": "09-second-trigger-b.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T59SYHHWHW4Q5W8M7E02WC",
+      "status": 200,
+      "note": "execution b at 'second-trigger'"
+    },
+    {
+      "file": "10-judgment-continue-a.json",
+      "method": "PATCH",
+      "path": "/pipelines/01M7T59RRS0NCED48VJZK923WC/stages/01M7T59RRTWWJVKR1T5EB0B1EQ",
+      "status": 200,
+      "note": "manual judgment continue on execution a"
+    },
+    {
+      "file": "11-judgment-continue-b.json",
+      "method": "PATCH",
+      "path": "/pipelines/01M7T59SYHHWHW4Q5W8M7E02WC/stages/01M7T59SYJH4BEXAZ7PAT6JVEE",
+      "status": 200,
+      "note": "manual judgment continue on execution b"
+    }
+  ],
+  "executions": {
+    "a": "01M7T59RRS0NCED48VJZK923WC",
+    "b": "01M7T59SYHHWHW4Q5W8M7E02WC"
+  },
+  "statuses": {
+    "a": "SUCCEEDED",
+    "b": "SUCCEEDED"
+  }
+}

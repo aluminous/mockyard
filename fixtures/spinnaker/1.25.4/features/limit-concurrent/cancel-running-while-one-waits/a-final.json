@@ -1,0 +1,87 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T51GYDPC98ZFHYZ13FPYBK",
+  "application": "cqcancel",
+  "name": "hold",
+  "buildTime": 1795100296141,
+  "canceled": true,
+  "canceledBy": "anonymous",
+  "cancellationReason": "golden capture: cancel the running execution",
+  "limitConcurrent": true,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T51GYDZX825DKV86Z3B51Z",
+      "refId": "1",
+      "type": "manualJudgment",
+      "name": "Hold",
+      "startTime": 1795100296475,
+      "endTime": 1795100311356,
+      "status": "CANCELED",
+      "context": {
+        "instructions": "golden capture hold",
+        "judgmentInputs": [],
+        "failPipeline": true,
+        "notifications": []
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.echo.pipeline.ManualJudgmentStage.WaitForManualJudgmentTask",
+          "name": "waitForJudgment",
+          "startTime": 1795100296568,
+          "endTime": 1795100311299,
+          "status": "CANCELED",
+          "stageStart": true,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    },
+    {
+      "id": "01M7T51GYD5370D9FYV36XNSZ4",
+      "refId": "2",
+      "type": "wait",
+      "name": "After",
+      "status": "NOT_STARTED",
+      "context": {
+        "waitTime": 1
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": [
+        "1"
+      ]
+    }
+  ],
+  "startTime": 1795100296357,
+  "endTime": 1795100311434,
+  "status": "CANCELED",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "dcd43e73-2009-45be-bc0f-69e7c1835d92",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

@@ -1,0 +1,95 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  annotations:
+    artifact.spinnaker.io/location: golden-ro
+    artifact.spinnaker.io/name: golden-ro-bad
+    artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+    artifact.spinnaker.io/version: ""
+    golden.example/revision: bad-1
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"argoproj.io/v1alpha1","kind":"Rollout","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-ro","artifact.spinnaker.io/name":"golden-ro-bad","artifact.spinnaker.io/type":"kubernetes/Rollout.argoproj.io","artifact.spinnaker.io/version":"","golden.example/revision":"bad-1","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"Rollout.argoproj.io golden-ro-bad"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp"},"name":"golden-ro-bad","namespace":"golden-ro"},"spec":{"progressDeadlineSeconds":60,"replicas":2,"revisionHistoryLimit":3,"selector":{"matchLabels":{"app":"golden-ro-bad"}},"strategy":{"canary":{"steps":[{"setWeight":50},{"pause":{}}]}},"template":{"metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-ro","artifact.spinnaker.io/name":"golden-ro-bad","artifact.spinnaker.io/type":"kubernetes/Rollout.argoproj.io","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"Rollout.argoproj.io golden-ro-bad"},"labels":{"app":"golden-ro-bad","app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp"}},"spec":{"containers":[{"env":[{"name":"REVISION","value":"bad-1"}],"image":"docker.io/library/redis:7.2.7-alpine","imagePullPolicy":"IfNotPresent","name":"app","readinessProbe":{"exec":{"command":["false"]},"periodSeconds":2}}]}}}}
+    moniker.spinnaker.io/application: refapp
+    moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-ro-bad
+    rollout.argoproj.io/revision: "1"
+  creationTimestamp: "2026-11-19T14:59:16Z"
+  generation: 2
+  labels:
+    app.kubernetes.io/managed-by: spinnaker
+    app.kubernetes.io/name: refapp
+  name: golden-ro-bad
+  namespace: golden-ro
+  resourceVersion: "2105"
+  uid: 482d186d-135e-4fe4-b5c1-4a7dac9eedbf
+spec:
+  progressDeadlineSeconds: 60
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: golden-ro-bad
+  strategy:
+    canary:
+      steps:
+      - setWeight: 50
+      - pause: {}
+  template:
+    metadata:
+      annotations:
+        artifact.spinnaker.io/location: golden-ro
+        artifact.spinnaker.io/name: golden-ro-bad
+        artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+        artifact.spinnaker.io/version: ""
+        moniker.spinnaker.io/application: refapp
+        moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-ro-bad
+      labels:
+        app: golden-ro-bad
+        app.kubernetes.io/managed-by: spinnaker
+        app.kubernetes.io/name: refapp
+    spec:
+      containers:
+      - env:
+        - name: REVISION
+          value: bad-1
+        image: docker.io/library/redis:7.2.7-alpine
+        imagePullPolicy: IfNotPresent
+        name: app
+        readinessProbe:
+          exec:
+            command:
+            - "false"
+          periodSeconds: 2
+        resources: {}
+status:
+  HPAReplicas: 2
+  blueGreen: {}
+  canary: {}
+  conditions:
+  - lastTransitionTime: "2026-11-19T14:59:16Z"
+    lastUpdateTime: "2026-11-19T14:59:16Z"
+    message: Rollout does not have minimum availability
+    reason: AvailableReason
+    status: "False"
+    type: Available
+  - lastTransitionTime: "2026-11-19T14:59:16Z"
+    lastUpdateTime: "2026-11-19T14:59:16Z"
+    message: RolloutCompleted
+    reason: RolloutCompleted
+    status: "True"
+    type: Completed
+  - lastTransitionTime: "2026-11-19T14:59:16Z"
+    lastUpdateTime: "2026-11-19T14:59:16Z"
+    message: ReplicaSet "golden-ro-bad-748dbc6f84" is progressing.
+    reason: ReplicaSetUpdated
+    status: "True"
+    type: Progressing
+  currentPodHash: 748dbc6f84
+  currentStepHash: 757f5f97b
+  currentStepIndex: 2
+  message: updated replicas are still becoming available
+  observedGeneration: "2"
+  phase: Progressing
+  replicas: 2
+  selector: app=golden-ro-bad
+  stableRS: 748dbc6f84
+  updatedReplicas: 2

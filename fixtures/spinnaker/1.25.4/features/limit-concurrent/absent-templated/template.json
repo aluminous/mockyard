@@ -1,0 +1,39 @@
+{
+  "schema": "v2",
+  "id": "golden-hold",
+  "metadata": {
+    "name": "Golden hold",
+    "description": "manual judgment then wait",
+    "owner": "golden@example.invalid",
+    "scopes": [
+      "global"
+    ]
+  },
+  "protect": false,
+  "variables": [],
+  "pipeline": {
+    "parameterConfig": [],
+    "triggers": [],
+    "notifications": [],
+    "stages": [
+      {
+        "refId": "1",
+        "requisiteStageRefIds": [],
+        "type": "manualJudgment",
+        "name": "Hold",
+        "instructions": "golden capture hold",
+        "judgmentInputs": [],
+        "failPipeline": true
+      },
+      {
+        "refId": "2",
+        "requisiteStageRefIds": [
+          "1"
+        ],
+        "type": "wait",
+        "name": "After",
+        "waitTime": 1
+      }
+    ]
+  }
+}

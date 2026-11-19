@@ -1,0 +1,136 @@
+{
+  "_note": "slimmed by pocs/golden/slim.py: of 24 polls (one per second), only the first, the last and those whose execution/stage/task statuses changed are kept, with their pollIndex; raw: pocs/golden/out/raw/<path>.gz",
+  "generated": "one entry per GET /pipelines/{id} poll (derived view; raw bodies in -final/-snapshots)",
+  "executionId": "01M7T54SAQS0BDYK86804ESASR",
+  "intervalSeconds": 1.0,
+  "totalPolls": 24,
+  "polls": [
+    {
+      "pollIndex": 0,
+      "t": 0.0,
+      "at": "2026-11-19T15:00:03.416+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run job",
+          "type": "runJobManifest",
+          "status": "NOT_STARTED",
+          "syntheticStageOwner": null,
+          "id": "01M7T54SAQVPR5QMPV5P83FQM3",
+          "parentStageId": null,
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "pollIndex": 1,
+      "t": 1.005,
+      "at": "2026-11-19T15:00:04.489+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run job",
+          "type": "runJobManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T54SAQVPR5QMPV5P83FQM3",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "runJob",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "RUNNING"
+            ],
+            [
+              "promoteOutputs",
+              "NOT_STARTED"
+            ],
+            [
+              "waitOnJobCompletion",
+              "NOT_STARTED"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 7,
+      "t": 7.054,
+      "at": "2026-11-19T15:00:10.665+00:00",
+      "http": 200,
+      "status": "RUNNING",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run job",
+          "type": "runJobManifest",
+          "status": "RUNNING",
+          "syntheticStageOwner": null,
+          "id": "01M7T54SAQVPR5QMPV5P83FQM3",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "runJob",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitOnJobCompletion",
+              "RUNNING"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pollIndex": 23,
+      "t": 23.134,
+      "at": "2026-11-19T15:00:26.380+00:00",
+      "http": 200,
+      "status": "SUCCEEDED",
+      "stages": [
+        {
+          "refId": "1",
+          "name": "Run job",
+          "type": "runJobManifest",
+          "status": "SUCCEEDED",
+          "syntheticStageOwner": null,
+          "id": "01M7T54SAQVPR5QMPV5P83FQM3",
+          "parentStageId": null,
+          "tasks": [
+            [
+              "runJob",
+              "SUCCEEDED"
+            ],
+            [
+              "monitorDeploy",
+              "SUCCEEDED"
+            ],
+            [
+              "promoteOutputs",
+              "SUCCEEDED"
+            ],
+            [
+              "waitOnJobCompletion",
+              "SUCCEEDED"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

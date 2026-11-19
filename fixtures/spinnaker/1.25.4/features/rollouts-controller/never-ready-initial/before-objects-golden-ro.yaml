@@ -1,0 +1,633 @@
+apiVersion: v1
+items:
+- apiVersion: argoproj.io/v1alpha1
+  kind: Rollout
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-ro
+      artifact.spinnaker.io/name: golden-ro
+      artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+      artifact.spinnaker.io/version: ""
+      golden.example/revision: rev-3
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"argoproj.io/v1alpha1","kind":"Rollout","metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-ro","artifact.spinnaker.io/name":"golden-ro","artifact.spinnaker.io/type":"kubernetes/Rollout.argoproj.io","artifact.spinnaker.io/version":"","golden.example/revision":"rev-3","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"Rollout.argoproj.io golden-ro"},"labels":{"app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp"},"name":"golden-ro","namespace":"golden-ro"},"spec":{"replicas":2,"revisionHistoryLimit":3,"selector":{"matchLabels":{"app":"golden-ro"}},"strategy":{"canary":{"steps":[{"setWeight":50},{"pause":{}}]}},"template":{"metadata":{"annotations":{"artifact.spinnaker.io/location":"golden-ro","artifact.spinnaker.io/name":"golden-ro","artifact.spinnaker.io/type":"kubernetes/Rollout.argoproj.io","artifact.spinnaker.io/version":"","moniker.spinnaker.io/application":"refapp","moniker.spinnaker.io/cluster":"Rollout.argoproj.io golden-ro"},"labels":{"app":"golden-ro","app.kubernetes.io/managed-by":"spinnaker","app.kubernetes.io/name":"refapp"}},"spec":{"containers":[{"env":[{"name":"REVISION","value":"rev-3"}],"image":"docker.io/library/redis:7.2.7-alpine","imagePullPolicy":"IfNotPresent","name":"app","readinessProbe":{"exec":{"command":["true"]},"periodSeconds":2}}]}}}}
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-ro
+      rollout.argoproj.io/revision: "3"
+    creationTimestamp: "2026-11-19T14:57:14Z"
+    generation: 6
+    labels:
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+    name: golden-ro
+    namespace: golden-ro
+    resourceVersion: "2005"
+    uid: 0f4749b2-91bb-4483-82b5-87516ddbd95f
+  spec:
+    replicas: 2
+    revisionHistoryLimit: 3
+    selector:
+      matchLabels:
+        app: golden-ro
+    strategy:
+      canary:
+        steps:
+        - setWeight: 50
+        - pause: {}
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-ro
+          artifact.spinnaker.io/name: golden-ro
+          artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+          artifact.spinnaker.io/version: ""
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-ro
+        labels:
+          app: golden-ro
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: refapp
+      spec:
+        containers:
+        - env:
+          - name: REVISION
+            value: rev-3
+          image: docker.io/library/redis:7.2.7-alpine
+          imagePullPolicy: IfNotPresent
+          name: app
+          readinessProbe:
+            exec:
+              command:
+              - "true"
+            periodSeconds: 2
+          resources: {}
+  status:
+    HPAReplicas: 2
+    availableReplicas: 2
+    blueGreen: {}
+    canary: {}
+    conditions:
+    - lastTransitionTime: "2026-11-19T14:57:20Z"
+      lastUpdateTime: "2026-11-19T14:57:20Z"
+      message: Rollout has minimum availability
+      reason: AvailableReason
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-19T14:58:08Z"
+      lastUpdateTime: "2026-11-19T14:58:08Z"
+      message: Rollout is not healthy
+      reason: RolloutHealthy
+      status: "False"
+      type: Healthy
+    - lastTransitionTime: "2026-11-19T14:58:08Z"
+      lastUpdateTime: "2026-11-19T14:58:08Z"
+      message: RolloutCompleted
+      reason: RolloutCompleted
+      status: "False"
+      type: Completed
+    - lastTransitionTime: "2026-11-19T14:58:47Z"
+      lastUpdateTime: "2026-11-19T14:58:47Z"
+      message: Rollout is paused
+      reason: RolloutPaused
+      status: Unknown
+      type: Progressing
+    - lastTransitionTime: "2026-11-19T14:58:47Z"
+      lastUpdateTime: "2026-11-19T14:58:47Z"
+      message: Rollout is paused
+      reason: RolloutPaused
+      status: "True"
+      type: Paused
+    controllerPause: true
+    currentPodHash: 6c5d7b77d9
+    currentStepHash: 757f5f97b
+    currentStepIndex: 1
+    message: CanaryPauseStep
+    observedGeneration: "6"
+    pauseConditions:
+    - reason: CanaryPauseStep
+      startTime: "2026-11-19T14:58:47Z"
+    phase: Paused
+    readyReplicas: 2
+    replicas: 2
+    selector: app=golden-ro
+    stableRS: 6df5db8475
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-ro
+      artifact.spinnaker.io/name: golden-ro
+      artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+      golden.example/revision: rev-3
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-ro
+      rollout.argoproj.io/desired-replicas: "2"
+      rollout.argoproj.io/revision: "3"
+    creationTimestamp: "2026-11-19T14:58:44Z"
+    generation: 2
+    labels:
+      app: golden-ro
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      rollouts-pod-template-hash: 6c5d7b77d9
+    name: golden-ro-6c5d7b77d9
+    namespace: golden-ro
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Rollout
+      name: golden-ro
+      uid: 0f4749b2-91bb-4483-82b5-87516ddbd95f
+    resourceVersion: "1990"
+    uid: 1aa57a87-fd5e-4398-98dd-f7bd165bf542
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app: golden-ro
+        rollouts-pod-template-hash: 6c5d7b77d9
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-ro
+          artifact.spinnaker.io/name: golden-ro
+          artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+          artifact.spinnaker.io/version: ""
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-ro
+        creationTimestamp: null
+        labels:
+          app: golden-ro
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: refapp
+          rollouts-pod-template-hash: 6c5d7b77d9
+      spec:
+        containers:
+        - env:
+          - name: REVISION
+            value: rev-3
+          image: docker.io/library/redis:7.2.7-alpine
+          imagePullPolicy: IfNotPresent
+          name: app
+          readinessProbe:
+            exec:
+              command:
+              - "true"
+            failureThreshold: 3
+            periodSeconds: 2
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    fullyLabeledReplicas: 1
+    observedGeneration: 2
+    readyReplicas: 1
+    replicas: 1
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-ro
+      artifact.spinnaker.io/name: golden-ro
+      artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+      golden.example/revision: rev-1
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-ro
+      rollout.argoproj.io/desired-replicas: "2"
+      rollout.argoproj.io/revision: "1"
+    creationTimestamp: "2026-11-19T14:57:15Z"
+    generation: 3
+    labels:
+      app: golden-ro
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      rollouts-pod-template-hash: 6df5db8475
+    name: golden-ro-6df5db8475
+    namespace: golden-ro
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Rollout
+      name: golden-ro
+      uid: 0f4749b2-91bb-4483-82b5-87516ddbd95f
+    resourceVersion: "1891"
+    uid: eb000eaa-3187-4b98-be64-27ad5472533c
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app: golden-ro
+        rollouts-pod-template-hash: 6df5db8475
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-ro
+          artifact.spinnaker.io/name: golden-ro
+          artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+          artifact.spinnaker.io/version: ""
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-ro
+        creationTimestamp: null
+        labels:
+          app: golden-ro
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: refapp
+          rollouts-pod-template-hash: 6df5db8475
+      spec:
+        containers:
+        - env:
+          - name: REVISION
+            value: rev-1
+          image: docker.io/library/redis:7.2.7-alpine
+          imagePullPolicy: IfNotPresent
+          name: app
+          readinessProbe:
+            exec:
+              command:
+              - "true"
+            failureThreshold: 3
+            periodSeconds: 2
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    fullyLabeledReplicas: 1
+    observedGeneration: 3
+    readyReplicas: 1
+    replicas: 1
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-ro
+      artifact.spinnaker.io/name: golden-ro
+      artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+      golden.example/revision: rev-2
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-ro
+      rollout.argoproj.io/desired-replicas: "2"
+      rollout.argoproj.io/revision: "2"
+    creationTimestamp: "2026-11-19T14:58:08Z"
+    generation: 3
+    labels:
+      app: golden-ro
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      rollouts-pod-template-hash: 8fdf6cdf4
+    name: golden-ro-8fdf6cdf4
+    namespace: golden-ro
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Rollout
+      name: golden-ro
+      uid: 0f4749b2-91bb-4483-82b5-87516ddbd95f
+    resourceVersion: "1996"
+    uid: c407bfba-3b81-4151-8458-9785660e81b4
+  spec:
+    replicas: 0
+    selector:
+      matchLabels:
+        app: golden-ro
+        rollouts-pod-template-hash: 8fdf6cdf4
+    template:
+      metadata:
+        annotations:
+          artifact.spinnaker.io/location: golden-ro
+          artifact.spinnaker.io/name: golden-ro
+          artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+          artifact.spinnaker.io/version: ""
+          moniker.spinnaker.io/application: refapp
+          moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-ro
+        creationTimestamp: null
+        labels:
+          app: golden-ro
+          app.kubernetes.io/managed-by: spinnaker
+          app.kubernetes.io/name: refapp
+          rollouts-pod-template-hash: 8fdf6cdf4
+      spec:
+        containers:
+        - env:
+          - name: REVISION
+            value: rev-2
+          image: docker.io/library/redis:7.2.7-alpine
+          imagePullPolicy: IfNotPresent
+          name: app
+          readinessProbe:
+            exec:
+              command:
+              - "true"
+            failureThreshold: 3
+            periodSeconds: 2
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    observedGeneration: 3
+    replicas: 0
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-ro
+      artifact.spinnaker.io/name: golden-ro
+      artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+      artifact.spinnaker.io/version: ""
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-ro
+    creationTimestamp: "2026-11-19T14:58:44Z"
+    generateName: golden-ro-6c5d7b77d9-
+    labels:
+      app: golden-ro
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      rollouts-pod-template-hash: 6c5d7b77d9
+    name: golden-ro-6c5d7b77d9-l6zqb
+    namespace: golden-ro
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: golden-ro-6c5d7b77d9
+      uid: 1aa57a87-fd5e-4398-98dd-f7bd165bf542
+    resourceVersion: "1989"
+    uid: 83c03db1-4be2-472a-afdc-4915c67290d5
+  spec:
+    containers:
+    - env:
+      - name: REVISION
+        value: rev-3
+      image: docker.io/library/redis:7.2.7-alpine
+      imagePullPolicy: IfNotPresent
+      name: app
+      readinessProbe:
+        exec:
+          command:
+          - "true"
+        failureThreshold: 3
+        periodSeconds: 2
+        successThreshold: 1
+        timeoutSeconds: 1
+      resources: {}
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+      - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        name: kube-api-access-45zcz
+        readOnly: true
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: golden-capture-control-plane
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    serviceAccount: default
+    serviceAccountName: default
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: kube-api-access-45zcz
+      projected:
+        defaultMode: 420
+        sources:
+        - serviceAccountToken:
+            expirationSeconds: 3607
+            path: token
+        - configMap:
+            items:
+            - key: ca.crt
+              path: ca.crt
+            name: kube-root-ca.crt
+        - downwardAPI:
+            items:
+            - fieldRef:
+                apiVersion: v1
+                fieldPath: metadata.namespace
+              path: namespace
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:58:46Z"
+      status: "True"
+      type: PodReadyToStartContainers
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:58:44Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:58:46Z"
+      status: "True"
+      type: Ready
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:58:46Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:58:44Z"
+      status: "True"
+      type: PodScheduled
+    containerStatuses:
+    - containerID: containerd://69309356247cf329e47b72860d269c1aa133751535d6232e122eedf637ca30cf
+      image: docker.io/library/redis:7.2.7-alpine
+      imageID: docker.io/library/redis@sha256:ddd16a9b1575a774c7e62956be8daa1de5b32cfb5c25b7a216aefed8e0919f9b
+      lastState: {}
+      name: app
+      ready: true
+      restartCount: 0
+      started: true
+      state:
+        running:
+          startedAt: "2026-11-19T14:58:46Z"
+      volumeMounts:
+      - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        name: kube-api-access-45zcz
+        readOnly: true
+        recursiveReadOnly: Disabled
+    hostIP: 10.89.0.2
+    hostIPs:
+    - ip: 10.89.0.2
+    phase: Running
+    podIP: 10.244.0.24
+    podIPs:
+    - ip: 10.244.0.24
+    qosClass: BestEffort
+    startTime: "2026-11-19T14:58:44Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    annotations:
+      artifact.spinnaker.io/location: golden-ro
+      artifact.spinnaker.io/name: golden-ro
+      artifact.spinnaker.io/type: kubernetes/Rollout.argoproj.io
+      artifact.spinnaker.io/version: ""
+      moniker.spinnaker.io/application: refapp
+      moniker.spinnaker.io/cluster: Rollout.argoproj.io golden-ro
+    creationTimestamp: "2026-11-19T14:57:15Z"
+    generateName: golden-ro-6df5db8475-
+    labels:
+      app: golden-ro
+      app.kubernetes.io/managed-by: spinnaker
+      app.kubernetes.io/name: refapp
+      rollouts-pod-template-hash: 6df5db8475
+    name: golden-ro-6df5db8475-s8h4g
+    namespace: golden-ro
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: golden-ro-6df5db8475
+      uid: eb000eaa-3187-4b98-be64-27ad5472533c
+    resourceVersion: "1736"
+    uid: f7cb0eae-4044-45ac-8f2f-4cfc82d05b3a
+  spec:
+    containers:
+    - env:
+      - name: REVISION
+        value: rev-1
+      image: docker.io/library/redis:7.2.7-alpine
+      imagePullPolicy: IfNotPresent
+      name: app
+      readinessProbe:
+        exec:
+          command:
+          - "true"
+        failureThreshold: 3
+        periodSeconds: 2
+        successThreshold: 1
+        timeoutSeconds: 1
+      resources: {}
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+      - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        name: kube-api-access-g8h4s
+        readOnly: true
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: golden-capture-control-plane
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    serviceAccount: default
+    serviceAccountName: default
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: kube-api-access-g8h4s
+      projected:
+        defaultMode: 420
+        sources:
+        - serviceAccountToken:
+            expirationSeconds: 3607
+            path: token
+        - configMap:
+            items:
+            - key: ca.crt
+              path: ca.crt
+            name: kube-root-ca.crt
+        - downwardAPI:
+            items:
+            - fieldRef:
+                apiVersion: v1
+                fieldPath: metadata.namespace
+              path: namespace
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:57:19Z"
+      status: "True"
+      type: PodReadyToStartContainers
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:57:15Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:57:19Z"
+      status: "True"
+      type: Ready
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:57:19Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-19T14:57:15Z"
+      status: "True"
+      type: PodScheduled
+    containerStatuses:
+    - containerID: containerd://ec06b59011fb70e88544c844b07de166ba8bbc43a11597a86e2a339456aa00d9
+      image: docker.io/library/redis:7.2.7-alpine
+      imageID: docker.io/library/redis@sha256:ddd16a9b1575a774c7e62956be8daa1de5b32cfb5c25b7a216aefed8e0919f9b
+      lastState: {}
+      name: app
+      ready: true
+      restartCount: 0
+      started: true
+      state:
+        running:
+          startedAt: "2026-11-19T14:57:18Z"
+      volumeMounts:
+      - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        name: kube-api-access-g8h4s
+        readOnly: true
+        recursiveReadOnly: Disabled
+    hostIP: 10.89.0.2
+    hostIPs:
+    - ip: 10.89.0.2
+    phase: Running
+    podIP: 10.244.0.20
+    podIPs:
+    - ip: 10.244.0.20
+    qosClass: BestEffort
+    startTime: "2026-11-19T14:57:15Z"
+kind: List
+metadata:
+  resourceVersion: ""

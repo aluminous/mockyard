@@ -1,0 +1,41 @@
+{
+  "application": "refapp",
+  "name": "to-window",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "wait",
+      "name": "Windowed wait",
+      "waitTime": 1,
+      "restrictExecutionDuringTimeWindow": true,
+      "restrictedExecutionWindow": {
+        "whitelist": [
+          {
+            "startHour": 13,
+            "startMin": 0,
+            "endHour": 14,
+            "endMin": 0
+          }
+        ],
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "jitter": {
+          "enabled": false
+        }
+      }
+    }
+  ]
+}

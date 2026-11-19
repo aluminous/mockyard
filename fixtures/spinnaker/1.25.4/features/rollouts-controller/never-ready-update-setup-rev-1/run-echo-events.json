@@ -1,0 +1,2638 @@
+{
+ "_note": "slimmed by pocs/golden/slim.py: bodyText -> bodyTextLength/bodyTextSha256; content.execution -> summary + executionSha256 (see slim.py docstring). Raw: pocs/golden/out/raw/<path>.gz; session-2 compact rule: only /echo/plain/ kept (counts per endpoint in deliveriesPerEndpoint), execution.stages -> stageCount + stagesSha256",
+ "note": "raw requests received by the sink from Echo's rest.endpoints, arrival order",
+ "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+ "requests": [
+  {
+   "seq": 2421,
+   "receivedAt": 1795100379.067087,
+   "receivedAtIso": "2026-11-19T14:59:39.067+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "2136"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 2136,
+   "bodyTextSha256": "20afc701934aa71ce65a1b33d3cefeeb1aca7f4f7172bc080b3d8f5360f5c9ea",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:pipeline:starting",
+     "created": "1795100379051",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "2b3e6e2eb5952cb706f327a83e61ca6c07a599be62f27c25a9fce0611cbb669e"
+     },
+     "executionSha256": "56254c0ac93626f164ebcca00b2b078c9753519e2ff77f4931eb90d037ef673b"
+    },
+    "eventId": "ebd9fd5d-6972-4981-a126-1614aa896f0f"
+   }
+  },
+  {
+   "seq": 2422,
+   "receivedAt": 1795100379.0799935,
+   "receivedAtIso": "2026-11-19T14:59:39.079+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "5217"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 5217,
+   "bodyTextSha256": "204eb9c9633a55d18d282e99fe0804d10ac952de717942eda7580af0008fe30b",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1795100379055",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "cloudProvider": "kubernetes",
+      "manifests": [
+       {
+        "metadata": {
+         "name": "golden-ro-upd",
+         "namespace": "golden-ro",
+         "annotations": {
+          "golden.example/revision": "upd-1"
+         }
+        },
+        "apiVersion": "argoproj.io/v1alpha1",
+        "kind": "Rollout",
+        "spec": {
+         "template": {
+          "metadata": {
+           "labels": {
+            "app": "golden-ro-upd"
+           }
+          },
+          "spec": {
+           "containers": [
+            {
+             "image": "docker.io/library/redis:7.2.7-alpine",
+             "imagePullPolicy": "IfNotPresent",
+             "name": "app",
+             "readinessProbe": {
+              "periodSeconds": 2,
+              "exec": {
+               "command": [
+                "true"
+               ]
+              }
+             },
+             "env": [
+              {
+               "name": "REVISION",
+               "value": "upd-1"
+              }
+             ]
+            }
+           ]
+          }
+         },
+         "replicas": 2,
+         "revisionHistoryLimit": 3,
+         "selector": {
+          "matchLabels": {
+           "app": "golden-ro-upd"
+          }
+         },
+         "strategy": {
+          "canary": {
+           "steps": [
+            {
+             "setWeight": 50
+            },
+            {
+             "pause": {}
+            }
+           ]
+          }
+         }
+        }
+       }
+      ],
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "moniker": {
+       "app": "refapp"
+      },
+      "source": "text",
+      "account": "target-a",
+      "skipExpressionEvaluation": false
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "76d84bba2643c658eaff5cadb3dd0a7fdf3826413b846763c5f5aab9f926838b"
+    },
+    "eventId": "c2d65e59-3d4e-4d12-b70b-34b74ed88231"
+   }
+  },
+  {
+   "seq": 2427,
+   "receivedAt": 1795100379.1278703,
+   "receivedAtIso": "2026-11-19T14:59:39.127+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "5294"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 5294,
+   "bodyTextSha256": "569890af37dc43bddd8cc46c0a04f43b1f2086f1ad77fca46fb0b52f23bbf783",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100379115",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "cloudProvider": "kubernetes",
+      "manifests": [
+       {
+        "metadata": {
+         "name": "golden-ro-upd",
+         "namespace": "golden-ro",
+         "annotations": {
+          "golden.example/revision": "upd-1"
+         }
+        },
+        "apiVersion": "argoproj.io/v1alpha1",
+        "kind": "Rollout",
+        "spec": {
+         "template": {
+          "metadata": {
+           "labels": {
+            "app": "golden-ro-upd"
+           }
+          },
+          "spec": {
+           "containers": [
+            {
+             "image": "docker.io/library/redis:7.2.7-alpine",
+             "imagePullPolicy": "IfNotPresent",
+             "name": "app",
+             "readinessProbe": {
+              "periodSeconds": 2,
+              "exec": {
+               "command": [
+                "true"
+               ]
+              }
+             },
+             "env": [
+              {
+               "name": "REVISION",
+               "value": "upd-1"
+              }
+             ]
+            }
+           ]
+          }
+         },
+         "replicas": 2,
+         "revisionHistoryLimit": 3,
+         "selector": {
+          "matchLabels": {
+           "app": "golden-ro-upd"
+          }
+         },
+         "strategy": {
+          "canary": {
+           "steps": [
+            {
+             "setWeight": 50
+            },
+            {
+             "pause": {}
+            }
+           ]
+          }
+         }
+        }
+       }
+      ],
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "moniker": {
+       "app": "refapp"
+      },
+      "source": "text",
+      "account": "target-a",
+      "skipExpressionEvaluation": false
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.resolveDeploySourceManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "925e4cd35424ce061278c75c46a77eb231817c35984383b1e18d5d8a8d73a6b0"
+    },
+    "eventId": "da241579-5b94-4962-b445-204d67ea997f"
+   }
+  },
+  {
+   "seq": 2435,
+   "receivedAt": 1795100379.2293994,
+   "receivedAtIso": "2026-11-19T14:59:39.229+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "6085"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 6085,
+   "bodyTextSha256": "4a04dd5686f3b2b4e54e33b79c1b96f220642dd7925002140a2b69964f5ac7ad",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100379213",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "optionalArtifacts": [],
+      "cloudProvider": "kubernetes",
+      "manifests": [
+       {
+        "metadata": {
+         "name": "golden-ro-upd",
+         "namespace": "golden-ro",
+         "annotations": {
+          "golden.example/revision": "upd-1"
+         }
+        },
+        "apiVersion": "argoproj.io/v1alpha1",
+        "kind": "Rollout",
+        "spec": {
+         "template": {
+          "metadata": {
+           "labels": {
+            "app": "golden-ro-upd"
+           }
+          },
+          "spec": {
+           "containers": [
+            {
+             "image": "docker.io/library/redis:7.2.7-alpine",
+             "imagePullPolicy": "IfNotPresent",
+             "name": "app",
+             "readinessProbe": {
+              "periodSeconds": 2,
+              "exec": {
+               "command": [
+                "true"
+               ]
+              }
+             },
+             "env": [
+              {
+               "name": "REVISION",
+               "value": "upd-1"
+              }
+             ]
+            }
+           ]
+          }
+         },
+         "replicas": 2,
+         "revisionHistoryLimit": 3,
+         "selector": {
+          "matchLabels": {
+           "app": "golden-ro-upd"
+          }
+         },
+         "strategy": {
+          "canary": {
+           "steps": [
+            {
+             "setWeight": 50
+            },
+            {
+             "pause": {}
+            }
+           ]
+          }
+         }
+        }
+       }
+      ],
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "moniker": {
+       "app": "refapp"
+      },
+      "source": "text",
+      "account": "target-a",
+      "skipExpressionEvaluation": false,
+      "requiredArtifacts": []
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.resolveDeploySourceManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "a7b54f5d747f6e1321575239290cf66f767682b6b60c8e4031d6699d56e810d7"
+    },
+    "eventId": "32194878-781f-4cbc-8ac1-b1c5aff7d5c6"
+   }
+  },
+  {
+   "seq": 2439,
+   "receivedAt": 1795100379.2665188,
+   "receivedAtIso": "2026-11-19T14:59:39.266+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "6094"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 6094,
+   "bodyTextSha256": "89dec782d88e796fa3185b92b0d5f5d4dbf17be4c9ac06a61686f5d096ff9ef9",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100379257",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "optionalArtifacts": [],
+      "cloudProvider": "kubernetes",
+      "manifests": [
+       {
+        "metadata": {
+         "name": "golden-ro-upd",
+         "namespace": "golden-ro",
+         "annotations": {
+          "golden.example/revision": "upd-1"
+         }
+        },
+        "apiVersion": "argoproj.io/v1alpha1",
+        "kind": "Rollout",
+        "spec": {
+         "template": {
+          "metadata": {
+           "labels": {
+            "app": "golden-ro-upd"
+           }
+          },
+          "spec": {
+           "containers": [
+            {
+             "image": "docker.io/library/redis:7.2.7-alpine",
+             "imagePullPolicy": "IfNotPresent",
+             "name": "app",
+             "readinessProbe": {
+              "periodSeconds": 2,
+              "exec": {
+               "command": [
+                "true"
+               ]
+              }
+             },
+             "env": [
+              {
+               "name": "REVISION",
+               "value": "upd-1"
+              }
+             ]
+            }
+           ]
+          }
+         },
+         "replicas": 2,
+         "revisionHistoryLimit": 3,
+         "selector": {
+          "matchLabels": {
+           "app": "golden-ro-upd"
+          }
+         },
+         "strategy": {
+          "canary": {
+           "steps": [
+            {
+             "setWeight": 50
+            },
+            {
+             "pause": {}
+            }
+           ]
+          }
+         }
+        }
+       }
+      ],
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "moniker": {
+       "app": "refapp"
+      },
+      "source": "text",
+      "account": "target-a",
+      "skipExpressionEvaluation": false,
+      "requiredArtifacts": []
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.deployManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "7e79d4bfbb8bee24846b591459ab46efeb2993c33bd17b76deec2272f8cd8d7d"
+    },
+    "eventId": "70e43619-affe-4587-9ead-64aea4ae7845"
+   }
+  },
+  {
+   "seq": 2473,
+   "receivedAt": 1795100380.5384638,
+   "receivedAtIso": "2026-11-19T14:59:40.538+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "6374"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 6374,
+   "bodyTextSha256": "a44061a95765a143d6d4d10c4e853a74d44b62904cf02f2d5af899d044784c45",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100380480",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "deploy.account.name": "target-a",
+      "optionalArtifacts": [],
+      "cloudProvider": "kubernetes",
+      "kato.result.expected": true,
+      "manifests": [
+       {
+        "metadata": {
+         "name": "golden-ro-upd",
+         "namespace": "golden-ro",
+         "annotations": {
+          "golden.example/revision": "upd-1"
+         }
+        },
+        "apiVersion": "argoproj.io/v1alpha1",
+        "kind": "Rollout",
+        "spec": {
+         "template": {
+          "metadata": {
+           "labels": {
+            "app": "golden-ro-upd"
+           }
+          },
+          "spec": {
+           "containers": [
+            {
+             "image": "docker.io/library/redis:7.2.7-alpine",
+             "imagePullPolicy": "IfNotPresent",
+             "name": "app",
+             "readinessProbe": {
+              "periodSeconds": 2,
+              "exec": {
+               "command": [
+                "true"
+               ]
+              }
+             },
+             "env": [
+              {
+               "name": "REVISION",
+               "value": "upd-1"
+              }
+             ]
+            }
+           ]
+          }
+         },
+         "replicas": 2,
+         "revisionHistoryLimit": 3,
+         "selector": {
+          "matchLabels": {
+           "app": "golden-ro-upd"
+          }
+         },
+         "strategy": {
+          "canary": {
+           "steps": [
+            {
+             "setWeight": 50
+            },
+            {
+             "pause": {}
+            }
+           ]
+          }
+         }
+        }
+       }
+      ],
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "moniker": {
+       "app": "refapp"
+      },
+      "source": "text",
+      "kato.last.task.id": {
+       "id": "5b0792a8-9580-4472-bbe4-d8ace61bea12"
+      },
+      "account": "target-a",
+      "skipExpressionEvaluation": false,
+      "requiredArtifacts": []
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.deployManifest",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "f2e7139c46f4d8a1c126905b15282151c76baf94b29d9a565d805d075ef8a4b1"
+    },
+    "eventId": "9df45553-c54b-4f64-b5af-c09282e80ee7"
+   }
+  },
+  {
+   "seq": 2475,
+   "receivedAt": 1795100380.5619967,
+   "receivedAtIso": "2026-11-19T14:59:40.561+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "6395"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 6395,
+   "bodyTextSha256": "b1878a6d5a3941597b5ad18d69a721fde87635f695df611484b0c3557b9ec1fc",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100380546",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "deploy.account.name": "target-a",
+      "optionalArtifacts": [],
+      "cloudProvider": "kubernetes",
+      "kato.result.expected": true,
+      "manifests": [
+       {
+        "metadata": {
+         "name": "golden-ro-upd",
+         "namespace": "golden-ro",
+         "annotations": {
+          "golden.example/revision": "upd-1"
+         }
+        },
+        "apiVersion": "argoproj.io/v1alpha1",
+        "kind": "Rollout",
+        "spec": {
+         "template": {
+          "metadata": {
+           "labels": {
+            "app": "golden-ro-upd"
+           }
+          },
+          "spec": {
+           "containers": [
+            {
+             "image": "docker.io/library/redis:7.2.7-alpine",
+             "imagePullPolicy": "IfNotPresent",
+             "name": "app",
+             "readinessProbe": {
+              "periodSeconds": 2,
+              "exec": {
+               "command": [
+                "true"
+               ]
+              }
+             },
+             "env": [
+              {
+               "name": "REVISION",
+               "value": "upd-1"
+              }
+             ]
+            }
+           ]
+          }
+         },
+         "replicas": 2,
+         "revisionHistoryLimit": 3,
+         "selector": {
+          "matchLabels": {
+           "app": "golden-ro-upd"
+          }
+         },
+         "strategy": {
+          "canary": {
+           "steps": [
+            {
+             "setWeight": 50
+            },
+            {
+             "pause": {}
+            }
+           ]
+          }
+         }
+        }
+       }
+      ],
+      "trafficManagement": {
+       "options": {
+        "enableTraffic": false,
+        "services": []
+       },
+       "enabled": false
+      },
+      "moniker": {
+       "app": "refapp"
+      },
+      "source": "text",
+      "kato.last.task.id": {
+       "id": "5b0792a8-9580-4472-bbe4-d8ace61bea12"
+      },
+      "account": "target-a",
+      "skipExpressionEvaluation": false,
+      "requiredArtifacts": []
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.monitorDeploy",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "ced64b8a9e6b5334402e056cd6955997246e97adff4e08500ff0e78c47b9b93e"
+    },
+    "eventId": "5345bf9e-31ef-4fdb-aa52-85f2329319d2"
+   }
+  },
+  {
+   "seq": 2521,
+   "receivedAt": 1795100386.0582368,
+   "receivedAtIso": "2026-11-19T14:59:46.058+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "19069"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 19069,
+   "bodyTextSha256": "5df18fb7a38fd44f8d24304aa5f36a30d8c9fc16c8396e490c7bd098d3a6ed19",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100385990",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "3f359113869be448cbdc650945b6df5abf812ba20465cbe131501484077f48f4"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.monitorDeploy",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "f827d2362c0a8768e869bf95b2651cf6c12c942f004dc8714f4cd61ac09aa110"
+    },
+    "eventId": "f958fba3-e983-452a-a1f7-d13d16e8f7ed"
+   }
+  },
+  {
+   "seq": 2525,
+   "receivedAt": 1795100386.1692073,
+   "receivedAtIso": "2026-11-19T14:59:46.169+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "19092"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 19092,
+   "bodyTextSha256": "b85df51754df0fe6e5d935ab0dc88cc1a995f01f69981e71b38b40ab8f56226e",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100386080",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "3f359113869be448cbdc650945b6df5abf812ba20465cbe131501484077f48f4"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "01fc4c689946621fde149ccc4b46c3be858e7cd8ac5484bfc6c92fa26a1cc228"
+    },
+    "eventId": "900d412e-b75d-4cb2-9c4e-e3e1d9e5c1a3"
+   }
+  },
+  {
+   "seq": 2529,
+   "receivedAt": 1795100386.3276439,
+   "receivedAtIso": "2026-11-19T14:59:46.327+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "33611"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 33611,
+   "bodyTextSha256": "98bdfdbe5af113b21c3841dcfcdf21f4c63010019662099c06ea8aebdbe231ab",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100386213",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "3294adcc6d290d1874335c5c540fc971dcc31c55980ab40079f41ba97dde8c16"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "95e5a8340f9c06db66a4efdb1c1ccca003ab3941628e140188128bce3778a512"
+    },
+    "eventId": "95881d9c-ff0a-4a8b-98d7-c56c8aea8997"
+   }
+  },
+  {
+   "seq": 2531,
+   "receivedAt": 1795100386.3594775,
+   "receivedAtIso": "2026-11-19T14:59:46.359+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "33645"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 33645,
+   "bodyTextSha256": "cb4fa4b8b5ccc977ab5b2b60f5af59a717bdd52f70d4f1beec98e04887f4aca3",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100386288",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "trafficManagement"
+      ],
+      "contextSha256": "3294adcc6d290d1874335c5c540fc971dcc31c55980ab40079f41ba97dde8c16"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.waitForManifestToStabilize",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "25ddd3de26d89b7bfe5fb4f2bc1b019c0ac502d642311f4705427580f806a450"
+    },
+    "eventId": "50ff0d51-19ce-45a5-8389-969c38f8da1f"
+   }
+  },
+  {
+   "seq": 2537,
+   "receivedAt": 1795100388.9622898,
+   "receivedAtIso": "2026-11-19T14:59:48.962+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "33933"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 33933,
+   "bodyTextSha256": "e37d62056b98e03bd21661c03f19a45e36b5e8eda0c64ab6c1f071c3a5152c46",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100388838",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "188b4b54621578adfc48db500d754c698703a22ef307fb455e9d3c5a117462af"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.waitForManifestToStabilize",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "0c9070175f6e9155762e1e1c260f23f5e0508985370f22d6c183c3e3a2625af0"
+    },
+    "eventId": "1092f656-5cf9-43c4-9894-707db304d4bf"
+   }
+  },
+  {
+   "seq": 2539,
+   "receivedAt": 1795100389.0362582,
+   "receivedAtIso": "2026-11-19T14:59:49.036+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "33945"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 33945,
+   "bodyTextSha256": "04e55c783feb4840f9cad77270d5a18baad1615118128a454d75f8622b6f1d76",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100388931",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "188b4b54621578adfc48db500d754c698703a22ef307fb455e9d3c5a117462af"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.cleanupArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "b8df0089b97b847b804ab24a0d2645af5c6e894e959238226545c5c83bda0c6e"
+    },
+    "eventId": "4076437e-2df4-4973-ae7c-b5167c18167b"
+   }
+  },
+  {
+   "seq": 2561,
+   "receivedAt": 1795100390.301186,
+   "receivedAtIso": "2026-11-19T14:59:50.301+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "33973"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 33973,
+   "bodyTextSha256": "067689637eebd67b604b8a8377cc716bc488e544aa5e0e5a0f493a7641bd1b27",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100390175",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "6505011f4d89843be69031ba7a61c1c1393ec115da13967cfcd0493ecb3259c7"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.cleanupArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "35c910ba2ba12a1fae72bf00c55258bae97b40baa1ca157f977379f46e13e4b9"
+    },
+    "eventId": "994848d7-3b38-4d70-8193-842aaa08f24f"
+   }
+  },
+  {
+   "seq": 2568,
+   "receivedAt": 1795100390.4499092,
+   "receivedAtIso": "2026-11-19T14:59:50.449+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "33993"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 33993,
+   "bodyTextSha256": "a8248df8528aba8b60c8dfc5dca0d0b8b09afa9a66ad0f05a758b50eae9d4214",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100390310",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "6505011f4d89843be69031ba7a61c1c1393ec115da13967cfcd0493ecb3259c7"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.monitorCleanup",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "3f6836a5cc97595f46349266b8069e152955160e68a7762290259a5f9fd50d79"
+    },
+    "eventId": "00d8c863-79d0-42b1-9a08-308d883cd669"
+   }
+  },
+  {
+   "seq": 2593,
+   "receivedAt": 1795100391.7358286,
+   "receivedAtIso": "2026-11-19T14:59:51.735+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "34879"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 34879,
+   "bodyTextSha256": "258c7c6213e65bcb0297124999d29bd09c08c46b1f56dd23939af846bdccf763",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100391644",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "fbdd4a8907952f7a63c0f401e79b47ffe026e3426e54d00e48ea01f6a3a7e9c3"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.monitorCleanup",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "e6527c32f48b4d0007c97bcfa7865f30ce85e8b7be6aff8a2e61d6269e76db39"
+    },
+    "eventId": "b3a581eb-fb17-40d1-bca4-2ea03705e28d"
+   }
+  },
+  {
+   "seq": 2595,
+   "receivedAt": 1795100391.755993,
+   "receivedAtIso": "2026-11-19T14:59:51.755+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "34901"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 34901,
+   "bodyTextSha256": "b7697ec792b0a42168eb1acba122950007cd56d7b65437c13ecf23e02c21efd0",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100391654",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "fbdd4a8907952f7a63c0f401e79b47ffe026e3426e54d00e48ea01f6a3a7e9c3"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "eefe5ae7799f67d915f3a5458478a27e3ed90503d543d031ecdefbb9acaf784f"
+    },
+    "eventId": "f09e43d7-4d08-4833-995d-0c9f5ac61d20"
+   }
+  },
+  {
+   "seq": 2608,
+   "receivedAt": 1795100391.9381154,
+   "receivedAtIso": "2026-11-19T14:59:51.938+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "34927"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 34927,
+   "bodyTextSha256": "fd07dc9ee4f18ff83d513b80afa206cad2b1cc8d7ea8e45deb6d0cacfa85b20c",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100391870",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "fbdd4a8907952f7a63c0f401e79b47ffe026e3426e54d00e48ea01f6a3a7e9c3"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.promoteOutputs",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "c895669619c580b6fff0c892cd051d773213c177c7be0b585edd70ee798bd36b"
+    },
+    "eventId": "1ba831e9-fdfd-4fa1-ac43-114e1926e37f"
+   }
+  },
+  {
+   "seq": 2615,
+   "receivedAt": 1795100392.0456984,
+   "receivedAtIso": "2026-11-19T14:59:52.045+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "34956"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 34956,
+   "bodyTextSha256": "138e3ca21ef68c2f81e1b7e3327d4f641cfc34306dcc290aaee0cabc95669807",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1795100391987",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "fbdd4a8907952f7a63c0f401e79b47ffe026e3426e54d00e48ea01f6a3a7e9c3"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.bindProducedArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "9ba31273073fdd08db6c880795a4b1322f5d8248ff522138fc4a3e1a60a7486a"
+    },
+    "eventId": "40c71805-ff2d-475e-a926-ecbd1ceb7a94"
+   }
+  },
+  {
+   "seq": 2621,
+   "receivedAt": 1795100392.297515,
+   "receivedAtIso": "2026-11-19T14:59:52.297+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "34982"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 34982,
+   "bodyTextSha256": "fb5179412f8501a04d045d1313c2f2aaaf21e5719603e5962b0ab36841c5f948",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1795100392265",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "fbdd4a8907952f7a63c0f401e79b47ffe026e3426e54d00e48ea01f6a3a7e9c3"
+     },
+     "startTime": 1795100378935,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "taskName": "deployManifest.bindProducedArtifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "1facbfaaa529918ad04a8459ef0a11e595e199e5fb016399dff4b88dcfbab301"
+     },
+     "executionSha256": "d482643f1ff0a626d165f5a3ee9da43d74106c1bdb6db9feba54e79a47668f2d"
+    },
+    "eventId": "ffd6a7b9-261b-4104-bc6b-4471937155ee"
+   }
+  },
+  {
+   "seq": 2625,
+   "receivedAt": 1795100392.3480418,
+   "receivedAtIso": "2026-11-19T14:59:52.348+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "34983"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 34983,
+   "bodyTextSha256": "36ab8895f6a2cbdf813b60b4c1b4fdb29642933df5606ba6d5a375d7012885ae",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1795100392316",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "_slimmed": true,
+      "keys": [
+       "account",
+       "artifacts",
+       "cloudProvider",
+       "deploy.account.name",
+       "deploy.server.groups",
+       "failedManifests",
+       "kato.last.task.id",
+       "kato.result.expected",
+       "kato.task.firstNotFoundRetry",
+       "kato.task.lastStatus",
+       "kato.task.notFoundRetryCount",
+       "kato.task.terminalRetryCount",
+       "kato.tasks",
+       "manifests",
+       "messages",
+       "moniker",
+       "optionalArtifacts",
+       "outputs.boundArtifacts",
+       "outputs.createdArtifacts",
+       "outputs.manifestNamesByNamespace",
+       "outputs.manifests",
+       "requiredArtifacts",
+       "skipExpressionEvaluation",
+       "source",
+       "stableManifests",
+       "trafficManagement"
+      ],
+      "contextSha256": "fbdd4a8907952f7a63c0f401e79b47ffe026e3426e54d00e48ea01f6a3a7e9c3"
+     },
+     "startTime": 1795100378935,
+     "endTime": 1795100392245,
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "stageId": "01M7T541JJ4VWF53CZ6Q395HYF",
+     "isSynthetic": false,
+     "name": "Deploy rollout",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "RUNNING",
+      "startTime": 1795100378803,
+      "endTime": null,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "c9d82dd1c31ee185ffb33fdab2c99890652f53851371846e94e52cdad98dfa3f"
+     },
+     "executionSha256": "bad5046c950fc575465e1e0a78dad6949142bb81dffd5bf66ee3681081178b8c"
+    },
+    "eventId": "e7de8f53-7672-489d-b981-c299736ba130"
+   }
+  },
+  {
+   "seq": 2629,
+   "receivedAt": 1795100392.8262973,
+   "receivedAtIso": "2026-11-19T14:59:52.826+00:00",
+   "client": "10.244.0.16",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "22101"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 22101,
+   "bodyTextSha256": "2ade631b647ef2b51deb3efb5bc3cba90660fe716806d7fef1dcf2c601d3ba50",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:pipeline:complete",
+     "created": "1795100392808",
+     "application": "refapp",
+     "requestHeaders": {}
+    },
+    "content": {
+     "executionId": "01M7T541JJDFQXAYMZ7FZC38QX",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01M7T541JJDFQXAYMZ7FZC38QX",
+      "application": "refapp",
+      "name": "ro-never-ready-update-setup-rev-1",
+      "status": "SUCCEEDED",
+      "startTime": 1795100378803,
+      "endTime": 1795100392290,
+      "trigger": {
+       "type": "manual",
+       "user": "golden-capture",
+       "parameters": {}
+      },
+      "stageCount": 1,
+      "stagesSha256": "c9d82dd1c31ee185ffb33fdab2c99890652f53851371846e94e52cdad98dfa3f"
+     },
+     "executionSha256": "430b4559df26f0ed3b85288cc67696f7e413feccc384e9ef6d7459f979946fcf"
+    },
+    "eventId": "e35f66d6-4527-427f-bb0e-61e4c087bebd"
+   }
+  }
+ ],
+ "deliveriesPerEndpoint": {
+  "/echo/plain/": 22,
+  "/echo/wrap/": 22,
+  "/echo/flatten/": 22,
+  "/echo/toggle/": 22
+ }
+}

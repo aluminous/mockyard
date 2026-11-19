@@ -1,0 +1,134 @@
+{
+  "generated": "index of recorded Gate exchanges in this folder",
+  "exchanges": [
+    {
+      "file": "01-save-pipeline.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 200,
+      "note": "save pipeline config"
+    },
+    {
+      "file": "02-save-pipeline2.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 200,
+      "note": "save pipeline config"
+    },
+    {
+      "file": "03-stored-config.json",
+      "method": "GET",
+      "path": "/applications/cqtwo/pipelineConfigs/hold-one",
+      "status": 200,
+      "note": "config as stored by Front50"
+    },
+    {
+      "file": "04-stored-config2.json",
+      "method": "GET",
+      "path": "/applications/cqtwo/pipelineConfigs/hold-two",
+      "status": 200,
+      "note": "config as stored by Front50"
+    },
+    {
+      "file": "05-trigger-p1-a.json",
+      "method": "POST",
+      "path": "/pipelines/cqtwo/hold-one",
+      "status": 202,
+      "note": "trigger execution p1-a"
+    },
+    {
+      "file": "06-trigger-p2-a.json",
+      "method": "POST",
+      "path": "/pipelines/cqtwo/hold-two",
+      "status": 202,
+      "note": "trigger execution p2-a"
+    },
+    {
+      "file": "07-trigger-p1-b.json",
+      "method": "POST",
+      "path": "/pipelines/cqtwo/hold-one",
+      "status": 202,
+      "note": "trigger execution p1-b"
+    },
+    {
+      "file": "08-both-running-app-executions.json",
+      "method": "GET",
+      "path": "/applications/cqtwo/pipelines",
+      "status": 200,
+      "note": "GET /applications/{app}/pipelines, default parameters"
+    },
+    {
+      "file": "09-both-running-app-executions-active.json",
+      "method": "GET",
+      "path": "/applications/cqtwo/pipelines?expand=false&statuses=RUNNING%2CSUSPENDED%2CPAUSED%2CNOT_STARTED&limit=10",
+      "status": 200,
+      "note": "Deck-style filtered list"
+    },
+    {
+      "file": "10-both-running-executions-by-config.json",
+      "method": "GET",
+      "path": "/executions?pipelineConfigIds=8a967aa3-04df-4eec-8dde-fea85c905b09&limit=10",
+      "status": 200,
+      "note": "GET /executions by config id"
+    },
+    {
+      "file": "11-both-running-executions-by-config.json",
+      "method": "GET",
+      "path": "/executions?pipelineConfigIds=d08405da-ff0d-4f0b-a7a8-2633d07d87fa&limit=10",
+      "status": 200,
+      "note": "GET /executions by config id"
+    },
+    {
+      "file": "12-both-running-p1-a.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T570QXJVS12DMWHHARGAM2",
+      "status": 200,
+      "note": "execution p1-a at 'both-running'"
+    },
+    {
+      "file": "13-both-running-p2-a.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T570SXMDYDV5VESN0V5SVP",
+      "status": 200,
+      "note": "execution p2-a at 'both-running'"
+    },
+    {
+      "file": "14-both-running-p1-b.json",
+      "method": "GET",
+      "path": "/pipelines/01M7T572FVWDP8AYF84TSSBMDZ",
+      "status": 200,
+      "note": "execution p1-b at 'both-running'"
+    },
+    {
+      "file": "15-judgment-continue-p1-a.json",
+      "method": "PATCH",
+      "path": "/pipelines/01M7T570QXJVS12DMWHHARGAM2/stages/01M7T570QX732VZTCWSPQZ8Q3V",
+      "status": 200,
+      "note": "manual judgment continue on execution p1-a"
+    },
+    {
+      "file": "16-judgment-continue-p2-a.json",
+      "method": "PATCH",
+      "path": "/pipelines/01M7T570SXMDYDV5VESN0V5SVP/stages/01M7T570SX3B0KXKJ5V4V68VJ9",
+      "status": 200,
+      "note": "manual judgment continue on execution p2-a"
+    },
+    {
+      "file": "17-judgment-continue-p1-b.json",
+      "method": "PATCH",
+      "path": "/pipelines/01M7T572FVWDP8AYF84TSSBMDZ/stages/01M7T572G7DN4REW3FPT0JYARD",
+      "status": 200,
+      "note": "manual judgment continue on execution p1-b"
+    }
+  ],
+  "executions": {
+    "p1-a": "01M7T570QXJVS12DMWHHARGAM2",
+    "p2-a": "01M7T570SXMDYDV5VESN0V5SVP",
+    "p1-b": "01M7T572FVWDP8AYF84TSSBMDZ"
+  },
+  "statuses": {
+    "p1-a": "SUCCEEDED",
+    "p2-a": "SUCCEEDED",
+    "p1-b": "SUCCEEDED"
+  }
+}

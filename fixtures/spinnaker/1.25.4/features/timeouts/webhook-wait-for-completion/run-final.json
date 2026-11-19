@@ -1,0 +1,144 @@
+{
+  "type": "PIPELINE",
+  "id": "01M7T55Y3JRMPWYWDXRJWCHQBA",
+  "application": "refapp",
+  "name": "to-webhook",
+  "buildTime": 1795100440690,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01M7T55Y3J9HYMB0P5AQB4201Q",
+      "refId": "1",
+      "type": "webhook",
+      "name": "Webhook never done",
+      "startTime": 1795100440826,
+      "endTime": 1795100461685,
+      "status": "TERMINAL",
+      "context": {
+        "exception": {
+          "exceptionType": "TimeoutException",
+          "shouldRetry": false,
+          "details": {
+            "stackTrace": "com.netflix.spinnaker.orca.exceptions.TimeoutException: Stage Webhook never done timed out after 20 seconds\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$checkForStageTimeout$1.accept(RunTaskHandler.kt:354)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$checkForStageTimeout$1.accept(RunTaskHandler.kt:75)\n\tat java.base/java.util.Optional.ifPresent(Optional.java:183)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.checkForStageTimeout(RunTaskHandler.kt:346)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.checkForTimeout(RunTaskHandler.kt:314)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.access$checkForTimeout(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$handle$1$1$1.invoke(RunTaskHandler.kt:124)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$handle$1$1$1.invoke(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.withLoggingContext(RunTaskHandler.kt:416)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.access$withLoggingContext(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$handle$1$1.invoke(RunTaskHandler.kt:105)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$handle$1$1.invoke(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.AuthenticationAware$sam$java_util_concurrent_Callable$0.call(AuthenticationAware.kt)\n\tat com.netflix.spinnaker.security.AuthenticatedRequest.lambda$wrapCallableForPrincipal$0(AuthenticatedRequest.java:272)\n\tat com.netflix.spinnaker.orca.q.handler.AuthenticationAware$DefaultImpls.withAuth(AuthenticationAware.kt:53)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.withAuth(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$handle$1.invoke(RunTaskHandler.kt:104)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$handle$1.invoke(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$withTask$1.invoke(RunTaskHandler.kt:244)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler$withTask$1.invoke(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$withTask$1.invoke(OrcaMessageHandler.kt:68)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$withTask$1.invoke(OrcaMessageHandler.kt:46)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$withStage$1.invoke(OrcaMessageHandler.kt:85)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$withStage$1.invoke(OrcaMessageHandler.kt:46)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$DefaultImpls.withExecution(OrcaMessageHandler.kt:95)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.withExecution(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$DefaultImpls.withStage(OrcaMessageHandler.kt:74)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.withStage(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$DefaultImpls.withTask(OrcaMessageHandler.kt:60)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.withTask(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.withTask(RunTaskHandler.kt:233)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.handle(RunTaskHandler.kt:101)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.handle(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.q.MessageHandler$DefaultImpls.invoke(MessageHandler.kt:36)\n\tat com.netflix.spinnaker.orca.q.handler.OrcaMessageHandler$DefaultImpls.invoke(OrcaMessageHandler.kt)\n\tat com.netflix.spinnaker.orca.q.handler.RunTaskHandler.invoke(RunTaskHandler.kt:75)\n\tat com.netflix.spinnaker.orca.q.audit.ExecutionTrackingMessageHandlerPostProcessor$ExecutionTrackingMessageHandlerProxy.invoke(ExecutionTrackingMessageHandlerPostProcessor.kt:72)\n\tat com.netflix.spinnaker.q.QueueProcessor$callback$1$1.run(QueueProcessor.kt:90)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)\n\tat java.base/java.lang.Thread.run(Thread.java:834)\n",
+            "error": "Unexpected Task Failure",
+            "errors": [
+              "Stage Webhook never done timed out after 20 seconds"
+            ]
+          },
+          "operation": "monitorWebhook",
+          "timestamp": 1795100461541
+        },
+        "terminalStatuses": "",
+        "webhook": {
+          "headers": {
+            "Server": "golden-sink/1 Python/3.12.16",
+            "Content-Length": "122",
+            "Date": "Thu, 19 Nov 2026 15:00:41 GMT",
+            "Content-Type": "application/json"
+          },
+          "statusEndpoint": "http://golden-sink.golden.svc.cluster.local:8080/hook/to-running",
+          "statusCodeValue": 200,
+          "monitor": {
+            "headers": {
+              "Server": "golden-sink/1 Python/3.12.16",
+              "Content-Length": "121",
+              "Date": "Thu, 19 Nov 2026 15:01:00 GMT",
+              "Content-Type": "application/json"
+            },
+            "statusCodeValue": 200,
+            "body": {
+              "path": "/hook/to-running",
+              "accepted": true,
+              "echo": {
+                "method": "GET",
+                "query": ""
+              },
+              "seq": 3195
+            },
+            "statusCode": "OK"
+          },
+          "body": {
+            "path": "/hook/to-running",
+            "accepted": true,
+            "echo": {
+              "method": "POST",
+              "query": ""
+            },
+            "seq": 3133
+          },
+          "statusCode": "OK"
+        },
+        "method": "POST",
+        "statusEndpoint": "http://golden-sink.golden.svc.cluster.local:8080/hook/to-running",
+        "canceledStatuses": "",
+        "statusUrlResolution": "getMethod",
+        "overrideTimeout": true,
+        "waitForCompletion": true,
+        "url": "http://golden-sink.golden.svc.cluster.local:8080/hook/to-running",
+        "payload": {
+          "stage": "Webhook never done"
+        },
+        "successStatuses": "DONE",
+        "stageTimeoutMs": 20000,
+        "statusJsonPath": "$.path"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.CreateWebhookTask",
+          "name": "createWebhook",
+          "startTime": 1795100441097,
+          "endTime": 1795100441539,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.webhook.tasks.MonitorWebhookTask",
+          "name": "monitorWebhook",
+          "startTime": 1795100441592,
+          "endTime": 1795100461589,
+          "status": "TERMINAL",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1795100440769,
+  "endTime": 1795100461706,
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "dab8dfdd-1d1d-4b4e-8ce1-e339e45bc6b6",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

@@ -371,6 +371,968 @@ Produced by `pocs/golden/d_failures.py`. Webhook and deploy failure modes, failu
 - `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
 - `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
 
+## S3. `features/` (732 files)
+
+Produced by `pocs/golden/t_concurrency.py, u_triggers.py, v_artifacts.py, w_run_job.py, x_timeouts.py, y_rollouts.py, z_auth.py (session 3; helpers in features.py)`. Session 3: limitConcurrent/keepWaitingPipelines queueing, declared and webhook triggers, pipeline expectedArtifacts, runJobManifest, stage timeouts and an execution window, deployManifest of a Rollout with the Argo Rollouts controller running, anonymous auth. Findings: docs/poc-findings/golden-capture-3.md. Not enumerated by the conformance tests.
+
+
+### `features/auth/anonymous/`
+
+- `01-auth-user.json`: Gate exchange `auth-user`: request (method, path, headers, body) and response (status, headers, body)
+- `02-auth-user-with-header.json`: Gate exchange `auth-user-with-header`: request (method, path, headers, body) and response (status, headers, body)
+- `03-credentials.json`: Gate exchange `credentials`: request (method, path, headers, body) and response (status, headers, body)
+- `04-applications.json`: Gate exchange `applications`: request (method, path, headers, body) and response (status, headers, body)
+- `05-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `06-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/auth/anonymous/a-snapshots/`
+
+
+### `features/auth/anonymous/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/expected-artifacts/_setup/`
+
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `repository-files.json`: Files pushed to the Gitea kustomize repository and the commit
+
+### `features/expected-artifacts/bake-input-artifact-by-id/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/expected-artifacts/bake-input-artifact-by-id-from-trigger/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/expected-artifacts/manual-trigger-bound/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `before-objects-golden-art.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-art.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/expected-artifacts/unmatched-no-default/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `03-executions-of-config.json`: Gate exchange `executions-of-config`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `service-log-excerpt.json`: service-log-excerpt.json
+
+### `features/expected-artifacts/use-default-artifact/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `before-objects-golden-art.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-art.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/expected-artifacts/use-prior-artifact/run-1-with-artifacts/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `before-objects-golden-art.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-art.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/expected-artifacts/use-prior-artifact/run-2-without-artifacts/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `before-objects-golden-art.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-art.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/limit-concurrent/absent-plain/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-stored-config.json`: Gate exchange `stored-config`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `04-trigger-b.json`: Gate exchange `trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `05-second-trigger-app-executions.json`: Gate exchange `second-trigger-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `06-second-trigger-app-executions-active.json`: Gate exchange `second-trigger-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `07-second-trigger-executions-by-config.json`: Gate exchange `second-trigger-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `08-second-trigger-a.json`: Gate exchange `second-trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `09-second-trigger-b.json`: Gate exchange `second-trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `10-judgment-continue-a.json`: Gate exchange `judgment-continue-a`: request (method, path, headers, body) and response (status, headers, body)
+- `11-judgment-continue-b.json`: Gate exchange `judgment-continue-b`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/limit-concurrent/absent-plain/a-snapshots/`
+
+
+### `features/limit-concurrent/absent-plain/`
+
+- `b-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `b`, arrival order
+- `b-final.json`: Raw GET /pipelines/{id} body at completion for `b`
+- `b-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `b`
+
+### `features/limit-concurrent/absent-plain/b-snapshots/`
+
+
+### `features/limit-concurrent/absent-plain/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/limit-concurrent/absent-templated/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-stored-config.json`: Gate exchange `stored-config`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `04-trigger-b.json`: Gate exchange `trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `05-second-trigger-app-executions.json`: Gate exchange `second-trigger-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `06-second-trigger-app-executions-active.json`: Gate exchange `second-trigger-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `07-second-trigger-executions-by-config.json`: Gate exchange `second-trigger-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `08-second-trigger-a.json`: Gate exchange `second-trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `09-second-trigger-b.json`: Gate exchange `second-trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `10-judgment-continue-a.json`: Gate exchange `judgment-continue-a`: request (method, path, headers, body) and response (status, headers, body)
+- `11-judgment-continue-b.json`: Gate exchange `judgment-continue-b`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/limit-concurrent/absent-templated/a-snapshots/`
+
+
+### `features/limit-concurrent/absent-templated/`
+
+- `b-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `b`, arrival order
+- `b-final.json`: Raw GET /pipelines/{id} body at completion for `b`
+- `b-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `b`
+
+### `features/limit-concurrent/absent-templated/b-snapshots/`
+
+
+### `features/limit-concurrent/absent-templated/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `template.json`: Input sent to Spinnaker: `template`
+
+### `features/limit-concurrent/cancel-running-while-one-waits/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-stored-config.json`: Gate exchange `stored-config`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `04-trigger-b.json`: Gate exchange `trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `05-b-waiting-app-executions.json`: Gate exchange `b-waiting-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `06-b-waiting-app-executions-active.json`: Gate exchange `b-waiting-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `07-b-waiting-executions-by-config.json`: Gate exchange `b-waiting-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `08-b-waiting-a.json`: Gate exchange `b-waiting-a`: request (method, path, headers, body) and response (status, headers, body)
+- `09-b-waiting-b.json`: Gate exchange `b-waiting-b`: request (method, path, headers, body) and response (status, headers, body)
+- `10-cancel-a.json`: Gate exchange `cancel-a`: request (method, path, headers, body) and response (status, headers, body)
+- `11-after-a-canceled-app-executions.json`: Gate exchange `after-a-canceled-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `12-after-a-canceled-app-executions-active.json`: Gate exchange `after-a-canceled-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `13-after-a-canceled-executions-by-config.json`: Gate exchange `after-a-canceled-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `14-after-a-canceled-a.json`: Gate exchange `after-a-canceled-a`: request (method, path, headers, body) and response (status, headers, body)
+- `15-after-a-canceled-b.json`: Gate exchange `after-a-canceled-b`: request (method, path, headers, body) and response (status, headers, body)
+- `16-judgment-continue-b.json`: Gate exchange `judgment-continue-b`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/limit-concurrent/cancel-running-while-one-waits/a-snapshots/`
+
+
+### `features/limit-concurrent/cancel-running-while-one-waits/`
+
+- `b-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `b`, arrival order
+- `b-final.json`: Raw GET /pipelines/{id} body at completion for `b`
+- `b-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `b`
+
+### `features/limit-concurrent/cancel-running-while-one-waits/b-snapshots/`
+
+
+### `features/limit-concurrent/cancel-running-while-one-waits/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/limit-concurrent/cancel-waiting/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-stored-config.json`: Gate exchange `stored-config`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `04-trigger-b.json`: Gate exchange `trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `05-b-waiting-app-executions.json`: Gate exchange `b-waiting-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `06-b-waiting-app-executions-active.json`: Gate exchange `b-waiting-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `07-b-waiting-executions-by-config.json`: Gate exchange `b-waiting-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `08-b-waiting-a.json`: Gate exchange `b-waiting-a`: request (method, path, headers, body) and response (status, headers, body)
+- `09-b-waiting-b.json`: Gate exchange `b-waiting-b`: request (method, path, headers, body) and response (status, headers, body)
+- `10-cancel-b.json`: Gate exchange `cancel-b`: request (method, path, headers, body) and response (status, headers, body)
+- `11-b-canceled-app-executions.json`: Gate exchange `b-canceled-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `12-b-canceled-app-executions-active.json`: Gate exchange `b-canceled-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `13-b-canceled-executions-by-config.json`: Gate exchange `b-canceled-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `14-b-canceled-a.json`: Gate exchange `b-canceled-a`: request (method, path, headers, body) and response (status, headers, body)
+- `15-b-canceled-b.json`: Gate exchange `b-canceled-b`: request (method, path, headers, body) and response (status, headers, body)
+- `16-judgment-continue-a.json`: Gate exchange `judgment-continue-a`: request (method, path, headers, body) and response (status, headers, body)
+- `17-after-a-app-executions.json`: Gate exchange `after-a-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `18-after-a-app-executions-active.json`: Gate exchange `after-a-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `19-after-a-executions-by-config.json`: Gate exchange `after-a-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `20-after-a-a.json`: Gate exchange `after-a-a`: request (method, path, headers, body) and response (status, headers, body)
+- `21-after-a-b.json`: Gate exchange `after-a-b`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/limit-concurrent/cancel-waiting/a-snapshots/`
+
+
+### `features/limit-concurrent/cancel-waiting/`
+
+- `b-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `b`, arrival order
+- `b-final.json`: Raw GET /pipelines/{id} body at completion for `b`
+- `b-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `b`
+
+### `features/limit-concurrent/cancel-waiting/b-snapshots/`
+
+
+### `features/limit-concurrent/cancel-waiting/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/limit-concurrent/first-ends-terminal/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-stored-config.json`: Gate exchange `stored-config`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `04-trigger-b.json`: Gate exchange `trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `05-b-waiting-app-executions.json`: Gate exchange `b-waiting-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `06-b-waiting-app-executions-active.json`: Gate exchange `b-waiting-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `07-b-waiting-executions-by-config.json`: Gate exchange `b-waiting-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `08-b-waiting-a.json`: Gate exchange `b-waiting-a`: request (method, path, headers, body) and response (status, headers, body)
+- `09-b-waiting-b.json`: Gate exchange `b-waiting-b`: request (method, path, headers, body) and response (status, headers, body)
+- `10-judgment-stop-a.json`: Gate exchange `judgment-stop-a`: request (method, path, headers, body) and response (status, headers, body)
+- `11-after-a-terminal-app-executions.json`: Gate exchange `after-a-terminal-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `12-after-a-terminal-app-executions-active.json`: Gate exchange `after-a-terminal-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `13-after-a-terminal-executions-by-config.json`: Gate exchange `after-a-terminal-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `14-after-a-terminal-a.json`: Gate exchange `after-a-terminal-a`: request (method, path, headers, body) and response (status, headers, body)
+- `15-after-a-terminal-b.json`: Gate exchange `after-a-terminal-b`: request (method, path, headers, body) and response (status, headers, body)
+- `16-judgment-continue-b.json`: Gate exchange `judgment-continue-b`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/limit-concurrent/first-ends-terminal/a-snapshots/`
+
+
+### `features/limit-concurrent/first-ends-terminal/`
+
+- `b-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `b`, arrival order
+- `b-final.json`: Raw GET /pipelines/{id} body at completion for `b`
+- `b-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `b`
+
+### `features/limit-concurrent/first-ends-terminal/b-snapshots/`
+
+
+### `features/limit-concurrent/first-ends-terminal/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/limit-concurrent/second-trigger-waits/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-stored-config.json`: Gate exchange `stored-config`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `04-trigger-b.json`: Gate exchange `trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `05-b-waiting-app-executions.json`: Gate exchange `b-waiting-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `06-b-waiting-app-executions-active.json`: Gate exchange `b-waiting-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `07-b-waiting-executions-by-config.json`: Gate exchange `b-waiting-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `08-b-waiting-a.json`: Gate exchange `b-waiting-a`: request (method, path, headers, body) and response (status, headers, body)
+- `09-b-waiting-b.json`: Gate exchange `b-waiting-b`: request (method, path, headers, body) and response (status, headers, body)
+- `10-judgment-continue-a.json`: Gate exchange `judgment-continue-a`: request (method, path, headers, body) and response (status, headers, body)
+- `11-b-started-app-executions.json`: Gate exchange `b-started-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `12-b-started-app-executions-active.json`: Gate exchange `b-started-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `13-b-started-executions-by-config.json`: Gate exchange `b-started-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `14-b-started-a.json`: Gate exchange `b-started-a`: request (method, path, headers, body) and response (status, headers, body)
+- `15-b-started-b.json`: Gate exchange `b-started-b`: request (method, path, headers, body) and response (status, headers, body)
+- `16-judgment-continue-b.json`: Gate exchange `judgment-continue-b`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/limit-concurrent/second-trigger-waits/a-snapshots/`
+
+
+### `features/limit-concurrent/second-trigger-waits/`
+
+- `b-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `b`, arrival order
+- `b-final.json`: Raw GET /pipelines/{id} body at completion for `b`
+- `b-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `b`
+
+### `features/limit-concurrent/second-trigger-waits/b-snapshots/`
+
+
+### `features/limit-concurrent/second-trigger-waits/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/limit-concurrent/templated-limit-in-template-only/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-stored-config.json`: Gate exchange `stored-config`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `04-trigger-b.json`: Gate exchange `trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `05-second-trigger-app-executions.json`: Gate exchange `second-trigger-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `06-second-trigger-app-executions-active.json`: Gate exchange `second-trigger-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `07-second-trigger-executions-by-config.json`: Gate exchange `second-trigger-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `08-second-trigger-a.json`: Gate exchange `second-trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `09-second-trigger-b.json`: Gate exchange `second-trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `10-judgment-continue-a.json`: Gate exchange `judgment-continue-a`: request (method, path, headers, body) and response (status, headers, body)
+- `11-judgment-continue-b.json`: Gate exchange `judgment-continue-b`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/limit-concurrent/templated-limit-in-template-only/a-snapshots/`
+
+
+### `features/limit-concurrent/templated-limit-in-template-only/`
+
+- `b-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `b`, arrival order
+- `b-final.json`: Raw GET /pipelines/{id} body at completion for `b`
+- `b-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `b`
+
+### `features/limit-concurrent/templated-limit-in-template-only/b-snapshots/`
+
+
+### `features/limit-concurrent/templated-limit-in-template-only/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `template.json`: Input sent to Spinnaker: `template`
+
+### `features/limit-concurrent/third-trigger-keep-waiting-false/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-stored-config.json`: Gate exchange `stored-config`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `04-trigger-b.json`: Gate exchange `trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `05-b-waiting-app-executions.json`: Gate exchange `b-waiting-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `06-b-waiting-app-executions-active.json`: Gate exchange `b-waiting-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `07-b-waiting-executions-by-config.json`: Gate exchange `b-waiting-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `08-b-waiting-a.json`: Gate exchange `b-waiting-a`: request (method, path, headers, body) and response (status, headers, body)
+- `09-b-waiting-b.json`: Gate exchange `b-waiting-b`: request (method, path, headers, body) and response (status, headers, body)
+- `10-trigger-c.json`: Gate exchange `trigger-c`: request (method, path, headers, body) and response (status, headers, body)
+- `11-c-triggered-app-executions.json`: Gate exchange `c-triggered-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `12-c-triggered-app-executions-active.json`: Gate exchange `c-triggered-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `13-c-triggered-executions-by-config.json`: Gate exchange `c-triggered-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `14-c-triggered-a.json`: Gate exchange `c-triggered-a`: request (method, path, headers, body) and response (status, headers, body)
+- `15-c-triggered-b.json`: Gate exchange `c-triggered-b`: request (method, path, headers, body) and response (status, headers, body)
+- `16-c-triggered-c.json`: Gate exchange `c-triggered-c`: request (method, path, headers, body) and response (status, headers, body)
+- `17-judgment-continue-a.json`: Gate exchange `judgment-continue-a`: request (method, path, headers, body) and response (status, headers, body)
+- `18-after-a-app-executions.json`: Gate exchange `after-a-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `19-after-a-app-executions-active.json`: Gate exchange `after-a-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `20-after-a-executions-by-config.json`: Gate exchange `after-a-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `21-after-a-a.json`: Gate exchange `after-a-a`: request (method, path, headers, body) and response (status, headers, body)
+- `22-after-a-b.json`: Gate exchange `after-a-b`: request (method, path, headers, body) and response (status, headers, body)
+- `23-after-a-c.json`: Gate exchange `after-a-c`: request (method, path, headers, body) and response (status, headers, body)
+- `24-judgment-continue-c.json`: Gate exchange `judgment-continue-c`: request (method, path, headers, body) and response (status, headers, body)
+- `25-after-c-app-executions.json`: Gate exchange `after-c-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `26-after-c-app-executions-active.json`: Gate exchange `after-c-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `27-after-c-executions-by-config.json`: Gate exchange `after-c-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `28-after-c-a.json`: Gate exchange `after-c-a`: request (method, path, headers, body) and response (status, headers, body)
+- `29-after-c-b.json`: Gate exchange `after-c-b`: request (method, path, headers, body) and response (status, headers, body)
+- `30-after-c-c.json`: Gate exchange `after-c-c`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/limit-concurrent/third-trigger-keep-waiting-false/a-snapshots/`
+
+
+### `features/limit-concurrent/third-trigger-keep-waiting-false/`
+
+- `b-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `b`, arrival order
+- `b-final.json`: Raw GET /pipelines/{id} body at completion for `b`
+- `b-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `b`
+
+### `features/limit-concurrent/third-trigger-keep-waiting-false/b-snapshots/`
+
+
+### `features/limit-concurrent/third-trigger-keep-waiting-false/`
+
+- `c-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `c`, arrival order
+- `c-final.json`: Raw GET /pipelines/{id} body at completion for `c`
+- `c-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `c`
+
+### `features/limit-concurrent/third-trigger-keep-waiting-false/c-snapshots/`
+
+
+### `features/limit-concurrent/third-trigger-keep-waiting-false/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/limit-concurrent/third-trigger-keep-waiting-true/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-stored-config.json`: Gate exchange `stored-config`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `04-trigger-b.json`: Gate exchange `trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `05-b-waiting-app-executions.json`: Gate exchange `b-waiting-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `06-b-waiting-app-executions-active.json`: Gate exchange `b-waiting-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `07-b-waiting-executions-by-config.json`: Gate exchange `b-waiting-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `08-b-waiting-a.json`: Gate exchange `b-waiting-a`: request (method, path, headers, body) and response (status, headers, body)
+- `09-b-waiting-b.json`: Gate exchange `b-waiting-b`: request (method, path, headers, body) and response (status, headers, body)
+- `10-trigger-c.json`: Gate exchange `trigger-c`: request (method, path, headers, body) and response (status, headers, body)
+- `11-c-triggered-app-executions.json`: Gate exchange `c-triggered-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `12-c-triggered-app-executions-active.json`: Gate exchange `c-triggered-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `13-c-triggered-executions-by-config.json`: Gate exchange `c-triggered-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `14-c-triggered-a.json`: Gate exchange `c-triggered-a`: request (method, path, headers, body) and response (status, headers, body)
+- `15-c-triggered-b.json`: Gate exchange `c-triggered-b`: request (method, path, headers, body) and response (status, headers, body)
+- `16-c-triggered-c.json`: Gate exchange `c-triggered-c`: request (method, path, headers, body) and response (status, headers, body)
+- `17-judgment-continue-a.json`: Gate exchange `judgment-continue-a`: request (method, path, headers, body) and response (status, headers, body)
+- `18-after-a-app-executions.json`: Gate exchange `after-a-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `19-after-a-app-executions-active.json`: Gate exchange `after-a-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `20-after-a-executions-by-config.json`: Gate exchange `after-a-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `21-after-a-a.json`: Gate exchange `after-a-a`: request (method, path, headers, body) and response (status, headers, body)
+- `22-after-a-b.json`: Gate exchange `after-a-b`: request (method, path, headers, body) and response (status, headers, body)
+- `23-after-a-c.json`: Gate exchange `after-a-c`: request (method, path, headers, body) and response (status, headers, body)
+- `24-judgment-continue-b.json`: Gate exchange `judgment-continue-b`: request (method, path, headers, body) and response (status, headers, body)
+- `25-after-b-app-executions.json`: Gate exchange `after-b-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `26-after-b-app-executions-active.json`: Gate exchange `after-b-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `27-after-b-executions-by-config.json`: Gate exchange `after-b-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `28-after-b-a.json`: Gate exchange `after-b-a`: request (method, path, headers, body) and response (status, headers, body)
+- `29-after-b-b.json`: Gate exchange `after-b-b`: request (method, path, headers, body) and response (status, headers, body)
+- `30-after-b-c.json`: Gate exchange `after-b-c`: request (method, path, headers, body) and response (status, headers, body)
+- `31-judgment-continue-c.json`: Gate exchange `judgment-continue-c`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/limit-concurrent/third-trigger-keep-waiting-true/a-snapshots/`
+
+
+### `features/limit-concurrent/third-trigger-keep-waiting-true/`
+
+- `b-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `b`, arrival order
+- `b-final.json`: Raw GET /pipelines/{id} body at completion for `b`
+- `b-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `b`
+
+### `features/limit-concurrent/third-trigger-keep-waiting-true/b-snapshots/`
+
+
+### `features/limit-concurrent/third-trigger-keep-waiting-true/`
+
+- `c-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `c`, arrival order
+- `c-final.json`: Raw GET /pipelines/{id} body at completion for `c`
+- `c-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `c`
+
+### `features/limit-concurrent/third-trigger-keep-waiting-true/c-snapshots/`
+
+
+### `features/limit-concurrent/third-trigger-keep-waiting-true/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/limit-concurrent/two-pipelines-same-app/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-save-pipeline2.json`: Gate exchange `save-pipeline2`: request (method, path, headers, body) and response (status, headers, body)
+- `03-stored-config.json`: Gate exchange `stored-config`: request (method, path, headers, body) and response (status, headers, body)
+- `04-stored-config2.json`: Gate exchange `stored-config2`: request (method, path, headers, body) and response (status, headers, body)
+- `05-trigger-p1-a.json`: Gate exchange `trigger-p1-a`: request (method, path, headers, body) and response (status, headers, body)
+- `06-trigger-p2-a.json`: Gate exchange `trigger-p2-a`: request (method, path, headers, body) and response (status, headers, body)
+- `07-trigger-p1-b.json`: Gate exchange `trigger-p1-b`: request (method, path, headers, body) and response (status, headers, body)
+- `08-both-running-app-executions.json`: Gate exchange `both-running-app-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `09-both-running-app-executions-active.json`: Gate exchange `both-running-app-executions-active`: request (method, path, headers, body) and response (status, headers, body)
+- `10-both-running-executions-by-config.json`: Gate exchange `both-running-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `11-both-running-executions-by-config.json`: Gate exchange `both-running-executions-by-config`: request (method, path, headers, body) and response (status, headers, body)
+- `12-both-running-p1-a.json`: Gate exchange `both-running-p1-a`: request (method, path, headers, body) and response (status, headers, body)
+- `13-both-running-p2-a.json`: Gate exchange `both-running-p2-a`: request (method, path, headers, body) and response (status, headers, body)
+- `14-both-running-p1-b.json`: Gate exchange `both-running-p1-b`: request (method, path, headers, body) and response (status, headers, body)
+- `15-judgment-continue-p1-a.json`: Gate exchange `judgment-continue-p1-a`: request (method, path, headers, body) and response (status, headers, body)
+- `16-judgment-continue-p2-a.json`: Gate exchange `judgment-continue-p2-a`: request (method, path, headers, body) and response (status, headers, body)
+- `17-judgment-continue-p1-b.json`: Gate exchange `judgment-continue-p1-b`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `p1-a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `p1-a`, arrival order
+- `p1-a-final.json`: Raw GET /pipelines/{id} body at completion for `p1-a`
+- `p1-a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `p1-a`
+
+### `features/limit-concurrent/two-pipelines-same-app/p1-a-snapshots/`
+
+
+### `features/limit-concurrent/two-pipelines-same-app/`
+
+- `p1-b-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `p1-b`, arrival order
+- `p1-b-final.json`: Raw GET /pipelines/{id} body at completion for `p1-b`
+- `p1-b-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `p1-b`
+
+### `features/limit-concurrent/two-pipelines-same-app/p1-b-snapshots/`
+
+
+### `features/limit-concurrent/two-pipelines-same-app/`
+
+- `p2-a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `p2-a`, arrival order
+- `p2-a-final.json`: Raw GET /pipelines/{id} body at completion for `p2-a`
+- `p2-a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `p2-a`
+
+### `features/limit-concurrent/two-pipelines-same-app/p2-a-snapshots/`
+
+
+### `features/limit-concurrent/two-pipelines-same-app/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `pipeline2.json`: Input sent to Spinnaker: `pipeline2`
+
+### `features/rollouts-controller/initial-create/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `03-at-stage-final-clouddriver-manifest.json`: Gate exchange `at-stage-final-clouddriver-manifest`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `at-stage-final-rollout.yaml`: at-stage-final-rollout.yaml
+- `before-objects-golden-ro.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `rollout-timeline.json`: rollout-timeline.json
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-ro.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+
+### `features/rollouts-controller/initial-create/run-snapshots/`
+
+
+### `features/rollouts-controller/initial-create/`
+
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/rollouts-controller/never-ready-initial/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `03-at-stage-final-clouddriver-manifest.json`: Gate exchange `at-stage-final-clouddriver-manifest`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `at-stage-final-rollout.yaml`: at-stage-final-rollout.yaml
+- `before-objects-golden-ro.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `rollout-timeline.json`: rollout-timeline.json
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-ro.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+
+### `features/rollouts-controller/never-ready-initial/run-snapshots/`
+
+
+### `features/rollouts-controller/never-ready-initial/`
+
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/rollouts-controller/never-ready-update/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `03-at-stage-final-clouddriver-manifest.json`: Gate exchange `at-stage-final-clouddriver-manifest`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `at-stage-final-rollout.yaml`: at-stage-final-rollout.yaml
+- `before-objects-golden-ro.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `rollout-timeline.json`: rollout-timeline.json
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-ro.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+
+### `features/rollouts-controller/never-ready-update/run-snapshots/`
+
+
+### `features/rollouts-controller/never-ready-update/`
+
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/rollouts-controller/never-ready-update-setup-rev-1/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `03-at-stage-final-clouddriver-manifest.json`: Gate exchange `at-stage-final-clouddriver-manifest`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `at-stage-final-rollout.yaml`: at-stage-final-rollout.yaml
+- `before-objects-golden-ro.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `rollout-timeline.json`: rollout-timeline.json
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-ro.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+
+### `features/rollouts-controller/never-ready-update-setup-rev-1/run-snapshots/`
+
+
+### `features/rollouts-controller/never-ready-update-setup-rev-1/`
+
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/rollouts-controller/second-deploy-while-paused/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `03-at-stage-final-clouddriver-manifest.json`: Gate exchange `at-stage-final-clouddriver-manifest`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `at-stage-final-rollout.yaml`: at-stage-final-rollout.yaml
+- `before-objects-golden-ro.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `rollout-timeline.json`: rollout-timeline.json
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-ro.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+
+### `features/rollouts-controller/second-deploy-while-paused/run-snapshots/`
+
+
+### `features/rollouts-controller/second-deploy-while-paused/`
+
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/rollouts-controller/update-canary-pauses/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `03-at-stage-final-clouddriver-manifest.json`: Gate exchange `at-stage-final-clouddriver-manifest`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `at-stage-final-rollout.yaml`: at-stage-final-rollout.yaml
+- `before-objects-golden-ro.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `rollout-timeline.json`: rollout-timeline.json
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-ro.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+
+### `features/rollouts-controller/update-canary-pauses/run-snapshots/`
+
+
+### `features/rollouts-controller/update-canary-pauses/`
+
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/run-job/failure-exit-code/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `after-45s-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `after-45s`
+- `before-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/run-job/no-property-file-generate-name/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `after-45s-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `after-45s`
+- `before-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/run-job/same-name-second-run/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `after-45s-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `after-45s`
+- `before-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/run-job/success-property-file/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `after-45s-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `after-45s`
+- `before-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/run-job/ttl-seconds-after-finished-0/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `after-45s-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `after-45s`
+- `before-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-job.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/timeouts/deploy-manifest-never-ready/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `before-objects-golden-to.yaml`: `kubectl get -o yaml` of deployed objects after `before`
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-objects-golden-to.yaml`: `kubectl get -o yaml` of deployed objects after `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/timeouts/execution-window-closed/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `03-while-waiting-for-window.json`: Gate exchange `while-waiting-for-window`: request (method, path, headers, body) and response (status, headers, body)
+- `04-cancel.json`: Gate exchange `cancel`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/timeouts/manual-judgment/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/timeouts/wait/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/timeouts/wait-fail-pipeline-false/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/timeouts/webhook-wait-for-completion/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger.json`: Gate exchange `trigger`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `run-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `run`, arrival order
+- `run-final.json`: Raw GET /pipelines/{id} body at completion for `run`
+- `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
+- `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
+
+### `features/triggers/_webhook-setup/`
+
+- `01-save-hook-target.json`: Gate exchange `save-hook-target`: request (method, path, headers, body) and response (status, headers, body)
+- `02-save-hook-disabled.json`: Gate exchange `save-hook-disabled`: request (method, path, headers, body) and response (status, headers, body)
+- `03-save-hook-any.json`: Gate exchange `save-hook-any`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `artifact-source.json`: artifact-source.json
+- `pipeline-hook-any.json`: Input sent to Spinnaker: `pipeline-hook-any`
+- `pipeline-hook-disabled.json`: Input sent to Spinnaker: `pipeline-hook-disabled`
+- `pipeline-hook-target.json`: Input sent to Spinnaker: `pipeline-hook-target`
+
+### `features/triggers/manual-declared-triggers-and-notifications/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-stored-config.json`: Gate exchange `stored-config`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/triggers/manual-declared-triggers-and-notifications/a-snapshots/`
+
+
+### `features/triggers/manual-declared-triggers-and-notifications/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/triggers/manual-no-triggers/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-stored-config.json`: Gate exchange `stored-config`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/triggers/manual-no-triggers/a-snapshots/`
+
+
+### `features/triggers/manual-no-triggers/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/triggers/webhook-constraint-mismatch/`
+
+- `01-executions-before.json`: Gate exchange `executions-before`: request (method, path, headers, body) and response (status, headers, body)
+- `02-webhook.json`: Gate exchange `webhook`: request (method, path, headers, body) and response (status, headers, body)
+- `03-executions-after.json`: Gate exchange `executions-after`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+
+### `features/triggers/webhook-disabled-trigger/`
+
+- `01-executions-before.json`: Gate exchange `executions-before`: request (method, path, headers, body) and response (status, headers, body)
+- `02-webhook.json`: Gate exchange `webhook`: request (method, path, headers, body) and response (status, headers, body)
+- `03-executions-after.json`: Gate exchange `executions-after`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+
+### `features/triggers/webhook-matching-missing-artifact/`
+
+- `01-executions-before.json`: Gate exchange `executions-before`: request (method, path, headers, body) and response (status, headers, body)
+- `02-webhook.json`: Gate exchange `webhook`: request (method, path, headers, body) and response (status, headers, body)
+- `03-executions-after.json`: Gate exchange `executions-after`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+
+### `features/triggers/webhook-matching-with-artifacts/`
+
+- `01-executions-before.json`: Gate exchange `executions-before`: request (method, path, headers, body) and response (status, headers, body)
+- `02-webhook.json`: Gate exchange `webhook`: request (method, path, headers, body) and response (status, headers, body)
+- `03-executions-after.json`: Gate exchange `executions-after`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/triggers/webhook-matching-with-artifacts/a-snapshots/`
+
+
+### `features/triggers/webhook-no-constraints-embedded-artifact/`
+
+- `01-executions-before.json`: Gate exchange `executions-before`: request (method, path, headers, body) and response (status, headers, body)
+- `02-webhook.json`: Gate exchange `webhook`: request (method, path, headers, body) and response (status, headers, body)
+- `03-executions-after.json`: Gate exchange `executions-after`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/triggers/webhook-no-constraints-embedded-artifact/a-snapshots/`
+
+
+### `features/triggers/webhook-unknown-source/`
+
+- `01-executions-before.json`: Gate exchange `executions-before`: request (method, path, headers, body) and response (status, headers, body)
+- `02-webhook.json`: Gate exchange `webhook`: request (method, path, headers, body) and response (status, headers, body)
+- `03-executions-after.json`: Gate exchange `executions-after`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+
+### `features/versions/`
+
+- `pods-image-ids.json`: pods-image-ids.json
+- `auth/anonymous/a-snapshots/` (2 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/absent-plain/a-snapshots/` (4 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/absent-plain/b-snapshots/` (3 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/absent-templated/a-snapshots/` (3 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/absent-templated/b-snapshots/` (4 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/cancel-running-while-one-waits/a-snapshots/` (2 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/cancel-running-while-one-waits/b-snapshots/` (5 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/cancel-waiting/a-snapshots/` (4 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/cancel-waiting/b-snapshots/` (2 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/first-ends-terminal/a-snapshots/` (3 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/first-ends-terminal/b-snapshots/` (6 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/second-trigger-waits/a-snapshots/` (6 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/second-trigger-waits/b-snapshots/` (5 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/templated-limit-in-template-only/a-snapshots/` (3 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/templated-limit-in-template-only/b-snapshots/` (5 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/third-trigger-keep-waiting-false/a-snapshots/` (3 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/third-trigger-keep-waiting-false/b-snapshots/` (2 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/third-trigger-keep-waiting-false/c-snapshots/` (4 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/third-trigger-keep-waiting-true/a-snapshots/` (4 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/third-trigger-keep-waiting-true/b-snapshots/` (4 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/third-trigger-keep-waiting-true/c-snapshots/` (4 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/two-pipelines-same-app/p1-a-snapshots/` (4 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/two-pipelines-same-app/p1-b-snapshots/` (5 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `limit-concurrent/two-pipelines-same-app/p2-a-snapshots/` (3 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `rollouts-controller/initial-create/run-snapshots/` (9 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `rollouts-controller/never-ready-initial/run-snapshots/` (7 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `rollouts-controller/never-ready-update-setup-rev-1/run-snapshots/` (8 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `rollouts-controller/never-ready-update/run-snapshots/` (6 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `rollouts-controller/second-deploy-while-paused/run-snapshots/` (6 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `rollouts-controller/update-canary-pauses/run-snapshots/` (8 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `triggers/manual-declared-triggers-and-notifications/a-snapshots/` (2 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `triggers/manual-no-triggers/a-snapshots/` (3 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `triggers/webhook-matching-with-artifacts/a-snapshots/` (5 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `triggers/webhook-no-constraints-embedded-artifact/a-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+
 ## A. `gate-api/` (86 files)
 
 Produced by `pocs/golden/a_gate_api.py`. Gate API shapes: credentials, applications, v2 templates, plan, save, triggers (name, id, v2), listing, cancel, error cases.

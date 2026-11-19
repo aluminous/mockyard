@@ -1,0 +1,147 @@
+{
+  "note": "config as stored by Front50",
+  "startedAt": "2026-11-19T15:01:15.068+00:00",
+  "elapsedMs": 28.0,
+  "request": {
+    "method": "GET",
+    "path": "/applications/cqtwo/pipelineConfigs/hold-one",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:54092"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.28.1"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "a70732f4-b2a9-4f7c-905a-d87eb7d308da"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "content-length",
+        "508"
+      ],
+      [
+        "date",
+        "Thu, 19 Nov 2026 15:01:14 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "keepWaitingPipelines": false,
+      "limitConcurrent": true,
+      "application": "cqtwo",
+      "parameterConfig": [],
+      "lastModifiedBy": "anonymous",
+      "name": "hold-one",
+      "stages": [
+        {
+          "failPipeline": true,
+          "instructions": "golden capture hold",
+          "judgmentInputs": [],
+          "name": "Hold",
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "manualJudgment"
+        },
+        {
+          "name": "After",
+          "refId": "2",
+          "requisiteStageRefIds": [
+            "1"
+          ],
+          "type": "wait",
+          "waitTime": 1
+        }
+      ],
+      "index": 0,
+      "id": "8a967aa3-04df-4eec-8dde-fea85c905b09",
+      "triggers": [],
+      "updateTs": "1795100472000",
+      "notifications": []
+    }
+  }
+}
