@@ -415,14 +415,21 @@ def test_accelerator_skips_timed_pause_after_scaled_duration(tmp_path: Path) -> 
     acc.tick()
     status_patch, mark = runner.commands("patch")
     assert "--subresource" in status_patch
-    assert json.loads(status_patch[-1]) == {"metadata": {"resourceVersion": "42"},
-                                            "status": {"pauseConditions": None}}
+    # the pause condition is backdated so the controller sees a real expiry
+    assert json.loads(status_patch[-1]) == {"metadata": {"resourceVersion": "42"}, "status": {
+        "pauseConditions": [{"reason": "CanaryPauseStep", "startTime": format_time(
+            1767225600.0 + 3.5 - 300 - 1)}]}}
     assert json.loads(mark[-1]) == {"metadata": {"annotations": {
         "mockyard.io/time-scale": "0.01"}}}
     assert actions[0]["action"] == "pause_skipped" and actions[0]["step"] == 1
     assert actions[0]["after"] == 3.5 and acc.actions_for("main", "demo", "demo")
     acc.tick()
     assert len(runner.commands("patch")) == 2  # not again
+    # the backdated condition comes back before the controller acts: nothing more to do
+    moved = json.loads(status_patch[-1])["status"]["pauseConditions"]
+    acc.handle(_event(k, ROLLOUT_RES, rollout(rv="43", pauseConditions=moved)))
+    acc.tick()
+    assert len(runner.commands("patch")) == 2
 
 
 def test_accelerator_at_scale_one_does_nothing(tmp_path: Path) -> None:

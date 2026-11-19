@@ -90,7 +90,8 @@ def test_drive_and_record(yard: Any, main: Any) -> None:
     phases = [e["status"].get("phase") for e in doc["entries"] if "status" in e]
     for want in ("Progressing", "Paused", "Degraded", "Healthy"):
         assert want in phases, phases
-    assert doc["time_scale"] == 1 and doc["controller"] == "1.8.3"
+    assert doc["time_scale"] == 1
+    assert doc["controller"] == os.environ.get("ROLLOUTS_CONTROLLER", "1.8.3")
     assert any(e["status"].get("abort") for e in doc["entries"])
     assert not any("lastUpdateTime" in json.dumps(e) for e in doc["entries"])
     images = {e["spec"]["images"][0] for e in doc["entries"]}

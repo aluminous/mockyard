@@ -6,10 +6,14 @@ every Rollout, AnalysisRun and ReplicaSet of the clusters it is given and does, 
 (0 < scale <= 1; 1 does nothing):
 
 * **timed pauses** (a canary `pause: {duration: D}` step, a blue-green `autoPromotionSeconds`):
-  after `scale x D` from the pause condition's `startTime` it promotes, with the patch
-  `kubectl argo rollouts promote` sends (`{"status":{"pauseConditions":null}}` on the status
-  subresource, guarded by the resourceVersion it decided on). Indefinite pauses
-  (`pause: {}`, `spec.paused`, an inconclusive analysis) are never touched.
+  after `scale x D` it moves the pause condition's `startTime` back to `now - D - 1 s` (a
+  status-subresource merge patch, guarded by the resourceVersion it decided on), so the
+  controller finds the pause expired and ends it the way a real expiry ends
+  (rollout/pause.go `CompletedCanaryPauseStep`, "has waited the duration"). Clearing
+  `pauseConditions` as `kubectl argo rollouts promote` does was tried first: it takes the
+  "has been unpaused" branch, which shows two statuses a real expiry never shows (`Paused`
+  with no pause condition and `controllerPause: true`, then `Progressing` at the same step).
+  Indefinite pauses (`pause: {}`, `spec.paused`, an inconclusive analysis) are never touched.
 * **analysis timing**: an AnalysisRun that is not finished gets `interval` and `initialDelay`
   of each metric multiplied by `scale` (interval at least 1 s), once, with the originals in the
   annotation `mockyard.io/time-scale-original`. The analysis controller recomputes its next
@@ -249,8 +253,11 @@ class RolloutAccelerator:
         now = self.clock()
         for key, ro in list(self.rollouts.items()):
             due = pause_due(ro, self._scale)
-            if due is not None and due[0] <= now:
-                self._skip_pause(key, ro, due[1])
+            if due is None or due[0] > now:
+                continue
+            if parse_time(due[1]["started"]) + due[1]["duration"] < now:
+                continue  # expired (naturally, or backdated by us): the controller acts next
+            self._skip_pause(key, ro, due[1])
 
     # -- actions -----------------------------------------------------------------------------
     def _record(self, action: str, cluster: str, namespace: str, rollout: str | None,
@@ -294,9 +301,13 @@ class RolloutAccelerator:
                     what: dict[str, Any]) -> None:
         cluster, namespace, name = key
         rv = (ro.get("metadata") or {}).get("resourceVersion")
-        # What `kubectl argo rollouts promote` sends while pause conditions are set
-        # (promote.go getPatches, default case), guarded by the resourceVersion we decided on.
-        patch = {"metadata": {"resourceVersion": rv}, "status": {"pauseConditions": None}}
+        # Backdate the (only) pause condition so the controller sees it expired; the merge
+        # patch replaces the list, guarded by the resourceVersion we decided on.
+        [cond] = (ro.get("status") or {}).get("pauseConditions") or [{}]
+        moved = format_time(self.clock() - what["duration"] - 1)
+        patch = {"metadata": {"resourceVersion": rv},
+                 "status": {"pauseConditions": [{**cond, "startTime": moved}]}}
+        what = {**what, "start_time_moved_to": moved}
         self.rollouts.pop(key, None)  # the next event brings the new state
         if not self._patch(cluster, ROLLOUT_RES, namespace, name, patch,
                            subresource="status"):

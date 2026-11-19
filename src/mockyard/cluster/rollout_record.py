@@ -269,6 +269,8 @@ class RolloutRecorder:
         return {t: self.out / t.file_name for t in self.targets}
 
     def start(self) -> RolloutRecorder:
+        if self._thread is not None:  # `with yard.rollouts.record(...)`: already running
+            return self
         self.feed.start()
         self._thread = threading.Thread(target=self._run, daemon=True, name="rollout recorder")
         self._thread.start()

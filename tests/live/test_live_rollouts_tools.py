@@ -37,7 +37,7 @@ emulators: {{config: config}}
 """
 
 
-@pytest.mark.parametrize("profile", ["modern"])
+@pytest.mark.parametrize("profile", ["modern", "legacy"])
 def test_rollouts_tools(tmp_path: Path, profile: str) -> None:
     name = "rollouts-live" if profile == "modern" else f"rollouts-{profile}"
     root = tmp_path
@@ -56,7 +56,8 @@ def test_rollouts_tools(tmp_path: Path, profile: str) -> None:
              "--mockyard-workspace", str(REPO), "--mockyard-keep",
              *os.environ.get("ROLLOUTS_LIVE_ARGS", "").split(), "test_rollouts_project.py"],
             cwd=root, capture_output=True, text=True, timeout=2200,
-            env={**os.environ, "ROLLOUT_TIMELINES": str(timelines)})
+            env={**os.environ, "ROLLOUT_TIMELINES": str(timelines),
+                 "ROLLOUTS_CONTROLLER": {"modern": "1.8.3", "legacy": "1.4.1"}[profile]})
         print(result.stdout[-12000:], result.stderr[-3000:])
         keep = os.environ.get("ROLLOUT_TIMELINES_KEEP")
         if keep and timelines.is_dir():
