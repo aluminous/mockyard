@@ -63,31 +63,35 @@ class PluginResolutionError(FetchError):
 
 
 # -- versions ----------------------------------------------------------------------------------
-_TOKEN = re.compile(r"\d+|[A-Za-z]+")
+_TOKEN = re.compile(r"(-?)(\d+|[A-Za-z]+)")
 
 
-def _tokens(version: str) -> list[int | str]:
-    return [int(t) if t.isdigit() else t.lower() for t in _TOKEN.findall(version)]
+def _tokens(version: str) -> list[tuple[int, int | str]]:
+    """(rank, value): rank 2 a number after `.` (or at the start), 1 a number after `-` (a
+    build or qualifier number: `0.3.0-13` is below `0.3.0.1-19`, as in Jenkins), 0 a word."""
+    out: list[tuple[int, int | str]] = []
+    for sep, t in _TOKEN.findall(version):
+        out.append(((1 if sep else 2), int(t)) if t.isdigit() else (0, t.lower()))
+    return out
 
 
 def compare_versions(a: str, b: str) -> int:
     """-1, 0 or 1, close to Jenkins's `VersionNumber`: numeric parts numerically, words
-    lexicographically, a number above a word; a trailing word (`1.0-beta-1`) sorts before the
-    plain release (`1.0`), a trailing number (`1.0.1`) after it."""
+    lexicographically, a number above a word, a `.` number above a `-` number at the same
+    place; a trailing word (`1.0-beta-1`) sorts before the plain release (`1.0`), a trailing
+    number (`1.0.1`, `1.0-1`) after it."""
     ta, tb = _tokens(a), _tokens(b)
-    for x, y in zip(ta, tb, strict=False):
-        if x == y:
+    for (rx, x), (ry, y) in zip(ta, tb, strict=False):
+        if (rx, x) == (ry, y):
             continue
-        if isinstance(x, int) and isinstance(y, int):
-            return -1 if x < y else 1
-        if isinstance(x, str) and isinstance(y, str):
-            return -1 if x < y else 1
-        return 1 if isinstance(x, int) else -1
+        if rx != ry:
+            return 1 if rx > ry else -1
+        return -1 if x < y else 1  # type: ignore[operator]
     if len(ta) == len(tb):
         return 0
     longer, sign = (ta, 1) if len(ta) > len(tb) else (tb, -1)
-    nxt = longer[min(len(ta), len(tb))]
-    return sign if isinstance(nxt, int) else -sign
+    rank, _ = longer[min(len(ta), len(tb))]
+    return sign if rank else -sign
 
 
 # -- declared list -----------------------------------------------------------------------------

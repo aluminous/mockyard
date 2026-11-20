@@ -64,6 +64,10 @@ def test_version_ordering() -> None:
     assert cmp("1.0-beta-1", "1.0") == -1 and cmp("1.0.1", "1.0") == 1
     assert cmp("4.5.14-269.vfa_2321039a_83", "4.5.14-150.v7a_b_9d17134a_5") == 1
     assert cmp("2.30.1.86.2-310.v4655", "2.30.1.86.2-310.v4655") == 0
+    # A `.` number is above a `-` build number at the same place (eddsa-api: 0.3.0-13 is the
+    # older release; picking it as the newest left trilead-api unloadable).
+    assert cmp("0.3.0-13.v7cb_69ed68f00", "0.3.0.1-19.vc432d923e5ee") == -1
+    assert cmp("1.0-1", "1.0") == 1
 
 
 def test_newest_compatible_release_and_closure() -> None:
