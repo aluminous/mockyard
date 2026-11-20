@@ -11,6 +11,7 @@ are quoted per segment: `/job/folder/job/my%20job`.
 
 from __future__ import annotations
 
+import json
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -138,6 +139,47 @@ _BUILD_TREE = (
 )
 
 
+def _param_value(v: Any) -> str:
+    """A form value for `buildWithParameters` (booleans as Jenkins writes them)."""
+    return ("true" if v else "false") if isinstance(v, bool) else str(v)
+
+
+@dataclass(frozen=True)
+class PendingInput:
+    """An `input` step waiting in a build (pipeline-rest-api `wfapi/pendingInputActions`)."""
+
+    id: str
+    message: str
+    proceed_text: str
+    parameters: tuple[str, ...] = ()
+    """Names of the input's parameters (`input parameters: [...]`)."""
+
+    @classmethod
+    def from_json(cls, raw: Mapping[str, Any]) -> PendingInput:
+        return cls(id=str(raw.get("id")), message=str(raw.get("message") or ""),
+                   proceed_text=str(raw.get("proceedText") or "Proceed"),
+                   parameters=tuple(str(p.get("name")) for p in raw.get("inputs") or []))
+
+
+@dataclass(frozen=True)
+class Stage:
+    """One stage of a Pipeline build (pipeline-rest-api `wfapi/describe`)."""
+
+    name: str
+    status: str
+    """SUCCESS, FAILED, ABORTED, UNSTABLE, IN_PROGRESS, PAUSED_PENDING_INPUT, NOT_EXECUTED."""
+    duration_ms: int = 0
+    start_ms: int = 0
+    tag: str | None = None
+    """Declarative's `STAGE_STATUS` (SKIPPED_FOR_CONDITIONAL, SKIPPED_FOR_FAILURE,
+    SKIPPED_FOR_RESTART, ...) when the stage carries one."""
+    error: str | None = None
+
+    @property
+    def skipped(self) -> bool:
+        return bool(self.tag and self.tag.startswith("SKIPPED"))
+
+
 def _jobs_tree(depth: int) -> str:
     tree = "name,fullName,url,_class"
     for _ in range(depth):
@@ -226,10 +268,15 @@ class JenkinsClient:
         return list(self.run_script(scripts.failed_plugins()))
 
     # -- scripts -----------------------------------------------------------------------------
-    def script(self, text: str) -> str:
-        """Run a Groovy script in the script console and return its output."""
+    def script(self, text: str, *, check: bool = True) -> str:
+        """Run a Groovy script in the script console and return its output. The console
+        answers 200 even when the script throws: with `check` (the default) an output that
+        is a Groovy/Java stack trace raises `ScriptError` instead of being returned."""
         resp = self.post("/scriptText", data={"script": text})
-        return self._check(resp, f"script {scripts.op_of(text) or ''}".strip()).text
+        out = self._check(resp, f"script {scripts.op_of(text) or ''}".strip()).text
+        if check and scripts.RESULT_MARKER not in out and (err := scripts.groovy_error(out)):
+            raise scripts.ScriptError(f"Groovy script failed: {err}\n{out.strip()[-3000:]}")
+        return out
 
     def run_script(self, text: str) -> Any:
         """Run a `scripts.py` script and return its parsed result line."""
@@ -315,7 +362,7 @@ class JenkinsClient:
                                f"(declared: {', '.join(map(str, defined))})")
         if defined:
             resp = self.post(f"{job_path(job)}/buildWithParameters",
-                             data={k: str(v) for k, v in (parameters or {}).items()})
+                             data={k: _param_value(v) for k, v in (parameters or {}).items()})
         else:
             resp = self.post(f"{job_path(job)}/build")
         self._check(resp, f"trigger {job}")
@@ -405,6 +452,89 @@ class JenkinsClient:
         self._check(self.post("/queue/cancelItem", params={"id": queue_id}),
                     f"cancel queue item {queue_id}", ok=(302,))
 
+    def builds_since(self, job: str, since_ms: int) -> list[int]:
+        """Numbers of the builds of `job` that started at or after `since_ms`."""
+        raw = self.get_json(f"{job_path(job)}/api/json", f"builds of {job}",
+                            tree="builds[number,timestamp]{0,100}")
+        return sorted(int(b["number"]) for b in raw.get("builds") or []
+                      if int(b.get("timestamp") or 0) >= since_ms)
+
+    # -- input steps -------------------------------------------------------------------------
+    def pending_inputs(self, job: str, number: int) -> list[PendingInput]:
+        resp = self.get(f"{job_path(job)}/{number}/wfapi/pendingInputActions")
+        if resp.status_code == 404 and self.build(job, number):
+            return []  # no input action yet (or not a Pipeline build)
+        raw = self._check(resp, f"pending inputs of {job} #{number}").json()
+        return [PendingInput.from_json(r) for r in raw or []]
+
+    def _input_id(self, job: str, number: int, input_id: str | None) -> str:
+        pending = self.pending_inputs(job, number)
+        if input_id is None:
+            if not pending:
+                raise JenkinsError(f"build {job} #{number} waits for no input")
+            return pending[0].id
+        for p in pending:
+            if p.id.lower() == input_id.lower():
+                return p.id
+        raise JenkinsError(f"build {job} #{number} has no pending input {input_id!r} "
+                           f"(pending: {', '.join(p.id for p in pending) or 'none'})")
+
+    def proceed_input(self, job: str, number: int, input_id: str | None = None,
+                      parameters: Mapping[str, Any] | None = None) -> str:
+        """Answer an `input` with Proceed (the first pending one when `input_id` is None),
+        with values for its parameters; returns the input id."""
+        iid = self._input_id(job, number, input_id)
+        base = f"{job_path(job)}/{number}/input/{quote(iid, safe='')}"
+        if parameters:
+            form = {"json": json.dumps({"parameter": [
+                {"name": k, "value": v} for k, v in parameters.items()]}), "proceed": "Proceed"}
+            resp = self.post(f"{base}/submit", data=form)
+        else:
+            resp = self.post(f"{base}/proceedEmpty")
+        self._check(resp, f"proceed input {iid} of {job} #{number}", ok=(302,))
+        return iid
+
+    def abort_input(self, job: str, number: int, input_id: str | None = None) -> str:
+        """Answer an `input` with Abort (the build ends ABORTED, "Rejected by ...")."""
+        iid = self._input_id(job, number, input_id)
+        resp = self.post(f"{job_path(job)}/{number}/input/{quote(iid, safe='')}/abort")
+        self._check(resp, f"abort input {iid} of {job} #{number}", ok=(302,))
+        return iid
+
+    # -- stages ------------------------------------------------------------------------------
+    def stages(self, job: str, number: int, *, tags: bool = True) -> list[Stage]:
+        """The build's stages in order with status and duration (`wfapi/describe`), plus
+        declarative's skip tags (a script-console read) when `tags`."""
+        raw = self.get_json(f"{job_path(job)}/{number}/wfapi/describe",
+                            f"stages of {job} #{number}")
+        found = self.run_script(scripts.stage_tags(job, number)) if tags else {}
+        return [Stage(name=str(s.get("name")), status=str(s.get("status")),
+                      duration_ms=int(s.get("durationMillis") or 0),
+                      start_ms=int(s.get("startTimeMillis") or 0),
+                      tag=found.get(str(s.get("name"))),
+                      error=(s.get("error") or {}).get("message"))
+                for s in raw.get("stages") or []]
+
+    def restart_from_stage(self, job: str, number: int, stage: str) -> int:
+        """Declarative "Restart from Stage" of a finished build; returns the queue item id."""
+        return int(self.run_script(scripts.restart_from_stage(job, number, stage))["queue_id"])
+
+    # -- settings ----------------------------------------------------------------------------
+    def set_executors(self, count: int) -> int:
+        """Executors of the built-in node (0 holds every build in the queue)."""
+        return int(self.run_script(scripts.set_executors(count))["executors"])
+
+    def set_global_env(self, values: Mapping[str, str | None]) -> dict[str, str]:
+        """Global environment variables (None removes one); returns all of them."""
+        return dict(self.run_script(scripts.set_global_env(values)))
+
+    def reapply(self) -> dict[str, Any]:
+        """Configuration as Code, then Mockyard's settings and Job DSL seeds, again."""
+        return dict(self.run_script(scripts.reapply()))
+
+    def whoami(self) -> dict[str, Any]:
+        return self.get_json("/whoAmI/api/json", "whoAmI")
+
     # -- libraries ---------------------------------------------------------------------------
     def configure_library(self, name: str, repository_url: str, *, default_version: str = "main",
                           implicit: bool = False, allow_version_override: bool = True,
@@ -430,6 +560,23 @@ class JenkinsClient:
                                  description: str = "Created by Mockyard") -> None:
         self.run_script(scripts.create_username_password(
             credential_id, username, password, description=description))
+
+    def create_secret_text(self, credential_id: str, secret: str, *,
+                           description: str = "Created by Mockyard") -> None:
+        self.run_script(scripts.create_secret_text(credential_id, secret,
+                                                   description=description))
+
+    def create_secret_file(self, credential_id: str, file_name: str, content: bytes | str, *,
+                           description: str = "Created by Mockyard") -> None:
+        data = content.encode() if isinstance(content, str) else content
+        self.run_script(scripts.create_secret_file(credential_id, file_name, data,
+                                                   description=description))
+
+    def create_ssh_key(self, credential_id: str, username: str, private_key: str, *,
+                       passphrase: str | None = None,
+                       description: str = "Created by Mockyard") -> None:
+        self.run_script(scripts.create_ssh_key(credential_id, username, private_key,
+                                               passphrase=passphrase, description=description))
 
     def credentials(self) -> list[dict[str, Any]]:
         return list(self.run_script(scripts.list_credentials()))

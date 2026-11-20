@@ -34,6 +34,8 @@ from mockyard.jenkins.client import (
     JenkinsNotFound,
     JenkinsTimeout,
     JobSummary,
+    PendingInput,
+    Stage,
 )
 from mockyard.jenkins.diagnose import diagnose, error_lines, label_hint, waiting_for_label
 from mockyard.jenkins.jobs import BranchJob, JobConfig
@@ -52,7 +54,11 @@ _CLIENT_ATTR = "_mockyard_jenkins_client"
 
 
 class JenkinsBuildFailed(AssertionError):
-    """A build finished with another result than expected (the console tail is included)."""
+    """A build finished with another result than expected (the console tail is included);
+    `stage` is the first stage that failed (None without one), `build` the JenkinsBuild."""
+
+    build: JenkinsBuild | None = None
+    stage: str | None = None
 
 
 class JenkinsBuildStuck(AssertionError):
@@ -125,6 +131,84 @@ class JenkinsBuild:
         self.info = self._jenkins.client.build(self.job, self.number)
         return self
 
+    # -- a running build: inputs, stop, wait ---------------------------------------------------
+    def pending_inputs(self) -> list[PendingInput]:
+        return self._jenkins.client.pending_inputs(self.job, self.number)
+
+    @timing.timed_wait
+    def wait_for_input(self, input_id: str | None = None, *, timeout: float = 120.0
+                       ) -> PendingInput:
+        """Until the build waits in an `input` step (that one, with `input_id`); raises if
+        the build finishes first."""
+
+        def pending() -> PendingInput | bool | None:
+            found = self.pending_inputs()
+            hit = next((p for p in found if input_id is None or p.id.lower() ==
+                        input_id.lower()), None)
+            if hit is None and self.refresh().info.finished:
+                return True  # finished without it
+            return hit
+
+        result = wait_until(pending, description=f"an input in {self!r}", timeout=timeout,
+                            interval=0.5)
+        if not isinstance(result, PendingInput):
+            raise JenkinsBuildFailed(
+                f"Jenkins build {self.job} #{self.number} finished {self.result} without "
+                f"waiting for input{f' {input_id!r}' if input_id else ''}; console tail:\n"
+                f"{self.console_tail()}")
+        return result
+
+    def proceed(self, parameters: Mapping[str, Any] | None = None, *,
+                input_id: str | None = None) -> str:
+        """Proceed the pending `input` (with values for its parameters); returns its id."""
+        return self._jenkins.client.proceed_input(self.job, self.number, input_id, parameters)
+
+    def abort_input(self, input_id: str | None = None) -> str:
+        """Abort the pending `input` ("Rejected by ..."): the build ends ABORTED."""
+        return self._jenkins.client.abort_input(self.job, self.number, input_id)
+
+    def stop(self) -> None:
+        """Abort the running build (the Stop button)."""
+        self._jenkins.client.stop_build(self.job, self.number)
+
+    def wait(self, *, timeout: float = 300.0, expected_result: str | None = "SUCCESS",
+             check_console: bool = True) -> JenkinsBuild:
+        """Until the build finishes; then the same checks as `yard.jenkins.run`."""
+        info = self._jenkins._wait_build(self.job, self.number, timeout)
+        self.info = info
+        self._console = None
+        return self._jenkins._finish(info, expected_result, check_console, build=self)
+
+    # -- stages ---------------------------------------------------------------------------------
+    def stages(self) -> list[Stage]:
+        """Stages in order: `name`, `status`, `duration_ms`, `tag` (declarative's skip
+        reason), `skipped`, `error` (pipeline-rest-api, in the default plugin set)."""
+        return self._jenkins.client.stages(self.job, self.number)
+
+    def stage(self, name: str) -> Stage:
+        found = [s for s in self.stages() if s.name == name]
+        if not found:
+            raise KeyError(f"{self!r} has no stage {name!r}")
+        return found[-1]
+
+    @property
+    def failed_stage(self) -> str | None:
+        """The first stage that failed (or was aborted / unstable), None if none did."""
+        try:
+            return next((s.name for s in self.stages()
+                         if s.status in ("FAILED", "ABORTED", "UNSTABLE")), None)
+        except Exception:  # not a Pipeline build, no stage view
+            return None
+
+    def restart_from(self, stage: str, *, timeout: float = 300.0,
+                     expected_result: str | None = "SUCCESS") -> JenkinsBuild:
+        """Declarative "Restart from Stage": a new build that skips the stages before
+        `stage` (SKIPPED_FOR_RESTART) and reuses this build's stashes and environment."""
+        queue_id = self._jenkins.client.restart_from_stage(self.job, self.number, stage)
+        number = self._jenkins.client.wait_queue(queue_id, timeout=timeout)
+        return self._jenkins.build_for(self.job, number).wait(
+            timeout=timeout, expected_result=expected_result)
+
     def __repr__(self) -> str:
         return f"JenkinsBuild({self.job!r}, #{self.number}, {self.result})"
 
@@ -133,16 +217,24 @@ class Jenkins:
     """The facade; ``client`` is the underlying :class:`JenkinsClient` for anything else."""
 
     def __init__(self, client: JenkinsClient, *, admin: AdminClient | None = None,
-                 ghes_url: str | None = None) -> None:
+                 ghes_url: str | None = None, users: Mapping[str, Mapping[str, str]] | None = None
+                 ) -> None:
         self.client = client
         self.admin = admin
         self.ghes_url = ghes_url.rstrip("/") if ghes_url else None
+        self.users: dict[str, dict[str, str]] = {k: dict(v) for k, v in (users or {}).items()}
+        """`jenkins.security` users: name -> {password, token} (`as_user`)."""
         self.created_jobs: list[str] = []
         self.created_libraries: list[str] = []
         self.created_credentials: list[str] = []
+        self.created_env: list[str] = []
         self.builds: list[JenkinsBuild] = []
         """Builds this test started or observed, in order (consoles go to failure artifacts)."""
+        self.since_ms = int(time.time() * 1000) - 2000
+        """Builds that started after this (the facade's creation) are observed at the end of
+        the test even when nothing waited for them (`observe`)."""
         self._configs: dict[str, JobConfig] = {}
+        self._user_clients: dict[str, JenkinsClient] = {}
 
     @property
     def url(self) -> str:
@@ -208,7 +300,7 @@ class Jenkins:
 
     def create_branch_job(self, repo: str, branch: str, name: str | None = None, *,
                           script_path: str = "Jenkinsfile",
-                          parameters: Mapping[str, str] | None = None,
+                          parameters: Mapping[str, Any] | None = None,
                           credentials_id: str | None = None, lightweight: bool = True) -> str:
         """A Pipeline job building ``branch`` of ``repo`` from its ``script_path``; returns
         the job name (default ``<repo name>-<branch>``)."""
@@ -239,6 +331,14 @@ class Jenkins:
         or that ran no step at all raises :class:`JenkinsBuildSuspicious`, naming the
         plugin that likely provides it, even when the result is the expected one."""
         deadline = time.monotonic() + timeout
+        build = self.start(job, parameters, timeout=timeout)
+        info = self._wait_build(job, build.number, max(deadline - time.monotonic(), 1))
+        return self._finish(info, expected_result, check_console, build=build)
+
+    def start(self, job: str, parameters: Mapping[str, Any] | None = None, *,
+              timeout: float = 120.0) -> JenkinsBuild:
+        """Trigger a build and return it once it has a number, without waiting for it to
+        finish (to answer its `input`, stop it, watch its stages); `build.wait()` later."""
         queue_id = self.client.trigger(job, parameters)
         try:
             number = self.client.wait_queue(queue_id, timeout=timeout)
@@ -247,8 +347,16 @@ class Jenkins:
             if label is None:
                 raise
             raise JenkinsBuildStuck(f"Jenkins job {job}: {label_hint(label)} ({e})") from None
-        info = self._wait_build(job, number, max(deadline - time.monotonic(), 1))
-        return self._finish(info, expected_result, check_console)
+        return self.build_for(job, number)
+
+    def build_for(self, job: str, number: int) -> JenkinsBuild:
+        """A handle on a build (running or not), remembered for the failure artifacts."""
+        for b in self.builds:
+            if b.job == job and b.number == number:
+                return b.refresh()
+        build = JenkinsBuild(self, self.client.build(job, number))
+        self.builds.append(build)
+        return build
 
     def _wait_build(self, job: str, number: int, timeout: float) -> BuildInfo:
         """`wait_build`, but a timeout caused by a label no node has says so."""
@@ -300,18 +408,26 @@ class Jenkins:
         return self._finish(self.client.wait_build(job, number), None, False)
 
     def _finish(self, info: BuildInfo, expected: str | None,
-                check_console: bool = True) -> JenkinsBuild:
-        build = JenkinsBuild(self, info)
-        if not any(b.job == build.job and b.number == build.number for b in self.builds):
+                check_console: bool = True, build: JenkinsBuild | None = None) -> JenkinsBuild:
+        if build is None:
+            build = next((b for b in self.builds
+                          if b.job == info.job and b.number == info.number), None)
+        if build is None:
+            build = JenkinsBuild(self, info)
             self.builds.append(build)
+        build.info = info
         self._report_build(build)
         problem = diagnose(build.console, build.result) if check_console else None
         if expected is not None and build.result != expected:
-            raise JenkinsBuildFailed(
+            stage = build.failed_stage
+            err = JenkinsBuildFailed(
                 f"Jenkins build {build.job} #{build.number} finished {build.result}, expected "
-                f"{expected}" + (f" ({problem.message()})" if problem else "")
+                f"{expected}" + (f" (failed in stage {stage!r})" if stage else "")
+                + (f" ({problem.message()})" if problem else "")
                 + "".join(f"\n  error: {e}" for e in error_lines(build.console))
                 + f"\nconsole tail:\n{build.console_tail()}")
+            err.build, err.stage = build, stage
+            raise err
         if problem is not None:
             raise JenkinsBuildSuspicious(
                 f"Jenkins build {build.job} #{build.number} finished {build.result} but "
@@ -337,17 +453,113 @@ class Jenkins:
             self.created_libraries.remove(name)
         return self.client.remove_library(name)
 
-    def create_credential(self, credential_id: str, username: str, password: str) -> str:
-        """A global username/password credential (e.g. a GHES user and token) for private
-        repositories: pass its id as ``credentials_id``."""
-        self.client.create_username_password(credential_id, username, password)
+    def _created(self, credential_id: str) -> str:
         if credential_id not in self.created_credentials:
             self.created_credentials.append(credential_id)
         return credential_id
 
+    def create_credential(self, credential_id: str, username: str, password: str) -> str:
+        """A global username/password credential (e.g. a GHES user and token) for private
+        repositories: pass its id as ``credentials_id``."""
+        self.client.create_username_password(credential_id, username, password)
+        return self._created(credential_id)
+
+    def create_secret_text(self, credential_id: str, secret: str) -> str:
+        """A global secret text credential (`string(credentialsId: ..., variable: ...)`)."""
+        self.client.create_secret_text(credential_id, secret)
+        return self._created(credential_id)
+
+    def create_secret_file(self, credential_id: str, file_name: str,
+                           content: bytes | str) -> str:
+        """A global secret file credential (`file(credentialsId: ..., variable: ...)`)."""
+        self.client.create_secret_file(credential_id, file_name, content)
+        return self._created(credential_id)
+
+    def create_ssh_key(self, credential_id: str, username: str, private_key: str, *,
+                       passphrase: str | None = None) -> str:
+        """A global SSH username with private key (`sshUserPrivateKey(...)`)."""
+        self.client.create_ssh_key(credential_id, username, private_key, passphrase=passphrase)
+        return self._created(credential_id)
+
+    def delete_credential(self, credential_id: str) -> bool:
+        if credential_id in self.created_credentials:
+            self.created_credentials.remove(credential_id)
+        return credential_id in self.client.remove_credentials([credential_id])
+
+    def credentials(self) -> list[dict[str, Any]]:
+        """Global credentials: `id`, `type`, `username`."""
+        return self.client.credentials()
+
+    # -- global settings (back to the topology's on every reset) ------------------------------
+    def set_env(self, **values: str | None) -> dict[str, str]:
+        """Global environment variables (``None`` removes one); every reset clears the
+        ones a test set (Configuration as Code's are re-applied)."""
+        self.created_env += [k for k in values if k not in self.created_env]
+        return self.client.set_global_env(values)
+
+    def set_executors(self, count: int) -> int:
+        """Executors of the built-in node; 0 holds every new build in the queue. The
+        topology's `jenkins.executors` comes back on reset."""
+        return self.client.set_executors(count)
+
+    def reapply(self) -> dict[str, Any]:
+        """Configuration as Code, Mockyard's settings and the Job DSL seeds again (what a
+        reset does after wiping jobs); returns what the settings script reported."""
+        return self.client.reapply()
+
+    # -- users (topology jenkins.security) ---------------------------------------------------
+    def user(self, name: str) -> dict[str, str]:
+        """A `jenkins.security` user's ``password`` and API ``token``."""
+        if name not in self.users:
+            raise KeyError(f"no Jenkins user {name!r} (topology jenkins.security.users: "
+                           f"{', '.join(self.users) or 'none'})")
+        return dict(self.users[name])
+
+    def as_user(self, name: str, *, token: bool = True) -> JenkinsClient:
+        """A client authenticated as that user (API token, or password with ``token=False``:
+        a password session needs a crumb, a token does not)."""
+        key = f"{name}:{'token' if token else 'password'}"
+        if key not in self._user_clients:
+            u = self.user(name)
+            self._user_clients[key] = JenkinsClient(
+                self.client.base_url, timeout=60.0,
+                auth=(name, u["token"] if token else u["password"]))
+        return self._user_clients[key]
+
+    def anonymous(self) -> JenkinsClient:
+        """A client without credentials (what an unauthenticated caller gets)."""
+        if "" not in self._user_clients:
+            self._user_clients[""] = JenkinsClient(self.client.base_url, timeout=60.0)
+        return self._user_clients[""]
+
     # -- lifecycle ---------------------------------------------------------------------------
+    def observe(self) -> list[JenkinsBuild]:
+        """Every build that started since this facade was created and that nothing waited
+        for (an SCM or webhook trigger, the application under test, `client.trigger`): added
+        to `builds` (failure artifacts) and reported to the state folder. Called at the end
+        of every test and before failure artifacts are written."""
+        found = []
+        for j in self.client.jobs():
+            if j.kind in ("folder", "multibranch") or not j.full_name:
+                continue
+            try:
+                numbers = self.client.builds_since(j.full_name, self.since_ms)
+            except Exception:  # a job deleted meanwhile, an item without builds
+                continue
+            for n in numbers:
+                if any(b.job == j.full_name and b.number == n for b in self.builds):
+                    continue
+                build = self.build_for(j.full_name, n)
+                self._report_build(build)
+                found.append(build)
+        return found
+
     def cleanup(self) -> None:
         """Remove what this facade created (end of test)."""
+        try:
+            self.observe()
+        except Exception as exc:  # observing is best effort
+            warnings.warn(f"mockyard: could not list Jenkins builds: {exc}", stacklevel=2)
         for name in reversed(self.created_jobs):
             try:
                 self.client.delete_job(name)
@@ -357,16 +569,27 @@ class Jenkins:
             self.client.run_script(_remove_libraries(self.created_libraries))
         if self.created_credentials:
             self.client.remove_credentials(list(self.created_credentials))
+        if self.created_env:
+            self.client.set_global_env({k: None for k in self.created_env})
         self.forget()
 
     def forget(self) -> None:
         self.created_jobs.clear()
         self.created_libraries.clear()
         self.created_credentials.clear()
+        self.created_env.clear()
         self._configs.clear()
+        for c in self._user_clients.values():
+            c.close()
+        self._user_clients.clear()
 
     def write_artifacts(self, dest: Path) -> list[Path]:
-        """Console text of every build this test started or observed, under ``dest/jenkins``."""
+        """Console text of every build this test started or observed (and of every build
+        that started during the test, `observe`), under ``dest/jenkins``."""
+        try:
+            self.observe()
+        except Exception:  # artifacts are best effort
+            pass
         out = []
         for b in self.builds:
             path = dest / "jenkins" / b.job.replace("/", "__") / f"{b.number}.log"
@@ -457,7 +680,9 @@ def session_client(session: YardSession) -> JenkinsClient:
             raise BackendError(
                 "yard.jenkins needs the cluster backend with a topology that deploys Jenkins "
                 f"(a `jenkins:` section; docs/jenkins.md); this session uses {where}")
-        client = JenkinsClient(url, timeout=60.0)
+        auth = (session.endpoints.info.get("jenkins") or {}).get("auth") or {}
+        client = JenkinsClient(url, timeout=60.0, auth=(auth["user"], auth["token"])
+                               if auth.get("token") else None)
         setattr(session, _CLIENT_ATTR, client)
     return client
 
@@ -483,8 +708,9 @@ def facade_for(yard: Yard) -> Jenkins:
             "yard.jenkins needs the cluster backend with a topology that deploys Jenkins "
             f"(a `jenkins:` section; docs/jenkins.md); this session uses {where}")
     variables = session.endpoints.info.get("variables") or {}
+    info = session.endpoints.info.get("jenkins") or {}
     return Jenkins(session_client(session), admin=session.admin,
-                   ghes_url=variables.get("ghes.url"))
+                   ghes_url=variables.get("ghes.url"), users=info.get("users"))
 
 
 def has_jenkins(session: YardSession) -> bool:
@@ -492,10 +718,15 @@ def has_jenkins(session: YardSession) -> bool:
 
 
 def reset(yard: Yard) -> dict[str, Any] | None:
-    """Back to baseline (no jobs, libraries, credentials) before control's reset."""
+    """Back to baseline (no jobs, libraries, credentials, global env vars), then the
+    project's configuration again (Configuration as Code, Mockyard's settings such as the
+    executors, the Job DSL seeds: declared jobs come back, with no builds), before
+    control's reset."""
     if not has_jenkins(yard.session):
         return None
-    result = session_client(yard.session).baseline()
+    client = session_client(yard.session)
+    result = client.baseline()
+    result["reapplied"] = client.reapply()
     facade = yard.__dict__.get("jenkins")
     if isinstance(facade, Jenkins):
         facade.forget()

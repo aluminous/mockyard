@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -62,6 +63,18 @@ def render(op: str, body: str, args: Mapping[str, Any] | None = None) -> str:
     head = f"// mockyard-op: {op}\n"
     prelude = _PRELUDE.format(encoded=encode_args(args or {}), marker=RESULT_MARKER)
     return head + prelude + body
+
+
+_GROOVY_ERROR = re.compile(
+    r"^(?:Caught: )?(?:[A-Za-z_$][\w$]*\.)+[\w$]*(?:Exception|Error)\b.*"
+    r"(?:\n\tat |\n.*startup failed)", re.MULTILINE)
+
+
+def groovy_error(output: str) -> str | None:
+    """The exception line of a script-console output that is a Groovy/Java stack trace (the
+    script console answers 200 either way), or None."""
+    m = _GROOVY_ERROR.search(output)
+    return m.group(0).splitlines()[0] if m else None
 
 
 def parse_result(output: str, op: str) -> Any:
@@ -173,12 +186,162 @@ emit([id: c.id, updated: old != null])
     })
 
 
+_UPSERT = """
+def uber = Jenkins.get().pluginManager.uberClassLoader
+def scope = com.cloudbees.plugins.credentials.CredentialsScope.GLOBAL
+def upsert = { c ->
+    def old = store.getCredentials(domain).find { it.id == c.id }
+    if (old) { store.updateCredentials(domain, old, c) } else { store.addCredentials(domain, c) }
+    emit([id: c.id, type: c.class.simpleName, updated: old != null])
+}
+"""
+
+
+def create_secret_text(credential_id: str, secret: str, *,
+                       description: str = "Created by Mockyard") -> str:
+    body = _CREDS + _UPSERT + """
+def cls = uber.loadClass('org.jenkinsci.plugins.plaincredentials.impl.StringCredentialsImpl')
+upsert(cls.newInstance(scope, args.id as String, args.description as String,
+                       hudson.util.Secret.fromString(args.secret as String)))
+"""
+    return render("create-secret-text", body, {"id": credential_id, "secret": secret,
+                                               "description": description})
+
+
+def create_secret_file(credential_id: str, file_name: str, content: bytes, *,
+                       description: str = "Created by Mockyard") -> str:
+    import base64 as b64
+
+    body = _CREDS + _UPSERT + """
+def cls = uber.loadClass('org.jenkinsci.plugins.plaincredentials.impl.FileCredentialsImpl')
+def bytes = com.cloudbees.plugins.credentials.SecretBytes.fromBytes(
+    Base64.getDecoder().decode(args.content as String))
+upsert(cls.newInstance(scope, args.id as String, args.description as String,
+                       args.fileName as String, bytes))
+"""
+    return render("create-secret-file", body, {
+        "id": credential_id, "fileName": file_name, "description": description,
+        "content": b64.b64encode(content).decode("ascii")})
+
+
+def create_ssh_key(credential_id: str, username: str, private_key: str, *,
+                   passphrase: str | None = None, description: str = "Created by Mockyard") -> str:
+    body = _CREDS + _UPSERT + """
+def cls = uber.loadClass('com.cloudbees.jenkins.plugins.sshcredentials.impl.BasicSSHUserPrivateKey')
+def src = uber.loadClass(
+    'com.cloudbees.jenkins.plugins.sshcredentials.impl.BasicSSHUserPrivateKey$DirectEntryPrivateKeySource')
+upsert(cls.newInstance(scope, args.id as String, args.username as String,
+                       src.newInstance(args.privateKey as String),
+                       (args.passphrase ?: null) as String, args.description as String))
+"""
+    return render("create-ssh-key", body, {
+        "id": credential_id, "username": username, "privateKey": private_key,
+        "passphrase": passphrase or "", "description": description})
+
+
 def list_credentials() -> str:
     body = _CREDS + """
 emit(store.getCredentials(domain).collect { [id: it.id, type: it.class.simpleName,
     username: it.hasProperty('username') ? it.username : null] })
 """
     return render("list-credentials", body)
+
+
+# -- global environment variables, executors -------------------------------------------------
+_ENV = """
+def j = Jenkins.get()
+def props = j.globalNodeProperties
+def envProp = props.get(hudson.slaves.EnvironmentVariablesNodeProperty)
+"""
+
+
+def set_global_env(values: Mapping[str, str | None]) -> str:
+    """Set (or, with None, remove) global environment variables (Manage Jenkins > System >
+    Environment variables); returns all of them."""
+    body = _ENV + """
+if (envProp == null) {
+    envProp = new hudson.slaves.EnvironmentVariablesNodeProperty()
+    props.add(envProp)
+}
+args.values.each { k, v ->
+    if (v == null) { envProp.envVars.remove(k) } else { envProp.envVars.put(k, v as String) }
+}
+j.save()
+emit(new TreeMap(envProp.envVars))
+"""
+    return render("set-global-env", body, {"values": dict(values)})
+
+
+def set_executors(count: int) -> str:
+    body = """
+def j = Jenkins.get()
+j.setNumExecutors(args.count as int)
+j.save()
+emit([executors: j.numExecutors])
+"""
+    return render("set-executors", body, {"count": int(count)})
+
+
+# -- builds: restart from a stage, stage tags ------------------------------------------------
+def restart_from_stage(job: str, number: int, stage: str) -> str:
+    """Declarative "Restart from Stage": returns the new queue item id."""
+    body = """
+def run = Jenkins.get().getItemByFullName(args.job as String)?.getBuildByNumber(args.number as int)
+if (run == null) { throw new IllegalArgumentException("no build ${args.job} #${args.number}") }
+def action = run.getAction(
+    org.jenkinsci.plugins.pipeline.modeldefinition.actions.RestartDeclarativePipelineAction)
+if (action == null || !action.isRestartEnabled()) {
+    throw new IllegalStateException("build ${args.job} #${args.number} cannot be restarted " +
+                                    "from a stage (not a finished declarative build)")
+}
+if (!(args.stage in action.restartableStages)) {
+    throw new IllegalArgumentException("stage '${args.stage}' is not restartable; " +
+                                       "restartable: ${action.restartableStages}")
+}
+def item = action.run(args.stage as String)
+emit([queue_id: item.id])
+"""
+    return render("restart-from-stage", body, {"job": job, "number": number, "stage": stage})
+
+
+def stage_tags(job: str, number: int) -> str:
+    """Stage name -> its `STAGE_STATUS` tag (declarative: SKIPPED_FOR_CONDITIONAL,
+    SKIPPED_FOR_FAILURE, SKIPPED_FOR_RESTART, ...), for stages that carry one."""
+    body = """
+def run = Jenkins.get().getItemByFullName(args.job as String)?.getBuildByNumber(args.number as int)
+def out = [:]
+def exec = run?.execution
+if (exec != null) {
+    new org.jenkinsci.plugins.workflow.graphanalysis.DepthFirstScanner().allNodes(exec).each { n ->
+        def tags = n.getAction(org.jenkinsci.plugins.workflow.actions.TagsAction)
+        def s = tags?.getTagValue('STAGE_STATUS')
+        if (s && n.getAction(org.jenkinsci.plugins.workflow.actions.LabelAction)) {
+            out[n.displayName] = s
+        }
+    }
+}
+emit(out)
+"""
+    return render("stage-tags", body, {"job": job, "number": number})
+
+
+# -- configuration: Configuration as Code, Mockyard's settings and seeds ---------------------
+def reapply(*, casc: bool = True) -> str:
+    """Configuration as Code again (when CASC_JENKINS_CONFIG is set), then Mockyard's settings
+    script (init.groovy.d: executors, labels, URL, security, Job DSL seeds); returns the status
+    the settings script wrote."""
+    body = """
+def j = Jenkins.get()
+if (args.casc && System.getenv('CASC_JENKINS_CONFIG')) {
+    j.pluginManager.uberClassLoader.loadClass('io.jenkins.plugins.casc.ConfigurationAsCode')
+        .get().configure()
+}
+def init = new File(j.rootDir, 'init.groovy.d/mockyard.groovy')
+if (init.exists()) { evaluate(init) }
+def status = new File(j.rootDir, 'mockyard-status.json')
+emit(status.exists() ? new JsonSlurper().parse(status) : [:])
+"""
+    return render("reapply", body, {"casc": casc})
 
 
 def remove_credentials(ids: list[str] | None) -> str:
@@ -210,7 +373,11 @@ globals.libraries = []
 globals.save()
 def creds = store.getCredentials(domain).collect { it }
 creds.each { store.removeCredentials(domain, it) }
+def envs = j.globalNodeProperties.getAll(hudson.slaves.EnvironmentVariablesNodeProperty)
+envs.each { j.globalNodeProperties.remove(it) }
+j.save()
 emit([jobs: jobs, libraries: libs, credentials: creds.collect { it.id }, busy: busy().size(),
+      env: envs.collectMany { it.envVars.keySet() as List },
       errors: errors.collect { it.toString() }])
 """
     return render("baseline", body, {"waitSeconds": wait_seconds})

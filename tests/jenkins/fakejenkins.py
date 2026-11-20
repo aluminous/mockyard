@@ -29,6 +29,12 @@ class FakeBuild:
     console: str = "Started by user anonymous\nFinished: SUCCESS\n"
     artifacts: dict[str, bytes] = field(default_factory=dict)
     revision: str = "0" * 40
+    timestamp: int = 1
+    stages: list[dict[str, Any]] = field(default_factory=list)
+    """What `wfapi/describe` lists."""
+    inputs: list[dict[str, Any]] = field(default_factory=list)
+    """What `wfapi/pendingInputActions` lists; answering one removes it."""
+    answers: list[tuple[str, str, dict[str, str]]] = field(default_factory=list)
 
 
 @dataclass
@@ -58,6 +64,12 @@ class FakeJenkins:
         """What `/queue/api/json` lists (e.g. a `node` step's placeholder task)."""
         self.libraries: list[dict[str, Any]] = []
         self.credentials: list[dict[str, Any]] = []
+        self.next_timestamp = 1
+        self.next_stages: list[dict[str, Any]] = []
+        self.next_inputs: list[dict[str, Any]] = []
+        self.executors = 2
+        self.global_env: dict[str, str] = {}
+        self.reapplied = 0
         self.requests: list[httpx.Request] = []
         self.scripts: list[str] = []
 
@@ -148,7 +160,8 @@ class FakeJenkins:
                 "name": name.rsplit("/", 1)[-1], "fullName": name,
                 "_class": "org.jenkinsci.plugins.workflow.job.WorkflowJob",
                 "lastBuild": {"number": last} if last else None,
-                "builds": [{"number": n} for n in sorted(job.builds, reverse=True)],
+                "builds": [{"number": n, "timestamp": job.builds[n].timestamp}
+                           for n in sorted(job.builds, reverse=True)],
                 "property": [{"parameterDefinitions": [{"name": p} for p in params]}]
                 if params else [],
             })
@@ -191,6 +204,20 @@ class FakeJenkins:
                 })
             if rest[1:] == ["consoleText"]:
                 return httpx.Response(200, text=build.console)
+            if rest[1:] == ["wfapi", "describe"]:
+                return self._json({"id": str(build.number), "stages": build.stages})
+            if rest[1:] == ["wfapi", "pendingInputActions"]:
+                return self._json(build.inputs)
+            if rest[1:2] == ["input"] and request.method == "POST":
+                iid, action = unquote(rest[2]), rest[3]
+                form = {k: v[0] for k, v in parse_qs(request.content.decode()).items()}
+                if not any(i["id"] == iid for i in build.inputs):
+                    return httpx.Response(404)
+                build.inputs = [i for i in build.inputs if i["id"] != iid]
+                build.answers.append((iid, action, form))
+                if action == "abort":
+                    build.result = "ABORTED"
+                return httpx.Response(302, headers={"location": f"{BASE}/job/{name}/"})
             if rest[1:2] == ["artifact"]:
                 rel = "/".join(unquote(p) for p in rest[2:])
                 if rel not in build.artifacts:
@@ -215,7 +242,9 @@ class FakeJenkins:
                 number, item["params"], result=self.next_result,
                 console=self.next_console or f"Started by user anonymous\nFinished: "
                                              f"{self.next_result}\n",
-                artifacts=dict(self.next_artifacts), polls_until_done=self.next_polls)
+                artifacts=dict(self.next_artifacts), polls_until_done=self.next_polls,
+                timestamp=self.next_timestamp, stages=list(self.next_stages),
+                inputs=list(self.next_inputs))
             item["number"] = number
         return self._json({"id": qid, "executable": {"number": item["number"]}})
 
@@ -257,5 +286,34 @@ class FakeJenkins:
                        "errors": []})
         if op == "failed-plugins":
             return ok([])
+        if op in ("create-secret-text", "create-secret-file", "create-ssh-key"):
+            old = any(c["id"] == args["id"] for c in self.credentials)
+            self.credentials = [c for c in self.credentials if c["id"] != args["id"]] + [
+                {**args, "type": op, "username": args.get("username")}]
+            return ok({"id": args["id"], "type": op, "updated": old})
+        if op == "set-executors":
+            self.executors = args["count"]
+            return ok({"executors": self.executors})
+        if op == "set-global-env":
+            for k, v in args["values"].items():
+                if v is None:
+                    self.global_env.pop(k, None)
+                else:
+                    self.global_env[k] = v
+            return ok(dict(sorted(self.global_env.items())))
+        if op == "reapply":
+            self.reapplied += 1
+            self.executors = 2
+            return ok({"settings": "ok", "seeds": {}, "security": "unsecured"})
+        if op == "stage-tags":
+            build = self.jobs[args["job"]].builds[args["number"]]
+            return ok({s["name"]: s["tag"] for s in build.stages if s.get("tag")})
+        if op == "restart-from-stage":
+            assert args["job"] in self.jobs
+            qid = self.next_queue
+            self.next_queue += 1
+            self.queue[qid] = {"job": args["job"], "polls": 0, "params": {},
+                               "cancelled": False, "kind": "restart", "stage": args["stage"]}
+            return ok({"queue_id": qid})
         return ("groovy.lang.MissingPropertyException: No such property: x\n"
                 "\tat Script1.run(Script1.groovy:3)\n")
