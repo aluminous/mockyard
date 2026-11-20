@@ -353,6 +353,10 @@ def load_stubs(path: Path) -> list[Stub]:
 RECORDED_SOURCE = "recorded"
 """``client_calls[].source`` of a call observed through the mock host (``mock capture``)
 rather than found in the application's source."""
+TEST_SOURCE = "test"
+"""``client_calls[].source`` of a **test lever**: a route the tests call (``PUT /__scenario``,
+``yard.mocks.service(name).state``), never the application; it counts as used and has no
+call site to find."""
 
 
 @dataclass(frozen=True)
@@ -365,6 +369,11 @@ class ClientCall:
     @property
     def recorded(self) -> bool:
         return self.source == RECORDED_SOURCE
+
+    @property
+    def lever(self) -> bool:
+        """A test lever (``source: test``): called by the tests, not by the application."""
+        return self.source == TEST_SOURCE
 
 
 @dataclass(frozen=True)

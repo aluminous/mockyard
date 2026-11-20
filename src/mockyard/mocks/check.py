@@ -329,7 +329,7 @@ def _check_coverage(loaded: LoadedMock, report: Report, project_root: Path) -> N
                 "stubs.yaml",
             )
         file_part = call.source.rsplit(":", 1)[0] if ":" in call.source else call.source
-        if call.recorded:
+        if call.recorded or call.lever:
             continue
         if file_part and not (project_root / file_part).is_file():
             found = _find_source(project_root, file_part)

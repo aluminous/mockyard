@@ -102,6 +102,7 @@ client_calls:                    # every call the application makes (provenance 
     path: /v1/scans              # templates: /v1/scans/{id}
     source: app/scan_client.py:19   # file:line relative to the application's root,
     note: start_scan             #   or `recorded` (observed by `mock capture`); note optional
+  - {method: PUT, path: /__scenario, source: test}   # a test lever: only tests call it
 upstream:                        # the real service's source the mock was derived from
   repo: scanner-service          # relative to the upstream root (below)
   paths:
@@ -116,7 +117,10 @@ spec_fallback: false             # optional: answer unmatched calls from the API
 proxy: https://real.internal     # optional: pass-through proxy for unmocked calls
 ```
 
-Unknown keys are errors. **Provenance** is any of `upstream` source files, an `openapi`
+Unknown keys are errors. A **test lever** is a route your tests call to steer the mock (switch a
+scenario, seed data), never the application: list it with `source: test`. It then counts as used
+(no `unused_route`) and has no call site to look for; `mock capture` leaves it alone.
+**Provenance** is any of `upstream` source files, an `openapi`
 description, or a `recordings.yaml`; `check` warns `no_provenance` only when a mock has none. The **upstream root** is the parent of the mocks directory (the
 application's root, where the dependency is usually checked out next to it as `../<repo>`),
 overridable with `--upstream-root` or `MOCKYARD_UPSTREAM_ROOT`.
