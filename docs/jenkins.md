@@ -435,13 +435,14 @@ def test_report_from_the_fallback_agent(yard):
   is marked offline, lacks git, or the project's CasC declares nodes without pods.
 * `doctor` budgets 512 MiB per agent pod (`replicas` summed over the agents).
 * **Measured** (Podman VM, modern profile, `tests/live/test_live_jenkins_agents.py`): an agent
-  pod uses 110 to 140 MiB idle (the remoting JVM at `-Xmx256m -XX:+UseSerialGC
-  -XX:TieredStopAtLevel=1`, cgroup `memory.current`), 165 MiB after a small build; 87 MB of
-  disk for the copied Java plus the workspace. A pod is connected about 5 s after it is
-  created (init container copy and `jar` extraction about 1-2 s, then the JVM); `up` with
-  three agents was 64 s on a warm cache; `scale(1 -> 2)` 2.5 s, `scale(0)` 0.4 s; a reset
-  that restores killed, held, scaled and offline agents 5 s; a `label` build on an agent
-  1.7 s.
+  pod uses 105 to 140 MiB idle (the remoting JVM at `-Xmx256m -XX:+UseSerialGC
+  -XX:TieredStopAtLevel=1`, cgroup `memory.current`), 125 to 165 MiB after a small build; 87
+  MB of disk for the copied Java plus the workspace. A pod is connected about 5 s after it is
+  created (init container copy and `jar` extraction about 1-2 s, then the JVM); `up` of the
+  whole environment with three agents was 64 to 69 s on a warm cache; `scale(1 -> 2)` 2.5 s,
+  `scale(0)` 0.4 s; a reset that restores killed, held, scaled and offline agents 3 to 5 s, a
+  reset with nothing to restore 0.3 s (also with the project CasC's `nodes:`); a `label`
+  build on an agent 1.7 s.
 
 ## How it is deployed
 
