@@ -262,6 +262,7 @@ reset (a host with a journal also writes them to disk).
 |---|---|---|
 | `GET /healthz` | | `{ok, mocks, errors, test}` |
 | `GET /mocks`, `GET /mocks/<name>` | | mock info: hostnames, status, error, routes, proxy |
+| `GET\|PUT\|PATCH /mocks/<name>/state` | `{key: value}` | a `Mock`'s `mock.state` (JSON): read, replace, set keys; reset with the mock |
 | `POST /mocks/<name>/reload`, `POST /reload` | `{force?}` | reload result(s) |
 | `POST /expectations` | `{mock, host?, method?, path, headers?, json_paths?, response, times?, name?}` | 201 expectation with `id`, `count` |
 | `GET /expectations`, `GET /expectations/<id>` | | with `count` |
@@ -463,6 +464,7 @@ exp = svc.expect(method="POST", path="/v1/scans", response={"status": 202, "json
                  headers=None, json_paths=None, times=1, name=None)
 exp.count(); exp.verify(); exp.requests(); exp.records(); exp.wait(calls=1, timeout=60)
 svc.requests(method=, path=); svc.records(...); svc.fault(...); svc.faults; svc.clear_faults()
+svc.state; svc.state = {"mode": "slow"}; svc.update_state(mode="slow")  # `mock.state` (Mock)
 gh = mocks.proxy("github", target="https://ghe.internal/api/v3")
 gh.intercept(...); gh.assert_called(method="GET", path="/repos/a/b", times=1)
 mocks.reset(); mocks.verify(after=0); mocks.last_seq(); mocks.requests(unmatched_only=False)

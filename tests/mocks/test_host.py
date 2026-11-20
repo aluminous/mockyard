@@ -3,9 +3,11 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
+import pytest
 import yaml
 
 from mockyard.mocks import MockHost, MocksClient
+from mockyard.mocks.client import MocksError
 from mockyard.mocks.spec import UNCLAIMED
 
 from .conftest import SIMPLE, write_mock
@@ -23,6 +25,22 @@ def test_host_dispatch_ignores_port_and_case(mocks_dir, make_host):
     calls = mocks.service("items").requests()
     assert [c.host for c in calls][:2] == ["items", "items"]
     assert all(c.matched_by == "handler" for c in calls)
+
+
+def test_tests_read_and_set_mock_state(mocks_dir, make_host):
+    """pipelib: a test had no way to set `mock.state` (it added a PUT /__scenario route)."""
+    write_mock(mocks_dir, "items", SIMPLE.format(name="items"))
+    host, mocks = make_host()
+    svc = mocks.service("items")
+    assert svc.state == {"items": {}}
+    svc.state = {"items": {"seeded": {"id": "seeded"}}}
+    assert mocks.http.get("/_/items/v1/items/seeded").json() == {"id": "seeded"}
+    assert svc.update_state(mode="slow") == {"items": {"seeded": {"id": "seeded"}},
+                                             "mode": "slow"}
+    mocks.reset()
+    assert svc.state == {"items": {}}  # back to the initial state with the reset
+    with pytest.raises(MocksError, match="has no state"):
+        _ = mocks.service("nope").state
 
 
 def test_isolated_imports_same_helper_module_name(mocks_dir, make_host):
