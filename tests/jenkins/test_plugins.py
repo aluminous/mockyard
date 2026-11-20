@@ -150,9 +150,8 @@ def test_declared_file_and_packaged_lock(tmp_path: Path) -> None:
     assert jp.load_declared(pinned).plugins == {"git": None, "structs": "338.v848"}
 
 
-def test_resolve_into_lock_pins_catalog_and_replaces_plugins(tmp_path: Path) -> None:
-    blob = json.dumps(DOC).encode()
-    calls: list[dict[str, Any]] = []
+def _downloader(tmp_path: Path, doc: dict[str, Any], calls: list[dict[str, Any]]) -> Any:
+    blob = json.dumps(doc).encode()
 
     def download(url: str, **kw: Any) -> Path:
         calls.append({"url": url, **kw})
@@ -160,38 +159,172 @@ def test_resolve_into_lock_pins_catalog_and_replaces_plugins(tmp_path: Path) -> 
         path.write_bytes(blob if url == jp.PLUGIN_VERSIONS_URL else b"x" * 10)
         return path
 
+    return download
+
+
+def test_resolve_into_lock_records_the_request_and_skips_when_current(tmp_path: Path) -> None:
+    calls: list[dict[str, Any]] = []
+    download = _downloader(tmp_path, DOC, calls)
     old = Lock(images=[LockedImage(ref="docker.io/jenkins/jenkins:2.426.1-lts-jdk17",
                                    digest="sha256:" + "a" * 64),
                        LockedImage(ref="docker.io/library/nginx:1", digest="sha256:" + "b" * 64)],
                files=[LockedFile(name="trilead-api", url="https://u/t.hpi", sha256="c" * 64,
                                  purpose="jenkins-plugin", version="1"),
                       LockedFile(name="kubectl", url="https://u/k", sha256="d" * 64,
-                                 purpose="tool")])
+                                 purpose="tool"),
+                      LockedFile(name=jp.CATALOG_NAME, url=jp.PLUGIN_VERSIONS_URL,
+                                 sha256="e" * 64)])  # written by an older Mockyard
     image = "docker.io/jenkins/jenkins:2.479.1-lts-jdk17@sha256:" + "e" * 64
     d = jp.Declared(CORE, image, {"git": None})
-    new, res, changes = jp.resolve_into_lock(old, download, declared=d)
+    new, res, changes = jp.resolve_into_lock(old, download, declared=d, cached=lambda s: False)
+    assert res is not None
     assert {f.name for f in new.files_for("jenkins-plugin")} == set(res.plugins)
     assert all(f.size == 10 and f.sha256 for f in new.files_for("jenkins-plugin"))
-    entry = jp.catalog_entry(new)
-    assert entry is not None and entry.sha256 == hashlib.sha256(blob).hexdigest()
-    assert entry.purpose == "other" and entry.version == "for 2.479.1"
+    assert not any(f.name == jp.CATALOG_NAME for f in new.files)  # the legacy entry is gone
+    assert new.jenkins is not None and new.jenkins.requested == {"git": None}
+    assert new.jenkins.catalog == hashlib.sha256(json.dumps(DOC).encode()).hexdigest()
+    assert new.jenkins.requires["git"] == ["git-client", "scm-api"]
     assert [i.ref for i in new.images] == ["docker.io/library/nginx:1",
                                            "docker.io/jenkins/jenkins:2.479.1-lts-jdk17"]
-    assert any(f.name == "kubectl" for f in new.files)
     assert "jenkins plugin trilead-api: removed" in changes
     assert "jenkins plugin git: new -> 5.6.0" in changes
-    assert calls[0]["refresh"] is True  # no pinned catalog yet: fetched fresh
-    # Next time the pinned catalog is used (cache hit by sha256), unless refresh.
+    # The pinned sha256 (eee...) is not cached: the CURRENT catalog is fetched instead of
+    # failing with a digest mismatch (upstream replaces the document every few hours).
+    assert calls[0]["url"] == jp.PLUGIN_VERSIONS_URL and calls[0]["refresh"] is True
+    assert "sha256" not in calls[0]
+    # Up to date: nothing is read at all (no catalog, no network), even offline.
     calls.clear()
-    again, _, changes2 = jp.resolve_into_lock(new, download, declared=d)
-    assert calls[0]["sha256"] == entry.sha256 and "refresh" not in calls[0]
-    assert changes2 == [] and again.files == new.files
+    again, res2, changes2 = jp.resolve_into_lock(new, download, declared=d, offline=True)
+    assert res2 is None and changes2 == [] and again == new and calls == []
+    # A cached catalog of the previous resolution is used by its sha256.
     calls.clear()
-    jp.resolve_into_lock(new, download, declared=d, refresh=True, fetch_plugins=False)
-    assert len(calls) == 1 and calls[0]["refresh"] is True
-    # Review: the lock's closure as a tree.
-    view = jp.resolution_from_lock(new, jp.parse_catalog(DOC), d)
+    jp.resolve_into_lock(new, download, declared=jp.Declared(CORE, image, {"git": None,
+                                                                          "token-macro": None}),
+                         cached=lambda s: True, fetch_plugins=False)
+    assert calls[0]["sha256"] == new.jenkins.catalog
+    # Offline and not cached: a clear error, not a request.
+    calls.clear()
+    with pytest.raises(jp.FetchError, match="offline: the Jenkins plugin catalog"):
+        jp.resolve_into_lock(new, download, declared=jp.Declared(CORE, image, {"structs": None}),
+                             offline=True)
+    assert calls == []
+    # Review: the lock's closure as a tree, from the lock alone.
+    view = jp.resolution_from_lock(new, d)
     assert set(view.plugins) == set(res.plugins) and view.top_level == ["git"]
+    assert view.requires["git"] == ["git-client", "scm-api"]
+
+
+PROJECT_DOC = catalog(
+    rel("git", "5.6.0", "2.479.1", [("git-client", "6.0"), ("scm-api", "600")]),
+    rel("git-client", "6.1.0", "2.479", [("scm-api", "600")]),
+    rel("scm-api", "690.vabc_d", "2.440"), rel("scm-api", "698.v1", "2.440"),
+    rel("lockable-resources", "1349.v1", "2.479", [("scm-api", "698.v1")]),   # needs newer scm-api
+    rel("lockable-resources", "1300.v1", "2.440", [("scm-api", "600")]),
+    rel("gwt", "2.3.1", "2.479"), rel("gwt", "9.0", "2.600"),
+    rel("too-new", "1.0", "2.500", [("scm-api", "600")]),
+)
+
+
+def test_project_additions_adapt_to_the_default_set(tmp_path: Path) -> None:
+    calls: list[dict[str, Any]] = []
+    download = _downloader(tmp_path, PROJECT_DOC, calls)
+    image = "docker.io/jenkins/jenkins:2.479.1-lts-jdk17@sha256:" + "e" * 64
+    d = jp.Declared(CORE, image, {"git": None})
+    # The packaged default closure pins scm-api 690 (an older catalog resolved it).
+    baseline = Lock(files=[LockedFile(name=n, url=f"https://u/{n}.hpi", sha256="1" * 64,
+                                      purpose="jenkins-plugin", version=v)
+                           for n, v in (("git", "5.6.0"), ("git-client", "6.1.0"),
+                                        ("scm-api", "690.vabc_d"))])
+    new, res, changes = jp.resolve_into_lock(Lock(), download, declared=d, baseline=baseline,
+                                             additions={"lockable-resources": None,
+                                                        "gwt": "2.3.1"})
+    assert res is not None
+    versions = {n: r.version for n, r in res.plugins.items()}
+    # Default pins stay (scm-api 690, not the newer 698), so the addition takes the newest
+    # release that works with them.
+    assert versions == {"git": "5.6.0", "git-client": "6.1.0", "scm-api": "690.vabc_d",
+                        "lockable-resources": "1300.v1", "gwt": "2.3.1"}
+    assert new.jenkins is not None and new.jenkins.added == ["gwt", "lockable-resources"]
+    assert new.jenkins.requested == {"git": None, "gwt": "2.3.1", "lockable-resources": None}
+    assert jp.lock_current(new, d, {"lockable-resources": None, "gwt": "2.3.1"},
+                           baseline) is None
+    # Stale: the request changed, or the default set moved.
+    why = jp.lock_current(new, d, {"lockable-resources": None}, baseline)
+    assert why is not None and "removed gwt" in why
+    moved = baseline.model_copy(update={"files": [
+        f.model_copy(update={"version": "698.v1"}) if f.name == "scm-api" else f
+        for f in baseline.files]})
+    why = jp.lock_current(new, d, {"lockable-resources": None, "gwt": "2.3.1"}, moved)
+    assert why is not None and "default plugin set changed" in why and "scm-api" in why
+    assert "the lock has no Jenkins plugins" in (jp.lock_current(None, d, {}) or "")
+    # A project pin replaces a default pin (if everyone's minimums still hold) ...
+    _, res2, _ = jp.resolve_into_lock(Lock(), download, declared=d, baseline=baseline,
+                                      additions={"scm-api": "698.v1",
+                                                 "lockable-resources": None})
+    assert res2 is not None and res2.plugins["scm-api"].version == "698.v1"
+    assert res2.plugins["lockable-resources"].version == "1349.v1"
+    # ... a pinned addition that needs a newer default plugin is refused, naming the pin.
+    with pytest.raises(jp.PluginResolutionError,
+                       match="needs scm-api >= 698.v1, Mockyard's default set pins scm-api "
+                             "690.vabc_d"):
+        jp.resolve_into_lock(Lock(), download, declared=d, baseline=baseline,
+                             additions={"lockable-resources": "1349.v1"})
+    # Incompatible with core 2.479.1: refused at lock time.
+    with pytest.raises(jp.PluginResolutionError, match="gwt 9.0 requires Jenkins 2.600"):
+        jp.resolve_into_lock(Lock(), download, declared=d, baseline=baseline,
+                             additions={"gwt": "9.0"})
+    with pytest.raises(jp.PluginResolutionError, match="every release of Jenkins plugin "
+                                                       "too-new requires a newer core"):
+        jp.resolve_into_lock(Lock(), download, declared=d, baseline=baseline,
+                             additions={"too-new": None})
+    with pytest.raises(jp.PluginResolutionError, match="'no-such' is not on the update site"):
+        jp.resolve_into_lock(Lock(), download, declared=d, baseline=baseline,
+                             additions={"no-such": None})
+
+
+def test_plugins_txt_and_entries() -> None:
+    text = ("# comment\nworkflow-aggregator:600.vb_57cdd26fdd7      # Pipeline umbrella\n"
+            "\njob-dsl\ngithub-branch-source:latest\n")
+    assert jp.parse_plugins_txt(text, "plugins.txt") == {
+        "workflow-aggregator": "600.vb_57cdd26fdd7", "job-dsl": None,
+        "github-branch-source": None}
+    with pytest.raises(jp.FetchError, match="plugins.txt:2: git listed twice"):
+        jp.parse_plugins_txt("git:1\ngit:2\n", "plugins.txt")
+    assert jp.parse_plugin_entry({"name": "gwt", "version": "2.3.1"}, "x") == ("gwt", "2.3.1")
+    assert jp.parse_plugin_entry({"gwt": None}, "x") == ("gwt", None)
+    assert jp.parse_plugin_entry("matrix-auth:3.2.6", "x") == ("matrix-auth", "3.2.6")
+    with pytest.raises(jp.FetchError, match="not a plugin short name"):
+        jp.parse_plugin_entry("Bad Name", "x")
+    with pytest.raises(jp.FetchError, match="unknown key"):
+        jp.parse_plugin_entry({"name": "a", "pin": "1"}, "x")
+    d = declared("git", ("structs", "338.v848"))
+    assert jp.effective_request(d, {"structs": None, "gwt": "1"}) == {
+        "git": None, "gwt": "1", "structs": "338.v848"}  # no version keeps the default's pin
+
+
+def test_lock_jenkins_plugins_command(tmp_path: Path, capsys: pytest.CaptureFixture[str]
+                                      ) -> None:
+    from mockyard.fetch import cli
+    from mockyard.fetch.lock import LockedJenkins, save_lock
+
+    res = jp.resolve(declared("git"), jp.parse_catalog(DOC))
+    lock = Lock(files=jp.to_locked(res, {n: 1024 * 1024 for n in res.plugins}),
+                jenkins=LockedJenkins(core=CORE, requested={"git": None}, requires=res.requires))
+    path = tmp_path / "l.yaml"
+    save_lock(lock, path)
+    # Read-only: from the lock alone, offline, with an empty cache.
+    argv = ["lock", "jenkins-plugins", "--lock", str(path), "--cache", str(tmp_path / "c"),
+            "--offline"]
+    assert cli.main(argv) == 0
+    out = capsys.readouterr().out
+    assert "  git 5.6.0  (1.0 MB)" in out and "total: 4 plugins, 4.0 MB" in out
+    assert cli.main([*argv, "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["count"] == 4 and data["plugins"]["scm-api"]["required_by"] == [
+        "git", "git-client", "structs"]
+    assert cli.main(["lock", "jenkins-plugins", "--offline", "--cache",
+                     str(tmp_path / "c")]) == 0  # the packaged default lock
+    assert "configuration-as-code" in capsys.readouterr().out
 
 
 # -- guards ------------------------------------------------------------------------------------
@@ -219,29 +352,6 @@ def test_console_guards() -> None:
     ok = "[Pipeline] Start of Pipeline\n[Pipeline] node\n[Pipeline] echo\nhi\nFinished: SUCCESS\n"
     assert diagnose(ok, "SUCCESS") is None
     assert diagnose("Started by user anonymous\nFinished: FAILURE\n", "FAILURE") is None
-
-
-def test_lock_jenkins_plugins_command(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-                                      capsys: pytest.CaptureFixture[str]) -> None:
-    from mockyard.fetch import cli
-    from mockyard.fetch.lock import save_lock
-
-    cat = jp.parse_catalog(DOC)
-    res = jp.resolve(declared("git"), cat)
-    lock = Lock(files=jp.to_locked(res, {n: 1024 * 1024 for n in res.plugins}))
-    path = tmp_path / "l.yaml"
-    save_lock(lock, path)
-    monkeypatch.setattr(jp, "fetch_catalog", lambda download, lock, **kw: (cat, None))
-    monkeypatch.setattr(jp, "load_declared", lambda path=None: declared("git"))
-    assert cli.main(["lock", "jenkins-plugins", "--lock", str(path), "--cache",
-                     str(tmp_path / "c")]) == 0
-    out = capsys.readouterr().out
-    assert "  git 5.6.0  (1.0 MB)" in out and "total: 4 plugins, 4.0 MB" in out
-    assert cli.main(["lock", "jenkins-plugins", "--lock", str(path), "--json", "--cache",
-                     str(tmp_path / "c")]) == 0
-    data = json.loads(capsys.readouterr().out)
-    assert data["count"] == 4 and data["plugins"]["scm-api"]["required_by"] == [
-        "git", "git-client", "structs"]
 
 
 def test_error_lines_skip_stack_frames() -> None:

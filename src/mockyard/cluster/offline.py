@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import threading
 import time
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from mockyard.cluster.env_base import EnvironmentBase, log
@@ -19,7 +21,7 @@ from mockyard.cluster.inventory import (
 from mockyard.core import timing
 from mockyard.core.errors import MockyardError
 from mockyard.fetch.bundle import import_bundle
-from mockyard.fetch.lock import Lock, load_lock
+from mockyard.fetch.lock import Lock, LockedFile, load_lock
 
 
 class OfflineMixin(HubMixin, EnvironmentBase):
@@ -84,16 +86,32 @@ class OfflineMixin(HubMixin, EnvironmentBase):
         t0 = time.monotonic()
         _, before = self._fetcher.stats.snapshot()
         need = self.needed()
-        for f in need.files:
-            if f.host_platform is not None and f.host_platform not in inv.hosts:
-                continue
-            if f.platform is not None and f.platform not in inv.platforms:
-                continue
+        files = [f for f in need.files
+                 if (f.host_platform is None or f.host_platform in inv.hosts)
+                 and (f.platform is None or f.platform in inv.platforms)]
+        missing = [f for f in files if not (f.sha256 and self._fetcher.cache.has(f.digest or ""))]
+        if missing:
+            total = sum(f.size or 0 for f in missing)
+            log.info("prefetch: downloading %d file(s)%s (6 at a time)", len(missing),
+                     f", {total / 1e6:.0f} MB" if total else "")
+        done = [0]
+        lock = threading.Lock()
+
+        def one(f: LockedFile) -> None:
             with timing.span("artifact", ref=f.label) as s:
-                _, b0 = self._fetcher.stats.snapshot()
-                self._fetcher.download(f.url, sha256=f.sha256, size=f.size, what=f.label)
-                got = self._fetcher.stats.snapshot()[1] - b0
-                s.detail.update(cache="download" if got else "hit", bytes=got or f.size)
+                t1 = time.monotonic()
+                path = self._fetcher.download(f.url, sha256=f.sha256, size=f.size, what=f.label)
+                fetched = f in missing
+                s.detail.update(cache="download" if fetched else "hit",
+                                bytes=path.stat().st_size)
+            if fetched:
+                with lock:
+                    done[0] += 1
+                    log.info("prefetch: %d/%d %s (%.1f MB, %.1fs)", done[0], len(missing),
+                             f.label, path.stat().st_size / 1e6, time.monotonic() - t1)
+
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            list(ex.map(timing.wrap(one), files))
         node_images = {parse_ref(h.profile.node_image).tagged for h in self.clusters.values()}
         for img in need.images:
             if self.image_source_name != "curl-oci" and parse_ref(img.ref).tagged in node_images:
@@ -103,11 +121,14 @@ class OfflineMixin(HubMixin, EnvironmentBase):
                     continue
                 with timing.span("image", ref=f"{img.ref} {p}") as s:
                     _, b0 = self._fetcher.stats.snapshot()
+                    t1 = time.monotonic()
                     pulled = self.client.pull(img.pinned_ref, p)
                     got = self._fetcher.stats.snapshot()[1] - b0
                     s.detail["cache"] = "download" if got else "hit"
                     if got:
                         s.detail["bytes"] = got
+                        log.info("prefetch: image %s %s (%.0f MB, %.1fs)", img.ref, p,
+                                 got / 1e6, time.monotonic() - t1)
                 want = img.platforms.get(p)
                 if want and pulled.manifest_digest != want:
                     raise MockyardError(

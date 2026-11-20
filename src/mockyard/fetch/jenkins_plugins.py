@@ -8,10 +8,16 @@ core and whose required dependencies can be satisfied, then the same for every d
 Optional dependencies are followed only when the plugin is in the closure anyway (their
 minimum version is then checked too). A declared `name: version` pins a release.
 
-`resolve_into_lock` fetches the catalog through the project's `Fetcher` (cached; its sha256
-is recorded in the lock as `jenkins-plugin-versions`, so a later `lock update` re-resolves
-from exactly the same document unless `--refresh`), downloads every resolved plugin (sha256
-verified, size recorded) and replaces the lock's `jenkins-plugin` files and Jenkins base
+A project adds plugins (topology `jenkins.plugins` / `plugins_file`): the effective request is
+the default list plus the additions, resolved with every plugin of the packaged default
+closure fixed at its version (unless the project pins it), into the project's lock.
+
+`resolve_into_lock` does nothing when the lock's `jenkins:` section already records this
+request (no catalog, no network). Otherwise it reads the catalog (a cached copy of the
+document the lock was resolved from, else the current one: upstream replaces it every few
+hours, so a pinned sha256 can never be downloaded again), downloads every resolved plugin in
+parallel (sha256 verified, size recorded) and replaces the lock's `jenkins-plugin` files,
+its `jenkins:` section (request, dependency edges, catalog sha256) and the Jenkins base
 image. The image recipe builds from the lock only (`recipes.build_jenkins`).
 
 The update site's per-core update centres (`dynamic-stable-<core>`) only exist for supported
@@ -23,8 +29,12 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import re
+import threading
+import time
 from collections.abc import Callable, Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -32,11 +42,19 @@ from typing import Any
 import yaml
 
 from mockyard.fetch.errors import FetchError
-from mockyard.fetch.lock import Lock, LockedFile, LockedImage
+from mockyard.fetch.lock import (
+    LEGACY_CATALOG_FILE,
+    Lock,
+    LockedFile,
+    LockedImage,
+    LockedJenkins,
+    packaged_lock,
+)
 
+log = logging.getLogger("mockyard.fetch")
 DECLARED_FILE = Path(__file__).with_name("data") / "jenkins-plugins.yaml"
 PLUGIN_VERSIONS_URL = "https://updates.jenkins.io/current/plugin-versions.json"
-CATALOG_NAME = "jenkins-plugin-versions"
+CATALOG_NAME = LEGACY_CATALOG_FILE
 PURPOSE = "jenkins-plugin"
 
 
@@ -180,9 +198,15 @@ class Resolution:
         return {k: sorted(v) for k, v in out.items()}
 
 
-def resolve(declared: Declared, catalog: Catalog) -> Resolution:
+def resolve(declared: Declared, catalog: Catalog, fixed: Mapping[str, str] | None = None
+            ) -> Resolution:
+    """The closure of `declared` for its core. `fixed` pins plugins wherever they occur (top
+    level or dependency): a project resolution pins the default set's closure this way, so
+    additions adapt to it instead of moving it."""
     core = declared.core
-    pins = dict(declared.plugins)
+    fixed = dict(fixed or {})
+    pins: dict[str, str | None] = {**fixed, **{k: v for k, v in declared.plugins.items()
+                                               if v is not None or k not in fixed}}
     problems: list[str] = []
 
     def compatible(name: str) -> list[Release]:
@@ -227,6 +251,10 @@ def resolve(declared: Declared, catalog: Catalog) -> Resolution:
             except PluginResolutionError as e:
                 return str(e)
             if compare_versions(best.version, d.version) < 0:
+                if pins.get(d.name) is not None:
+                    by = "Mockyard's default set" if d.name in fixed and pins[d.name] == \
+                        fixed[d.name] else "a pin"
+                    return f"needs {d.name} >= {d.version}, {by} pins {d.name} {best.version}"
                 return (f"needs {d.name} >= {d.version}, newest compatible {d.name} is "
                         f"{best.version}")
         return None
@@ -269,34 +297,113 @@ def resolve(declared: Declared, catalog: Catalog) -> Resolution:
                       {k: v for k, v in sorted(skipped.items()) if v})
 
 
+# -- project additions -------------------------------------------------------------------------
+_PLUGIN_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
+
+
+def parse_plugin_entry(item: Any, where: str) -> tuple[str, str | None]:
+    """`name`, `name:version`, `{name: x, version: y}` or `{x: y}` -> (name, version or None).
+    `latest` (plugin manager syntax) means unpinned."""
+    name: Any
+    version: Any = None
+    if isinstance(item, str):
+        name, _, version = item.strip().partition(":")
+    elif isinstance(item, Mapping) and "name" in item:
+        name, version = item.get("name"), item.get("version")
+        extra = set(item) - {"name", "version"}
+        if extra:
+            raise FetchError(f"{where}: unknown key(s) {', '.join(sorted(extra))} in {item!r}")
+    elif isinstance(item, Mapping) and len(item) == 1:
+        name, version = next(iter(item.items()))
+    else:
+        raise FetchError(f"{where}: a plugin is `name`, `name:version` or "
+                         f"{{name: ..., version: ...}}, not {item!r}")
+    name = str(name).strip()
+    version = str(version).strip() if version not in (None, "") else None
+    if not _PLUGIN_NAME.match(name):
+        raise FetchError(f"{where}: {name!r} is not a plugin short name (the `.hpi` file name)")
+    if version in ("latest", "experimental"):
+        version = None
+    return name, version
+
+
+def parse_plugins_txt(text: str, where: str) -> dict[str, str | None]:
+    """The plugin manager's `plugins.txt`: one `name[:version]` per line, `#` comments."""
+    out: dict[str, str | None] = {}
+    for n, line in enumerate(text.splitlines(), 1):
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        token = line.split()[0]
+        name, version = parse_plugin_entry(token, f"{where}:{n}")
+        if name in out and out[name] != version:
+            raise FetchError(f"{where}:{n}: {name} listed twice ({out[name]} and {version})")
+        out[name] = version
+    return out
+
+
+def effective_request(declared: Declared, additions: Mapping[str, str | None]
+                      ) -> dict[str, str | None]:
+    """The top-level request: the default list plus the project's additions. A project's
+    version replaces the default's; a project entry without one keeps the default's pin."""
+    out = dict(declared.plugins)
+    for name, version in additions.items():
+        if version is not None or name not in out:
+            out[name] = version
+    return dict(sorted(out.items()))
+
+
 # -- lock --------------------------------------------------------------------------------------
-def catalog_entry(lock: Lock) -> LockedFile | None:
-    return next((f for f in lock.files if f.name == CATALOG_NAME), None)
-
-
 Downloader = Callable[..., Path]
 
 
-def fetch_catalog(download: Downloader, lock: Lock, *, refresh: bool = False
-                  ) -> tuple[Catalog, LockedFile]:
-    """The catalog the lock pinned (from the cache), or a fresh one with `refresh`."""
+def catalog_shas(*locks: Lock | None) -> list[str]:
+    """The catalog documents these locks were resolved from, newest lock first."""
+    out: list[str] = []
+    for lock in locks:
+        if lock is None:
+            continue
+        if lock.jenkins is not None and lock.jenkins.catalog:
+            out.append(lock.jenkins.catalog)
+        legacy = next((f for f in lock.files if f.name == LEGACY_CATALOG_FILE), None)
+        if legacy is not None and legacy.sha256:
+            out.append(legacy.sha256)
+    return list(dict.fromkeys(out))
+
+
+def fetch_catalog(download: Downloader, *, known: Iterable[str] = (),
+                  cached: Callable[[str], bool] | None = None, refresh: bool = False,
+                  offline: bool = False) -> tuple[Catalog, str]:
+    """A catalog document and its sha256 (hex).
+
+    The update site replaces `plugin-versions.json` every few hours, so a recorded sha256 can
+    only be served from the cache: one of `known` that is cached is used (the same document as
+    the previous resolution); otherwise, or with `refresh`, the current one is fetched. It only
+    ever adds releases, so with the default set pinned a newer document changes nothing
+    already in a lock."""
     from mockyard.fetch.cache import sha256_file
 
-    pinned = None if refresh else catalog_entry(lock)
-    try:
-        if pinned is not None and pinned.sha256:
-            path = download(pinned.url, sha256=pinned.sha256, what="Jenkins plugin-versions.json")
-        else:
+    path: Path | None = None
+    if not refresh and cached is not None:
+        for sha in known:
+            if cached(f"sha256:{sha}"):
+                path = download(PLUGIN_VERSIONS_URL, sha256=sha,
+                                what="Jenkins plugin-versions.json (cached)")
+                break
+    if path is None:
+        if offline:
+            raise FetchError("offline: the Jenkins plugin catalog (plugin-versions.json) is not "
+                             "in the cache, so the plugin set cannot be resolved",
+                             hint="run `mockyard lock update` once with network access (the "
+                             "lock it writes needs no catalog afterwards)")
+        log.info("fetching the Jenkins plugin catalog %s (about 25 MB)", PLUGIN_VERSIONS_URL)
+        try:
             path = download(PLUGIN_VERSIONS_URL, what="Jenkins plugin-versions.json",
                             refresh=True)
-    except FetchError as e:
-        raise FetchError(f"cannot get the Jenkins plugin catalog: {e.message}",
-                         hint="`mockyard lock update --refresh` fetches the current one "
-                         "(the pinned one changed upstream or is not cached)") from None
-    entry = LockedFile(name=CATALOG_NAME, url=pinned.url if pinned else PLUGIN_VERSIONS_URL,
-                       sha256=sha256_file(path)[7:], size=path.stat().st_size,
-                       purpose="other", version=f"for {lock_core(lock) or '?'}")
-    return parse_catalog(json.loads(path.read_bytes())), entry
+        except FetchError as e:
+            raise FetchError(f"cannot get the Jenkins plugin catalog: {e.message}",
+                             hint=e.hint) from None
+    return parse_catalog(json.loads(path.read_bytes())), sha256_file(path)[7:]
 
 
 def lock_core(lock: Lock) -> str | None:
@@ -311,38 +418,124 @@ def to_locked(resolution: Resolution, sizes: Mapping[str, int] | None = None
             for r in resolution.plugins.values()]
 
 
+def closure_versions(lock: Lock) -> dict[str, str]:
+    return {f.name: f.version or "" for f in lock.files_for(PURPOSE)}
+
+
+def lock_current(lock: Lock | None, declared: Declared,
+                 additions: Mapping[str, str | None], baseline: Lock | None = None
+                 ) -> str | None:
+    """None when `lock` holds the closure of exactly this request (and, with additions, the
+    default set's versions of `baseline`); else why not."""
+    if lock is None or not lock.files_for(PURPOSE):
+        return "the lock has no Jenkins plugins"
+    if lock.jenkins is None:
+        return "the lock was written before per-project plugins (no `jenkins:` section)"
+    if lock.jenkins.core != declared.core:
+        return f"the lock's plugins are for Jenkins {lock.jenkins.core}, not {declared.core}"
+    want = effective_request(declared, additions)
+    have = lock.jenkins.requested
+    if have == want:
+        if additions and baseline is not None:
+            mine = closure_versions(lock)
+            moved = sorted(f"{n} {mine.get(n) or 'missing'} -> {v}"
+                           for n, v in closure_versions(baseline).items()
+                           if additions.get(n) is None and mine.get(n) != v)
+            if moved:
+                return ("Mockyard's default plugin set changed since the lock was written: "
+                        + ", ".join(moved[:5]) + (" ..." if len(moved) > 5 else ""))
+        return None
+    added = sorted(set(want) - set(have))
+    removed = sorted(set(have) - set(want))
+    changed = sorted(n for n in set(want) & set(have) if want[n] != have[n])
+    moved = [f"{n} {have[n] or 'newest'} -> {want[n] or 'newest'}" for n in changed]
+    parts = ([f"added {', '.join(added)}"] if added else []) + (
+        [f"removed {', '.join(removed)}"] if removed else []) + (
+        [f"changed {', '.join(moved)}"] if moved else [])
+    return "the requested plugins changed since the lock was written: " + "; ".join(parts)
+
+
+def download_plugins(download: Downloader, releases: Iterable[Release | LockedFile], *,
+                     workers: int = 6) -> dict[str, int]:
+    """Download (or find in the cache) every plugin, `workers` at a time; returns the sizes.
+    Logs one progress line per plugin downloaded and a summary."""
+    items = list(releases)
+    done = 0
+    lock = threading.Lock()
+    t0 = time.monotonic()
+
+    def one(r: Release | LockedFile) -> tuple[str, int]:
+        nonlocal done
+        size = r.size if isinstance(r, LockedFile) else None
+        start = time.monotonic()
+        path = download(r.url, sha256=r.sha256, size=size,
+                        what=f"jenkins plugin {r.name} {r.version}")
+        got = path.stat().st_size
+        with lock:
+            done += 1
+            if time.monotonic() - start > 0.5:  # a real download, not a cache hit
+                log.info("jenkins plugins: %d/%d %s %s (%s, %.1fs)", done, len(items),
+                         r.name, r.version, human(got), time.monotonic() - start)
+        return r.name, got
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        sizes = dict(ex.map(one, items))
+    if time.monotonic() - t0 > 1:
+        log.info("jenkins plugins: %d in the cache (%s, %.1fs)", len(items),
+                 human(sum(sizes.values())), time.monotonic() - t0)
+    return sizes
+
+
 def resolve_into_lock(lock: Lock, download: Downloader, *, refresh: bool = False,
-                      declared: Declared | None = None, fetch_plugins: bool = True
-                      ) -> tuple[Lock, Resolution, list[str]]:
-    """Re-resolve the declared plugins into `lock` (replacing its `jenkins-plugin` files, the
-    catalog entry and the Jenkins base image). Returns the new lock, the resolution and a
-    list of changes."""
+                      declared: Declared | None = None,
+                      additions: Mapping[str, str | None] | None = None,
+                      baseline: Lock | None = None, cached: Callable[[str], bool] | None = None,
+                      offline: bool = False, fetch_plugins: bool = True
+                      ) -> tuple[Lock, Resolution | None, list[str]]:
+    """Resolve the effective request (the default list plus `additions`) into `lock`,
+    replacing its `jenkins-plugin` files, its `jenkins:` section and the Jenkins base image.
+    Returns the new lock, the resolution (None when the lock was already current: then no
+    catalog is read) and a list of changes.
+
+    With `additions`, every plugin of `baseline`'s closure (the packaged default lock) keeps
+    its version unless the project pins it: additions adapt to the default set, never move
+    it (docs/jenkins.md, "Conflicts")."""
     from mockyard.fetch.oci import parse_reference
 
     declared = declared or load_declared()
-    catalog, entry = fetch_catalog(download, lock, refresh=refresh)
-    entry = entry.model_copy(update={"version": f"for {declared.core}"})
-    res = resolve(declared, catalog)
-    sizes: dict[str, int] = {}
-    if fetch_plugins:
-        for r in res.plugins.values():
-            path = download(r.url, sha256=r.sha256, what=f"jenkins plugin {r.name} {r.version}")
-            sizes[r.name] = path.stat().st_size
-    old = {f.name: f.version for f in lock.files_for(PURPOSE)}
+    additions = dict(additions or {})
+    if additions and baseline is None:
+        baseline = packaged_lock()
+    if not refresh and lock_current(lock, declared, additions, baseline) is None:
+        return lock, None, []
+    request = effective_request(declared, additions)
+    fixed: dict[str, str] = {}
+    if additions and baseline is not None:
+        fixed = {n: v for n, v in closure_versions(baseline).items()
+                 if additions.get(n) is None}
+    catalog, sha = fetch_catalog(download, known=catalog_shas(lock, baseline), cached=cached,
+                                 refresh=refresh, offline=offline)
+    res = resolve(Declared(declared.core, declared.image, request), catalog, fixed)
+    sizes = download_plugins(download, res.plugins.values()) if fetch_plugins else {}
+    old = closure_versions(lock)
     new_files = to_locked(res, sizes)
     changes = [f"jenkins plugin {f.name}: {old.get(f.name) or 'new'} -> {f.version}"
                for f in new_files if old.get(f.name) != f.version]
     changes += [f"jenkins plugin {n}: removed" for n in old if n not in res.plugins]
-    base = parse_reference(declared.image)
+    base_ref = parse_reference(declared.image)
     images = [i for i in lock.images if not i.ref.startswith("docker.io/jenkins/jenkins:")]
-    prev = next((i for i in lock.images if i.ref == base.tagged), None)
-    if prev is not None and prev.digest == base.digest:
+    prev = next((i for i in lock.images if i.ref == base_ref.tagged), None)
+    if prev is not None and prev.digest == base_ref.digest:
         images.append(prev)
     else:
-        images.append(LockedImage(ref=base.tagged, digest=base.digest))
-        changes.append(f"{base.tagged}: {base.digest}")
-    files = [f for f in lock.files if f.purpose != PURPOSE and f.name != CATALOG_NAME]
-    new = lock.model_copy(update={"images": images, "files": files + [entry, *new_files]})
+        images.append(LockedImage(ref=base_ref.tagged, digest=base_ref.digest))
+        changes.append(f"{base_ref.tagged}: {base_ref.digest}")
+    files = [f for f in lock.files if f.purpose != PURPOSE and f.name != LEGACY_CATALOG_FILE]
+    section = LockedJenkins(core=declared.core, requested=request,
+                            added=sorted(n for n in additions if n in request), catalog=sha,
+                            requires=res.requires)
+    new = lock.model_copy(update={"images": images, "files": files + new_files,
+                                  "jenkins": section})
     return new, res, changes
 
 
@@ -386,22 +579,22 @@ def render_tree(res: Resolution, sizes: Mapping[str, int | None] | None = None) 
     return "\n".join(lines)
 
 
-def resolution_from_lock(lock: Lock, catalog: Catalog, declared: Declared | None = None
-                         ) -> Resolution:
-    """Rebuild the tree view of what the lock holds (for review)."""
+
+
+def resolution_from_lock(lock: Lock, declared: Declared | None = None) -> Resolution:
+    """The tree view of what the lock holds, from the lock alone (no catalog, no network)."""
     declared = declared or load_declared()
-    pinned = {f.name: f.version for f in lock.files_for(PURPOSE)}
-    rels = {n: next((r for r in catalog.get(n, []) if r.version == v), None)
-            for n, v in pinned.items()}
-    missing = sorted(n for n, r in rels.items() if r is None)
-    if missing:
-        raise FetchError(f"lock plugins not in the catalog: {', '.join(missing)}",
-                         hint="run `mockyard lock update` to re-resolve")
-    plugins = {n: r for n, r in sorted(rels.items()) if r is not None}
-    requires = {n: sorted(d.name for d in r.dependencies if d.name in plugins)
-                for n, r in plugins.items()}
-    return Resolution(declared.core, plugins, [n for n in declared.plugins if n in plugins],
-                      requires)
+    if lock.jenkins is None:
+        raise FetchError("the lock has no `jenkins:` section (written by an older Mockyard)",
+                         hint="run `mockyard lock update` (with `-f <topology>` for a "
+                         "project) once to rewrite it")
+    plugins = {f.name: Release(name=f.name, version=f.version or "", url=f.url,
+                               sha256=f.sha256 or "", required_core="")
+               for f in sorted(lock.files_for(PURPOSE), key=lambda f: f.name)}
+    requires = {n: [d for d in lock.jenkins.requires.get(n, []) if d in plugins]
+                for n in plugins}
+    return Resolution(lock.jenkins.core, plugins,
+                      [n for n in lock.jenkins.requested if n in plugins], requires)
 
 
 def names(files: Iterable[LockedFile]) -> list[str]:

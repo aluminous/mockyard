@@ -61,6 +61,10 @@ FILE_PURPOSES = (
 )
 VERSIONED_PURPOSES = frozenset({"kind-binary", "helm-chart", "manifest"})
 """Files whose version is part of their identity (see `LockedFile.key`)."""
+LEGACY_CATALOG_FILE = "jenkins-plugin-versions"
+"""Locks written before the `jenkins:` section listed the update-site catalog as a file. The
+upstream document is replaced daily, so its pinned sha256 cannot be fetched again: such an
+entry is ignored by fetch, verify and bundles."""
 DEFAULT_LOCK_NAME = "mockyard.lock.yaml"
 PACKAGED_LOCK = Path(__file__).with_name("data") / "default.lock.yaml"
 
@@ -190,6 +194,23 @@ class LockedDerived(BaseModel):
         return str(parse_platform(v))
 
 
+class LockedJenkins(BaseModel):
+    """What the lock's `jenkins-plugin` files were resolved from (docs/jenkins.md): the
+    effective top-level request (Mockyard's default list plus the project's additions), the
+    closure's dependency edges (so reviewing the closure needs no catalog) and the sha256 of
+    the update-site catalog the resolution used (informational: upstream replaces it)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    core: str
+    requested: dict[str, str | None]
+    """Top-level plugin -> pinned version (None: the newest compatible one)."""
+    added: list[str] = Field(default_factory=list)
+    """The project's own additions (topology `jenkins.plugins` / `plugins_file`)."""
+    catalog: str | None = None
+    requires: dict[str, list[str]] = Field(default_factory=dict)
+
+
 class Lock(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -199,6 +220,8 @@ class Lock(BaseModel):
     derived: list[LockedDerived] = Field(default_factory=list)
     git: list[LockedGitRepo] = Field(default_factory=list)
     """GHES repositories seeded from a real git repository (`source:` in ghes.yaml)."""
+    jenkins: LockedJenkins | None = None
+    """How the `jenkins-plugin` files were resolved (None: a lock without Jenkins)."""
 
     @field_validator("version")
     @classmethod
@@ -232,7 +255,8 @@ class Lock(BaseModel):
         derived = self.derived + [d for d in other.derived if (d.recipe, d.platform) not in dkeys]
         repos = {g.repository.lower() for g in self.git}
         git = self.git + [g for g in other.git if g.repository.lower() not in repos]
-        return Lock(images=images, files=files, derived=derived, git=git)
+        return Lock(images=images, files=files, derived=derived, git=git,
+                    jenkins=self.jenkins or other.jenkins)
 
 
 def load_lock(path: Path) -> Lock:
@@ -267,6 +291,11 @@ def dump_lock(lock: Lock) -> str:
     if lock.git:
         data["git"] = [g.model_dump(exclude_none=True) for g in
                        sorted(lock.git, key=lambda g: g.repository.lower())]
+    if lock.jenkins is not None:
+        j = lock.jenkins.model_dump(exclude_none=True)
+        j["requested"] = dict(sorted(j["requested"].items()))
+        j["requires"] = {k: sorted(v) for k, v in sorted(j["requires"].items())}
+        data["jenkins"] = j
     return yaml.safe_dump(data, sort_keys=False, default_flow_style=False, width=200)
 
 
@@ -352,7 +381,8 @@ def update_lock(
             new_f.size = path.stat().st_size
             report.changed.append(f"{f.name}: sha256 {new_f.sha256}")
         files.append(new_f)
-    return Lock(images=images, files=files, derived=lock.derived, git=lock.git), report
+    return Lock(images=images, files=files, derived=lock.derived, git=lock.git,
+                jenkins=lock.jenkins), report
 
 
 def fetch_lock(
@@ -388,7 +418,7 @@ def fetch_lock(
     for f in lock.files:
         if wanted_purposes is not None and f.purpose not in wanted_purposes:
             continue
-        if not file_wanted(f, platforms, hosts):
+        if not file_wanted(f, platforms, hosts) or f.name == LEGACY_CATALOG_FILE:
             continue
         if not f.sha256:
             report.problems.append(f"{f.name}: no sha256 (run `mockyard lock update`)")
@@ -440,7 +470,7 @@ def lock_blobs(
             for i, layer in enumerate(manifest.get("layers", [])):
                 need(layer["digest"], f"{img.ref} {p} layer {i}")
     for f in lock.files:
-        if not file_wanted(f, platforms, hosts):
+        if not file_wanted(f, platforms, hosts) or f.name == LEGACY_CATALOG_FILE:
             continue
         if not f.digest:
             missing.append(f"{f.name}: no sha256")
@@ -513,6 +543,7 @@ __all__ = [
     "LockedDerived",
     "LockedFile",
     "LockedImage",
+    "LockedJenkins",
     "dump_lock",
     "file_wanted",
     "fetch_lock",
