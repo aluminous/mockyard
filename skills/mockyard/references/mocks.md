@@ -95,13 +95,15 @@ def get_scan(request, scan_id: str):
 
 ```yaml
 name: scanner                    # DNS label; always one of the hostnames
-hostnames: [scanner.corp.test]   # extra Host header values this mock answers
+hostnames: [scanner.corp.test]   # extra Host header values this mock answers; `host:port`
+                                 #   also opens that port (below)
 description: Internal code scanner.
 client_calls:                    # every call the application makes (provenance + coverage)
   - method: POST
     path: /v1/scans              # templates: /v1/scans/{id}
     source: app/scan_client.py:19   # file:line relative to the application's root,
     note: start_scan             #   or `recorded` (observed by `mock capture`); note optional
+  - {method: PUT, path: /__scenario, source: test}   # a test lever: only tests call it
 upstream:                        # the real service's source the mock was derived from
   repo: scanner-service          # relative to the upstream root (below)
   paths:
@@ -116,7 +118,18 @@ spec_fallback: false             # optional: answer unmatched calls from the API
 proxy: https://real.internal     # optional: pass-through proxy for unmocked calls
 ```
 
-Unknown keys are errors. **Provenance** is any of `upstream` source files, an `openapi`
+**Ports.** Mocks answer on port 80. A client that calls `http://prometheus-operated.monitoring.svc:9090`
+needs the port claimed: `hostnames: [prometheus-operated.monitoring.svc:9090]`. In a cluster the
+mocks Service (hub, and the target alias when exposed) then also has port 9090; `serve all`
+listens on 9090 too, where a call whose Host no mock claims (`localhost:9090`) goes to the mock
+that claimed the port. Dispatch is still by hostname, so the port opens for every mock hostname.
+An unclaimed port times out in a cluster (kube-proxy drops it; nothing answers): `mockyard
+topology check` reports a setup manifest that calls a mock hostname on an unclaimed port.
+
+Unknown keys are errors. A **test lever** is a route your tests call to steer the mock (switch a
+scenario, seed data), never the application: list it with `source: test`. It then counts as used
+(no `unused_route`) and has no call site to look for; `mock capture` leaves it alone.
+**Provenance** is any of `upstream` source files, an `openapi`
 description, or a `recordings.yaml`; `check` warns `no_provenance` only when a mock has none. The **upstream root** is the parent of the mocks directory (the
 application's root, where the dependency is usually checked out next to it as `../<repo>`),
 overridable with `--upstream-root` or `MOCKYARD_UPSTREAM_ROOT`.

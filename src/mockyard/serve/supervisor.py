@@ -369,6 +369,15 @@ async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None) -> Non
             listeners.append(Listener(name, app, opts.host,
                                       port(component_spec(name).port_offset)).bind())
         urls = {lst.name: lst.url for lst in listeners[1:]}
+    if "mocks" in wrapped:  # the ports mocks claim (`hostnames: [host:port]`), as in a cluster
+        from mockyard.mocks.check import claimed_ports
+
+        for claimed in claimed_ports(opts.mocks_dir):
+            try:
+                listeners.append(Listener(f"mocks:{claimed}", wrapped["mocks"][1], opts.host,
+                                          claimed).bind())
+            except OSError as exc:
+                log.warning("claimed mock port not served", extra={"reason": str(exc)})
 
     started: list[Component] = []
 

@@ -559,8 +559,8 @@ endpoint answers `GET` and `POST /api/v1/query`: **Argo's Prometheus provider PO
 queries** (form-encoded), so a mock that only answers `GET` sees an unmatched call. It returns
 an instant vector whose value is that of the longest key that appears in the query
 (`mockyard_verdict{key="checkout"}`), else `default`. To keep your own Prometheus template
-unchanged, add its server's hostname to the mock's `hostnames`; its `address` must then use port
-80 (the mock's port in the cluster).
+unchanged, add its server's hostname with the port to the mock's `hostnames`
+(`prometheus-operated.monitoring.svc:9090`; docs/mocks.md, "Ports").
 
 ### Time scale
 

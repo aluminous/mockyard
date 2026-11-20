@@ -306,7 +306,11 @@ class HubMixin(EnvironmentBase):
             hub_ip = self.engine.node_ip(self.hub.node_name, self.network)
         if not hub_ip:
             raise MockyardError(f"cannot find the IP of {self.hub.node_name} on {self.network}")
-        objs = [o for name, (port, _) in exposed.items() for o in target_alias(name, hub_ip, port)]
+        plan_ = self.emulator_plan()
+        objs = []
+        for name, (port, _) in exposed.items():
+            comp = plan_.component(name)
+            objs += target_alias(name, hub_ip, port, comp.ports if comp else ())
         self._parallel(
             lambda h: h.kubectl.apply(objs, server_side=True),
             [h for h in self.clusters.values() if not h.is_hub],

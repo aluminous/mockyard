@@ -71,6 +71,9 @@ class EmulatorComponent:
     name: str
     port: int
     hostnames: tuple[str, ...] = ()
+    ports: tuple[int, ...] = ()
+    """More Service ports that reach the component's port (mocks: the ports mocks claim with
+    `hostnames: [host:port]`), in the hub and in the target alias Services."""
 
 
 @dataclass(frozen=True)
@@ -123,6 +126,13 @@ def mock_hostnames(mocks_dir: Path | None) -> dict[str, list[str]]:
     return out
 
 
+def mock_ports(mocks_dir: Path | None) -> list[int]:
+    """The ports besides 80 that project mocks claim (`hostnames: [host:port]`)."""
+    from mockyard.mocks.check import claimed_ports
+
+    return claimed_ports(mocks_dir)
+
+
 DYNAMIC_HOSTNAMES: dict[str, Callable[[Path, Path | None], list[str]]] = {
     "ghes": lambda config, mocks: ghes_hostnames(config),
     "mocks": lambda config, mocks: [h for hs in mock_hostnames(mocks).values() for h in hs],
@@ -150,7 +160,9 @@ def plan(
             continue
         dynamic = DYNAMIC_HOSTNAMES.get(name)
         hosts = list(spec.hostnames) + (dynamic(config_dir, mocks_dir) if dynamic else [])
-        comps.append(EmulatorComponent(name, spec.default_port(), tuple(dict.fromkeys(hosts))))
+        port = spec.default_port()
+        ports = tuple(p for p in mock_ports(mocks_dir) if p != port) if name == "mocks" else ()
+        comps.append(EmulatorComponent(name, port, tuple(dict.fromkeys(hosts)), ports))
     return EmulatorPlan(image, tuple(comps), mocks_dir is not None, skipped, dict(options or {}))
 
 
@@ -253,13 +265,15 @@ def manifests(plan_: EmulatorPlan) -> list[dict[str, Any]]:
         },
     }
     services = [
-        _service(name, port, EXTRAS[name](plan_).ports if name in EXTRAS else ())
-        for name, port in [(CONTROL, CONTROL_PORT), *[(c.name, c.port) for c in plan_.components]]
+        _service(name, port, EXTRAS[name](plan_).ports if name in EXTRAS else (), claimed)
+        for name, port, claimed in [(CONTROL, CONTROL_PORT, ()),
+                                    *[(c.name, c.port, c.ports) for c in plan_.components]]
     ]
     return [namespace_manifest(NAMESPACE), deployment, *services]
 
 
-def _service(name: str, port: int, extra: tuple[tuple[str, int], ...] = ()) -> dict[str, Any]:
+def _service(name: str, port: int, extra: tuple[tuple[str, int], ...] = (),
+             claimed: tuple[int, ...] = ()) -> dict[str, Any]:
     return {
         "apiVersion": "v1",
         "kind": "Service",
@@ -274,28 +288,36 @@ def _service(name: str, port: int, extra: tuple[tuple[str, int], ...] = ()) -> d
                 {"name": "http", "port": 80, "targetPort": port},
                 {"name": "native", "port": port, "targetPort": port},
                 *({"name": n, "port": p, "targetPort": p} for n, p in extra),
+                *({"name": f"p{p}", "port": p, "targetPort": port} for p in claimed
+                  if p != port and p not in {q for _, q in extra}),
             ],
         },
     }
 
 
-def target_alias(name: str, hub_ip: str, node_port: int) -> list[dict[str, Any]]:
-    """In a target: Service `<name>` (port 80, no selector) whose endpoint is the hub node's
-    NodePort, so `http://<hostname>/` works there without a port in the URL."""
+def target_alias(name: str, hub_ip: str, node_port: int,
+                 ports: tuple[int, ...] = ()) -> list[dict[str, Any]]:
+    """In a target: Service `<name>` (port 80 and the claimed `ports`, no selector) whose
+    endpoint is the hub node's NodePort, so `http://<hostname>/` works there without a port in
+    the URL (and `http://<hostname>:<claimed port>/` too)."""
     meta = {"name": name, "namespace": NAMESPACE, "labels": {MANAGED_BY_LABEL: MANAGED_BY}}
+    names = ["http", *(f"p{p}" for p in ports)]
+    numbers = [80, *ports]
     return [
         {
             "apiVersion": "v1",
             "kind": "Service",
             "metadata": dict(meta),
-            "spec": {"ports": [{"name": "http", "port": 80, "targetPort": node_port}]},
+            "spec": {"ports": [{"name": n, "port": p, "targetPort": node_port}
+                               for n, p in zip(names, numbers, strict=True)]},
         },
         {
             "apiVersion": "v1",
             "kind": "Endpoints",
             "metadata": dict(meta),
             "subsets": [
-                {"addresses": [{"ip": hub_ip}], "ports": [{"name": "http", "port": node_port}]}
+                {"addresses": [{"ip": hub_ip}],
+                 "ports": [{"name": n, "port": node_port} for n in names]}
             ],
         },
     ]

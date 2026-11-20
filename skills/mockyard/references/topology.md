@@ -528,6 +528,8 @@ the expose rewrites) make these names resolve to those Services:
 
 * GHES: `ghes` and the enterprise hostname from `config/ghes.yaml` (`ghes.acme.test`);
 * mocks: every hostname of every project mock (from each `mock.yaml`, the mock's name first);
+  a `host:port` entry also adds that port to the `mocks` Service here and in targets
+  (docs/mocks.md, "Ports");
 * static hostnames a component declares in the registry (Spinnaker's `spinnaker`, `gate`).
 
 So `git clone http://ghes.acme.test/acme/app.git` and `http://inventory/items` work from any hub

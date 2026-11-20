@@ -95,7 +95,8 @@ def get_scan(request, scan_id: str):
 
 ```yaml
 name: scanner                    # DNS label; always one of the hostnames
-hostnames: [scanner.corp.test]   # extra Host header values this mock answers
+hostnames: [scanner.corp.test]   # extra Host header values this mock answers; `host:port`
+                                 #   also opens that port (below)
 description: Internal code scanner.
 client_calls:                    # every call the application makes (provenance + coverage)
   - method: POST
@@ -116,6 +117,14 @@ openapi: openapi.yaml            # optional API description, relative to the moc
 spec_fallback: false             # optional: answer unmatched calls from the API description
 proxy: https://real.internal     # optional: pass-through proxy for unmocked calls
 ```
+
+**Ports.** Mocks answer on port 80. A client that calls `http://prometheus-operated.monitoring.svc:9090`
+needs the port claimed: `hostnames: [prometheus-operated.monitoring.svc:9090]`. In a cluster the
+mocks Service (hub, and the target alias when exposed) then also has port 9090; `serve all`
+listens on 9090 too, where a call whose Host no mock claims (`localhost:9090`) goes to the mock
+that claimed the port. Dispatch is still by hostname, so the port opens for every mock hostname.
+An unclaimed port times out in a cluster (kube-proxy drops it; nothing answers): `mockyard
+topology check` reports a setup manifest that calls a mock hostname on an unclaimed port.
 
 Unknown keys are errors. A **test lever** is a route your tests call to steer the mock (switch a
 scenario, seed data), never the application: list it with `source: test`. It then counts as used

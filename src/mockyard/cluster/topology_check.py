@@ -303,12 +303,33 @@ def _check_mocks(topo: Any, add: Any) -> None:
     mocks = topo.mounts.mocks
     if mocks is None or not Path(mocks).is_dir():
         return
+    claims: dict[str, tuple[str, tuple[int, ...]]] = {}
     for folder in find_mock_folders(Path(mocks)):
         try:
-            MockConfig.load(folder)
+            cfg = MockConfig.load(folder)
         except MockSpecError as e:
             add(Problem("mounts.mocks", f"mock {folder.name}: {e}",
                         f"`mockyard mock check {folder.name} --dir {mocks}` names the fix"))
+            continue
+        for host in cfg.hostnames:
+            claims.setdefault(host, (cfg.name, cfg.ports))
+    # A manifest that calls a mock's hostname on a port the mock does not claim would time
+    # out in the cluster (no Service port): say so now.
+    for f in _setup_files(topo):
+        try:
+            text = Path(f).read_text()
+        except (OSError, UnicodeDecodeError):
+            continue
+        for host, (name, ports) in claims.items():
+            for m in re.finditer(rf"(?<![\w.-]){re.escape(host)}:(\d+)\b", text):
+                port = int(m.group(1))
+                if port != 80 and port not in ports:
+                    add(Problem("mounts.mocks",
+                                f"{Path(f).name} calls {host}:{port}, but mock {name} answers "
+                                f"{host} on port 80{''.join(f', {p}' for p in ports)} only "
+                                "(other ports time out in the cluster)",
+                                f"claim the port in mock {name}'s mock.yaml: hostnames: "
+                                f"[{host}:{port}]"))
 
 
 # -- summary ------------------------------------------------------------------------------------
@@ -353,6 +374,7 @@ def _summary(topo: Any, env: Any) -> dict[str, Any]:
         out["jenkins"] = {"labels": list(topo.jenkins.labels)}
     if topo.app is not None:
         out["app"] = f"{topo.app.namespace}/{topo.app.service}:{topo.app.port}"
+    out["rollouts_time_scale"] = topo.rollouts.time_scale
     return out
 
 
@@ -400,4 +422,8 @@ def summary_lines(summary: dict[str, Any]) -> list[str]:
         lines.append(f"  jenkins, labels {', '.join(summary['jenkins']['labels']) or '(none)'}")
     if "app" in summary:
         lines.append(f"  app {summary['app']}")
+    scale = summary.get("rollouts_time_scale", 1.0)
+    if scale != 1:
+        lines.append(f"  rollouts time scale {scale:g}: timed pauses, analysis intervals and "
+                     f"scale-down delays run at {scale * 100:g} % in tests (cluster backend)")
     return lines
