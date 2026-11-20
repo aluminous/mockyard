@@ -53,6 +53,8 @@ from mockyard.core.errors import CommandError
 ORIGINAL_ANNOTATION = "mockyard.io/time-scale-original"
 ORIGINAL_DEADLINE_ANNOTATION = "mockyard.io/time-scale-original-deadline"
 MIN_INTERVAL = 1.0
+PATCH_TIMEOUT = 30.0
+RETRY_MIN, RETRY_MAX = 2.0, 30.0
 FINISHED = {"Successful", "Failed", "Error", "Inconclusive"}
 
 _UNIT = {"h": 3600.0, "m": 60.0, "s": 1.0, "ms": 0.001, "us": 1e-6, "µs": 1e-6, "ns": 1e-9}
@@ -173,6 +175,9 @@ class RolloutAccelerator:
         self._done_runs: set[str] = set()
         self._done_sets: set[str] = set()
         self._marked: set[str] = set()
+        self._retry: dict[tuple[str, str, str], tuple[float, float]] = {}
+        """Rollouts whose pause could not be ended (the API server did not answer): when to
+        try again and the delay used (doubled per failure, at most `RETRY_MAX`)."""
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
@@ -214,27 +219,34 @@ class RolloutAccelerator:
 
     def _run(self) -> None:
         while not self._stop.is_set():
-            wait = 0.5
-            if self._scale < 1:
-                due = [d for d, _ in (pause_due(ro, self._scale) or (None, None)
-                                      for ro in list(self.rollouts.values())) if d is not None]
-                if due:
-                    wait = max(0.0, min(min(due) - self.clock(), 0.5))
-            ev = self.feed.get(wait)
+            # Everything is inside the try: one odd object must not end the loop (it did: a
+            # watch's ERROR Status taken for a Rollout stopped the time scale for good).
             try:
+                wait = 0.5
+                if self._scale < 1:
+                    due = [d for d, _ in (pause_due(ro, self._scale) or (None, None)
+                                          for ro in list(self.rollouts.values()))
+                           if d is not None]
+                    if due:
+                        wait = max(0.0, min(min(due) - self.clock(), 0.5))
+                ev = self.feed.get(wait)
                 if ev is not None:
                     self.handle(ev)
                 self.tick()
             except Exception as exc:  # keep the loop alive; the error is reported
                 self.errors.append(f"{type(exc).__name__}: {exc}")
+                self._stop.wait(0.1)
 
     def handle(self, ev: WatchEvent) -> None:
         """One watch event (the loop calls it; tests call it directly)."""
         obj = ev.object
         meta = obj.get("metadata") or {}
+        if not meta.get("name") or not isinstance(obj.get("status") or {}, dict):
+            return  # not a watched object (a Status)
         key = (ev.spec.key, meta.get("namespace", ""), meta.get("name", ""))
         res = ev.spec.resource
         if res == ROLLOUT_RES:
+            self._retry.pop(key, None)  # a new state decides again
             if ev.type == "DELETED":
                 self.rollouts.pop(key, None)
             else:
@@ -257,6 +269,8 @@ class RolloutAccelerator:
                 continue
             if parse_time(due[1]["started"]) + due[1]["duration"] < now:
                 continue  # expired (naturally, or backdated by us): the controller acts next
+            if self._retry.get(key, (0.0, 0.0))[0] > now:
+                continue  # the last try failed (API server not answering): wait a little
             self._skip_pause(key, ro, due[1])
 
     # -- actions -----------------------------------------------------------------------------
@@ -280,7 +294,8 @@ class RolloutAccelerator:
         sub = ["--subresource", subresource] if subresource else []
         try:
             self._kubectl(cluster).run("patch", resource, name, "-n", namespace, "--type",
-                                       "merge", *sub, "-p", json.dumps(patch))
+                                       "merge", *sub, "-p", json.dumps(patch),
+                                       timeout=PATCH_TIMEOUT)
             return True
         except CommandError as e:
             text = str(e)
@@ -289,8 +304,9 @@ class RolloutAccelerator:
                 return False  # changed or gone since: the next event decides again
             raise
 
-    def _mark_rollout(self, cluster: str, namespace: str, name: str) -> None:
-        mark = f"{cluster}/{namespace}/{name}={self._scale}"
+    def _mark_rollout(self, cluster: str, namespace: str, name: str, uid: Any = None) -> None:
+        # by uid too: a Rollout deleted and created again under its name is marked again
+        mark = f"{cluster}/{namespace}/{name}/{uid}={self._scale}"
         if mark in self._marked:
             return
         self._marked.add(mark)
@@ -309,8 +325,20 @@ class RolloutAccelerator:
                  "status": {"pauseConditions": [{**cond, "startTime": moved}]}}
         what = {**what, "start_time_moved_to": moved}
         self.rollouts.pop(key, None)  # the next event brings the new state
-        if not self._patch(cluster, ROLLOUT_RES, namespace, name, patch,
-                           subresource="status"):
+        try:
+            patched = self._patch(cluster, ROLLOUT_RES, namespace, name, patch,
+                                  subresource="status")
+        except CommandError as e:
+            # The API server did not answer (a paused node, a restart): keep the state, the
+            # pause is still due, and try again later; a timed pause sends no more events.
+            delay = min(RETRY_MAX, 2 * self._retry.get(key, (0.0, RETRY_MIN / 2))[1])
+            self.rollouts[key] = ro
+            self._retry[key] = (self.clock() + delay, delay)
+            self.errors.append(f"{cluster}/{namespace}/{name}: pause not ended, retry in "
+                               f"{delay:g}s: {e}")
+            return
+        self._retry.pop(key, None)
+        if not patched:
             try:  # re-read now so a conflict does not wait for the next event
                 self.rollouts[key] = self._kubectl(cluster).get_json(
                     ROLLOUT_RES, name, namespace=namespace)
@@ -319,7 +347,7 @@ class RolloutAccelerator:
             return
         self._record("pause_skipped", cluster, namespace, name,
                      after=round(self.clock() - parse_time(what["started"]), 1), **what)
-        self._mark_rollout(cluster, namespace, name)
+        self._mark_rollout(cluster, namespace, name, (ro.get("metadata") or {}).get("uid"))
 
     def _analysis(self, cluster: str, run: dict[str, Any]) -> None:
         meta = run.get("metadata") or {}
@@ -340,15 +368,20 @@ class RolloutAccelerator:
             ORIGINAL_ANNOTATION: json.dumps(original, sort_keys=True)}},
             "spec": {"metrics": metrics}}
         ns, name = meta.get("namespace", ""), meta.get("name", "")
-        if not self._patch(cluster, ANALYSIS_RES, ns, name, patch):
-            self._done_runs.discard(uid)  # retry on its next event
+        patched = False
+        try:
+            patched = self._patch(cluster, ANALYSIS_RES, ns, name, patch)
+        finally:
+            if not patched:
+                self._done_runs.discard(uid)  # changed, gone or no answer: its next event
+        if not patched:
             return
-        owner = next((o.get("name") for o in meta.get("ownerReferences") or []
-                      if o.get("kind") == "Rollout"), None)
-        self._record("analysis_scaled", cluster, ns, owner, analysis_run=name,
+        owner = next((o for o in meta.get("ownerReferences") or []
+                      if o.get("kind") == "Rollout"), {})
+        self._record("analysis_scaled", cluster, ns, owner.get("name"), analysis_run=name,
                      original=original)
-        if owner:
-            self._mark_rollout(cluster, ns, owner)
+        if owner.get("name"):
+            self._mark_rollout(cluster, ns, owner["name"], owner.get("uid"))
 
     def _replicaset(self, cluster: str, rs: dict[str, Any]) -> None:
         meta = rs.get("metadata") or {}
@@ -373,8 +406,13 @@ class RolloutAccelerator:
         patch = {"metadata": {"resourceVersion": meta.get("resourceVersion"),
                               "annotations": {key: new, ORIGINAL_DEADLINE_ANNOTATION: ann[key],
                                               TIME_SCALE_ANNOTATION: f"{self._scale:g}"}}}
-        if not self._patch(cluster, RS_RES, ns, name, patch):
-            self._done_sets.discard(mark)
+        patched = False
+        try:
+            patched = self._patch(cluster, RS_RES, ns, name, patch)
+        finally:
+            if not patched:
+                self._done_sets.discard(mark)
+        if not patched:
             return
         owner = next((o.get("name") for o in meta.get("ownerReferences") or []
                       if o.get("kind") == "Rollout"), None)

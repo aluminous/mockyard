@@ -462,6 +462,89 @@ def test_accelerator_conflict_is_retried_from_a_fresh_read(tmp_path: Path) -> No
     assert acc.actions == [] and acc.rollouts[("main", "demo", "demo")] == fresh
 
 
+LOST = {"type": "ERROR", "object": {
+    "metadata": {}, "status": "Failure", "code": 500, "reason": "InternalError",
+    "message": 'an error on the server ("unable to decode an event from the watch stream: '
+               'http2: client connection lost") has prevented the request from succeeding'}}
+
+
+def test_feed_keeps_watch_errors_out_of_the_queue(tmp_path: Path) -> None:
+    """kubectl's last words when the API server stops answering (captured from a paused Kind
+    node, kubectl 1.37): a Status in an ERROR event, then exit 0."""
+    runs = []
+
+    def opener(s: WatchSpec):
+        runs.append(1)
+        if len(runs) == 1:
+            yield LOST
+        else:
+            yield {"type": "ADDED", "object": {"metadata": {"name": "after"}}}
+            time.sleep(5)
+
+    feed = Feed([WatchSpec("main", kubectl(tmp_path), ROLLOUT_RES)], opener=opener,
+                restart_delay=0.01).start()
+    ev = feed.get(2)
+    feed.stop()
+    assert ev is not None and ev.object["metadata"]["name"] == "after"
+    assert feed.errors and "client connection lost" in feed.errors[0]
+
+
+def test_accelerator_survives_an_unreachable_cluster(tmp_path: Path) -> None:
+    """N4: after `unreachable()` the time scale stopped for the whole session. The watch's
+    ERROR Status (status: "Failure", a string) was taken for a Rollout and `pause_due` raised
+    outside the loop's try: the accelerator thread died. Now the loop goes on, and the relist
+    after the outage brings the Rollout that changed meanwhile."""
+    runner = FakeRunner()
+    k = kubectl(tmp_path, runner)
+    now = time.time()
+    paused = rollout(rv="50", pauseConditions=[{"reason": "CanaryPauseStep",
+                                                "startTime": format_time(now - 5)}])
+    runs: dict[str, int] = {}
+
+    def opener(s: WatchSpec):
+        runs[s.resource] = runs.get(s.resource, 0) + 1
+        if runs[s.resource] == 1:
+            yield LOST  # the outage
+        elif s.resource == ROLLOUT_RES:
+            yield {"type": "ADDED", "object": paused}  # the relist after it
+        time.sleep(5)
+
+    acc = RolloutAccelerator([Cluster("main", k)], 0.01, opener=opener)
+    acc.feed.restart_delay = 0.05
+    with acc:
+        deadline = time.monotonic() + 5
+        while not acc.actions and time.monotonic() < deadline:
+            time.sleep(0.05)
+    assert [a["action"] for a in acc.actions] == ["pause_skipped"], acc.errors
+    assert runner.commands("patch", "--subresource", "status")
+
+
+def test_accelerator_retries_a_pause_the_api_server_did_not_answer(tmp_path: Path) -> None:
+    runner = FakeRunner()
+    k = kubectl(tmp_path, runner)
+    runner.on("patch", "--subresource", "status", rc=1,
+              stderr="Unable to connect to the server: net/http: TLS handshake timeout")
+    now = [1767225600.0 + 10]
+    acc = RolloutAccelerator([Cluster("main", k)], 0.01, clock=lambda: now[0])
+    p = rollout(rv="42", pauseConditions=[{"reason": "CanaryPauseStep",
+                                           "startTime": "2026-01-01T00:00:00Z"}])
+    acc.handle(_event(k, ROLLOUT_RES, p))
+    acc.tick()
+    assert acc.actions == [] and ("main", "demo", "demo") in acc.rollouts  # state kept
+    assert "TLS handshake timeout" in acc.errors[-1]
+    acc.tick()
+    assert len(runner.commands("patch")) == 1  # not at once again
+    runner.rules.clear()  # the API server is back
+    now[0] += 2.5
+    acc.tick()
+    assert [a["action"] for a in acc.actions] == ["pause_skipped"]
+    # a Rollout created again under the same name is marked again
+    acc.handle(_event(k, ROLLOUT_RES, {**p, "metadata": {**p["metadata"], "uid": "u2"}}))
+    acc.tick()
+    marks = [c for c in runner.commands("patch") if "--subresource" not in c]
+    assert len(marks) == 2
+
+
 def test_accelerator_scales_analysis_and_scale_down_deadline(tmp_path: Path) -> None:
     runner = FakeRunner()
     k = kubectl(tmp_path, runner)

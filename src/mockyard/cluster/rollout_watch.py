@@ -8,6 +8,12 @@ an ADDED event per existing object. When kubectl exits (the server closes long w
 server restarts), the watch is restarted after a second: the relist repeats the current objects
 as ADDED events, so consumers keep state by object, not by event. A write that happens during
 that second and is overwritten before the relist is not seen (the only gap).
+
+An API server that stops answering (a paused node, `yard.cluster(k).unreachable()`) ends the
+watch after about 45 s (kubectl's HTTP/2 health check): kubectl prints an `ERROR` event, whose
+object is a `Status`, not a watched object, and exits. `ERROR` events are kept in
+`Feed.errors`, never queued. Restarts fail fast (TLS handshake timeout) until the server is
+back; then the relist brings every object, also those created or changed during the outage.
 """
 
 from __future__ import annotations
@@ -113,6 +119,8 @@ class Feed:
         self._stop = threading.Event()
         self._threads: list[threading.Thread] = []
         self.restarts = 0
+        self.errors: list[str] = []
+        """The messages of the `ERROR` events that ended watches (the last 20)."""
 
     def start(self) -> Feed:
         for spec in self.specs:
@@ -128,9 +136,14 @@ class Feed:
                 for doc in self.opener(spec):
                     if self._stop.is_set():
                         return
-                    if isinstance(doc, dict) and isinstance(doc.get("object"), dict):
-                        self.queue.put(WatchEvent(spec, str(doc.get("type", "")),
-                                                  doc["object"], time.time()))
+                    if not isinstance(doc, dict) or not isinstance(doc.get("object"), dict):
+                        continue
+                    if doc.get("type") == "ERROR":  # a Status, not an object; kubectl exits
+                        msg = f"{spec.key} {spec.resource}: {doc['object'].get('message')}"
+                        self.errors = [*self.errors[-19:], msg]
+                        continue
+                    self.queue.put(WatchEvent(spec, str(doc.get("type", "")), doc["object"],
+                                              time.time()))
             except Exception:  # a failed start (kubectl missing, cluster down): retry
                 pass
             if self._stop.wait(self.restart_delay):
