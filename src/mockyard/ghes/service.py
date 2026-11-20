@@ -520,7 +520,7 @@ class GhesService:
     async def snapshot(self, repo: RepoMeta) -> dict[str, Any]:
         refs = await self.store.git(repo).refs()
         state = repo.summary()
-        state["refs"] = {r.name: r.sha for r in refs}
+        state["refs"] = {r.name: r.sha for r in refs if not r.name.startswith("refs/pull/")}
         state["branches"] = {
             r.name[len("refs/heads/") :]: {"sha": r.sha, "subject": r.subject}
             for r in refs
@@ -829,7 +829,8 @@ class GhesService:
         git = self.store.git(repo)
         now = self.clock()
         repo.pushed_at = now
-        current = {r.name: r.sha for r in await git.refs()}
+        current = {r.name: r.sha for r in await git.refs()
+                   if not r.name.startswith("refs/pull/")}
         pushed = {u.ref for u in updates}
         exclude = [sha for name, sha in current.items() if name not in pushed]
         exclude += [u.old for u in updates if u.old != ZERO_SHA]

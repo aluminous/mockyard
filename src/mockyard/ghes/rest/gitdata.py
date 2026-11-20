@@ -30,6 +30,12 @@ def _full_ref(ref: str) -> str:
     return ref if ref.startswith("refs/") else f"refs/{ref}"
 
 
+def _read_only(ref: str) -> None:
+    """Pull-request refs belong to their pull request (assumed answer, as for a failed update)."""
+    if ref.startswith("refs/pull/"):
+        raise ApiError(422, "Reference update failed")
+
+
 async def _ref_info(ctx: Ctx, repo: RepoMeta, name: str) -> RefInfo | None:
     for r in await ctx.service.store.git(repo).refs(name):
         if r.name == name:
@@ -80,6 +86,7 @@ async def create_ref(ctx: Ctx) -> ApiResponse:
         raise ApiError(409, "Git Repository is empty.")
     if not ref.startswith("refs/") or ref.count("/") < 2 or not await git.check_ref_format(ref):
         raise ApiError(422, "Reference name is invalid")
+    _read_only(ref)
     if await _object_exists(ctx, repo, sha) is None:
         raise ApiError(422, "Object does not exist")
     if await git.ref_sha(ref) is not None:
@@ -109,6 +116,7 @@ async def update_ref(ctx: Ctx) -> ApiResponse:
     git = ctx.service.store.git(repo)
     if await git.ref_sha(ref) is None:
         raise ApiError(422, "Reference does not exist")
+    _read_only(ref)
     if await _object_exists(ctx, repo, sha) is None:
         raise ApiError(422, "Object does not exist")
     try:
@@ -132,6 +140,7 @@ async def update_ref(ctx: Ctx) -> ApiResponse:
 async def delete_ref(ctx: Ctx) -> ApiResponse:
     repo = ctx.repo(write=True)
     ref = _full_ref(ctx.params["ref"])
+    _read_only(ref)
     try:
         await ctx.service.set_ref(
             repo, ref, None, expected_old=None, identity=ctx.identity, request_id=ctx.request_id

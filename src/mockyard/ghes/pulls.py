@@ -5,6 +5,12 @@ practice every number is a pull request). Mergeability is computed with
 ``git merge-tree --write-tree`` (git >= 2.38) for the current head and base SHAs and cached
 per pair; ``pulls.mergeable_null_first`` makes the first GET after a change answer
 ``mergeable: null`` (``mergeable_state: unknown``) as GitHub does while its background job runs.
+
+Pull-request refs live in the base repository: ``refs/pull/<n>/head`` follows ``head.sha``
+(written under the repository lock when the PR opens, reopens or its head is pushed, kept after
+close, merge and branch deletion); ``refs/pull/<n>/merge`` is the test merge commit of an open
+PR, computed lazily (API reads of the PR, and every upload-pack request) for the current pair of
+SHAs, and deleted while the PR conflicts. Both are hidden from ``receive-pack`` (read-only).
 """
 
 from __future__ import annotations
@@ -56,6 +62,11 @@ class PullRequest:
     """commits, additions, deletions, changed_files (for ``stats_key``)."""
     stats_key: tuple[str, str] | None = None
     merging: bool = False
+    head_ref_sha: str | None = None
+    """What ``refs/pull/<n>/head`` holds (written by this service only)."""
+    test_merge_key: tuple[str, str] | None = None
+    """(head, base) the test merge (``refs/pull/<n>/merge``) was computed for."""
+    test_merge_clean: bool | None = None
     timeline: list[dict[str, Any]] = field(default_factory=list)
     deliveries: list[str] = field(default_factory=list)
 
@@ -259,12 +270,87 @@ class PullService:
             pr.mergeable = None
             if not mergeable:
                 return
+            clean = await self._locked_test_merge(repo, pr)
             if self.svc.config.pulls.mergeable_null_first and pr.reported_key != key:
                 pr.reported_key = key
                 return
-            clean, _ = await self.merge_tree(git, pr.base_sha, pr.head_sha)
+            if clean is None:
+                return
             pr.mergeable = clean
             pr.mergeable_key = key
+
+    # ------------------------------------------------------------------- pull refs
+
+    @staticmethod
+    def pull_ref(pr: PullRequest, kind: str) -> str:
+        return f"refs/pull/{pr.number}/{kind}"
+
+    def _current(self, repo: RepoMeta, pr: PullRequest, generation: int) -> bool:
+        """``pr`` still belongs to the live state (no reset since ``generation``)."""
+        return generation == self.svc.generation and self.get(repo, pr.number) is pr
+
+    async def _write_head_ref(self, repo: RepoMeta, pr: PullRequest) -> None:
+        """Point ``refs/pull/<n>/head`` at ``head.sha``. Caller holds the repository lock."""
+        if pr.head_ref_sha == pr.head_sha:
+            return
+        await self.svc.store.git(repo).git.run(
+            "update-ref", "--no-deref", "-m", "mockyard", self.pull_ref(pr, "head"), pr.head_sha)
+        pr.head_ref_sha = pr.head_sha
+
+    async def _locked_head_ref(self, repo: RepoMeta, pr: PullRequest) -> None:
+        async with self.svc.admit() as gen, self.svc.store.lock(repo):
+            if self._current(repo, pr, gen):
+                await self._write_head_ref(repo, pr)
+
+    async def _test_merge(self, repo: RepoMeta, pr: PullRequest) -> bool:
+        """Bring ``refs/pull/<n>/merge`` and ``merge_commit_sha`` to the test merge of the
+        current (head, base); once per pair. Caller holds the repository lock."""
+        key = (pr.head_sha, pr.base_sha)
+        if pr.test_merge_key == key and pr.test_merge_clean is not None:
+            return pr.test_merge_clean
+        git = self.svc.store.git(repo)
+        ref = self.pull_ref(pr, "merge")
+        clean, tree = await self.merge_tree(git, pr.base_sha, pr.head_sha)
+        if clean and tree:
+            acct = self.svc.account(pr.user)
+            now = self.svc.clock()
+            author = (Person(acct.name or acct.login, self.svc.email_of(acct), now) if acct
+                      else Person("ghost", "ghost@mockyard.invalid", now))
+            committer = Person("GitHub Enterprise",
+                               f"noreply@{self.svc.config.enterprise.hostname}", now)
+            sha = await git.commit_tree(tree, [pr.base_sha, pr.head_sha],
+                                        f"Merge {pr.head_sha} into {pr.base_sha}\n", author,
+                                        committer)
+            await git.git.run("update-ref", "--no-deref", "-m", "mockyard", ref, sha)
+            pr.merge_commit_sha = sha
+        else:
+            if await git.ref_sha(ref) is not None:
+                await git.git.run("update-ref", "--no-deref", "-d", ref)
+            pr.merge_commit_sha = None
+        pr.test_merge_key, pr.test_merge_clean = key, clean
+        return clean
+
+    async def _locked_test_merge(self, repo: RepoMeta, pr: PullRequest) -> bool | None:
+        async with self.svc.admit() as gen, self.svc.store.lock(repo):
+            if not self._current(repo, pr, gen) or pr.state != "open":
+                return None
+            return await self._test_merge(repo, pr)
+
+    async def sync_refs(self, repo: RepoMeta, generation: int) -> None:
+        """Before an upload-pack request (admitted in ``generation``): every PR's head ref
+        and every open PR's test merge as of now, so a fetch sees current pull refs."""
+        if not any(rid == repo.id for rid, _ in self.state.pulls):
+            return
+        async with self.svc.store.lock(repo):
+            git = self.svc.store.git(repo)
+            tips = {r.name: r.sha for r in await git.refs("refs/heads/")}
+            for pr in self.for_repo(repo):
+                if not self._current(repo, pr, generation):
+                    return
+                await self._write_head_ref(repo, pr)
+                if pr.state == "open":
+                    pr.base_sha = tips.get(f"refs/heads/{pr.base_ref}", pr.base_sha)
+                    await self._test_merge(repo, pr)
 
     @staticmethod
     async def merge_tree(git: GitRepo, base: str, head: str) -> tuple[bool, str | None]:
@@ -349,6 +435,7 @@ class PullService:
             draft=draft, maintainer_can_modify=maintainer_can_modify,
         )
         st.pulls[(repo.id, number)] = pr
+        await self._locked_head_ref(repo, pr)
         await self.refresh(repo, pr, mergeable=False)
         self._emit(repo, pr, "opened", identity, request_id,
                    timeline={"head": pr.head_sha, "base": pr.base_sha})
@@ -419,6 +506,7 @@ class PullService:
                     "message": "state cannot be changed. The head branch was deleted."}])
             pr.state, pr.closed_at, pr.updated_at = "open", None, now
             pr.head_sha = await git.ref_sha(f"refs/heads/{pr.head_ref}") or pr.head_sha
+            await self._locked_head_ref(repo, pr)
             await self.refresh(repo, pr, mergeable=False)
             self._emit(repo, pr, "reopened", identity, request_id)
             await self._publish(repo, pr, "reopened", identity, "rest", request_id)
@@ -515,6 +603,7 @@ class PullService:
             if pr.head_ref == branch and not event.deleted and event.after != pr.head_sha:
                 before = pr.head_sha
                 pr.head_sha = event.after
+                await self._write_head_ref(repo, pr)  # the push holds the repository lock
                 pr.updated_at = self.svc.clock()
                 await self.refresh(repo, pr, mergeable=False)
                 self._emit(repo, pr, "synchronize", event.actor, event.request_id,
