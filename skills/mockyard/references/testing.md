@@ -218,7 +218,8 @@ the takeovers.
 | `--mockyard-bundle <tar>` | `MOCKYARD_BUNDLE` | cluster backend: import this offline bundle first, then run offline |
 | `--mockyard-timings` | `MOCKYARD_TIMINGS=1` | off: print a short `mockyard` section with where the session's time went (below) |
 
-Relative paths are relative to pytest's rootdir. The boolean variables (`MOCKYARD_KEEP`,
+Relative paths given on the command line or in a variable are relative to the directory pytest
+was started in; those from the ini file, to pytest's rootdir. The boolean variables (`MOCKYARD_KEEP`,
 `MOCKYARD_NO_UP`, `MOCKYARD_OFFLINE`, `MOCKYARD_TIMINGS`) take `1`, `true`, `yes`, `on` or `0`,
 `false`, `no`, `off` (any case; empty is off); any other value is a usage error naming the
 variable. A command-line flag always turns its option on.
