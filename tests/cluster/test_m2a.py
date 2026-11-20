@@ -143,6 +143,20 @@ def test_mock_claimed_ports_open_on_the_mocks_services(tmp_path: Path) -> None:
                                          {"name": "p9090", "port": 30302}]
 
 
+def test_sync_config_keeps_the_executable_bit(tmp_path: Path) -> None:
+    """prgate: the mirror wrote `ci/build.sh` 0644, so seeded repositories lost +x."""
+    src, dest = tmp_path / "src", tmp_path / "dest"
+    script = src / "ghes/repos/acme/app/ci/build.sh"
+    script.parent.mkdir(parents=True)
+    script.write_text("#!/bin/sh\n")
+    script.chmod(0o755)
+    assert sync_config(src, dest) is True
+    copied = dest / "ghes/repos/acme/app/ci/build.sh"
+    assert copied.stat().st_mode & 0o111
+    script.chmod(0o644)  # a chmod alone is a change too
+    assert sync_config(src, dest) is True and not copied.stat().st_mode & 0o111
+
+
 def test_sync_config_mirrors_and_bumps_generation(tmp_path: Path) -> None:
     src, dest = tmp_path / "src", tmp_path / "dest"
     (src / "ghes/repos").mkdir(parents=True)

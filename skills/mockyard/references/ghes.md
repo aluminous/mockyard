@@ -77,7 +77,10 @@ rejects the config, naming the file); the status is the entity `config-status/gh
 
 Seeding is deterministic: author and committer `Mockyard Seed <seed@mockyard.invalid>`, the
 repository's `created_at` (default `2026-01-01T00:00:00Z`) as date, modes from the files'
-executable bit, symlinks kept, sorted paths, no user/system git config. The same config gives
+executable bit (kept by the cluster's config mirror too), symlinks kept, sorted paths, no
+user/system git config. `GhesAdmin.create_repo`/`commit_files` (and `yard.github`) write a
+directory's executable files as 100755, and `GitFile(content, mode="100755")` as a mapping
+value sets the mode explicitly (plain `str`/`bytes` are 100644). The same config gives
 the same SHAs on every machine. Repository ids are 1.. in config order; ids for repositories
 created later continue from there. `node_id`s use GitHub's legacy encoding
 (`base64("010:Repository1")`).

@@ -366,6 +366,7 @@ def sync_config(
             tmp.write_bytes(src.encode())
         else:
             shutil.copyfile(src, tmp)
+            shutil.copymode(src, tmp)  # the executable bit seeds GHES file modes (100755)
         os.replace(tmp, dst)
         changed = True
     for rel in set(have) - set(want):
@@ -383,7 +384,8 @@ def sync_config(
 def _same(src: Path | str, dst: Path) -> bool:
     if isinstance(src, str):
         return dst.read_bytes() == src.encode()
-    if src.stat().st_size != dst.stat().st_size:
+    s, d = src.stat(), dst.stat()
+    if s.st_size != d.st_size or (s.st_mode & 0o111 != 0) != (d.st_mode & 0o111 != 0):
         return False
     with src.open("rb") as a, dst.open("rb") as b:
         while True:
