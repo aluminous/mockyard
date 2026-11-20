@@ -241,7 +241,9 @@ def manifests(agents: Sequence[AgentPlan], secrets: Mapping[str, str], *, namesp
                     "resources": {"requests": {"cpu": "10m", "memory": "64Mi"}},
                 }],
                 "containers": [{
-                    "name": "agent", "image": a.image,
+                    # Always: a pod started after `podman build` runs the new build (the
+                    # registry proxy answers from the store or the cache, never upstream).
+                    "name": "agent", "image": a.image, "imagePullPolicy": "Always",
                     "command": ["sh", f"{RUNTIME_DIR}/launch.sh"],
                     "workingDir": REMOTE_FS,
                     "env": env,

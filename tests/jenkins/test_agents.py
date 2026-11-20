@@ -365,3 +365,32 @@ def test_doctor_budgets_every_agent_pod(tmp_path: Path, monkeypatch: pytest.Monk
     assert seen and seen[0].count("jenkins-agent") == 3  # linux x2, fallback
     assert doctor.memory_budget_mib(1, seen[0]) == \
         717 + 2048 + 3 * doctor.COMPONENT_MIB["jenkins-agent"]
+
+
+def test_project_casc_lists_mockyards_nodes_too() -> None:
+    """With a project CasC, Mockyard's nodes are a second CasC file: JCasC concatenates the
+    `nodes:` lists, so a project's `nodes:` no longer deletes Mockyard's at every reset."""
+    from dataclasses import replace
+
+    import yaml
+
+    from mockyard.jenkins.manifests import AGENTS_CASC, agents_casc, container_env
+
+    plan = replace(plan_with_agents(), casc=True)
+    env = {e["name"]: e["value"] for e in container_env(plan)}
+    assert env["CASC_JENKINS_CONFIG"] == \
+        "/mockyard/jenkins/casc,/var/jenkins_home/init.groovy.d/mockyard-agents.yaml"
+    nodes = yaml.safe_load(agents_casc(plan))["jenkins"]["nodes"]
+    assert nodes[2] == {"permanent": {
+        "name": "fallback", "nodeDescription": "Mockyard agent: fallback (pod "
+        "jenkins-agent-fallback)", "labelString": "pipelib-fallback", "numExecutors": 1,
+        "mode": "EXCLUSIVE", "remoteFS": "/home/jenkins/agent",
+        "launcher": {"inbound": {"webSocket": True}}, "retentionStrategy": "always"}}
+    cm = next(m for m in manifests(plan) if m["kind"] == "ConfigMap")
+    assert set(cm["data"]) == {"mockyard.groovy", AGENTS_CASC}
+    # The description is the one the settings script writes (it then leaves the node alone).
+    assert '"${mark}: ${s.agent} (pod jenkins-agent-${name})"' in ag.NODES_GROOVY
+    plain = replace(plan, casc=False)
+    assert "CASC_JENKINS_CONFIG" not in {e["name"] for e in container_env(plain)}
+    assert set(next(m for m in manifests(plain) if m["kind"] == "ConfigMap")["data"]) == {
+        "mockyard.groovy"}

@@ -24,6 +24,12 @@ emulators if Jenkins clones from GHES or calls mocks, and about 3.5 GiB free in 
      plugins: [generic-webhook-trigger]   # or here
    ```
 
+   Builds run on **agents** as in production: `agents: [{name: linux, labels: [linux], image:
+   localhost/acme/ci-agent:dev}]`, pods of the project's toolchain image (declared under
+   `images:`, `local: true` for one you `podman build`; it needs `sh`, glibc, git and the
+   build's tools, nothing Jenkins-specific); the built-in node then has 0 executors
+   (`mockyard docs jenkins#agents`).
+
    Mockyard's default set (87 plugins: Declarative, Git, credentials, Configuration as Code,
    Job DSL, Lockable Resources, Stage View, ...) is always there; list only what the project
    needs beyond it. Prefer names without versions: a project pin older than the default set's
@@ -80,6 +86,7 @@ pass against `yard.jenkins`.
 | a CasC file, a seed or a secret file edited | `mockyard wire` (or `mockyard config push`): re-applied in place, no restart |
 | a plugin added or removed | `mockyard lock update`, then `mockyard wire` or `mockyard up` (a new image; the pod rolls) |
 | `labels`, `executors`, `hostnames`, `security`, `env` | `mockyard up` (the pod rolls) |
+| `agents` (image, labels, replicas, ...); a rebuilt local agent image | `mockyard up` (labels, executors and names roll Jenkins too); a rebuilt image reaches every new agent pod (`yard.jenkins.agent(name).kill()`, or `mockyard reload jenkins-agent-<node> -n mockyard-jenkins`) |
 | after upgrading Mockyard, `up` says the lock does not hold the topology's plugins | `mockyard lock update` |
 
 ## Security
@@ -101,9 +108,9 @@ as `${jenkins.users.alice.token}`. Securing Jenkins through the project's own Ca
 
 ## What does not exist yet
 
-* **Agents and toolchains**: builds run on the built-in node, which has Java 17, git and curl
-  only (no Python, Maven, Node, Docker). Stub the build commands, or run tools in a project
-  mock, until a project agent image exists.
+* **A container daemon** (no `docker build`, `agent { docker }`, also on agents: stub image
+  steps) and **dynamic agents** (no Kubernetes-plugin pod templates; agents are the
+  topology's static ones). Alpine/musl agent images need their own Java 17+.
 * **Pull-request builds**: no `refs/pull/N/head` in the GHES emulator; multibranch discovers
   branches (plain Git branch source), not PRs.
 * **Webhooks** from GHES reach Jenkins only through a plugin the project adds:

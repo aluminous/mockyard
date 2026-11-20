@@ -288,6 +288,29 @@ println('mockyard: Jenkins configured ' + JsonOutput.toJson(status))
 """
 
 
+AGENTS_CASC = "mockyard-agents.yaml"
+
+
+def agents_casc(plan: JenkinsPlan) -> str:
+    """Mockyard's agent nodes as Configuration as Code, loaded after the project's own CasC
+    files: JCasC's `jenkins.nodes` replaces the whole node list and concatenates the lists of
+    several files, so with a project that declares `nodes:` Mockyard's nodes stay in that
+    list instead of being deleted (and their agents disconnected) at every reset. The settings
+    script re-asserts them afterwards either way."""
+    import yaml
+
+    from mockyard.jenkins.agents import MARK, REMOTE_FS, deployment_name
+
+    nodes = [{"permanent": {
+        "name": s["node"], "nodeDescription": f"{MARK}: {s['agent']} (pod "
+        f"{deployment_name(s['node'])})", "labelString": s["labels"],
+        "numExecutors": s["executors"], "mode": s["mode"].upper(), "remoteFS": REMOTE_FS,
+        "launcher": {"inbound": {"webSocket": True}}, "retentionStrategy": "always"}}
+        for s in node_specs(plan.agents)]
+    return "# Written by Mockyard (docs/jenkins.md, Agents)\n" + yaml.safe_dump(
+        {"jenkins": {"nodes": nodes}}, sort_keys=False)
+
+
 def _hash(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 
@@ -315,7 +338,10 @@ def container_env(plan: JenkinsPlan) -> list[dict[str, str]]:
            {"name": "JENKINS_HOME", "value": HOME},
            {"name": "MOCKYARD_JENKINS_CONFIG", "value": CONFIG_MOUNT}]
     if plan.casc:
-        env.append({"name": "CASC_JENKINS_CONFIG", "value": f"{CONFIG_MOUNT}/casc"})
+        casc = f"{CONFIG_MOUNT}/casc"
+        if plan.agents:  # Mockyard's nodes in the node list CasC sets (see agents_casc)
+            casc += f",{HOME}/init.groovy.d/{AGENTS_CASC}"
+        env.append({"name": "CASC_JENKINS_CONFIG", "value": casc})
     if plan.secrets:
         env.append({"name": "SECRETS", "value": f"{CONFIG_MOUNT}/secrets"})
     env += [{"name": k, "value": v} for k, v in plan.env]
@@ -371,13 +397,16 @@ def manifests(plan: JenkinsPlan) -> list[dict[str, Any]]:
     # A changed init script (executors, labels, URL) or users roll the pod; so does CasC or
     # secrets on/off (env). Edited CasC, seed and secret files do not: `wire`, `config push`
     # and every reset re-apply them in place.
-    rolls = _hash(init_script(plan) + plan.auth_json)
+    data = {"mockyard.groovy": init_script(plan)}
+    if plan.casc and plan.agents:
+        data[AGENTS_CASC] = agents_casc(plan)
+    rolls = _hash(json.dumps(data, sort_keys=True) + plan.auth_json)
     return [
         {"apiVersion": "v1", "kind": "Namespace",
          "metadata": {"name": ns, "labels": {MANAGED_BY_LABEL: MANAGED_BY}}},
         {"apiVersion": "v1", "kind": "ConfigMap",
          "metadata": {"name": INIT_CONFIGMAP, **meta},
-         "data": {"mockyard.groovy": init_script(plan)}},
+         "data": data},
         {"apiVersion": "v1", "kind": "Secret", "type": "Opaque",
          "metadata": {"name": AUTH_SECRET, **meta},
          "stringData": {"mockyard.json": plan.auth_json, "admin-token": plan.admin_token}},
