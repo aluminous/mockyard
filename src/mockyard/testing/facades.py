@@ -13,7 +13,7 @@ import yaml
 
 from mockyard.core import timing
 from mockyard.core.http import trust_env
-from mockyard.ghes.client import CommitResult, FileContent, GhesAdmin
+from mockyard.ghes.client import CommitResult, FileContent, GhesAdmin, GhesError
 from mockyard.mocks.client import MocksClient
 from mockyard.runtime.client import AdminClient
 from mockyard.runtime.journal import Event, entity_path, validate_entity_path
@@ -77,12 +77,95 @@ def _repo(repo: str) -> tuple[str, str]:
 # ------------------------------------------------------------------------------------- GitHub
 
 
-class GitHub:
-    """``yard.github``: the GHES emulator. Repositories are ``"owner/name"`` strings."""
+def _rsa_private_numbers(pem: str) -> tuple[int, int]:
+    """``(n, d)`` of a PEM RSA private key (PKCS#1 ``RSA PRIVATE KEY`` or PKCS#8
+    ``PRIVATE KEY``, as ``openssl genrsa`` writes them)."""
+    import base64
 
-    def __init__(self, base_url: str, admin: GhesAdmin | None = None) -> None:
+    from mockyard.ghes.jwt import _der
+
+    body = "".join(line for line in pem.strip().splitlines() if not line.startswith("-----"))
+    der = base64.b64decode(body)
+    _, seq, _ = _der(der, 0)
+    _, _version, pos = _der(seq, 0)
+    tag, value, nxt = _der(seq, pos)
+    if tag == 0x30:  # PKCS#8: AlgorithmIdentifier, then the PKCS#1 key in an OCTET STRING
+        _, inner, _ = _der(seq, nxt)
+        _, seq, _ = _der(inner, 0)
+        _, _version, pos = _der(seq, 0)
+        tag, value, nxt = _der(seq, pos)
+    n = int.from_bytes(value, "big")
+    _, _e, pos = _der(seq, nxt)
+    _, d, _ = _der(seq, pos)
+    return n, int.from_bytes(d, "big")
+
+
+def signed_app_jwt(app_id: int | str, private_key: str | Path, *, lifetime: int = 540) -> str:
+    """An App JWT signed RS256 with the App's private key (PEM text or a file), as GHES's
+    ``auth.strict`` verifies it."""
+    import base64
+    import hashlib
+    import json
+
+    text = str(private_key)
+    if "-----BEGIN" not in text:
+        text = Path(text).expanduser().read_text()
+    n, d = _rsa_private_numbers(text)
+
+    def b64(raw: bytes) -> str:
+        return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+    now = int(time.time())
+    claims = {"iat": now - 30, "exp": now + lifetime, "iss": str(app_id)}
+    signing = (b64(json.dumps({"alg": "RS256", "typ": "JWT"}).encode()) + "."
+               + b64(json.dumps(claims, separators=(",", ":")).encode()))
+    size = (n.bit_length() + 7) // 8
+    digest = (bytes.fromhex("3031300d060960864801650304020105000420")
+              + hashlib.sha256(signing.encode()).digest())
+    block = b"\x00\x01" + b"\xff" * (size - len(digest) - 3) + b"\x00" + digest
+    signature = pow(int.from_bytes(block, "big"), d, n).to_bytes(size, "big")
+    return f"{signing}.{b64(signature)}"
+
+
+_STRICT_HINT = ("GHES auth.strict rejects the facade's unsigned App JWT: give it the App's "
+                "private key, yard.github.app_key({app_id}, 'path/to/key.pem')")
+
+
+class AppAuthError(GhesError):
+    """An App call GHES refused (401), with the way out."""
+
+    def __init__(self, error: GhesError, hint: str) -> None:  # noqa: D107
+        RuntimeError.__init__(self, f"{error}; {hint}")
+        self.status, self.body = error.status, error.body
+
+
+class GitHub:
+    """``yard.github``: the GHES emulator. Repositories are ``"owner/name"`` strings.
+    ``app_keys`` (or :meth:`app_key`): App private keys; App calls are then signed (GHES
+    ``auth.strict``), otherwise they carry an unsigned JWT."""
+
+    def __init__(self, base_url: str, admin: GhesAdmin | None = None, *,
+                 app_keys: Mapping[int, str | Path] | None = None) -> None:
         self.url = base_url.rstrip("/")
         self.admin = admin or GhesAdmin(self.url)
+        self.app_keys: dict[int, str | Path] = {int(k): v for k, v in (app_keys or {}).items()}
+
+    def app_key(self, app_id: int, private_key: str | Path) -> None:
+        """Sign this App's JWTs with ``private_key`` (PEM text or a file)."""
+        self.app_keys[int(app_id)] = private_key
+
+    def app_jwt(self, app_id: int) -> str:
+        key = self.app_keys.get(int(app_id))
+        return self.admin.app_jwt(app_id) if key is None else signed_app_jwt(app_id, key)
+
+    def _as_app(self, app_id: int, method: str, path: str, **kw: Any) -> Any:
+        headers = {"Authorization": f"Bearer {self.app_jwt(app_id)}"}
+        try:
+            return self.admin.api(method, path, headers=headers, **kw)
+        except GhesError as exc:
+            if exc.status == 401 and int(app_id) not in self.app_keys:
+                raise AppAuthError(exc, _STRICT_HINT.format(app_id=app_id)) from exc
+            raise
 
     @property
     def api_url(self) -> str:
@@ -165,15 +248,31 @@ class GitHub:
     def installation_token(self, app_id: int, installation_id: int, *,
                            repositories: list[str] | None = None,
                            permissions: dict[str, str] | None = None) -> str:
-        return self.admin.installation_token(app_id, installation_id,
-                                             repositories=repositories,
-                                             permissions=permissions)
+        """A ``ghs_`` token through the public endpoint (signed with the App's key when the
+        facade has it); under ``auth.strict`` without the key, through the admin API."""
+        body: dict[str, Any] = {}
+        if repositories is not None:
+            body["repositories"] = repositories
+        if permissions is not None:
+            body["permissions"] = permissions
+        path = f"/app/installations/{installation_id}/access_tokens"
+        try:
+            return str(self._as_app(app_id, "POST", path, json=body)["token"])
+        except GhesError as exc:
+            if exc.status != 401 or int(app_id) in self.app_keys:
+                raise
+            return self.admin.admin_installation_token(app_id, installation_id, **body)
 
     def set_app_webhook(self, app_id: int, url: str | None, *, secret: str | None = None,
                         content_type: str | None = None) -> dict[str, Any]:
-        """Point an App's webhook somewhere (reset restores the configured one)."""
-        return dict(self.admin.set_app_webhook(app_id, url, secret=secret,
-                                               content_type=content_type))
+        """Point an App's webhook somewhere (reset restores the configured one); under
+        ``auth.strict`` this needs the App's key (:meth:`app_key`)."""
+        body: dict[str, Any] = {"url": url}
+        if secret is not None:
+            body["secret"] = secret
+        if content_type is not None:
+            body["content_type"] = content_type
+        return dict(self._as_app(app_id, "PATCH", "/app/hook/config", json=body))
 
     def deliveries(self, *, event: str | None = None, action: str | None = None,
                    app_id: int | None = None, status: str | None = None,
@@ -505,19 +604,99 @@ class SpinnakerExecution:
         return [r for r in self._spin.applied(account) if r.get("execution") == self.id]
 
 
+def client_cert(cert: Any, key: str | Path | None = None,
+                ca: str | Path | None = None) -> Any:
+    """A Gate x509 client certificate: an ``x509.ClientCert``, the files of ``mockyard
+    spinnaker x509 issue`` (``cert``, ``key``, ``ca``), or a folder holding them (the
+    environment's ``.mockyard/<env>/kubeconfig/spinnaker-x509/<namespace>.<secret>/``:
+    ``client.pem``, ``client-key.pem``, ``ca.pem``)."""
+    from mockyard.spinnaker.x509 import CA_CERT, ClientCert
+
+    if isinstance(cert, ClientCert):
+        return cert
+    path = Path(cert).expanduser()
+    if path.is_dir():
+        return ClientCert(path / "client.pem", path / "client-key.pem", path / CA_CERT)
+    if key is None:
+        raise ValueError("client_cert: give the key file too (or a folder)")
+    key_path = Path(key).expanduser()
+    return ClientCert(path, key_path, Path(ca).expanduser() if ca else path.parent / CA_CERT)
+
+
+class _AdminSplit(httpx.BaseTransport):
+    """Gate calls over the x509 port, the emulator's admin paths (``/__...``) over its plain
+    port (they are not Gate's)."""
+
+    def __init__(self, tls: httpx.BaseTransport, plain: httpx.BaseTransport,
+                 admin_url: httpx.URL) -> None:
+        self.tls, self.plain, self.admin_url = tls, plain, admin_url
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        if request.url.path.startswith("/__"):
+            request.url = request.url.copy_with(scheme=self.admin_url.scheme,
+                                                host=self.admin_url.host,
+                                                port=self.admin_url.port)
+            request.headers["host"] = self.admin_url.netloc.decode()
+            return self.plain.handle_request(request)
+        return self.tls.handle_request(request)
+
+    def close(self) -> None:
+        self.tls.close()
+        self.plain.close()
+
+
 class Spinnaker:
-    """``yard.spinnaker``: the Spinnaker emulator's Gate API plus its admin API."""
+    """``yard.spinnaker``: the Spinnaker emulator's Gate API plus its admin API. With
+    ``cert`` (:func:`client_cert`) Gate calls go to the x509 API port (``x509_url``, default
+    the one ``GET /__spinnaker/auth`` reports) with that client certificate."""
 
     def __init__(self, base_url: str, *, timeout: float = 30.0,
-                 auth: tuple[str, str] | None = None) -> None:
+                 auth: tuple[str, str] | None = None, cert: Any = None,
+                 x509_url: str | None = None) -> None:
         self.url = base_url.rstrip("/")
         self.timeout = timeout
-        self.gate = httpx.Client(base_url=self.url, timeout=timeout,
-                                 trust_env=trust_env(self.url), auth=auth)
+        self.cert = cert
+        if cert is None:
+            self.gate = httpx.Client(base_url=self.url, timeout=timeout,
+                                     trust_env=trust_env(self.url), auth=auth)
+            return
+        if x509_url is None:
+            with httpx.Client(base_url=self.url, timeout=timeout,
+                              trust_env=trust_env(self.url)) as plain:
+                x509_url = ((plain.get("/__spinnaker/auth").json() or {}).get("x509")
+                            or {}).get("url")
+            if not x509_url:
+                raise SpinnakerError("the emulator has no x509 port listening "
+                                     "(GET /__spinnaker/auth); enable x509 in auth.yaml")
+        self.x509_url = x509_url.rstrip("/")
+        # httpx 0.28 drops cert= when verify is a path: one SSLContext with both
+        tls = httpx.HTTPTransport(verify=client_cert(cert).ssl_context(),
+                                  trust_env=trust_env(self.x509_url))
+        plain = httpx.HTTPTransport(trust_env=trust_env(self.url))
+        self.gate = httpx.Client(base_url=self.x509_url, timeout=timeout, auth=auth,
+                                 transport=_AdminSplit(tls, plain, httpx.URL(self.url)))
 
     def as_user(self, username: str, password: str) -> Spinnaker:
         """The same emulator called with HTTP Basic credentials (``auth.yaml`` ``basic``)."""
         return Spinnaker(self.url, timeout=self.timeout, auth=(username, password))
+
+    def as_cert(self, cert: Any, key: str | Path | None = None, ca: str | Path | None = None,
+                *, url: str | None = None) -> Spinnaker:
+        """The same emulator called on its x509 port with a client certificate
+        (:func:`client_cert`; ``auth.yaml`` ``x509``). ``url``: the x509 port as this machine
+        reaches it (default: what the emulator reports, right for ``serve`` and the local
+        backend; the cluster backend forwards no x509 port: forward one yourself, e.g.
+        ``kubectl -n mockyard-system port-forward svc/spinnaker 18085:8085``, and pass
+        ``url="https://127.0.0.1:18085"``)."""
+        return Spinnaker(self.url, timeout=self.timeout, cert=client_cert(cert, key, ca),
+                         x509_url=url)
+
+    def map_hosts(self, hosts: Mapping[str, str | None]) -> dict[str, Any]:
+        """Artifact URL hosts -> where the emulator fetches them (a base URL, ``ghes`` = this
+        environment's GHES emulator; ``{"ghes": url}`` says where GHES is; None removes);
+        added to ``artifacts.yaml`` ``hosts``, kept across resets."""
+        return dict(self._ok(self.gate.put("/__spinnaker/hosts", json=dict(hosts)),
+                             "map hosts").json())
 
     def whoami(self, user: str) -> dict[str, Any]:
         """What the emulator's Fiat says about ``user``: roles, admin, allowed accounts,

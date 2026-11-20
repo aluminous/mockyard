@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import re
@@ -95,7 +96,20 @@ class YardSession:
                     "spinnaker/ folder to the emulator config (docs/spinnaker.md)"
                 ) from exc
             self._spinnaker = Spinnaker(url)
+            self._map_ghes(self._spinnaker)
         return self._spinnaker
+
+    def _map_ghes(self, spinnaker: Spinnaker) -> None:
+        """Artifact references a test builds from ``yard.github.url`` reach the GHES emulator
+        from the Spinnaker emulator too: locally that URL is GHES itself; with the cluster
+        backend it is this machine's forward, which the emulator Pod maps to its GHES."""
+        ghes = self.endpoints.components.get("ghes")
+        if not ghes:
+            return
+        mapping = ({httpx.URL(ghes).netloc.decode(): "ghes"} if self.endpoints.clusters
+                   else {"ghes": ghes})
+        with contextlib.suppress(Exception):  # an emulator without /hosts: nothing to map
+            spinnaker.map_hosts(mapping)
 
     def has(self, component: str) -> bool:
         return component in self.endpoints.components

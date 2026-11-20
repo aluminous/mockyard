@@ -503,6 +503,38 @@ def test_x509_runs_executions_as_the_certificate_user(certs: dict[str, Any]) -> 
 
 
 @needs_openssl
+def test_facade_speaks_x509(certs: dict[str, Any], tmp_path: Path) -> None:
+    """promoter N3: with x509-only auth every ``yard.spinnaker`` helper failed (403). With a
+    client certificate the facade calls Gate on the x509 port and the admin API on the plain
+    one."""
+    from mockyard.testing.facades import Spinnaker, SpinnakerError
+
+    with x509_gate(certs) as (h, url):
+        plain = Spinnaker(h.url)
+        with pytest.raises(SpinnakerError, match="403"):
+            plain.executions("open", pipeline="d")
+        spin = plain.as_cert(certs["promoter"])
+        assert spin.x509_url == url
+        spin.save_pipeline(deploy_pipeline("d", "target-a"))
+        ex = spin.trigger("open", "d", {})
+        assert ex.wait().status == "SUCCEEDED"
+        assert ex.data["authentication"]["user"] == "promoter@acme.test"
+        assert [e.data["id"] for e in spin.executions("open", pipeline="d")] == [ex.data["id"]]
+        assert spin.whoami("promoter@acme.test")["roles"]  # admin path, plain port
+        # the files of `x509 issue`, or a folder as the environment writes them
+        folder = tmp_path / "ns.secret"
+        folder.mkdir()
+        p: x509.ClientCert = certs["promoter"]
+        for src, name in ((p.cert, "client.pem"), (p.key, "client-key.pem"),
+                          (p.ca, "ca.pem")):
+            (folder / name).write_bytes(src.read_bytes())
+        assert plain.as_cert(folder, url=url).executions("open", pipeline="d")
+        assert plain.as_cert(p.cert, p.key, p.ca).executions("open", pipeline="d")
+        spin.close()
+        plain.close()
+
+
+@needs_openssl
 def test_x509_required_roles(certs: dict[str, Any]) -> None:
     with x509_gate(certs, required_roles=["ops"]) as (h, url):
         assert httpx.get(f"{url}/applications", verify=certs["promoter"].ssl_context()) \
