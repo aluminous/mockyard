@@ -262,6 +262,8 @@ HANDSHAKE_REASONS = {
                                  "or expired)",
     "TLSV1_ALERT_UNKNOWN_CA": "the client does not trust the server certificate (its CA file "
                               "is not this test CA's ca.pem)",
+    "SSLV3_ALERT_BAD_CERTIFICATE": "the client rejected the server certificate (its CA file, "
+                                   "or a host name the certificate does not name)",
 }
 
 
