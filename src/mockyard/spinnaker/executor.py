@@ -33,6 +33,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import copy
+import itertools
 import logging
 from collections.abc import Awaitable, Coroutine, Mapping
 from typing import Any, Protocol
@@ -122,6 +123,11 @@ class _ExecutionRun:
         with ``start`` (handle StartExecution again) or ``drop`` (purged)."""
         self.released = False
         """``StartWaitingExecutions`` was sent for this execution's completion."""
+        self.pushed = 0
+        """Order of this execution's latest ``StartExecution`` message (Orca's queue hands
+        them out in that order)."""
+        self.starting = False
+        """Handed back by ``StartWaitingExecutions``; its ``StartExecution`` not handled yet."""
 
 
 class Executor:
@@ -138,6 +144,7 @@ class Executor:
         self.pending: dict[str, list[_ExecutionRun]] = {}
         """Orca's ``PendingExecutionService``: queued executions per pipeline config id,
         oldest first."""
+        self._pushes = itertools.count(1)
 
     # ------------------------------------------------------------------ plumbing
 
@@ -282,7 +289,12 @@ class Executor:
 
     def start(self, execution: Execution) -> asyncio.Task[None]:
         run = _ExecutionRun(execution)
+        run.pushed = next(self._pushes)  # the trigger pushes StartExecution
         self.runs[execution.id] = run
+        ahead = self._ahead(execution)
+        if ahead:  # the state entity shows the queueing from the trigger on (decided again
+            execution.waiting_behind = ahead  # when StartExecution is handled)
+            self.changed(execution, now=True)
         run.main = asyncio.create_task(self._run(run), name=f"execution-{execution.id}")
         return run.main
 
@@ -293,14 +305,29 @@ class Executor:
 
     # ------------------------------------------------------ limitConcurrent queue
 
-    def _should_queue(self, ex: Execution) -> bool:
-        """Orca ``OrcaMessageHandler.shouldQueue`` (orca-queue 2.19.0): ``limitConcurrent``
-        and another execution of the same pipeline config RUNNING."""
+    def _ahead(self, ex: Execution) -> list[str]:
+        """Executions of the same pipeline config this one waits behind: RUNNING ones (Orca
+        ``OrcaMessageHandler.shouldQueue``, orca-queue 2.19.0) and ones handed back by
+        ``StartWaitingExecutions`` whose ``StartExecution`` was pushed before this one's.
+        Orca handles that earlier message first, so it is RUNNING by the time this one's
+        ``shouldQueue`` runs (a trigger in the ``start_waiting`` window queues behind it)."""
         cid = ex.pipeline_config_id
         if not ex.limit_concurrent or not cid:
-            return False
-        return any(o.id != ex.id and o.pipeline_config_id == cid and o.status == RUNNING
-                   for o in self.store.executions.values())
+            return []
+        own = self.runs.get(ex.id)
+        mine = own.pushed if own is not None else 0
+        ahead = []
+        for o in self.store.executions.values():
+            if o.id == ex.id or o.pipeline_config_id != cid:
+                continue
+            other = self.runs.get(o.id)
+            if o.status == RUNNING or (other is not None and other.starting
+                                       and other.pushed < mine):
+                ahead.append(o.id)
+        return ahead
+
+    def _should_queue(self, ex: Execution) -> bool:
+        return bool(self._ahead(ex))
 
     async def _admit(self, run: _ExecutionRun) -> bool:
         """Orca ``StartExecutionHandler``: start (True), queue behind a running execution of
@@ -314,13 +341,14 @@ class Executor:
                     self.emit("pipeline:failed", ex)
                     self._start_waiting(ex)
                 return False
-            if not self._should_queue(ex):
+            ahead = self._ahead(ex)
+            if not ahead:
+                ex.waiting_behind = None
                 return True
             cid = str(ex.pipeline_config_id)
             run.waiting = asyncio.get_running_loop().create_future()
             self.pending.setdefault(cid, []).append(run)
-            ex.waiting_behind = [o.id for o in self.store.executions.values()
-                                 if o.pipeline_config_id == cid and o.status == RUNNING]
+            ex.waiting_behind = ahead
             self.changed(ex, now=True)
             log.info("queueing %s %s %s", ex.application, ex.name, ex.id)
             verdict = await run.waiting
@@ -330,7 +358,11 @@ class Executor:
             if verdict == "drop":
                 return False
             # StartWaitingExecutions -> StartExecution, handled again (assumed delay)
-            await self.timing.sleep(self.timing.start_waiting)
+            run.pushed, run.starting = next(self._pushes), True
+            try:
+                await self.timing.sleep(self.timing.start_waiting)
+            finally:
+                run.starting = False
 
     def _completed(self, run: _ExecutionRun) -> None:
         """``CompleteExecutionHandler`` pushes ``StartWaitingExecutions`` once the execution

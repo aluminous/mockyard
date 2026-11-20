@@ -443,9 +443,13 @@ without tasks), gets no Echo event, and starts about 0.2 s (`timing.start_waitin
 running one ends, whatever its status. `keepWaitingPipelines: false`: when the running one ends,
 the newest waiting one starts and older waiting ones are CANCELED by `spinnaker` (Orca's
 "superceded" reason, one `orca:pipeline:failed`); `true`: they start one at a time, oldest
-first. Canceling a waiting one makes it CANCELED at once (one event; a second one when its turn
-comes). The queue is per pipeline config, lives with the executions (a reset clears it), and the
-execution's state entity shows `waiting {reason, behind, keepWaitingPipelines}`. An **absent**
+first. A trigger that arrives while the chosen one's start is pending (the 0.2 s) queues behind
+it, as Orca handles the earlier `StartExecution` first: the chosen one runs, and when it ends
+its `keepWaitingPipelines` decides among the newer ones (so an older execution never runs after
+a newer one). Canceling a waiting one (also one whose start is pending) makes it CANCELED at
+once (one event; a second one when its turn comes, which then passes the turn on). The queue is
+per pipeline config, lives with the executions (a reset clears it), and the execution's state
+entity shows `waiting {reason, behind, keepWaitingPipelines}` from the trigger on. An **absent**
 field means false for a plain config and, for a v2 templated config, the template's value, else
 the instance's, else **`limitConcurrent: true`**, `keepWaitingPipelines: false` (recorded). This
 changed with this release: a templated pipeline that omits `limitConcurrent` in both template
