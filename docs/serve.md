@@ -101,7 +101,7 @@ Every component process serves, in front of its own app:
 | `GET /healthz` (= `GET /__component/<name>/healthz`) | `{ok, component, version, sink: {sent, queued, dropped, failed_attempts, last_error, healthy}, <name>: {...}}` |
 | `POST /__component/<name>/reset` | restore the seed state, then flush the sink |
 | `POST /__component/<name>/baseline` | emit the baseline entities, then flush |
-| `POST /__component/<name>/reconcile` | apply changed config sections now |
+| `POST /__component/<name>/reconcile` | apply changed config sections now (on the component's own port, e.g. `serve all`'s port base + 3 for spinnaker; on control's port use `POST /__admin/reconcile`, which asks every component) |
 | `PUT /__component/<name>/test` | `{"test": id or null}` (mocks records carry it) |
 | `POST /__component/<name>/flush` | `{"flushed": bool}` once the sink is empty |
 | `GET /__component/<name>/info` | name, version, hostnames |

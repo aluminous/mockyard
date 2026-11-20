@@ -214,3 +214,78 @@ def test_toy_tool_pipelines(name: str) -> None:
     supported, failing = TOY_EXPECTED[name]
     assert report.supported is supported, report.text()
     assert [f.split("'")[1] for f in report.failures] == failing, report.text()
+
+
+def _deploy(**kw: Any) -> dict[str, Any]:
+    return {"refId": "1", "requisiteStageRefIds": [], "type": "deployManifest", "name": "D",
+            "account": "target-a", "cloudProvider": "kubernetes", "source": "artifact", **kw}
+
+
+def test_check_reports_references_that_fail_at_runtime(tmp_path: Path) -> None:
+    """shipit F2, relcut gap 8, shipwatch 5: a pipeline naming an artifact account that is not
+    configured, or an expected artifact nothing declares, is not "supported"."""
+    root = tmp_path / "spinnaker"
+    root.mkdir()
+    (root / "artifacts.yaml").write_text("artifacts:\n  github: [{name: ghe-shipit}]\n")
+    accounts = SpinnakerConfig.load(tmp_path).accounts
+    manifest = {"id": "m", "matchArtifact": {"type": "github/file", "name": "a.yaml"},
+                "useDefaultArtifact": True,
+                "defaultArtifact": {"type": "github/file", "artifactAccount": "nope"}}
+    trigger_only = {"id": "n", "matchArtifact": {"type": "github/file", "name": "b.yaml"}}
+    doc = {"application": "app", "name": "p", "expectedArtifacts": [manifest, trigger_only],
+           "stages": [
+        _deploy(manifestArtifactId="m", manifestArtifactAccount="ghe-other"),
+        _deploy(refId="2", name="E", manifestArtifactId="dangling",
+                requiredArtifactIds=["gone"], manifestArtifactAccount="ghe-shipit"),
+        _deploy(refId="3", name="F", manifestArtifactId="n"),
+        {"refId": "4", "requisiteStageRefIds": [], "type": "bakeManifest", "name": "B",
+         "templateRenderer": "KUSTOMIZE", "kustomizeFilePath": "k/kustomization.yaml",
+         "outputName": "o", "inputArtifact": {"id": "repo", "account": "ghe-git"}}]}
+    report = check_document(doc, builtin_registry(), Expressions(), accounts=accounts)
+    text = report.text()
+    assert report.supported and len(report.failures) == 4, text
+    assert text.splitlines()[0] == "pipeline p: runs, but WILL FAIL (4 below)"
+    assert ("WILL FAIL (with this configuration): stage 'D' (deployManifest): artifact "
+            "account 'ghe-other' is not configured") in text
+    assert "No artifact account found" in text
+    assert "manifestArtifactId 'dangling' names no expected artifact" in text
+    assert "requiredArtifactIds 'gone'" in text and "inputArtifact.id 'repo'" in text
+    assert "No manifest artifact account was specified." in text  # stage F, a warning
+    assert "'ghe-git' is not configured" in text and "account 'nope'" in text
+    assert report.to_json()["ok"] is False
+    # without a config folder the accounts are not checked; declared ids are fine
+    doc["stages"] = doc["stages"][:1]
+    report = check_document(doc, builtin_registry(), Expressions())
+    assert report.failures == [] and report.text().startswith("pipeline p: supported")
+
+
+def test_bake_settings_and_hosts_follow_a_config_reload(tmp_path: Path) -> None:
+    """shipwatch 10: ``bake.git_cache`` (and ``bake.kustomize``) needed a restart while
+    ``artifacts.yaml`` was live; now both follow a reload."""
+    import asyncio
+
+    from mockyard.runtime.app import ControlRuntime
+    from mockyard.spinnaker.app import SpinnakerEmulator
+
+    root = tmp_path / "spinnaker"
+    root.mkdir()
+    emu = SpinnakerEmulator(ControlRuntime.create().sink("spinnaker"), config_dir=tmp_path)
+
+    async def scenario() -> None:
+        await emu.start()
+        try:
+            first = emu.services.git_repos
+            emu.services.kustomize  # noqa: B018 - made from the first config
+            (root / "spinnaker.yaml").write_text(
+                f"bake: {{git_cache: {tmp_path / 'cache'}, kustomize: /opt/kustomize}}\n")
+            (root / "artifacts.yaml").write_text("hosts: {ghe.example.com: ghes}\n")
+            status = await emu.reconcile()
+            assert status["sections"]["spinnaker"]["status"] == "applied", status
+            assert emu.services.git_repos is not first
+            assert emu.services.git_repos.root == tmp_path / "cache"
+            assert emu.services.kustomize.command[0] == "/opt/kustomize"
+            assert emu.config.accounts.hosts == {"ghe.example.com": "ghes"}
+        finally:
+            await emu.stop()
+
+    asyncio.run(scenario())

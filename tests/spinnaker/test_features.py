@@ -66,7 +66,12 @@ def test_waiting_execution_in_the_state_entity(h: Harness) -> None:
     from .features import quiet
 
     quiet(h)
-    b = h.trigger(app, name, {"type": "manual", "user": "u"})
+    h.clock.limit = h.clock.now()  # read before StartExecution is handled (shipit F3)
+    try:
+        b = h.trigger(app, name, {"type": "manual", "user": "u"})
+        assert h.emu.store.executions[b].summary()["waiting"]["behind"] == [a]
+    finally:
+        h.clock.limit = None
     quiet(h)
     summary = h.emu.store.executions[b].summary()
     assert summary["status"] == "NOT_STARTED"
@@ -100,6 +105,72 @@ def test_reset_clears_the_queue(h: Harness) -> None:
     c = h.trigger(app, name, {"type": "manual", "user": "u"})
     quiet(h)
     assert h.emu.store.executions[c].status == "RUNNING"
+
+
+def _start_window(h: Harness, keep: bool, *, cancel_b: bool = False) -> tuple[str, ...]:
+    """A runs, B waits; A ends and, while B's start is pending (``timing.start_waiting``),
+    C and D are triggered (and, with ``cancel_b``, B is canceled). Emulated time cannot pass
+    the window while the test acts."""
+    from .features import quiet
+
+    pipeline = {**load(FEATURES / "limit-concurrent/third-trigger-keep-waiting-false/"
+                       "pipeline.json"), "keepWaitingPipelines": keep}
+    h.ensure_app(pipeline["application"])
+    h.save_pipeline(pipeline)
+    app, name = pipeline["application"], pipeline["name"]
+    a = h.trigger(app, name, {"type": "manual", "user": "u"})
+    quiet(h)
+    b = h.trigger(app, name, {"type": "manual", "user": "u"})
+    quiet(h)
+    store = h.emu.store.executions
+    h.clock.limit = h.clock.now() + 0.01  # well inside start_waiting (0.2 s)
+    try:
+        assert h.gate.put(f"/pipelines/{a}/cancel").status_code == 200
+        h.wait(lambda: store[a].status == "CANCELED", "A canceled")
+        c = h.trigger(app, name, {"type": "manual", "user": "u"})
+        d = h.trigger(app, name, {"type": "manual", "user": "u"})
+        if cancel_b:
+            assert h.gate.put(f"/pipelines/{b}/cancel").status_code == 200
+        assert store[b].status in ("NOT_STARTED", "CANCELED")
+    finally:
+        h.clock.limit = None
+    quiet(h)
+    return a, b, c, d
+
+
+@pytest.mark.parametrize("keep", [False, True])
+def test_trigger_during_a_pending_start_queues_behind_it(h: Harness, keep: bool) -> None:
+    """Orca handles StartExecution messages in the order they were pushed: B's (pushed by
+    StartWaitingExecutions when A ended) before C's and D's (pushed at their triggers). So B
+    starts and C, D queue behind it (``shouldQueue``: B RUNNING); when B ends, the supersede
+    rule of B's ``keepWaitingPipelines`` decides between C and D."""
+    a, b, c, d = _start_window(h, keep)
+    store = h.emu.store.executions
+    assert (store[b].status, store[c].status, store[d].status) == (
+        "RUNNING", "NOT_STARTED", "NOT_STARTED")
+    assert store[c].summary()["waiting"]["behind"] == [b]
+    assert h.gate.put(f"/pipelines/{b}/cancel").status_code == 200
+    h.finish(b)
+    from .features import quiet
+
+    quiet(h)
+    first, other = (c, d) if keep else (d, c)
+    assert store[first].status == "RUNNING"
+    assert store[other].status == ("NOT_STARTED" if keep else "CANCELED")
+    if not keep:
+        assert store[other].canceled_by == "spinnaker"
+
+
+@pytest.mark.parametrize("keep", [False, True])
+def test_cancel_of_a_pending_start_hands_the_turn_on(h: Harness, keep: bool) -> None:
+    """B canceled while its start is pending: StartExecutionHandler.terminate sends
+    StartWaitingExecutions for B, so C/D get the turn by B's ``keepWaitingPipelines``."""
+    a, b, c, d = _start_window(h, keep, cancel_b=True)
+    store = h.emu.store.executions
+    assert store[b].status == "CANCELED" and store[b].start_time is None
+    first, other = (c, d) if keep else (d, c)
+    assert store[first].status == "RUNNING"
+    assert store[other].status == ("NOT_STARTED" if keep else "CANCELED")
 
 
 # ----------------------------------------------------------------------- triggers

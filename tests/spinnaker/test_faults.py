@@ -43,6 +43,18 @@ def test_gate_shaped_status_and_the_lost_trigger_response() -> None:
             calls = h.wait(lambda: gate.calls(method="POST", path="/pipelines/{app}/{name}"),
                            "the call, recorded once its late answer went out")
             assert calls[-1]["fault"]["effect"] == "delay_after"
+            # a delay before handling while the caller gives up: Gate still handles the
+            # received request (shipwatch bug 1); the record is the 202 nobody received
+            gate.fault(delay_ms=1000, method="POST", path="/pipelines/{app}/{name}", times=1)
+            with httpx.Client(base_url=h.url) as quick, pytest.raises(httpx.ReadTimeout):
+                quick.post("/pipelines/refapp/waits", json={}, timeout=0.3)
+            h.wait(lambda: len(h.gate.get("/applications/refapp/pipelines").json()) == 2,
+                   "the execution the delayed trigger started")
+            delayed = h.wait(lambda: [c for c in gate.calls(method="POST")
+                                      if (c.get("fault") or {}).get("effect") == "delay"],
+                             "the delayed call")
+            assert delayed[-1]["response"]["status"] == 202
+            assert "not received" in delayed[-1]["error"]
             assert [c["response"]["status"] for c in gate.calls(status=503)] == [503]
             h.reset()  # reset clears faults and calls
             assert FaultsClient(h.gate, "/__spinnaker").faults() == []

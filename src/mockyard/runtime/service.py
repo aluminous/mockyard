@@ -137,6 +137,8 @@ class Fault:
         out.update({k: v for k, v in optional.items() if v not in (None, {}, False, 0)})
         out["hits"] = self.hits
         out["effect"] = self.effect
+        if self.exhausted:
+            out["spent"] = True  # its ``times`` are used up: it no longer applies
         return out
 
 
@@ -476,6 +478,16 @@ def _record_body(raw: bytes, total: int) -> Any:
         return f"<{total} bytes>"
 
 
+def _gone(send: Send) -> str | None:
+    """The call record's note when the client closed the connection before the whole answer
+    was written (uvicorn's request cycle drops what is sent after that; in-process
+    transports never disconnect)."""
+    cycle = getattr(send, "__self__", None)
+    if getattr(cycle, "disconnected", False) and not getattr(cycle, "response_complete", True):
+        return "client disconnected before the answer was sent (handled, answer not received)"
+    return None
+
+
 def scope_headers(scope: Scope) -> dict[str, str]:
     out: dict[str, str] = {}
     for k, v in scope.get("headers", []):
@@ -587,8 +599,24 @@ class ServiceLayer:
                 await app(scope, tee_receive, tee_send)
             finally:
                 self._record(scope, rel, method, headers, at, started, req_chunks, req_total,
-                             status, resp_headers, resp_chunks, resp_total, None, None)
+                             status, resp_headers, resp_chunks, resp_total, None,
+                             _gone(send))
             return
+
+        # The request is read before the fault applies (as the mock host does, and as a
+        # server that has received a request handles it even if the client goes away during
+        # a delay): the handler then sees the body, not the client's disconnect.
+        buffered: list[Message] = []
+        while not body_done:
+            buffered.append(await tee_receive())
+        if any(m["type"] == "http.disconnect" for m in buffered):
+            self._record(scope, rel, method, headers, at, started, req_chunks, req_total,
+                         0, [], [], 0, fault,
+                         "client disconnected before the request was complete")
+            return
+
+        async def replay_receive() -> Message:
+            return buffered.pop(0) if buffered else await receive()
 
         async def handle() -> Answer:
             captured: dict[str, Any] = {"status": 500, "headers": [], "body": []}
@@ -601,7 +629,7 @@ class ServiceLayer:
                 elif message["type"] == "http.response.body":
                     captured["body"].append(message.get("body", b""))
 
-            await app(scope, tee_receive, capture)
+            await app(scope, replay_receive, capture)
             return captured["status"], captured["headers"], b"".join(captured["body"])
 
         def render(code: int, preset: str | None) -> Answer:
@@ -626,9 +654,11 @@ class ServiceLayer:
             await disconnect(send, exc.how)
             return
         status, resp_headers, content = answer
-        self._record(scope, rel, method, headers, at, started, req_chunks, req_total, status,
-                     resp_headers, [content], len(content), fault, None)
-        await send_answer(send, answer, slow_body_ms=fault.slow_body_ms)
+        try:
+            await send_answer(send, answer, slow_body_ms=fault.slow_body_ms)
+        finally:
+            self._record(scope, rel, method, headers, at, started, req_chunks, req_total,
+                         status, resp_headers, [content], len(content), fault, _gone(send))
 
     def _emit_fault(self, fault: Fault, method: str, path: str) -> None:
         if self.sink is None:

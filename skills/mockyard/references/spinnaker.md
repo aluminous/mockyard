@@ -66,6 +66,9 @@ bake:                         # bakeManifest (KUSTOMIZE)
   git_cache: /var/cache/gitrepo   # git/repo clones (default: a temp dir)
 ```
 
+Like every file here, a change of `bake.kustomize` or `bake.git_cache` takes effect with the
+next reload (no restart).
+
 Rosco 1.25.4 bundles kustomize **v3.8.5**; the emulator image carries v5.8.3. For the
 recorded kustomizations (base, an overlay with `namespace`/`commonLabels`/`commonAnnotations`,
 an overlay with `patchesStrategicMerge`) v5 renders byte-identical YAML (deprecation warnings
@@ -84,13 +87,35 @@ below; never generated, so it is the place in every mode, merged after `accounts
 ```yaml
 # artifacts.yaml
 artifacts:
-  github: [{name: ghe-shipit, useContentAPI: true}]   # token optional: the GHES emulator
-  gitrepo: [{name: ghe-git}]                           # accepts any credentials
+  github: [{name: ghe-shipit, token: ghp_..., useContentAPI: true}]
+  gitrepo: [{name: ghe-git, token: ghp_...}]
+hosts:                          # artifact URL host -> where the emulator fetches it
+  ghe.example.com: ghes         # `ghes`: this environment's GHES emulator
+  files.example.com:8443: http://127.0.0.1:7602/files   # or a base URL (host:port first)
 ```
+
+A token is needed for a private repository: the GHES emulator accepts any token, but without
+one Clouddriver sends no credentials, so `github/file` gets `404` and a `git/repo` clone
+`could not read Username` (the stage's message then adds `no token configured for artifact
+account <name>`). Public repositories work without one.
 
 When the environment has a GHES emulator (`config/ghes.yaml`), two accounts exist by default:
 `ghes` (`github/file`, content API) and `ghes-git` (`git/repo`), both with the first configured
 user token. An artifact's `reference` names the URL; the account only supplies credentials.
+
+**Production hosts.** Pipelines under test name production URLs
+(`https://ghe.example.com/platform/app.git`, `.../api/v3/repos/...`). `hosts` replaces the
+scheme and host of every artifact URL the emulator fetches (`git/repo` clones, `github/file`
+and `http/file` downloads) with the mapped base URL, keeping path and query. `ghes` is this
+environment's GHES emulator: `PUT /__spinnaker/hosts {"ghes": url}`, else
+`$MOCKYARD_GHES_URL`, else `http://127.0.0.1:7301` (GHES's default port, right for
+`serve all` with the default port base and for the hub's emulator Pod; with another port base
+write the URL). GHES's `enterprise.hostname` maps to `ghes` by default. At run time
+`PUT /__spinnaker/hosts {host: target}` adds entries (null removes; `GET` lists them; a reset
+keeps them): `yard.spinnaker` maps the GHES URL a test sees, so references built from
+`yard.github.url` work in the emulator too (the cluster backend's forward
+`http://127.0.0.1:<port>` goes to the Pod's GHES). An unmapped host that does not resolve
+fails like Clouddriver (`java.net.UnknownHostException: <host>`) and names `hosts:`.
 
 ```yaml
 # accounts.yaml
@@ -235,15 +260,17 @@ in docs/FIDELITY.md, "Gate authentication and authorization"; code `auth.py`, `x
 # auth.yaml (every key optional; at least one of basic / x509)
 basic: true                    # gate-basic: HTTP Basic and form login on Gate's port
 x509:                          # gate-x509: a TLS API port that requires client certificates
+                               # (`x509: {}`, `x509:` or `x509: true`: all defaults; false: off)
   port: 8085                   # 0: a free port (GET /__spinnaker/auth says which)
   dir: x509                    # ca.pem, server.pem, server-key.pem (default spinnaker/x509)
-  role_oid: 1.2.840.10070.8.1  # x509.role-oid: roles from this certificate extension
+  role_oid: 1.2.840.10070.8.1  # x509.role-oid: roles from this certificate extension; unset
+                               # (Gate's default) ignores the roles `x509 issue --roles` writes
   required_roles: []           # x509.required-roles
 fiat: true                     # false: authenticate only, everyone may do everything
 admin_roles: [spinnaker-admins]
 users:                         # Fiat's role provider; a password makes a basic/form user
   - {name: alice, password: alice-pw, roles: [devs]}
-  - {name: promoter@acme.test, roles: [deployers]}    # an x509 user: roles added to the cert's
+  - {name: jenkins@acme.test, roles: [deployers]}     # an x509 user: roles added to the cert's
 service_accounts:              # runAsUser targets (Front50 service accounts)
   - {name: deploy-bot, memberOf: [deployers]}
 accounts:                      # Kubernetes account permissions; absent = unrestricted
@@ -293,6 +320,8 @@ Executions record the caller: `trigger.user` (the body's `user` if given, as Gat
 starts executions from automated triggers.
 
 **Why was I denied?** Every denial and every request without valid credentials is journalled
+(a failed x509 handshake too: request `TLS handshake`, the reason, e.g. `TLS handshake without
+a client certificate`, plus a warning in the emulator's log)
 (`spinnaker.auth.denied`, entity `spinnaker/auth/denials/<n>`: user, roles, the request, the
 missing permission, the reason, the answer, the upstream check), and the answer carries an
 `x-mockyard-auth` header with the same reason. `spinnaker/auth/users/<name>` shows each
@@ -300,15 +329,21 @@ caller's roles and permissions. Admin API: `GET /__spinnaker/auth` (configuratio
 `GET /__spinnaker/auth/users/<name>` (who is this and what may they do: roles, admin,
 allowedAccounts, READ/WRITE/EXECUTE per application, account permissions, service accounts),
 `GET /__spinnaker/auth/denials` (since the last reset). `yard.spinnaker`: `whoami(user)`,
-`auth_denials()`, `as_user(name, password)`, `Spinnaker(url, auth=(name, password))`.
+`auth_denials()`, `as_user(name, password)`, `as_cert(cert)`, `Spinnaker(url, auth=(name,
+password))`, `Spinnaker(url, cert=...)`.
 
 **Certificates** (the `openssl` CLI on this machine; the emulator only loads PEM files):
 
 ```sh
 mockyard spinnaker x509 init --config config          # test CA + server cert in spinnaker/x509/
+                                                      # and spinnaker/x509/auth.yaml.example
 mockyard spinnaker x509 issue promoter@acme.test --roles deployers --config config --out certs
 # -> certs/promoter@acme.test.pem, certs/promoter@acme.test-key.pem, certs/ca.pem
 ```
+
+The roles in the certificate count only when `auth.yaml` sets `x509.role_oid` (as in the
+example file); Gate's default leaves it unset, so `issue --roles` warns when it is not set
+(or set to another OID). Without it, give the user its roles in `users:` instead.
 
 The server certificate names `localhost`, `127.0.0.1`, `gate`, `spinnaker` and their
 `mockyard-system` Service names (`--san` adds more). The CA files live in the config folder, so
@@ -334,7 +369,16 @@ only when the CA or the entry changes. Python clients: build an `ssl.SSLContext`
 Not modelled: OAuth2, SAML, LDAP, IAP and bearer tokens; Fiat's role sync, `legacyFallback`,
 `CREATE`/`restrictApplicationCreation`, build-service and extension resources; permissions on
 templates, application tasks and `/credentials`; account checks in patch/delete/find manifest
-stages; a config change of the x509 port or certificates needs a restart.
+stages.
+
+**Config changes and the x509 port.** A reload of `config/spinnaker/` (an edit under `serve`,
+`mockyard config push` in an environment) starts, stops or rebinds the x509 listener to match
+`auth.yaml` (port, host, the certificate files' contents); no restart is needed. The section's
+status (`config-status/spinnaker`) says what happened (`x509_listener: started on ...`,
+`rebound`, `stopped`, `error: ...`). `GET /__spinnaker/auth` shows `x509.listening` and
+`x509.error`, and `warnings` (also in the component's health answer) when the port is enabled
+but not listening, or, in an environment, when the `spinnaker` Service advertises 8085 while
+`auth.yaml` does not enable x509.
 
 ## Gate endpoints
 
@@ -362,7 +406,8 @@ stages; a config change of the x509 port or certificates needs a restart.
 | anything else | `501` `{error, status, message, mockyard: {unimplemented: n}}`, entity `spinnaker/unimplemented/<n>` |
 
 Admin API (`/__spinnaker`): `GET /healthz`, `POST /reset`, `POST /baseline`,
-`POST /reconcile`, `POST /check` (body: template or pipeline -> report), `GET /applied
+`POST /reconcile`, `POST /check` (body: template or pipeline -> report), `GET|PUT /hosts`
+(artifact host mapping, above), `GET /applied
 [?account=&execution=]`, `GET /echo[?execution=&type=]` (the last 5000 events kept),
 `POST /echo/drain`, `GET
 /executions/{id}/wait`, `GET /deployer/objects` (recording deployer), `GET|PUT /timing`.
@@ -415,7 +460,13 @@ about 0.3 s after the PATCH). Unknown execution:
 `wait_for_judgment(execution_id, stage=None, timeout=)`, `judge(execution_id, stage,
 "continue"|"stop", input=None)`,
 `check(doc)`, `applied(account=)`, `echo(execution=)`, `fault(...)`, `clear_faults()`,
-`calls(...)`, `url`. An execution has `status`,
+`calls(...)`, `map_hosts({host: target})`, `url`; `as_user(name, password)` (basic) and
+`as_cert(cert, key=None, ca=None, url=None)` (x509: Gate calls go to the x509 port with that
+client certificate, admin calls to the plain port; `cert` is an `x509.ClientCert`, the files
+of `x509 issue`, or the folder an environment writes for `spinnaker.client_certs`; `url`
+defaults to the port the emulator reports, right for `serve` and the local backend; the
+cluster backend forwards no x509 port, so forward one, `kubectl -n mockyard-system
+port-forward svc/spinnaker 18085:8085`, and pass `url="https://127.0.0.1:18085"`). An execution has `status`,
 `data`, `refresh()`, `stages(name=, type=)`, `stage(name)`, `assert_stage(name, status=)`,
 `wait()`, `events()` (Echo deliveries), `applied(account=)`.
 
@@ -443,9 +494,13 @@ without tasks), gets no Echo event, and starts about 0.2 s (`timing.start_waitin
 running one ends, whatever its status. `keepWaitingPipelines: false`: when the running one ends,
 the newest waiting one starts and older waiting ones are CANCELED by `spinnaker` (Orca's
 "superceded" reason, one `orca:pipeline:failed`); `true`: they start one at a time, oldest
-first. Canceling a waiting one makes it CANCELED at once (one event; a second one when its turn
-comes). The queue is per pipeline config, lives with the executions (a reset clears it), and the
-execution's state entity shows `waiting {reason, behind, keepWaitingPipelines}`. An **absent**
+first. A trigger that arrives while the chosen one's start is pending (the 0.2 s) queues behind
+it, as Orca handles the earlier `StartExecution` first: the chosen one runs, and when it ends
+its `keepWaitingPipelines` decides among the newer ones (so an older execution never runs after
+a newer one). Canceling a waiting one (also one whose start is pending) makes it CANCELED at
+once (one event; a second one when its turn comes, which then passes the turn on). The queue is
+per pipeline config, lives with the executions (a reset clears it), and the execution's state
+entity shows `waiting {reason, behind, keepWaitingPipelines}` from the trigger on. An **absent**
 field means false for a plain config and, for a v2 templated config, the template's value, else
 the instance's, else **`limitConcurrent: true`**, `keepWaitingPipelines: false` (recorded). This
 changed with this release: a templated pipeline that omits `limitConcurrent` in both template
@@ -498,8 +553,17 @@ mockyard spinnaker check examples/standin/template.json
 
 lists each stage and expression as supported or not plus unsupported features and warnings
 (options the emulator ignores), `WILL FAIL` lines for configurations real Spinnaker 1.25.4
-accepts and fails at runtime (a `runJobManifest` without `alias: runJob`; exit code 1 like an
-unsupported part) and notes (declared triggers and whether the emulator fires them,
+accepts and fails at runtime (a `runJobManifest` without `alias: runJob`; a
+`manifestArtifactId`, `requiredArtifactIds`, `requiredArtifacts[].expectedArtifactId`,
+`inputArtifact.id` or `consumeArtifactId` that no `expectedArtifacts` entry of the pipeline or
+a stage declares; exit code 1 like an unsupported part; the first line then says `runs, but
+WILL FAIL (n below)`), with `--config` (and in `POST /__spinnaker/check`) also `WILL FAIL
+(with this configuration)` for an artifact account the stage fetches with that is not
+configured (`artifacts.yaml`, `accounts.yaml`, the GHES defaults), warnings for a bake input
+account that is not configured, an unconfigured default artifact account, and a
+`manifestArtifactId` without `manifestArtifactAccount` whose expected artifact names no
+account (the bound artifact must carry one, else `No manifest artifact account was
+specified.`), and notes (declared triggers and whether the emulator fires them,
 notifications, expected artifacts, required artifacts). The same report is
 `POST /__spinnaker/check`. The pipelines of the three toy tools of the November evaluation are
 in `tests/spinnaker/inputs/toy/`.

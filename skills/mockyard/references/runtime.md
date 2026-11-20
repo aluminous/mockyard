@@ -286,9 +286,12 @@ custom mocks and the built-in emulators share one interface, so either has what 
 `ghes`, `spinnaker`) with an admin prefix. It has
 
 * fault **rules** (`Fault`, kept in a `FaultSet`): a matcher (method, path pattern with
-  `{param}`, `*`, `**`; request headers by glob; `times` = the next N matching calls;
+  `{param}`, `*`, `**`; request headers by glob; `times` = the next N matching calls (then
+  listed with `spent: true`, `SPENT` in `mockyard fault list`);
   `probability`) and effects applied in a fixed order around the real handling
-  (`run_fault`): `delay_ms` (before handling), `reset` (connection reset, nothing handled),
+  (`run_fault`), after the request has been read in full: `delay_ms` (before handling; a
+  client that gives up meanwhile does not stop the handling), `reset` (connection reset,
+  nothing handled),
   `status` (answer this instead, or with `handled: true` after the real handler ran),
   `delay_after_ms` (handled, answer late), `drop` (handled, connection closed without an
   answer), `slow_body_ms` (the body trickles out). The newest matching rule applies; a rule
@@ -297,9 +300,12 @@ custom mocks and the built-in emulators share one interface, so either has what 
   (status, headers, body)`): what an injected status looks like when the fault gives no
   `body`. GHES and Gate supply theirs (`ghes/faults.py`, `spinnaker/faults.py`); a project mock
   may supply one with `@mock.fault_response(presets=...)`; the default is Mockyard's JSON.
-* a **call journal**: every call with method, host, path, query, headers (credentials
-  redacted), request and response bodies (up to 64 KiB), status, duration, and the fault that
-  applied. Emulators keep the newest 500 in memory (`ServiceLayer`); the mock host keeps its
+* a **call journal**: every call as `{id, seq, service, request: {method, host, path, query,
+  url, headers, body}, response: {status, headers, body}, matched_by, duration_ms, at, fault?,
+  error?}` (credentials redacted, bodies up to 64 KiB; the status is `response.status`, 0 for
+  a reset or dropped call). `error` says what the client did not get: a reset or drop, a
+  client that disconnected before the answer was sent (the handler's status is kept), or
+  before the request was complete. Emulators keep the newest 500 in memory (`ServiceLayer`); the mock host keeps its
   own, richer records (`matched_by`, suggestions), in the same shape.
 * the **admin endpoints**, the same shape everywhere: `PUT <prefix>/faults` (one rule),
   `GET <prefix>/faults`, `DELETE <prefix>/faults[?mock=]`, `GET|DELETE <prefix>/faults/<id>`,

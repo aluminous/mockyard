@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import shutil
+import subprocess
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -43,3 +46,45 @@ def test_checks_and_statuses_forwarding() -> None:
     ]
     with pytest.raises(ValueError, match="owner/name"):
         gh.check_runs("app", "main")
+
+
+OPENSSL = shutil.which("openssl")
+
+
+@pytest.mark.skipif(OPENSSL is None, reason="openssl not installed")
+def test_app_helpers_under_strict_auth(tmp_path: Path) -> None:
+    """prgate gap 8: under GHES ``auth.strict`` the helpers sent unsigned JWTs (401 "A JSON
+    web token could not be decoded"). With the App's key they sign; without it the token
+    comes from the admin API and the webhook setter says what to do."""
+    from mockyard.ghes import GhesEmulator
+    from mockyard.ghes.cli import BackgroundGhes, build_local_app
+    from mockyard.ghes.client import GhesError
+    from mockyard.ghes.config import parse_config
+    from mockyard.runtime.app import ControlRuntime
+
+    key = tmp_path / "key.pem"
+    subprocess.run([OPENSSL or "openssl", "genrsa", "-out", str(key), "2048"], check=True,
+                   capture_output=True)
+    pub = subprocess.run([OPENSSL or "openssl", "rsa", "-in", str(key), "-pubout"],
+                         check=True, capture_output=True, text=True).stdout
+    cfg = parse_config({
+        "users": [{"login": "u", "site_admin": True, "tokens": ["ghp_admin"]}],
+        "organizations": [{"login": "o"}],
+        "auth": {"strict": True},
+        "apps": [{"id": 7, "slug": "s", "owner": "o", "public_key": pub,
+                  "permissions": {"metadata": "read"},
+                  "installations": [{"id": 70, "account": "o"}]}],
+    })
+    runtime = ControlRuntime.create()
+    emu = GhesEmulator(data_dir=tmp_path / "d", sink=runtime.sink("ghes"), config=cfg)
+    with BackgroundGhes(build_local_app(runtime, emu)) as srv:
+        gh = GitHub(srv.url)
+        assert gh.installation_token(7, 70).startswith("ghs_")  # admin API fallback
+        with pytest.raises(GhesError, match=r"app_key\(7"):
+            gh.set_app_webhook(7, "http://example.invalid/hook")
+        gh.app_key(7, key)
+        assert gh.installation_token(7, 70).startswith("ghs_")
+        hook = gh.set_app_webhook(7, "http://example.invalid/hook")
+        assert hook["url"] == "http://example.invalid/hook"
+        signed = GitHub(srv.url, app_keys={7: key.read_text()})
+        assert signed.set_app_webhook(7, None)["url"] in (None, "")

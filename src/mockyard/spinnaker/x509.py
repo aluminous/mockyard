@@ -26,7 +26,7 @@ import socket
 import ssl
 import subprocess
 import tempfile
-from collections.abc import Generator, Sequence
+from collections.abc import Callable, Generator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -256,6 +256,36 @@ def server_context(ca: Path, cert: Path, key: Path) -> ssl.SSLContext:
     return ctx
 
 
+HANDSHAKE_REASONS = {
+    "PEER_DID_NOT_RETURN_A_CERTIFICATE": "TLS handshake without a client certificate",
+    "CERTIFICATE_VERIFY_FAILED": "client certificate not trusted (not signed by the test CA, "
+                                 "or expired)",
+    "TLSV1_ALERT_UNKNOWN_CA": "the client does not trust the server certificate (its CA file "
+                              "is not this test CA's ca.pem)",
+    "SSLV3_ALERT_BAD_CERTIFICATE": "the client rejected the server certificate (its CA file, "
+                                   "or a host name the certificate does not name)",
+}
+
+
+def reporting_sslobject(report: Callable[[str], None]) -> type[ssl.SSLObject]:
+    """An ``SSLContext.sslobject_class`` that reports a failed server-side handshake (the
+    client never reaches HTTP, so nothing else would know): ``report(reason)``."""
+
+    class Reporting(ssl.SSLObject):
+        def do_handshake(self) -> None:
+            try:
+                super().do_handshake()
+            except (ssl.SSLWantReadError, ssl.SSLWantWriteError):
+                raise
+            except ssl.SSLError as exc:
+                with contextlib.suppress(Exception):
+                    report(HANDSHAKE_REASONS.get(str(exc.reason),
+                                                 f"TLS handshake failed: {exc.reason or exc}"))
+                raise
+
+    return Reporting
+
+
 TLS_SCOPE_KEY = "mockyard.x509"
 """Where the listener puts the verified peer certificate in the ASGI scope:
 ``{"cert": getpeercert(), "der": bytes}``. Only this listener sets it."""
@@ -290,8 +320,10 @@ class X509Listener:
     """Serves ``app`` on the API port over TLS with required client certificates."""
 
     def __init__(self, app: Any, *, ca: Path, cert: Path, key: Path, port: int,
-                 host: str | None = None) -> None:
+                 host: str | None = None,
+                 on_handshake_failure: Callable[[str], None] | None = None) -> None:
         self.app = app
+        self.on_handshake_failure = on_handshake_failure
         self.ca, self.cert, self.key = ca, cert, key
         self.port = port
         self.host = host or os.environ.get(HOST_ENV) or "127.0.0.1"
@@ -318,6 +350,8 @@ class X509Listener:
                                 timeout_graceful_shutdown=2)
         config.load()
         config.ssl = server_context(self.ca, self.cert, self.key)
+        if self.on_handshake_failure is not None:
+            config.ssl.sslobject_class = reporting_sslobject(self.on_handshake_failure)
 
         class _Server(uvicorn.Server):
             @contextlib.contextmanager

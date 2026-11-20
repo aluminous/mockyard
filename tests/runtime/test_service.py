@@ -200,6 +200,50 @@ def test_effects_over_a_real_socket() -> None:
         assert http.post("/work", json={}).status_code == 201
 
 
+def test_a_client_that_gives_up_does_not_stop_the_handling() -> None:
+    """shipwatch bug 1: a request already received is handled even if the client goes away
+    during ``delay_ms`` (the handler sees the body, not the disconnect, as in the mock host
+    and in a real server); the record has the handler's answer and says it was not received,
+    never a 500 nobody sent. The same for the other effects on a real socket."""
+    app, seen = make_app()
+    layer = app.layer  # type: ignore[attr-defined]
+    with BackgroundServer(app) as srv, httpx.Client(base_url=srv.url, timeout=5) as http:
+        faults = FaultsClient(http, "/__toy")
+
+        def last() -> dict[str, Any]:
+            return [c for c in layer.calls if c["request"]["path"] != "/__toy/faults"][-1]
+
+        def gave_up(timeout: float, path: str = "/work", **kw: Any) -> None:
+            with httpx.Client(base_url=srv.url) as c, pytest.raises(httpx.ReadTimeout):
+                c.request(kw.pop("method", "POST"), path, json={"n": 1}, timeout=timeout)
+
+        for effect in ({"delay_ms": 300}, {"delay_after_ms": 300}):
+            fault = faults.fault(path="/work", times=1, **effect)
+            before = seen["work"]
+            gave_up(0.1)
+            time.sleep(0.45)
+            assert seen["work"] == before + 1, effect
+            call = last()
+            assert call["response"]["status"] == 201, (effect, call)
+            assert call["response"]["body"]["body"] == {"n": 1}
+            assert "answer not received" in call["error"]
+            fault.clear()
+        faults.fault(slow_body_ms=600, path="/big", times=1)
+        gave_up(0.02, "/big", method="GET")  # chunks come about 67 ms apart
+        time.sleep(0.7)
+        assert last()["response"]["status"] == 200 and "not received" in last()["error"]
+        for effect, error in (({"drop": True}, "handled"), ({"reset": True}, "connection")):
+            fault = faults.fault(path="/work", times=1, **effect)
+            with pytest.raises(httpx.TransportError):
+                http.post("/work", json={})
+            assert last()["error"].startswith(error), effect
+            assert last()["response"]["status"] == 0
+            fault.clear()
+        # an answer that did arrive has no note
+        assert http.post("/work", json={}).status_code == 201
+        assert "error" not in last()
+
+
 def test_cli_adds_lists_and_clears_faults_and_shows_calls(capsys: Any) -> None:
     from mockyard.cli import main
 
@@ -215,7 +259,10 @@ def test_cli_adds_lists_and_clears_faults_and_shows_calls(capsys: Any) -> None:
         assert httpx.post(srv.url + "/work", json={}).status_code == 503
         assert main(["fault", "list", "spinnaker", *url, "--json"]) == 0
         [listed] = __import__("json").loads(capsys.readouterr().out)
-        assert listed["hits"] == 1
+        assert listed["hits"] == 1 and "spent" not in listed
+        assert httpx.post(srv.url + "/work", json={}).status_code == 503
+        assert main(["fault", "list", "spinnaker", *url]) == 0  # promoter N8: times used up
+        assert "hits=2  SPENT (no longer applies)" in capsys.readouterr().out
         assert main(["calls", "spinnaker", *url]) == 0
         out = capsys.readouterr().out
         assert "POST /work -> 503" in out and f"fault {listed['id']} status" in out

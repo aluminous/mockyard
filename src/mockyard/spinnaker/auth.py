@@ -27,7 +27,10 @@ from __future__ import annotations
 import base64
 import binascii
 import copy
+import hashlib
 import json
+import logging
+import os
 import re
 import time
 import uuid
@@ -54,6 +57,10 @@ AUTH_HEADER = "x-mockyard-auth"
 """Mockyard's own header on denials and unauthenticated answers: the reason in one line."""
 AUTHORIZATIONS = ("READ", "WRITE", "EXECUTE")
 DENIALS_KEPT = 500
+X509_SERVICE_PORT = 8085
+"""The hub's ``spinnaker`` Service port for the x509 listener (cluster/spinnaker_x509.py)."""
+
+log = logging.getLogger(__name__)
 
 
 class AuthConfigError(ValueError):
@@ -160,9 +167,9 @@ class AuthConfig:
             accounts[str(name)] = {str(k): names(v, f"accounts.{name}.{k}")
                                    for k, v in perms.items()}
         x509_cfg = None
-        raw_x = data.get("x509")
-        if raw_x:
-            raw_x = {} if raw_x is True else raw_x
+        raw_x = data.get("x509", False)
+        if raw_x is not False:  # `x509:`, `x509: {}` and `x509: true` mean the defaults
+            raw_x = {} if raw_x is True or raw_x is None else raw_x
             if not isinstance(raw_x, dict):
                 raise AuthConfigError(f"{where}: x509 must be true or a mapping")
             _check_keys(f"{where}: x509", raw_x, {"port", "host", "dir", "role_oid",
@@ -221,6 +228,11 @@ class AuthState:
         self.generation = -1
         self.seen: dict[str, str] = {}
         self.listener: x509.X509Listener | None = None
+        self.listener_key: tuple[Any, ...] | None = None
+        """What the running listener was started from (port, host, certificate files)."""
+        self.listener_error: str | None = None
+        self.managed = False
+        """The process owner started the listener: config reloads start, stop or rebind it."""
 
 
 def state(emu: SpinnakerEmulator) -> AuthState:
@@ -994,6 +1006,23 @@ def x509_url(emu: SpinnakerEmulator) -> str | None:
     return lst.url if lst is not None and lst._task is not None else None
 
 
+def x509_warnings(emu: SpinnakerEmulator) -> list[str]:
+    """Where the x509 port is advertised (or configured) but nothing listens on it."""
+    cfg, st = config(emu), state(emu)
+    if st.listener_error:
+        return [f"x509: not listening: {st.listener_error}"]
+    if not st.managed or x509_url(emu) is not None:
+        return []
+    if cfg.enabled and cfg.x509 is not None:
+        return ["x509: enabled in auth.yaml but not listening"]
+    if os.environ.get(x509.HOST_ENV):  # the hub: the `spinnaker` Service advertises 8085
+        why = ("auth.yaml does not enable x509" if cfg.enabled else
+               "no config/spinnaker/auth.yaml (or enabled: false)")
+        return [f"x509: the spinnaker Service advertises port {X509_SERVICE_PORT} but nothing "
+                f"listens there: {why} (add `x509: {{}}` to auth.yaml)"]
+    return []
+
+
 def admin_answer(emu: SpinnakerEmulator, path: str) -> Response:
     """``GET /__spinnaker/auth`` (summary), ``/__spinnaker/auth/users/<name>`` (who is this
     and what may they do), ``/__spinnaker/auth/denials`` (the recent denials)."""
@@ -1005,8 +1034,11 @@ def admin_answer(emu: SpinnakerEmulator, path: str) -> Response:
         return JSONResponse({
             "enabled": cfg.enabled, "basic": cfg.basic, "fiat": cfg.fiat,
             "x509": None if cfg.x509 is None else {
-                "url": x509_url(emu), "port": cfg.x509.port, "ca": str(cfg.x509.ca),
-                "role_oid": cfg.x509.role_oid, "required_roles": cfg.x509.required_roles},
+                "url": x509_url(emu), "listening": x509_url(emu) is not None,
+                "port": cfg.x509.port, "ca": str(cfg.x509.ca),
+                "role_oid": cfg.x509.role_oid, "required_roles": cfg.x509.required_roles,
+                "error": state(emu).listener_error},
+            "warnings": x509_warnings(emu),
             "users": [{"name": u.name, "basic": u.password is not None, "roles": u.roles}
                       for u in cfg.users],
             "service_accounts": [{"name": s.name, "memberOf": s.member_of}
@@ -1027,22 +1059,43 @@ def admin_answer(emu: SpinnakerEmulator, path: str) -> Response:
     return JSONResponse({"error": f"no such auth admin path: {path}"}, status_code=404)
 
 
-async def start_listener(emu: SpinnakerEmulator) -> str | None:
-    """The x509 API port, when ``auth.yaml`` enables it (serve, standalone, tests)."""
-    cfg = config(emu)
+def _listener_key(cfg: AuthConfig) -> tuple[Any, ...] | None:
     if not cfg.enabled or cfg.x509 is None:
         return None
+    s = cfg.x509
+    files = tuple(hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
+                  for f in (s.ca, s.cert, s.key))
+    return (s.port, s.host, str(s.dir), files)
+
+
+async def start_listener(emu: SpinnakerEmulator) -> str | None:
+    """The x509 API port, when ``auth.yaml`` enables it (serve, standalone, tests). The
+    caller owns the listener from now on: config reloads follow ``auth.yaml``
+    (:func:`sync_listener`)."""
+    cfg = config(emu)
     st = state(emu)
+    st.managed = True
+    if not cfg.enabled or cfg.x509 is None:
+        return None
     if st.listener is not None:
         return st.listener.url
     s = cfg.x509
+    def handshake_failed(reason: str) -> None:
+        log.warning("x509 port: %s", reason)
+        record_denial(emu, user="?", via="x509", roles=[], method="TLS", path="handshake",
+                      required="a client certificate signed by the test CA", reason=reason,
+                      status="TLS handshake failure (no HTTP answer)",
+                      upstream="Tomcat connector clientAuth NEED (kork-tomcat)")
+
     st.listener = x509.X509Listener(emu, ca=s.ca, cert=s.cert, key=s.key, port=s.port,
-                                    host=s.host)
+                                    host=s.host, on_handshake_failure=handshake_failed)
     try:
-        return await st.listener.start()
+        url = await st.listener.start()
     except BaseException:
         st.listener = None
         raise
+    st.listener_key, st.listener_error = _listener_key(cfg), None
+    return url
 
 
 async def stop_listener(emu: SpinnakerEmulator) -> None:
@@ -1050,3 +1103,30 @@ async def stop_listener(emu: SpinnakerEmulator) -> None:
     if st.listener is not None:
         await st.listener.stop()
         st.listener = None
+    st.listener_key = None
+
+
+async def sync_listener(emu: SpinnakerEmulator) -> str:
+    """After a config reload: start, stop or rebind the x509 listener so that it matches
+    ``auth.yaml`` (port, host, certificate files). Only for a listener the process owner
+    started (:func:`start_listener`); a failure is kept for ``GET /__spinnaker/auth`` and the
+    health answer, and the config stays applied."""
+    st = state(emu)
+    if not st.managed:
+        return "not managed"
+    cfg = config(emu)
+    key = _listener_key(cfg)
+    if st.listener is not None and key == st.listener_key and st.listener_error is None:
+        return "unchanged"
+    had = st.listener is not None
+    await stop_listener(emu)
+    st.listener_error = None
+    if key is None:
+        return "stopped" if had else "off"
+    try:
+        url = await start_listener(emu)
+    except Exception as exc:  # noqa: BLE001 - reported, the config stays applied
+        st.listener_error = f"{type(exc).__name__}: {exc}"
+        log.warning("x509 listener not started after a config reload: %s", st.listener_error)
+        return f"error: {st.listener_error}"
+    return f"{'rebound' if had else 'started'} on {url}"

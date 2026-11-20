@@ -5,6 +5,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
 
 import httpx
 import pytest
@@ -71,6 +72,26 @@ def test_spinnaker_facade_is_shared_by_the_session_and_closed_with_it() -> None:
     assert second.spinnaker is spin and session.spinnaker is spin
     session.close()
     assert spin.gate.is_closed
+
+
+@pytest.mark.parametrize("clusters", [{}, {"hub": object()}])
+def test_spinnaker_facade_maps_the_ghes_url(monkeypatch: pytest.MonkeyPatch,
+                                            clusters: dict[str, Any]) -> None:
+    """shipit F5: a reference built from ``yard.github.url`` must reach GHES from the
+    emulator: locally that URL is GHES (``ghes`` = it), with the cluster backend it is this
+    machine's forward (mapped to the Pod's GHES)."""
+    from mockyard.testing.facades import Spinnaker
+
+    sent: list[dict[str, Any]] = []
+    monkeypatch.setattr(Spinnaker, "map_hosts", lambda self, hosts: sent.append(hosts) or {})
+    ep = Endpoints(control="http://127.0.0.1:1", clusters=clusters,
+                   components={"spinnaker": "http://127.0.0.1:2",
+                               "ghes": "http://127.0.0.1:54688"})
+    session = YardSession(ep)
+    Yard(session, "t::a").spinnaker  # noqa: B018
+    session.close()
+    assert sent == [{"127.0.0.1:54688": "ghes"} if clusters else
+                    {"ghes": "http://127.0.0.1:54688"}]
 
 
 @pytest.fixture

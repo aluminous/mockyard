@@ -116,6 +116,20 @@ def test_auth_yaml_loads_and_rejects_mistakes(tmp_path: Path) -> None:
     assert SpinnakerConfig.load(tmp_path).auth.enabled is False
 
 
+@pytest.mark.parametrize("text", ["x509: {}\n", "x509:\n", "x509: true\n",
+                                  "basic: true\nx509: {}\n"])
+def test_an_empty_x509_section_means_the_defaults(tmp_path: Path, text: str) -> None:
+    """shipwatch bug 2 / promoter N2: ``x509: {}`` silently turned x509 off."""
+    root = tmp_path / "spinnaker"
+    root.mkdir()
+    (root / "auth.yaml").write_text(text)
+    auth = SpinnakerConfig.load(tmp_path).auth
+    assert auth.x509 is not None and auth.x509.port == 8085
+    assert auth.x509.dir == root / "x509"
+    (root / "auth.yaml").write_text("basic: true\nx509: false\n")
+    assert SpinnakerConfig.load(tmp_path).auth.x509 is None
+
+
 def test_auth_off_is_unchanged() -> None:
     """No auth.yaml: anonymous everywhere, /auth/user still unimplemented, admin unaffected."""
     with emulator(None) as h:
@@ -454,6 +468,11 @@ def test_x509_handshake_requires_a_client_certificate(certs: dict[str, Any]) -> 
                                  cert=(str(promoter.cert), str(promoter.key)))
         with buggy, pytest.raises(httpx.ConnectError):
             buggy.get(f"{url}/auth/user")
+        # shipit F9: those handshakes leave a denial record (and a log line)
+        reasons = [d["reason"] for d in h.gate.get("/__spinnaker/auth/denials").json()[
+            "denials"] if d["request"] == "TLS handshake"]
+        assert reasons.count("TLS handshake without a client certificate") == 2, reasons
+        assert any("does not trust the server certificate" in r for r in reasons), reasons
         resp = httpx.get(f"{url}/auth/user", verify=promoter.ssl_context())
         user = resp.json()
         # identity: the e-mail SAN; roles: the e-mail plus the role OID's lines, lowercase
@@ -486,6 +505,38 @@ def test_x509_runs_executions_as_the_certificate_user(certs: dict[str, Any]) -> 
         assert ex["trigger"]["user"] == "promoter@acme.test"
         # basic and x509 together: the main port answers the basic way, the API port x509
         assert httpx.get(f"{h.url}/applications").status_code == 302
+
+
+@needs_openssl
+def test_facade_speaks_x509(certs: dict[str, Any], tmp_path: Path) -> None:
+    """promoter N3: with x509-only auth every ``yard.spinnaker`` helper failed (403). With a
+    client certificate the facade calls Gate on the x509 port and the admin API on the plain
+    one."""
+    from mockyard.testing.facades import Spinnaker, SpinnakerError
+
+    with x509_gate(certs) as (h, url):
+        plain = Spinnaker(h.url)
+        with pytest.raises(SpinnakerError, match="403"):
+            plain.executions("open", pipeline="d")
+        spin = plain.as_cert(certs["promoter"])
+        assert spin.x509_url == url
+        spin.save_pipeline(deploy_pipeline("d", "target-a"))
+        ex = spin.trigger("open", "d", {})
+        assert ex.wait().status == "SUCCEEDED"
+        assert ex.data["authentication"]["user"] == "promoter@acme.test"
+        assert [e.data["id"] for e in spin.executions("open", pipeline="d")] == [ex.data["id"]]
+        assert spin.whoami("promoter@acme.test")["roles"]  # admin path, plain port
+        # the files of `x509 issue`, or a folder as the environment writes them
+        folder = tmp_path / "ns.secret"
+        folder.mkdir()
+        p: x509.ClientCert = certs["promoter"]
+        for src, name in ((p.cert, "client.pem"), (p.key, "client-key.pem"),
+                          (p.ca, "ca.pem")):
+            (folder / name).write_bytes(src.read_bytes())
+        assert plain.as_cert(folder, url=url).executions("open", pipeline="d")
+        assert plain.as_cert(p.cert, p.key, p.ca).executions("open", pipeline="d")
+        spin.close()
+        plain.close()
 
 
 @needs_openssl
@@ -530,6 +581,73 @@ def test_serve_component_starts_the_x509_port(tmp_path: Path) -> None:
 
 
 @needs_openssl
+def test_config_reload_starts_rebinds_and_stops_the_x509_port(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A config change (``mockyard config push``, an edit under ``serve``) takes the x509
+    listener along: started, rebound for new certificates, stopped; the hub's advertised but
+    unserved port is a warning (shipwatch bug 2, promoter N2)."""
+    from mockyard.runtime.app import ControlRuntime
+    from mockyard.serve.components import ComponentContext, component_spec
+
+    monkeypatch.setenv(x509.HOST_ENV, "127.0.0.1")  # as in the hub's emulator Pod
+    root = tmp_path / "config" / "spinnaker"
+    x509.init_ca(root / "x509")
+    users = "users: [{name: bot@acme.test, roles: [deployers]}]\n"
+    (root / "auth.yaml").write_text("basic: true\n" + users)
+    client_cert = x509.issue(root / "x509", "bot@acme.test", tmp_path / "out")
+    runtime = ControlRuntime.create()
+    ctx = ComponentContext(name="spinnaker", sink=runtime.sink("spinnaker"),
+                           data_dir=tmp_path / "data", config_dir=tmp_path / "config",
+                           config_poll=None)
+
+    async def admin(comp: Any) -> dict[str, Any]:
+        from mockyard.spinnaker.auth import admin_answer
+
+        return dict(json.loads(admin_answer(comp.emulator, "/__spinnaker/auth").body))
+
+    async def user(url: str, cert: x509.ClientCert) -> str:
+        async with httpx.AsyncClient(verify=cert.ssl_context()) as c:
+            return str((await c.get(f"{url}/auth/user")).json()["username"])
+
+    async def scenario() -> None:
+        comp = component_spec("spinnaker").build(ctx)
+        await comp.start()
+        try:
+            view = await admin(comp)
+            assert view["x509"] is None and "advertises port 8085" in view["warnings"][0]
+            assert "advertises" in comp.health()["warnings"][0]
+            (root / "auth.yaml").write_text("basic: true\nx509: {port: 0}\n" + users)
+            status = await comp.reconcile()
+            assert status["sections"]["spinnaker"]["status"] == "applied", status
+            view = await admin(comp)
+            url = view["x509"]["url"]
+            assert view["x509"]["listening"] and not view["warnings"]
+            assert await user(url, client_cert) == "bot@acme.test"
+            # new certificates (x509 init again): the listener is rebound with them
+            shutil.rmtree(root / "x509")
+            x509.init_ca(root / "x509")
+            fresh = x509.issue(root / "x509", "bot@acme.test", tmp_path / "out2")
+            await comp.reconcile()
+            url = (await admin(comp))["x509"]["url"]
+            assert await user(url, fresh) == "bot@acme.test"
+            # x509 removed: stopped
+            (root / "auth.yaml").write_text("basic: true\n" + users)
+            await comp.reconcile()
+            with pytest.raises(httpx.ConnectError):
+                await user(url, fresh)
+            # a listener that cannot start after a reload is an error in the views
+            (root / "auth.yaml").write_text("basic: true\nx509: {port: 0, dir: nowhere}\n")
+            await comp.reconcile()
+            view = await admin(comp)
+            assert view["x509"]["listening"] is False and "missing" in view["x509"]["error"]
+            assert "not listening" in comp.health()["warnings"][0]
+        finally:
+            await comp.stop()
+
+    asyncio.run(scenario())
+
+
+@needs_openssl
 def test_x509_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     from mockyard.spinnaker.cli import main
 
@@ -543,6 +661,32 @@ def test_x509_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
                                 x509.DEFAULT_ROLE_OID) == ["x", "y"]
     assert main(["x509", "issue", "a", "--config", str(tmp_path / "none"), "--out",
                  str(tmp_path)]) == 2
+
+
+@needs_openssl
+def test_x509_issue_roles_without_a_role_oid_warns(tmp_path: Path,
+                                                   capsys: pytest.CaptureFixture[str]) -> None:
+    """shipwatch bug 3 / promoter N7: Gate ignores a certificate's roles unless
+    ``x509.role_oid`` is set (its default); ``issue --roles`` says so, ``init`` writes an
+    example that sets it."""
+    from mockyard.spinnaker.cli import main
+
+    root = tmp_path / "spinnaker"
+    root.mkdir()
+    assert main(["x509", "init", "--config", str(tmp_path)]) == 0
+    example = root / "x509" / "auth.yaml.example"
+    assert str(example) in capsys.readouterr().out
+    (root / "auth.yaml").write_text("x509: {}\n")
+    out = ["--config", str(tmp_path), "--out", str(tmp_path / "out")]
+    assert main(["x509", "issue", "a@b.test", "--roles", "devs", *out]) == 0
+    err = capsys.readouterr().err
+    assert "does not set x509.role_oid" in err and "role_oid: 1.2.840.10070.8.1" in err
+    assert main(["x509", "issue", "a@b.test", *out]) == 0  # no roles: nothing to say
+    assert "warning" not in capsys.readouterr().err
+    (root / "auth.yaml").write_text(example.read_text())
+    assert SpinnakerConfig.load(tmp_path).auth.x509.role_oid == x509.DEFAULT_ROLE_OID
+    assert main(["x509", "issue", "a@b.test", "--roles", "devs", *out]) == 0
+    assert "warning" not in capsys.readouterr().err
 
 
 def _der(pem: Path) -> bytes:

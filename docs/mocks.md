@@ -419,6 +419,10 @@ and header replaces the old one. Effects, in this order around whichever source 
 | `drop: true` | handle, then close the connection without an answer (the double-trigger case) |
 | `slow_body_ms` | send the answer's body in pieces over this long |
 
+The request is read in full before any effect, so a client that gives up during a delay does
+not stop the handling (a server that has received a request finishes it): the work happens,
+the answer goes nowhere. Mocks and the emulators (Gate, GHES) behave the same here.
+
 A `status` without `body` answers `{"error": "mockyard: injected fault", "mock": ..., "status":
 ...}`, or what the mock's own renderer returns:
 
@@ -431,7 +435,8 @@ def error(request, status, preset):          # a plain function, returns what a 
 `preset="throttled"` then means that error with status 429. The call record keeps the source
 that matched (`matched_by`) plus `fault` (with `id`, `effect`, `hits`); dropped and reset
 calls are recorded with status 0 and `error`. `fault()` returns the fault as recorded (a
-dict; `.clear()`, `.refresh()` for `hits`, a context manager). Expectations can also set
+dict; `.clear()`, `.refresh()` for `hits` and `spent`, true once `times` are used up; a
+context manager). Expectations can also set
 `status` and `delay_ms`. Cleared by `reset()`.
 
 `reset` and `drop` close the real socket under uvicorn (`mock run`, an environment); in
