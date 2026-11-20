@@ -457,12 +457,33 @@ class SpinnakerEmulator:
         self.echo.config = new.echo
         self.echo.timing = new.timing
         self.executor.timing = new.timing
+        x509_listener = None
         if self._started and self._loop is not None:
             self._loop.call_soon_threadsafe(self.seed)
+            x509_listener = self._sync_x509()
         return {"accounts": [a.name for a in new.accounts.kubernetes],
                 "echo_endpoints": len(new.echo.endpoints),
                 "templates": len(new.seeds.templates), "pipelines": len(new.seeds.pipelines),
-                "plugins": self.plugins, "scale": new.timing.scale}
+                "plugins": self.plugins, "scale": new.timing.scale,
+                **({"x509_listener": x509_listener} if x509_listener else {})}
+
+    def _sync_x509(self) -> str | None:
+        """The x509 listener follows a reloaded ``auth.yaml`` (from the loader's worker
+        thread: wait for it on the emulator's loop)."""
+        from mockyard.spinnaker.auth import sync_listener
+
+        assert self._loop is not None
+        try:
+            on_loop = asyncio.get_running_loop() is self._loop
+        except RuntimeError:
+            on_loop = False
+        if on_loop:  # a loader called on the loop itself: cannot wait here
+            self.track(self._loop.create_task(sync_listener(self)))
+            return "pending"
+        try:
+            return asyncio.run_coroutine_threadsafe(sync_listener(self), self._loop).result(30)
+        except Exception as exc:  # noqa: BLE001 - reported in the section status
+            return f"error: {type(exc).__name__}: {exc}"
 
     def health(self) -> dict[str, Any]:
         running = sum(1 for e in self.store.executions.values() if e.status == "RUNNING")
@@ -475,7 +496,14 @@ class SpinnakerEmulator:
                 "echo": {"endpoints": len(self.config.echo.endpoints),
                          "pending": self.echo.pending},
                 "expressions": self.expressions.available(),
-                "scale": self.config.timing.scale}
+                "scale": self.config.timing.scale, **self._x509_health()}
+
+    def _x509_health(self) -> dict[str, Any]:
+        from mockyard.spinnaker.auth import x509_url, x509_warnings
+
+        warnings = x509_warnings(self)
+        url = x509_url(self)
+        return {**({"x509": url} if url else {}), **({"warnings": warnings} if warnings else {})}
 
     # ---------------------------------------------------------------------- ASGI
 

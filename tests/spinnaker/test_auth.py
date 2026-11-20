@@ -116,6 +116,20 @@ def test_auth_yaml_loads_and_rejects_mistakes(tmp_path: Path) -> None:
     assert SpinnakerConfig.load(tmp_path).auth.enabled is False
 
 
+@pytest.mark.parametrize("text", ["x509: {}\n", "x509:\n", "x509: true\n",
+                                  "basic: true\nx509: {}\n"])
+def test_an_empty_x509_section_means_the_defaults(tmp_path: Path, text: str) -> None:
+    """shipwatch bug 2 / promoter N2: ``x509: {}`` silently turned x509 off."""
+    root = tmp_path / "spinnaker"
+    root.mkdir()
+    (root / "auth.yaml").write_text(text)
+    auth = SpinnakerConfig.load(tmp_path).auth
+    assert auth.x509 is not None and auth.x509.port == 8085
+    assert auth.x509.dir == root / "x509"
+    (root / "auth.yaml").write_text("basic: true\nx509: false\n")
+    assert SpinnakerConfig.load(tmp_path).auth.x509 is None
+
+
 def test_auth_off_is_unchanged() -> None:
     """No auth.yaml: anonymous everywhere, /auth/user still unimplemented, admin unaffected."""
     with emulator(None) as h:
@@ -525,6 +539,73 @@ def test_serve_component_starts_the_x509_port(tmp_path: Path) -> None:
         with pytest.raises(httpx.ConnectError):
             async with httpx.AsyncClient(verify=client_cert.ssl_context()) as c:
                 await c.get(f"{url}/auth/user")
+
+    asyncio.run(scenario())
+
+
+@needs_openssl
+def test_config_reload_starts_rebinds_and_stops_the_x509_port(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A config change (``mockyard config push``, an edit under ``serve``) takes the x509
+    listener along: started, rebound for new certificates, stopped; the hub's advertised but
+    unserved port is a warning (shipwatch bug 2, promoter N2)."""
+    from mockyard.runtime.app import ControlRuntime
+    from mockyard.serve.components import ComponentContext, component_spec
+
+    monkeypatch.setenv(x509.HOST_ENV, "127.0.0.1")  # as in the hub's emulator Pod
+    root = tmp_path / "config" / "spinnaker"
+    x509.init_ca(root / "x509")
+    users = "users: [{name: bot@acme.test, roles: [deployers]}]\n"
+    (root / "auth.yaml").write_text("basic: true\n" + users)
+    client_cert = x509.issue(root / "x509", "bot@acme.test", tmp_path / "out")
+    runtime = ControlRuntime.create()
+    ctx = ComponentContext(name="spinnaker", sink=runtime.sink("spinnaker"),
+                           data_dir=tmp_path / "data", config_dir=tmp_path / "config",
+                           config_poll=None)
+
+    async def admin(comp: Any) -> dict[str, Any]:
+        from mockyard.spinnaker.auth import admin_answer
+
+        return dict(json.loads(admin_answer(comp.emulator, "/__spinnaker/auth").body))
+
+    async def user(url: str, cert: x509.ClientCert) -> str:
+        async with httpx.AsyncClient(verify=cert.ssl_context()) as c:
+            return str((await c.get(f"{url}/auth/user")).json()["username"])
+
+    async def scenario() -> None:
+        comp = component_spec("spinnaker").build(ctx)
+        await comp.start()
+        try:
+            view = await admin(comp)
+            assert view["x509"] is None and "advertises port 8085" in view["warnings"][0]
+            assert "advertises" in comp.health()["warnings"][0]
+            (root / "auth.yaml").write_text("basic: true\nx509: {port: 0}\n" + users)
+            status = await comp.reconcile()
+            assert status["sections"]["spinnaker"]["status"] == "applied", status
+            view = await admin(comp)
+            url = view["x509"]["url"]
+            assert view["x509"]["listening"] and not view["warnings"]
+            assert await user(url, client_cert) == "bot@acme.test"
+            # new certificates (x509 init again): the listener is rebound with them
+            shutil.rmtree(root / "x509")
+            x509.init_ca(root / "x509")
+            fresh = x509.issue(root / "x509", "bot@acme.test", tmp_path / "out2")
+            await comp.reconcile()
+            url = (await admin(comp))["x509"]["url"]
+            assert await user(url, fresh) == "bot@acme.test"
+            # x509 removed: stopped
+            (root / "auth.yaml").write_text("basic: true\n" + users)
+            await comp.reconcile()
+            with pytest.raises(httpx.ConnectError):
+                await user(url, fresh)
+            # a listener that cannot start after a reload is an error in the views
+            (root / "auth.yaml").write_text("basic: true\nx509: {port: 0, dir: nowhere}\n")
+            await comp.reconcile()
+            view = await admin(comp)
+            assert view["x509"]["listening"] is False and "missing" in view["x509"]["error"]
+            assert "not listening" in comp.health()["warnings"][0]
+        finally:
+            await comp.stop()
 
     asyncio.run(scenario())
 

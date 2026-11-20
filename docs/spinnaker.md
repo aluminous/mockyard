@@ -235,6 +235,7 @@ in docs/FIDELITY.md, "Gate authentication and authorization"; code `auth.py`, `x
 # auth.yaml (every key optional; at least one of basic / x509)
 basic: true                    # gate-basic: HTTP Basic and form login on Gate's port
 x509:                          # gate-x509: a TLS API port that requires client certificates
+                               # (`x509: {}`, `x509:` or `x509: true`: all defaults; false: off)
   port: 8085                   # 0: a free port (GET /__spinnaker/auth says which)
   dir: x509                    # ca.pem, server.pem, server-key.pem (default spinnaker/x509)
   role_oid: 1.2.840.10070.8.1  # x509.role-oid: roles from this certificate extension
@@ -334,7 +335,16 @@ only when the CA or the entry changes. Python clients: build an `ssl.SSLContext`
 Not modelled: OAuth2, SAML, LDAP, IAP and bearer tokens; Fiat's role sync, `legacyFallback`,
 `CREATE`/`restrictApplicationCreation`, build-service and extension resources; permissions on
 templates, application tasks and `/credentials`; account checks in patch/delete/find manifest
-stages; a config change of the x509 port or certificates needs a restart.
+stages.
+
+**Config changes and the x509 port.** A reload of `config/spinnaker/` (an edit under `serve`,
+`mockyard config push` in an environment) starts, stops or rebinds the x509 listener to match
+`auth.yaml` (port, host, the certificate files' contents); no restart is needed. The section's
+status (`config-status/spinnaker`) says what happened (`x509_listener: started on ...`,
+`rebound`, `stopped`, `error: ...`). `GET /__spinnaker/auth` shows `x509.listening` and
+`x509.error`, and `warnings` (also in the component's health answer) when the port is enabled
+but not listening, or, in an environment, when the `spinnaker` Service advertises 8085 while
+`auth.yaml` does not enable x509.
 
 ## Gate endpoints
 
