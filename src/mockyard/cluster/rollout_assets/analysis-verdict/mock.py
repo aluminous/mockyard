@@ -5,12 +5,16 @@ verdict has a key (a template argument, e.g. the cluster or the app); unknown ke
 `default` key's verdict, which starts as `pass`.
 
 * `GET /verdict/{key}`: the `web` provider's call -> `{"key", "verdict", "value"}` (pass 1,
-  fail 0, inconclusive 0.5); `hang` answers 503, so each measurement is an Error.
+  fail 0, inconclusive 0.5 unless the key's values say otherwise); `hang` answers 503, so
+  each measurement is an Error.
 * `GET|POST /api/v1/query` (`query=...`, form-encoded for POST: Argo's Prometheus provider
   POSTs its queries): a Prometheus instant-vector answer with the value of the first key that
   appears in the query (else `default`).
 * `PUT /control/{key}` `{"verdict": "pass"|"fail"|"inconclusive"|"hang"}` or `{"value": x}`
   (the test's lever; `yard.rollouts.verdict(...)`); `GET /control` lists them.
+* `PUT /values/{key}` `{"pass": x, "fail": y, "inconclusive": z}`: the value each verdict
+  answers for that key (`default`: every key without its own), for your own template's
+  conditions (`yard.rollouts.verdict_values(...)`); `inconclusive` left out: none exists.
 """
 
 from __future__ import annotations
@@ -22,13 +26,21 @@ from mockyard.mocks import Mock
 
 VALUES = {"pass": 1.0, "fail": 0.0, "inconclusive": 0.5, "hang": None}
 
-mock = Mock("analysis-verdict", state={"verdicts": {"default": {"verdict": "pass",
-                                                                 "value": 1.0}}})
+mock = Mock("analysis-verdict", state={"verdicts": {"default": {"verdict": "pass"}},
+                                       "values": {}})
+
+
+def _value(key: str, entry: dict):
+    if "value" in entry:
+        return entry["value"]
+    values = mock.state["values"].get(key) or mock.state["values"].get("default") or VALUES
+    return values.get(entry["verdict"])
 
 
 def _lookup(key: str) -> dict:
     verdicts = mock.state["verdicts"]
-    return verdicts.get(key) or verdicts.get("default") or {"verdict": "pass", "value": 1.0}
+    entry = verdicts.get(key) or verdicts.get("default") or {"verdict": "pass"}
+    return {"verdict": entry["verdict"], "value": _value(key, entry)}
 
 
 @mock.get("/verdict/{key}")
@@ -40,9 +52,10 @@ def verdict(request, key: str):
 
 
 def _prometheus(query: str):
-    keys = sorted((k for k in mock.state["verdicts"] if k != "default" and k in query),
-                  key=len, reverse=True)
-    v = _lookup(keys[0] if keys else "default")
+    known = {*mock.state["verdicts"], *mock.state["values"]}
+    keys = sorted((k for k in known if k != "default" and k in query), key=len, reverse=True)
+    key = keys[0] if keys else "default"
+    v = _lookup(key)
     if v["verdict"] == "hang":
         return {"status": "error", "errorType": "unavailable", "error": "hang"}, 503
     return {"status": "success", "data": {"resultType": "vector", "result": [
@@ -71,11 +84,28 @@ async def set_verdict(request, key: str):
         name = str(body.get("verdict", ""))
         if name not in VALUES:
             return {"error": f"verdict must be one of {sorted(VALUES)} or a value"}, 400
-        entry = {"verdict": name, "value": VALUES[name]}
+        entry = {"verdict": name}
+        if name != "hang" and _value(key, entry) is None:
+            return {"error": f"no value is {name} under the conditions declared for {key!r} "
+                             "(without a failureCondition Argo fails every value that misses "
+                             "the successCondition)"}, 400
     mock.state["verdicts"][key] = entry
-    return {"key": key, **entry}
+    return {"key": key, **entry, "value": _value(key, entry)}
+
+
+@mock.put("/values/{key}")
+async def set_values(request, key: str):
+    body = await request.json()
+    try:
+        values = {k: float(body[k]) for k in ("pass", "fail", "inconclusive") if k in body}
+    except (TypeError, ValueError):
+        return {"error": "values must be numbers"}, 400
+    if not {"pass", "fail"} <= set(values):
+        return {"error": "give at least pass and fail"}, 400
+    mock.state["values"][key] = {**values, "hang": None}
+    return {"key": key, **values}
 
 
 @mock.get("/control")
 def list_verdicts(request):
-    return mock.state["verdicts"]
+    return {k: _lookup(k) for k in mock.state["verdicts"]}

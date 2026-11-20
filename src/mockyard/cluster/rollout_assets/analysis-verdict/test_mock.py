@@ -29,3 +29,18 @@ def test_prometheus_post_and_get(client):
 
 def test_bad_verdict(client):
     assert client.put("/control/a", json={"verdict": "maybe"}).status_code == 400
+
+
+def test_values_for_your_own_conditions(client):
+    # an error-rate template: `successCondition: result[0] < 0.02`, no failureCondition
+    assert client.put("/values/default", json={"pass": 0.0, "fail": 1.0}).status_code == 200
+    q = {"query": 'rate(errors{app="checkout"}[1m])'}
+    first = client.get("/api/v1/query", params=q).json()["data"]["result"][0]
+    assert first["value"][1] == "0.0"
+    client.put("/control/checkout", json={"verdict": "fail"})
+    assert client.get("/api/v1/query", params=q).json()["data"]["result"][0]["value"][1] == "1.0"
+    # no value is inconclusive without a failureCondition
+    assert client.put("/control/checkout", json={"verdict": "inconclusive"}).status_code == 400
+    client.put("/values/checkout", json={"pass": 5, "fail": 50, "inconclusive": 20})
+    assert client.get("/verdict/checkout").json()["value"] == 50.0
+    assert client.get("/verdict/other").json()["value"] == 0.0

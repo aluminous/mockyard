@@ -594,10 +594,58 @@ def test_verdict_mock_passes_mock_check(tmp_path: Path, capsys: pytest.CaptureFi
     result = json.loads(capsys.readouterr().out)
     assert code == 0 and result["ok"], result
     [m] = result["mocks"]
-    assert m["tests"]["passed"] == 5 and not m["tests"]["failed"]
+    assert m["tests"]["passed"] == 6 and not m["tests"]["failed"]
+    # the test levers (`source: test`) count as used and have no call site to find
+    assert not [i for i in m["issues"] if i["code"] in ("unused_route", "call_site_missing")]
     other = write_verdict_mock(tmp_path / "m2", "verdicts")
     assert "http://verdicts/verdict/" in (other / "analysistemplate.yaml").read_text()
     assert 'Mock("verdicts"' in (other / "mock.py").read_text()
+
+
+def test_verdict_values_follow_the_users_conditions() -> None:
+    """F7/N6: `pass` answered 1, which fails an error-rate template's `result[0] < 0.02`."""
+    from mockyard.cluster.rollout_verdict import template_values, values_for
+
+    assert values_for("result[0] < 0.02", None) == {"pass": 0.0, "fail": 1.0}
+    assert values_for("result == 1", "result == 0") == {"pass": 1.0, "fail": 0.0,
+                                                        "inconclusive": 0.5}
+    v = values_for("asFloat(result) >= 0.95", "result[0] < 0.9")
+    assert v["pass"] >= 0.95 and v["fail"] < 0.9 and 0.9 <= v["inconclusive"] < 0.95
+    v = values_for("len(result) > 0 && result[0] <= 500", None)
+    assert v["pass"] <= 500 < v["fail"] and "inconclusive" not in v
+    assert values_for(None, "result[0] > 5") == {"pass": 0.0, "fail": 10.0}
+    with pytest.raises(ValueError, match="give the values"):
+        values_for("result[0] < 0.02 || isNaN(result[0])", None)
+    tpl = """\
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata: {name: error-rate}
+spec:
+  metrics:
+    - name: error-rate
+      successCondition: result[0] < 0.02
+      provider: {prometheus: {address: "http://prometheus-operated.monitoring.svc:9090"}}
+"""
+    assert template_values(tpl) == {"pass": 0.0, "fail": 1.0}
+    with pytest.raises(ValueError, match="named 'latency'"):
+        template_values(tpl, "latency")
+
+
+def test_yard_verdict_values_puts_the_values(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from mockyard.testing.rollouts import Rollouts
+
+    sent = []
+    yard = SimpleNamespace(mocks=SimpleNamespace(url=lambda m, p: f"http://{m}{p}"))
+    r = Rollouts(yard)  # type: ignore[arg-type]
+    monkeypatch.setattr(Rollouts, "_call", staticmethod(lambda *a: sent.append(a) or {}))
+    r.verdict_values({"successCondition": "result[0] < 0.02"})
+    r.verdict_values(values={"pass": 3, "fail": 9}, key="eu")
+    assert sent == [("PUT", "http://analysis-verdict/values/default", {"pass": 0.0, "fail": 1.0}),
+                    ("PUT", "http://analysis-verdict/values/eu", {"pass": 3, "fail": 9})]
+    with pytest.raises(ValueError):
+        r.verdict_values()
 
 
 # -- CLI ---------------------------------------------------------------------------------------
