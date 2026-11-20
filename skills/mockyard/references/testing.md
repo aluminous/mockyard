@@ -292,12 +292,14 @@ same tests against the emulator Pod in the hub of a Kind environment (the topolo
   answering through it (a container restarted). Local ports are the Pod's ports (7300, 7301,
   7302) when they are free, so a URL built on the host, such as `yard.mocks.url("receiver",
   "/hook")` handed to GHES as a webhook URL, also reaches the right container inside the Pod;
-  when a port is taken, a free one is used and only host-side use of such URLs works.
+  when a port is taken, a free one is used and only host-side use of such URLs works. The local
+  ports are the backend's own and relay to kubectl's: while kubectl restarts (a workload scaled
+  to 0 and back, a replaced Pod), a connection waits up to 60 s instead of being refused.
 * Component URLs control reports (`127.0.0.1:<port>` inside the Pod) are mapped to the forwards.
   `yard.state` reads the host side of the `share/state` mount, `state_dir` in `Endpoints`.
 * `Endpoints.clusters` holds a `ClusterHandle` per topology key, which `yard.cluster(name)` wraps.
 * **The application under test** (topology `app:`): a supervised port-forward to
-  `service/<app.service>` (local port = `app.port` when free), waited for until its health
+  `service/<app.service>` (any free local port), waited for until its health
   path answers; `Endpoints.info["app"]` holds the URL, paths and the in-cluster URL
   (`yard.app`).
 * **Spinnaker**: the emulator Pod's forward covers the `spinnaker` container's port (7303) like
