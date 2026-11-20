@@ -19,6 +19,7 @@ Background and measurements: `docs/poc-findings/fetch.md`.
 mockyard fetch [--lock FILE | -f TOPOLOGY] [--platform linux/arm64,...] [--offline] [--only images|files]
 mockyard fetch --doctor [--lock FILE] [--export-ca corp-ca.pem]
 mockyard lock update [--lock FILE | -f TOPOLOGY] [--platform ...] [--refresh] [--uv-lock uv.lock] [--no-recipes]
+mockyard lock jenkins-plugins [--lock FILE | -f TOPOLOGY] [--json]   # the plugin closure as a tree, offline
 mockyard lock verify [--lock FILE | -f TOPOLOGY] [--platform ...] [--quick]
 mockyard bundle export (--lock FILE | -f TOPOLOGY) -o bundle.tar [--platform ...] [--host-platform ...]
 mockyard bundle import bundle.tar [--lock-out FILE | -f TOPOLOGY]   # verify, then add to the cache
@@ -207,15 +208,34 @@ distinct entries: their version is part of the entry's key.
     image, kubectl and kustomize, the Jenkins plugins, and the wheels selected from `uv.lock`
     for each platform. Wheel and `os-package` entries are replaced so they follow `uv.lock`
     and the recipe exactly.
-  - `--refresh` re-resolves every tag.
+  - the Jenkins plugin closure is re-resolved only when the requested plugins changed (the
+    packaged list without `-f`; Mockyard's default set plus the topology's `jenkins.plugins`
+    with `-f`) or with `--refresh`; otherwise no catalog is read and nothing is downloaded. A
+    topology without Jenkins, or without plugin additions, never touches the catalog
+    (docs/jenkins.md, "Plugins").
+  - `--refresh` re-resolves every tag (and the Jenkins plugins against the current catalog).
 - **`fetch --lock`** puts everything into the cache. It checks that each pinned index still
   points at the pinned platform manifest.
 - **`lock verify`** checks that every artifact is present and re-hashes it (`--quick` checks
   presence only); for a git source, that the cache holds its bundle and that the bundle's
   pinned refs are the locked ids and it has no other refs.
 
-The packaged default lock pins the images from the PoC, the 79 Jenkins plugins resolved for
-2.479.1 (docs/jenkins.md), and kubectl/kustomize and the git `.deb` for both platforms.
+The packaged default lock pins the images from the PoC, the 87 Jenkins plugins resolved for
+2.479.1 (docs/jenkins.md), and kubectl/kustomize and the git `.deb` for both platforms. Its
+`jenkins:` section records how the plugins were resolved:
+
+```yaml
+jenkins:
+  core: 2.479.1
+  requested: {ansicolor: null, configuration-as-code: null, ...}   # top-level -> pin or null
+  added: [generic-webhook-trigger, matrix-auth]                     # a project's additions
+  catalog: c1228f...           # sha256 of the plugin-versions.json that resolved it (informational)
+  requires: {git: [git-client, scm-api, ...], ...}                 # the closure's edges
+```
+
+A lock written before this section listed the catalog as a file `jenkins-plugin-versions`;
+`fetch`, `lock verify` and bundles ignore that entry (upstream replaces the document every few
+hours, so its sha256 cannot be downloaded again), and the next `lock update` drops it.
 
 ## Git sources
 
@@ -393,13 +413,17 @@ linux/arm64 and linux/amd64.
 
 **`jenkins`** produces `localhost/mockyard/jenkins:2.479.1-<hash>`.
 - Base: stock `jenkins/jenkins:2.479.1-lts-jdk17` (pinned in `data/jenkins-plugins.yaml`).
-- One layer adds the lock's `jenkins-plugin` files as
+- One layer adds the effective closure's `jenkins-plugin` files as
   `/usr/share/jenkins/ref/plugins/<name>.jpi`, owned 1000:0, mode 0644. The plugins download
-  6 at a time.
-- The recipe takes the lock's list as is; `mockyard lock update` writes it, resolving the
-  dependency closure of the declared top-level plugins (`data/jenkins-plugins.yaml`) from
-  `plugin-versions.json` (versions, URLs and sha256; `get.jenkins.io` has no `.sha256` files).
-  `mockyard lock jenkins-plugins` prints the tree. Details: docs/jenkins.md.
+  6 at a time. The tag's hash covers every plugin's name, version and sha256, so a project
+  that adds plugins gets its own image.
+- The recipe takes the plugin list as is: the packaged lock's for a topology without
+  additions, the topology's lock's otherwise (refused when that lock was resolved for another
+  request: `mockyard lock update -f`). `mockyard lock update` writes it, resolving the
+  dependency closure of the requested top-level plugins from `plugin-versions.json` (versions,
+  URLs and sha256; `get.jenkins.io` has no `.sha256` files), with the default closure fixed
+  for a project's additions. `mockyard lock jenkins-plugins [-f TOPOLOGY]` prints the tree
+  from the lock alone (no network). Details: docs/jenkins.md.
 
 `--load podman|docker` runs `<engine> load -i <archive>`. The archive itself stays in
 `archives/` (it also loads with `ctr images import` or `kind load image-archive`).

@@ -12,6 +12,7 @@ Each topic is the file `<topic>.md` in this folder; with Mockyard installed, `mo
 | [workflows/add-a-mock](workflows/add-a-mock.md) | Use this when asked to "add a mock of `the-service` that `my-app` calls", when tests get a `501` from a mock (`mockyard: mock 'x' has no... |
 | [workflows/troubleshoot](workflows/troubleshoot.md) | Use this when `mockyard doctor` prints `FAIL`, `mockyard up` ends with `error:`, `mockyard status` says `UNHEALTHY`, or tests fail agains... |
 | [workflows/ghes-source-repo](workflows/ghes-source-repo.md) | Use this when the application under test reads a git repository at runtime (templates, pipeline libraries) and expects that repository's... |
+| [workflows/jenkins-project](workflows/jenkins-project.md) | Use this when the project is Jenkins itself, or something Jenkins runs |
 | [workflows/local-image](workflows/local-image.md) | Use this when you build your application's image yourself (`podman build -t ...` from a Dockerfile) and want the environment to run that... |
 | [workflows/run-on-laptop](workflows/run-on-laptop.md) | Use this when you want to debug your application (Python) from your IDE or shell while the environment runs in the clusters |
 | [dev-bridge](dev-bridge.md) | `mockyard dev` runs one Deployment's process on this machine (from a shell, or an IDE under a debugger) while the environment keeps runni... |

@@ -1,167 +1,353 @@
 # Jenkins in the hub
 
-Jenkins stays **real** in Mockyard: Jenkinsfiles and shared libraries are themselves what the
-owner tests. Everything around it is emulated: Jenkins clones from the GHES emulator and calls
-project mocks by their production-like hostnames. The version follows the owner's production
-Jenkins (2.479.1 LTS on Java 17); the plugins are a declared top-level list whose dependency
-closure Mockyard resolves and pins (79 plugins, 72 MiB).
+Jenkins stays **real** in Mockyard: Jenkinsfiles, shared libraries and the controller's own
+configuration are themselves what the owner tests. Everything around it is emulated: Jenkins
+clones from the GHES emulator and calls project mocks by their production-like hostnames. The
+version follows the owner's production Jenkins (2.479.1 LTS on Java 17).
 
-## Turning it on
+A project defines its Jenkins the way it would in production, as code:
 
-Add a `jenkins:` section to the topology (the hub gets the `jenkins` component; listing
-`components: [jenkins]` on the hub works too, with the defaults):
+1. **Plugins**: Mockyard's default set (87 plugins, 79 MiB) plus the project's own additions
+   (`jenkins.plugins`, or the `plugins.txt` it already has), resolved and pinned in the
+   project's lock.
+2. **Configuration as Code** (JCasC): `casc/*.yaml` in the project's Jenkins folder:
+   credentials, global libraries, tools, security, global settings.
+3. **Job DSL**: `jobs/*.groovy` seeds in the same folder: the jobs, folders and multibranch
+   projects. Declared jobs exist from the start, survive `yard.reset()` and Jenkins restarts.
+4. **Tests** run builds through `yard.jenkins`: trigger, answer `input`, read stages, restart
+   from a stage, stop, read consoles and artifacts.
+
+## A project as code
+
+The workflow page is `mockyard docs workflows/jenkins-project`; `examples/jenkins/project/` is
+a complete project (plugins, CasC, seeds, secrets, users, a GHES webhook that builds a job).
+`examples/jenkins/` is the plain variant: jobs and libraries created by the tests.
 
 ```yaml
-schema: 1
-name: jenkins-demo
-clusters:
-  hub: {profile: modern, roles: [hub]}
-images: {source: curl-oci}
-mounts: {mocks: mocks}
-emulators: {config: config}
 jenkins:
-  hostnames: [jenkins.acme.test]   # in-cluster names besides `jenkins` (optional)
-  executors: 2                     # built-in node executors (default 2)
-  heap: 768m                       # JVM -Xmx (default 768m)
-  memory_limit: 2Gi                # container limit (default 2Gi; 1.5Gi was OOM-killed)
-  labels: [jenkins-slave]          # labels of the built-in node (default none; see below)
+  hostnames: [jenkins.acme.test]
+  labels: [jenkins-slave]
+  plugins: [generic-webhook-trigger, {name: matrix-auth, version: 3.2.6}]
+  plugins_file: jenkins/plugins.txt    # name[:version] per line, added too
+  config: jenkins                      # casc/*.yaml, jobs/*.groovy, secrets/<NAME>
+  secrets: ~/.config/acme/jenkins      # optional, outside the repository: secrets/<NAME>
+  env: {GHES_API: "${ghes.api_url}"}   # container environment, ${NAME} in CasC
+  security:                            # optional: Jenkins's own users, matrix permissions
+    users:
+      - {name: alice, admin: true}
+      - {name: release-bot, permissions: [Overall/Read, Job/Read, Job/Build]}
 ```
 
-`examples/jenkins/` is a complete example shaped like the owner's setup: this topology, a GHES
-config, the `inventory` mock, an application repository (`app/`) whose `Jenkinsfile` is two
-lines (`@Library('example') _` and `examplePipeline(service: 'app', greeting: 'hello')`), and
-the shared library `example` (`library/`) whose entrypoint `vars/examplePipeline.groovy` is a
-declarative pipeline: `agent any`, `options { timestamps(); ansiColor('xterm') }`, a string
-parameter, stages that check out, call the mock with `httpRequest` and parse the reply with
-`readJSON`, record a JUnit result, archive artifacts, and `post { always {
-node('jenkins-slave') { ... }; cleanWs() } }` (the topology sets `labels: [jenkins-slave]`). Two more fixtures keep the other styles covered: `app/ci/scripted.Jenkinsfile`
-(scripted: `node`/`stage`/`sh 'curl ...'` and the library step `exampleGreeting`) and
-`app/ci/fail.Jenkinsfile` (fails on purpose). Budget about 3.5 GiB of memory
-for one hub with the emulators and Jenkins (Jenkins itself: about 750 MiB idle, 940 MiB after
-declarative builds, heap about 215 MiB used of 768 MiB), and about 2.2 GB of disk in the VM (1995 and 2236 MiB from `up` to healthy with Jenkins idle, free before minus minimum free; builds were not run for that figure).
+Every key is in docs/topology.md ("Jenkins"). `jenkins.config` defaults to
+`<emulators.config>/jenkins` when that folder exists, so `config/jenkins/casc/*.yaml` and
+`config/jenkins/jobs/*.groovy` next to `config/ghes.yaml` work without the key.
 
-The section is a top-level key, like `emulators:`, because Jenkins has settings of its own and
-is re-applied by every `up` (it is not part of the shape hash: adding or changing it never
-forces a recreation).
+Budget about 3.5 GiB of memory for one hub with the emulators and Jenkins (Jenkins itself:
+about 750 MiB idle, 940 MiB after declarative builds, heap about 215 MiB used of 768 MiB;
+`mockyard doctor` counts 717 MiB for the cluster, 700 for the emulators and the 2 GiB limit
+for Jenkins), and about 2.2 GB of disk in the VM.
+
+The `jenkins:` section is a top-level key, like `emulators:`, because Jenkins has settings of
+its own and is re-applied by every `up` (it is not part of the shape hash: adding or changing
+it never forces a recreation).
+
+## Plugins
+
+### The default set
+
+Declared as top-level plugins in `src/mockyard/fetch/data/jenkins-plugins.yaml`, next to the
+Jenkins `core` (2.479.1) and its base `image`; the profiles' `jenkins.version` must equal
+`core` (the component refuses a mismatch). The declared list is the owner's core list
+(Pipeline: Declarative, Basic Steps, Groovy, Input Step, Credentials Binding, Timestamper,
+AnsiColor, Workspace Cleanup, JUnit, Git, Pipeline: SCM Step, Pipeline Utility Steps, HTTP
+Request, Docker Pipeline, JDK Tool, NodeJS, Hidden Parameter, Pipeline: Shared Groovy
+Libraries), the cheap ones from their broader list (Durable Task, Pipeline: Build Step, Script
+Security, Docker Commons), what Mockyard itself relies on (Pipeline: Job, Nodes and Processes,
+Stage Step, Credentials) and what every CI project needs: **Configuration as Code, Job DSL,
+Lockable Resources (`lock`), Pipeline: Stage View and its REST API (`wfapi`)**.
+
+The packaged lock holds the closure: 87 plugins, 79.1 MiB (it was 79 plugins, 72.5 MiB before
+the last five; they brought `data-tables-api`, `pipeline-graph-analysis` and `prism-api` as
+dependencies). Other plugins that came in as dependencies include `checks-api` (from JUnit;
+inert without a publisher), `config-file-provider`, `token-macro`, `plain-credentials`,
+`ssh-credentials`, `cloudbees-folder`, `matrix-project`, `branch-api` and
+`workflow-multibranch`, and API library plugins (Jackson, jQuery, ECharts, Bootstrap, ...).
+
+Left out on purpose, as per-project choices: the GitHub plugins (`github`,
+`github-branch-source`: the owner's API, not Jenkins, talks to the Checks API),
+`generic-webhook-trigger` and `matrix-auth`; also Blue Ocean, Kubernetes, Email Extension and
+Gradle. Each of the four resolves and loads as a project addition (tested).
+
+### Adding plugins to a project
+
+`jenkins.plugins` entries are `name`, `name:version` or `{name, version}`; `plugins_file` is a
+plugin manager `plugins.txt` (`name[:version]` per line, `#` comments, `latest` meaning
+unpinned). Both may be used; the same plugin with two different versions is an error.
+
+```sh
+mockyard lock update -f mockyard.yaml        # resolves the additions, pins them in mockyard.lock.yaml
+mockyard lock jenkins-plugins -f mockyard.yaml   # the effective closure as a tree (offline)
+mockyard up -f mockyard.yaml
+```
+
+* **Resolution** (`mockyard.fetch.jenkins_plugins`): the effective request is the default list
+  plus the additions. Every plugin of the packaged default closure **keeps its version**
+  unless the project pins it; for every other plugin the newest release whose `requiredCore`
+  is not newer than 2.479.1 and whose dependencies are satisfiable *with those pins*. An
+  unpinned addition therefore adapts to the default set (an older release when the newest
+  needs a newer default plugin); it never moves the default set.
+* **Conflicts**: a project pin of a plugin that is in the default closure replaces the
+  default's pin, if every other plugin's minimum still holds; otherwise `lock update` refuses,
+  naming both sides: `no release of Jenkins plugin docker-commons compatible with Jenkins
+  2.479.1 has satisfiable dependencies: 457.v0f62a_94f11a_3 needs credentials-binding >=
+  687.v619cb_15e923f, the request pins credentials-binding 681.vf91669a_32e45`. A pinned
+  addition that needs a newer default plugin is refused the same way (`... Mockyard's default
+  set pins scm-api 690...`). Remove the pin (or pin a release that fits).
+* **Incompatible with the core**: refused at lock time: `Jenkins plugin gwt 9.0 requires
+  Jenkins 2.600 or newer; the core is 2.479.1`, or `every release of Jenkins plugin x requires
+  a newer core than 2.479.1 (the oldest, 1.0, needs 2.500)`. An unknown name: `Jenkins plugin
+  'x' is not on the update site`.
+* **The lock**: the closure goes into the project's lock (`<topology>.lock.yaml`) as
+  `jenkins-plugin` files with version, URL, sha256 and size, plus a `jenkins:` section with
+  the effective request (`requested`), the project's `added` plugins, every plugin's
+  dependency edges (`requires`) and the sha256 of the catalog document that resolved it.
+* **Stale lock**: `up`, `fetch -f`, `lock verify -f`, `bundle export -f` and the image build
+  refuse a lock whose `requested` no longer matches the topology, or whose default-set
+  versions differ from the packaged ones (after a Mockyard upgrade): `the lock ... does not
+  hold this topology's Jenkins plugins (jenkins.plugins: ...): the requested plugins changed
+  since the lock was written: added gwt`, with the hint to run `mockyard lock update -f`.
+  `mockyard doctor -f` reports the same as its `jenkins plugins` check. Without additions a
+  topology always uses the packaged closure (its lock's plugin entries are rewritten by the
+  next `lock update -f`).
+* **Image**: the Jenkins image is built from the effective closure; its tag hashes the
+  plugin list (name, version, sha256), so another set is another image, and the next `up` or
+  `wire` loads it and rolls the pod.
+* **Offline and bundles**: the plugins are lock files like any other: `fetch -f`, `bundle
+  export -f` and `up --offline` cover them (docs/offline.md).
+
+### The catalog, and why read-only commands need no network
+
+The catalog is the update site's `plugin-versions.json` (every release of every plugin, with
+`requiredCore`, dependencies, URL and sha256; about 25 MB). Upstream replaces it every few
+hours, so a pinned sha256 of it can never be downloaded again: locks written before the
+`jenkins:` section listed it as a file, and `lock update`, `lock jenkins-plugins` and even
+`fetch` failed with `digest mismatch for Jenkins plugin-versions.json` on a machine whose
+cache lacked that exact document (also for topologies without Jenkins). Now:
+
+* `lock update` reads the catalog **only** when the request changed (or with `--refresh`),
+  and only for a topology with Jenkins and additions (`-f`) or for the packaged default list
+  (without `-f`); a current lock is left alone, offline too.
+* When it is needed, the document the lock recorded is used if the cache has it; otherwise
+  the current one is fetched (with the default set pinned, a newer document changes nothing
+  that is already locked). Offline and not cached: `offline: the Jenkins plugin catalog ...
+  is not in the cache`.
+* `lock jenkins-plugins` (and `-f`) prints the tree from the lock alone; `fetch`, `verify`
+  and bundles ignore the old catalog file entry of an older lock.
+* Plugins download six at a time with a progress line each (`jenkins plugins: 58/87
+  configuration-as-code ... (1.0 MB, 4.1s)`), and `up`'s prefetch downloads files six at a
+  time with `prefetch: 12/118 ...` lines and one line per image downloaded.
+
+Changing the **default** set is for Mockyard itself: one line in `jenkins-plugins.yaml`, then
+`mockyard lock update --lock src/mockyard/fetch/data/default.lock.yaml` (uses the cached
+catalog of the last resolution, so existing versions stay; `--refresh` re-resolves everything
+against the current catalog).
+
+## Configuration as Code
+
+The project's Jenkins folder (`jenkins.config`) is mirrored into the environment's share
+folder by `up`, `wire` and `mockyard config push`, and mounted read-only at
+`/mockyard/jenkins` in the Jenkins pod:
+
+| In the folder | Becomes |
+|---|---|
+| `casc/*.yaml` (also nested) | `CASC_JENKINS_CONFIG=/mockyard/jenkins/casc`: applied when Jenkins starts, by the Configuration as Code plugin |
+| `jobs/*.groovy` | Job DSL seeds (next section) |
+| `secrets/<NAME>` | `SECRETS=/mockyard/jenkins/secrets`: each file's content is `${NAME}` in CasC |
+| anything else | readable by seeds (`readFileFromWorkspace('jobs/x.Jenkinsfile')`) and CasC (`${readFile:${MOCKYARD_JENKINS_CONFIG}/x}`) |
+
+**When it is applied.** At every Jenkins start (so a restarted pod is configured again: its
+`JENKINS_HOME` is an emptyDir), again after every `yard.reset()` (after the baseline wiped
+jobs and credentials), and in place, without a restart, when `mockyard wire`, `mockyard up` on
+a running environment or `mockyard config push` finds a changed file (CasC reload, then
+Mockyard's settings, then the seeds). Turning CasC or secrets on or off (the first file in
+`casc/`) changes the pod's environment and rolls it.
+
+**Precedence.** Mockyard's settings script runs after CasC (init.groovy.d) every time, and
+Mockyard owns these keys: the built-in node's **executors** (`jenkins.executors`), its
+**mode** (`NORMAL`, so `agent any` runs there), its **labels** (`jenkins.labels` are added to
+CasC's `labelString`), the **quiet period** (0) and the **root URL** (the first
+`jenkins.hostnames` entry). Everything else is the project's: a CasC file that sets
+`numExecutors: 0` or `mode: EXCLUSIVE` (production controllers do) still gets a usable built-in
+node, and a `location.url` of the production name is replaced by the in-cluster one. Security
+is the project's too unless the topology sets `jenkins.security` (then the topology wins;
+"Security").
+
+**Values and secrets** (no secrets in the topology):
+
+* `${MOCKYARD_*}`: Mockyard's values in the container's environment: `MOCKYARD_GHES_URL`,
+  `MOCKYARD_GHES_API_URL`, `MOCKYARD_GHES_HOSTNAME`, `MOCKYARD_SPINNAKER_URL` (when the
+  emulator runs), `MOCKYARD_CONTROL_URL`, `MOCKYARD_MOCKS_<NAME>_URL` / `_HOST` per project
+  mock, `MOCKYARD_JENKINS_URL`, `MOCKYARD_JENKINS_CONFIG`. No tokens.
+* `jenkins.env`: the project's own variables; values may use the `${...}` variables of
+  `hub_setup` (`${ghes.api_url}`, `${mocks.inventory.url}`, `${jenkins.url}`, ...).
+* `secrets/<NAME>` in the Jenkins folder for test values that may be committed (a GHES user
+  token from `ghes.yaml`, a fake registry password), or `jenkins.secrets: <folder>` for a
+  folder outside the repository (its files are added as `secrets/<NAME>`); `${NAME}` resolves
+  to the file's content, `${readFile:${SECRETS}/app.pem}` reads a key file.
+* A GHES credential: the emulator's users and their tokens are test data in `ghes.yaml`; put
+  the token in `secrets/` and use a `usernamePassword` credential (Jenkins's git answers the
+  emulator's 401 challenge with it; the emulator records the identity per request). An App's
+  installation token expires after an hour, so tests mint one when they need it
+  (`yard.github` minting) and store it with `yard.jenkins.create_credential`. The `gitHubApp`
+  credential type (JWT minting by Jenkins) needs `github-branch-source` as a project plugin
+  and the App's private key in `secrets/`.
+
+**Errors surface.** A CasC error stops Jenkins from starting; `up` (and `status`) read the
+Jenkins log and fail at once with the JCasC message instead of waiting out the rollout:
+`Jenkins did not start: Configuration as Code failed:
+io.jenkins.plugins.casc.UnknownAttributesException: credentials: Invalid configuration
+elements for type: ... : gitHubApp.`, with the hint that an unknown key usually means its
+plugin is missing. A reload by `wire` that fails raises `Jenkins: re-applying the
+configuration failed: <JCasC message>` and leaves the previous configuration in place. A
+hint naming the plugin is added for keys whose plugin is not in the set (`gitHubApp`,
+`projectMatrix`, `genericTrigger`, `sshHostKeyVerificationStrategy`, ...). Leave
+`jobs:` out of the CasC files: Mockyard runs `jobs/*.groovy` itself (a `jobs: - file:` with a
+production path fails as a missing file).
+
+## Job DSL
+
+Every `jobs/*.groovy` (sorted by name) is run by Mockyard's settings script with the Job DSL
+plugin, at every start, after every reset and on `wire` after a change: declared jobs,
+folders and multibranch projects exist before the first test, come back after `yard.reset()`
+(with no builds: the reset wipes every job, then re-runs the seeds), and survive a Jenkins
+restart. Jobs a test creates through `yard.jenkins` are removed at the end of the test; jobs
+created any other way are removed by the next reset.
+
+* Environment variables are script variables (`remote("${MOCKYARD_GHES_URL}/acme/app.git")`);
+  the seed's workspace is the Jenkins folder (`readFileFromWorkspace('jobs/x.Jenkinsfile')`).
+* **Script security**: seeds are trusted (no sandbox, no script approval), like CasC itself:
+  they are the project's own files, run as the system. The pipelines they define run as
+  usual: inline `cps { sandbox(true) }` scripts and Pipelines from SCM in the Groovy sandbox,
+  global libraries trusted. `security.globalJobDslSecurityConfiguration` only affects seed
+  *jobs*, which Mockyard does not use.
+* A failing seed does not stop the others: `up` fails with `Jenkins Job DSL seed(s) failed:
+  jobs/x.groovy: javaposse.jobdsl.dsl.DslException: ...` and `status` shows it in the
+  `jenkins config` check (`$JENKINS_HOME/mockyard-status.json` holds every seed's jobs or
+  error).
+* **Multibranch** with the plain Git branch source works against the GHES emulator
+  (`multibranchPipelineJob { branchSources { git { remote(...) } } }`): a scan (`POST
+  /job/<name>/build`) creates one job per branch with a Jenkinsfile, `BRANCH_NAME` set.
+  Pull-request discovery needs `github-branch-source` and PR refs (`refs/pull/N/head`) in the
+  emulator, which it does not have yet; nothing here is in the way of adding them.
+
+## Security
+
+Unsecured by default (no authentication; anonymous can do everything; CSRF protection stays
+on). Two ways to secure it:
+
+* **`jenkins.security` in the topology**: Jenkins's own user database with the listed users
+  (password from the topology, else generated per environment) and an API token each, and an
+  authorization strategy Mockyard sets: with `matrix-auth` in the plugin set a project matrix
+  (`admin: true` -> Overall/Administer, `permissions: [Group/Name, ...]` as listed,
+  `anonymous_read` -> Overall/Read for anonymous), without it "logged-in users can do
+  anything" (`permissions` then refused). This wins over the project's CasC.
+* **The project's CasC** (`securityRealm`, `authorizationStrategy`): applied as written.
+  Mockyard adds its own user to Jenkins's user database and, for a matrix strategy, grants it
+  Overall/Administer. A CasC strategy without a realm gets Jenkins's own user database (a
+  warning in `status`: nobody could log in otherwise). Another realm (LDAP, SAML) or strategy
+  (role-based): Mockyard cannot add its user, says so in `status`, and the facade cannot work.
+
+Mockyard's own admin user is `mockyard`, with a fixed API token generated per environment
+(`.mockyard/<env>/jenkins-auth.json`, mode 0600, with the users' passwords and tokens). The
+facade, the health checks (inside the pod, the token never on a command line) and `wire`
+authenticate as it; unsecured, the header is ignored. Tests read users with
+`yard.jenkins.user("alice")` (`password`, `token`) and act as one with
+`yard.jenkins.as_user("alice")`; `hub_setup` gets `${jenkins.users.<name>.token}` and
+`.password` for an application under test that calls Jenkins.
+
+**Crumbs** (verified live): a request authenticated with an **API token** needs no crumb; a
+**password** (or session) request does: without one Jenkins answers 403 `No valid crumb was
+included in the request`. `JenkinsClient` always fetches one (bound to its session cookie) and
+retries once with a fresh one on that 403. Anonymous requests to a secured Jenkins get 403 (or
+a 302 to `/login` for pages). The probes use `/whoAmI/api/json`, which answers whatever the
+security.
+
+Not covered: groups (Jenkins's own database has none, so `input submitter 'release-managers'`
+matches a *user* of that name only), LDAP/SAML/OIDC realms, folder-level credentials stores.
 
 ## How it is deployed
 
 | What | How |
 |---|---|
-| Image | `localhost/mockyard/jenkins:2.479.1-<hash>` (343 MiB compressed), built by the fetch recipe `jenkins` (docs/fetch.md) for the node's platform: stock `jenkins/jenkins:2.479.1-lts-jdk17` (pinned digest; the 2.479 line runs on Java 17 or 21, and its plain `2.479.1-lts` tag is the jdk17 image) plus one layer with the lock's `jenkins-plugin` files in `/usr/share/jenkins/ref/plugins`. No container build. |
-| Loading | Built into the fetch cache under its tag; the registry proxy serves it to the hub's node only, which pulls it when the Jenkins pod first starts (343 MiB compressed, the largest image Mockyard runs: the rollout wait allows 600 s; the Jenkins component took 18.7 s and 19.1 s in `up` with the image in the host cache, the pull through the proxy and the pod's start included; `up` in total 64.5 s and 72.5 s on 2026-11-14). Any other image the pod asked for would be refused and reported by the `images` status check. |
-| Workload | Deployment `mockyard-jenkins/jenkins` (Recreate, one replica), `JENKINS_HOME` on an emptyDir: every pod start is a fresh Jenkins. Memory request 1 GiB, limit 2 GiB. |
+| Image | `localhost/mockyard/jenkins:2.479.1-<hash>` (about 345 MiB compressed), built by the fetch recipe `jenkins` (docs/fetch.md) for the node's platform: stock `jenkins/jenkins:2.479.1-lts-jdk17` (pinned digest) plus one layer with the effective closure's `jenkins-plugin` files in `/usr/share/jenkins/ref/plugins`. No container build. |
+| Loading | Built into the fetch cache under its tag; the registry proxy serves it to the hub's node only, which pulls it when the Jenkins pod first starts (the rollout wait allows 600 s). |
+| Workload | Deployment `mockyard-jenkins/jenkins` (Recreate, one replica), `JENKINS_HOME` on an emptyDir: every pod start is a fresh Jenkins, configured from code. Memory request 1 GiB, limit 2 GiB. |
 | JVM | `-Djenkins.install.runSetupWizard=false -Dhudson.model.UpdateCenter.never=true -Dhudson.model.DownloadService$Downloadable.defaultInterval=<max>` (no update-center or tool metadata downloads), `-Dsun.net.inetaddr.ttl=10 -Dsun.net.inetaddr.negative.ttl=0`, `-Xss512k -Xms256m -Xmx768m`. |
-| Security | No authentication, unsecured authorization (test environment only; never expose it). CSRF protection stays on: the client handles crumbs. |
-| Init | `init.groovy.d/mockyard.groovy` (ConfigMap `jenkins-init`): executors, quiet period 0, the root URL `http://<first production-like name>/`. A change rolls the pod (template annotation). |
-| Names | Service `mockyard-jenkins/jenkins` on port 80 and 8080; CoreDNS aliases `jenkins` and every `hostnames` entry in the hub (same machinery as the emulator names). The namespace is not called `jenkins`: a namespace of that name would make the bare name `jenkins` answer NODATA in other namespaces (search expansion `jenkins.svc.cluster.local`). |
-| DNS before start | Jenkins is installed after the emulators (component order), and an init container in its pod waits until every emulator hostname (GHES and its enterprise hostname, every mock hostname) resolves three times in a row. A JVM caches failed lookups, so it must never start before these names exist. |
-| Readiness | Startup and readiness probes on `GET /api/json` (503 while Jenkins is loading). `up` then waits until every pinned plugin is installed and active. |
+| Project folder | hostPath `share/jenkins` at `/mockyard/jenkins` (read-only): `casc/`, `jobs/`, `secrets/`. |
+| Init | `init.groovy.d/mockyard.groovy` (ConfigMap `jenkins-init`), after CasC on every start and after every reset: Mockyard's settings, security and its admin user, the seeds; status in `$JENKINS_HOME/mockyard-status.json`. Secret `jenkins-mockyard` (`/run/mockyard`): the admin token and the `jenkins.security` users. A change to either rolls the pod. |
+| Names | Service `mockyard-jenkins/jenkins` on port 80 and 8080; CoreDNS aliases `jenkins` and every `hostnames` entry in the hub. The namespace is not called `jenkins`: a namespace of that name would make the bare name `jenkins` answer NODATA in other namespaces. |
+| DNS before start | An init container waits until every emulator hostname (GHES and its enterprise hostname, every mock hostname) resolves three times in a row: a JVM caches failed lookups. |
+| Readiness | Startup and readiness probes on `GET /whoAmI/api/json` (503 while Jenkins is loading, answered whatever the security). `up` then waits until every plugin of the effective set is installed and active, the labels are there and the seeds ran. |
 
-`mockyard status` adds two checks: `jenkins` (answers through the API server's Service proxy,
-executors, URL) and `jenkins plugins` (`<n> plugin(s) active, 0 failed (79 pinned)`). The
-plugins check is an **error** (status fails, `up` fails) when a pinned plugin failed to load
-(inactive), is missing, or any installed plugin has a required dependency that is not installed
-and active (`git needs git-client`). The hub's probe checks also connect to
-`jenkins:80` and each Jenkins hostname.
+`mockyard status` adds three checks: `jenkins` (answers, executors, URL, labels),
+`jenkins plugins` (`89 plugin(s) active, 0 failed (89 pinned, 2 added by the project:
+generic-webhook-trigger, matrix-auth)`; an **error** when a plugin of the effective set
+failed to load, is missing, or lacks a required dependency) and, with a Jenkins folder or
+security, `jenkins config` (`Configuration as Code applied, 1/1 Job DSL seed(s) ok (4
+job(s)), security: matrix`, warnings, and an error for a failed seed). When Jenkins does not
+answer because CasC failed, `jenkins` says so with the JCasC message. When security is on,
+the checks run inside the pod as Mockyard's admin user.
 
 From the host, the yard cluster backend opens a second supervised port-forward to
 `deployment/jenkins` (local port 8080 when free). By hand:
 `mockyard kubectl hub -- -n mockyard-jenkins port-forward deploy/jenkins 8080` and open
-`http://127.0.0.1:8080/`.
-
-## The plugin set and how to change it
-
-The set is **declared** as top-level plugins in `src/mockyard/fetch/data/jenkins-plugins.yaml`,
-next to the Jenkins `core` (2.479.1) and its base `image`; the profiles' `jenkins.version`
-must equal `core` (the component refuses a mismatch). The declared list is the owner's core
-list (Pipeline: Declarative, Basic Steps, Groovy, Input Step, Credentials Binding, Timestamper,
-AnsiColor, Workspace Cleanup, JUnit, Git, Pipeline: SCM Step, Pipeline Utility Steps, HTTP
-Request, Docker Pipeline, JDK Tool, NodeJS, Hidden Parameter, Pipeline: Shared Groovy
-Libraries), the cheap ones from their broader list (Durable Task, Pipeline: Build Step, Script
-Security, Docker Commons) and what Mockyard itself relies on (Pipeline: Job, Nodes and
-Processes, Stage Step, Credentials). Left out on purpose: the GitHub plugins (the owner's API,
-not Jenkins, talks to the Checks API), Blue Ocean, Kubernetes, Email Extension and Gradle;
-none of them is a required dependency of the declared list.
-
-`mockyard lock update` **resolves** the closure (`mockyard.fetch.jenkins_plugins`):
-
-* The catalog is the update site's `plugin-versions.json` (every release of every plugin with
-  `requiredCore`, dependencies, URL and sha256), fetched through the project's `Fetcher`. Its
-  sha256 is recorded in the lock as file `jenkins-plugin-versions`, so later `lock update`s
-  re-resolve from the same cached document (deterministic, offline-capable); `lock update
-  --refresh` fetches the current one. (The per-core update centres, `dynamic-stable-<core>`,
-  no longer exist for 2.479.1: the update site redirects that core to a newer line.)
-* For each plugin: the newest release whose `requiredCore` is not newer than the core and whose
-  required dependencies can be satisfied; then the same for every required dependency.
-  Optional dependencies are followed only when the plugin is in the closure anyway, and their
-  minimum version is then checked too. A plugin with no compatible release, a pin that needs a
-  newer core, or an unsatisfiable minimum fails with a message naming the plugin and versions.
-* Every resolved plugin is downloaded (sha256 verified) and written to the lock as a
-  `purpose: jenkins-plugin` file with version, URL, sha256 and size, replacing the previous
-  set; the Jenkins base image entry is replaced too. The image recipe builds from the lock only.
-
-Adding a plugin is one line in `jenkins-plugins.yaml` (`- name`, or `- name: version` to pin
-a release) and `mockyard lock update`. A new set gives a new image tag (the tag hashes the
-plugin list), so the next `up` loads it and rolls the pod. Review the result with
-
-```sh
-mockyard lock jenkins-plugins            # tree per top-level plugin, versions, sizes, total
-mockyard lock jenkins-plugins --json     # plus required_by for every plugin
-```
-
-The packaged lock (`src/mockyard/fetch/data/default.lock.yaml`) holds 79 plugins, 72.4 MiB.
-Plugins that came in as dependencies include `checks-api` (from JUnit; inert without a
-publisher), `config-file-provider` and `token-macro` (from NodeJS and Git), `matrix-project`
-and `resource-disposer` (from Workspace Cleanup), `authentication-tokens` (Docker), and API
-library plugins (Jackson, jQuery, ECharts, Bootstrap, ...). Nothing heavy came in.
+`http://127.0.0.1:8080/` (log in as `mockyard` with the token from
+`.mockyard/<env>/jenkins-auth.json` when secured).
 
 What the set means for Jenkinsfiles:
 
-* Declarative (`pipeline { agent any ... }`) and scripted pipelines both work, including the
-  owner's shape: a library entrypoint that is a declarative pipeline, with a `node` call inside
-  `post`. Declarative validates `node` strictly: a bare `node { ... }` fails to compile with
-  `Missing required parameter: "label"` (verified live; scripted Jenkinsfiles accept the bare
-  form), so give a label: `node('') { ... }` means any node, a named label needs `labels`.
-* Steps include `httpRequest`, `readJSON`/`writeJSON`/`readYaml`/`findFiles`/`zip`, `junit`,
-  `timestamps()`/`ansiColor()` (as `options` or wrappers), `cleanWs`, `input`,
-  `withCredentials`, `build`, `nodejs`/`tool` (tool installations still need configuring),
-  `docker.*` (Docker Pipeline is installed, but there is no Docker daemon: see Limits), plus
-  the basic steps (`sh`, `echo`, `dir`, `stash`, `retry`, `timeout`, `archiveArtifacts`, ...).
-* Builds run on the built-in node (no agents; `agent any` uses it); `executors` bounds
-  concurrency, and a `node { }` inside `post` needs a second free executor (default 2).
-* Pipelines from SCM run in the Groovy sandbox; global shared libraries are trusted.
+* Declarative (`pipeline { agent any ... }`) and scripted pipelines both work, including a
+  library entrypoint that is a declarative pipeline with a `node` call inside `post`.
+  Declarative validates `node` strictly: a bare `node { ... }` fails to compile with
+  `Missing required parameter: "label"`; give a label: `node('') { ... }` means any node.
+* Steps include `lock` (options and step), `input`, `httpRequest`,
+  `readJSON`/`writeJSON`/`readYaml`/`findFiles`/`zip`, `junit`, `timestamps()`/`ansiColor()`,
+  `cleanWs`, `withCredentials` (username/password, string, file, SSH key), `build`,
+  `nodejs`/`tool` (tool installations still need configuring, e.g. in CasC), `docker.*` (no
+  Docker daemon: see Limits), plus the basic steps.
+* Builds run on the built-in node; `executors` bounds concurrency, and a `node { }` inside
+  `post` needs a second free executor (default 2).
 
-**Node labels.** The harness has one node, the built-in one, so a `node('<label>')` step or an
-`agent { label '<label>' }` waits for a node with that label forever. `jenkins.labels` in the
-topology gives the built-in node labels, so those calls run there. The owner's library, for
-example, falls back to `node('jenkins-slave') { ... }` when the pipeline's original agent is
-offline:
-
-```yaml
-jenkins:
-  labels: [jenkins-slave]
-```
-
-The labels are set by the `init.groovy.d` script on every Jenkins start (so they survive a
-Jenkins restart within the environment; changing them rolls the pod). `status` lists the
-built-in node's labels in the `jenkins` check and fails when a configured one is missing; `up`
-waits for them. A build stuck on a label no node has is reported as `JenkinsBuildStuck` by
-`run()` and `wait_for_build()` when they time out, naming the label and this setting, instead
-of a bare timeout. They read it from the queue: a waiting `node` step is a queue item `part of
-<job> #<n>` whose reason says "‘Jenkins’ doesn’t have label ‘x’" at once, while the console
-shows only `[Pipeline] node` for minutes (Jenkins 2.479.1; "There are no nodes with the label
-‘x’" in the console or queue is recognised too).
+**Node labels.** The built-in node is the only node, so a `node('<label>')` step or an
+`agent { label '<label>' }` waits forever for a label it does not have. `jenkins.labels`
+gives it labels (added to whatever CasC sets). `status` fails when a configured one is
+missing. A build stuck on a label no node has is reported as `JenkinsBuildStuck` by `run()`
+and `wait_for_build()` when they time out, naming the label and this setting (read from the
+queue: a waiting `node` step is a queue item `part of <job> #<n>` whose reason says
+"‘Jenkins’ doesn’t have label ‘x’").
 
 **Guard against silent no-ops.** A step or syntax whose plugin is missing must never pass
-unnoticed. With 2.426.1 and no Pipeline: Declarative, `pipeline { }` resolved to an unrelated
-symbol and the build ended `SUCCESS` with an empty log. Now: the status/`up` plugin check above
-fails on plugins that did not load or lack dependencies, and the facade's `run()` and
-`wait_for_build()` inspect the console (`mockyard.jenkins.diagnose`): a `No such DSL method`,
-`Invalid option type`, `No signature of method: WorkflowScript.x()` error, or a SUCCESS build
-that ran no step at all, raises `JenkinsBuildSuspicious` (even when the result is the expected
-one) or adds the hint to `JenkinsBuildFailed`, naming the plugin that usually provides the step
-(`httpRequest` -> `http_request`). Pass `check_console=False` to accept such a build.
+unnoticed: the status/`up` plugin check fails on plugins that did not load or lack
+dependencies, and the facade's `run()` and `wait_for_build()` inspect the console
+(`mockyard.jenkins.diagnose`): a `No such DSL method`, `Invalid option type`, `No signature of
+method: WorkflowScript.x()` error, or a SUCCESS build that ran no step at all, raises
+`JenkinsBuildSuspicious` (even when the result is the expected one) or adds the hint to
+`JenkinsBuildFailed`, naming the plugin that usually provides the step. Pass
+`check_console=False` to accept such a build.
+
+## Webhooks into Jenkins
+
+The GHES emulator delivers App webhooks (docs/ghes.md) to any in-cluster URL, Jenkins's
+included. Which endpoint receives them depends on the plugins the project adds:
+
+| Endpoint | Plugin | Status |
+|---|---|---|
+| `/generic-webhook-trigger/invoke?token=<t>` | `generic-webhook-trigger` (project addition) | works end to end (live test): an App `push` webhook builds the job whose `genericTrigger` has that token, with the payload's variables (`$.ref`, `$.repository.full_name`); anonymous access is fine (the token selects the job) |
+| `/github-webhook/` | `github` (project addition) | would receive `push`; not verified (needs the GitHub plugin's server configuration in CasC) |
+| `/git/notifyCommit?url=<clone url>` | `git` (default) | answers 401 without the git plugin's access token (`?token=`, set in CasC / Manage Jenkins); not set up by Mockyard |
+
+A filter on PR labels (a GHES `pull_request` event with `labels`) cannot match yet: the
+emulator has no labels.
 
 ## The client: `mockyard.jenkins`
 
@@ -169,78 +355,87 @@ one) or adds the hint to `JenkinsBuildFailed`, naming the plugin that usually pr
 
 | Area | Methods |
 |---|---|
-| Health | `info()`, `version()`, `plugins()`, `failed_plugins()` |
-| Jobs | `jobs(recursive=True)` -> `JobSummary(name, full_name, url, cls, kind)`, `job(name)`, `exists`, `create_job(name, xml, update=True)` (in its folder for `folder/name`; updates an existing job), `update_job`, `delete_job`, `config_xml`, `inspect(name)` -> `JobConfig`, `create_branch_job(name, BranchJob)` |
-| Builds | `trigger(job, parameters=None)` -> queue id (a parameterized job without values uses its defaults; unknown parameters are refused), `wait_queue(id)` -> build number (raises `QueueItemCancelled`, `JenkinsTimeout`), `build(job, n)` -> `BuildInfo` (result, building, duration, parameters, causes, artifacts, Git revisions and remote URLs), `wait_build`, `build_numbers`, `latest_build_number`, `console`, `artifact(job, n, path)`, `stop_build`, `cancel_queue_item` |
-| Libraries | `configure_library(name, url, default_version="main", implicit=False, allow_version_override=True, include_in_changesets=False, credentials_id=None)` -> `Library`, `libraries()`, `remove_library`, `remove_all_libraries` |
-| Credentials | `create_username_password(id, username, password)` (global, system store), `credentials()`, `remove_credentials(ids or None)` |
-| Baseline | `baseline()`: cancel the queue, abort running builds, delete every top-level item, remove every global library and system credential, without a restart |
-| Scripts | `script(groovy)`, `run_script(text)` for `mockyard.jenkins.scripts` scripts |
+| Health | `info()`, `version()`, `plugins()`, `failed_plugins()`, `whoami()` |
+| Jobs | `jobs(recursive=True)` -> `JobSummary(name, full_name, url, cls, kind)`, `job(name)`, `exists`, `create_job(name, xml, update=True)`, `update_job`, `delete_job`, `config_xml`, `inspect(name)` -> `JobConfig`, `create_branch_job(name, BranchJob)` |
+| Builds | `trigger(job, parameters=None)` -> queue id (booleans sent as `true`/`false`), `wait_queue(id)` -> build number, `build(job, n)` -> `BuildInfo`, `wait_build`, `build_numbers`, `builds_since(job, ms)`, `latest_build_number`, `console`, `artifact(job, n, path)`, `test_report`, `stop_build`, `cancel_queue_item`, `queue()` |
+| Input | `pending_inputs(job, n)` -> `PendingInput(id, message, proceed_text, parameters)`, `proceed_input(job, n, input_id=None, parameters=None)`, `abort_input(job, n, input_id=None)` |
+| Stages | `stages(job, n)` -> `Stage(name, status, duration_ms, start_ms, tag, error, skipped)` (`wfapi/describe` plus declarative's `STAGE_STATUS` tags), `restart_from_stage(job, n, stage)` -> queue id |
+| Libraries | `configure_library(...)` -> `Library`, `libraries()`, `remove_library`, `remove_all_libraries` |
+| Credentials | `create_username_password`, `create_secret_text`, `create_secret_file`, `create_ssh_key` (global, system store; create or update), `credentials()`, `remove_credentials(ids or None)` |
+| Settings | `set_executors(n)`, `set_global_env({name: value or None})`, `reapply()` (CasC, Mockyard's settings, seeds again) |
+| Baseline | `baseline()`: cancel the queue, abort running builds, delete every top-level item, remove every global library, system credential and global env var, without a restart |
+| Scripts | `script(groovy, check=True)` (raises `ScriptError` on a Groovy/Java stack trace: the script console answers 200 either way), `run_script(text)` for `mockyard.jenkins.scripts` scripts |
 
 Job builders and readers (`mockyard.jenkins.jobs`): `BranchJob(repository_url, branch,
 script_path="Jenkinsfile", credentials_id=None, parameters={}, lightweight=True).to_xml()` is a
 Pipeline job, "Pipeline script from SCM" with the Git SCM on one URL and branch spec
-`*/<branch>`; `inline_pipeline_xml(script)`; `parse_job_config(xml)` -> `JobConfig(kind,
-definition, repository_urls, branches, branch_specs, script_path, credentials_ids, parameters,
-lightweight, disabled)`, which also reads freestyle and multibranch configs.
+`*/<branch>`. **Parameters are typed**: a `str` default is a string parameter, `bool` a
+boolean, a list a choice (the first is the default), `Param.password(...)`,
+`Param.text(...)`, `Param.string(...)` explicitly. `inline_pipeline_xml(script)`;
+`parse_job_config(xml)` -> `JobConfig(kind, definition, repository_urls, branches,
+branch_specs, script_path, credentials_ids, parameters, parameter_types, lightweight,
+disabled)`, which also reads freestyle and multibranch configs.
 
 Details that matter: nested job names are quoted per segment (`team/my job` ->
-`/job/team/job/my%20job`); the CSRF crumb is fetched once (it is bound to the session cookie the
-client keeps) and refreshed once when Jenkins rejects it; a Jenkins without a crumb issuer
-(404) is used without one. Libraries and credentials have no REST API in this plugin set, so
-they go through the script console: each script receives its arguments as base64-encoded JSON
-(never interpolated into Groovy) and prints one `MOCKYARD-RESULT <json>` line; anything else
-(a Groovy stack trace) raises `ScriptError`.
+`/job/team/job/my%20job`); the CSRF crumb is fetched once and refreshed once when Jenkins
+rejects it. Libraries, credentials, settings and restarts go through the script console: each
+script receives its arguments as base64-encoded JSON (never interpolated into Groovy) and
+prints one `MOCKYARD-RESULT <json>` line; anything else raises `ScriptError`.
 
 ## The facade: `yard.jenkins`
 
 Cluster backend only; elsewhere `yard.jenkins` raises `JenkinsUnavailable` (a
-`NotYetAvailable`) naming what is missing.
+`NotYetAvailable`) naming what is missing. It authenticates as Mockyard's admin user.
 
 ```python
-def test_release_branch_builds(yard):
-    gh, jk = yard.github, yard.jenkins
-    gh.create_repo("acme/jenkins-library", "examples/jenkins/library")
-    gh.create_repo("acme/app", "examples/jenkins/app")
-    gh.create_branch("acme/app", "release")
-    jk.configure_library("example", "acme/jenkins-library")
-    job = jk.create_branch_job("acme/app", "release", parameters={"GREETING": "hello"})
-    build = jk.run(job, parameters={"GREETING": "hi"})   # the declarative library pipeline
-    assert "EXAMPLE_LIBRARY says hi" in build.console
-    assert b"branch=origin/release" in build.artifact("build-info.txt")
-    assert build.test_report()["passCount"] == 2
-    [call] = yard.mocks.service("inventory").requests(method="GET", path="/items")
+def test_release(yard):
+    jk = yard.jenkins
+    build = jk.start("project/release", {"DRY_RUN": False, "BUMP": "minor"})   # a seeded job
+    build.wait_for_input()                                  # the input step is waiting
+    jk.as_user("alice").proceed_input(build.job, build.number, "Deploy", {"TICKET": "CHG-1"})
+    done = build.wait()                                     # asserts SUCCESS
+    assert [s.status for s in done.stages()] == ["SUCCESS"] * 4
+    assert "Lock acquired on" in done.console
 ```
 
 | Method | What |
 |---|---|
-| `run(job, parameters=None, timeout=300, expected_result="SUCCESS", check_console=True)` | trigger, resolve the queue item, wait, report; a different result raises `JenkinsBuildFailed` (an `AssertionError`) with the console tail; `expected_result=None` checks nothing; a missing step or a build that ran nothing raises `JenkinsBuildSuspicious` (see the guard above); a timeout while waiting for a label no node has raises `JenkinsBuildStuck` (see Node labels) |
+| `run(job, parameters=None, timeout=300, expected_result="SUCCESS", check_console=True)` | trigger, wait, report; a different result raises `JenkinsBuildFailed` (an `AssertionError`) with the failed stage (`.stage`, also in the message), the error lines and the console tail; `expected_result=None` checks nothing; `JenkinsBuildSuspicious` and `JenkinsBuildStuck` as above |
+| `start(job, parameters=None)` -> `JenkinsBuild` | trigger and return once it has a number, without waiting (to answer its input, stop it, watch it) |
 | `wait_for_build(job, after=None, timeout=300, expected_result="SUCCESS")` | the first build numbered above `after` (builds started by someone else: the application under test, a webhook); with `after=None` the latest |
-| `latest_build_number(job)`, `build(job, n)` | baseline for `after=`; an existing build |
-| `create_branch_job(repo, branch, name=None, script_path="Jenkinsfile", parameters=None, credentials_id=None, lightweight=True)` | returns the job name (default `<repo name>-<branch>`); `repo` is `owner/name` (the GHES emulator's in-cluster clone URL, `http://ghes.acme.test/acme/app.git`) or a URL |
-| `create_job(name, xml)`, `delete_job(name)` | any config XML |
-| `list_jobs()`, `jobs()`, `wait_for_job(name)` | full names; summaries; until it exists |
-| `inspect_job(name)`, `assert_job(name, repository_url=, branch=, script_path=)` | read back the stored config |
-| `configure_library(name, repo, default_version="main", implicit=False, credentials_id=None)`, `list_libraries()`, `remove_library(name)` | global shared libraries |
-| `create_credential(id, username, password)` | username/password for private repositories (e.g. a GHES user and token) |
+| `latest_build_number(job)`, `build(job, n)`, `build_for(job, n)` | baseline for `after=`; an existing build (waited for); a handle without waiting |
+| `create_branch_job(repo, branch, name=None, script_path="Jenkinsfile", parameters=None, credentials_id=None, lightweight=True)` | returns the job name (default `<repo name>-<branch>`); typed `parameters`; `repo` is `owner/name` (the GHES emulator's clone URL) or a URL |
+| `create_job(name, xml)`, `delete_job(name)`, `list_jobs()`, `jobs()`, `wait_for_job(name)`, `inspect_job(name)`, `assert_job(...)` | jobs |
+| `configure_library(...)`, `list_libraries()`, `remove_library(name)` | global shared libraries |
+| `create_credential(id, username, password)`, `create_secret_text(id, secret)`, `create_secret_file(id, file_name, content)`, `create_ssh_key(id, username, private_key, passphrase=None)`, `delete_credential(id)`, `credentials()` | global credentials (removed at the end of the test) |
+| `set_env(**values)` | global environment variables (`None` removes one; cleared at the end of the test and by every reset) |
+| `set_executors(n)` | executors of the built-in node; with 0 a Pipeline build still starts (on a flyweight executor) but its `node` / `agent` waits in the queue as `part of <job> #<n>` (verified live; a freestyle build waits itself); the topology's value comes back on reset |
+| `reapply()` | CasC, Mockyard's settings and the seeds again |
+| `user(name)`, `as_user(name, token=True)`, `anonymous()` | `jenkins.security` users: password and token; a `JenkinsClient` as that user (token, or password with crumbs); one without credentials |
+| `observe()` | every build started since the test began that nothing waited for: added to `builds` and reported (also run at the end of every test and before failure artifacts) |
 | `client`, `url` | the `JenkinsClient`, the port-forward URL |
 
-`JenkinsBuild`: `job`, `number`, `result`, `parameters`, `duration`, `revisions` (Git SHAs),
-`console` (text), `console_tail()`, `artifacts()` (relative paths), `artifact(path)` (bytes),
-`test_report()` (JUnit `passCount`/`failCount`/`skipCount` and suites, or None), `refresh()`,
-`info` (`BuildInfo`).
+`JenkinsBuild`: `job`, `number`, `result`, `parameters`, `duration`, `revisions`, `console`,
+`console_tail()`, `artifacts()`, `artifact(path)`, `test_report()`, `refresh()`, `info`, and
+for a running or finished build `pending_inputs()`, `wait_for_input(input_id=None,
+timeout=120)`, `proceed(parameters=None, input_id=None)`, `abort_input(input_id=None)`,
+`stop()`, `wait(timeout=300, expected_result="SUCCESS")`, `stages()`, `stage(name)`,
+`failed_stage`, `restart_from(stage)` (declarative "Restart from Stage": a new build whose
+earlier stages are `SKIPPED_FOR_RESTART`, stashes and environment kept).
 
-Lifecycle: jobs, libraries and credentials created through the facade are removed when the
-test ends; every reset (before each test, and `yard.reset()`) first brings Jenkins back to its
-baseline (no jobs, libraries or credentials; queue cancelled, running builds aborted) without a
-restart. When a test fails, the console of every build it started or observed is saved under
+Lifecycle: jobs, libraries, credentials and env vars created through the facade are removed
+when the test ends; every reset (before each test, and `yard.reset()`) first brings Jenkins
+back to its baseline (no jobs, libraries, credentials or global env vars; queue cancelled,
+running builds aborted), then re-applies the project's configuration (CasC, Mockyard's
+settings including the executors, the seeds), without a restart. When a test fails, the
+console of every build it started, observed or that started during it is saved under
 `artifacts/mockyard/<test id>/jenkins/<job>/<n>.log` with the other failure artifacts.
 
 ## In the state folder
 
-After each build the facade starts or observes, it reports two entities to control (source
-`jenkins`, events `jenkins.build.completed` and `jenkins.job.updated`), so Jenkins activity is
-in the same journal, timeline and files as GHES and the mocks:
+Builds are reported to control (source `jenkins`, events `jenkins.build.completed` and
+`jenkins.job.updated`), so Jenkins activity is in the same journal, timeline and files as GHES
+and the mocks:
 
 ```
 state/jenkins/jobs/<job>.yaml             kind, repository, branch, script_path, parameters, last_build
@@ -248,31 +443,28 @@ state/jenkins/jobs/<job>/builds/<n>.yaml  result, duration_ms, parameters, cause
                                           remote_urls, artifacts, console_tail (last 40 lines)
 ```
 
-Builds nobody waited for through the facade are not reported (Jenkins is not polled).
+A build is reported when the facade waits for it (`run`, `wait`, `wait_for_build`, `build`)
+and, for every other build that started during the test (`client.trigger`, a webhook, the
+application under test), at the end of the test (`observe`). Jenkins is not polled while the
+test runs, and nothing is reported for a test that never touches `yard.jenkins`. Nested job
+names keep their slashes (`state/jenkins/jobs/project/release/builds/1.yaml`).
 
 ## Limits
 
-* No agents: everything runs on the built-in node. `agent { docker ... }`,
-  `docker.image(...).inside`, `docker.build` fail (Docker Pipeline is installed, but the Jenkins
-  pod has no Docker daemon or CLI); `agent { kubernetes ... }` and `podTemplate` are not
-  available (no Kubernetes plugin). `agent { label 'x' }` and `node('x')` wait forever unless
-  `jenkins.labels` gives the built-in node that label. An agent actually going offline cannot
-  be emulated: with `labels` the fallback branch of a library like the owner's (run on
-  `jenkins-slave` when the original agent is offline) only runs if the library decides to
-  take it, and both the original agent and the fallback are the same built-in node.
-* `tool`/`nodejs`/`jdk` steps need tool installations, which Mockyard does not configure; the
-  image's own Java 17 is on PATH, Node.js is not.
-* No multibranch helper: `workflow-multibranch` is installed and `create_job` with a
-  multibranch config works, but the facade only builds per-branch Pipeline jobs.
-* Credentials: username/password in the system store only (no SSH keys, no folder stores, no
-  secret text helpers); used by the Git SCM and libraries (tested), `withCredentials` should
-  work with them (not tested). The GHES emulator accepts any credentials and Jenkins's git
-  answers its 401 challenge with empty ones, so a private repository also clones without a
-  credential (as the emulator's default user): check the identity in the `ghes.git.request`
-  events (`identity.login`, `identity.matched == "token"`) when that matters.
-* No GitHub integration plugins (no commit statuses or Checks from Jenkins), no Blue Ocean, no
-  email; no webhooks or SCM polling are configured: builds start through the API (or whatever
-  the application under test calls).
+* **No agents and no toolchains**: everything runs on the built-in node, which has Java 17,
+  git and curl only (no Python, Maven, Node, make or Docker). A project agent image or agent
+  pods are a separate decision. `agent { docker ... }`, `docker.image(...).inside` and
+  `docker.build` fail (no Docker daemon); `agent { kubernetes ... }` needs the Kubernetes
+  plugin and agents. Permanent agents a CasC file declares (`nodes:`) are created but stay
+  offline; with an `ssh` launcher the file needs `ssh-slaves` as a project plugin.
+* **No PR builds**: the GHES emulator has no `refs/pull/N/head` refs, forks or labels; PR
+  discovery (`github-branch-source`) would load as a project plugin but has nothing to
+  discover.
+* `tool`/`nodejs`/`jdk` steps need tool installations, which the project configures in CasC;
+  the image's own Java 17 is on PATH, Node.js is not.
+* Credentials: global system store only (no folder stores through the facade; CasC can
+  declare them). The GHES emulator accepts any credentials, so a private repository also
+  clones without one (check the identity in the `ghes.git.request` events).
+* Security: Jenkins's own user database only; no groups, no LDAP/SAML.
 * Jenkins 2.479.1 and these plugin versions may have published security advisories; they are
-  kept for fidelity with production. The instance is unauthenticated: keep it inside the test
-  cluster.
+  kept for fidelity with production. Keep the instance inside the test cluster.

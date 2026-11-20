@@ -125,7 +125,7 @@ emulators:
 | `mounts.mocks` | Consumer folder mounted read-only into the hub node. |
 | `images` | Every image a pod uses: a list (shorthand) or `{source: runtime\|curl-oci, refs: [...]}`; each entry is a string or `{ref, clusters, roles, local}` (see Images and the registry proxy). |
 | `emulators` | The emulator Pod in the hub: `{enabled: true, config: <folder>, expose_to_targets: [...], node_port_base: 30300}` (see Emulators). |
-| `jenkins` | The real Jenkins in the hub: `{enabled: true, hostnames: [...], executors: 2, heap: 768m, memory_limit: 2Gi}` (see Jenkins). |
+| `jenkins` | The real Jenkins in the hub: `{enabled: true, hostnames: [...], executors: 2, heap: 768m, memory_limit: 2Gi, labels: [...], plugins: [...], plugins_file, config, secrets, env, security}` (see Jenkins). |
 | `hub_setup[]` | The application under test, applied in the hub once the emulators are healthy: a manifest path, or `{configmap: {name, namespace, files: {key: path}}}` (see Hub setup). |
 | `spinnaker` | The Spinnaker emulator's Kubernetes accounts: `{accounts: {<account>: <cluster key>}, secret: spinnaker-kubeconfig}` (see Spinnaker accounts); `client_certs: [{user, roles, namespace, secret}]`: Gate x509 client certificates as hub Secrets (docs/spinnaker.md, "Authentication and authorization"). |
 | `app` | The application under test for `yard.app`: `{name, namespace, service, port, health: /healthz, reset: <path>, reset_quiet: 2}` (see The application under test). |
@@ -545,23 +545,40 @@ consecutive lookups and a TCP connection on port 80 from inside each cluster.
 ## Jenkins
 
 `jenkins:` (enabled once the key is present; `components: [jenkins]` on the hub is the same with
-defaults) deploys the real Jenkins 2.479.1 with the pinned plugin set in the hub, namespace
-`mockyard-jenkins` (docs/jenkins.md). Its image is built by the fetch recipe `jenkins` for the node
-platform into the fetch cache, and the hub's node pulls it through the registry proxy. It is
-installed after the emulators, and an init container in its pod waits until every emulator hostname resolves,
-because the JVM caches failed lookups. Service `mockyard-jenkins/jenkins` (port 80 and 8080) gets CoreDNS
-aliases `jenkins` and each `hostnames` entry in the hub; the hub's probe checks connect to them.
-`status` reports `jenkins` and `jenkins plugins` (active and failed counts). Like the emulators,
-Jenkins is re-applied by every `up` and is not part of the shape hash.
+defaults) deploys the real Jenkins 2.479.1 in the hub, namespace `mockyard-jenkins`
+(docs/jenkins.md; the workflow: `mockyard docs workflows/jenkins-project`). Its image is built by
+the fetch recipe `jenkins` for the node platform from the effective plugin set (Mockyard's
+default set plus `plugins` / `plugins_file`, pinned in the topology's lock) into the fetch cache,
+and the hub's node pulls it through the registry proxy. It is installed after the emulators, and
+an init container in its pod waits until every emulator hostname resolves, because the JVM
+caches failed lookups. Service `mockyard-jenkins/jenkins` (port 80 and 8080) gets CoreDNS aliases
+`jenkins` and each `hostnames` entry in the hub; the hub's probe checks connect to them.
+`status` reports `jenkins`, `jenkins plugins` (active and failed counts, the project's
+additions) and, with a Jenkins folder or security, `jenkins config` (CasC, seeds, security).
+Like the emulators, Jenkins is re-applied by every `up` and is not part of the shape hash.
 
 | Key | Default | Meaning |
 |---|---|---|
 | `enabled` | `true` | |
 | `hostnames` | `[]` | production-like in-cluster names besides `jenkins`; the first is Jenkins's root URL |
-| `executors` | `2` | executors of the built-in node |
+| `executors` | `2` | executors of the built-in node (wins over CasC; tests change it with `yard.jenkins.set_executors`, reset restores it) |
 | `heap` | `768m` | JVM `-Xmx` |
 | `memory_limit` | `2Gi` | container memory limit (1.5Gi was OOM-killed) |
-| `labels` | `[]` | labels of the built-in node, so `node('x')` / `agent { label 'x' }` run there (docs/jenkins.md, Node labels) |
+| `labels` | `[]` | labels of the built-in node, so `node('x')` / `agent { label 'x' }` run there (added to CasC's `labelString`; docs/jenkins.md, Node labels) |
+| `plugins` | `[]` | plugins added to Mockyard's default set: `name`, `name:version` or `{name, version}`; resolved by `mockyard lock update -f` into the topology's lock (docs/jenkins.md, Plugins) |
+| `plugins_file` | none | a plugin manager `plugins.txt` (`name[:version]` per line), added too |
+| `config` | `<emulators.config>/jenkins` if it exists | the project's Jenkins folder: `casc/*.yaml` (Configuration as Code), `jobs/*.groovy` (Job DSL seeds), `secrets/<NAME>` (`${NAME}` in CasC); applied at start, after every reset, and by `wire` / `config push` when a file changed |
+| `secrets` | `<config>/secrets` if it exists | a folder of secret files outside the repository (each file is `${NAME}` in CasC) |
+| `env` | `{}` | container environment variables (`${NAME}` in CasC); values may use the `hub_setup` variables; `MOCKYARD_*` names and Jenkins's own are reserved |
+| `security` | none | `{users: [{name, password, admin, permissions}], anonymous_read}`: Jenkins's own user database, matrix authorization with `matrix-auth` (else logged-in users can do anything); passwords not given and API tokens are generated per environment (docs/jenkins.md, Security) |
+
+Paths are relative to the topology file. `topology check` reports a missing `plugins_file`,
+`config` or `secrets` folder, a bad plugin entry and two different pins of one plugin;
+`doctor -f` reports whether the topology's lock holds the effective plugin set.
+
+`hub_setup` (and `target_setup`) get `${jenkins.url}` (the root URL), `${jenkins.namespace}`,
+`${jenkins.config}` (the folder inside the pod) and `${jenkins.users.<name>.password}` /
+`.token` for each `security` user.
 
 Profiles pin `jenkins.version` (`2.479.1`), which must equal `core` in `src/mockyard/fetch/data/jenkins-plugins.yaml` (docs/jenkins.md).
 
