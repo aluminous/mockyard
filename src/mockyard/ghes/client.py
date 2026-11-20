@@ -46,20 +46,45 @@ class CommitResult:
     branch: str
 
 
-FileContent = str | bytes | None
-"""Text, bytes, or ``None`` to delete the path."""
+@dataclass(frozen=True)
+class GitFile:
+    """File content with a git mode: ``GitFile("#!/bin/sh\\n...", mode="100755")`` for an
+    executable (``ci/build.sh`` keeps ``+x``); plain ``str``/``bytes`` are ``100644``."""
+
+    content: str | bytes
+    mode: str = "100755"
+
+    def __post_init__(self) -> None:
+        if self.mode not in ("100644", "100755"):
+            raise ValueError(f"file mode {self.mode!r}: use 100644 or 100755")
+
+    @property
+    def data(self) -> bytes:
+        return self.content.encode() if isinstance(self.content, str) else self.content
 
 
-def read_tree(directory: str | Path) -> dict[str, bytes]:
-    """Every file under ``directory`` (relative POSIX path -> bytes), skipping ``.git``."""
+FileContent = str | bytes | GitFile | None
+"""Text, bytes, a ``GitFile`` (content and mode), or ``None`` to delete the path."""
+
+
+def read_tree(directory: str | Path) -> dict[str, FileContent]:
+    """Every file under ``directory`` (relative POSIX path -> bytes; an executable file as a
+    ``GitFile`` with mode 100755, so the bit survives), skipping ``.git``."""
     root = Path(directory)
-    out: dict[str, bytes] = {}
+    out: dict[str, FileContent] = {}
     for p in sorted(root.rglob("*")):
         rel = p.relative_to(root)
         if ".git" in rel.parts or not p.is_file():
             continue
-        out[rel.as_posix()] = p.read_bytes()
+        data = p.read_bytes()
+        out[rel.as_posix()] = GitFile(data) if p.stat().st_mode & 0o111 else data
     return out
+
+
+def _data_mode(value: str | bytes | GitFile) -> tuple[bytes, str]:
+    if isinstance(value, GitFile):
+        return value.data, value.mode
+    return (value.encode() if isinstance(value, str) else value), "100644"
 
 
 class GhesAdmin:
@@ -198,15 +223,13 @@ class GhesAdmin:
             if value is None:
                 tree_items.append({"path": path, "mode": "100644", "type": "blob", "sha": None})
                 continue
-            data = value.encode() if isinstance(value, str) else value
+            data, mode = _data_mode(value)
             blob = self.api(
                 "POST",
                 f"{R}/git/blobs",
                 json={"content": base64.b64encode(data).decode(), "encoding": "base64"},
             )
-            tree_items.append(
-                {"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]}
-            )
+            tree_items.append({"path": path, "mode": mode, "type": "blob", "sha": blob["sha"]})
         tree_body: dict[str, Any] = {"tree": tree_items}
         if parent is not None:
             tree_body["base_tree"] = self.api("GET", f"{R}/git/commits/{parent}")["tree"]["sha"]
@@ -233,7 +256,10 @@ class GhesAdmin:
                     continue
                 target = work / path
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(value.encode() if isinstance(value, str) else value)
+                data, mode = _data_mode(value)
+                target.write_bytes(data)
+                if mode == "100755":
+                    target.chmod(0o755)
             token = self._token or "anonymous"
             host = self.base_url.split("://", 1)[-1]
             scheme = self.base_url.split("://", 1)[0]

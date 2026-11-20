@@ -121,6 +121,42 @@ def test_target_alias_and_variables() -> None:
     assert v["control.url"] == "http://control.mockyard-system.svc.cluster.local"
 
 
+def test_mock_claimed_ports_open_on_the_mocks_services(tmp_path: Path) -> None:
+    """shipit F6: `prometheus-operated.monitoring.svc:9090` timed out: mocks answered on 80
+    only. `hostnames: [host:port]` opens the port in the hub and in targets."""
+    mocks = tmp_path / "mocks"
+    shutil.copytree(MOCKS / "inventory", mocks / "inventory")
+    (mocks / "prom").mkdir()
+    (mocks / "prom" / "mock.yaml").write_text(
+        "name: prom\nhostnames: [prometheus-operated.monitoring.svc:9090, other.svc:80]\n")
+    (mocks / "prom" / "mock.py").write_text(
+        "from mockyard.mocks import Mock\nmock = Mock('prom')\n")
+    p = plan(IMAGE, STANDIN / "config", mocks)
+    mc = p.component("mocks")
+    assert mc and mc.ports == (9090,) and "prometheus-operated.monitoring.svc" in mc.hostnames
+    svc = next(o for o in manifests(p) if o["kind"] == "Service"
+               and o["metadata"]["name"] == "mocks")
+    assert {"name": "p9090", "port": 9090, "targetPort": 7302} in svc["spec"]["ports"]
+    svc, ep = target_alias("mocks", "10.89.0.5", 30302, mc.ports)
+    assert svc["spec"]["ports"][1] == {"name": "p9090", "port": 9090, "targetPort": 30302}
+    assert ep["subsets"][0]["ports"] == [{"name": "http", "port": 30302},
+                                         {"name": "p9090", "port": 30302}]
+
+
+def test_sync_config_keeps_the_executable_bit(tmp_path: Path) -> None:
+    """prgate: the mirror wrote `ci/build.sh` 0644, so seeded repositories lost +x."""
+    src, dest = tmp_path / "src", tmp_path / "dest"
+    script = src / "ghes/repos/acme/app/ci/build.sh"
+    script.parent.mkdir(parents=True)
+    script.write_text("#!/bin/sh\n")
+    script.chmod(0o755)
+    assert sync_config(src, dest) is True
+    copied = dest / "ghes/repos/acme/app/ci/build.sh"
+    assert copied.stat().st_mode & 0o111
+    script.chmod(0o644)  # a chmod alone is a change too
+    assert sync_config(src, dest) is True and not copied.stat().st_mode & 0o111
+
+
 def test_sync_config_mirrors_and_bumps_generation(tmp_path: Path) -> None:
     src, dest = tmp_path / "src", tmp_path / "dest"
     (src / "ghes/repos").mkdir(parents=True)
@@ -156,6 +192,19 @@ def test_alias_corefile_patch() -> None:
 
 def _example(tmp_path: Path, runner: FakeRunner) -> Environment:
     return Environment.load(EXAMPLES / "hub-emulators.yaml", workspace=tmp_path, runner=runner)
+
+
+def test_status_lists_app_events_declared_never_sent(tmp_path: Path, monkeypatch) -> None:
+    import mockyard.cluster.hub as hub_mod
+
+    env = _example(tmp_path, FakeRunner())
+    health = {"ok": True, "components": {"ghes": {"ok": True, "ghes": {
+        "events_never_sent": {"ci-bot": ["pull_request_review"]}}}}}
+    monkeypatch.setattr(hub_mod, "control_health", lambda k: health)
+    checks = {c.name: c for c in env.emulator_checks()}
+    assert checks["emulator ghes"].level == "ok"
+    assert checks["emulator ghes"].detail == (
+        "healthy; declared, never sent: app ci-bot: pull_request_review")
 
 
 def test_environment_with_emulators(tmp_path: Path, monkeypatch) -> None:

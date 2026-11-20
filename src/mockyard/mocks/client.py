@@ -234,6 +234,20 @@ class MockEndpoint:
     def requests(self, method: str | None = None, path: str | None = None) -> list[RequestRecord]:
         return [RequestRecord.from_public(r) for r in self.records(method, path)]
 
+    @property
+    def state(self) -> dict[str, Any]:
+        """The mock's ``mock.state`` now (a copy); ``state = {...}`` replaces it. Reset with the
+        mock, so the next test starts from the initial state."""
+        return dict(self.client._call("GET", f"/mocks/{self.name}/state"))
+
+    @state.setter
+    def state(self, value: dict[str, Any]) -> None:
+        self.client._call("PUT", f"/mocks/{self.name}/state", json=dict(value))
+
+    def update_state(self, **values: Any) -> dict[str, Any]:
+        """Set these top-level keys of ``mock.state``; returns the whole state."""
+        return dict(self.client._call("PATCH", f"/mocks/{self.name}/state", json=values))
+
 
 class ProxyEndpoint(MockEndpoint):
     def intercept(

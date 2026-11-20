@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from mockyard.ghes.client import GhesAdmin, GhesError
+from mockyard.ghes.client import GhesAdmin, GhesError, GitFile
 
 from .conftest import ALICE_TOKEN, Server, git
 from .openapi import validate
@@ -70,6 +70,27 @@ def test_gh_api_paginate_follows_link_headers(ghes: Server, tmp_path: Path, admi
              ghes.api("/orgs/acme/repos?per_page=2&sort=full_name"), "--jq", ".[].name")
     assert res.returncode == 0, res.stderr
     assert res.stdout.split() == ["app", "empty", "pg-0", "pg-1", "pg-2", "pg-3", "secret"]
+
+
+def test_admin_client_keeps_the_executable_bit(ghes: Server, admin: GhesAdmin,
+                                               tmp_path: Path) -> None:
+    """prgate: `ci/build.sh` lost +x (create_repo/commit_files wrote every file 100644)."""
+    tree = tmp_path / "tree"
+    (tree / "ci").mkdir(parents=True)
+    (tree / "ci" / "build.sh").write_text("#!/bin/sh\necho ok\n")
+    (tree / "ci" / "build.sh").chmod(0o755)
+    (tree / "README.md").write_text("# x\n")
+    admin.create_repo("acme", "modes", files=tree)  # first commit: git push
+    admin.commit_files("acme", "modes", {"ci/test.sh": GitFile("#!/bin/sh\n"),
+                                         "ci/plain.sh": "#!/bin/sh\n"})  # git database API
+    work = tmp_path / "w"
+    git("clone", "-q", ghes.remote("acme/modes"), str(work))
+    modes = {line.split()[3]: line.split()[0]
+             for line in git("ls-tree", "-r", "HEAD", cwd=work).stdout.splitlines()}
+    assert modes == {"README.md": "100644", "ci/build.sh": "100755", "ci/plain.sh": "100644",
+                     "ci/test.sh": "100755"}
+    with pytest.raises(ValueError, match="100644 or 100755"):
+        GitFile("x", mode="100777")
 
 
 def test_admin_client_repo_lifecycle(ghes: Server, admin: GhesAdmin, tmp_path: Path) -> None:

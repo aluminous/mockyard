@@ -8,5 +8,6 @@ client_calls:
   - {method: GET, path: "/verdict/{key}", source: "mocks/analysis-verdict/analysistemplate.yaml:24", note: web provider of AnalysisTemplate mockyard-verdict}
   - {method: POST, path: /api/v1/query, source: "mocks/analysis-verdict/analysistemplate.yaml:44", note: Prometheus provider (POSTs form-encoded queries)}
   - {method: GET, path: /api/v1/query, source: "mocks/analysis-verdict/analysistemplate.yaml:44", note: Prometheus provider GET fallback}
-  - {method: PUT, path: "/control/{key}", source: recorded, note: "the test: yard.rollouts.verdict(key, ...)"}
-  - {method: GET, path: /control, source: recorded, note: "the test: yard.rollouts.verdicts()"}
+  - {method: PUT, path: "/control/{key}", source: test, note: "yard.rollouts.verdict(key, ...)"}
+  - {method: GET, path: /control, source: test, note: "yard.rollouts.verdicts()"}
+  - {method: PUT, path: "/values/{key}", source: test, note: "yard.rollouts.verdict_values(...)"}

@@ -101,11 +101,19 @@ def _flag(config: pytest.Config, name: str) -> bool:
                             "(or 0, false, no, off)")
 
 
-def _path(config: pytest.Config, value: str | None) -> Path | None:
+def _path(config: pytest.Config, name: str) -> Path | None:
+    """A path setting: relative to the directory pytest was started in when it came from the
+    command line or the environment (as a shell user expects), to the rootdir from the ini."""
+    value = _setting(config, name)
     if value is None:
         return None
     path = Path(value)
-    return path if path.is_absolute() else Path(config.rootpath) / path
+    if path.is_absolute():
+        return path
+    given = config.getoption(f"--mockyard-{name.replace('_', '-')}") is not None or \
+        os.environ.get(f"MOCKYARD_{name.upper()}")
+    base = config.invocation_params.dir if given else config.rootpath
+    return Path(base) / path
 
 
 def make_backend(config: pytest.Config) -> Backend:
@@ -118,22 +126,22 @@ def make_backend(config: pytest.Config) -> Backend:
             raise pytest.UsageError("--mockyard-backend attach needs --mockyard-attach URL")
         return AttachBackend(attach)
     if kind == "cluster":
-        topology = _path(config, _setting(config, "topology"))
+        topology = _path(config, "topology")
         if topology is None:
             raise pytest.UsageError("--mockyard-backend cluster needs --mockyard-topology FILE")
         keep, no_up, offline = (_flag(config, n) for n in ("keep", "no_up", "offline"))
         # --mockyard-workspace: where .mockyard/ and .tools/ live (default: the topology's folder)
-        return ClusterBackend(topology, workspace=_path(config, _setting(config, "workspace")),
+        return ClusterBackend(topology, workspace=_path(config, "workspace"),
                               env_name=_setting(config, "env_name"), up=not no_up, keep=keep,
-                              offline=offline, bundle=_path(config, _setting(config, "bundle")))
+                              offline=offline, bundle=_path(config, "bundle"))
     root = Path(config.rootpath)
-    mocks = _path(config, _setting(config, "mocks"))
+    mocks = _path(config, "mocks")
     if mocks is None and (root / "mocks").is_dir():
         mocks = root / "mocks"
     keep = _flag(config, "keep")
-    workspace = _path(config, _setting(config, "workspace"))
+    workspace = _path(config, "workspace")
     return LocalBackend(workspace or root / ".mockyard" / "pytest",
-                        config=_path(config, _setting(config, "config")), mocks=mocks, keep=keep,
+                        config=_path(config, "config"), mocks=mocks, keep=keep,
                         default=workspace is None)
 
 
@@ -218,7 +226,7 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[None]
     report = yield
     handle = item.stash.get(_YARD_KEY, None)
     if handle is not None and report.when == "call" and report.failed:
-        root = _path(item.config, _setting(item.config, "artifacts")) or (
+        root = _path(item.config, "artifacts") or (
             Path(item.config.rootpath) / "artifacts" / "mockyard")
         try:
             dest = handle.write_artifacts(root)

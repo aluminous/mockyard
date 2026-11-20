@@ -72,6 +72,31 @@ def build_control_router(host: MockHost) -> Router:
     def reload_one(request: Request, body: Any) -> Any:
         return host.reload(request.path_params["name"], force=bool((body or {}).get("force")))
 
+    @route("/mocks/{name}/state", ["GET", "PUT", "PATCH"])
+    def mock_state(request: Request, body: Any) -> Any:
+        """A test's view of `mock.state` (a `Mock` folder mock): GET it, PUT replaces it,
+        PATCH sets the given top-level keys. Reset with the mock (next test: initial)."""
+        name = request.path_params["name"]
+        entry = host._entries.get(name)
+        loaded = entry.loaded if entry is not None else None
+        if loaded is None or loaded.mock is None:
+            raise ControlError(404, f"mock {name!r} has no state: only a folder mock whose "
+                               "mock.py defines `mock = Mock(...)` has `mock.state`")
+        state = loaded.mock.state
+        if request.method != "GET":
+            if not isinstance(body, dict):
+                raise ControlError(400, f"{request.method} state needs a JSON object")
+            with host._lock:
+                if request.method == "PUT":
+                    for key in list(state):
+                        del state[key]
+                for key, value in body.items():
+                    state[key] = value
+        try:
+            return json.loads(json.dumps({key: state[key] for key in state}))
+        except (TypeError, ValueError) as exc:
+            raise ControlError(409, f"mock {name!r} state is not JSON: {exc}") from exc
+
     @route("/reload", ["POST"])
     def reload_all(request: Request, body: Any) -> Any:
         return {"results": host.reload_all(force=bool((body or {}).get("force")))}
@@ -165,9 +190,9 @@ def build_control_router(host: MockHost) -> Router:
             status_code=404,
         )
 
-    routes = [healthz, mocks, mock_info, reload_one, reload_all, expectations, expectation,
-              expectation_calls, proxies, calls, verify, reset, faults, fault_one, test,
-              shutdown]
+    routes = [healthz, mocks, mock_info, mock_state, reload_one, reload_all, expectations,
+              expectation, expectation_calls, proxies, calls, verify, reset, faults, fault_one,
+              test, shutdown]
     router = Router(routes=routes)
     router.default = not_found  # type: ignore[assignment]
     return router

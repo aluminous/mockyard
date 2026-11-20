@@ -107,7 +107,7 @@ the configured webhook), so each test points it where it wants.
 | `yard.timings` | where the session's time goes: `session_setup` (attach or bring-up, port-forwards, health), `to_first_body`, `resets` (each with control's phases, the app's reset and quiet period), `reset_stats()`, per test `tests[<id>]` (`setup`, `body`, `teardown`, `waits` = time inside `wait_*` helpers during the body), `to_dict()`, `tree()` (docs/performance.md) |
 | `yard.reset()`, `yard.epoch`, `yard.test_id`, `yard.unique_name(prefix)` | another reset mid-test; the current epoch; the pytest node id; `<prefix>-<hash of the test id>-<n>`, the same on every run |
 | `yard.cluster(name)` | cluster backend: one cluster by topology key (`hub`, `target-a`): `apply`/`delete` (dict, list, YAML text or a Path), `wait_deployment`, `rollout(name, namespace=)` (a probe: `state()` with phase, paused, stable/canary/old ReplicaSets with ready counts and scale-down deadlines, VirtualService route weights, canary step; `wait_for` (watched), `wait_paused`, `wait_phase`, `promote(full=)`, `abort`, `retry`, `undo`, `set_pods_ready`; see [Rollouts in tests](#rollouts-in-tests)), `wait_rollout`, `kubectl(*args)` (stdout), `get`, `undeclared_images()` (images a pod asks for that are not declared under `images:`, from the registry proxy's records: each has `pod`, `image`, `message()`), `egress_attempts()` (attempts to reach outside the environment: destination, kind, port, protocol, source namespace/pod, count, first/last seen, blocked; docs/offline.md), `unreachable()` (a context manager: the cluster's node is paused for the block, so its API server and pods stop answering; resumed on exit and on failure), `pause()`/`resume()`/`paused`, `kubeconfig`. Other backends raise `NotYetAvailable` |
-| `yard.rollouts` | cluster backend: the real Argo Rollouts. `rollout(cluster, name, namespace=)` (the probe above), `record("<cluster>/<ns>/<name>", ..., out=, normalised=, times=)` (status timeline fixtures), `time_scale` / `scaled(x)` / `actions` (timed pauses and analysis intervals at a fraction of their duration), `verdict(key, "pass"\|"fail"\|"inconclusive"\|"hang", value=)` / `verdicts()` (the analysis-verdict mock); [Rollouts in tests](#rollouts-in-tests) |
+| `yard.rollouts` | cluster backend: the real Argo Rollouts. `rollout(cluster, name, namespace=)` (the probe above), `record("<cluster>/<ns>/<name>", ..., out=, normalised=, times=)` (status timeline fixtures), `time_scale` / `scaled(x)` / `actions` (timed pauses and analysis intervals at a fraction of their duration), `verdict(key, "pass"\|"fail"\|"inconclusive"\|"hang", value=)` / `verdict_values(template)` / `verdicts()` (the analysis-verdict mock); [Rollouts in tests](#rollouts-in-tests) |
 | `yard.credentials(entry=None)` | cluster backend: a `kubeconfigs` entry by `<namespace>/<secret>` (docs/topology.md, "Least-privilege credentials"): `can_i(context, namespace=)` (`kubectl auth can-i --list` as its service account), `rotate()` (new token; the old one gets 401 within about 10 s; hub Secrets and host files rewritten), `revoke()`, `files()` (host folder of `<context>.token`/`.ca.crt`/`.server`), `token(context)`, `kubeconfig()`. Other backends raise `NotYetAvailable` |
 | `yard.jenkins` | cluster backend with a `jenkins:` topology section: the real Jenkins, as Mockyard's admin user. `run(job, parameters=, timeout=, expected_result="SUCCESS")` -> `JenkinsBuild` (`number`, `result`, `console`, `artifacts()`, `artifact(path)`, `stages()`, `failed_stage`, `restart_from(stage)`), `start(job, parameters)` (a running build: `wait_for_input()`, `proceed(parameters)`, `abort_input()`, `stop()`, `wait()`), `wait_for_build(job, after=)`, `latest_build_number`, `create_branch_job(repo, branch, parameters=)` (typed: `str`, `bool`, list = choice, `Param.password`), `list_jobs`, `wait_for_job`, `inspect_job`, `assert_job`, `configure_library`, `list_libraries`, `create_credential` / `create_secret_text` / `create_secret_file` / `create_ssh_key`, `set_env`, `set_executors`, `user(name)` / `as_user(name)` (`jenkins.security`), `observe()`; `JenkinsBuildFailed.stage` names the failed stage; see docs/jenkins.md. Elsewhere raises `JenkinsUnavailable` |
 | `yard.spinnaker` | the Spinnaker emulator's Gate API (when `config/spinnaker/` or the topology's `spinnaker:` exists): `ensure_application`, `save_template`, `save_pipeline`, `trigger`, `execution(id)`, `executions(app, pipeline=)`, `wait_for_execution(app, pipeline=, excluding=, timeout=, expected_status=)` -> `SpinnakerExecution` (`status`, `stages()`, `stage(name or refId)`, `assert_stage`, `events()` = Echo deliveries, `applied()` = the ledger), `cancel`, `check(doc)`, `applied(account=)`, `echo(execution=)`, `fault(...)`, `clear_faults()`, `calls(method=, path=, status=)` ([Faults](#faults)), `gate` (the httpx client); docs/spinnaker.md |
@@ -220,7 +220,8 @@ the takeovers.
 | `--mockyard-bundle <tar>` | `MOCKYARD_BUNDLE` | cluster backend: import this offline bundle first, then run offline |
 | `--mockyard-timings` | `MOCKYARD_TIMINGS=1` | off: print a short `mockyard` section with where the session's time went (below) |
 
-Relative paths are relative to pytest's rootdir. The boolean variables (`MOCKYARD_KEEP`,
+Relative paths given on the command line or in a variable are relative to the directory pytest
+was started in; those from the ini file, to pytest's rootdir. The boolean variables (`MOCKYARD_KEEP`,
 `MOCKYARD_NO_UP`, `MOCKYARD_OFFLINE`, `MOCKYARD_TIMINGS`) take `1`, `true`, `yes`, `on` or `0`,
 `false`, `no`, `off` (any case; empty is off); any other value is a usage error naming the
 variable. A command-line flag always turns its option on.
@@ -294,12 +295,14 @@ same tests against the emulator Pod in the hub of a Kind environment (the topolo
   answering through it (a container restarted). Local ports are the Pod's ports (7300, 7301,
   7302) when they are free, so a URL built on the host, such as `yard.mocks.url("receiver",
   "/hook")` handed to GHES as a webhook URL, also reaches the right container inside the Pod;
-  when a port is taken, a free one is used and only host-side use of such URLs works.
+  when a port is taken, a free one is used and only host-side use of such URLs works. The local
+  ports are the backend's own and relay to kubectl's: while kubectl restarts (a workload scaled
+  to 0 and back, a replaced Pod), a connection waits up to 60 s instead of being refused.
 * Component URLs control reports (`127.0.0.1:<port>` inside the Pod) are mapped to the forwards.
   `yard.state` reads the host side of the `share/state` mount, `state_dir` in `Endpoints`.
 * `Endpoints.clusters` holds a `ClusterHandle` per topology key, which `yard.cluster(name)` wraps.
 * **The application under test** (topology `app:`): a supervised port-forward to
-  `service/<app.service>` (local port = `app.port` when free), waited for until its health
+  `service/<app.service>` (any free local port), waited for until its health
   path answers; `Endpoints.info["app"]` holds the URL, paths and the in-cluster URL
   (`yard.app`).
 * **Spinnaker**: the emulator Pod's forward covers the `spinnaker` container's port (7303) like
@@ -379,7 +382,9 @@ Ready condition matches.
 
 Limits: the pod needs an `httpGet`, `tcpSocket` or `grpc` readiness probe (an `exec` probe, or
 no probe, is refused with that reason: a pod without a probe is Ready whenever it runs); it
-applies to the pods that exist at the call (call it again after the canary scales up); a
+applies to the pods that exist at the call (call it again after the canary scales up; **under a
+time scale** a skipped pause moves the canary on, to new pods, before the old ones turn
+NotReady, so hold the step: `with yard.rollouts.scaled(1):` around the call and its wait); a
 liveness probe on the same port fails too, and the kubelet restarts the container. Rejected
 alternatives: patching the pod's `Ready` condition (the kubelet owns it and writes it back on
 its next status sync, about 10 s) and readiness gates (`spec.readinessGates` must be in the
@@ -524,7 +529,8 @@ another process), and `time_scale_actions` lists what the accelerator did to thi
 
 The only gap: when kubectl's watch ends (the API server closes long watches), it is restarted
 after a second and the relist repeats the current objects; a write made and overwritten within
-that second is not seen.
+that second is not seen. An unreachable cluster (`unreachable()`) ends its watches after about
+45 s; they are restarted until the API server answers, and the relist catches up.
 
 ### Analysis verdicts
 
@@ -543,19 +549,29 @@ yard.rollouts.verdict("checkout", "inconclusive")  # neither condition: Inconclu
 yard.rollouts.verdict("checkout", "hang")          # 503: each measurement is an Error
 yard.rollouts.verdict("checkout", value=0.07)      # a raw value for your own conditions
 yard.rollouts.verdicts()                           # what every key answers now
+yard.rollouts.verdict_values("k8s/analysis.yaml")  # verdicts that fit YOUR template
 ```
 
-`pass` answers value 1, `fail` 0, `inconclusive` 0.5 (the templates' conditions are
-`result == 1` / `result == 0`); unknown keys get key `default`'s verdict, `pass`; mocks reset
-with every test, so each test starts at `pass`. `hang` keeps the AnalysisRun `Running` because
-the template sets `consecutiveErrorLimit: 100000`; Argo retries an errored measurement every
-10 s (its fixed `DefaultErrorRetryInterval`, not changed by the time scale). The Prometheus
+`pass` answers value 1, `fail` 0, `inconclusive` 0.5: right for Mockyard's templates
+(`result == 1` / `result == 0`), **wrong for an error-rate template** (`result[0] < 0.02`
+fails at 1). With your own template, call `verdict_values(template, metric=)` first: it reads
+the metric's `successCondition`/`failureCondition` (comparisons of `result`/`result[0]` with
+numbers, joined by `&&`) and picks a value per verdict the way Argo evaluates them
+(`utils/evaluate/evaluate.go`), e.g. pass 0 and fail 1 for `< 0.02`; or give
+`values={"pass": 0.001, "fail": 0.5}`. Per `key=` (default: every key). Without a
+`failureCondition` no value is inconclusive (Argo fails what misses the success condition),
+so `verdict(k, "inconclusive")` is refused. Unknown keys get key `default`'s verdict, `pass`;
+mocks reset with every test, so each test starts at `pass` with the built-in values. `hang`
+keeps the AnalysisRun `Running` only with Mockyard's `consecutiveErrorLimit: 100000`; under
+your template (default limit 4) the fifth errored measurement ends the run `Error`. Argo
+retries an errored measurement every 10 s (its fixed `DefaultErrorRetryInterval`, not changed
+by the time scale). The Prometheus
 endpoint answers `GET` and `POST /api/v1/query`: **Argo's Prometheus provider POSTs its
 queries** (form-encoded), so a mock that only answers `GET` sees an unmatched call. It returns
 an instant vector whose value is that of the longest key that appears in the query
 (`mockyard_verdict{key="checkout"}`), else `default`. To keep your own Prometheus template
-unchanged, add its server's hostname to the mock's `hostnames`; its `address` must then use port
-80 (the mock's port in the cluster).
+unchanged, add its server's hostname with the port to the mock's `hostnames`
+(`prometheus-operated.monitoring.svc:9090`; docs/mocks.md, "Ports").
 
 ### Time scale
 

@@ -816,7 +816,7 @@ def _capture(
         "proxy": config.proxy,
         "coverage_notes": [n for o in offers if (n := coverage_note(o, name))],
         "success_notes": success_notes,
-        "scan_suggested": all(c.recorded for c in config.client_calls),
+        "scan_suggested": all(c.recorded or c.lever for c in config.client_calls),
         "answered_locally": _answered_locally(mine, recs) if config.proxy else [],
         "keyed_on_redacted": on_redacted,
     }

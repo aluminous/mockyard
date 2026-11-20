@@ -447,6 +447,12 @@ def test_grep_prints_matching_lines_under_their_section_command(capsys):
     assert code == 1
 
 
+def test_grep_takes_grep_s_ignore_case_flag(capsys):
+    """pipelib: `docs topology --grep -i jenkins` was an argparse error."""
+    code, out = run(capsys, "docs", "topology", "--grep", "-i", "jenkins")
+    assert code == 0 and "mockyard docs topology#jenkins" in out
+
+
 def test_grep_within_a_section_and_nothing_found(capsys):
     code, out = run(capsys, "docs", "topology#keys", "--grep", "kubeconfigs")
     assert code == 0

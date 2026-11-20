@@ -67,6 +67,19 @@ def test_check_reports_each_problem(tmp_path, capsys):
     assert "7 is not of type 'string'" in issues["openapi_schema"]["message"]
 
 
+def test_a_test_lever_route_is_not_unused(tmp_path, capsys):
+    """pipelib: a route only the tests call (`PUT /__scenario`) failed `check --strict` as
+    `unused_route`; `source: test` marks it."""
+    project = shutil.copytree(FIXTURES / "check_project", tmp_path / "p")
+    yaml_path = project / "mocks" / "orders" / "mock.yaml"
+    yaml_path.write_text(yaml_path.read_text().replace(
+        "upstream:", '  - {method: PUT, path: "/v1/orders/{order_id}/notes", source: test}\n'
+        "upstream:"))
+    _, result = run_cli(capsys, "check", "--dir", str(project / "mocks"))
+    found = codes(result)
+    assert "unused_route" not in found and "call_site_missing" not in found, found
+
+
 def test_stamp_keeps_comments_and_clears_stale(tmp_path, capsys):
     project = shutil.copytree(FIXTURES / "check_project", tmp_path / "p")
     (project / "orders-service" / "orders" / "models.py").write_text("class Order: ...\n")

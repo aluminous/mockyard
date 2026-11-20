@@ -315,7 +315,10 @@ custom mocks and the built-in emulators share one interface, so either has what 
   effects, `hits`; `.clear()`, `.refresh()`, a context manager) from `yard.ghes.fault(...)`,
   `yard.spinnaker.fault(...)` and `mocks.service(name).fault(...)` alike; `.calls(...)` on
   `yard.ghes` and `yard.spinnaker` (mocks: `service(name).requests()`).
-* the **CLI**: `mockyard fault add|list|clear <service>` and `mockyard calls <service>`.
+* the **CLI**: `mockyard fault add|list|clear <service>` and `mockyard calls <service>`; the
+  service is found through `--control` (default `$MOCKYARD_CONTROL_URL` or `127.0.0.1:7300`,
+  `serve all`), at `--url`, or in the environment of `-f <topology>` through a port-forward
+  opened for the command (also when no control answers and `./mockyard.yaml` exists).
 
 Where it sits: each emulator runs every HTTP request through its `ServiceLayer`
 (`GhesEmulator.app`, `SpinnakerEmulator.__call__`: one call each); the mock host applies the

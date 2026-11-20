@@ -2,8 +2,10 @@
 
 One CLI for every service: ``ghes``, ``spinnaker`` (or ``gate``), or a project mock's name.
 The service is found through control (``--control``, default ``$MOCKYARD_CONTROL_URL`` or
-``http://127.0.0.1:7300``: a ``mockyard serve all`` or a forwarded environment), or reached
-directly at ``--url`` (the service's base URL, e.g. a ``mockyard mock run`` host).
+``http://127.0.0.1:7300``: a ``mockyard serve all`` or a forwarded environment), reached
+directly at ``--url`` (the service's base URL, e.g. a ``mockyard mock run`` host), or in the
+environment of ``-f <topology>`` through a port-forward opened for the command (also when no
+control answers and ``./mockyard.yaml`` exists).
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -24,22 +27,61 @@ EMULATORS = {"ghes": ("ghes", "/__ghes"), "spinnaker": ("spinnaker", "/__spinnak
              "gate": ("spinnaker", "/__spinnaker")}
 
 
+def _environment_forward(args: argparse.Namespace, component: str) -> tuple[str, Any]:
+    """A short-lived port-forward to the environment's emulator Pod (`-f`): the component's
+    URL and the forward (stop it when done)."""
+    from mockyard.cluster import Environment
+    from mockyard.cluster.emulators import DEPLOYMENT, NAMESPACE
+    from mockyard.core.portforward import PortForward, PortForwardError
+    from mockyard.serve.components import component_spec
+
+    env = Environment.load(args.file, workspace=args.workspace)
+    if not env.emulators_enabled:
+        raise MockyardError(f"environment {env.name!r} runs no emulators",
+                            hint=f"`mockyard status -f {args.file}`")
+    port = component_spec(component).default_port()
+    fwd = PortForward(env.hub.kubeconfig, NAMESPACE, f"deployment/{DEPLOYMENT}", [port],
+                      same_ports=False)
+    try:
+        fwd.start(timeout=30)
+    except PortForwardError as exc:
+        raise MockyardError(f"environment {env.name!r}: {exc}",
+                            hint=f"is it up? `mockyard status -f {args.file}`") from None
+    return fwd.url(port), fwd
+
+
 def _client(args: argparse.Namespace) -> tuple[FaultsClient, httpx.Client]:
     component, prefix = EMULATORS.get(args.service, ("mocks", "/__mocks"))
     url = args.url
+    args.forward = None
+    explicit = args.control or os.environ.get("MOCKYARD_CONTROL_URL")
+    if url is None and args.file is not None and not explicit:
+        url, args.forward = _environment_forward(args, component)
     if url is None:
+        from mockyard.cluster.topology import DEFAULT_TOPOLOGY_FILE
         from mockyard.testing.backend import BackendError, endpoints_from_control
 
-        control = args.control or os.environ.get("MOCKYARD_CONTROL_URL") or DEFAULT_CONTROL
+        control = explicit or DEFAULT_CONTROL
         try:
             url = endpoints_from_control(control).component(component)
         except BackendError as exc:
-            raise MockyardError(str(exc), hint="pass --url <the service's base URL>, or "
-                                "--control <control URL>") from None
+            if not explicit and Path(DEFAULT_TOPOLOGY_FILE).is_file():
+                # no local control: the environment of ./mockyard.yaml, through a forward
+                args.file = Path(DEFAULT_TOPOLOGY_FILE)
+                url, args.forward = _environment_forward(args, component)
+            else:
+                raise MockyardError(str(exc), hint="for an environment (`mockyard up`) pass "
+                                    "-f <topology>; else --url <the service's base URL> or "
+                                    "--control <control URL>") from None
     http = httpx.Client(base_url=url.rstrip("/"), timeout=30, trust_env=trust_env(url))
     if component == "mocks":
         return FaultsClient(http, prefix, args.service, service_key="mock"), http
     return FaultsClient(http, prefix), http
+
+
+def _close(args: argparse.Namespace) -> None:
+    if getattr(args, "forward", None) is not None:
+        args.forward.stop()
 
 
 def _pairs(values: list[str], what: str) -> dict[str, str] | None:
@@ -72,6 +114,20 @@ def _line(fault: dict[str, Any]) -> str:
 
 
 def cmd_fault(args: argparse.Namespace) -> int:
+    try:
+        return _fault(args)
+    finally:
+        _close(args)
+
+
+def cmd_calls(args: argparse.Namespace) -> int:
+    try:
+        return _calls(args)
+    finally:
+        _close(args)
+
+
+def _fault(args: argparse.Namespace) -> int:
     client, http = _client(args)
     with http:
         try:
@@ -109,7 +165,7 @@ def cmd_fault(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_calls(args: argparse.Namespace) -> int:
+def _calls(args: argparse.Namespace) -> int:
     client, http = _client(args)
     with http:
         try:
@@ -136,6 +192,11 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--url", help="the service's base URL (default: found through control)")
     p.add_argument("--control", help=f"control URL (default: $MOCKYARD_CONTROL_URL or "
                                       f"{DEFAULT_CONTROL})")
+    p.add_argument("-f", "--file", type=Path, default=None,
+                   help="the environment of this topology (`mockyard up`), through a "
+                   "port-forward (default when no control answers: ./mockyard.yaml)")
+    p.add_argument("--workspace", type=Path, default=None,
+                   help="folder holding .mockyard/ (default: the topology file's folder)")
     p.add_argument("--json", action="store_true", help="machine-readable output")
 
 

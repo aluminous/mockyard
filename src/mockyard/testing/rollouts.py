@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Any
 
 from mockyard.cluster.rollout_record import RolloutRecorder, Target
 from mockyard.cluster.rollout_time import Cluster, RolloutAccelerator
-from mockyard.cluster.rollout_verdict import DEFAULT_NAME, VERDICTS
+from mockyard.cluster.rollout_verdict import DEFAULT_NAME, VERDICTS, template_values
 from mockyard.testing.facades import placeholder
 
 if TYPE_CHECKING:
@@ -172,6 +172,19 @@ class Rollouts:
             raise ValueError(f"verdict must be one of {', '.join(VERDICTS)}")
         body: dict[str, Any] = {"verdict": verdict} if verdict else {"value": value}
         return self._call("PUT", self.yard.mocks.url(mock, f"/control/{key}"), body)
+
+    def verdict_values(self, template: Any = None, *, metric: str | None = None,
+                       values: dict[str, float] | None = None, key: str = "default",
+                       mock: str = DEFAULT_NAME) -> dict[str, Any]:
+        """Make `pass`/`fail`/`inconclusive` answer values that meet **your own** template's
+        conditions: `template` is your AnalysisTemplate (a file, YAML text or a dict; `metric`
+        picks the metric) whose `successCondition`/`failureCondition` are read, e.g.
+        `result[0] < 0.02` -> pass 0, fail 1, no inconclusive; or give `values=` directly.
+        For `key` (default: every key without its own); lasts until the next reset."""
+        if (template is None) == (values is None):
+            raise ValueError("give a template or values")
+        body = dict(values) if values is not None else template_values(template, metric)
+        return self._call("PUT", self.yard.mocks.url(mock, f"/values/{key}"), body)
 
     def verdicts(self, *, mock: str = DEFAULT_NAME) -> dict[str, Any]:
         """Every key's verdict (`default` is what unknown keys get)."""

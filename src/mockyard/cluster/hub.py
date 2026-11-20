@@ -342,7 +342,11 @@ class HubMixin(EnvironmentBase):
             hub_ip = self.engine.node_ip(self.hub.node_name, self.network)
         if not hub_ip:
             raise MockyardError(f"cannot find the IP of {self.hub.node_name} on {self.network}")
-        objs = [o for name, (port, _) in exposed.items() for o in target_alias(name, hub_ip, port)]
+        plan_ = self.emulator_plan()
+        objs = []
+        for name, (port, _) in exposed.items():
+            comp = plan_.component(name)
+            objs += target_alias(name, hub_ip, port, comp.ports if comp else ())
         self._parallel(
             lambda h: h.kubectl.apply(objs, server_side=True),
             [h for h in self.clusters.values() if not h.is_hub],
@@ -376,11 +380,13 @@ class HubMixin(EnvironmentBase):
         ]
         for name, comp in sorted((health.get("components") or {}).items()):
             ok = bool(comp.get("ok"))
-            checks.append(
-                Check(
-                    f"emulator {name}", "ok" if ok else "fail", "healthy" if ok else str(comp)[:200]
-                )
-            )
+            detail = "healthy" if ok else str(comp)[:200]
+            own = comp.get(name)
+            never = (own.get("events_never_sent") if isinstance(own, dict) else None) or {}
+            if ok and never:  # GHES: App events accepted from the config, never delivered
+                detail += "; declared, never sent: " + "; ".join(
+                    f"app {slug}: {', '.join(events)}" for slug, events in sorted(never.items()))
+            checks.append(Check(f"emulator {name}", "ok" if ok else "fail", detail))
         spin = self.topology.spinnaker
         if spin is not None and self.emulator_plan().component("spinnaker") is not None:
             servers = {k: f"https://{self.clusters[k].node_name}:6443" for k in self.clusters}

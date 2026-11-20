@@ -260,6 +260,7 @@ class MockHost:
         self._lock = threading.RLock()
         self._entries: dict[str, Entry] = {}
         self._hosts: dict[str, str] = {}
+        self._ports: dict[int, str] = {}
         self._calls: list[Call] = []
         self._seq = itertools.count(1)
         self._exp_ids = itertools.count(1)
@@ -422,6 +423,11 @@ class MockHost:
             for host in entry.hostnames:
                 hosts.setdefault(host, entry.name)
         self._hosts = hosts
+        ports: dict[int, str] = {}
+        for entry in self._entries.values():
+            for port in entry.loaded.config.ports if entry.loaded is not None else ():
+                ports.setdefault(port, entry.name)
+        self._ports = ports
 
     def publish_baseline(self) -> None:
         """Re-emit ``mocks/<name>/status`` for every folder mock (the reset protocol's baseline
@@ -687,6 +693,9 @@ class MockHost:
         headers = _headers(scope)
         host = normalize_host(headers.get("host", ""))
         name = self._hosts.get(host)
+        if name is None:  # `serve all` listens on claimed ports: `localhost:9090` is that mock
+            port = headers.get("host", "").rpartition(":")[2]
+            name = self._ports.get(int(port)) if port.isdigit() else None
         if path.startswith(PATH_PREFIX):
             prefixed, _, rest = path[len(PATH_PREFIX):].partition("/")
             path = "/" + rest

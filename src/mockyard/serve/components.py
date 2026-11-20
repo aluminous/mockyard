@@ -163,6 +163,8 @@ class GhesComponent:
             "repositories": len(svc.store.all()),
             "webhooks": svc.webhooks.stats(),
             "domain_event_failures": svc.events.failures,
+            **({"events_never_sent": self.emulator.events_never_sent}
+               if self.emulator.events_never_sent else {}),
         }
 
     def hostnames(self) -> list[str]:

@@ -29,7 +29,7 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Route, Router
 from starlette.types import Receive, Scope, Send
 
-from mockyard.ghes.config import GhesConfig, load_config
+from mockyard.ghes.config import GhesConfig, events_never_sent, load_config
 from mockyard.ghes.gitexec import GitBinary
 from mockyard.ghes.githttp import GitHttpBridge, match_git_path
 from mockyard.ghes.identity import Identity
@@ -94,6 +94,7 @@ class GhesEmulator:
             self.config_registry.register("ghes", CONFIG_FILE, self._load_config_section)
             self.config_registry.register("ghes-seeds", f"{SEED_DIR}/", self._load_seed_section)
         self._applied_fingerprint: str | None = None
+        self.events_never_sent: dict[str, list[str]] = {}
         self._loop: asyncio.AbstractEventLoop | None = None
         self._started = False
         self._start_lock: asyncio.Lock | None = None
@@ -184,6 +185,10 @@ class GhesEmulator:
             self.service.apply_config(config, self.config_dir / SEED_DIR), loop
         )
         detail = future.result(timeout=300)
+        never = events_never_sent(config.apps)
+        if never:  # declared (real App definitions list them), accepted, never delivered
+            detail = {**detail, "events_never_sent": never}
+        self.events_never_sent = never
         self.rate = RateLimiter(config.rate_limit.limit)
         self._applied_fingerprint = fingerprint
         return detail

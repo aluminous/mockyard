@@ -47,6 +47,17 @@ def lines(path: Path) -> list[str]:
     return [p.line() for p in check_topology(path).problems]
 
 
+def test_a_claimed_port_passes(tmp_path: Path) -> None:
+    files = {"setup/analysis.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: x}\n"
+                                    "data: {address: 'http://ledger.corp.test:9090'}\n",
+             "mocks/ledger/mock.yaml": "name: ledger\nhostnames: [ledger.corp.test:9090]\n"}
+    path = project(tmp_path, BASE + "target_setup: [setup/analysis.yaml]\n", {})
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text)
+    assert lines(path) == []
+
+
 def test_valid_topology_passes_and_touches_nothing(tmp_path: Path) -> None:
     report = check_topology(project(tmp_path))
     assert report.ok, report.problems
@@ -105,6 +116,11 @@ UP_ONLY = {
         BASE.replace("target-a: {roles: [target]}",
                      "target-a: {roles: [target], components: [linkerd]}"), {},
         "clusters.target-a.components: unknown component 'linkerd'"),
+    "mock hostname called on a port the mock does not claim": (
+        BASE + "target_setup: [setup/analysis.yaml]\n",
+        {"setup/analysis.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: x}\n"
+                                "data: {address: 'http://ledger.corp.test:9090'}\n"},
+        "calls ledger.corp.test:9090, but mock ledger answers ledger.corp.test on port 80 only"),
     "broken mock.yaml in the mocks folder": (
         BASE, {"mocks/billing/mock.yaml": "name: billing\nproxy: not-a-url\n"},
         "mounts.mocks: mock billing: "),
@@ -153,7 +169,10 @@ def test_cli_exit_codes_text_and_json(tmp_path: Path, capsys) -> None:
     assert main(["topology", "check", "-f", str(good)]) == 0
     out = capsys.readouterr().out
     assert "environment demo" in out and "reachable from targets: ledger" in out
-    assert "ok: the topology is valid" in out
+    assert "ok: the topology is valid" in out and "time scale" not in out
+    good.write_text(BASE + "rollouts: {time_scale: 0.01}\n")
+    assert main(["topology", "check", "-f", str(good)]) == 0
+    assert "rollouts time scale 0.01: timed pauses" in capsys.readouterr().out
     good.write_text(BASE.replace("[ledger]", "[ledgr]"))
     assert main(["topology", "check", "-f", str(good)]) == 1
     out = capsys.readouterr().out

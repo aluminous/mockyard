@@ -30,10 +30,33 @@ def free_or_same(port: int) -> int:
     raise PortForwardError("no free local port for a port-forward")
 
 
+CONNECT_WAIT = 60.0
+"""How long a connection to a local port waits for the forward to be back (a restart)."""
+
+
+def _pump(src: socket.socket, dst: socket.socket) -> None:
+    try:
+        while data := src.recv(65536):
+            dst.sendall(data)
+    except OSError:
+        pass
+    finally:
+        try:
+            dst.shutdown(socket.SHUT_WR)
+        except OSError:
+            pass
+
+
 class PortForward:
     """``kubectl port-forward`` to a workload, supervised: restarted when the process exits
     (the pod was replaced) or the target stops answering through it (a container restarted
     under a live forward).
+
+    The local ports are this object's own listeners, not kubectl's: kubectl forwards to
+    internal ports and each local connection is relayed to them. So a local port never
+    refuses while kubectl restarts (the workload was scaled to 0 and back, its pod replaced):
+    a connection waits up to `CONNECT_WAIT` for the new kubectl, which resolves the
+    Service/Deployment to the new pod (prgate: `ConnectError` after a scale 0 -> 1).
 
     Local ports equal the pod's ports when they are free, so URLs built on this machine
     (``yard.mocks.url(...)`` handed to GHES as a webhook URL) also work inside the pod;
@@ -56,6 +79,10 @@ class PortForward:
         self.on_launch = on_launch
         self.local = {p: free_or_same(p) if same_ports else free_or_same(0)
                       for p in ports}
+        self.inner: dict[int, int] = {}
+        """Remote port -> the local port kubectl listens on (relayed from `local`)."""
+        self._listeners: list[socket.socket] = []
+        self._conns: set[socket.socket] = set()
         self.proc: subprocess.Popen[str] | None = None
         self.restarts = 0
         self.log: list[str] = []
@@ -69,7 +96,7 @@ class PortForward:
 
     def _launch(self) -> None:
         self._ready.clear()
-        pairs = [f"{lp}:{rp}" for rp, lp in self.local.items()]
+        pairs = [f"{self.inner.get(rp, lp)}:{rp}" for rp, lp in self.local.items()]
         try:
             self.proc = subprocess.Popen(
                 [self.kubectl, "--kubeconfig", str(self.kubeconfig), "-n", self.namespace,
@@ -98,15 +125,78 @@ class PortForward:
         self._reader.start()
 
     def _healthy(self) -> bool:
-        try:
-            base = self.url(min(self.local))
+        try:  # through kubectl's own port: the relay would wait for a restart
+            port = min(self.local)
+            base = f"http://127.0.0.1:{self.inner.get(port, self.local[port])}"
             status = httpx.get(base + self.health_path, timeout=3.0,
                                trust_env=trust_env(base)).status_code
             return self.any_response or status < 500
         except httpx.HTTPError:
             return False
 
+    # -- the local listeners: relay each connection to kubectl's port ----------------------
+    def _listen(self) -> None:
+        for remote, port in self.local.items():
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                sock.bind(("127.0.0.1", port))
+            except OSError as exc:
+                sock.close()
+                self._close_listeners()
+                raise PortForwardError(f"cannot listen on 127.0.0.1:{port} for the "
+                                       f"port-forward to {self.target}: {exc}") from None
+            sock.listen(64)
+            self._listeners.append(sock)
+            self.inner[remote] = free_or_same(0)
+            threading.Thread(target=self._accept, args=(sock, remote), daemon=True,
+                             name=f"port-forward-accept-{port}").start()
+
+    def _accept(self, sock: socket.socket, remote: int) -> None:
+        while not self._stop:
+            try:
+                client, _ = sock.accept()
+            except OSError:
+                return
+            threading.Thread(target=self._relay, args=(client, remote), daemon=True,
+                             name="port-forward-relay").start()
+
+    def _relay(self, client: socket.socket, remote: int) -> None:
+        """Connect to kubectl's port, waiting while it is (re)started, then copy both ways."""
+        deadline = time.monotonic() + CONNECT_WAIT
+        upstream: socket.socket | None = None
+        while not self._stop and time.monotonic() < deadline:
+            if not self._ready.wait(0.2) or self.proc is None:
+                time.sleep(0.05)
+                continue
+            try:
+                upstream = socket.create_connection(("127.0.0.1", self.inner[remote]), 2.0)
+                break
+            except OSError:
+                time.sleep(0.1)  # kubectl just exited, or is not listening yet
+        if upstream is None:
+            client.close()
+            return
+        upstream.settimeout(None)
+        self._conns.update((client, upstream))
+        back = threading.Thread(target=_pump, args=(upstream, client), daemon=True)
+        back.start()
+        _pump(client, upstream)
+        back.join()
+        for s in (client, upstream):
+            self._conns.discard(s)
+            s.close()
+
+    def _close_listeners(self) -> None:
+        for sock in [*self._listeners, *list(self._conns)]:
+            try:
+                sock.close()
+            except OSError:
+                pass
+        self._listeners = []
+
     def start(self, timeout: float = 60.0) -> None:
+        self._listen()
         self._launch()
         deadline = time.monotonic() + timeout
         while not self._ready.wait(0.05):
@@ -158,4 +248,5 @@ class PortForward:
 
     def stop(self) -> None:
         self._stop = True
+        self._close_listeners()
         self._kill()

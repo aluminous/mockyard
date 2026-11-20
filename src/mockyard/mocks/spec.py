@@ -353,6 +353,10 @@ def load_stubs(path: Path) -> list[Stub]:
 RECORDED_SOURCE = "recorded"
 """``client_calls[].source`` of a call observed through the mock host (``mock capture``)
 rather than found in the application's source."""
+TEST_SOURCE = "test"
+"""``client_calls[].source`` of a **test lever**: a route the tests call (``PUT /__scenario``,
+``yard.mocks.service(name).state``), never the application; it counts as used and has no
+call site to find."""
 
 
 @dataclass(frozen=True)
@@ -365,6 +369,11 @@ class ClientCall:
     @property
     def recorded(self) -> bool:
         return self.source == RECORDED_SOURCE
+
+    @property
+    def lever(self) -> bool:
+        """A test lever (``source: test``): called by the tests, not by the application."""
+        return self.source == TEST_SOURCE
 
 
 @dataclass(frozen=True)
@@ -386,6 +395,9 @@ class MockConfig:
     openapi_sha256: str | None = None
     spec_fallback: bool = False
     proxy: str | None = None
+    ports: tuple[int, ...] = ()
+    """Ports besides 80 the mock is reached on, from `hostnames` entries `host:port` (in a
+    cluster the mocks Service opens them; `serve all` listens on them)."""
 
     @classmethod
     def load(cls, folder: Path) -> MockConfig:
@@ -416,6 +428,7 @@ class MockConfig:
         if not isinstance(hosts, list):
             raise MockSpecError(f"{where}: hostnames must be a list of DNS names")
         hostnames = [name] + [check_hostname(h) for h in hosts]
+        ports = sorted({p for h in hosts if (p := _host_port(h, where)) not in (None, 80)})
         calls = []
         for i, item in enumerate(raw.get("client_calls") or []):
             w = f"{where}: client_calls[{i}]"
@@ -464,7 +477,19 @@ class MockConfig:
             openapi_sha256=openapi_sha,
             spec_fallback=fallback,
             proxy=proxy,
+            ports=tuple(ports),
         )
+
+
+def _host_port(host: Any, where: str) -> int | None:
+    """The port of a `hostnames` entry `host:port` (None without one)."""
+    text = str(host).strip()
+    if text.startswith("[") or text.count(":") != 1:
+        return None
+    port = text.rsplit(":", 1)[1]
+    if not port.isdigit() or not 0 < int(port) < 65536:
+        raise MockSpecError(f"{where}: hostnames entry {host!r}: the port must be 1-65535")
+    return int(port)
 
 
 def _parse_openapi(value: Any, where: str) -> tuple[str | None, str | None, str | None]:

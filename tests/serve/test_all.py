@@ -114,6 +114,26 @@ def test_single_port_mode(tmp_path: Path) -> None:
         assert proc.terminate() == 0
 
 
+def test_serve_all_listens_on_claimed_mock_ports(tmp_path: Path) -> None:
+    """`hostnames: [items.corp.test:<port>]`: `serve all` also answers on that port, for the
+    claimed hostname and for a client that only knows `localhost:<port>`."""
+    ws = make_workspace(tmp_path)
+    claimed = free_port()
+    (ws["mocks"] / "items" / "mock.yaml").write_text(
+        f"name: items\nhostnames: [items.corp.test, 'prometheus.monitoring.svc:{claimed}']\n")
+    proc = spawn("claimed", ["all", "--config", str(ws["config"]), "--state", str(ws["state"]),
+                             "--mocks", str(ws["mocks"]), "--data", str(ws["data"]),
+                             "--port-base", "0"], tmp_path)
+    try:
+        wait_healthy(proc.wait_started()["control"])
+        base = f"http://127.0.0.1:{claimed}"
+        assert httpx.post(f"{base}/v1/items", json={}).status_code == 201
+        assert httpx.post(f"{base}/v1/items", json={}, headers={
+            "Host": f"prometheus.monitoring.svc:{claimed}"}).status_code == 201
+    finally:
+        assert proc.terminate() == 0
+
+
 def test_component_starts_without_control_and_stops_on_sigterm(tmp_path: Path) -> None:
     ws = make_workspace(tmp_path)
     proc = spawn("mocks", ["mocks", "--dir", str(ws["mocks"]), "--control",

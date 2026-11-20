@@ -71,6 +71,72 @@ def test_missing_kubectl_is_a_port_forward_error(tmp_path: Path) -> None:
         fwd.start(timeout=5)
 
 
+RELAY = """\
+import socket, sys, threading
+from pathlib import Path
+args = sys.argv[1:]
+backend = int(Path(args[args.index("--kubeconfig") + 1]).read_text())
+pair = next(a for a in args if ":" in a and a.split(":")[0].isdigit())
+local = int(pair.split(":")[0])
+srv = socket.socket(); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+srv.bind(("127.0.0.1", local)); srv.listen(8)
+print(f"Forwarding from 127.0.0.1:{local} -> {pair.split(':')[1]}", flush=True)
+def pump(a, b):
+    try:
+        while d := a.recv(65536):
+            b.sendall(d)
+    except OSError:
+        pass
+    try:
+        b.shutdown(socket.SHUT_WR)
+    except OSError:
+        pass
+while True:
+    c, _ = srv.accept()
+    u = socket.create_connection(("127.0.0.1", backend))
+    threading.Thread(target=pump, args=(u, c), daemon=True).start()
+    threading.Thread(target=pump, args=(c, u), daemon=True).start()
+"""
+
+
+def test_a_request_during_a_restart_waits_for_the_new_forward(tmp_path: Path) -> None:
+    """prgate gap 9: after `kubectl scale` 0 -> 1 the next `yard.app` call failed with
+    `ConnectError: Connection refused`: the old kubectl was gone and the local port with it.
+    The local port is now the supervisor's own, so the call waits for the restarted kubectl."""
+    import http.server
+    import threading
+
+    import httpx
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), type(
+        "H", (http.server.BaseHTTPRequestHandler,), {
+            "do_GET": lambda self: (self.send_response(200), self.send_header(
+                "Content-Length", "2"), self.end_headers(), self.wfile.write(b"ok")),
+            "log_message": lambda self, *a: None}))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    script = tmp_path / "kubectl"
+    script.write_text(f"#!{sys.executable}\n{RELAY}")
+    script.chmod(0o755)
+    config = tmp_path / "kubeconfig"
+    config.write_text(str(server.server_address[1]))
+    fwd = PortForward(config, "ns", "service/app", [8080], kubectl=str(script),
+                      same_ports=False, health_path="/")
+    try:
+        fwd.start(timeout=10)
+        url = fwd.url(8080)
+        assert httpx.get(url, timeout=5).text == "ok"
+        assert fwd.proc is not None
+        fwd.proc.kill()  # the pod went away with the scale to 0
+        fwd.proc.wait()
+        assert httpx.get(url + "/again", timeout=30).text == "ok"
+        assert fwd.restarts == 1
+    finally:
+        fwd.stop()
+        server.shutdown()
+    with pytest.raises(httpx.ConnectError):  # stopped: the port is closed
+        httpx.get(url, timeout=2)
+
+
 def test_restarted_when_the_process_exits(tmp_path: Path) -> None:
     fwd = _forward(tmp_path, "once")
     try:

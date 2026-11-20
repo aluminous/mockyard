@@ -617,6 +617,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         from mockyard.cli.dev import split_command
 
         argv, command = split_command(argv)
+    if wanted == "docs" and ("--grep" in argv or "-g" in argv):
+        # `--grep -i x` (grep's habit) was an argparse error; the match ignores case anyway
+        argv = [a for a in argv if a not in ("-i", "--ignore-case")]
     parser = build_parser(argv)
     args = parser.parse_args(argv)
     args.dev_command = command

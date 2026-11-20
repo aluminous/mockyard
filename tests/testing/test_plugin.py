@@ -136,6 +136,28 @@ def test_plugin_options_listed(pytester: pytest.Pytester) -> None:
         assert option in out
 
 
+def test_relative_paths_from_the_command_line_follow_the_invocation_dir(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """prgate: `--mockyard-topology ../mockyard.yaml` resolved against the rootdir."""
+    from types import SimpleNamespace
+
+    from mockyard.testing.plugin import _path
+
+    root, here = tmp_path / "root", tmp_path / "root" / "tests"
+    opts = {"--mockyard-topology": "../mockyard.yaml", "--mockyard-config": None}
+    config = SimpleNamespace(
+        getoption=lambda name: opts.get(name), rootpath=root,
+        getini=lambda name: "config" if name == "mockyard_config" else None,
+        invocation_params=SimpleNamespace(dir=here))
+    monkeypatch.delenv("MOCKYARD_TOPOLOGY", raising=False)
+    monkeypatch.delenv("MOCKYARD_CONFIG", raising=False)
+    assert _path(config, "topology") == here / "../mockyard.yaml"  # type: ignore[arg-type]
+    assert _path(config, "config") == root / "config"  # type: ignore[arg-type]  # ini: rootdir
+    opts["--mockyard-topology"] = None
+    monkeypatch.setenv("MOCKYARD_TOPOLOGY", "t.yaml")
+    assert _path(config, "topology") == here / "t.yaml"  # type: ignore[arg-type]
+
+
 def test_cluster_backend_needs_a_topology(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(test_c="def test_c(yard):\n    pass\n")
     result = run(pytester, "--mockyard-backend", "cluster")

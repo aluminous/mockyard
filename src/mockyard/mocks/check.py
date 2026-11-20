@@ -28,6 +28,7 @@ from mockyard.mocks.loader import LoadedMock, is_mock_folder, load_mock
 from mockyard.mocks.recordings import RECORDINGS_FILE, Recordings, load_recordings, replay
 from mockyard.mocks.spec import (
     REDACTED,
+    MockConfig,
     MockSpecError,
     normalize_template,
     path_matches,
@@ -95,6 +96,20 @@ def find_mock_folders(mocks_dir: Path, names: list[str] | None = None) -> list[P
             )
         folders = [by_name[n] for n in names]
     return folders
+
+
+def claimed_ports(mocks_dir: Path | None) -> list[int]:
+    """The ports besides 80 that the mocks in `mocks_dir` claim (`hostnames: [host:port]`);
+    a mock.yaml that does not load claims none (the host reports it)."""
+    if mocks_dir is None or not mocks_dir.is_dir():
+        return []
+    ports: set[int] = set()
+    for folder in find_mock_folders(mocks_dir):
+        try:
+            ports.update(MockConfig.load(folder).ports)
+        except MockSpecError:
+            continue
+    return sorted(ports)
 
 
 def default_upstream_root(mocks_dir: Path) -> Path:
@@ -329,7 +344,7 @@ def _check_coverage(loaded: LoadedMock, report: Report, project_root: Path) -> N
                 "stubs.yaml",
             )
         file_part = call.source.rsplit(":", 1)[0] if ":" in call.source else call.source
-        if call.recorded:
+        if call.recorded or call.lever:
             continue
         if file_part and not (project_root / file_part).is_file():
             found = _find_source(project_root, file_part)
