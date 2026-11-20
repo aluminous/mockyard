@@ -180,6 +180,21 @@ def _stop(env: Any, args: argparse.Namespace) -> int:
 # ----------------------------------------------------------------------------- a session
 
 
+def merged_env(shell: dict[str, str], process_env: dict[str, str], argv: Sequence[str]
+               ) -> tuple[dict[str, str], list[str]]:
+    """The command's environment: this shell's, then the pod's and the bridge's variables
+    on top (the pod's values win, as in the pod; docs/dev-bridge.md). Returns it and the
+    shell variables whose values were replaced. `VIRTUAL_ENV` of Mockyard's own venv is
+    dropped for a `uv` command (`uv run mockyard dev ... -- uv run app` warned that it does
+    not match the project's environment)."""
+    replaced = sorted(k for k, v in process_env.items() if k in shell and shell[k] != v)
+    env = {**shell, **process_env}
+    if argv and Path(argv[0]).name == "uv" and "VIRTUAL_ENV" not in process_env and \
+            env.get("VIRTUAL_ENV") == sys.prefix:
+        del env["VIRTUAL_ENV"]
+    return env, replaced
+
+
 class Session:
     """One `mockyard dev` run: takeover, transport, agent, command, restore."""
 
@@ -424,9 +439,14 @@ class Session:
                 lines.append(f"  {mt.path}: {mt.kind} volume, {mt.note}")
         for k, v in m.laptop_kept.items():
             lines.append(f"kept the laptop's {k} (the pod sets {k}={v})")
+        env, replaced = merged_env(dict(os.environ), process_env, argv)
+        replaced = [k for k in replaced if k in m.env]  # the pod's, not the bridge's own
+        if replaced:  # the pod's environment wins (prgate set one in the shell and lost it)
+            lines.append(f"the pod's values replace this shell's: {', '.join(replaced)} (to "
+                         f"set one yourself: `-- env {replaced[0]}=... <command>`)")
         for w in m.warnings:
             lines.append(f"note: {w}")
-        return {**os.environ, **process_env}, argv, lines
+        return env, argv, lines
 
     def _sources(self, spec: dict[str, Any]) -> devenv.Sources:
         cms = {(o.get("metadata") or {}).get("name"): o

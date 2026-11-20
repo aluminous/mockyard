@@ -22,6 +22,23 @@ def test_split_command() -> None:
     assert dev.split_command(["x", "--stop"]) == (["x", "--stop"], [])
 
 
+def test_pod_variables_win_over_the_shell_and_are_named() -> None:
+    """prgate: `PRGATE_DB_PATH` set in the shell was replaced by the pod's without a word.
+    The pod's values win (documented); the replaced names are returned for a printed line."""
+    import sys
+
+    shell = {"PRGATE_DB_PATH": "/tmp/x.db", "HOME": "/Users/me", "SAME": "1",
+             "VIRTUAL_ENV": sys.prefix}
+    env, replaced = dev.merged_env(shell, {"PRGATE_DB_PATH": "/data/db", "SAME": "1"},
+                                   ["python", "-m", "prgate"])
+    assert env["PRGATE_DB_PATH"] == "/data/db" and env["HOME"] == "/Users/me"
+    assert replaced == ["PRGATE_DB_PATH"] and env["VIRTUAL_ENV"] == sys.prefix
+    env, _ = dev.merged_env(shell, {}, ["uv", "run", "prgate"])  # nested uv: no warning
+    assert "VIRTUAL_ENV" not in env
+    env, _ = dev.merged_env({"VIRTUAL_ENV": "/elsewhere"}, {}, ["uv", "run", "x"])
+    assert env["VIRTUAL_ENV"] == "/elsewhere"
+
+
 def test_port_maps() -> None:
     plan = dt.plan_takeover(deployment(), SERVICES)
     assert dev.port_maps([], plan) == {8080: 8080, 9090: 9090}

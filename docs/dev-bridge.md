@@ -84,6 +84,7 @@ has `python3`; it needs 3.11 or later), or `--bridge-image`. No new image is eve
 | Mounted files | ConfigMap, Secret, projected and downward-API volumes (also `subPath` mounts) written under `.mockyard/<env>/dev/<cluster>/<namespace>/<name>/files/<mount path>`; `emptyDir` as an empty folder; other volume types (PVCs, hostPath, CSI) listed as not available |
 | Paths | a variable or command argument whose value is a path under a mount (also `--opt=/path` and `:`-separated lists) is rewritten to the local copy; the other mount paths are printed with their local copies (a program that opens `/etc/...` itself needs a variable or argument pointing at the copy) |
 | Service-account token | the laptop process has none; when the pod mounts one, the local service-account folder holds `ca.crt` and `namespace`, and `--service-account-token` adds a one-hour token (TokenRequest) for the pod's service account. In-cluster config (`load_incluster_config`) reads the fixed `/var/run/secrets/...` path and does not work here |
+| Precedence | the command gets this shell's variables with the pod's on top: **a variable the Deployment sets replaces the shell's** (as in the pod), and `mockyard dev` prints the replaced names. To set one yourself, `-- env NAME=value <command>` (or edit the `--env-file`). `VIRTUAL_ENV` of Mockyard's own venv is dropped for a `uv ...` command (no nested-`uv` warning) |
 | `--no-env` | only the bridge's own variables |
 | `--env-file PATH` | the same variables as `KEY=VALUE` lines for an IDE run configuration, mode 0600, removed on restore |
 
