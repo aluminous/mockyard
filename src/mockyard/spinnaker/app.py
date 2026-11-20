@@ -54,7 +54,8 @@ class Services:
 
     @property
     def artifacts(self) -> ArtifactFetcher:
-        return ArtifactFetcher(self.emulator.config.accounts, self.http_client())
+        return ArtifactFetcher(self.emulator.config.accounts, self.http_client(),
+                               self.emulator.ghes_url(), self.emulator.host_aliases)
 
     def http_client(self) -> httpx.AsyncClient:
         return self.emulator.http()
@@ -75,20 +76,25 @@ class Services:
     @property
     def git_repos(self) -> Any:
         emu = self.emulator
-        if getattr(emu, "_git_repos", None) is None:
+        cache = getattr(emu, "_git_repos", None)
+        if cache is None or cache.configured != emu.config.git_cache:  # bake.git_cache reloads
             from mockyard.spinnaker.artifacts import GitRepoCache
 
-            emu._git_repos = GitRepoCache(emu.config.git_cache)
-        return emu._git_repos
+            cache = emu._git_repos = GitRepoCache(emu.config.git_cache)
+        cache.rewrite = self.artifacts.url
+        return cache
 
     @property
     def kustomize(self) -> Any:
         """The kustomize runner (``SpinnakerEmulator.kustomize`` overrides it, e.g. tests)."""
         emu = self.emulator
-        if getattr(emu, "kustomize", None) is None:
+        made = getattr(emu, "_kustomize_from", False)
+        if getattr(emu, "kustomize", None) is None or (
+                made is not False and made != emu.config.kustomize):  # bake.kustomize reloads
             from mockyard.spinnaker.stages.bake import BinaryKustomize
 
             emu.kustomize = BinaryKustomize(emu.config.kustomize)
+            emu._kustomize_from = emu.config.kustomize
         return emu.kustomize
 
     def journal(self, kind: str, execution: Execution, stage: Stage,
@@ -160,6 +166,9 @@ def _workload_stable(live: Mapping[str, Any]) -> bool:
         status.get("updatedReplicas", 0) >= replicas
 
 
+GHES_URL_ENV = "MOCKYARD_GHES_URL"
+
+
 class SpinnakerEmulator:
     def __init__(self, sink: EventSink, *, config_dir: str | Path | None = None,
                  config: SpinnakerConfig | None = None, deployer: Deployer | None = None,
@@ -167,6 +176,9 @@ class SpinnakerEmulator:
                  scale: float | None = None, clock: Any = None,
                  io_timeout: float | None = None) -> None:
         self.sink = sink
+        self.host_aliases: dict[str, str] = {}
+        """``PUT /__spinnaker/hosts`` (the test facade: the host-side GHES URL -> ``ghes``,
+        or where ``ghes`` is); environment wiring, so a reset keeps it."""
         self.config_dir = Path(config_dir) if config_dir is not None else None
         self.config = config or SpinnakerConfig.load(self.config_dir)
         self._scale_override = scale
@@ -272,6 +284,22 @@ class SpinnakerEmulator:
     def now(self) -> float:
         """Emulated seconds (the timing's clock)."""
         return self.config.timing.now()
+
+    def ghes_url(self) -> str | None:
+        """Where this environment's GHES emulator answers, seen from the emulator (the target
+        of ``hosts: {<host>: ghes}``): ``PUT /__spinnaker/hosts {"ghes": url}``, else
+        ``$MOCKYARD_GHES_URL``, else, with a ``ghes.yaml`` next to ``spinnaker/``, its default
+        port on this machine (``serve all``, the hub's emulator Pod)."""
+        import os
+
+        url = self.host_aliases.get("ghes") or os.environ.get(GHES_URL_ENV)
+        if url:
+            return url.rstrip("/")
+        if self.config_dir is not None and (self.config_dir / "ghes.yaml").is_file():
+            from mockyard.serve.components import component_spec
+
+            return f"http://127.0.0.1:{component_spec('ghes').default_port()}"
+        return None
 
     async def create_execution(self, cfg: Mapping[str, Any], body: Mapping[str, Any], *,
                          v2: bool = False, trigger: dict[str, Any] | None = None,

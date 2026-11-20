@@ -257,3 +257,35 @@ def test_check_reports_references_that_fail_at_runtime(tmp_path: Path) -> None:
     doc["stages"] = doc["stages"][:1]
     report = check_document(doc, builtin_registry(), Expressions())
     assert report.failures == [] and report.text().startswith("pipeline p: supported")
+
+
+def test_bake_settings_and_hosts_follow_a_config_reload(tmp_path: Path) -> None:
+    """shipwatch 10: ``bake.git_cache`` (and ``bake.kustomize``) needed a restart while
+    ``artifacts.yaml`` was live; now both follow a reload."""
+    import asyncio
+
+    from mockyard.runtime.app import ControlRuntime
+    from mockyard.spinnaker.app import SpinnakerEmulator
+
+    root = tmp_path / "spinnaker"
+    root.mkdir()
+    emu = SpinnakerEmulator(ControlRuntime.create().sink("spinnaker"), config_dir=tmp_path)
+
+    async def scenario() -> None:
+        await emu.start()
+        try:
+            first = emu.services.git_repos
+            emu.services.kustomize  # noqa: B018 - made from the first config
+            (root / "spinnaker.yaml").write_text(
+                f"bake: {{git_cache: {tmp_path / 'cache'}, kustomize: /opt/kustomize}}\n")
+            (root / "artifacts.yaml").write_text("hosts: {ghe.example.com: ghes}\n")
+            status = await emu.reconcile()
+            assert status["sections"]["spinnaker"]["status"] == "applied", status
+            assert emu.services.git_repos is not first
+            assert emu.services.git_repos.root == tmp_path / "cache"
+            assert emu.services.kustomize.command[0] == "/opt/kustomize"
+            assert emu.config.accounts.hosts == {"ghe.example.com": "ghes"}
+        finally:
+            await emu.stop()
+
+    asyncio.run(scenario())

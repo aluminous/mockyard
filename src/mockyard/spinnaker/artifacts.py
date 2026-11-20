@@ -55,10 +55,50 @@ def _with_query(url: str, params: dict[str, str]) -> str:
     return urlunsplit((parts.scheme, parts.netloc, parts.path, query, parts.fragment))
 
 
+def map_url(url: str, hosts: Mapping[str, str], ghes: str | None) -> str:
+    """``artifacts.yaml`` ``hosts``: the URL with its scheme and host (``host:port`` first,
+    then the host alone) replaced by the mapped base URL (``ghes``: this environment's GHES
+    emulator); unmapped URLs are returned as they are."""
+    parts = urlsplit(url)
+    netloc = parts.netloc.rsplit("@", 1)[-1].lower()
+    target = hosts.get(netloc) or hosts.get((parts.hostname or "").lower())
+    if target == "ghes":
+        target = ghes
+    if not target:
+        return url
+    base = urlsplit(target)
+    return urlunsplit((base.scheme, base.netloc, base.path.rstrip("/") + parts.path,
+                       parts.query, parts.fragment))
+
+
+def connect_error_text(exc: Exception, url: str) -> str:
+    """What the JVM says for a failed connection (OkHttp in Clouddriver): an unknown host is
+    ``UnknownHostException: <host>`` (assumed text), a refused one ``Failed to connect to
+    <host:port>``; never Python's errno text."""
+    parts = urlsplit(url)
+    host = parts.hostname or url
+    text = str(exc)
+    if any(s in text for s in ("nodename nor servname", "Name or service not known",
+                               "getaddrinfo failed", "No address associated",
+                               "Temporary failure in name resolution")):
+        return (f"java.net.UnknownHostException: {host} (mockyard: map this host to the "
+                "emulator with `hosts:` in config/spinnaker/artifacts.yaml)")
+    port = parts.port or (443 if parts.scheme == "https" else 80)
+    return f"java.net.ConnectException: Failed to connect to {host}:{port}"
+
+
 class ArtifactFetcher:
-    def __init__(self, accounts: Accounts, client: httpx.AsyncClient) -> None:
+    def __init__(self, accounts: Accounts, client: httpx.AsyncClient,
+                 ghes: str | None = None, aliases: Mapping[str, str] | None = None) -> None:
         self.accounts = accounts
         self.client = client
+        self.ghes = ghes
+        """This environment's GHES emulator, for ``hosts`` entries mapped to ``ghes``."""
+        self.hosts = {**{k: v for k, v in (aliases or {}).items() if k != "ghes"},
+                      **(getattr(accounts, "hosts", None) or {})}
+
+    def url(self, url: str) -> str:
+        return map_url(url, self.hosts, self.ghes)
 
     def account_for(self, artifact: Mapping[str, Any],
                     stage_account: str | None) -> ArtifactAccount | None:
@@ -84,6 +124,8 @@ class ArtifactFetcher:
         reference = str(artifact.get("reference") or "")
         if atype == "http/file":
             return await self._get(reference, {"User-Agent": "okhttp/3.14.9"}, prefix)
+        hint = (f" (mockyard: no token configured for artifact account {account.name})"
+                if not account.token else "")
         if atype == "github/file":
             headers = {"User-Agent": GITHUB_UA, "Accept-Encoding": "gzip"}
             if account.token:
@@ -92,18 +134,23 @@ class ArtifactFetcher:
                 if artifact.get("version") else reference
             if account.use_content_api:
                 return await self._get(url, {**headers,
-                                             "Accept": "application/vnd.github.v3.raw"}, prefix)
-            meta_text = await self._get(url, headers, prefix)
+                                             "Accept": "application/vnd.github.v3.raw"}, prefix,
+                                       hint)
+            meta_text = await self._get(url, headers, prefix, hint)
             try:
                 meta = json.loads(meta_text)
                 download = meta["download_url"]
             except (ValueError, KeyError, TypeError) as exc:
                 raise ArtifactError(prefix + f"no download_url in {url}") from exc
-            return await self._get(str(download), headers, prefix)
+            return await self._get(str(download), headers, prefix, hint)
         raise ArtifactError(f"Artifact type {atype!r} is not supported by the emulator",
                             retryable=False)
 
-    async def _get(self, url: str, headers: dict[str, str], prefix: str) -> str:
+    async def _get(self, url: str, headers: dict[str, str], prefix: str,
+                   hint: str = "") -> str:
+        """``hint``: appended to a 401/403/404 answer (a private repository without a
+        token)."""
+        url = self.url(url)
         parts = urlsplit(url)
         host = parts.hostname or url
         ordered: list[tuple[str, str]] = []
@@ -118,10 +165,13 @@ class ArtifactFetcher:
         request.headers = httpx.Headers(ordered)
         try:
             resp = await self.client.send(request)
+        except httpx.ConnectError as exc:
+            raise ArtifactError(prefix + connect_error_text(exc, url)) from exc
         except httpx.HTTPError as exc:
             raise ArtifactError(prefix + f"{type(exc).__name__}: {exc}") from exc
         if resp.status_code >= 400:
-            raise ArtifactError(prefix + f"Received {resp.status_code} status code from {host}")
+            raise ArtifactError(prefix + f"Received {resp.status_code} status code from {host}"
+                                + (hint if resp.status_code in (401, 403, 404) else ""))
         return resp.text
 
 
@@ -143,8 +193,12 @@ class GitRepoCache:
         import tempfile
 
         self.root = Path(root) if root else Path(tempfile.gettempdir()) / "mockyard-gitrepo"
+        self.configured = root
+        """``bake.git_cache`` as configured (a reload with another value makes a new cache)."""
         self.git = git or os.environ.get("MOCKYARD_GIT") or shutil.which("git") or "git"
         self.timeout = timeout
+        self.rewrite: Any = None
+        """``artifacts.yaml`` ``hosts`` (:func:`map_url`), set by the emulator per use."""
 
     @staticmethod
     def _is_sha(version: str) -> bool:
@@ -174,6 +228,8 @@ class GitRepoCache:
         import uuid
 
         url = str(artifact.get("reference") or artifact.get("name") or "")
+        if self.rewrite is not None:
+            url = self.rewrite(url)
         version = str(artifact.get("version") or "")
         key = hashlib.sha256(f"{url}\n{version}".encode()).hexdigest()[:24]
         target = self.root / key
@@ -192,7 +248,16 @@ class GitRepoCache:
             code, out = await self._run("clone", "--quiet", "--no-checkout", url, str(tmp),
                                         extra=extra)
             if code != 0:
-                raise ArtifactError(prefix + out.strip(), retryable=False)
+                hint = ""
+                if any(s in out for s in ("could not read Username", "Authentication failed",
+                                          "not found", "403")) and not extra:
+                    hint = (" (mockyard: no token configured for artifact account "
+                            f"{account.name})" if account is not None else
+                            " (mockyard: no artifact account: cloned without credentials)")
+                if "Could not resolve host" in out:
+                    hint = (" (mockyard: map this host to the emulator with `hosts:` in "
+                            "config/spinnaker/artifacts.yaml)")
+                raise ArtifactError(prefix + out.strip() + hint, retryable=False)
             code, out = await self._run("checkout", "--quiet", "--detach", version or "HEAD",
                                         cwd=tmp)
             if code != 0:

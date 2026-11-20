@@ -1032,6 +1032,26 @@ def build_admin(emu: SpinnakerEmulator) -> Router:
         return JSONResponse(check_document(doc, emu.registry, emu.expressions,
                                            accounts=emu.config.accounts).to_json())
 
+    async def hosts(request: Request) -> Response:
+        """``artifacts.yaml`` ``hosts`` plus the runtime aliases (``PUT``: merge
+        ``{host: base URL | "ghes"}``, ``"ghes": url`` says where GHES is; null removes)."""
+        if request.method == "PUT":
+            try:
+                body = json.loads(await request.body())
+            except ValueError:
+                body = None
+            if not isinstance(body, Mapping) or not all(
+                    v is None or isinstance(v, str) for v in body.values()):
+                return JSONResponse({"error": "body must map a host to a URL, ghes or null"},
+                                    400)
+            for host, target in body.items():
+                if target is None:
+                    emu.host_aliases.pop(str(host).lower(), None)
+                else:
+                    emu.host_aliases[str(host).lower()] = target.rstrip("/")
+        return JSONResponse({"hosts": {**emu.host_aliases, **emu.config.accounts.hosts},
+                             "ghes": emu.ghes_url()})
+
     async def applied(request: Request) -> Response:
         q = request.query_params
         out = [r.to_json() for r in emu.store.applied_records(q.get("account"))
@@ -1101,6 +1121,7 @@ def build_admin(emu: SpinnakerEmulator) -> Router:
         Route("/baseline", baseline, methods=["POST"]),
         Route("/reconcile", reconcile, methods=["POST"]),
         Route("/check", check, methods=["POST"]),
+        Route("/hosts", hosts, methods=["GET", "PUT"]),
         Route("/applied", applied),
         Route("/echo", echo),
         Route("/echo/drain", drain, methods=["POST"]),

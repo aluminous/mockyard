@@ -66,6 +66,9 @@ bake:                         # bakeManifest (KUSTOMIZE)
   git_cache: /var/cache/gitrepo   # git/repo clones (default: a temp dir)
 ```
 
+Like every file here, a change of `bake.kustomize` or `bake.git_cache` takes effect with the
+next reload (no restart).
+
 Rosco 1.25.4 bundles kustomize **v3.8.5**; the emulator image carries v5.8.3. For the
 recorded kustomizations (base, an overlay with `namespace`/`commonLabels`/`commonAnnotations`,
 an overlay with `patchesStrategicMerge`) v5 renders byte-identical YAML (deprecation warnings
@@ -84,13 +87,35 @@ below; never generated, so it is the place in every mode, merged after `accounts
 ```yaml
 # artifacts.yaml
 artifacts:
-  github: [{name: ghe-shipit, useContentAPI: true}]   # token optional: the GHES emulator
-  gitrepo: [{name: ghe-git}]                           # accepts any credentials
+  github: [{name: ghe-shipit, token: ghp_..., useContentAPI: true}]
+  gitrepo: [{name: ghe-git, token: ghp_...}]
+hosts:                          # artifact URL host -> where the emulator fetches it
+  ghe.example.com: ghes         # `ghes`: this environment's GHES emulator
+  files.example.com:8443: http://127.0.0.1:7602/files   # or a base URL (host:port first)
 ```
+
+A token is needed for a private repository: the GHES emulator accepts any token, but without
+one Clouddriver sends no credentials, so `github/file` gets `404` and a `git/repo` clone
+`could not read Username` (the stage's message then adds `no token configured for artifact
+account <name>`). Public repositories work without one.
 
 When the environment has a GHES emulator (`config/ghes.yaml`), two accounts exist by default:
 `ghes` (`github/file`, content API) and `ghes-git` (`git/repo`), both with the first configured
 user token. An artifact's `reference` names the URL; the account only supplies credentials.
+
+**Production hosts.** Pipelines under test name production URLs
+(`https://ghe.example.com/platform/app.git`, `.../api/v3/repos/...`). `hosts` replaces the
+scheme and host of every artifact URL the emulator fetches (`git/repo` clones, `github/file`
+and `http/file` downloads) with the mapped base URL, keeping path and query. `ghes` is this
+environment's GHES emulator: `PUT /__spinnaker/hosts {"ghes": url}`, else
+`$MOCKYARD_GHES_URL`, else `http://127.0.0.1:7301` (GHES's default port, right for
+`serve all` with the default port base and for the hub's emulator Pod; with another port base
+write the URL). GHES's `enterprise.hostname` maps to `ghes` by default. At run time
+`PUT /__spinnaker/hosts {host: target}` adds entries (null removes; `GET` lists them; a reset
+keeps them): `yard.spinnaker` maps the GHES URL a test sees, so references built from
+`yard.github.url` work in the emulator too (the cluster backend's forward
+`http://127.0.0.1:<port>` goes to the Pod's GHES). An unmapped host that does not resolve
+fails like Clouddriver (`java.net.UnknownHostException: <host>`) and names `hosts:`.
 
 ```yaml
 # accounts.yaml
@@ -302,7 +327,8 @@ caller's roles and permissions. Admin API: `GET /__spinnaker/auth` (configuratio
 `GET /__spinnaker/auth/users/<name>` (who is this and what may they do: roles, admin,
 allowedAccounts, READ/WRITE/EXECUTE per application, account permissions, service accounts),
 `GET /__spinnaker/auth/denials` (since the last reset). `yard.spinnaker`: `whoami(user)`,
-`auth_denials()`, `as_user(name, password)`, `Spinnaker(url, auth=(name, password))`.
+`auth_denials()`, `as_user(name, password)`, `as_cert(cert)`, `Spinnaker(url, auth=(name,
+password))`, `Spinnaker(url, cert=...)`.
 
 **Certificates** (the `openssl` CLI on this machine; the emulator only loads PEM files):
 
@@ -378,7 +404,8 @@ but not listening, or, in an environment, when the `spinnaker` Service advertise
 | anything else | `501` `{error, status, message, mockyard: {unimplemented: n}}`, entity `spinnaker/unimplemented/<n>` |
 
 Admin API (`/__spinnaker`): `GET /healthz`, `POST /reset`, `POST /baseline`,
-`POST /reconcile`, `POST /check` (body: template or pipeline -> report), `GET /applied
+`POST /reconcile`, `POST /check` (body: template or pipeline -> report), `GET|PUT /hosts`
+(artifact host mapping, above), `GET /applied
 [?account=&execution=]`, `GET /echo[?execution=&type=]` (the last 5000 events kept),
 `POST /echo/drain`, `GET
 /executions/{id}/wait`, `GET /deployer/objects` (recording deployer), `GET|PUT /timing`.
@@ -431,7 +458,13 @@ about 0.3 s after the PATCH). Unknown execution:
 `wait_for_judgment(execution_id, stage=None, timeout=)`, `judge(execution_id, stage,
 "continue"|"stop", input=None)`,
 `check(doc)`, `applied(account=)`, `echo(execution=)`, `fault(...)`, `clear_faults()`,
-`calls(...)`, `url`. An execution has `status`,
+`calls(...)`, `map_hosts({host: target})`, `url`; `as_user(name, password)` (basic) and
+`as_cert(cert, key=None, ca=None, url=None)` (x509: Gate calls go to the x509 port with that
+client certificate, admin calls to the plain port; `cert` is an `x509.ClientCert`, the files
+of `x509 issue`, or the folder an environment writes for `spinnaker.client_certs`; `url`
+defaults to the port the emulator reports, right for `serve` and the local backend; the
+cluster backend forwards no x509 port, so forward one, `kubectl -n mockyard-system
+port-forward svc/spinnaker 18085:8085`, and pass `url="https://127.0.0.1:18085"`). An execution has `status`,
 `data`, `refresh()`, `stages(name=, type=)`, `stage(name)`, `assert_stage(name, status=)`,
 `wait()`, `events()` (Echo deliveries), `applied(account=)`.
 

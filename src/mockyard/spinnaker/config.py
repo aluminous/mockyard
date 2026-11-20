@@ -109,6 +109,34 @@ configured user token. A ``github/file`` or ``git/repo`` artifact names its URL 
 account only supplies credentials (any are accepted by the emulator)."""
 
 
+def _hosts(path: Path, raw: Any) -> dict[str, str]:
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise ConfigError(f"{path}: hosts must map a host to a base URL or `ghes`")
+    out = {}
+    for host, target in raw.items():
+        target = str(target)
+        if target != "ghes" and not target.startswith(("http://", "https://")):
+            raise ConfigError(f"{path}: hosts.{host}: {target!r} is neither `ghes` nor an "
+                              "http(s) base URL")
+        out[str(host).lower()] = target.rstrip("/")
+    return out
+
+
+def ghes_hosts(config_root: Path) -> dict[str, str]:
+    """The GHES emulator's ``enterprise.hostname`` maps to it (``ghes``) by default."""
+    path = config_root / "ghes.yaml"
+    if not path.is_file():
+        return {}
+    try:
+        enterprise = _yaml(path).get("enterprise") or {}
+        hostname = enterprise.get("hostname") if isinstance(enterprise, dict) else None
+    except (ConfigError, AttributeError):
+        hostname = None
+    return {str(hostname).lower(): "ghes"} if hostname else {}
+
+
 def ghes_artifact_accounts(config_root: Path) -> list[ArtifactAccount]:
     path = config_root / "ghes.yaml"
     if not path.is_file():
@@ -135,6 +163,9 @@ class Accounts:
         DEFAULT_ARTIFACT_ACCOUNTS))
     deployer: str | None = None
     """``kubectl`` or ``recording``; default kubectl when an account has a kubeconfig."""
+    hosts: dict[str, str] = field(default_factory=dict)
+    """``artifacts.yaml`` ``hosts``: an artifact URL's host (or ``host:port``) -> the base URL
+    the emulator fetches it from, or ``ghes`` (this environment's GHES emulator)."""
 
     def kube(self, name: str) -> KubeAccount | None:
         return next((a for a in self.kubernetes if a.name == name), None)
@@ -307,9 +338,11 @@ class SpinnakerConfig:
         accounts.artifacts += [a for a in ghes_artifact_accounts(Path(config_dir))
                                if accounts.artifact(a.name) is None]
         extra = _yaml(root / "artifacts.yaml")
-        _check_keys(str(root / "artifacts.yaml"), extra, {"artifacts"})
+        _check_keys(str(root / "artifacts.yaml"), extra, {"artifacts", "hosts"})
         accounts.artifacts = merge_artifact_accounts(accounts.artifacts, root / "artifacts.yaml",
                                                      extra.get("artifacts") or {})
+        accounts.hosts = {**ghes_hosts(Path(config_dir)),
+                          **_hosts(root / "artifacts.yaml", extra.get("hosts"))}
         return cls(
             timing=Timing.from_mapping(main.get("timing")),
             accounts=accounts,

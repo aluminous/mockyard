@@ -133,3 +133,77 @@ def test_bake_overlay_with_patch(tmp_path: Path) -> None:
         ex = _run(h, "slow", _pipeline(url, sha, "kustomize/overlays/test/kustomization.yaml"))
         assert ex["stages"][0]["context"]["exception"]["details"] == {
             "kind": "NETWORK", "error": "timeout", "errors": []}
+
+
+@NEEDS_GIT
+def test_production_hosts_map_to_the_ghes_emulator(tmp_path: Path) -> None:
+    """shipwatch bug 4 / shipit F5: a pipeline names the production host
+    (``https://ghe.example.com/...``) or a host-side forward of GHES; ``artifacts.yaml``
+    ``hosts`` (and ``PUT /__spinnaker/hosts``, which the test facade uses) send it to the
+    environment's GHES emulator."""
+    with ghes_repo(tmp_path, FILES) as (base, url, sha), running(scale=0.01) as h:
+        h.emu.config.accounts.artifacts.append(ArtifactAccount("repo", "gitrepo"))
+        h.emu.config.git_cache = str(tmp_path / "cache")
+        h.emu.kustomize = FakeKustomize()
+        h.emu.config.accounts.hosts = {"ghe.example.com": "ghes"}
+        assert h.gate.put("/__spinnaker/hosts", json={"ghes": base}).json()["ghes"] == base
+        prod = url.replace(base, "https://ghe.example.com")
+        ex = _run(h, "prod", _pipeline(prod, sha, "k/kustomization.yaml", deploy=False))
+        assert ex["status"] == "SUCCEEDED", ex["stages"][0]["context"].get("exception")
+        # a host-side forward URL (another address and port) mapped at run time
+        h.gate.put("/__spinnaker/hosts", json={"127.0.0.9:54688": "ghes"})
+        forward = url.replace(base, "http://127.0.0.9:54688")
+        ex = _run(h, "fwd", _pipeline(forward, "main", "k/kustomization.yaml", deploy=False))
+        assert ex["status"] == "SUCCEEDED", ex["stages"][0]["context"].get("exception")
+        listed = h.gate.get("/__spinnaker/hosts").json()["hosts"]
+        assert listed["127.0.0.9:54688"] == "ghes" and listed["ghe.example.com"] == "ghes"
+        # an unmapped host: the JVM's text and the fix, not Python's errno
+        h.emu.config.accounts.hosts = {}
+        ex = _run(h, "unmapped", _pipeline(prod, sha, "k/kustomization.yaml", deploy=False))
+        msg = ex["stages"][0]["context"]["exception"]["details"]["errors"][0]
+        assert "Could not resolve host" in msg and "hosts:" in msg
+        # a private repository without a token: say so (shipwatch 5)
+        ex = _run(h, "private", _pipeline(f"{base}/acme/secret.git", "main",
+                                          "k/kustomization.yaml", deploy=False))
+        msg = ex["stages"][0]["context"]["exception"]["details"]["errors"][0]
+        assert "no token configured for artifact account repo" in msg, msg
+
+
+def test_map_url_and_fetch_messages() -> None:
+    import asyncio
+
+    import httpx
+
+    from mockyard.spinnaker.artifacts import ArtifactError, ArtifactFetcher, map_url
+    from mockyard.spinnaker.config import Accounts
+
+    hosts = {"ghe.example.com": "ghes", "raw.example.com:8443": "http://127.0.0.1:7601/x"}
+    assert map_url("https://ghe.example.com/api/v3/repos/a/b/contents/f?ref=1", hosts,
+                   "http://127.0.0.1:7301") == \
+        "http://127.0.0.1:7301/api/v3/repos/a/b/contents/f?ref=1"
+    assert map_url("https://raw.example.com:8443/a.yaml", hosts, None) == \
+        "http://127.0.0.1:7601/x/a.yaml"
+    assert map_url("https://raw.example.com/a.yaml", hosts, None) == \
+        "https://raw.example.com/a.yaml"  # host:port entries need the port
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "nowhere.invalid":
+            raise httpx.ConnectError("[Errno 8] nodename nor servname provided, or not known")
+        return httpx.Response(404, json={"message": "Not Found"})
+
+    async def fetch(artifact: dict[str, Any]) -> str:
+        accounts = Accounts(artifacts=[ArtifactAccount("gh", "github", None, True)])
+        async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
+            try:
+                return await ArtifactFetcher(accounts, client).fetch(artifact)
+            except ArtifactError as exc:
+                return str(exc)
+
+    gh = {"type": "github/file", "artifactAccount": "gh",
+          "reference": "http://ghes.test/api/v3/repos/acme/secret/contents/SECRET.md"}
+    text = asyncio.run(fetch(gh))
+    assert "Received 404 status code from ghes.test" in text
+    assert "no token configured for artifact account gh" in text
+    text = asyncio.run(fetch({**gh, "reference": "http://nowhere.invalid/f"}))
+    assert "java.net.UnknownHostException: nowhere.invalid" in text
+    assert "nodename" not in text and "Errno" not in text
