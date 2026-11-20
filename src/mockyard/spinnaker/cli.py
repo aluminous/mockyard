@@ -98,6 +98,18 @@ def cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+AUTH_EXAMPLE = "auth.yaml.example"
+AUTH_EXAMPLE_TEXT = """\
+# Copy to config/spinnaker/auth.yaml (docs/spinnaker.md, "Authentication and authorization").
+# role_oid: Gate takes roles from a client certificate only when x509.role-oid is set (unset
+# by default); `mockyard spinnaker x509 issue --roles` writes them under this OID.
+x509:
+  port: 8085
+  role_oid: 1.2.840.10070.8.1
+users: []                      # {name, roles} adds roles to a certificate user
+"""
+
+
 def _x509_dir(config: str) -> Path:
     """``x509.dir`` of ``auth.yaml`` (default ``config/spinnaker/x509``)."""
     from mockyard.spinnaker.auth import AuthConfig
@@ -114,18 +126,27 @@ def cmd_x509(args: argparse.Namespace) -> int:
         ca_dir = _x509_dir(args.config)
         if args.x509_command == "init":
             paths = x509.init_ca(ca_dir, sans=args.san or (), force=args.force)
-            for p in paths.values():
+            example = ca_dir / AUTH_EXAMPLE
+            example.write_text(AUTH_EXAMPLE_TEXT)
+            for p in [*paths.values(), example]:
                 print(p)
             return 0
-        oid = args.role_oid
-        if oid is None:
-            from mockyard.spinnaker.auth import AuthConfig
+        from mockyard.spinnaker.auth import AuthConfig
 
-            auth = AuthConfig.load(Path(args.config) / "spinnaker" / "auth.yaml")
-            oid = (auth.x509.role_oid if auth.x509 else None) or x509.DEFAULT_ROLE_OID
+        auth_yaml = Path(args.config) / "spinnaker" / "auth.yaml"
+        auth = AuthConfig.load(auth_yaml)
+        configured = auth.x509.role_oid if auth.x509 else None
+        oid = args.role_oid or configured or x509.DEFAULT_ROLE_OID
         roles = [r for r in (args.roles or "").split(",") if r]
         cert = x509.issue(ca_dir, args.user, Path(args.out), roles=roles, role_oid=oid)
         print(f"cert {cert.cert}\nkey  {cert.key}\nca   {cert.ca}")
+        if roles and configured != oid:
+            # Gate reads roles from a certificate only with x509.role-oid set (unset by
+            # default; docs/FIDELITY.md, "x509 identity")
+            print(f"warning: {auth_yaml} does not set x509.role_oid"
+                  f"{'' if configured is None else f' to {oid} (it is {configured})'}: "
+                  f"Gate ignores the roles {roles} in this certificate. Add under x509: "
+                  f"`role_oid: {oid}` (example: {ca_dir / AUTH_EXAMPLE})", file=sys.stderr)
         return 0
     except (x509.X509Error, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)

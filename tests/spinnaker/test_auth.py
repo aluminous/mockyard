@@ -626,5 +626,31 @@ def test_x509_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
                  str(tmp_path)]) == 2
 
 
+@needs_openssl
+def test_x509_issue_roles_without_a_role_oid_warns(tmp_path: Path,
+                                                   capsys: pytest.CaptureFixture[str]) -> None:
+    """shipwatch bug 3 / promoter N7: Gate ignores a certificate's roles unless
+    ``x509.role_oid`` is set (its default); ``issue --roles`` says so, ``init`` writes an
+    example that sets it."""
+    from mockyard.spinnaker.cli import main
+
+    root = tmp_path / "spinnaker"
+    root.mkdir()
+    assert main(["x509", "init", "--config", str(tmp_path)]) == 0
+    example = root / "x509" / "auth.yaml.example"
+    assert str(example) in capsys.readouterr().out
+    (root / "auth.yaml").write_text("x509: {}\n")
+    out = ["--config", str(tmp_path), "--out", str(tmp_path / "out")]
+    assert main(["x509", "issue", "a@b.test", "--roles", "devs", *out]) == 0
+    err = capsys.readouterr().err
+    assert "does not set x509.role_oid" in err and "role_oid: 1.2.840.10070.8.1" in err
+    assert main(["x509", "issue", "a@b.test", *out]) == 0  # no roles: nothing to say
+    assert "warning" not in capsys.readouterr().err
+    (root / "auth.yaml").write_text(example.read_text())
+    assert SpinnakerConfig.load(tmp_path).auth.x509.role_oid == x509.DEFAULT_ROLE_OID
+    assert main(["x509", "issue", "a@b.test", "--roles", "devs", *out]) == 0
+    assert "warning" not in capsys.readouterr().err
+
+
 def _der(pem: Path) -> bytes:
     return ssl.PEM_cert_to_DER_cert(pem.read_text())

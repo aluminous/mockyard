@@ -238,13 +238,14 @@ x509:                          # gate-x509: a TLS API port that requires client 
                                # (`x509: {}`, `x509:` or `x509: true`: all defaults; false: off)
   port: 8085                   # 0: a free port (GET /__spinnaker/auth says which)
   dir: x509                    # ca.pem, server.pem, server-key.pem (default spinnaker/x509)
-  role_oid: 1.2.840.10070.8.1  # x509.role-oid: roles from this certificate extension
+  role_oid: 1.2.840.10070.8.1  # x509.role-oid: roles from this certificate extension; unset
+                               # (Gate's default) ignores the roles `x509 issue --roles` writes
   required_roles: []           # x509.required-roles
 fiat: true                     # false: authenticate only, everyone may do everything
 admin_roles: [spinnaker-admins]
 users:                         # Fiat's role provider; a password makes a basic/form user
   - {name: alice, password: alice-pw, roles: [devs]}
-  - {name: promoter@acme.test, roles: [deployers]}    # an x509 user: roles added to the cert's
+  - {name: jenkins@acme.test, roles: [deployers]}     # an x509 user: roles added to the cert's
 service_accounts:              # runAsUser targets (Front50 service accounts)
   - {name: deploy-bot, memberOf: [deployers]}
 accounts:                      # Kubernetes account permissions; absent = unrestricted
@@ -307,9 +308,14 @@ allowedAccounts, READ/WRITE/EXECUTE per application, account permissions, servic
 
 ```sh
 mockyard spinnaker x509 init --config config          # test CA + server cert in spinnaker/x509/
+                                                      # and spinnaker/x509/auth.yaml.example
 mockyard spinnaker x509 issue promoter@acme.test --roles deployers --config config --out certs
 # -> certs/promoter@acme.test.pem, certs/promoter@acme.test-key.pem, certs/ca.pem
 ```
+
+The roles in the certificate count only when `auth.yaml` sets `x509.role_oid` (as in the
+example file); Gate's default leaves it unset, so `issue --roles` warns when it is not set
+(or set to another OID). Without it, give the user its roles in `users:` instead.
 
 The server certificate names `localhost`, `127.0.0.1`, `gate`, `spinnaker` and their
 `mockyard-system` Service names (`--san` adds more). The CA files live in the config folder, so
