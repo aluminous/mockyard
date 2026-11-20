@@ -28,7 +28,10 @@ from mockyard.core.runner import CommandRunner
 
 GIB = 1024**3
 MIB_PER_CLUSTER = 717  # 0.7 GiB
-COMPONENT_MIB = {"istio": 300, "argo-rollouts": 100}
+COMPONENT_MIB = {"istio": 300, "argo-rollouts": 100, "emulators": 700, "jenkins": 2048}
+"""Jenkins: its container limit (`jenkins.memory_limit`, default 2 GiB; measured 750 MiB idle,
+940 MiB after builds). One hub with the emulators and Jenkins: about 3.4 GiB in all
+(docs/jenkins.md)."""
 # Kind's recommendation; the PoC ran 3 clusters + Rollouts fine with 76494 watches.
 INOTIFY_WATCHES_RECOMMENDED = 524288
 INOTIFY_INSTANCES_RECOMMENDED = 512
@@ -181,6 +184,40 @@ PROXY_VARIABLES = ("HTTP_PROXY", "http_proxy", "HTTPS_PROXY", "https_proxy", "AL
                    "all_proxy")
 
 
+def check_jenkins_plugins(topology: Topology) -> Check | None:
+    """The effective Jenkins plugin set and whether the project's lock holds it."""
+    from mockyard.cluster.inventory import topology_lock_path
+    from mockyard.fetch import jenkins_plugins as jp
+    from mockyard.fetch.lock import load_lock, packaged_lock
+
+    spec = topology.jenkins
+    if spec is None or not spec.enabled:
+        return None
+    try:
+        add = spec.additions()
+    except ValueError as e:
+        return Check("jenkins plugins", "fail", str(e))
+    packaged = packaged_lock()
+    default = len(packaged.files_for(jp.PURPOSE))
+    if not add:
+        return Check("jenkins plugins", "ok", f"Mockyard's default set ({default} plugins)")
+    lock = None
+    path = topology_lock_path(topology.source) if topology.source else None
+    if path is not None and path.is_file():
+        try:
+            lock = load_lock(path)
+        except MockyardError as e:
+            return Check("jenkins plugins", "fail", e.message)
+    why = jp.lock_current(lock, jp.load_declared(), add, packaged)
+    added = ", ".join(f"{n}{':' + v if v else ''}" for n, v in add.items())
+    if why is not None:
+        return Check("jenkins plugins", "fail", f"default set + {added}: {why}; run "
+                     f"`mockyard lock update -f {topology.source}`")
+    assert lock is not None
+    return Check("jenkins plugins", "ok", f"default set + {added}: "
+                 f"{len(lock.files_for(jp.PURPOSE))} plugins in {path} (default {default})")
+
+
 def check_loopback_proxy(environ: dict[str, str] | None = None) -> Check | None:
     """Information: a proxy is set and NO_PROXY does not list 127.0.0.1 and localhost. Mockyard
     sends its own loopback calls (port-forwards, the local backend) past the proxy; other
@@ -327,6 +364,10 @@ def run_doctor(
             for spec in topology.clusters.values()
             for c in registry.resolve(spec.roles, spec.components)
         ]
+        # The top-level sections add their hub components (as Environment does).
+        for name, spec_ in (("emulators", topology.emulators), ("jenkins", topology.jenkins)):
+            if spec_ is not None and spec_.enabled and name not in components:
+                components.append(name)
     else:
         profiles, clusters = [load_profile("modern", workspace)], 3
         components = ["istio", "argo-rollouts"] * 2
@@ -345,6 +386,8 @@ def run_doctor(
                 checks.append(other)
         if topology is not None:
             checks += check_local_images(engine, topology)
+    if topology is not None and (jc := check_jenkins_plugins(topology)) is not None:
+        checks.append(jc)
     if (proxy := check_loopback_proxy()) is not None:
         checks.append(proxy)
     checks.append(check_kubectl(runner))

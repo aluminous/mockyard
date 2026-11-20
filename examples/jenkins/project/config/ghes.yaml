@@ -1,0 +1,26 @@
+# GHES emulator config for the Jenkins project example (docs/ghes.md). Repositories are
+# created by the tests; the App's webhook calls Jenkins's Generic Webhook Trigger endpoint
+# (the plugin is a per-project addition in ../mockyard.yaml), so a push builds a job.
+enterprise: {slug: acme-ent, hostname: ghes.acme.test}
+users:
+  - login: admin
+    site_admin: true
+    tokens: [ghp_admin_jenkins_0001]
+  - login: ci
+    name: Jenkins service user
+    tokens: [ghp_ci_jenkins_0002]
+organizations:
+  - login: acme
+    members: [admin, ci]
+apps:
+  - id: 101
+    slug: ci-hooks
+    name: CI hooks
+    owner: acme
+    webhook:
+      url: http://jenkins.acme.test/generic-webhook-trigger/invoke?token=project-push
+      secret: not-checked-by-generic-webhook-trigger
+    events: [push]
+    permissions: {metadata: read, contents: read}
+    installations:
+      - {id: 201, account: acme, repository_selection: all}

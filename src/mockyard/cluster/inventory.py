@@ -157,8 +157,14 @@ def build_inventory(
         recipes.append("jenkins")
     uv = uv_lock or default_uv_lock(env.workspace)
     for recipe in recipes:
+        if recipe == "jenkins":  # the effective plugin set (default + project additions)
+            from mockyard.cluster.components.jenkins import effective_lock
+
+            rlock = effective_lock(env)
+        else:
+            rlock = env.lock
         extra = recipe_inputs(recipe, platforms=plats, uv_lock=uv if uv.is_file() else None,
-                              lock=env.lock)
+                              lock=rlock)
         for img in extra.images:
             add_image(img.pinned_ref, f"recipe {recipe}: base image")
         for f in extra.files:

@@ -42,7 +42,6 @@ def all_host_platforms(env: Environment) -> list[str]:
 
 def expected_derived(env: Environment, lock: Lock | None = None) -> dict[str, str]:
     """Recipe -> the image name (tag with the inputs hash) the topology builds now."""
-    from mockyard.fetch.lock import packaged_lock
     from mockyard.fetch.oci import parse_reference
     from mockyard.fetch.recipes import (
         JENKINS_BASE,
@@ -55,7 +54,9 @@ def expected_derived(env: Environment, lock: Lock | None = None) -> dict[str, st
     if env.emulators_enabled:
         out["emulators"] = emulators_name(BuildContext(client=env.client))
     if env.jenkins_enabled:
-        src = lock if lock is not None and lock.files_for("jenkins-plugin") else packaged_lock()
+        from mockyard.cluster.components.jenkins import effective_lock
+
+        src = effective_lock(env, lock if lock is not None else None, strict=False)
         tag = (parse_reference(JENKINS_BASE).tag or "lts").split("-", 1)[0]
         out["jenkins"] = (f"localhost/mockyard/jenkins:{tag}-"
                           f"{jenkins_inputs_hash(src.files_for('jenkins-plugin'))}")
@@ -79,10 +80,16 @@ def update_topology_lock(env: Environment, *, platforms: Sequence[str],
     Entries of an existing lock are kept where the inventory still needs them (digests stay
     unless `refresh`); entries the topology no longer needs are dropped."""
     host_list = list(hosts) if hosts is not None else all_host_platforms(env)
+    jenkins_changes = resolve_jenkins_plugins(env, refresh=refresh)
     inv = env.inventory(platforms=platforms, hosts=host_list)
     base = resolve_with_lock(inv.lock, None if refresh else env.lock)
     base = Lock(images=base.images, files=base.files)
     new, report = update_lock(base, env.client, platforms=list(platforms), refresh=refresh)
+    report.changed[:0] = jenkins_changes
+    if env.jenkins_enabled:
+        from mockyard.cluster.components.jenkins import effective_lock
+
+        new = new.model_copy(update={"jenkins": effective_lock(env).jenkins})
     with timing.span("git sources"):
         git = resolve_git_sources(env, inv.lock.git, report)
     new = new.model_copy(update={"git": git})
@@ -100,7 +107,8 @@ def update_topology_lock(env: Environment, *, platforms: Sequence[str],
                                               manifest_digest=built.manifest_digest))
                 report.changed.append(f"derived {recipe} {p}: {built.name} "
                                       f"{built.manifest_digest}")
-        new = Lock(images=new.images, files=new.files, derived=recorded, git=new.git)
+        new = Lock(images=new.images, files=new.files, derived=recorded, git=new.git,
+                   jenkins=new.jenkins)
     target = path or env.lock_path
     if target is None:
         raise MockyardError("no lock path: pass --lock or a topology file")
@@ -108,6 +116,28 @@ def update_topology_lock(env: Environment, *, platforms: Sequence[str],
     env.lock = new
     env._inventory = None
     return LockUpdate(new, report, inv, target, time.monotonic() - t0)
+
+
+def resolve_jenkins_plugins(env: Environment, *, refresh: bool = False) -> list[str]:
+    """Resolve the topology's Jenkins plugin additions into the environment's lock (in
+    memory; `update_topology_lock` saves it). Nothing is read when the topology has no
+    Jenkins or no additions, or when the lock already holds exactly this request."""
+    from mockyard.cluster.components.jenkins import additions
+    from mockyard.fetch import jenkins_plugins as jp
+
+    if not env.jenkins_enabled:
+        return []
+    add = additions(env)
+    if not add:
+        return []
+    fetcher = env.client.fetcher
+    with timing.span("jenkins plugins"):
+        new, _, changes = jp.resolve_into_lock(
+            env.lock or Lock(), fetcher.download, refresh=refresh, additions=add,
+            cached=fetcher.cache.has, offline=fetcher.offline)
+    env.lock = new
+    env._inventory = None
+    return changes
 
 
 def resolve_git_sources(env: Environment, wanted: Sequence[LockedGitRepo],

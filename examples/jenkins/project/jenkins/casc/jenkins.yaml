@@ -1,0 +1,48 @@
+# Configuration as Code for the project example (docs/jenkins.md, "Configuration as Code").
+# Applied when Jenkins starts, again after every `yard.reset()` and when `mockyard wire` /
+# `config push` find an edited file. Values come from the environment: ${MOCKYARD_*} are
+# Mockyard's (emulator URLs), ${DEPLOY_TARGET} the topology's jenkins.env, ${RELEASE_TOKEN}
+# and ${GHES_CI_TOKEN} files in ../secrets/ (test values: real secrets stay out of the
+# repository, see jenkins.secrets).
+jenkins:
+  systemMessage: "jenkins-project example (Configuration as Code)"
+  numExecutors: 0                    # Mockyard's jenkins.executors wins (it owns the node)
+  globalNodeProperties:
+    - envVars:
+        env:
+          - {key: GHES_API, value: "${MOCKYARD_GHES_API_URL}"}
+          - {key: DEPLOY_TARGET, value: "${DEPLOY_TARGET}"}
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              id: release-token
+              scope: GLOBAL
+              description: "Release bot token (from secrets/RELEASE_TOKEN)"
+              secret: "${RELEASE_TOKEN}"
+          - usernamePassword:
+              id: ghes-ci
+              scope: GLOBAL
+              description: "GHES user ci (its token from ghes.yaml, via secrets/)"
+              username: ci
+              password: "${GHES_CI_TOKEN}"
+
+unclassified:
+  lockableResourcesManager:
+    declaredResources:
+      - name: deploy-staging
+        description: "One deployment to staging at a time"
+  globalLibraries:
+    libraries:
+      - name: example
+        defaultVersion: main
+        implicit: false
+        allowVersionOverride: true
+        retriever:
+          modernSCM:
+            scm:
+              git:
+                remote: "${MOCKYARD_GHES_URL}/acme/jenkins-library.git"
+                credentialsId: ghes-ci

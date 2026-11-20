@@ -3,22 +3,30 @@
 One Deployment `mockyard-jenkins/jenkins` (Recreate, one replica) from the image the fetch recipe
 builds (stock `jenkins/jenkins` LTS plus one layer of pinned plugins), with:
 
-* no setup wizard, no update-center or tool-metadata downloads, no authentication (test
-  environment only), CSRF protection on (the client handles crumbs);
+* no setup wizard, no update-center or tool-metadata downloads, CSRF protection on (the client
+  handles crumbs); unsecured unless the topology's `jenkins.security` or the project's
+  Configuration as Code sets security up (docs/jenkins.md, "Security");
 * pinned JVM flags (`-Xmx768m`) under a 2 GiB memory limit (1.5 GiB was OOM-killed);
-* an emptyDir `JENKINS_HOME`: every pod start is a clean Jenkins;
-* an `init.groovy.d` script (ConfigMap) setting executors, the built-in node's labels, a zero
-  quiet period and the root URL (it runs on every Jenkins start, so a restart keeps them);
+* an emptyDir `JENKINS_HOME`: every pod start is a clean Jenkins, configured from code;
+* the project's Jenkins folder (`casc/`, `jobs/`, `secrets/`, synced into the environment's
+  share folder) at `/mockyard/jenkins`: `CASC_JENKINS_CONFIG` points at `casc/`, `SECRETS` at
+  `secrets/` (each file is a `${NAME}` for Configuration as Code);
+* an `init.groovy.d` script (ConfigMap) that runs on every Jenkins start after Configuration
+  as Code, and again after every reset: Mockyard's settings (executors, mode, labels, quiet
+  period, root URL), security and Mockyard's own admin user, then the Job DSL seeds
+  `jobs/*.groovy`; it records what it did in `$JENKINS_HOME/mockyard-status.json`;
+* a Secret with Mockyard's admin API token and the configured users (`/run/mockyard`);
 * an init container that waits until every hostname Jenkins needs (GHES, project mocks)
   resolves, because the JVM caches failed lookups (the main container also disables the
   negative cache);
-* readiness on `/api/json` (503 while Jenkins is starting);
+* readiness on `/whoAmI/api/json` (503 while Jenkins is starting; readable when secured);
 * Service `jenkins` (port 80 and 8080) and CoreDNS aliases (`jenkins` plus configured names).
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -34,7 +42,15 @@ PORT = 8080
 HOME = "/var/jenkins_home"
 LABELS = {MANAGED_BY_LABEL: MANAGED_BY, "app.kubernetes.io/name": "jenkins"}
 INIT_CONFIGMAP = "jenkins-init"
-READINESS_PATH = "/api/json?tree=mode"
+AUTH_SECRET = "jenkins-mockyard"
+READINESS_PATH = "/whoAmI/api/json"
+CONFIG_MOUNT = "/mockyard/jenkins"
+"""The project's Jenkins folder inside the pod (`casc/`, `jobs/`, `secrets/`)."""
+CONFIG_HOST_PATH = "/mockyard/share/jenkins"
+AUTH_MOUNT = "/run/mockyard"
+STATUS_FILE = f"{HOME}/mockyard-status.json"
+INIT_FILE = f"{HOME}/init.groovy.d/mockyard.groovy"
+ADMIN_USER = "mockyard"
 
 JVM_FLAGS = (
     "-Djenkins.install.runSetupWizard=false",
@@ -66,9 +82,24 @@ class JenkinsPlan:
     memory_limit: str = "2Gi"
     memory_request: str = "1Gi"
     plugins: tuple[str, ...] = field(default_factory=tuple)
-    """Pinned plugin short names the image carries (for health checks)."""
+    """The effective plugin closure the image carries (for health checks)."""
+    added: tuple[str, ...] = ()
+    """The project's own plugin additions (for status)."""
     labels: tuple[str, ...] = ()
     """Labels of the built-in node (`node('jenkins-slave')` then runs there)."""
+    config: bool = False
+    """The project has a Jenkins folder (mounted at CONFIG_MOUNT)."""
+    casc: bool = False
+    """It has `casc/` (Configuration as Code at start, `CASC_JENKINS_CONFIG`)."""
+    seeds: tuple[str, ...] = ()
+    """Its `jobs/*.groovy` Job DSL seeds."""
+    secrets: bool = False
+    env: tuple[tuple[str, str], ...] = ()
+    """Extra container environment (MOCKYARD_* values, the topology's `jenkins.env`)."""
+    admin_token: str = ""
+    """API token of Mockyard's own admin user `mockyard` (used once security is on)."""
+    security: dict[str, Any] | None = field(default=None, hash=False, compare=False)
+    """Topology `jenkins.security` with every user's password and token, or None."""
 
     @property
     def url(self) -> str:
@@ -80,27 +111,169 @@ class JenkinsPlan:
     def java_opts(self) -> str:
         return " ".join([*JVM_FLAGS, "-Xms256m", f"-Xmx{self.heap}"])
 
+    @property
+    def auth_json(self) -> str:
+        return json.dumps({"admin": {"name": ADMIN_USER, "token": self.admin_token,
+                                     "password": self.admin_token},
+                           "security": self.security}, sort_keys=True)
+
+
+def _groovy(value: Any) -> str:
+    """A Groovy literal for a JSON-able value (via JsonSlurper: no interpolation)."""
+    import base64
+
+    enc = base64.b64encode(json.dumps(value).encode()).decode("ascii")
+    return (f"new groovy.json.JsonSlurper().parseText(new String("
+            f"java.util.Base64.decoder.decode('{enc}'), 'UTF-8'))")
+
 
 def init_script(plan: JenkinsPlan) -> str:
+    """Mockyard's settings script: init.groovy.d (every start, after Configuration as Code)
+    and re-run after each reset. Mockyard owns the keys it sets (they win over CasC)."""
+    settings = {"executors": int(plan.executors), "labels": list(plan.labels), "url": plan.url,
+                "configDir": CONFIG_MOUNT, "statusFile": STATUS_FILE, "casc": plan.casc,
+                "auth": f"{AUTH_MOUNT}/mockyard.json"}
     return f"""\
-// Written by Mockyard (jenkins component): test environment, no authentication.
+// Written by Mockyard (jenkins component, docs/jenkins.md). Runs on every Jenkins start after
+// Configuration as Code, and again after every reset. Mockyard's keys win over CasC.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 import hudson.security.AuthorizationStrategy
+import hudson.security.FullControlOnceLoggedInAuthorizationStrategy
+import hudson.security.HudsonPrivateSecurityRealm
+import hudson.security.Permission
 import hudson.security.SecurityRealm
 import jenkins.model.Jenkins
 import jenkins.model.JenkinsLocationConfiguration
 
+def S = {_groovy(settings)}
 def j = Jenkins.get()
-j.setSecurityRealm(SecurityRealm.NO_AUTHENTICATION)
-j.setAuthorizationStrategy(AuthorizationStrategy.UNSECURED)
-j.setNumExecutors({int(plan.executors)})
-// Labels of the built-in node (topology jenkins.labels), set on every start.
-j.setLabelString('{" ".join(plan.labels)}')
+def uber = j.pluginManager.uberClassLoader
+def status = [settings: 'ok', seeds: [:], warnings: [], security: 'unsecured',
+              casc: System.getenv('CASC_JENKINS_CONFIG') ?: null]
+
+// 1. The built-in node and the root URL (topology jenkins.executors, jenkins.labels).
+j.setNumExecutors(S.executors as int)
+j.setMode(hudson.model.Node.Mode.NORMAL)
+def labels = new LinkedHashSet((j.labelString ?: '').split(/\\s+/).findAll {{ it }})
+labels.addAll(S.labels)
+j.setLabelString(labels.join(' '))
 j.setQuietPeriod(0)
-j.save()
 def loc = JenkinsLocationConfiguration.get()
-loc.setUrl('{plan.url}')
+loc.setUrl(S.url as String)
 loc.save()
-println('mockyard: Jenkins configured')
+
+// 2. Security: the topology's (jenkins.security) wins; else whatever CasC set, with
+// Mockyard's own admin user added so the facade and the health checks can log in.
+def authFile = new File(S.auth as String)
+def auth = authFile.exists() ? new JsonSlurper().parse(authFile) : [:]
+def ensureUser = {{ realm, String name, String password, String token ->
+    def user = realm.getUser(name)
+    if (user == null) {{
+        user = realm.createAccount(name, password)
+    }} else {{
+        user.addProperty(HudsonPrivateSecurityRealm.Details.fromPlainPassword(password))
+    }}
+    if (token) {{
+        def p = user.getProperty(jenkins.security.ApiTokenProperty)
+        if (p == null) {{ p = new jenkins.security.ApiTokenProperty(); user.addProperty(p) }}
+        if (!p.tokenStore.tokenListSortedByName.any {{ it.name == 'mockyard' }}) {{
+            p.tokenStore.addFixedNewToken('mockyard', token)
+        }}
+    }}
+    user.save()
+}}
+def matrixClass = {{ name -> try {{ uber.loadClass(name) }} catch (Throwable e) {{ null }} }}
+def grant = {{ strategy, Permission perm, String sid ->
+    def pe = matrixClass('org.jenkinsci.plugins.matrixauth.PermissionEntry')
+    def at = matrixClass('org.jenkinsci.plugins.matrixauth.AuthorizationType')
+    if (pe != null && at != null) {{
+        strategy.add(perm, pe.newInstance(Enum.valueOf(at, 'USER'), sid))
+    }} else {{
+        strategy.add(perm, sid)
+    }}
+}}
+def findPermission = {{ String id ->
+    def p = Permission.all.find {{ "${{it.group.title}}/${{it.name}}" == id }}
+    if (p == null) {{ throw new IllegalArgumentException("unknown permission ${{id}}") }}
+    p
+}}
+def sec = auth.security
+if (sec == null && !S.casc) {{
+    // Neither the topology nor CasC configures security: an unsecured test Jenkins.
+    j.setSecurityRealm(SecurityRealm.NO_AUTHENTICATION)
+    j.setAuthorizationStrategy(AuthorizationStrategy.UNSECURED)
+}}
+if (sec != null) {{
+    def realm = j.securityRealm instanceof HudsonPrivateSecurityRealm ? j.securityRealm :
+        new HudsonPrivateSecurityRealm(false, false, null)
+    j.setSecurityRealm(realm)
+    sec.users.each {{ u ->
+        ensureUser(realm, u.name as String, u.password as String, u.token as String)
+    }}
+    def matrix = matrixClass('hudson.security.ProjectMatrixAuthorizationStrategy')
+    if (matrix != null) {{
+        def s = matrix.newInstance()
+        grant(s, Jenkins.ADMINISTER, auth.admin.name as String)
+        sec.users.each {{ u ->
+            if (u.admin) {{ grant(s, Jenkins.ADMINISTER, u.name as String) }}
+            u.permissions.each {{ id -> grant(s, findPermission(id as String), u.name as String) }}
+        }}
+        if (sec.anonymous_read) {{ grant(s, Jenkins.READ, 'anonymous') }}
+        j.setAuthorizationStrategy(s)
+        status.security = 'matrix'
+    }} else {{
+        def s = new FullControlOnceLoggedInAuthorizationStrategy()
+        s.setAllowAnonymousRead(sec.anonymous_read as boolean)
+        j.setAuthorizationStrategy(s)
+        status.security = 'logged-in users can do anything'
+    }}
+}} else if (!(j.authorizationStrategy instanceof AuthorizationStrategy.Unsecured)) {{
+    if (j.securityRealm == SecurityRealm.NO_AUTHENTICATION) {{
+        j.setSecurityRealm(new HudsonPrivateSecurityRealm(false, false, null))
+        status.warnings << ('Configuration as Code sets an authorization strategy but no ' +
+                            'security realm: Mockyard enabled Jenkins\\'s own user database')
+    }}
+    status.security = 'from Configuration as Code: ' + j.authorizationStrategy.class.simpleName
+}}
+if (j.securityRealm instanceof HudsonPrivateSecurityRealm && auth.admin) {{
+    ensureUser(j.securityRealm, auth.admin.name as String, auth.admin.password as String,
+               auth.admin.token as String)
+    def strategy = j.authorizationStrategy
+    def matrices = ['hudson.security.GlobalMatrixAuthorizationStrategy',
+                    'hudson.security.ProjectMatrixAuthorizationStrategy']
+    if (sec == null && strategy.class.name in matrices) {{
+        grant(strategy, Jenkins.ADMINISTER, auth.admin.name as String)
+    }} else if (sec == null && !(strategy instanceof FullControlOnceLoggedInAuthorizationStrategy)
+               && !(strategy instanceof AuthorizationStrategy.Unsecured)) {{
+        status.warnings << ("authorization strategy ${{strategy.class.name}}: Mockyard cannot " +
+                            "grant its own user `mockyard` admin rights; give them in CasC")
+    }}
+}} else if (!(j.securityRealm == SecurityRealm.NO_AUTHENTICATION)) {{
+    status.warnings << ("security realm ${{j.securityRealm.class.name}}: Mockyard's user " +
+                        "`mockyard` exists only in Jenkins's own user database")
+}}
+j.save()
+
+// 3. Job DSL seeds (jobs/*.groovy), trusted: they are the project's own files, like
+// Configuration as Code itself (no script approval, no sandbox).
+def seeds = new File(S.configDir as String, 'jobs')
+if (seeds.isDirectory()) {{
+    def jm = uber.loadClass('javaposse.jobdsl.plugin.JenkinsJobManagement')
+        .newInstance(System.out, System.getenv(), new File(S.configDir as String))
+    seeds.listFiles().findAll {{ it.name.endsWith('.groovy') }}.sort {{ it.name }}.each {{ f ->
+        try {{
+            def loader = uber.loadClass('javaposse.jobdsl.dsl.DslScriptLoader').newInstance(jm)
+            def items = loader.runScript(f.text)
+            status.seeds[f.name] = [ok: true, jobs: items.jobs.collect {{ it.jobName }}]
+        }} catch (Throwable e) {{
+            status.seeds[f.name] = [ok: false, error: e.toString()]
+            println("mockyard: Job DSL seed ${{f.name}} failed: ${{e}}")
+        }}
+    }}
+}}
+new File(S.statusFile as String).text = JsonOutput.toJson(status)
+println('mockyard: Jenkins configured ' + JsonOutput.toJson(status))
 """
 
 
@@ -126,18 +299,41 @@ done
 """
 
 
+def container_env(plan: JenkinsPlan) -> list[dict[str, str]]:
+    env = [{"name": "JAVA_OPTS", "value": plan.java_opts},
+           {"name": "JENKINS_HOME", "value": HOME},
+           {"name": "MOCKYARD_JENKINS_CONFIG", "value": CONFIG_MOUNT}]
+    if plan.casc:
+        env.append({"name": "CASC_JENKINS_CONFIG", "value": f"{CONFIG_MOUNT}/casc"})
+    if plan.secrets:
+        env.append({"name": "SECRETS", "value": f"{CONFIG_MOUNT}/secrets"})
+    env += [{"name": k, "value": v} for k, v in plan.env]
+    return env
+
+
 def manifests(plan: JenkinsPlan) -> list[dict[str, Any]]:
     ns = plan.namespace
     meta = {"namespace": ns, "labels": dict(LABELS)}
     probe = {"httpGet": {"path": READINESS_PATH, "port": PORT}}
+    mounts = [
+        {"name": "home", "mountPath": HOME},
+        {"name": "init", "mountPath": f"{HOME}/init.groovy.d", "readOnly": True},
+        {"name": "auth", "mountPath": AUTH_MOUNT, "readOnly": True},
+    ]
+    volumes: list[dict[str, Any]] = [
+        {"name": "home", "emptyDir": {}},
+        {"name": "init", "configMap": {"name": INIT_CONFIGMAP}},
+        {"name": "auth", "secret": {"secretName": AUTH_SECRET, "defaultMode": 0o440}},
+    ]
+    if plan.config:
+        mounts.append({"name": "config", "mountPath": CONFIG_MOUNT, "readOnly": True})
+        volumes.append({"name": "config", "hostPath": {"path": CONFIG_HOST_PATH,
+                                                         "type": "DirectoryOrCreate"}})
     container: dict[str, Any] = {
         "name": "jenkins",
         "image": plan.image,
         "imagePullPolicy": "IfNotPresent",
-        "env": [
-            {"name": "JAVA_OPTS", "value": plan.java_opts},
-            {"name": "JENKINS_HOME", "value": HOME},
-        ],
+        "env": container_env(plan),
         "ports": [{"name": "http", "containerPort": PORT}],
         "startupProbe": {**probe, "periodSeconds": 2, "failureThreshold": 300},
         "readinessProbe": {**probe, "periodSeconds": 3, "failureThreshold": 3},
@@ -145,19 +341,13 @@ def manifests(plan: JenkinsPlan) -> list[dict[str, Any]]:
             "requests": {"cpu": "100m", "memory": plan.memory_request},
             "limits": {"memory": plan.memory_limit},
         },
-        "volumeMounts": [
-            {"name": "home", "mountPath": HOME},
-            {"name": "init", "mountPath": f"{HOME}/init.groovy.d", "readOnly": True},
-        ],
+        "volumeMounts": mounts,
     }
     pod: dict[str, Any] = {
         "terminationGracePeriodSeconds": 10,
         "securityContext": {"fsGroup": 1000, "runAsUser": 1000},
         "containers": [container],
-        "volumes": [
-            {"name": "home", "emptyDir": {}},
-            {"name": "init", "configMap": {"name": INIT_CONFIGMAP}},
-        ],
+        "volumes": volumes,
     }
     if plan.wait_for:
         pod["initContainers"] = [{
@@ -167,12 +357,19 @@ def manifests(plan: JenkinsPlan) -> list[dict[str, Any]]:
             "command": ["sh", "-c", wait_script(plan.wait_for)],
             "resources": {"requests": {"cpu": "10m", "memory": "16Mi"}},
         }]
+    # A changed init script (executors, labels, URL) or users roll the pod; so does CasC or
+    # secrets on/off (env). Edited CasC, seed and secret files do not: `wire`, `config push`
+    # and every reset re-apply them in place.
+    rolls = _hash(init_script(plan) + plan.auth_json)
     return [
         {"apiVersion": "v1", "kind": "Namespace",
          "metadata": {"name": ns, "labels": {MANAGED_BY_LABEL: MANAGED_BY}}},
         {"apiVersion": "v1", "kind": "ConfigMap",
          "metadata": {"name": INIT_CONFIGMAP, **meta},
          "data": {"mockyard.groovy": init_script(plan)}},
+        {"apiVersion": "v1", "kind": "Secret", "type": "Opaque",
+         "metadata": {"name": AUTH_SECRET, **meta},
+         "stringData": {"mockyard.json": plan.auth_json, "admin-token": plan.admin_token}},
         {
             "apiVersion": "apps/v1",
             "kind": "Deployment",
@@ -184,8 +381,7 @@ def manifests(plan: JenkinsPlan) -> list[dict[str, Any]]:
                 "template": {
                     "metadata": {
                         "labels": dict(LABELS),
-                        # A changed init script (executors, URL) rolls the pod.
-                        "annotations": {"mockyard.io/init-hash": _hash(init_script(plan))},
+                        "annotations": {"mockyard.io/init-hash": rolls},
                     },
                     "spec": pod,
                 },
