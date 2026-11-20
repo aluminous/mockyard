@@ -1029,7 +1029,8 @@ def build_admin(emu: SpinnakerEmulator) -> Router:
             return JSONResponse({"error": "body must be a JSON template or pipeline"}, 400)
         if not isinstance(doc, Mapping):
             return JSONResponse({"error": "body must be a JSON object"}, 400)
-        return JSONResponse(check_document(doc, emu.registry, emu.expressions).to_json())
+        return JSONResponse(check_document(doc, emu.registry, emu.expressions,
+                                           accounts=emu.config.accounts).to_json())
 
     async def applied(request: Request) -> Response:
         q = request.query_params

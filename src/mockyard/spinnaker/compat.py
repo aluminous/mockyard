@@ -36,6 +36,11 @@ UNSUPPORTED_TYPES_NOTE = {
 }
 
 
+CONFIG_FAILURE = "config: "
+"""Prefix of a failure that comes from the emulator's configuration (``--config``), not from
+the pipeline alone."""
+
+
 @dataclass
 class Report:
     name: str
@@ -82,13 +87,15 @@ class Report:
             unsupported += [f"expression {e['expression']!r} in stage {e['stage']!r}: {p}"
                             for p in e["problems"]]
         return {"name": self.name, "kind": self.kind, "supported": self.supported,
-                "unsupported": unsupported, "warnings": self.warnings,
-                "failures": self.failures, "notes": self.notes, "stages": self.stages,
-                "expressions": self.expressions, "features": self.features}
+                "ok": self.supported and not self.failures, "unsupported": unsupported,
+                "warnings": self.warnings, "failures": self.failures, "notes": self.notes,
+                "stages": self.stages, "expressions": self.expressions, "features": self.features}
 
     def text(self) -> str:
-        lines = [f"{self.kind} {self.name}: "
-                 + ("supported" if self.supported else "NOT fully supported")]
+        verdict = ("NOT fully supported" if not self.supported else
+                   f"runs, but WILL FAIL ({len(self.failures)} below)" if self.failures else
+                   "supported")
+        lines = [f"{self.kind} {self.name}: {verdict}"]
         lines.append("stages:")
         for s in self.stages:
             mark = "ok " if s["supported"] else "NO "
@@ -108,7 +115,10 @@ class Report:
         for w in self.warnings:
             lines.append(f"warning: {w}")
         for f in self.failures:
-            lines.append(f"WILL FAIL (in Spinnaker 1.25.4 too): {f}")
+            if f.startswith(CONFIG_FAILURE):
+                lines.append(f"WILL FAIL (with this configuration): {f[len(CONFIG_FAILURE):]}")
+            else:
+                lines.append(f"WILL FAIL (in Spinnaker 1.25.4 too): {f}")
         for n in self.notes:
             lines.append(f"note: {n}")
         return "\n".join(lines)
@@ -118,11 +128,92 @@ def _feature(name: str, ok: bool, detail: str) -> dict[str, Any]:
     return {"feature": name, "supported": ok, "detail": detail}
 
 
+def _ids(entries: Any) -> list[str]:
+    return [str(e["id"]) for e in entries or [] if isinstance(e, Mapping) and e.get("id")]
+
+
+def _artifact_checks(pipeline: Mapping[str, Any], report: Report, accounts: Any) -> None:
+    """References the emulator (and Orca/Clouddriver) fail at runtime: expected artifact ids
+    nothing declares, and, with the configuration's ``accounts``, artifact accounts that are
+    not configured."""
+    stages = [s for s in pipeline.get("stages") or [] if isinstance(s, Mapping)]
+    declared = set(_ids(pipeline.get("expectedArtifacts")))
+    for stage in stages:
+        declared.update(_ids(stage.get("expectedArtifacts")))
+    top = {str(e["id"]): e for e in pipeline.get("expectedArtifacts") or []
+           if isinstance(e, Mapping) and e.get("id")}
+    where = "config/spinnaker/artifacts.yaml"
+
+    def known(name: Any) -> bool:
+        return accounts is None or not name or accounts.artifact(str(name)) is not None
+
+    for stage in stages:
+        sname = str(stage.get("name") or stage.get("refId") or "?")
+        label = f"stage {sname!r} ({stage.get('type')})"
+        refs: list[tuple[str, str, str]] = []
+        if stage.get("manifestArtifactId"):
+            refs.append(("manifestArtifactId", str(stage["manifestArtifactId"]),
+                         "No manifest artifact was specified."))
+        for aid in stage.get("requiredArtifactIds") or []:
+            refs.append(("requiredArtifactIds", str(aid),
+                         f"No artifact with id {aid} could be found in the pipeline context."))
+        for entry in stage.get("requiredArtifacts") or []:
+            if isinstance(entry, Mapping) and entry.get("expectedArtifactId"):
+                aid = str(entry["expectedArtifactId"])
+                refs.append(("requiredArtifacts", aid, f"No artifact with id {aid} could be "
+                             "found in the pipeline context."))
+        holder = stage.get("inputArtifact")
+        if isinstance(holder, Mapping) and holder.get("id") and not holder.get("artifact"):
+            refs.append(("inputArtifact.id", str(holder["id"]),
+                         f"Input artifact (id: {holder['id']}, account: {holder.get('account')})"
+                         " could not be found in execution"))
+        if stage.get("consumeArtifactId"):
+            refs.append(("consumeArtifactId", str(stage["consumeArtifactId"]),
+                         "no bound artifact"))
+        for key, aid, failure in refs:
+            if aid not in declared:
+                report.failures.append(f"{label}: {key} {aid!r} names no expected artifact "
+                                       "(neither the pipeline's nor a stage's expectedArtifacts"
+                                       f" declares it): the stage fails `{failure}`")
+        art = stage.get("manifestArtifact")
+        art = art if isinstance(art, Mapping) else {}
+        fetches = stage.get("source") == "artifact" or bool(art)
+        name = stage.get("manifestArtifactAccount") or art.get("artifactAccount")
+        if fetches and not known(name):
+            report.failures.append(f"{CONFIG_FAILURE}{label}: artifact account {name!r} is "
+                                   "not configured "
+                                   f"({where}): the stage fails `No artifact account found "
+                                   "for Artifact(...)`")
+        if isinstance(holder, Mapping) and not known(holder.get("account")):
+            report.warnings.append(f"{label}: artifact account {holder.get('account')!r} is not "
+                                   f"configured ({where}): the repository is cloned without "
+                                   "credentials (a private one fails)")
+        aid = str(stage.get("manifestArtifactId") or "")
+        if fetches and aid in top and not stage.get("manifestArtifactAccount"):
+            default = top[aid].get("defaultArtifact")
+            if not (isinstance(default, Mapping) and default.get("artifactAccount")):
+                report.warnings.append(
+                    f"{label}: no manifestArtifactAccount: the artifact bound to {aid!r} (the "
+                    "trigger's, or the default) must carry artifactAccount, else the stage "
+                    "fails `No manifest artifact account was specified.` (Orca "
+                    "ManifestEvaluator)")
+    for e in top.values():
+        default = e.get("defaultArtifact")
+        if e.get("useDefaultArtifact") and isinstance(default, Mapping) and \
+                not known(default.get("artifactAccount")):
+            report.warnings.append(f"expected artifact {e['id']!r}: the default artifact's "
+                                   f"account {default['artifactAccount']!r} is not configured "
+                                   f"({where}): fetching it fails")
+
+
 def check_pipeline(pipeline: Mapping[str, Any], registry: StageRegistry,
                    expressions: Expressions, *, name: str | None = None,
-                   kind: str = "pipeline", application: str | None = None) -> Report:
-    """``pipeline`` is a pipeline config (stages inline) or a template's ``pipeline``."""
+                   kind: str = "pipeline", application: str | None = None,
+                   accounts: Any = None) -> Report:
+    """``pipeline`` is a pipeline config (stages inline) or a template's ``pipeline``;
+    ``accounts`` (``config.Accounts``): also check the artifact accounts it names."""
     report = Report(str(name or pipeline.get("name") or pipeline.get("id") or "?"), kind)
+    _artifact_checks(pipeline, report, accounts)
     app = str(application or pipeline.get("application") or "*")
     pname = str(pipeline.get("name") or "*")
     for t in declared(pipeline):
@@ -204,10 +295,10 @@ def check_pipeline(pipeline: Mapping[str, Any], registry: StageRegistry,
 
 
 def check_document(doc: Mapping[str, Any], registry: StageRegistry,
-                   expressions: Expressions) -> Report:
+                   expressions: Expressions, *, accounts: Any = None) -> Report:
     """A v2 template (``schema: v2`` with ``pipeline``) or a pipeline config."""
     if isinstance(doc.get("pipeline"), Mapping) and doc.get("id"):
         report = check_pipeline(doc["pipeline"], registry, expressions,
-                                name=str(doc.get("id")), kind="template")
+                                name=str(doc.get("id")), kind="template", accounts=accounts)
         return report
-    return check_pipeline(doc, registry, expressions)
+    return check_pipeline(doc, registry, expressions, accounts=accounts)

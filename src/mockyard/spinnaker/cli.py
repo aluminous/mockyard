@@ -37,10 +37,12 @@ def cmd_check(args: argparse.Namespace) -> int:
         print(f"error: {path}: expected a JSON object", file=sys.stderr)
         return 2
     registry = builtin_registry()
+    accounts = None
     if args.config:
         cfg = SpinnakerConfig.load(Path(args.config))
         load_plugins(cfg.plugin_dir, registry)
-    report = check_document(doc, registry, Expressions())
+        accounts = cfg.accounts
+    report = check_document(doc, registry, Expressions(), accounts=accounts)
     if args.json:
         print(json.dumps(report.to_json(), indent=2))
     else:
@@ -173,7 +175,8 @@ def _add_commands(sub: Any) -> None:
     p = sub.add_parser("check", help="compatibility report for a v2 template or pipeline JSON")
     p.add_argument("file")
     p.add_argument("--json", action="store_true", help="machine-readable report")
-    p.add_argument("--config", help="config dir (loads config/spinnaker/plugins)")
+    p.add_argument("--config", help="config dir (loads config/spinnaker/plugins, checks the "
+                                    "artifact accounts the pipeline names)")
     p.set_defaults(spinnaker_func=cmd_check)
     p = sub.add_parser("serve", help="serve the Spinnaker emulator standalone")
     p.add_argument("--config", help="config dir containing spinnaker/")

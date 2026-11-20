@@ -518,8 +518,17 @@ mockyard spinnaker check examples/standin/template.json
 
 lists each stage and expression as supported or not plus unsupported features and warnings
 (options the emulator ignores), `WILL FAIL` lines for configurations real Spinnaker 1.25.4
-accepts and fails at runtime (a `runJobManifest` without `alias: runJob`; exit code 1 like an
-unsupported part) and notes (declared triggers and whether the emulator fires them,
+accepts and fails at runtime (a `runJobManifest` without `alias: runJob`; a
+`manifestArtifactId`, `requiredArtifactIds`, `requiredArtifacts[].expectedArtifactId`,
+`inputArtifact.id` or `consumeArtifactId` that no `expectedArtifacts` entry of the pipeline or
+a stage declares; exit code 1 like an unsupported part; the first line then says `runs, but
+WILL FAIL (n below)`), with `--config` (and in `POST /__spinnaker/check`) also `WILL FAIL
+(with this configuration)` for an artifact account the stage fetches with that is not
+configured (`artifacts.yaml`, `accounts.yaml`, the GHES defaults), warnings for a bake input
+account that is not configured, an unconfigured default artifact account, and a
+`manifestArtifactId` without `manifestArtifactAccount` whose expected artifact names no
+account (the bound artifact must carry one, else `No manifest artifact account was
+specified.`), and notes (declared triggers and whether the emulator fires them,
 notifications, expected artifacts, required artifacts). The same report is
 `POST /__spinnaker/check`. The pipelines of the three toy tools of the November evaluation are
 in `tests/spinnaker/inputs/toy/`.
