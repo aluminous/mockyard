@@ -119,7 +119,7 @@ def test_ordering_and_hash(tmp_path: Path) -> None:
     ("jenkins: {hostnames: [jenkins]}", "always a hostname"),
     ("jenkins: {hostnames: [Bad_Name]}", "not a valid lowercase DNS name"),
     ("jenkins: {heap: 2GB}", "jenkins.heap"),
-    ("jenkins: {executors: 0}", "jenkins.executors"),
+    ("jenkins: {executors: -1}", "jenkins.executors"),
     ("jenkins: {colour: red}", "jenkins.colour: unknown key"),
     ("jenkins: {labels: ['a b']}", "letters, digits"),
     ("jenkins: {labels: [\"x'\"]}", "letters, digits"),
@@ -186,7 +186,7 @@ def test_manifests() -> None:
     assert json.loads(base64.b64decode(enc)) == {
         "executors": 2, "labels": [], "url": "http://jenkins.acme.test/",
         "configDir": "/mockyard/jenkins", "statusFile": "/var/jenkins_home/mockyard-status.json",
-        "casc": False, "auth": "/run/mockyard/mockyard.json"}
+        "casc": False, "auth": "/run/mockyard/mockyard.json", "agents": []}
     labelled = manifests(JenkinsPlan(image=plan.image, labels=("jenkins-slave", "linux")))
     assert (labelled[3]["spec"]["template"]["metadata"]["annotations"]
             != manifests(JenkinsPlan(image=plan.image))[3]["spec"]["template"]["metadata"][

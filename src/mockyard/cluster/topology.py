@@ -341,6 +341,70 @@ class JenkinsSecuritySpec(_Strict):
         return v
 
 
+_LABEL = r"[A-Za-z0-9_][A-Za-z0-9_.-]*"
+
+
+class JenkinsAgentSpec(_Strict):
+    """A static inbound agent: `replicas` pods of `image` (any image with the project's
+    toolchain, a shell and glibc), each a permanent node `<name>` (one replica) or
+    `<name>-1..n` (docs/jenkins.md, "Agents")."""
+
+    name: str = Field(max_length=40)
+    labels: list[str] = Field(default_factory=list)
+    image: str
+    executors: int = Field(default=2, ge=1, le=16)
+    replicas: int = Field(default=1, ge=0, le=10)
+    mode: Literal["normal", "exclusive"] = Field(
+        default="normal", description="exclusive: only builds that ask for its labels")
+    env: dict[str, str] = Field(default_factory=dict, description="container environment "
+                                "(values may use the hub_setup `${...}` variables)")
+    resources: dict[Literal["requests", "limits"], dict[Literal["cpu", "memory"], str]] = Field(
+        default_factory=dict, description="container requests/limits (default: requests "
+        "cpu 50m, memory 256Mi; limits memory 1Gi)")
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        naming.check_dns_label(v, "jenkins.agents name")
+        if v == "built-in":
+            raise ValueError("`built-in` is Jenkins's own node")
+        return v
+
+    @field_validator("labels")
+    @classmethod
+    def _labels(cls, v: list[str]) -> list[str]:
+        for label in v:
+            if not re.fullmatch(_LABEL, label):
+                raise ValueError(f"label {label!r}: letters, digits, '_', '-' and '.' only")
+        return v
+
+    @field_validator("image")
+    @classmethod
+    def _image(cls, v: str) -> str:
+        from mockyard.cluster.images import parse_ref
+
+        parse_ref(v)
+        return v
+
+    @field_validator("env")
+    @classmethod
+    def _env(cls, v: dict[str, str]) -> dict[str, str]:
+        for k in v:
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", k):
+                raise ValueError(f"env name {k!r}: letters, digits and '_' only")
+            if k.startswith("MOCKYARD_"):
+                raise ValueError(f"env {k!r} is set by Mockyard (docs/jenkins.md)")
+        return v
+
+    def node_names(self, replicas: int | None = None) -> list[str]:
+        """Jenkins node names: `<name>` for one replica, else `<name>-1` ... `<name>-n`
+        (scaled up from one replica: `<name>`, `<name>-2`, ...)."""
+        n = self.replicas if replicas is None else replicas
+        if self.replicas == 1:
+            return [self.name if i == 1 else f"{self.name}-{i}" for i in range(1, n + 1)]
+        return [f"{self.name}-{i}" for i in range(1, n + 1)]
+
+
 class JenkinsSpec(_Strict):
     """The real Jenkins in the hub (docs/jenkins.md). Present means enabled."""
 
@@ -367,20 +431,44 @@ class JenkinsSpec(_Strict):
         default_factory=list,
         description="production-like in-cluster names besides `jenkins` (e.g. jenkins.acme.test)",
     )
-    executors: int = Field(default=2, ge=1, le=16)
+    executors: int = Field(default=2, ge=0, le=16, description="executors of the built-in "
+                           "node (default 2; 0 when `agents` are declared)")
     heap: str = Field(default="768m", pattern=r"^[1-9][0-9]*[mg]$", description="JVM -Xmx")
     memory_limit: str = Field(default="2Gi", pattern=r"^[1-9][0-9]*(Mi|Gi)$")
     labels: list[str] = Field(
         default_factory=list,
         description="labels of the built-in node, so node('x') / agent { label 'x' } run there",
     )
+    agents: list[JenkinsAgentSpec] = Field(
+        default_factory=list, description="static inbound agents: pods of a toolchain image "
+        "with labels (docs/jenkins.md, Agents)")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _built_in_default(cls, data: Any) -> Any:
+        # Production shape: with agents, nothing builds on the controller unless asked.
+        if isinstance(data, dict) and data.get("agents") and "executors" not in data:
+            return {**data, "executors": 0}
+        return data
 
     @field_validator("labels")
     @classmethod
     def _labels(cls, v: list[str]) -> list[str]:
         for label in v:
-            if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", label):
+            if not re.fullmatch(_LABEL, label):
                 raise ValueError(f"label {label!r}: letters, digits, '_', '-' and '.' only")
+        return v
+
+    @field_validator("agents")
+    @classmethod
+    def _agents(cls, v: list[JenkinsAgentSpec]) -> list[JenkinsAgentSpec]:
+        seen: dict[str, str] = {}
+        for a in v:
+            for node in a.node_names(max(a.replicas, 1)):
+                if node in seen:
+                    raise ValueError(f"agent {a.name!r}: node name {node!r} is also "
+                                     f"{seen[node]!r}'s; choose distinct names")
+                seen[node] = a.name
         return v
 
     @field_validator("hostnames")
@@ -665,6 +753,16 @@ class Topology(_Strict):
                     where = (where + " and " if where else "") + f"roles {img.roles}"
                 raise ValueError(f"images.refs[{i}]: local image {img.ref} is limited to {where}, "
                                  "but no cluster matches")
+        if self.jenkins is not None and self.jenkins.enabled:
+            hub = self.hub_key
+            served = {_tagged(i.ref) for i in self.images.refs if hub in self.image_clusters(i)}
+            for i, a in enumerate(self.jenkins.agents):
+                if _tagged(a.image) not in served:
+                    raise ValueError(
+                        f"jenkins.agents[{i}].image: {a.image} is not declared under images: "
+                        f"for the hub; add `{{ref: {a.image}, local: true}}` for an image you "
+                        "build with `podman build`, or the reference to pin it (docs/jenkins.md, "
+                        "Agents)")
         if self.emulators and self.emulators.enabled and self.emulators.expose_to_targets:
             if not any("hub" not in c.roles for c in self.clusters.values()):
                 raise ValueError("emulators.expose_to_targets needs a target cluster")

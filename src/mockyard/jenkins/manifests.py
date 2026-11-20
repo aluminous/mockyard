@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from mockyard.core.naming import MANAGED_BY, MANAGED_BY_LABEL
+from mockyard.jenkins.agents import NODES_GROOVY, AgentPlan, node_specs
 
 NAMESPACE = "mockyard-jenkins"
 """Not `jenkins`: a namespace of that name makes the bare name `jenkins` unresolvable in other
@@ -100,6 +101,8 @@ class JenkinsPlan:
     """API token of Mockyard's own admin user `mockyard` (used once security is on)."""
     security: dict[str, Any] | None = field(default=None, hash=False, compare=False)
     """Topology `jenkins.security` with every user's password and token, or None."""
+    agents: tuple[AgentPlan, ...] = ()
+    """`jenkins.agents`: permanent inbound nodes, each a pod (mockyard.jenkins.agents)."""
 
     @property
     def url(self) -> str:
@@ -132,7 +135,8 @@ def init_script(plan: JenkinsPlan) -> str:
     and re-run after each reset. Mockyard owns the keys it sets (they win over CasC)."""
     settings = {"executors": int(plan.executors), "labels": list(plan.labels), "url": plan.url,
                 "configDir": CONFIG_MOUNT, "statusFile": STATUS_FILE, "casc": plan.casc,
-                "auth": f"{AUTH_MOUNT}/mockyard.json"}
+                "auth": f"{AUTH_MOUNT}/mockyard.json", "agents": node_specs(plan.agents)}
+    agents_groovy = NODES_GROOVY
     return f"""\
 // Written by Mockyard (jenkins component, docs/jenkins.md). Runs on every Jenkins start after
 // Configuration as Code, and again after every reset. Mockyard's keys win over CasC.
@@ -162,6 +166,10 @@ j.setQuietPeriod(0)
 def loc = JenkinsLocationConfiguration.get()
 loc.setUrl(S.url as String)
 loc.save()
+
+// 1b. Mockyard's agents (topology jenkins.agents), after CasC: re-created if CasC's `nodes:`
+// replaced the node list; nodes CasC declares stay as declared (offline: no pod behind them).
+{agents_groovy}status.agents = mockyardAgents(S.agents, true)
 
 // 2. Security: the topology's (jenkins.security) wins; else whatever CasC set, with
 // Mockyard's own admin user added so the facade and the health checks can log in.
