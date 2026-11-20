@@ -504,8 +504,9 @@ def test_accelerator_survives_an_unreachable_cluster(tmp_path: Path) -> None:
     def opener(s: WatchSpec):
         runs[s.resource] = runs.get(s.resource, 0) + 1
         if runs[s.resource] == 1:
-            yield LOST  # the outage
-        elif s.resource == ROLLOUT_RES:
+            yield LOST  # the outage: kubectl prints it and exits
+            return
+        if s.resource == ROLLOUT_RES:
             yield {"type": "ADDED", "object": paused}  # the relist after it
         time.sleep(5)
 

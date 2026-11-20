@@ -524,7 +524,8 @@ another process), and `time_scale_actions` lists what the accelerator did to thi
 
 The only gap: when kubectl's watch ends (the API server closes long watches), it is restarted
 after a second and the relist repeats the current objects; a write made and overwritten within
-that second is not seen.
+that second is not seen. An unreachable cluster (`unreachable()`) ends its watches after about
+45 s; they are restarted until the API server answers, and the relist catches up.
 
 ### Analysis verdicts
 
