@@ -27,6 +27,7 @@ section you need (`mockyard docs mocks#recordings-recordingsyaml`), or find line
 | Run your own image built with `podman build` (rebuild, restart, the new build runs) | `mockyard docs workflows/local-image` |
 | Debug your application from the IDE or shell on this machine while the environment runs in the clusters | `mockyard docs workflows/run-on-laptop` |
 | The application reads a real git repository (templates, libraries) and needs its branches and tags in GHES | `mockyard docs workflows/ghes-source-repo` |
+| Jenkins pipelines, shared libraries or jobs run against the environment | `mockyard docs jenkins` |
 | Tests get `501` from a mock, or you need to fake service X | `mockyard docs workflows/add-a-mock` |
 | You can reach the real service and want to record it | `mockyard docs workflows/add-a-mock` (start A: record through the proxy) |
 | `mockyard up` failed, `status` says `UNHEALTHY`, or the environment misbehaves | `mockyard docs workflows/troubleshoot` |

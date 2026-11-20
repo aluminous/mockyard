@@ -377,7 +377,9 @@ Ready condition matches.
 
 Limits: the pod needs an `httpGet`, `tcpSocket` or `grpc` readiness probe (an `exec` probe, or
 no probe, is refused with that reason: a pod without a probe is Ready whenever it runs); it
-applies to the pods that exist at the call (call it again after the canary scales up); a
+applies to the pods that exist at the call (call it again after the canary scales up; **under a
+time scale** a skipped pause moves the canary on, to new pods, before the old ones turn
+NotReady, so hold the step: `with yard.rollouts.scaled(1):` around the call and its wait); a
 liveness probe on the same port fails too, and the kubelet restarts the container. Rejected
 alternatives: patching the pod's `Ready` condition (the kubelet owns it and writes it back on
 its next status sync, about 10 s) and readiness gates (`spec.readinessGates` must be in the
