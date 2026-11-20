@@ -296,7 +296,9 @@ apps:
     hook_id: null                # X-GitHub-Hook-ID; default 10000 + id
     webhook: {url: http://receiver/hook, secret: s3cret, content_type: json, active: true,
               insecure_ssl: "0"}  # content_type json | form
-    events: [push, create, delete, pull_request, issue_comment]   # installation: on demand
+    events: [push, create, delete, pull_request, issue_comment]   # installation: on demand;
+    # any GitHub event name is accepted (pull_request_review, ...); those the emulator never
+    # sends are reported as "declared, never sent" (config status, `mockyard status`)
     permissions: {metadata: read, contents: write, pull_requests: write, issues: write}
     public_key: null             # PEM text or a path under config/ghes/ (auth.strict)
     installations:

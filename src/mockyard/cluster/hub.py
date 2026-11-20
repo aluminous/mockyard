@@ -344,11 +344,13 @@ class HubMixin(EnvironmentBase):
         ]
         for name, comp in sorted((health.get("components") or {}).items()):
             ok = bool(comp.get("ok"))
-            checks.append(
-                Check(
-                    f"emulator {name}", "ok" if ok else "fail", "healthy" if ok else str(comp)[:200]
-                )
-            )
+            detail = "healthy" if ok else str(comp)[:200]
+            own = comp.get(name)
+            never = (own.get("events_never_sent") if isinstance(own, dict) else None) or {}
+            if ok and never:  # GHES: App events accepted from the config, never delivered
+                detail += "; declared, never sent: " + "; ".join(
+                    f"app {slug}: {', '.join(events)}" for slug, events in sorted(never.items()))
+            checks.append(Check(f"emulator {name}", "ok" if ok else "fail", detail))
         spin = self.topology.spinnaker
         if spin is not None and self.emulator_plan().component("spinnaker") is not None:
             servers = {k: f"https://{self.clusters[k].node_name}:6443" for k in self.clusters}

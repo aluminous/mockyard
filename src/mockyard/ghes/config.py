@@ -251,6 +251,34 @@ APP_EVENTS = frozenset(
 )
 """Events the emulator can deliver (``installation`` and ``ping`` only on demand)."""
 
+GITHUB_EVENTS = frozenset({
+    "branch_protection_configuration", "branch_protection_rule", "check_run", "check_suite",
+    "code_scanning_alert", "commit_comment", "create", "custom_property",
+    "custom_property_values", "delete", "dependabot_alert", "deploy_key", "deployment",
+    "deployment_protection_rule", "deployment_review", "deployment_status", "discussion",
+    "discussion_comment", "fork", "github_app_authorization", "gollum", "installation",
+    "installation_repositories", "installation_target", "issue_comment", "issue_dependencies",
+    "issues", "label", "marketplace_purchase", "member", "membership", "merge_group", "meta",
+    "milestone", "org_block", "organization", "package", "page_build",
+    "personal_access_token_request", "ping", "project", "project_card", "project_column",
+    "projects_v2", "projects_v2_item", "projects_v2_status_update", "public", "pull_request",
+    "pull_request_review", "pull_request_review_comment", "pull_request_review_thread", "push",
+    "registry_package", "release", "repository", "repository_advisory", "repository_dispatch",
+    "repository_import", "repository_ruleset", "repository_vulnerability_alert",
+    "secret_scanning_alert", "secret_scanning_alert_location", "secret_scanning_scan",
+    "security_advisory", "security_and_analysis", "sponsorship", "star", "status", "sub_issues",
+    "team", "team_add", "watch", "workflow_dispatch", "workflow_job", "workflow_run",
+})
+"""GitHub's webhook event names (docs.github.com, "Webhook events and payloads"; FIDELITY:
+assumed). An App may declare any of them, as real App definitions do; those outside
+``APP_EVENTS`` are accepted and never sent (``events_never_sent``)."""
+
+
+def events_never_sent(apps: list[App]) -> dict[str, list[str]]:
+    """App slug -> the events it declares that the emulator never sends."""
+    out = {a.slug: sorted(set(a.events) - APP_EVENTS - {"ping"}) for a in apps}
+    return {slug: events for slug, events in out.items() if events}
+
 
 class AppInstallation(_Model):
     id: int
@@ -311,9 +339,10 @@ class App(_Model):
     @field_validator("events")
     @classmethod
     def _events(cls, v: list[str]) -> list[str]:
-        unknown = sorted(set(v) - APP_EVENTS)
+        unknown = sorted(set(v) - APP_EVENTS - GITHUB_EVENTS)
         if unknown:
-            raise ValueError(f"unsupported app events {unknown}; known: {sorted(APP_EVENTS)}")
+            raise ValueError(f"unknown webhook events {unknown}: not GitHub webhook event "
+                             f"names; the emulator sends {sorted(APP_EVENTS)}")
         return v
 
     def effective_client_id(self) -> str:

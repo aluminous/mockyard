@@ -180,6 +180,19 @@ def _example(tmp_path: Path, runner: FakeRunner) -> Environment:
     return Environment.load(EXAMPLES / "hub-emulators.yaml", workspace=tmp_path, runner=runner)
 
 
+def test_status_lists_app_events_declared_never_sent(tmp_path: Path, monkeypatch) -> None:
+    import mockyard.cluster.hub as hub_mod
+
+    env = _example(tmp_path, FakeRunner())
+    health = {"ok": True, "components": {"ghes": {"ok": True, "ghes": {
+        "events_never_sent": {"ci-bot": ["pull_request_review"]}}}}}
+    monkeypatch.setattr(hub_mod, "control_health", lambda k: health)
+    checks = {c.name: c for c in env.emulator_checks()}
+    assert checks["emulator ghes"].level == "ok"
+    assert checks["emulator ghes"].detail == (
+        "healthy; declared, never sent: app ci-bot: pull_request_review")
+
+
 def test_environment_with_emulators(tmp_path: Path, monkeypatch) -> None:
     env = _example(tmp_path, FakeRunner())
     assert env.hub.components == ("emulators",)

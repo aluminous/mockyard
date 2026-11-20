@@ -137,8 +137,8 @@ def test_reconcile_applies_and_rejects(tmp_path: Path) -> None:
         ({"repositories": [{"owner": "admin", "name": "x", "seed": "../etc"}]}, "relative path"),
         ({"apps": [{"id": 1, "slug": "bot", "owner": "mockyard", "nope": True}]}, "nope"),
         ({"apps": [{"id": 1, "slug": "bot", "owner": "admin"}]}, "neither an organization"),
-        ({"apps": [{"id": 1, "slug": "bot", "owner": "mockyard", "events": ["star"]}]},
-         "unsupported app events"),
+        ({"apps": [{"id": 1, "slug": "bot", "owner": "mockyard", "events": ["stars"]}]},
+         "unknown webhook events .'stars'.: not GitHub webhook event names"),
         ({"apps": [{"id": 1, "slug": "bot", "owner": "mockyard", "installations": [
             {"id": 2, "account": "admin", "repository_selection": "selected",
              "repositories": ["nope"]}]}]}, "unknown repository"),
@@ -157,6 +157,30 @@ def test_config_defaults_and_apps_placeholder() -> None:
     assert isinstance(cfg, GhesConfig)
     assert cfg.users[0].login == "admin" and cfg.version == "3.16.0"
     assert cfg.apps[0].installations[0].repository_selection == "all"
+
+
+def test_app_events_the_emulator_never_sends_are_accepted_and_reported(tmp_path: Path) -> None:
+    """prgate: `events: [..., pull_request_review]` (as in the real App definition) rejected
+    the whole config, and `serve all` exited."""
+    config = tmp_path / "config"
+    shutil.copytree(CONFIG, config)
+    raw = yaml.safe_load((config / "ghes.yaml").read_text())
+    raw["apps"][0]["events"] += ["pull_request_review", "ping"]
+    (config / "ghes.yaml").write_text(yaml.safe_dump(raw))
+
+    async def run() -> None:
+        runtime = ControlRuntime.create()
+        emu = GhesEmulator(data_dir=tmp_path / "data", sink=runtime.sink("ghes"),
+                           config_dir=config)
+        await emu.start()
+        rec = runtime.store.get("config-status/ghes")
+        assert rec is not None
+        section = rec.state["sections"]["ghes"]
+        assert section["status"] == "applied", section
+        assert section["detail"]["events_never_sent"] == {"ci-bot": ["pull_request_review"]}
+        assert emu.events_never_sent == {"ci-bot": ["pull_request_review"]}
+
+    asyncio.run(run())
 
 
 def test_explicit_config_without_config_dir(tmp_path: Path) -> None:
