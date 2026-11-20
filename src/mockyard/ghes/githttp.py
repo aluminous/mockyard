@@ -32,6 +32,8 @@ PROTOCOL_RE = re.compile(r"^[A-Za-z0-9=:._-]{1,256}$")
 CHALLENGE = [(b"www-authenticate", b'Basic realm="GitHub"')]
 STDERR_LIMIT = 64 * 1024
 CHUNK = 64 * 1024
+PULL_REFS = "refs/pull"
+"""Pull-request refs: advertised by upload-pack, hidden from (so rejected by) receive-pack."""
 
 
 def match_git_path(path: str) -> re.Match[str] | None:
@@ -130,6 +132,11 @@ class GitHttpBridge:
         if receive_pack and not svc.can_write(repo, identity):
             await deny(403, "Permission denied.\n")
             return
+        if git_service == "upload-pack":
+            try:
+                await svc.pulls.sync_refs(repo, generation)
+            except Exception:  # serve the refs as they are rather than fail the fetch
+                log.exception("pull refs of %s not brought up to date", repo.full_name)
 
         push_file = svc.store.tmp_dir / f"push-{uuid.uuid4().hex}"
         env = isolated_env(
@@ -150,6 +157,9 @@ class GitHttpBridge:
         )
         if identity.login:
             env["REMOTE_USER"] = identity.login
+        if receive_pack:  # "deny updating a hidden ref" for a push to refs/pull/*
+            env.update({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "receive.hideRefs",
+                        "GIT_CONFIG_VALUE_0": PULL_REFS})
         if "content-type" in headers:
             env["CONTENT_TYPE"] = headers["content-type"]
         if "content-length" in headers:

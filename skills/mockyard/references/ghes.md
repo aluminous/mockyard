@@ -11,7 +11,7 @@ installation tokens) and App webhooks. Everything observable is reported to the 
 | Path | What |
 |---|---|
 | `/api/v3/...` | REST (`servers[0].url` of the description is `{protocol}://{hostname}/api/v3`) |
-| `/<owner>/<repo>.git/info/refs`, `/git-upload-pack`, `/git-receive-pack` (also without `.git`) | git smart HTTP (protocol v0 and v2) |
+| `/<owner>/<repo>.git/info/refs`, `/git-upload-pack`, `/git-receive-pack` (also without `.git`) | git smart HTTP (protocol v0 and v2); branches, tags and read-only pull-request refs `refs/pull/<n>/{head,merge}` |
 | `/raw/<owner>/<repo>/<ref>/<path>` and `/<owner>/<repo>/raw/<ref>/<path>` | raw file content (`<ref>` may contain `/`; the longest existing ref wins) |
 | `/__ghes/healthz`, `POST /__ghes/reset`, `POST /__ghes/baseline`, `GET /__ghes/repos`, `POST /__ghes/reconcile`, `GET /__ghes/operations`, `/__ghes/faults`, `GET /__ghes/calls` | admin |
 
@@ -87,8 +87,8 @@ created later continue from there. `node_id`s use GitHub's legacy encoding
 `seed_bundle: <path>` (relative to `config/ghes/`, the same path rules as `seed`) seeds a
 repository from a file made by `git bundle create`. Every branch (`refs/heads/*`) and tag
 (`refs/tags/*`) in the bundle is created with its real object ids and full history; annotated
-tags stay tag objects. Anything else in the bundle (`HEAD`, `refs/remotes/*`, notes, ...) is
-ignored. Make one from any clone:
+tags stay tag objects. Anything else in the bundle (`HEAD`, `refs/remotes/*`, notes,
+`refs/pull/*`, ...) is ignored. Make one from any clone:
 
 ```sh
 git bundle create config/ghes/bundles/service.bundle --all        # every ref of the clone
@@ -365,6 +365,57 @@ concurrent change answers 409); `sha` must match the head (409); not open or con
 Stats (`commits`, `additions`, `deletions`, `changed_files`) are frozen when the PR closes.
 Issue comments: list (per PR and per repository), create, get, update, delete; reviews and
 review comments answer the standard 501.
+
+### Pull-request refs (`refs/pull/<n>/head`, `refs/pull/<n>/merge`)
+
+Every PR has refs in its base repository (where fork PRs would put them too):
+
+* **`refs/pull/<n>/head`** is the PR's `head.sha`. It is created when the PR opens, moves with
+  every push to the head branch (git or REST, force pushes included) while the PR is open, is
+  set again on reopen, and stays at the last head after close, merge or deletion of the head
+  branch. A head branch deleted and pushed again while the PR is open moves it (and raises
+  `synchronize`); a closed PR does not follow its branch.
+* **`refs/pull/<n>/merge`** is the test merge commit of an open PR: parents (base, head),
+  tree from `git merge-tree`, message `Merge <head sha> into <base sha>`, author the PR's
+  author, committer `GitHub Enterprise <noreply@<hostname>>`. `merge_commit_sha` reports it
+  while the PR is open. It is computed lazily, once per (head, base) pair: when the API reads
+  the PR (get, list, create, update, commits, files) and before every upload-pack request
+  (clone, fetch, `ls-remote`), so a fetch always sees the test merge of the current tips. A
+  REST ref read alone (`git/ref`, `git/matching-refs`) does not compute it (GHES documents that
+  reading the PR triggers it). While the PR conflicts the ref does not exist and
+  `merge_commit_sha` is `null`. When the PR is closed or merged the ref stays at its last
+  test merge and is not updated any more; `merge_commit_sha` is then the real merge or squash
+  commit (merged) or the last test merge (closed unmerged).
+* Advertised by upload-pack (protocol v0, v1 and v2 `ls-refs`): `git ls-remote` lists them,
+  `git fetch origin pull/1/head` and
+  `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'` work, and a default clone does not fetch them (its refspec is `refs/heads/*`).
+  `GET git/ref/pull/<n>/head` (and `/merge`) and `git/matching-refs/pull/` return them.
+* **Read-only.** receive-pack runs with `receive.hideRefs=refs/pull`: a push to or delete of a
+  pull ref is rejected per ref with `! [remote rejected] HEAD -> refs/pull/1/head (deny
+  updating a hidden ref)` (`deny deleting a hidden ref`), the rest of the push goes through.
+  REST create, update and delete of a `refs/pull/...` ref answer 422 `Reference update failed`.
+* Reporting: pull refs are not in the repository entity's `refs` (they are derivable from the
+  PR entities: `head.sha`, and `merge_commit_sha` while open), are not treated as existing
+  commits when a push lists its new commits, and changing them emits no `ghes.push`, domain
+  event or webhook.
+* Reset, seeding, deletion: pull refs exist only in the live repository, never in the
+  baseline store, so a reset removes all of them (no seed has PRs); `refs/pull/*` in a seed
+  bundle (or a `source:` repository) is ignored like every ref outside `refs/heads` and
+  `refs/tags`, and numbering starts at 1. Deleting a repository removes its PRs and refs; a
+  repository created again under the name starts empty. PR numbers are shared with issues,
+  which do not exist, so every number has pull refs.
+
+Jenkins: a Pipeline `checkout scmGit(branches: [[name: '<head sha>']], userRemoteConfigs:
+[[url: ..., refspec: '+refs/pull/<n>/head:refs/remotes/origin/pr/<n>']])` builds a PR head
+(and the same with `refs/pull/<n>/merge` the test merge). A multibranch project with the plain
+Git branch source scans and builds the branches. With the "Discover other refs" trait
+(`pull/*/head`, name mapping `pr-@{1}`) it finds the PR heads (job `pr-1`), but with the pinned
+git plugin 5.7.0 their builds fail (`Couldn't find any revision to build`: the plugin looks
+for `origin/pr-1` and, in its cache, `refs/pull/1/head`, while the trait fetches into
+`refs/remotes/origin/pull/*/head`). Adding the "Specify ref specs" trait with
+`+refs/heads/*:refs/remotes/@{remote}/*`, `+refs/pull/*/head:refs/pull/*/head` and
+`+refs/pull/*/head:refs/remotes/@{remote}/pr-*` makes them build at the PR head. All three
+are exercised by `tests/live/test_live_jenkins_pull_refs.py` (Jenkins 2.479.1).
 
 ## Checks and commit statuses
 
@@ -725,6 +776,13 @@ attempted here.
   releases, branch protection and required checks (`protected: false`; never
   `mergeable_state: blocked`), check run `deployment`, GitHub Actions statuses (`waiting`,
   `pending`, `requested`), the 1000-runs-per-name pruning, collaborators/teams.
+* Pull-request refs: fork (cross-repository) PRs are out of scope (`head` naming another owner
+  answers 422), so there are no pull refs for fork heads; the design keeps the refs in the
+  base repository, where they would go. The test merge is computed on PR reads and fetches,
+  not in the background: REST reads at `pull/<n>/merge` (contents, commits, raw URLs) and
+  `git/ref` see it as of the last such trigger. Its message, author and committer are
+  assumed. A repository whose branches were all deleted but which still has pull refs is
+  not "empty" for the git database API.
 * Visibility is coarse: org `members` or "any authenticated user" for users; installations by
   coverage and permission. User tokens are never checked unless they look like `ghs_`/JWT.
 * Webhooks: no `X-Hub-Signature` when no secret is set (as the description shows only
