@@ -332,12 +332,17 @@ def reapply(*, casc: bool = True) -> str:
     the settings script wrote."""
     body = """
 def j = Jenkins.get()
-if (args.casc && System.getenv('CASC_JENKINS_CONFIG')) {
-    j.pluginManager.uberClassLoader.loadClass('io.jenkins.plugins.casc.ConfigurationAsCode')
-        .get().configure()
+def asSystem = hudson.security.ACL.as2(hudson.security.ACL.SYSTEM2)  // as at startup
+try {
+    if (args.casc && System.getenv('CASC_JENKINS_CONFIG')) {
+        j.pluginManager.uberClassLoader.loadClass('io.jenkins.plugins.casc.ConfigurationAsCode')
+            .get().configure()
+    }
+    def init = new File(j.rootDir, 'init.groovy.d/mockyard.groovy')
+    if (init.exists()) { evaluate(init) }
+} finally {
+    asSystem.close()
 }
-def init = new File(j.rootDir, 'init.groovy.d/mockyard.groovy')
-if (init.exists()) { evaluate(init) }
 def status = new File(j.rootDir, 'mockyard-status.json')
 emit(status.exists() ? new JsonSlurper().parse(status) : [:])
 """

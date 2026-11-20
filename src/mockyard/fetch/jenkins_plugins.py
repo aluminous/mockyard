@@ -253,7 +253,7 @@ def resolve(declared: Declared, catalog: Catalog, fixed: Mapping[str, str] | Non
             if compare_versions(best.version, d.version) < 0:
                 if pins.get(d.name) is not None:
                     by = "Mockyard's default set" if d.name in fixed and pins[d.name] == \
-                        fixed[d.name] else "a pin"
+                        fixed[d.name] else "the request"
                     return f"needs {d.name} >= {d.version}, {by} pins {d.name} {best.version}"
                 return (f"needs {d.name} >= {d.version}, newest compatible {d.name} is "
                         f"{best.version}")
@@ -531,8 +531,11 @@ def resolve_into_lock(lock: Lock, download: Downloader, *, refresh: bool = False
         images.append(LockedImage(ref=base_ref.tagged, digest=base_ref.digest))
         changes.append(f"{base_ref.tagged}: {base_ref.digest}")
     files = [f for f in lock.files if f.purpose != PURPOSE and f.name != LEGACY_CATALOG_FILE]
-    section = LockedJenkins(core=declared.core, requested=request,
-                            added=sorted(n for n in additions if n in request), catalog=sha,
+    # `added`: what the project brings beyond the default closure (new plugins, other pins).
+    default = closure_versions(baseline) if baseline is not None else {}
+    added = sorted(n for n, v in additions.items()
+                   if n not in default or (v is not None and v != default[n]))
+    section = LockedJenkins(core=declared.core, requested=request, added=added, catalog=sha,
                             requires=res.requires)
     new = lock.model_copy(update={"images": images, "files": files + new_files,
                                   "jenkins": section})

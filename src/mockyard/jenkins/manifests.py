@@ -256,9 +256,12 @@ if (j.securityRealm instanceof HudsonPrivateSecurityRealm && auth.admin) {{
 j.save()
 
 // 3. Job DSL seeds (jobs/*.groovy), trusted: they are the project's own files, like
-// Configuration as Code itself (no script approval, no sandbox).
+// Configuration as Code itself (no script approval, no sandbox), run as the system: the
+// caller (a reset through the script console) may have lost its rights to the security
+// CasC or step 2 just set up.
 def seeds = new File(S.configDir as String, 'jobs')
-if (seeds.isDirectory()) {{
+def asSystem = hudson.security.ACL.as2(hudson.security.ACL.SYSTEM2)
+try {{ if (seeds.isDirectory()) {{
     def jm = uber.loadClass('javaposse.jobdsl.plugin.JenkinsJobManagement')
         .newInstance(System.out, System.getenv(), new File(S.configDir as String))
     seeds.listFiles().findAll {{ it.name.endsWith('.groovy') }}.sort {{ it.name }}.each {{ f ->
@@ -271,7 +274,7 @@ if (seeds.isDirectory()) {{
             println("mockyard: Job DSL seed ${{f.name}} failed: ${{e}}")
         }}
     }}
-}}
+}} }} finally {{ asSystem.close() }}
 new File(S.statusFile as String).text = JsonOutput.toJson(status)
 println('mockyard: Jenkins configured ' + JsonOutput.toJson(status))
 """

@@ -21,7 +21,10 @@ pipeline {
             }
         }
         stage('Approve') {
-            when { expression { !params.DRY_RUN } }
+            when {
+                beforeInput true             // else the input is asked before `when` runs
+                expression { !params.DRY_RUN }
+            }
             input {
                 message 'Deploy to staging?'
                 id 'Deploy'

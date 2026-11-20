@@ -498,7 +498,8 @@ class Jenkins:
         return self.client.set_global_env(values)
 
     def set_executors(self, count: int) -> int:
-        """Executors of the built-in node; 0 holds every new build in the queue. The
+        """Executors of the built-in node; with 0, a Pipeline build starts but its `node`
+        waits in the queue. The
         topology's `jenkins.executors` comes back on reset."""
         return self.client.set_executors(count)
 

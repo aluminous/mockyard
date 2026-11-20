@@ -521,7 +521,7 @@ class JenkinsClient:
 
     # -- settings ----------------------------------------------------------------------------
     def set_executors(self, count: int) -> int:
-        """Executors of the built-in node (0 holds every build in the queue)."""
+        """Executors of the built-in node (0: Pipeline builds start, their `node` waits)."""
         return int(self.run_script(scripts.set_executors(count))["executors"])
 
     def set_global_env(self, values: Mapping[str, str | None]) -> dict[str, str]:

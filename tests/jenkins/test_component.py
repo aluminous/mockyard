@@ -451,3 +451,27 @@ def test_doctor_budget_counts_jenkins_and_reports_the_plugin_set(tmp_path: Path)
     stale = check_jenkins_plugins(load_topology(path))
     assert stale is not None and stale.level == "fail"
     assert "lock update -f" in stale.detail and "gwt, lockable-resources" in stale.detail
+
+
+def test_example_project_topology_and_its_lock(tmp_path: Path) -> None:
+    from mockyard.cluster.components.jenkins import additions, effective_lock
+
+    env = Environment.load(REPO / "examples" / "jenkins" / "project" / "mockyard.yaml",
+                           workspace=tmp_path, runner=NullRunner())
+    assert additions(env) == {"generic-webhook-trigger": None, "matrix-auth": None}
+    lock = effective_lock(env)  # the committed lock holds exactly this request
+    assert lock.jenkins is not None
+    assert lock.jenkins.added == ["generic-webhook-trigger", "matrix-auth"]
+    env.sync_emulator_config()
+    plan = env.jenkins_plan(image=False)
+    assert plan.casc and plan.secrets and plan.seeds == ("project.groovy",)
+    assert [u["name"] for u in (plan.security or {})["users"]] == ["alice", "release-bot"]
+
+
+def test_seeds_and_reapply_run_as_the_system() -> None:
+    from mockyard.jenkins import scripts
+
+    # A reset through the script console may run as a caller that the CasC just applied
+    # locked out (anonymous under a new matrix): seeds and CasC run as the system.
+    assert "ACL.as2(hudson.security.ACL.SYSTEM2)" in init_script(JenkinsPlan(image=""))
+    assert "ACL.as2(hudson.security.ACL.SYSTEM2)" in scripts.reapply()
