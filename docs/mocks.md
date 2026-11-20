@@ -419,6 +419,10 @@ and header replaces the old one. Effects, in this order around whichever source 
 | `drop: true` | handle, then close the connection without an answer (the double-trigger case) |
 | `slow_body_ms` | send the answer's body in pieces over this long |
 
+The request is read in full before any effect, so a client that gives up during a delay does
+not stop the handling (a server that has received a request finishes it): the work happens,
+the answer goes nowhere. Mocks and the emulators (Gate, GHES) behave the same here.
+
 A `status` without `body` answers `{"error": "mockyard: injected fault", "mock": ..., "status":
 ...}`, or what the mock's own renderer returns:
 
