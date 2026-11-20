@@ -3,8 +3,9 @@
 One hub cluster with Jenkins (examples/jenkins/mockyard.yaml), environment `prrefs-jenkins`.
 A Pipeline job checks out `refs/pull/N/head` by refspec at the PR's head sha (the shape of a PR
 gate's Jenkinsfile) and the test merge `refs/pull/N/merge`; a multibranch project with the plain
-Git branch source scans the repository's branches, and with the "Discover other refs" trait
-(`pull/*/head`) also the PR heads. The environment is deleted at the end.
+Git branch source scans the repository's branches; with the "Discover other refs" trait
+(`pull/*/head`) it also finds the PR heads, whose builds need the "Specify ref specs" trait with
+the git plugin 5.7.0 (without it they fail: asserted). The environment is deleted at the end.
 """
 
 from __future__ import annotations
@@ -119,14 +120,21 @@ def test_pipeline_checks_out_pull_head_and_merge_by_refspec(yard: Yard) -> None:
     assert f"MERGE_REV={merge}" in console and f"PARENTS={main_sha} {head_sha}" in console
 
 
-def multibranch_xml(url: str, other_refs: str | None) -> str:
+def multibranch_xml(url: str, other_refs: str | None, refspecs: tuple[str, ...] = ()) -> str:
     mb = "org.jenkinsci.plugins.workflow.multibranch"
     owner = f'<owner class="{mb}.WorkflowMultiBranchProject" reference="../.."/>'
     orphans = "com.cloudbees.hudson.plugins.folder.computed.DefaultOrphanedItemStrategy"
+    traits = "jenkins.plugins.git.traits"
     trait = ("" if other_refs is None else
-             "<jenkins.plugins.git.traits.DiscoverOtherRefsTrait>"
+             f"<{traits}.DiscoverOtherRefsTrait>"
              f"<ref>{escape(other_refs)}</ref><nameMapping>pr-@{{1}}</nameMapping>"
-             "</jenkins.plugins.git.traits.DiscoverOtherRefsTrait>")
+             f"</{traits}.DiscoverOtherRefsTrait>")
+    if refspecs:
+        template = f"{traits}.RefSpecsSCMSourceTrait_-RefSpecTemplate"
+        trait += (f"<{traits}.RefSpecsSCMSourceTrait><templates>"
+                  + "".join(f"<{template}><value>{escape(r)}</value></{template}>"
+                            for r in refspecs)
+                  + f"</templates></{traits}.RefSpecsSCMSourceTrait>")
     return f"""<?xml version='1.1' encoding='UTF-8'?>
 <{mb}.WorkflowMultiBranchProject plugin="workflow-multibranch">
   <properties/>
@@ -165,19 +173,37 @@ def multibranch_xml(url: str, other_refs: str | None) -> str:
 """
 
 
-@pytest.mark.parametrize("other_refs", [None, "pull/*/head"], ids=["branches", "other-refs"])
-def test_multibranch_git_source_scans_branches(yard: Yard, other_refs: str | None) -> None:
+PR_REFSPECS = ("+refs/heads/*:refs/remotes/@{remote}/*",
+               "+refs/pull/*/head:refs/pull/*/head",
+               "+refs/pull/*/head:refs/remotes/@{remote}/pr-*")
+
+
+@pytest.mark.parametrize(("other_refs", "refspecs"), [
+    (None, ()), ("pull/*/head", ()), ("pull/*/head", PR_REFSPECS),
+], ids=["branches", "other-refs", "other-refs-refspecs"])
+def test_multibranch_git_source_scans_branches(yard: Yard, other_refs: str | None,
+                                               refspecs: tuple[str, ...]) -> None:
     pr = seed_pr(yard)
     gh, jk = yard.github, yard.jenkins
     project = "prapp-mb"
-    jk.create_job(project, multibranch_xml(URL, other_refs))
+    jk.create_job(project, multibranch_xml(URL, other_refs, refspecs))
     jk.client.post(f"/job/{project}/build?delay=0")  # branch indexing
     expected = {"main": gh.branch_sha(REPO_NAME, "main"),
                 "feature": gh.branch_sha(REPO_NAME, "feature")}
+    pr_job = f"pr-{pr['number']}"
     if other_refs:
-        expected[f"pr-{pr['number']}"] = pr["head"]["sha"]
+        expected[pr_job] = pr["head"]["sha"]
     for name, sha in expected.items():
         jk.wait_for_job(f"{project}/{name}", timeout=180)
+        if name == pr_job and not refspecs:
+            # git plugin 5.7.0: the trait discovers the PR head (the job exists) but its
+            # checkout looks for `origin/pr-1`, which the trait's own refspec
+            # (`refs/remotes/origin/pull/*/head`) never creates.
+            build = jk.wait_for_build(f"{project}/{name}", timeout=300,
+                                      expected_result="FAILURE")
+            assert "Couldn't find any revision to build" in build.console
+            assert "+refs/pull/*/head:refs/remotes/origin/pull/*/head" in build.console
+            continue
         build = jk.wait_for_build(f"{project}/{name}", timeout=300)
         assert f"BUILT_REV={sha}" in build.console, (name, build.console_tail())
     children = sorted(j.removeprefix(f"{project}/") for j in jk.list_jobs()

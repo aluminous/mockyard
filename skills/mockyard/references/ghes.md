@@ -406,10 +406,16 @@ Every PR has refs in its base repository (where fork PRs would put them too):
   which do not exist, so every number has pull refs.
 
 Jenkins: a Pipeline `checkout scmGit(branches: [[name: '<head sha>']], userRemoteConfigs:
-[[url: ..., refspec: '+refs/pull/<n>/head:refs/remotes/origin/pr/<n>']])` builds a PR head; a
-multibranch project with the plain Git branch source and the "Discover other refs" trait
-(`pull/*/head`, name mapping `pr-@{1}`) builds PR heads next to branches
-(`tests/live/test_live_jenkins_pull_refs.py`).
+[[url: ..., refspec: '+refs/pull/<n>/head:refs/remotes/origin/pr/<n>']])` builds a PR head
+(and the same with `refs/pull/<n>/merge` the test merge). A multibranch project with the plain
+Git branch source scans and builds the branches. With the "Discover other refs" trait
+(`pull/*/head`, name mapping `pr-@{1}`) it finds the PR heads (job `pr-1`), but with the pinned
+git plugin 5.7.0 their builds fail (`Couldn't find any revision to build`: the plugin looks
+for `origin/pr-1` and, in its cache, `refs/pull/1/head`, while the trait fetches into
+`refs/remotes/origin/pull/*/head`). Adding the "Specify ref specs" trait with
+`+refs/heads/*:refs/remotes/@{remote}/*`, `+refs/pull/*/head:refs/pull/*/head` and
+`+refs/pull/*/head:refs/remotes/@{remote}/pr-*` makes them build at the PR head. All three
+are exercised by `tests/live/test_live_jenkins_pull_refs.py` (Jenkins 2.479.1).
 
 ## Checks and commit statuses
 
