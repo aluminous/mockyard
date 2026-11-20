@@ -275,6 +275,174 @@ security.
 Not covered: groups (Jenkins's own database has none, so `input submitter 'release-managers'`
 matches a *user* of that name only), LDAP/SAML/OIDC realms, folder-level credentials stores.
 
+## Agents
+
+Production Jenkins builds on agents, not on the controller. `jenkins.agents` gives the hub
+**static inbound agents**: each entry is `replicas` pods of an image you choose, each pod a
+permanent Jenkins node with the entry's labels, connected over WebSocket.
+
+```yaml
+images:
+  - {ref: localhost/acme/ci-agent:dev, local: true}   # podman build -t localhost/acme/ci-agent:dev .
+  - docker.io/library/python:3.12-slim-bookworm       # pinned, like every image
+jenkins:
+  executors: 0                     # the default once agents are declared (production shape)
+  agents:
+    - name: linux
+      labels: [linux, docker]
+      image: localhost/acme/ci-agent:dev   # any image with the project's toolchain
+      executors: 2
+      replicas: 1                  # >1: nodes linux-1 .. linux-n with the same labels
+      env: {PIP_INDEX_URL: "${mocks.pypi.url}"}
+      resources: {limits: {memory: 2Gi}}
+    - name: fallback
+      labels: [jenkins-slave, pipelib-fallback]
+      image: docker.io/library/python:3.12-slim-bookworm
+      mode: exclusive              # only builds that ask for its labels
+      executors: 1
+```
+
+Keys (docs/topology.md, "Jenkins"): `name` (a DNS label; the node is `<name>`, or
+`<name>-1..n` with several replicas), `labels`, `image`, `executors` (default 2), `replicas`
+(default 1, 0 allowed: a declared agent tests can scale up), `mode` (`normal` or `exclusive`),
+`env` (values may use the `hub_setup` variables; the agent also gets the `MOCKYARD_*` URLs of
+the emulators and mocks), `resources` (`requests`/`limits` of `cpu`/`memory`; default requests
+50m and 256Mi, limit 1Gi).
+
+**The built-in node** keeps `jenkins.executors` and `jenkins.labels`. Without `agents` nothing
+changes (2 executors, everything builds there). With `agents`, `executors` defaults to **0**:
+`agent any` lands on an agent, as in production; set it explicitly to build on the controller
+too. `jenkins.labels` still labels the built-in node (useful only with executors > 0).
+
+**Images.** The agent image goes through the registry proxy like every image: declare it under
+`images:`, as a local image (built with `podman build`, served from the store without a load
+step) or pinned (fetched, locked, bundled, works offline). The topology check refuses an agent
+image that is not declared for the hub: `jenkins.agents[0].image: ... is not declared under
+images: for the hub; add {ref: ..., local: true} ...`.
+
+### How the agent runtime gets into any image
+
+Nothing Jenkins-specific is needed in the image. Each pod has:
+
+* an **init container from the Jenkins image itself** (already pinned, built and served to the
+  hub: nothing new is downloaded, so it works offline and from bundles). It copies the
+  image's Java 17 runtime (`/opt/java/openjdk`, 87 MB) and the remoting jar out of
+  `jenkins.war` (`WEB-INF/lib/remoting-3261.v9c670a_4748a_9.jar`, the very file the controller
+  serves as `/jnlpJars/agent.jar`, so agent and controller versions always match) into an
+  emptyDir, and writes the launcher;
+* **your container**, running `sh /mockyard-agent/launch.sh` with your image's own `sh`, user
+  and environment: it records which tools it finds, picks a Java (the injected one; your
+  image's own Java 17+ when the injected glibc build cannot run), and runs
+  `agent.jar -webSocket -noReconnect` in a loop (a disconnected agent restarts in 3 s;
+  remoting's own in-process reconnect restarts the JVM through `UnixSlaveRestarter`, which hung
+  in a container when tried);
+* the workspace `/home/jenkins/agent` on an emptyDir per pod, the node's inbound secret mounted
+  from the Secret `mockyard-jenkins/jenkins-agents`.
+
+**WebSocket** was chosen because it needs no configuration: no TCP agent port to open or
+publish, it goes through the Service's HTTP port, and it works with security on (the inbound
+secret authenticates the agent; no user identity is involved). The secret is an HMAC of the
+node name under the controller's key, which lives in its emptyDir `JENKINS_HOME`: after
+Jenkins starts, `up` reads every node's secret through the script console (as Mockyard's admin
+user) and writes the Secret; each Deployment's template carries a hash of its secret, so a new
+controller pod rolls the agents with the new secrets.
+
+**Minimum image:** a POSIX `sh` (busybox's is fine), glibc (for the injected Java), and the
+tools your builds call. Any user works (tested: uid 1001 without a passwd entry); the
+workspace and the runtime folder are world-writable emptyDirs.
+
+| Image | Result |
+|---|---|
+| `python:3.12-slim-bookworm` (Debian, glibc), as root | works |
+| the same plus `make`, `USER 1001` (no passwd entry) | works: `sh` steps run as uid 1001 |
+| `python:3.12-alpine` (musl) | **does not start**: the injected Java fails (`Error relocating ... symbol not found`); `up` (or `scale`) fails naming the agent: `... cannot start: the Java runtime Mockyard injects (a glibc build) does not run in this image ..., and the image has no Java 17+ of its own. Use a glibc-based image ... or install Java 17+ in it (Alpine: apk add openjdk17-jre-headless)`. With `openjdk17-jre-headless` installed the launcher uses that Java (not verified live) |
+| an image without `sh` (distroless, scratch) | cannot work: the launcher and every `sh` step need a shell |
+
+**git.** `checkout scm` (and the git plugin's steps) run `git` on the agent. Mockyard does not
+inject one (a dynamically linked git with its libraries and helpers is not cheap to carry
+into an arbitrary image); the launcher reports a missing `git` at start: `up` logs a warning
+and `status` says `no git: checkout scm fails` for that node. Install git in the image when
+the Jenkinsfile checks out (a Pipeline script from SCM reads the Jenkinsfile on the
+controller, so the build starts, but its `checkout scm` fails).
+
+### Nodes and Configuration as Code
+
+Mockyard's settings script (after CasC, at every start, reset and `wire`) **re-asserts the
+agents' nodes**: it creates missing ones, replaces changed ones, removes Mockyard nodes no
+longer wanted (a scaled-up extra, an agent dropped from the topology) and brings them back
+online. It recognises its nodes by their description (`Mockyard agent: <name> ...`).
+
+**A project CasC that declares its own `nodes:`** (pipelib's and relcut's real files do: an
+inbound permanent node `pipelib-fallback-1` and an ssh node `relcut-agent-1`): JCasC's
+`jenkins.nodes` replaces Jenkins's whole node list. So that applying it (at every reset)
+does not delete Mockyard's nodes and disconnect their agents, a project with `casc/` gets a
+second CasC file from Mockyard, `$JENKINS_HOME/init.groovy.d/mockyard-agents.yaml` (in
+`CASC_JENKINS_CONFIG` after the project's folder), listing Mockyard's nodes exactly as the
+settings script creates them; JCasC concatenates the `nodes:` lists of its files. (Without it,
+a reset deleted and re-created the nodes, and once an agent did not get back in for 300 s.)
+The rule:
+
+* the project's nodes are kept **as declared** and stay offline: no pod is behind them (an
+  ssh launcher needs `ssh-slaves` as a project plugin, or CasC fails to load). `status` lists
+  them: `project node(s) from Configuration as Code without a pod: pipelib-fallback-1,
+  relcut-agent-1 (offline, offline)` (a warning). A build asking for a label only such a node
+  carries waits (`JenkinsBuildStuck`, "every node that has it is offline");
+* Mockyard's agents stay connected through CasC; should a node still be re-created (a project
+  file that removes nodes some other way), the reset waits until its agent is back;
+* a topology agent with the **same name** as a CasC node replaces it (Mockyard's definition
+  wins; `up` logs it): the way to put a pod behind a node the project declares.
+
+### Levers: `yard.jenkins.agent(name)`
+
+`yard.jenkins.agents()` lists the topology's agents; `agent(name)` takes an agent name (all its
+nodes) or a node name (that node). Every lever that changes something returns an
+`AgentChange`: `restore()` undoes it, so does leaving a `with` block, and **every
+`yard.reset()` and the end of the session restore the topology's agents** (all nodes online,
+every pod running, the topology's replica counts).
+
+| Lever | What happens | What a build observes (measured, Jenkins 2.479.1) |
+|---|---|---|
+| `offline(reason)` / `online()` | Jenkins-side "Mark temporarily offline"; the agent stays connected | a running build carries on; new `node(label)` work waits in the queue (`‘linux’ is offline`, or `All nodes of label ‘x’ are offline`); `run()` raises `JenkinsBuildStuck` ("every node that has it is offline") when it times out |
+| `disconnect(reason)` | the controller closes the channel; the agent process restarts and reconnects | node back online in about 4 s; a running `sh` step prints `linux seems to be removed or offline ...; will wait for 5 min 0 sec for it to come back online`, then `linux is back online`, and **the step and the build carry on** (the process kept running on the agent): SUCCESS |
+| `kill()` | deletes the pod (its processes die at once, the workspace is gone); the Deployment starts a new pod under the same node name | Jenkins sees the node offline after 2 s (`Connection was broken`); the new pod is online after 5 s; the running `sh` step then fails: `ERROR: missing workspace /home/jenkins/agent/workspace/<job> on linux`, result **FAILURE** about 6 s after the kill; `post` runs, a `node('jenkins-slave')` there runs on the other agent |
+| `kill(hold=True)` | the same, but the Deployment is scaled to 0: the node stays offline | the `sh` step waits **5 minutes**, then `linux has been removed or offline for 5 min 0 sec; assuming it is not coming back, and terminating shell step`, `Timeout waiting for agent to come back`, result **ABORTED** (313 s after the kill); `post` runs (`currentBuild.currentResult` is `ABORTED`), and a `node('jenkins-slave')` in it runs on the fallback agent |
+| `scale(n)` | that many nodes and pods; 0 removes the agent's nodes | with 0 and no other node carrying the label, a `node(label)` waits with `There are no nodes with the label ‘linux’` (`JenkinsBuildStuck`: "no node has it"); removing a node under a running build ends its step like a held kill |
+| `wait_online()`, `wait_offline()`, `states()`, `is_online` | | `states()` is node -> `NodeState` (`online`, `temporarily_offline`, `offline_reason`, `idle`, `labels`) |
+
+`kill` and `scale` need the hub's kubectl (the in-process cluster backend); `offline`,
+`online` and `disconnect` go through the script console only. A failing `scale` (an image that
+cannot start) raises with the agent's last log lines; the next reset restores.
+
+```python
+def test_report_from_the_fallback_agent(yard):
+    jk = yard.jenkins
+    build = jk.start("orders-api-main")
+    build.wait_for_input()                         # or: wait until the console shows a step
+    jk.agent("linux").kill()                       # the agent dies mid-build
+    done = build.wait(expected_result="FAILURE")
+    assert "REPORTED from fallback" in done.console  # post { always { node('jenkins-slave') {...} } }
+```
+
+### Status, `up`, cost
+
+* `up` waits until every agent is connected (span `agents` in the timings). It fails at once
+  when a pod cannot pull its image (`ImagePullBackOff`: the hint names `images:`), its init
+  container fails or its launcher exits (no usable Java), and otherwise after 300 s, naming
+  the agent, its node and image and the last log lines of the failing container.
+* `status` adds `jenkins agents`: every node with its state, labels, executors, mode, image,
+  the Java in use and the tools found (`git bash curl python3 make mvn node npm docker java`
+  are looked for); a **fail** when a node is missing or not connected, a **warning** when one
+  is marked offline, lacks git, or the project's CasC declares nodes without pods.
+* `doctor` budgets 512 MiB per agent pod (`replicas` summed over the agents).
+* **Measured** (Podman VM, modern profile, `tests/live/test_live_jenkins_agents.py`): an agent
+  pod uses 110 to 140 MiB idle (the remoting JVM at `-Xmx256m -XX:+UseSerialGC
+  -XX:TieredStopAtLevel=1`, cgroup `memory.current`), 165 MiB after a small build; 87 MB of
+  disk for the copied Java plus the workspace. A pod is connected about 5 s after it is
+  created (init container copy and `jar` extraction about 1-2 s, then the JVM); `up` with
+  three agents was 64 s on a warm cache; `scale(1 -> 2)` 2.5 s, `scale(0)` 0.4 s; a reset
+  that restores killed, held, scaled and offline agents 5 s; a `label` build on an agent
+  1.7 s.
+
 ## How it is deployed
 
 | What | How |
@@ -315,16 +483,19 @@ What the set means for Jenkinsfiles:
   `cleanWs`, `withCredentials` (username/password, string, file, SSH key), `build`,
   `nodejs`/`tool` (tool installations still need configuring, e.g. in CasC), `docker.*` (no
   Docker daemon: see Limits), plus the basic steps.
-* Builds run on the built-in node; `executors` bounds concurrency, and a `node { }` inside
-  `post` needs a second free executor (default 2).
+* Without agents, builds run on the built-in node; `executors` bounds concurrency, and a
+  `node { }` inside `post` needs a second free executor (default 2). With `jenkins.agents`
+  they run on the agents ("Agents").
 
-**Node labels.** The built-in node is the only node, so a `node('<label>')` step or an
-`agent { label '<label>' }` waits forever for a label it does not have. `jenkins.labels`
-gives it labels (added to whatever CasC sets). `status` fails when a configured one is
-missing. A build stuck on a label no node has is reported as `JenkinsBuildStuck` by `run()`
-and `wait_for_build()` when they time out, naming the label and this setting (read from the
-queue: a waiting `node` step is a queue item `part of <job> #<n>` whose reason says
-"‘Jenkins’ doesn’t have label ‘x’").
+**Node labels.** Without agents the built-in node is the only node, so a `node('<label>')`
+step or an `agent { label '<label>' }` waits forever for a label it does not have.
+`jenkins.labels` gives it labels (added to whatever CasC sets); `jenkins.agents` adds nodes
+with theirs. `status` fails when a configured one is missing. A build stuck on a label no node
+has is reported as `JenkinsBuildStuck` by `run()` and `wait_for_build()` when they time out,
+naming the label and these settings (read from the queue: a waiting `node` step is a queue
+item `part of <job> #<n>` whose reason says "‘Jenkins’ doesn’t have label ‘x’" or "There are
+no nodes with the label ‘x’"); a label whose nodes are all offline ("All nodes of label ‘x’
+are offline", "‘x’ is offline") is reported the same way, naming the agent levers.
 
 **Guard against silent no-ops.** A step or syntax whose plugin is missing must never pass
 unnoticed: the status/`up` plugin check fails on plugins that did not load or lack
@@ -451,12 +622,13 @@ names keep their slashes (`state/jenkins/jobs/project/release/builds/1.yaml`).
 
 ## Limits
 
-* **No agents and no toolchains**: everything runs on the built-in node, which has Java 17,
-  git and curl only (no Python, Maven, Node, make or Docker). A project agent image or agent
-  pods are a separate decision. `agent { docker ... }`, `docker.image(...).inside` and
-  `docker.build` fail (no Docker daemon); `agent { kubernetes ... }` needs the Kubernetes
-  plugin and agents. Permanent agents a CasC file declares (`nodes:`) are created but stay
-  offline; with an `ssh` launcher the file needs `ssh-slaves` as a project plugin.
+* **Toolchains** come from agents (`jenkins.agents`, "Agents"); the built-in node has Java 17,
+  git and curl only. **No container daemon** anywhere: `agent { docker ... }`,
+  `docker.image(...).inside`, `docker.build`/`push` fail on the agents too; stub image steps.
+  **No dynamic agents**: no Kubernetes-plugin pod templates (`agent { kubernetes ... }`) or
+  clouds; agents are static and scaled by tests. Permanent agents a CasC file declares
+  (`nodes:`) are created but stay offline (no pod); with an `ssh` launcher the file needs
+  `ssh-slaves` as a project plugin. Alpine (musl) agent images need their own Java 17+.
 * **No PR builds**: the GHES emulator has no `refs/pull/N/head` refs, forks or labels; PR
   discovery (`github-branch-source`) would load as a project plugin but has nothing to
   discover.

@@ -433,8 +433,15 @@ def test_report_from_the_fallback_agent(yard):
   the Java in use and the tools found (`git bash curl python3 make mvn node npm docker java`
   are looked for); a **fail** when a node is missing or not connected, a **warning** when one
   is marked offline, lacks git, or the project's CasC declares nodes without pods.
-* `doctor` budgets 512 MiB per agent pod.
-* Measured: see the numbers in the facade table above and "How it is deployed".
+* `doctor` budgets 512 MiB per agent pod (`replicas` summed over the agents).
+* **Measured** (Podman VM, modern profile, `tests/live/test_live_jenkins_agents.py`): an agent
+  pod uses 110 to 140 MiB idle (the remoting JVM at `-Xmx256m -XX:+UseSerialGC
+  -XX:TieredStopAtLevel=1`, cgroup `memory.current`), 165 MiB after a small build; 87 MB of
+  disk for the copied Java plus the workspace. A pod is connected about 5 s after it is
+  created (init container copy and `jar` extraction about 1-2 s, then the JVM); `up` with
+  three agents was 64 s on a warm cache; `scale(1 -> 2)` 2.5 s, `scale(0)` 0.4 s; a reset
+  that restores killed, held, scaled and offline agents 5 s; a `label` build on an agent
+  1.7 s.
 
 ## How it is deployed
 
