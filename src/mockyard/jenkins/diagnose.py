@@ -131,7 +131,26 @@ def waiting_for_label(text: str) -> str | None:
     return found[-1] if found else None
 
 
-def label_hint(label: str) -> str:
-    return (f"the build waits for a node with label '{label}', and no node has it: the harness "
-            f"only has the built-in node; give it the label with `jenkins: {{labels: [{label}]}}` "
-            "in the topology (docs/jenkins.md)")
+_OFFLINE = re.compile(
+    # "All nodes of label ‘x’ are offline" (a label), "‘x’ is offline" (a node's own name).
+    rf"(?:All nodes of label [{_QUOTES}]([^{_QUOTES}\s]+)[{_QUOTES}] are offline"
+    rf"|^[{_QUOTES}]([^{_QUOTES}\s]+)[{_QUOTES}] is offline)", re.MULTILINE)
+
+
+def waiting_for_offline(text: str) -> str | None:
+    """The label (or node name) a build waits for whose nodes are all offline."""
+    found = [a or b for a, b in _OFFLINE.findall(text)]
+    return found[-1] if found else None
+
+
+def label_hint(label: str, *, offline: bool = False) -> str:
+    if offline:
+        return (f"the build waits for label '{label}', and every node that has it is offline: "
+                f"an agent killed with hold=True, scaled down or marked offline "
+                f"(yard.jenkins.agent(...).online() / .restore()), or a node the project's "
+                "Configuration as Code declares, which has no pod behind it (docs/jenkins.md, "
+                "Agents)")
+    return (f"the build waits for a node with label '{label}', and no node has it: declare an "
+            f"agent with it (`jenkins: {{agents: [{{name: ..., labels: [{label}], image: ...}}]}}`)"
+            f" or give the built-in node the label (`jenkins: {{labels: [{label}]}}`) in the "
+            "topology (docs/jenkins.md)")

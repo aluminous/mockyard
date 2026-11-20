@@ -28,7 +28,8 @@ from mockyard.core.runner import CommandRunner
 
 GIB = 1024**3
 MIB_PER_CLUSTER = 717  # 0.7 GiB
-COMPONENT_MIB = {"istio": 300, "argo-rollouts": 100, "emulators": 700, "jenkins": 2048}
+COMPONENT_MIB = {"istio": 300, "argo-rollouts": 100, "emulators": 700, "jenkins": 2048,
+                 "jenkins-agent": 512}
 """Jenkins: its container limit (`jenkins.memory_limit`, default 2 GiB; measured 750 MiB idle,
 940 MiB after builds). One hub with the emulators and Jenkins: about 3.4 GiB in all
 (docs/jenkins.md)."""
@@ -368,6 +369,8 @@ def run_doctor(
         for name, spec_ in (("emulators", topology.emulators), ("jenkins", topology.jenkins)):
             if spec_ is not None and spec_.enabled and name not in components:
                 components.append(name)
+        if topology.jenkins is not None and topology.jenkins.enabled:  # one per agent pod
+            components += ["jenkins-agent"] * sum(a.replicas for a in topology.jenkins.agents)
     else:
         profiles, clusters = [load_profile("modern", workspace)], 3
         components = ["istio", "argo-rollouts"] * 2

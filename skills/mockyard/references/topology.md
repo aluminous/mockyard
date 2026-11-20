@@ -556,14 +556,15 @@ an init container in its pod waits until every emulator hostname resolves, becau
 caches failed lookups. Service `mockyard-jenkins/jenkins` (port 80 and 8080) gets CoreDNS aliases
 `jenkins` and each `hostnames` entry in the hub; the hub's probe checks connect to them.
 `status` reports `jenkins`, `jenkins plugins` (active and failed counts, the project's
-additions) and, with a Jenkins folder or security, `jenkins config` (CasC, seeds, security).
+additions), with a Jenkins folder or security `jenkins config` (CasC, seeds, security) and,
+with agents, `jenkins agents` (each node's state, labels, image and tools).
 Like the emulators, Jenkins is re-applied by every `up` and is not part of the shape hash.
 
 | Key | Default | Meaning |
 |---|---|---|
 | `enabled` | `true` | |
 | `hostnames` | `[]` | production-like in-cluster names besides `jenkins`; the first is Jenkins's root URL |
-| `executors` | `2` | executors of the built-in node (wins over CasC; tests change it with `yard.jenkins.set_executors`, reset restores it) |
+| `executors` | `2`; `0` with `agents` | executors of the built-in node (wins over CasC; tests change it with `yard.jenkins.set_executors`, reset restores it); 0 allowed |
 | `heap` | `768m` | JVM `-Xmx` |
 | `memory_limit` | `2Gi` | container memory limit (1.5Gi was OOM-killed) |
 | `labels` | `[]` | labels of the built-in node, so `node('x')` / `agent { label 'x' }` run there (added to CasC's `labelString`; docs/jenkins.md, Node labels) |
@@ -573,6 +574,7 @@ Like the emulators, Jenkins is re-applied by every `up` and is not part of the s
 | `secrets` | `<config>/secrets` if it exists | a folder of secret files outside the repository (each file is `${NAME}` in CasC) |
 | `env` | `{}` | container environment variables (`${NAME}` in CasC); values may use the `hub_setup` variables; `MOCKYARD_*` names and Jenkins's own are reserved |
 | `security` | none | `{users: [{name, password, admin, permissions}], anonymous_read}`: Jenkins's own user database, matrix authorization with `matrix-auth` (else logged-in users can do anything); passwords not given and API tokens are generated per environment (docs/jenkins.md, Security) |
+| `agents` | `[]` | static inbound agents, each `{name, labels, image, executors: 2, replicas: 1, mode: normal\|exclusive, env, resources}`: `replicas` pods of `image` (declared under `images:` for the hub; any image with `sh` and glibc), each a permanent node `<name>` (or `<name>-1..n`) connected over WebSocket; Java and the agent jar come from the Jenkins image (docs/jenkins.md, Agents) |
 
 Paths are relative to the topology file. `topology check` reports a missing `plugins_file`,
 `config` or `secrets` folder, a bad plugin entry and two different pins of one plugin;

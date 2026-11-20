@@ -37,7 +37,13 @@ from mockyard.jenkins.client import (
     PendingInput,
     Stage,
 )
-from mockyard.jenkins.diagnose import diagnose, error_lines, label_hint, waiting_for_label
+from mockyard.jenkins.diagnose import (
+    diagnose,
+    error_lines,
+    label_hint,
+    waiting_for_label,
+    waiting_for_offline,
+)
 from mockyard.jenkins.jobs import BranchJob, JobConfig
 from mockyard.jenkins.scripts import Library
 from mockyard.runtime.journal import EventDraft, entity_path
@@ -51,6 +57,7 @@ if TYPE_CHECKING:
 SOURCE = "jenkins"
 CONSOLE_TAIL = 40
 _CLIENT_ATTR = "_mockyard_jenkins_client"
+_AGENTS_ATTR = "_mockyard_jenkins_agents"
 
 
 class JenkinsBuildFailed(AssertionError):
@@ -64,6 +71,15 @@ class JenkinsBuildFailed(AssertionError):
 class JenkinsBuildStuck(AssertionError):
     """A build (or its queue item) timed out waiting for a node label no node has; the
     message names the label and the topology's `jenkins.labels` setting."""
+
+
+def _stuck_hint(text: str) -> str | None:
+    """Why a build waits forever: a label no node has, or one whose nodes are all offline."""
+    if (label := waiting_for_label(text)) is not None:
+        return label_hint(label)
+    if (label := waiting_for_offline(text)) is not None:
+        return label_hint(label, offline=True)
+    return None
 
 
 class JenkinsBuildSuspicious(AssertionError):
@@ -217,9 +233,10 @@ class Jenkins:
     """The facade; ``client`` is the underlying :class:`JenkinsClient` for anything else."""
 
     def __init__(self, client: JenkinsClient, *, admin: AdminClient | None = None,
-                 ghes_url: str | None = None, users: Mapping[str, Mapping[str, str]] | None = None
-                 ) -> None:
+                 ghes_url: str | None = None, users: Mapping[str, Mapping[str, str]] | None = None,
+                 agents: AgentControl | None = None) -> None:
         self.client = client
+        self._agents = agents
         self.admin = admin
         self.ghes_url = ghes_url.rstrip("/") if ghes_url else None
         self.users: dict[str, dict[str, str]] = {k: dict(v) for k, v in (users or {}).items()}
@@ -343,10 +360,10 @@ class Jenkins:
         try:
             number = self.client.wait_queue(queue_id, timeout=timeout)
         except JenkinsTimeout as e:
-            label = waiting_for_label(str(e))
-            if label is None:
+            hint = _stuck_hint(str(e))
+            if hint is None:
                 raise
-            raise JenkinsBuildStuck(f"Jenkins job {job}: {label_hint(label)} ({e})") from None
+            raise JenkinsBuildStuck(f"Jenkins job {job}: {hint} ({e})") from None
         return self.build_for(job, number)
 
     def build_for(self, job: str, number: int) -> JenkinsBuild:
@@ -373,15 +390,15 @@ class Jenkins:
                             f" #{number}") and leaf in name]
             except Exception:  # report the timeout itself
                 raise e from None
-            label = waiting_for_label("\n".join([console, *whys]))
-            if label is None:
+            hint = _stuck_hint("\n".join([console, *whys]))
+            if hint is None:
                 raise
             build = JenkinsBuild(self, self.client.build(job, number))
             if not any(b.job == job and b.number == number for b in self.builds):
                 self.builds.append(build)
             raise JenkinsBuildStuck(
                 f"Jenkins build {job} #{number} did not finish in {timeout:g}s: "
-                f"{label_hint(label)}; console tail:\n{tail(console)}") from None
+                f"{hint}; console tail:\n{tail(console)}") from None
 
     @timing.timed_wait
     def wait_for_build(self, job: str, *, after: int | None = None, timeout: float = 300.0,
@@ -507,6 +524,24 @@ class Jenkins:
         """Configuration as Code, Mockyard's settings and the Job DSL seeds again (what a
         reset does after wiping jobs); returns what the settings script reported."""
         return self.client.reapply()
+
+    # -- agents (topology jenkins.agents) ----------------------------------------------------
+    def agents(self) -> list[JenkinsAgent]:
+        """Every `jenkins.agents` entry of the topology."""
+        if self._agents is None:
+            return []
+        return [JenkinsAgent(self._agents, a.name) for a in self._agents.plan.agents]
+
+    def agent(self, name: str) -> JenkinsAgent:
+        """An agent by its topology name (all its nodes) or by a node name (that node)."""
+        for a in self._agents.agents() if self._agents is not None else []:
+            if a.name == name:
+                return JenkinsAgent(self._agents, a.name)
+            if name in a.nodes:
+                return JenkinsAgent(self._agents, a.name, node=name)
+        names = [a.name for a in self._agents.plan.agents] if self._agents else []
+        raise KeyError(f"no Jenkins agent {name!r} (topology jenkins.agents: "
+                       f"{', '.join(names) or 'none'})")
 
     # -- users (topology jenkins.security) ---------------------------------------------------
     def user(self, name: str) -> dict[str, str]:
@@ -663,6 +698,225 @@ class Jenkins:
         ])
 
 
+# -- agents (topology jenkins.agents; docs/jenkins.md, "Agents") --------------------------------
+class AgentChange:
+    """What a lever changed. ``restore()`` undoes it; so does leaving a ``with`` block, the
+    next ``yard.reset()`` and the end of the session."""
+
+    def __init__(self, what: str, undo: Any) -> None:
+        self.what = what
+        self._undo = undo
+        self.restored = False
+
+    def restore(self) -> None:
+        if not self.restored:
+            self.restored = True
+            self._undo()
+
+    def __enter__(self) -> AgentChange:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.restore()
+
+    def __repr__(self) -> str:
+        return f"AgentChange({self.what!r}{', restored' if self.restored else ''})"
+
+
+class AgentControl:
+    """The session's agents: the plan, the hub's kubectl, and what levers changed (restored
+    by `restore`: on reset and at the end of the session)."""
+
+    def __init__(self, client: JenkinsClient, plan: Any, kubectl: Any) -> None:
+        self.client = client
+        self.plan = plan
+        self.kubectl = kubectl
+        self.replicas: dict[str, int] = {}
+        """Agent name -> replicas set by `scale` (the topology's otherwise)."""
+        self.dirty = False
+
+    def agents(self) -> list[Any]:
+        """The AgentPlans as scaled now."""
+        return [a.scaled(self.replicas[a.name]) if a.name in self.replicas else a
+                for a in self.plan.agents]
+
+    def need_kubectl(self, lever: str) -> Any:
+        if self.kubectl is None:
+            raise BackendError(f"agent.{lever}() needs the hub's kubectl (the in-process cluster "
+                               "backend)")
+        return self.kubectl
+
+    def restore(self, *, wait: bool = True) -> bool:
+        """Back to the topology's agents (nodes online, every pod running); False if nothing
+        had changed."""
+        from mockyard.cluster.components import jenkins as comp
+
+        if not self.dirty:
+            return False
+        self.replicas.clear()
+        if self.kubectl is None:  # only Jenkins-side levers were used
+            self.client.run_script(_offline_script(
+                [n for a in self.plan.agents for n in a.nodes], False))
+        else:
+            comp.sync_agents(self.kubectl, self.plan)
+            if wait:
+                comp.wait_agents(self.kubectl, self.plan)
+        self.dirty = False
+        return True
+
+
+class JenkinsAgent:
+    """One `jenkins.agents` entry (all its nodes, or the one ``node``): ``nodes``,
+    ``labels``, ``states()``, and the levers ``offline``, ``online``, ``disconnect``,
+    ``kill``, ``scale``, ``wait_online``, ``wait_offline``."""
+
+    def __init__(self, control: AgentControl, name: str, node: str | None = None) -> None:
+        self._control = control
+        self.name = name
+        self.node = node
+
+    @property
+    def plan(self) -> Any:
+        return next(a for a in self._control.agents() if a.name == self.name)
+
+    @property
+    def nodes(self) -> list[str]:
+        """Jenkins node names (as scaled now)."""
+        return [self.node] if self.node else list(self.plan.nodes)
+
+    @property
+    def labels(self) -> tuple[str, ...]:
+        return tuple(self.plan.labels)
+
+    @property
+    def image(self) -> str:
+        return str(self.plan.image)
+
+    def _nodes(self, node: str | None) -> list[str]:
+        if node is not None and node not in self.plan.nodes:
+            raise KeyError(f"agent {self.name!r} has no node {node!r} (nodes: "
+                           f"{', '.join(self.plan.nodes) or 'none'})")
+        return [node] if node else self.nodes
+
+    def states(self) -> dict[str, Any]:
+        """Node name -> `NodeState` (online, temporarily_offline, offline_reason, idle...)."""
+        from mockyard.jenkins.agents import COMPUTER_TREE, node_states
+
+        raw = self._control.client.get_json("/computer/api/json", "nodes", tree=COMPUTER_TREE)
+        states = node_states(raw)
+        return {n: states[n] for n in self.nodes if n in states}
+
+    @property
+    def is_online(self) -> bool:
+        """Every node connected and not marked offline."""
+        states = self.states()
+        return bool(self.nodes) and all(n in states and states[n].online for n in self.nodes)
+
+    def offline(self, reason: str = "marked offline by a Mockyard test", *,
+                node: str | None = None) -> AgentChange:
+        """Jenkins-side "Mark temporarily offline": the agent stays connected, running builds
+        go on, new work for its labels waits in the queue."""
+        nodes = self._nodes(node)
+        self._control.dirty = True
+        self._control.client.run_script(_offline_script(nodes, True, reason))
+        return AgentChange(f"{', '.join(nodes)} offline", lambda: self.online(node=node))
+
+    def online(self, *, node: str | None = None) -> None:
+        self._control.client.run_script(_offline_script(self._nodes(node), False))
+
+    def disconnect(self, reason: str = "disconnected by a Mockyard test", *,
+                   node: str | None = None) -> None:
+        """The controller closes the channel; the agent process lives on and reconnects."""
+        from mockyard.jenkins.agents import disconnect_script
+
+        self._control.client.run_script(disconnect_script(self._nodes(node), reason))
+
+    def kill(self, *, node: str | None = None, hold: bool = False) -> AgentChange:
+        """Delete the pod (its processes die at once, the workspace is gone): "the agent
+        died". Its Deployment starts a new pod that reconnects under the same node name,
+        unless ``hold`` (the node then stays offline until restored)."""
+        from mockyard.jenkins.agents import NODE_LABEL, deployment_name
+
+        k = self._control.need_kubectl("kill")
+        ns = self._control.plan.namespace
+        nodes = self._nodes(node)
+        self._control.dirty = True
+        for n in nodes:
+            if hold:
+                k.run("scale", f"deployment/{deployment_name(n)}", "--replicas=0", "-n", ns)
+            k.run("delete", "pod", "-l", f"{NODE_LABEL}={n}", "-n", ns, "--grace-period=1",
+                  "--wait=false")
+        return AgentChange(f"{', '.join(nodes)} killed{' (held)' if hold else ''}",
+                           lambda: self._unhold(nodes) if hold else None)
+
+    def _unhold(self, nodes: list[str]) -> None:
+        from mockyard.cluster.components import jenkins as comp
+        from mockyard.jenkins.agents import deployment_name
+
+        k = self._control.need_kubectl("kill")
+        for n in nodes:
+            k.run("scale", f"deployment/{deployment_name(n)}", "--replicas=1", "-n",
+                  self._control.plan.namespace)
+        comp.wait_agents(k, self._control.plan, nodes)
+
+    def scale(self, replicas: int) -> AgentChange:
+        """This many nodes (and pods) for the agent; 0: no node carries its labels any more
+        (unless another agent does). Waits until the remaining ones are online."""
+        from mockyard.cluster.components import jenkins as comp
+
+        if replicas < 0:
+            raise ValueError("replicas must be >= 0")
+        k = self._control.need_kubectl("scale")
+        before = self._control.replicas.get(self.name)
+        self._control.replicas[self.name] = replicas
+        self._control.dirty = True
+        comp.sync_agents(k, self._control.plan, self._control.agents(), restore=False)
+        comp.wait_agents(k, self._control.plan, self.plan.nodes)
+
+        def undo() -> None:
+            if before is None:
+                self._control.replicas.pop(self.name, None)
+            else:
+                self._control.replicas[self.name] = before
+            comp.sync_agents(k, self._control.plan, self._control.agents(), restore=False)
+            comp.wait_agents(k, self._control.plan, self.plan.nodes)
+
+        return AgentChange(f"{self.name} scaled to {replicas}", undo)
+
+    @timing.timed_wait
+    def wait_online(self, *, node: str | None = None, timeout: float = 180.0) -> None:
+        """Until the node(s) are connected and not marked offline."""
+        nodes = self._nodes(node)
+
+        def ok() -> bool:
+            s = self.states()
+            return all(n in s and s[n].online for n in nodes)
+
+        wait_until(ok, description=f"Jenkins agent node(s) {', '.join(nodes)} online",
+                   timeout=timeout, interval=0.5)
+
+    @timing.timed_wait
+    def wait_offline(self, *, node: str | None = None, timeout: float = 120.0) -> None:
+        """Until Jenkins sees the node(s) offline (after `kill`, `disconnect`)."""
+        nodes = self._nodes(node)
+
+        def gone() -> bool:
+            s = self.states()
+            return all(n not in s or not s[n].online for n in nodes)
+
+        wait_until(gone, description=f"Jenkins agent node(s) {', '.join(nodes)} offline",
+                   timeout=timeout, interval=0.25)
+
+    def __repr__(self) -> str:
+        return f"JenkinsAgent({self.name!r}, nodes={self.nodes})"
+
+
+def _offline_script(nodes: list[str], offline: bool, reason: str = "") -> str:
+    from mockyard.jenkins.agents import offline_script
+
+    return offline_script(nodes, offline, reason)
+
+
 def _remove_libraries(names: list[str]) -> str:
     from mockyard.jenkins import scripts
 
@@ -688,7 +942,31 @@ def session_client(session: YardSession) -> JenkinsClient:
     return client
 
 
+def session_agents(session: YardSession) -> AgentControl:
+    """The session's agent levers (one per session; restored on reset and at its end)."""
+    control = getattr(session, _AGENTS_ATTR, None)
+    if control is None:
+        env = getattr(session.endpoints, "environment", None)
+        plan = env.jenkins_plan(image=False) if env is not None else None
+        if plan is None:
+            from mockyard.jenkins.manifests import JenkinsPlan
+
+            plan = JenkinsPlan(image="")
+        control = AgentControl(session_client(session), plan,
+                               env.hub.kubectl if env is not None else None)
+        setattr(session, _AGENTS_ATTR, control)
+    return control
+
+
 def close_session(session: YardSession) -> None:
+    control = getattr(session, _AGENTS_ATTR, None)
+    if control is not None:
+        try:
+            control.restore(wait=False)
+        except Exception as exc:  # the environment may be going away
+            warnings.warn(f"mockyard: could not restore the Jenkins agents: {exc}",
+                          stacklevel=2)
+        setattr(session, _AGENTS_ATTR, None)
     client = getattr(session, _CLIENT_ATTR, None)
     if client is not None:
         client.close()
@@ -711,7 +989,8 @@ def facade_for(yard: Yard) -> Jenkins:
     variables = session.endpoints.info.get("variables") or {}
     info = session.endpoints.info.get("jenkins") or {}
     return Jenkins(session_client(session), admin=session.admin,
-                   ghes_url=variables.get("ghes.url"), users=info.get("users"))
+                   ghes_url=variables.get("ghes.url"), users=info.get("users"),
+                   agents=session_agents(session))
 
 
 def has_jenkins(session: YardSession) -> bool:
@@ -728,6 +1007,20 @@ def reset(yard: Yard) -> dict[str, Any] | None:
     client = session_client(yard.session)
     result = client.baseline()
     result["reapplied"] = client.reapply()
+    # Agents: the settings script brought every node back online and dropped scaled-up ones;
+    # pods a test killed, held or scaled come back here. A project CasC with `nodes:` made
+    # Jenkins re-create Mockyard's nodes: wait until their agents have reconnected.
+    control = getattr(yard.session, _AGENTS_ATTR, None)
+    recreated = ((result["reapplied"] or {}).get("agents") or {}).get("created") or []
+    if control is None and recreated:
+        control = session_agents(yard.session)
+    if control is not None and control.restore():
+        result["agents_restored"] = True
+    elif recreated and control is not None and control.kubectl is not None:
+        from mockyard.cluster.components import jenkins as comp
+
+        comp.wait_agents(control.kubectl, control.plan, recreated)
+        result["agents_reconnected"] = list(recreated)
     facade = yard.__dict__.get("jenkins")
     if isinstance(facade, Jenkins):
         facade.forget()

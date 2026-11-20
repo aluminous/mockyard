@@ -34,10 +34,13 @@ from mockyard.cluster.components.base import ComponentContext
 from mockyard.cluster.profiles import Profile
 from mockyard.core import timing
 from mockyard.core.errors import MockyardError
+from mockyard.jenkins import agents as agent_pods
+from mockyard.jenkins.agents import AgentPlan
 from mockyard.jenkins.manifests import (
     CONFIG_MOUNT,
     DEPLOYMENT,
     NAMESPACE,
+    PORT,
     SERVICE,
     STATUS_FILE,
     JenkinsPlan,
@@ -206,14 +209,24 @@ def complete_plan(env: Any, base: JenkinsPlan, spec: Any) -> JenkinsPlan:
                 "or give the users `admin: true` (logged-in users can do anything)")
         security = {"users": users, "anonymous_read": spec.security.anonymous_read}
     values = container_variables(env)
-    if spec.env:
+    variables_: dict[str, str] | None = None
+    if spec.env or any(a.env for a in spec.agents):
         variables_ = env.setup_variables(env.hub)
+    if spec.env:
+        assert variables_ is not None
         values.update({k: render(v, variables_, f"jenkins.env.{k}")
                        for k, v in spec.env.items()})
+    agents = tuple(AgentPlan(
+        name=ag.name, image=ag.image, nodes=tuple(ag.node_names()), labels=tuple(ag.labels),
+        executors=ag.executors, mode=ag.mode, replicas=ag.replicas,
+        env=tuple(sorted({**container_variables(env), **{
+            k: render(v, variables_ or {}, f"jenkins.agents.{ag.name}.env.{k}")
+            for k, v in ag.env.items()}}.items())),
+        resources={k: dict(v) for k, v in ag.resources.items()}) for ag in spec.agents)
     return replace(base, config=config is not None or secrets_dir is not None, casc=casc,
                    seeds=seeds, secrets=secrets_dir is not None,
                    env=tuple(sorted(values.items())), admin_token=a["admin_token"],
-                   security=security)
+                   security=security, agents=agents)
 
 
 def sync_project_config(env: Any) -> bool:
@@ -491,7 +504,207 @@ def checks(kubectl: Kubectl, plan: JenkinsPlan) -> list[Check]:
     out = [up, Check("jenkins plugins", "ok" if not h.failed else "fail", detail)]
     if (cfg := config_check(kubectl, plan)) is not None:
         out.append(cfg)
+    if (ag := agents_check(kubectl, plan)) is not None:
+        out.append(ag)
     return out
+
+
+# -- agents (mockyard.jenkins.agents) -------------------------------------------------------------
+AGENT_TIMEOUT = 300.0
+"""How long `up` waits for every agent to connect (the first pull of a big toolchain image)."""
+_POD_FATAL = ("ErrImagePull", "ImagePullBackOff", "InvalidImageName", "CrashLoopBackOff",
+              "CreateContainerError", "CreateContainerConfigError", "RunContainerError")
+
+
+def agent_url(plan: JenkinsPlan) -> str:
+    """Where agents connect (WebSocket): the Service's HTTP port, no DNS alias needed."""
+    return f"http://{service_fqdn(plan.namespace)}:{PORT}/"
+
+
+def jenkins_image(kubectl: Kubectl, plan: JenkinsPlan) -> str:
+    """The Jenkins image (the agents' init container): the plan's, else the running one's."""
+    if plan.image:
+        return plan.image
+    d = kubectl.get_json("deployment", DEPLOYMENT, namespace=plan.namespace)
+    return str(d["spec"]["template"]["spec"]["containers"][0]["image"])
+
+
+def sync_agents(kubectl: Kubectl, plan: JenkinsPlan,
+                agents: Sequence[AgentPlan] | None = None, *, restore: bool = True
+                ) -> dict[str, Any]:
+    """Create / re-assert the agents' Jenkins nodes, then their Secret and Deployments (one
+    per node; others are deleted). `agents` overrides the plan's (`scale`). Returns what the
+    node script did (`created`, `updated`, `removed`, `replaced`, `project`)."""
+    from mockyard.jenkins import scripts
+
+    agents = list(plan.agents if agents is None else agents)
+    ns = plan.namespace
+    selector = f"app.kubernetes.io/name={agent_pods.APP}"
+    if not agents:
+        kubectl.run("delete", "deployment,secret", "-l", selector, "-n", ns,
+                    "--ignore-not-found", "--wait=false", check=False)
+        return {}
+    script = agent_pods.sync_script(agent_pods.node_specs(agents), restore=restore)
+    out = exec_jenkins(kubectl, plan, "POST", "/scriptText", script=script)
+    if out is None:
+        raise MockyardError("Jenkins: could not create the agents' nodes (the pod does not "
+                            "answer)",
+                            hint=f"`mockyard kubectl hub -- -n {ns} logs deploy/jenkins`")
+    try:
+        result = dict(scripts.parse_result(out, "agents-sync"))
+    except scripts.ScriptError as e:
+        raise MockyardError(f"Jenkins: creating the agents' nodes failed: {e}") from None
+    secrets = {str(k): str(v) for k, v in (result.pop("secrets", None) or {}).items()}
+    kubectl.apply(agent_pods.manifests(agents, secrets, namespace=ns,
+                                       jenkins_image=jenkins_image(kubectl, plan),
+                                       url=agent_url(plan)), server_side=True)
+    want = {agent_pods.deployment_name(n) for a in agents for n in a.nodes}
+    have = kubectl.get_json("deployments", "-l", selector, namespace=ns).get("items") or []
+    for d in have:
+        name = d["metadata"]["name"]
+        if name not in want:
+            kubectl.delete("deployment", name, namespace=ns)
+    if result.get("replaced"):
+        log.warning("jenkins: agent node(s) %s replace nodes of the same name that the "
+                    "project's Configuration as Code declares", ", ".join(result["replaced"]))
+    return result
+
+
+def computers(kubectl: Kubectl, plan: JenkinsPlan) -> dict[str, agent_pods.NodeState]:
+    raw = proxy_get(kubectl, "/computer/api/json", {"tree": agent_pods.COMPUTER_TREE},
+                    namespace=plan.namespace, plan=plan)
+    return agent_pods.node_states(raw)
+
+
+def agent_pods_by_node(kubectl: Kubectl, plan: JenkinsPlan) -> dict[str, dict[str, Any]]:
+    """The newest pod of each agent node."""
+    items = kubectl.get_json("pods", "-l", f"app.kubernetes.io/name={agent_pods.APP}",
+                             namespace=plan.namespace).get("items") or []
+    out: dict[str, dict[str, Any]] = {}
+    for p in sorted(items, key=lambda p: str(p["metadata"].get("creationTimestamp"))):
+        if not p["metadata"].get("deletionTimestamp"):
+            out[str(p["metadata"]["labels"].get(agent_pods.NODE_LABEL))] = p
+    return out
+
+
+def pod_problem(pod: dict[str, Any] | None) -> tuple[str, str] | None:
+    """(container, reason) when the pod cannot become an agent without a change: an image it
+    cannot pull, a launcher that exits (no usable Java), a failed init container."""
+    if pod is None:
+        return None
+    st = pod.get("status") or {}
+    for c in [*(st.get("initContainerStatuses") or []), *(st.get("containerStatuses") or [])]:
+        state = c.get("state") or {}
+        waiting = (state.get("waiting") or {}).get("reason")
+        if waiting in _POD_FATAL:
+            msg = (state.get("waiting") or {}).get("message") or ""
+            return str(c.get("name")), f"{waiting}{f': {msg}' if msg else ''}"
+        term = state.get("terminated") or {}
+        if c in (st.get("initContainerStatuses") or []) and term.get("exitCode") not in (None, 0):
+            return str(c.get("name")), f"init container exited {term.get('exitCode')}"
+    return None
+
+
+def pod_log(kubectl: Kubectl, plan: JenkinsPlan, pod: str, container: str = "agent",
+            lines: int = 15) -> str:
+    res = kubectl.run("logs", pod, "-n", plan.namespace, "-c", container, f"--tail={lines}",
+                      timeout=30, check=False)
+    text = res.stdout.strip() if res.ok else ""
+    if not text:
+        prev = kubectl.run("logs", pod, "-n", plan.namespace, "-c", container, "--previous",
+                           f"--tail={lines}", timeout=30, check=False)
+        text = prev.stdout.strip() if prev.ok else (res.stderr or prev.stderr).strip()
+    return text
+
+
+def agent_of(plan: JenkinsPlan, node: str) -> AgentPlan | None:
+    return next((a for a in plan.agents if node in a.nodes), None)
+
+
+def wait_agents(kubectl: Kubectl, plan: JenkinsPlan, nodes: Sequence[str] | None = None, *,
+                timeout: float = AGENT_TIMEOUT) -> dict[str, agent_pods.NodeState]:
+    """Until every agent node is online; fails fast (naming the agent and its last log
+    lines) when a pod cannot pull its image or its launcher exits."""
+    want = list(nodes if nodes is not None else [n for a in plan.agents for n in a.nodes])
+    deadline = time.monotonic() + timeout
+    while True:
+        states = computers(kubectl, plan)
+        pending = [n for n in want if not (n in states and states[n].online)]
+        if not pending:
+            return states
+        pods = agent_pods_by_node(kubectl, plan)
+        late = time.monotonic() > deadline
+        for n in pending:
+            problem = pod_problem(pods.get(n))
+            if problem is None and not late:
+                continue
+            a = agent_of(plan, n)
+            pod = pods.get(n)
+            container, reason = problem or ("agent", "not connected")
+            logs = pod_log(kubectl, plan, pod["metadata"]["name"], container) if pod else \
+                "(no pod)"
+            image = a.image if a else "?"
+            hint = (f"declare {image} under images: and build or pin it (docs/topology.md, "
+                    "Images); `mockyard status` names undeclared images"
+                    if "Pull" in reason or "Image" in reason else
+                    f"`mockyard kubectl hub -- -n {plan.namespace} logs "
+                    f"deploy/{agent_pods.deployment_name(n)} --all-containers`")
+            raise MockyardError(
+                f"Jenkins agent {a.name if a else n} (node {n}, image {image}) did not connect"
+                f"{f' in {timeout:g}s' if late and problem is None else ''}: {reason}; "
+                f"last log lines of its {container} container:\n{logs or '(empty)'}",
+                hint=hint)
+        time.sleep(2.0)
+
+
+def agent_tools(kubectl: Kubectl, plan: JenkinsPlan, node: str) -> dict[str, str]:
+    """What the launcher found in the image (`java`, `user`, `found`, `missing`)."""
+    res = kubectl.run("exec", f"deployment/{agent_pods.deployment_name(node)}", "-n",
+                      plan.namespace, "-c", "agent", "--", "cat",
+                      f"{agent_pods.RUNTIME_DIR}/tools", timeout=30, check=False)
+    return agent_pods.parse_tools(res.stdout) if res.ok else {}
+
+
+def agents_check(kubectl: Kubectl, plan: JenkinsPlan) -> Check | None:
+    """`jenkins agents`: every node with its state, labels, executors, image and tools; the
+    project's own (CasC) nodes, which have no pod behind them."""
+    from mockyard.cluster.status import Check
+
+    states = computers(kubectl, plan)
+    project = sorted(n for n, s in states.items() if n != "built-in" and not s.mockyard)
+    if not plan.agents and not project:
+        return None
+    level, parts = "ok", []
+    for a in plan.agents:
+        for n in a.nodes:
+            s = states.get(n)
+            tools = agent_tools(kubectl, plan, n) if s is not None and s.online else {}
+            missing = set(tools.get("missing", "").split())
+            found = tools.get("found", "").split()
+            if s is None:
+                state, level = "missing in Jenkins", "fail"
+            elif s.temporarily_offline:
+                state = f"marked offline ({s.offline_reason or 'no reason'})"
+                level = "warn" if level == "ok" else level
+            elif not s.online:
+                state, level = "offline (not connected)", "fail"
+            else:
+                state = "online"
+            line = (f"{n} {state}, labels {' '.join(a.labels) or '(none)'}, "
+                    f"{a.executors} executor(s), {a.mode}, {a.image}")
+            if tools:
+                line += f", java {tools.get('java')}, tools {' '.join(found) or '(none)'}"
+            if "git" in missing:
+                line += "; no git: checkout scm fails"
+                level = "warn" if level == "ok" else level
+            parts.append(line)
+    if project:
+        parts.append(f"project node(s) from Configuration as Code without a pod: "
+                     f"{', '.join(project)} ("
+                     + ", ".join("online" if states[n].online else "offline" for n in project)
+                     + "); give a node a pod by declaring a jenkins.agents entry of that name")
+        level = "warn" if level == "ok" else level
+    return Check("jenkins agents", level, "; ".join(parts))
 
 
 class JenkinsComponent:
@@ -580,3 +793,14 @@ class JenkinsComponent:
                 raise MockyardError(f"Jenkins Job DSL seed(s) failed: {'; '.join(problems)}",
                                     hint="fix the seed under the jenkins config `jobs/` and run "
                                     "`mockyard wire` (re-runs the seeds without a restart)")
+        # Agents: their nodes exist now (the settings script); the pods get the secrets.
+        with timing.span("agents", cluster=cluster.key, count=len(plan.agents)):
+            sync_agents(k, plan)
+            if plan.agents:
+                wait_agents(k, plan)
+                for a in plan.agents:
+                    for n in a.nodes:
+                        tools = agent_tools(k, plan, n)
+                        if "git" in tools.get("missing", "").split():
+                            log.warning("jenkins agent %s (%s) has no git: `checkout scm` and "
+                                        "git steps fail on it", n, a.image)

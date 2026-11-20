@@ -72,6 +72,8 @@ class FakeJenkins:
         self.reapplied = 0
         self.requests: list[httpx.Request] = []
         self.scripts: list[str] = []
+        self.nodes: dict[str, dict[str, Any]] = {}
+        """Agent nodes: name -> {online, temporarilyOffline, labels, description, reason}."""
 
     def transport(self) -> httpx.MockTransport:
         return httpx.MockTransport(self.handle)
@@ -126,6 +128,14 @@ class FakeJenkins:
         if request.method == "POST" and self.csrf:
             if request.headers.get("jenkins-crumb") != self.crumb:
                 return httpx.Response(403, text="No valid crumb was included in the request")
+        if path == "/computer/api/json":
+            return self._json({"computer": [
+                {"displayName": n, "description": v.get("description", ""),
+                 "offline": not v["online"] or v["temporarilyOffline"],
+                 "temporarilyOffline": v["temporarilyOffline"],
+                 "offlineCauseReason": v.get("reason", ""), "numExecutors": 2, "idle": True,
+                 "assignedLabels": [{"name": n}, *({"name": x} for x in v.get("labels", []))]}
+                for n, v in self.nodes.items()]})
         if path == "/queue/api/json":
             return self._json({"items": self.queue_listing})
         if path == "/api/json":
@@ -305,6 +315,14 @@ class FakeJenkins:
             self.reapplied += 1
             self.executors = 2
             return ok({"settings": "ok", "seeds": {}, "security": "unsecured"})
+        if op == "agent-offline":
+            for n in args["nodes"]:
+                self.nodes[n].update(temporarilyOffline=args["offline"], reason=args["reason"])
+            return ok({n: args["offline"] for n in args["nodes"]})
+        if op == "agent-disconnect":
+            for n in args["nodes"]:
+                self.nodes[n]["disconnects"] = self.nodes[n].get("disconnects", 0) + 1
+            return ok({n: True for n in args["nodes"]})
         if op == "stage-tags":
             build = self.jobs[args["job"]].builds[args["number"]]
             return ok({s["name"]: s["tag"] for s in build.stages if s.get("tag")})
