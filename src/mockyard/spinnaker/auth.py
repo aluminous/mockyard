@@ -1080,8 +1080,15 @@ async def start_listener(emu: SpinnakerEmulator) -> str | None:
     if st.listener is not None:
         return st.listener.url
     s = cfg.x509
+    def handshake_failed(reason: str) -> None:
+        log.warning("x509 port: %s", reason)
+        record_denial(emu, user="?", via="x509", roles=[], method="TLS", path="handshake",
+                      required="a client certificate signed by the test CA", reason=reason,
+                      status="TLS handshake failure (no HTTP answer)",
+                      upstream="Tomcat connector clientAuth NEED (kork-tomcat)")
+
     st.listener = x509.X509Listener(emu, ca=s.ca, cert=s.cert, key=s.key, port=s.port,
-                                    host=s.host)
+                                    host=s.host, on_handshake_failure=handshake_failed)
     try:
         url = await st.listener.start()
     except BaseException:

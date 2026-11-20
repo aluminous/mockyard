@@ -435,7 +435,8 @@ def error(request, status, preset):          # a plain function, returns what a 
 `preset="throttled"` then means that error with status 429. The call record keeps the source
 that matched (`matched_by`) plus `fault` (with `id`, `effect`, `hits`); dropped and reset
 calls are recorded with status 0 and `error`. `fault()` returns the fault as recorded (a
-dict; `.clear()`, `.refresh()` for `hits`, a context manager). Expectations can also set
+dict; `.clear()`, `.refresh()` for `hits` and `spent`, true once `times` are used up; a
+context manager). Expectations can also set
 `status` and `delay_ms`. Cleared by `reset()`.
 
 `reset` and `drop` close the real socket under uvicorn (`mock run`, an environment); in

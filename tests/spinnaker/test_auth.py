@@ -468,6 +468,11 @@ def test_x509_handshake_requires_a_client_certificate(certs: dict[str, Any]) -> 
                                  cert=(str(promoter.cert), str(promoter.key)))
         with buggy, pytest.raises(httpx.ConnectError):
             buggy.get(f"{url}/auth/user")
+        # shipit F9: those handshakes leave a denial record (and a log line)
+        reasons = [d["reason"] for d in h.gate.get("/__spinnaker/auth/denials").json()[
+            "denials"] if d["request"] == "TLS handshake"]
+        assert reasons.count("TLS handshake without a client certificate") == 2, reasons
+        assert any("does not trust the server certificate" in r for r in reasons), reasons
         resp = httpx.get(f"{url}/auth/user", verify=promoter.ssl_context())
         user = resp.json()
         # identity: the e-mail SAN; roles: the e-mail plus the role OID's lines, lowercase

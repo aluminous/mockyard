@@ -259,7 +259,10 @@ def test_cli_adds_lists_and_clears_faults_and_shows_calls(capsys: Any) -> None:
         assert httpx.post(srv.url + "/work", json={}).status_code == 503
         assert main(["fault", "list", "spinnaker", *url, "--json"]) == 0
         [listed] = __import__("json").loads(capsys.readouterr().out)
-        assert listed["hits"] == 1
+        assert listed["hits"] == 1 and "spent" not in listed
+        assert httpx.post(srv.url + "/work", json={}).status_code == 503
+        assert main(["fault", "list", "spinnaker", *url]) == 0  # promoter N8: times used up
+        assert "hits=2  SPENT (no longer applies)" in capsys.readouterr().out
         assert main(["calls", "spinnaker", *url]) == 0
         out = capsys.readouterr().out
         assert "POST /work -> 503" in out and f"fault {listed['id']} status" in out

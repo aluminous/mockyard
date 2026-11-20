@@ -74,3 +74,20 @@ def test_client_cert_secrets(tmp_path: Path) -> None:
     changed = client_cert_secrets(spec, config, tmp_path / "cache")[0]
     assert changed["data"]["tls.crt"] != secret["data"]["tls.crt"]
     assert (tmp_path / "cache" / "promoter.gate-x509" / "client.pem").is_file()
+
+
+def test_topology_check_reports_gate_auth(tmp_path: Path) -> None:
+    """promoter N8: `topology check` said nothing about auth.yaml or client certificates."""
+    from types import SimpleNamespace
+
+    from mockyard.cluster.topology_check import _spinnaker_auth
+
+    spec = SpinnakerSpec(accounts={"target-a": "hub"}, client_certs=[
+        {"user": "p@acme.test", "namespace": "p", "secret": "gate-x509", "roles": ["ops"]}])
+    topo = SimpleNamespace(emulators=SimpleNamespace(config=tmp_path), spinnaker=spec)
+    assert "nothing accepts them" in _spinnaker_auth(topo)
+    (tmp_path / "spinnaker").mkdir()
+    (tmp_path / "spinnaker" / "auth.yaml").write_text("x509: {}\n")
+    line = _spinnaker_auth(topo)
+    assert line.startswith("x509 port 8085, role_oid unset; client certs p/gate-x509")
+    assert "roles are ignored" in line

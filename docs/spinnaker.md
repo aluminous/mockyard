@@ -320,6 +320,8 @@ Executions record the caller: `trigger.user` (the body's `user` if given, as Gat
 starts executions from automated triggers.
 
 **Why was I denied?** Every denial and every request without valid credentials is journalled
+(a failed x509 handshake too: request `TLS handshake`, the reason, e.g. `TLS handshake without
+a client certificate`, plus a warning in the emulator's log)
 (`spinnaker.auth.denied`, entity `spinnaker/auth/denials/<n>`: user, roles, the request, the
 missing permission, the reason, the answer, the upstream check), and the answer carries an
 `x-mockyard-auth` header with the same reason. `spinnaker/auth/users/<name>` shows each

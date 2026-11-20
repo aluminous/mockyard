@@ -67,7 +67,8 @@ def _line(fault: dict[str, Any]) -> str:
                                          "slow_body_ms", "times", "probability")
              if fault.get(k)]
     return (f"{fault['id']}  {fault['service']}  {what}  {fault['effect']}  "
-            f"{' '.join(extra)}  hits={fault.get('hits', 0)}").rstrip()
+            f"{' '.join(extra)}  hits={fault.get('hits', 0)}"
+            f"{'  SPENT (no longer applies)' if fault.get('spent') else ''}").rstrip()
 
 
 def cmd_fault(args: argparse.Namespace) -> int:

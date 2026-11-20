@@ -349,11 +349,37 @@ def _summary(topo: Any, env: Any) -> dict[str, Any]:
     out["pinned_images"] = [i.ref for i in topo.pinned_images]
     if topo.spinnaker is not None:
         out["spinnaker_accounts"] = dict(topo.spinnaker.accounts)
+        out["spinnaker_auth"] = _spinnaker_auth(topo)
     if topo.jenkins is not None and topo.jenkins.enabled:
         out["jenkins"] = {"labels": list(topo.jenkins.labels)}
     if topo.app is not None:
         out["app"] = f"{topo.app.namespace}/{topo.app.service}:{topo.app.port}"
     return out
+
+
+def _spinnaker_auth(topo: Any) -> str:
+    """One report line: what config/spinnaker/auth.yaml enables and the client certificates
+    `spinnaker.client_certs` delivers (report only; docs/spinnaker.md)."""
+    from mockyard.spinnaker.auth import AuthConfig, AuthConfigError
+
+    folder = topo.emulators.config if topo.emulators else None
+    try:
+        auth = AuthConfig.load(folder / "spinnaker" / "auth.yaml") if folder else AuthConfig()
+    except AuthConfigError as exc:
+        return f"auth.yaml invalid: {exc}"
+    x = auth.x509 if auth.enabled else None
+    text = ("off (no auth.yaml)" if not auth.enabled else ", ".join(
+        [*(["basic"] if auth.basic else []), *([f"x509 port {x.port}, role_oid "
+                                                  f"{x.role_oid or 'unset'}"] if x else [])]))
+    certs = [f"{c.namespace}/{c.secret} ({c.user}{' ' + ','.join(c.roles) if c.roles else ''})"
+             for c in topo.spinnaker.client_certs]
+    if certs:
+        text += "; client certs " + ", ".join(certs)
+        if x is None:
+            text += " (x509 is not enabled: nothing accepts them)"
+        elif not x.role_oid and any(c.roles for c in topo.spinnaker.client_certs):
+            text += " (their roles are ignored without x509.role_oid)"
+    return text
 
 
 def summary_lines(summary: dict[str, Any]) -> list[str]:
@@ -396,6 +422,7 @@ def summary_lines(summary: dict[str, Any]) -> list[str]:
     if "spinnaker_accounts" in summary:
         lines.append("  spinnaker accounts: " + ", ".join(
             f"{a} -> {k}" for a, k in summary["spinnaker_accounts"].items()))
+        lines.append(f"  spinnaker auth: {summary['spinnaker_auth']}")
     if "jenkins" in summary:
         lines.append(f"  jenkins, labels {', '.join(summary['jenkins']['labels']) or '(none)'}")
     if "app" in summary:

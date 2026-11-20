@@ -286,7 +286,8 @@ custom mocks and the built-in emulators share one interface, so either has what 
 `ghes`, `spinnaker`) with an admin prefix. It has
 
 * fault **rules** (`Fault`, kept in a `FaultSet`): a matcher (method, path pattern with
-  `{param}`, `*`, `**`; request headers by glob; `times` = the next N matching calls;
+  `{param}`, `*`, `**`; request headers by glob; `times` = the next N matching calls (then
+  listed with `spent: true`, `SPENT` in `mockyard fault list`);
   `probability`) and effects applied in a fixed order around the real handling
   (`run_fault`), after the request has been read in full: `delay_ms` (before handling; a
   client that gives up meanwhile does not stop the handling), `reset` (connection reset,

@@ -137,6 +137,8 @@ class Fault:
         out.update({k: v for k, v in optional.items() if v not in (None, {}, False, 0)})
         out["hits"] = self.hits
         out["effect"] = self.effect
+        if self.exhausted:
+            out["spent"] = True  # its ``times`` are used up: it no longer applies
         return out
 
 
