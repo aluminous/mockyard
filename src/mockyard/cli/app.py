@@ -451,7 +451,11 @@ def cmd_config(args: argparse.Namespace) -> int:
         _json_out(dict(result), env.last_timings)
         return 1 if failed else 0
     state = "changed" if result["changed"] else "unchanged"
-    print(f"config {state}: {result['source']} -> {result['dest']}")
+    if "source" in result:
+        print(f"config {state}: {result['source']} -> {result['dest']}")
+    if "jenkins" in result:
+        jc = result["jenkins"]["changed"]
+        print(f"jenkins config {'changed, re-applied' if jc else 'unchanged'}")
     if "reconcile" in result:
         print("reconciled" if not failed else f"reconcile problems: {failed}")
     if args.timings:

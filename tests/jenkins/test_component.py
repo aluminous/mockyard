@@ -142,46 +142,73 @@ def test_profile_pin_must_match_the_recipe() -> None:
 def test_manifests() -> None:
     plan = JenkinsPlan(image="localhost/mockyard/jenkins:2.426.1-abc",
                        hostnames=("jenkins", "jenkins.acme.test"),
-                       wait_for=("ghes.acme.test", "inventory"), plugins=pinned_plugins())
+                       wait_for=("ghes.acme.test", "inventory"), plugins=pinned_plugins(),
+                       admin_token="11" + "a" * 32)
     objs = manifests(plan)
     assert [(o["kind"], o["metadata"]["name"]) for o in objs] == [
-        ("Namespace", "mockyard-jenkins"), ("ConfigMap", "jenkins-init"), ("Deployment", "jenkins"),
-        ("Service", "jenkins")]
-    deploy = objs[2]
+        ("Namespace", "mockyard-jenkins"), ("ConfigMap", "jenkins-init"),
+        ("Secret", "jenkins-mockyard"), ("Deployment", "jenkins"), ("Service", "jenkins")]
+    deploy = objs[3]
     assert deploy["spec"]["strategy"] == {"type": "Recreate"}
     pod = deploy["spec"]["template"]["spec"]
     [c] = pod["containers"]
     assert c["image"] == plan.image and c["imagePullPolicy"] == "IfNotPresent"
-    opts = next(e["value"] for e in c["env"] if e["name"] == "JAVA_OPTS")
+    env = {e["name"]: e["value"] for e in c["env"]}
     for flag in ("-Xmx768m", "-Djenkins.install.runSetupWizard=false",
                  "-Dhudson.model.UpdateCenter.never=true", "-Dsun.net.inetaddr.negative.ttl=0"):
-        assert flag in opts.split()
+        assert flag in env["JAVA_OPTS"].split()
+    assert "CASC_JENKINS_CONFIG" not in env and "SECRETS" not in env  # no project folder
     assert c["resources"]["limits"] == {"memory": "2Gi"}
-    assert c["readinessProbe"]["httpGet"] == {"path": "/api/json?tree=mode", "port": 8080}
+    # Readable whatever security is configured (503 while starting).
+    assert c["readinessProbe"]["httpGet"] == {"path": "/whoAmI/api/json", "port": 8080}
     assert c["startupProbe"]["failureThreshold"] * c["startupProbe"]["periodSeconds"] >= 300
     assert {"name": "home", "emptyDir": {}} in pod["volumes"]
+    assert not any(v["name"] == "config" for v in pod["volumes"])
+    secret = objs[2]["stringData"]
+    assert secret["admin-token"] == plan.admin_token
+    assert json.loads(secret["mockyard.json"]) == {
+        "admin": {"name": "mockyard", "token": plan.admin_token, "password": plan.admin_token},
+        "security": None}
     [init] = pod["initContainers"]
     script = init["command"][-1]
     assert init["image"] == plan.image and "ghes.acme.test inventory" in script
     assert "getent hosts" in script
-    svc = objs[3]["spec"]
+    svc = objs[4]["spec"]
     assert [(p["port"], p["targetPort"]) for p in svc["ports"]] == [(80, 8080), (8080, 8080)]
     groovy = objs[1]["data"]["mockyard.groovy"]
-    assert "setNumExecutors(2)" in groovy and "setQuietPeriod(0)" in groovy
-    assert "loc.setUrl('http://jenkins.acme.test/')" in groovy
-    assert "SecurityRealm.NO_AUTHENTICATION" in groovy
-    assert "j.setLabelString('')" in groovy  # no labels by default
+    assert "j.setNumExecutors(S.executors as int)" in groovy and "setQuietPeriod(0)" in groovy
+    assert "hudson.model.Node.Mode.NORMAL" in groovy  # Mockyard's settings win over CasC
+    assert "SecurityRealm.NO_AUTHENTICATION" in groovy and "DslScriptLoader" in groovy
+    import base64
+    import re
+
+    [enc] = re.findall(r"decode\('([A-Za-z0-9+/=]+)'\)", groovy)
+    assert json.loads(base64.b64decode(enc)) == {
+        "executors": 2, "labels": [], "url": "http://jenkins.acme.test/",
+        "configDir": "/mockyard/jenkins", "statusFile": "/var/jenkins_home/mockyard-status.json",
+        "casc": False, "auth": "/run/mockyard/mockyard.json"}
     labelled = manifests(JenkinsPlan(image=plan.image, labels=("jenkins-slave", "linux")))
-    assert "j.setLabelString('jenkins-slave linux')" in labelled[1]["data"]["mockyard.groovy"]
-    assert (labelled[2]["spec"]["template"]["metadata"]["annotations"]
-            != manifests(JenkinsPlan(image=plan.image))[2]["spec"]["template"]["metadata"][
+    assert (labelled[3]["spec"]["template"]["metadata"]["annotations"]
+            != manifests(JenkinsPlan(image=plan.image))[3]["spec"]["template"]["metadata"][
                 "annotations"])  # changing labels rolls the pod (init.groovy.d runs on start)
-    # A different init script (executors) rolls the pod.
     other = manifests(JenkinsPlan(image=plan.image, executors=4))
     a = deploy["spec"]["template"]["metadata"]["annotations"]["mockyard.io/init-hash"]
-    b = other[2]["spec"]["template"]["metadata"]["annotations"]["mockyard.io/init-hash"]
-    assert a != b and "initContainers" not in other[2]["spec"]["template"]["spec"]
-    assert init_script(plan).count("setUrl") == 1 and "3" in wait_script(["x"])
+    b = other[3]["spec"]["template"]["metadata"]["annotations"]["mockyard.io/init-hash"]
+    assert a != b and "initContainers" not in other[3]["spec"]["template"]["spec"]
+    assert init_script(plan).count("loc.setUrl") == 1 and "3" in wait_script(["x"])
+    # The project's folder: mounted, CasC and secrets pointed at, extra environment.
+    full = manifests(JenkinsPlan(image=plan.image, config=True, casc=True, secrets=True,
+                                 env=(("MOCKYARD_GHES_URL", "http://ghes.acme.test"),),
+                                 security={"users": [], "anonymous_read": True}))
+    fpod = full[3]["spec"]["template"]["spec"]
+    fenv = {e["name"]: e["value"] for e in fpod["containers"][0]["env"]}
+    assert fenv["CASC_JENKINS_CONFIG"] == "/mockyard/jenkins/casc"
+    assert fenv["SECRETS"] == "/mockyard/jenkins/secrets"
+    assert fenv["MOCKYARD_GHES_URL"] == "http://ghes.acme.test"
+    assert {"name": "config", "hostPath": {"path": "/mockyard/share/jenkins",
+                                           "type": "DirectoryOrCreate"}} in fpod["volumes"]
+    assert json.loads(full[2]["stringData"]["mockyard.json"])["security"] == {
+        "users": [], "anonymous_read": True}
 
 
 def test_health_and_status_checks() -> None:
@@ -222,3 +249,229 @@ def test_health_and_status_checks() -> None:
     kd = SimpleNamespace(run=lambda *a, **k: down.run(["kubectl", *a], check=False, timeout=5))
     [only] = checks(kd, plan)  # type: ignore[arg-type]
     assert only.level == "fail" and "not answering" in only.detail
+
+
+# -- the project's plugins, Jenkins folder, secrets and users ------------------------------------
+HUB = "schema: 1\nname: x\nclusters:\n  hub: {roles: [hub]}\n"
+
+
+def test_project_plugins_and_stale_lock(tmp_path: Path) -> None:
+    from mockyard.cluster.components.jenkins import additions, effective_lock
+    from mockyard.fetch import jenkins_plugins as jp
+    from mockyard.fetch.lock import Lock, LockedFile, packaged_lock
+
+    (tmp_path / "plugins.txt").write_text("# pinned\ngeneric-webhook-trigger:2.3.1\njob-dsl\n")
+    env = _env(tmp_path, HUB + "jenkins:\n  plugins: [lockable-resources, "
+                              "{name: matrix-auth, version: '3.2.6'}, 'github-branch-source']\n"
+                              "  plugins_file: plugins.txt\n")
+    add = additions(env)
+    assert add == {"generic-webhook-trigger": "2.3.1", "github-branch-source": None,
+                   "job-dsl": None, "lockable-resources": None, "matrix-auth": "3.2.6"}
+    assert env.topology.jenkins is not None and env.topology.jenkins.plugins_file is not None
+    assert env.topology.jenkins.plugins_file.is_absolute()
+    # No lock yet: up / fetch / the image build need `lock update -f` first ...
+    with pytest.raises(MockyardError, match=r"does not hold this topology.s Jenkins "
+                                            r"plugins") as e:
+        effective_lock(env)
+    assert "lock update -f" in (e.value.hint or "")
+    # ... status and names fall back to the default set.
+    assert effective_lock(env, strict=False).jenkins == packaged_lock().jenkins
+    # A lock resolved for this request is used.
+    packaged = packaged_lock()
+    request = jp.effective_request(jp.load_declared(), add)
+    extra = [LockedFile(name=n, url=f"https://u/{n}.hpi", sha256="1" * 64,
+                        purpose="jenkins-plugin", version="1") for n in add
+             if n not in jp.closure_versions(packaged)]
+    section = packaged.jenkins.model_copy(update={"requested": request,  # type: ignore[union-attr]
+                                                  "added": sorted(add)})
+    env.lock = Lock(files=[*packaged.files_for("jenkins-plugin"), *extra], jenkins=section)
+    got = effective_lock(env)
+    assert len(got.files_for("jenkins-plugin")) == len(packaged.files_for("jenkins-plugin")) + 3
+    plan = env.jenkins_plan(image=False)
+    assert plan.added == tuple(sorted(add)) and "matrix-auth" in plan.plugins
+    # Without additions: always the packaged default closure (an old project lock is ignored).
+    plain = _env(tmp_path, HUB + "jenkins: {}\n")
+    plain.lock = env.lock
+    assert effective_lock(plain).files_for("jenkins-plugin") == packaged.files_for(
+        "jenkins-plugin")
+
+
+@pytest.mark.parametrize(("snippet", "message"), [
+    ("jenkins: {plugins: ['Bad Name']}", "not a plugin short name"),
+    ("jenkins: {plugins_file: nope.txt}", "jenkins.plugins_file: file not found"),
+    ("jenkins: {config: nope}", "jenkins.config: directory not found"),
+    ("jenkins: {env: {JAVA_OPTS: x}}", "set by Mockyard"),
+    ("jenkins: {security: {users: [{name: mockyard}]}}", "Mockyard's own admin user"),
+    ("jenkins: {security: {users: [{name: a, permissions: [build]}]}}", "Group/Name"),
+])
+def test_project_topology_errors(tmp_path: Path, snippet: str, message: str) -> None:
+    with pytest.raises(TopologyError, match=message):
+        _env(tmp_path, f"{HUB}{snippet}\n")
+
+
+def _project(tmp_path: Path) -> Environment:
+    cfg = tmp_path / "config" / "jenkins"
+    (cfg / "casc").mkdir(parents=True)
+    (cfg / "jobs").mkdir()
+    (cfg / "casc" / "jenkins.yaml").write_text(
+        "credentials:\n  system:\n    domainCredentials:\n      - credentials:\n"
+        "          - string: {id: tok, secret: '${RELCUT_TOKEN}'}\n"
+        "          - gitHubApp: {id: app, appID: '1', privateKey: '${KEY}'}\n")
+    (cfg / "jobs" / "relcut.groovy").write_text("pipelineJob('relcut') {}\n")
+    (tmp_path / "config" / "ghes.yaml").write_text(
+        (REPO / "examples" / "jenkins" / "config" / "ghes.yaml").read_text())
+    secrets = tmp_path / "outside-secrets"
+    secrets.mkdir()
+    (secrets / "RELCUT_TOKEN").write_text("t0k")
+    return _env(tmp_path, HUB + "emulators: {config: config}\n"
+                "jenkins:\n  secrets: outside-secrets\n"
+                "  env: {GHES_API: '${ghes.api_url}'}\n"
+                "  security:\n    users:\n      - {name: alice, admin: true}\n"
+                "      - {name: bob, password: hunter2}\n")
+
+
+def test_project_folder_secrets_env_and_users(tmp_path: Path) -> None:
+    from mockyard.cluster.components.jenkins import (
+        auth,
+        missing_plugin_hints,
+        variables,
+    )
+
+    env = _project(tmp_path)
+    spec = env.topology.jenkins
+    assert spec is not None and spec.config == (tmp_path / "config" / "jenkins").resolve()
+    env.sync_emulator_config()
+    assert env.sync_jenkins_config() is True
+    share = env.layout.share / "jenkins"
+    assert (share / "casc" / "jenkins.yaml").is_file()
+    assert (share / "jobs" / "relcut.groovy").is_file()
+    assert (share / "secrets" / "RELCUT_TOKEN").read_text() == "t0k"
+    assert env.sync_jenkins_config() is False  # unchanged
+    plan = env.jenkins_plan(image=False)
+    assert plan.config and plan.casc and plan.secrets and plan.seeds == ("relcut.groovy",)
+    values = dict(plan.env)
+    assert values["GHES_API"] == "http://ghes.acme.test/api/v3"
+    assert values["MOCKYARD_GHES_URL"] == "http://ghes.acme.test"
+    assert values["MOCKYARD_JENKINS_URL"] == "http://jenkins/"
+    assert not any("token" in k.lower() for k in values)
+    # Users: generated once per environment, a topology password wins; tokens are in the
+    # fixed format Jenkins accepts.
+    a = auth(env)
+    assert a == auth(env) and set(a["users"]) == {"alice", "bob"}
+    assert a["users"]["bob"]["password"] == "hunter2"
+    assert all(len(u["token"]) == 34 and u["token"].startswith("11") for u in a["users"].values())
+    assert (env.layout.root / "jenkins-auth.json").stat().st_mode & 0o777 == 0o600
+    assert plan.security is not None and plan.security["users"][0]["admin"] is True
+    assert plan.admin_token == a["admin_token"]
+    v = variables(env)
+    assert v["jenkins.users.alice.token"] == a["users"]["alice"]["token"]
+    assert env.setup_variables(env.hub)["jenkins.url"] == "http://jenkins/"
+    hints = missing_plugin_hints(spec.config, plan.plugins)
+    assert hints == ["casc/jenkins.yaml uses `gitHubApp` (github-branch-source is not in the "
+                     "plugin set: add it to jenkins.plugins)"]
+    # Permissions need matrix-auth.
+    (tmp_path / "m.yaml").write_text(HUB + "jenkins:\n  security:\n    users:\n"
+                                     "      - {name: a, permissions: [Overall/Read]}\n")
+    menv = Environment.load(tmp_path / "m.yaml", workspace=tmp_path, runner=NullRunner())
+    with pytest.raises(MockyardError, match="need the matrix-auth plugin"):
+        menv.jenkins_plan(image=False)
+
+
+def test_casc_and_seed_errors_surface() -> None:
+    from mockyard.cluster.components.jenkins import casc_error, config_check, startup_error
+
+    log = ("2026-11-20 INFO hudson.WebAppMain$3#run: Jenkins is fully up\n"
+           "SEVERE\tjenkins.InitReactorRunner$1#onTaskFailed: Failed ConfigurationAsCode.init\n"
+           "io.jenkins.plugins.casc.UnknownAttributesException: credentials: Invalid "
+           "configuration elements for type: class com.cloudbees.plugins.credentials."
+           "domains.DomainCredentials : gitHubApp.\n"
+           "\tat io.jenkins.plugins.casc.BaseConfigurator.configure(...)\n")
+    assert casc_error(log) == (
+        "io.jenkins.plugins.casc.UnknownAttributesException: credentials: Invalid "
+        "configuration elements for type: class com.cloudbees.plugins.credentials.domains."
+        "DomainCredentials : gitHubApp.")
+    assert casc_error("all fine") is None
+    plan = JenkinsPlan(image="", config=True, casc=True)
+    runner = NullRunner()
+    runner.replies = {"logs deployment/jenkins": log}  # type: ignore[dict-item]
+
+    class K:
+        def run(self, *a: str, **k: Any) -> Any:
+            line = " ".join(a)
+            if a[0] == "logs":
+                return SimpleNamespace(ok=True, stdout=log, stderr="")
+            if "cat" in a:
+                status = {"casc": "/mockyard/jenkins/casc", "security": "unsecured",
+                          "warnings": ["w1"],
+                          "seeds": {"a.groovy": {"ok": True, "jobs": ["x", "y"]},
+                                    "b.groovy": {"ok": False,
+                                                 "error": "javaposse.jobdsl.dsl.DslException: "
+                                                          "No such property: github"}}}
+                return SimpleNamespace(ok=True, stdout=json.dumps(status), stderr="")
+            raise AssertionError(line)
+
+    assert startup_error(K(), plan) is not None  # type: ignore[arg-type]
+    check = config_check(K(), plan)  # type: ignore[arg-type]
+    assert check is not None and check.level == "fail"
+    assert "1/2 Job DSL seed(s) ok (2 job(s))" in check.detail and "warning: w1" in check.detail
+    assert "jobs/b.groovy: javaposse.jobdsl.dsl.DslException" in check.detail
+
+
+def test_health_falls_back_to_the_admin_user_when_secured() -> None:
+    calls: list[tuple[str, ...]] = []
+
+    class K:
+        def run(self, *a: str, **k: Any) -> Any:
+            calls.append(a)
+            if a[0] == "get":
+                return SimpleNamespace(ok=False, stdout="", stderr="Error from server "
+                                       "(Forbidden): the server rejected our request")
+            path = a[-1]
+            if path.startswith("/api/json"):
+                return SimpleNamespace(ok=True, stdout='{"numExecutors": 3}', stderr="")
+            return SimpleNamespace(ok=True, stdout='{"plugins": []}', stderr="")
+
+    h = health(K(), JenkinsPlan(image=""))  # type: ignore[arg-type]
+    assert h.up and h.executors == 3
+    execs = [c for c in calls if c[0] == "exec"]
+    assert execs and execs[0][-2:] == ("GET", "/api/json?tree=mode%2CnumExecutors")
+    assert "admin-token" in execs[0][-4]  # the token is read inside the pod, never on argv
+
+
+def test_doctor_budget_counts_jenkins_and_reports_the_plugin_set(tmp_path: Path) -> None:
+    from mockyard.cluster.doctor import check_jenkins_plugins, memory_budget_mib
+    from mockyard.cluster.topology import load_topology
+
+    assert memory_budget_mib(1, ["emulators", "jenkins"]) == 717 + 700 + 2048
+    path = tmp_path / "mockyard.yaml"
+    path.write_text(HUB + "jenkins: {}\n")
+    ok = check_jenkins_plugins(load_topology(path))
+    assert ok is not None and ok.level == "ok" and "default set" in ok.detail
+    path.write_text(HUB + "jenkins: {plugins: [lockable-resources, gwt]}\n")
+    stale = check_jenkins_plugins(load_topology(path))
+    assert stale is not None and stale.level == "fail"
+    assert "lock update -f" in stale.detail and "gwt, lockable-resources" in stale.detail
+
+
+def test_example_project_topology_and_its_lock(tmp_path: Path) -> None:
+    from mockyard.cluster.components.jenkins import additions, effective_lock
+
+    env = Environment.load(REPO / "examples" / "jenkins" / "project" / "mockyard.yaml",
+                           workspace=tmp_path, runner=NullRunner())
+    assert additions(env) == {"generic-webhook-trigger": None, "matrix-auth": None}
+    lock = effective_lock(env)  # the committed lock holds exactly this request
+    assert lock.jenkins is not None
+    assert lock.jenkins.added == ["generic-webhook-trigger", "matrix-auth"]
+    env.sync_emulator_config()
+    plan = env.jenkins_plan(image=False)
+    assert plan.casc and plan.secrets and plan.seeds == ("project.groovy",)
+    assert [u["name"] for u in (plan.security or {})["users"]] == ["alice", "release-bot"]
+
+
+def test_seeds_and_reapply_run_as_the_system() -> None:
+    from mockyard.jenkins import scripts
+
+    # A reset through the script console may run as a caller that the CasC just applied
+    # locked out (anonymous under a new matrix): seeds and CasC run as the system.
+    assert "ACL.as2(hudson.security.ACL.SYSTEM2)" in init_script(JenkinsPlan(image=""))
+    assert "ACL.as2(hudson.security.ACL.SYSTEM2)" in scripts.reapply()

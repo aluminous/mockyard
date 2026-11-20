@@ -318,6 +318,7 @@ class Environment(
         with timing.span("config sync"):
             prepare_share(self.layout)
             self.sync_emulator_config()
+            self._jenkins_config_changed = self.sync_jenkins_config()
         with timing.span("existing state"):
             self.check_components()
             state = self._existing_state()  # refuses a changed or broken environment first

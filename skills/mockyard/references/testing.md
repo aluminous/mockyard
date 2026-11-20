@@ -109,7 +109,7 @@ the configured webhook), so each test points it where it wants.
 | `yard.cluster(name)` | cluster backend: one cluster by topology key (`hub`, `target-a`): `apply`/`delete` (dict, list, YAML text or a Path), `wait_deployment`, `rollout(name, namespace=)` (a probe: `state()` with phase, paused, stable/canary/old ReplicaSets with ready counts and scale-down deadlines, VirtualService route weights, canary step; `wait_for` (watched), `wait_paused`, `wait_phase`, `promote(full=)`, `abort`, `retry`, `undo`, `set_pods_ready`; see [Rollouts in tests](#rollouts-in-tests)), `wait_rollout`, `kubectl(*args)` (stdout), `get`, `undeclared_images()` (images a pod asks for that are not declared under `images:`, from the registry proxy's records: each has `pod`, `image`, `message()`), `egress_attempts()` (attempts to reach outside the environment: destination, kind, port, protocol, source namespace/pod, count, first/last seen, blocked; docs/offline.md), `unreachable()` (a context manager: the cluster's node is paused for the block, so its API server and pods stop answering; resumed on exit and on failure), `pause()`/`resume()`/`paused`, `kubeconfig`. Other backends raise `NotYetAvailable` |
 | `yard.rollouts` | cluster backend: the real Argo Rollouts. `rollout(cluster, name, namespace=)` (the probe above), `record("<cluster>/<ns>/<name>", ..., out=, normalised=, times=)` (status timeline fixtures), `time_scale` / `scaled(x)` / `actions` (timed pauses and analysis intervals at a fraction of their duration), `verdict(key, "pass"\|"fail"\|"inconclusive"\|"hang", value=)` / `verdicts()` (the analysis-verdict mock); [Rollouts in tests](#rollouts-in-tests) |
 | `yard.credentials(entry=None)` | cluster backend: a `kubeconfigs` entry by `<namespace>/<secret>` (docs/topology.md, "Least-privilege credentials"): `can_i(context, namespace=)` (`kubectl auth can-i --list` as its service account), `rotate()` (new token; the old one gets 401 within about 10 s; hub Secrets and host files rewritten), `revoke()`, `files()` (host folder of `<context>.token`/`.ca.crt`/`.server`), `token(context)`, `kubeconfig()`. Other backends raise `NotYetAvailable` |
-| `yard.jenkins` | cluster backend with a `jenkins:` topology section: the real Jenkins. `run(job, parameters=, timeout=, expected_result="SUCCESS")` -> `JenkinsBuild` (`number`, `result`, `console`, `artifacts()`, `artifact(path)`), `wait_for_build(job, after=)`, `latest_build_number`, `create_branch_job(repo, branch, ...)`, `list_jobs`, `wait_for_job`, `inspect_job`, `assert_job`, `configure_library`, `list_libraries`, `create_credential`; see docs/jenkins.md. Elsewhere raises `JenkinsUnavailable` |
+| `yard.jenkins` | cluster backend with a `jenkins:` topology section: the real Jenkins, as Mockyard's admin user. `run(job, parameters=, timeout=, expected_result="SUCCESS")` -> `JenkinsBuild` (`number`, `result`, `console`, `artifacts()`, `artifact(path)`, `stages()`, `failed_stage`, `restart_from(stage)`), `start(job, parameters)` (a running build: `wait_for_input()`, `proceed(parameters)`, `abort_input()`, `stop()`, `wait()`), `wait_for_build(job, after=)`, `latest_build_number`, `create_branch_job(repo, branch, parameters=)` (typed: `str`, `bool`, list = choice, `Param.password`), `list_jobs`, `wait_for_job`, `inspect_job`, `assert_job`, `configure_library`, `list_libraries`, `create_credential` / `create_secret_text` / `create_secret_file` / `create_ssh_key`, `set_env`, `set_executors`, `user(name)` / `as_user(name)` (`jenkins.security`), `observe()`; `JenkinsBuildFailed.stage` names the failed stage; see docs/jenkins.md. Elsewhere raises `JenkinsUnavailable` |
 | `yard.spinnaker` | the Spinnaker emulator's Gate API (when `config/spinnaker/` or the topology's `spinnaker:` exists): `ensure_application`, `save_template`, `save_pipeline`, `trigger`, `execution(id)`, `executions(app, pipeline=)`, `wait_for_execution(app, pipeline=, excluding=, timeout=, expected_status=)` -> `SpinnakerExecution` (`status`, `stages()`, `stage(name or refId)`, `assert_stage`, `events()` = Echo deliveries, `applied()` = the ledger), `cancel`, `check(doc)`, `applied(account=)`, `echo(execution=)`, `fault(...)`, `clear_faults()`, `calls(method=, path=, status=)` ([Faults](#faults)), `gate` (the httpx client); docs/spinnaker.md |
 | `yard.app` | cluster backend with a topology `app:` section: the application under test through a supervised port-forward to its Service. `url`, `get/post/put/patch/delete/request(method, path, **httpx kwargs)`, `json(method, path)` (parsed 2xx body, else `AppError`), `wait_healthy(timeout=)`, `reset()`, `in_cluster_url`. Elsewhere raises `BackendError` |
 
@@ -123,7 +123,9 @@ before the next:
 
 0. **Paused clusters** a test left paused (`yard.cluster(key).pause()` without `resume()`)
    are resumed, so Spinnaker's reset can delete what it applied there.
-1. **Jenkins** (topology `jenkins:`): jobs, libraries and credentials back to baseline.
+1. **Jenkins** (topology `jenkins:`): jobs, libraries, credentials and global env vars back
+   to baseline, then the project's Configuration as Code, Mockyard's settings (executors)
+   and the Job DSL seeds again: declared jobs come back, with no builds.
 2. **Control's reset** (`POST /__admin/reset`, docs/serve.md): **Spinnaker first**: cancel
    running executions, delete every object they applied from the target clusters through the
    applied-objects ledger (namespaces only if the emulator created them) and wait until each is
@@ -303,11 +305,14 @@ same tests against the emulator Pod in the hub of a Kind environment (the topolo
 * **Spinnaker**: the emulator Pod's forward covers the `spinnaker` container's port (7303) like
   the others, so `yard.spinnaker` works from the host.
 * **Jenkins** (topology `jenkins:`): a second supervised port-forward to `deployment/jenkins`
-  (local port 8080 when free), waited for until `/api/json` answers; it is
-  `Endpoints.components["jenkins"]`. Each reset first brings Jenkins back to its baseline (no
-  jobs, libraries or credentials; no restart), each test's end removes what it created through
-  `yard.jenkins`, and a failing test's artifacts include `jenkins/<job>/<n>.log`, the console
-  of every build it started or observed (docs/jenkins.md).
+  (local port 8080 when free), waited for until `/api/json` answers (as Mockyard's admin user,
+  so a secured Jenkins works); it is `Endpoints.components["jenkins"]`, and
+  `Endpoints.info["jenkins"]` carries the admin token and the `jenkins.security` users. Each
+  reset first brings Jenkins back to its baseline (no jobs, libraries, credentials or global
+  env vars; no restart), then re-applies the project's CasC, settings and seeds; each test's
+  end removes what it created through `yard.jenkins` and reports every build that started
+  during the test to the state folder (`state/jenkins/jobs/...`); a failing test's artifacts
+  include `jenkins/<job>/<n>.log`, the console of each of those builds (docs/jenkins.md).
 * Mocks hot-reload from the host folder through the mount (about a second); GHES and mocks config
   changes are picked up from `share/config` (`mockyard config push`).
 

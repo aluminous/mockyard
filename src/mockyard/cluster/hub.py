@@ -36,6 +36,7 @@ class HubMixin(EnvironmentBase):
     _emulator_built: Any = None
     _emulator_plan: EmulatorPlan | None = None
     _jenkins_built: Any = None
+    _jenkins_config_changed: bool = False
 
     @property
     def emulators_enabled(self) -> bool:
@@ -55,8 +56,9 @@ class HubMixin(EnvironmentBase):
         from mockyard.fetch.lock import packaged_lock
         from mockyard.fetch.recipes import BuildContext, build
 
-        lock = self.lock if self.lock is not None and (
-            recipe != "jenkins" or self.lock.files_for("jenkins-plugin")) else packaged_lock()
+        lock = self.lock if self.lock is not None else packaged_lock()
+        if recipe == "jenkins":  # the effective plugin set (default + project additions)
+            lock = jenkins_component.effective_lock(self)
         platform = self.node_platform()
         ctx = BuildContext(client=self.client, lock=lock)
         with timing.span("derived image", recipe=recipe, platform=platform) as s:
@@ -113,16 +115,39 @@ class HubMixin(EnvironmentBase):
         spec = self.topology.jenkins or JenkinsSpec()
         own = {"jenkins", *spec.hostnames}
         needed = [r.hostname for r in self._emulator_aliases() if r.hostname not in own]
-        return JenkinsPlan(
+        effective = jenkins_component.effective_lock(self, strict=image)
+        base = JenkinsPlan(
             image=self.jenkins_build().name if image else "",
             hostnames=("jenkins", *spec.hostnames),
             wait_for=tuple(dict.fromkeys(needed)),
             executors=spec.executors,
             heap=spec.heap,
             memory_limit=spec.memory_limit,
-            plugins=jenkins_component.pinned_plugins(),
+            plugins=tuple(sorted(f.name for f in effective.files_for("jenkins-plugin"))),
+            added=tuple(effective.jenkins.added) if effective.jenkins else (),
             labels=tuple(spec.labels),
         )
+        return jenkins_component.complete_plan(self, base, spec)
+
+    def jenkins_variables(self) -> dict[str, str]:
+        """`${jenkins.url}`, `${jenkins.users.<name>.password|token}` (hub_setup and the
+        Jenkins container's environment)."""
+        if not self.jenkins_enabled:
+            return {}
+        return jenkins_component.variables(self)
+
+    def sync_jenkins_config(self) -> bool:
+        """Mirror the project's Jenkins folder (and secrets) into `share/jenkins`."""
+        if not self.jenkins_enabled:
+            return False
+        return jenkins_component.sync_project_config(self)
+
+    def reapply_jenkins(self) -> dict[str, Any] | None:
+        """Re-apply Configuration as Code, Mockyard's settings and the Job DSL seeds in the
+        running Jenkins (after `wire` / `config push` changed the project's Jenkins folder)."""
+        if not self.jenkins_enabled or not self.hub.kubeconfig.is_file():
+            return None
+        return jenkins_component.reapply(self.hub.kubectl, self.jenkins_plan(image=False))
 
     def jenkins_checks(self) -> list[Check]:
         if not self.jenkins_enabled:
@@ -175,22 +200,31 @@ class HubMixin(EnvironmentBase):
         """`mockyard config push`: sync now and, if the pod runs, reconcile at once (instead
         of waiting for its poll)."""
         e = self.topology.emulators
-        if not self.emulators_enabled or e is None or (
-            e.config is None and self.topology.spinnaker is None
-        ):
+        j = self.topology.jenkins if self.jenkins_enabled else None
+        jenkins_config = j is not None and (j.config is not None or j.secrets is not None)
+        emulators = self.emulators_enabled and e is not None and (
+            e.config is not None or self.topology.spinnaker is not None)
+        if not emulators and not jenkins_config:
             raise MockyardError(
-                "nothing to push: the topology sets no emulators.config folder",
+                "nothing to push: the topology sets no emulators.config folder (nor a "
+                "jenkins.config)",
                 hint="add `emulators: {config: <folder>}` to the topology",
             )
-        changed = self.sync_emulator_config()
-        result: dict[str, Any] = {
-            "changed": changed,
-            "source": str(e.config),
-            "dest": str(self.layout.share_config),
-        }
-        if reconcile and self.hub.kubeconfig.is_file():
-            with timing.span("reconcile"):
-                result["reconcile"] = control_post(self.hub.kubectl, "/__admin/reconcile")
+        result: dict[str, Any] = {"changed": False}
+        if emulators:
+            assert e is not None
+            result.update(changed=self.sync_emulator_config(), source=str(e.config),
+                          dest=str(self.layout.share_config))
+            if reconcile and self.hub.kubeconfig.is_file():
+                with timing.span("reconcile"):
+                    result["reconcile"] = control_post(self.hub.kubectl, "/__admin/reconcile")
+        if jenkins_config:
+            changed = self.sync_jenkins_config()
+            result["jenkins"] = {"changed": changed}
+            result["changed"] = result["changed"] or changed
+            if changed and reconcile:
+                with timing.span("jenkins reapply"):
+                    result["jenkins"]["reapplied"] = self.reapply_jenkins()
         return result
 
     def export_config(self, dest: Path) -> dict[str, Any]:
@@ -294,8 +328,10 @@ class HubMixin(EnvironmentBase):
 
     def emulator_variables(self) -> dict[str, str]:
         if not self.emulators_enabled:
-            return {}
-        return emulator_variables(self.emulator_plan(), mock_hostnames(self.topology.mounts.mocks))
+            return self.jenkins_variables()
+        return {**emulator_variables(self.emulator_plan(),
+                                     mock_hostnames(self.topology.mounts.mocks)),
+                **self.jenkins_variables()}
 
     # -- applying ----------------------------------------------------------------------------
     def apply_target_aliases(self) -> None:

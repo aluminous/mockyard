@@ -55,7 +55,12 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
         report = WiringReport()
         with timing.span("config sync"):
             self.sync_emulator_config()
+            jenkins_changed = self.sync_jenkins_config() or self._jenkins_config_changed
         report.dns_changed = self._apply_dns()
+        if jenkins_changed:  # edited CasC / seeds / secrets: applied without a restart
+            with timing.span("jenkins reapply"):
+                log.info("jenkins: re-applied %s", self.reapply_jenkins())
+            self._jenkins_config_changed = False
         self.apply_egress()
         self._parallel(lambda h: probe.deploy(h.kubectl), self.clusters.values(), "probe pods")
         with timing.span("kubeconfig secrets"):

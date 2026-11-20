@@ -1,0 +1,29 @@
+# A Jenkins project defined as code (docs/jenkins.md, docs/workflows/jenkins-project.md):
+# plugins added to Mockyard's default set, Configuration as Code, Job DSL seeds, secrets
+# from files, and Jenkins's own user database with an admin and a matrix-limited user.
+#   mockyard lock update -f examples/jenkins/project/mockyard.yaml   # resolves the additions
+#   mockyard up -f examples/jenkins/project/mockyard.yaml
+schema: 1
+name: jenkins-project
+clusters:
+  hub: {profile: modern, roles: [hub]}
+images:
+  source: curl-oci
+mounts:
+  mocks: ../mocks                    # the inventory mock of examples/jenkins
+emulators:
+  config: config                     # GHES users, org, an App whose webhook calls Jenkins
+jenkins:
+  hostnames: [jenkins.acme.test]
+  labels: [jenkins-slave]
+  plugins:
+    - generic-webhook-trigger        # GHES App webhook -> /generic-webhook-trigger/invoke
+  plugins_file: plugins.txt          # plugin manager format: matrix-auth
+  config: jenkins                    # casc/*.yaml, jobs/*.groovy, secrets/<NAME>
+  env:
+    DEPLOY_TARGET: staging           # ${DEPLOY_TARGET} in CasC; values may use ${ghes.url}
+  security:
+    users:
+      - {name: alice, admin: true}   # password and API token generated per environment
+      - name: release-bot
+        permissions: [Overall/Read, Job/Read, Job/Build]

@@ -484,13 +484,18 @@ class ClusterBackend:
                                            health_path="/login", any_response=True)
         with timing.span("forward"):
             _start_forward(self.jenkins_forward)
+        from mockyard.cluster.components.jenkins import auth as jenkins_auth
+        from mockyard.jenkins.manifests import ADMIN_USER
+
         url = self.jenkins_forward.url(PORT)
+        creds = jenkins_auth(env)  # Mockyard's admin user: used once security is on
+        basic = (ADMIN_USER, creds["admin_token"])
         deadline = time.monotonic() + max(self.timeout, 300.0)
         last = ""
         while True:
             try:
                 resp = httpx.get(url + "/api/json", params={"tree": "mode"}, timeout=5.0,
-                                 trust_env=trust_env(url))
+                                 trust_env=trust_env(url), auth=basic)
                 if resp.status_code == 200:
                     break
                 last = f"HTTP {resp.status_code}"
@@ -501,7 +506,9 @@ class ClusterBackend:
             time.sleep(1.0)
         ep.components["jenkins"] = url
         ep.info["jenkins"] = {"url": url, "in_cluster_url": env.jenkins_plan(image=False).url,
-                              "namespace": NAMESPACE}
+                              "namespace": NAMESPACE,
+                              "auth": {"user": ADMIN_USER, "token": creds["admin_token"]},
+                              "users": creds["users"]}
 
     def _forward_app(self, env: Any, ep: Endpoints) -> None:
         """A supervised forward to the application under test (topology ``app:``), waited

@@ -241,9 +241,11 @@ def cmd_lock_update(args: argparse.Namespace) -> int:
                 lock = lock.model_copy(
                     update={"files": [f for f in lock.files if f.purpose not in drop]})
             if recipe == "jenkins":
-                # The plugin closure is re-resolved from the declared list (replace, not merge).
-                lock, _, jchanges = resolve_into_lock(lock, client.fetcher.download,
-                                                      refresh=args.refresh)
+                # The plugin closure is re-resolved from the declared list (replace, not merge)
+                # when the list changed or with --refresh; otherwise nothing is read.
+                lock, _, jchanges = resolve_into_lock(
+                    lock, client.fetcher.download, refresh=args.refresh,
+                    cached=client.cache.has, offline=client.fetcher.offline)
                 jenkins_changes += jchanges
                 continue
             lock = lock.merge(extra)
@@ -258,20 +260,29 @@ def cmd_lock_update(args: argparse.Namespace) -> int:
 
 
 def cmd_lock_jenkins_plugins(args: argparse.Namespace) -> int:
-    """Print the lock's Jenkins plugin closure as a tree, with versions and sizes."""
+    """Print the lock's Jenkins plugin closure as a tree, with versions and sizes (from the
+    lock alone: no catalog, no network). With -f: the topology's effective set."""
     from mockyard.fetch import jenkins_plugins as jp
 
-    lock = _read_lock(args)
-    catalog, _ = jp.fetch_catalog(_client(args).fetcher.download, lock)
-    res = jp.resolution_from_lock(lock, catalog)
+    added: list[str] = []
+    if args.file is not None:
+        from mockyard.cluster.components.jenkins import effective_lock
+
+        lock = effective_lock(_env(args))
+    else:
+        lock = _read_lock(args)
+    if lock.jenkins is not None:
+        added = list(lock.jenkins.added)
+    res = jp.resolution_from_lock(lock)
     sizes = {f.name: f.size for f in lock.files_for(jp.PURPOSE)}
     data = {"core": res.core, "top_level": res.top_level, "count": len(res.plugins),
-            "bytes": sum(s or 0 for s in sizes.values()),
+            "added": added, "bytes": sum(s or 0 for s in sizes.values()),
             "plugins": {n: {"version": r.version, "size": sizes.get(n),
                             "requires": res.requires.get(n, []),
                             "required_by": res.required_by().get(n, [])}
                         for n, r in res.plugins.items()}}
-    _out(args, data, lambda: jp.render_tree(res, sizes))
+    _out(args, data, lambda: jp.render_tree(res, sizes) + (
+        f"\nadded by the project: {', '.join(added)}" if added else ""))
     return 0
 
 

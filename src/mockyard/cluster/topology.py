@@ -303,10 +303,66 @@ class EmulatorsSpec(_Strict):
         return v
 
 
+class JenkinsUser(_Strict):
+    """A user of Jenkins's own user database (`jenkins.security`)."""
+
+    name: str = Field(pattern=r"^[A-Za-z0-9_][A-Za-z0-9_.@-]*$")
+    password: str | None = Field(default=None, description="a test password (default: "
+                                 "generated per environment; tests read it from yard.jenkins)")
+    admin: bool = False
+    permissions: list[str] = Field(default_factory=list, description="matrix permissions as "
+                                   "`Group/Name` (Overall/Read, Job/Build); needs matrix-auth")
+
+    @field_validator("permissions")
+    @classmethod
+    def _perms(cls, v: list[str]) -> list[str]:
+        for p in v:
+            if not re.fullmatch(r"[A-Za-z ]+/[A-Za-z ]+", p):
+                raise ValueError(f"permission {p!r}: write it as `Group/Name` (Job/Build)")
+        return v
+
+
+class JenkinsSecuritySpec(_Strict):
+    """Opt-in security (docs/jenkins.md, "Security"): Jenkins's own user database with these
+    users, and an authorization strategy Mockyard sets (matrix with matrix-auth, else
+    logged-in users can do anything)."""
+
+    users: list[JenkinsUser] = Field(default_factory=list)
+    anonymous_read: bool = Field(default=False, description="anonymous users may read")
+
+    @field_validator("users")
+    @classmethod
+    def _unique(cls, v: list[JenkinsUser]) -> list[JenkinsUser]:
+        names = [u.name for u in v]
+        if "mockyard" in names:
+            raise ValueError("`mockyard` is Mockyard's own admin user; choose another name")
+        if len(set(names)) != len(names):
+            raise ValueError("user names must be unique")
+        return v
+
+
 class JenkinsSpec(_Strict):
     """The real Jenkins in the hub (docs/jenkins.md). Present means enabled."""
 
     enabled: bool = True
+    plugins: list[str | dict[str, Any]] = Field(
+        default_factory=list,
+        description="plugins added to Mockyard's default set: `name`, `name:version` or "
+        "{name, version}; resolved and pinned in the project's lock",
+    )
+    plugins_file: Path | None = Field(
+        default=None, description="a plugin manager `plugins.txt` (name[:version] per line) "
+        "whose plugins are added too")
+    config: Path | None = Field(
+        default=None, description="folder with casc/*.yaml (Configuration as Code) and "
+        "jobs/*.groovy (Job DSL seeds); default: `<emulators.config>/jenkins` if it exists")
+    secrets: Path | None = Field(
+        default=None, description="folder of secret files: each file NAME is ${NAME} in CasC "
+        "(default: `<config>/secrets` if it exists); keep it out of version control")
+    env: dict[str, str] = Field(
+        default_factory=dict, description="environment variables of the Jenkins container "
+        "(values may use the hub_setup `${...}` variables); ${NAME} in CasC")
+    security: JenkinsSecuritySpec | None = None
     hostnames: list[str] = Field(
         default_factory=list,
         description="production-like in-cluster names besides `jenkins` (e.g. jenkins.acme.test)",
@@ -335,6 +391,54 @@ class JenkinsSpec(_Strict):
             if h == "jenkins":
                 raise ValueError("`jenkins` is always a hostname; list only additional names")
         return v
+
+    @field_validator("env")
+    @classmethod
+    def _env(cls, v: dict[str, str]) -> dict[str, str]:
+        for k in v:
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", k):
+                raise ValueError(f"env name {k!r}: letters, digits and '_' only")
+            if k.startswith("MOCKYARD_") or k in ("JAVA_OPTS", "JENKINS_HOME",
+                                                  "CASC_JENKINS_CONFIG", "SECRETS"):
+                raise ValueError(f"env {k!r} is set by Mockyard (docs/jenkins.md)")
+        return v
+
+    @field_validator("plugins")
+    @classmethod
+    def _plugins(cls, v: list[str | dict[str, Any]]) -> list[str | dict[str, Any]]:
+        from mockyard.fetch.errors import FetchError
+        from mockyard.fetch.jenkins_plugins import parse_plugin_entry
+
+        for i, item in enumerate(v):
+            try:
+                parse_plugin_entry(item, f"plugins[{i}]")
+            except FetchError as e:
+                raise ValueError(e.message) from None
+        return v
+
+    def additions(self) -> dict[str, str | None]:
+        """The project's plugins (`plugins` and `plugins_file`, resolved paths): name ->
+        version or None. Raises ValueError on a conflict or an unreadable file."""
+        from mockyard.fetch.errors import FetchError
+        from mockyard.fetch.jenkins_plugins import parse_plugin_entry, parse_plugins_txt
+
+        out: dict[str, str | None] = {}
+        try:
+            if self.plugins_file is not None:
+                out.update(parse_plugins_txt(self.plugins_file.read_text(),
+                                             str(self.plugins_file)))
+            for i, item in enumerate(self.plugins):
+                name, version = parse_plugin_entry(item, f"jenkins.plugins[{i}]")
+                if name in out and out[name] != version and out[name] is not None \
+                        and version is not None:
+                    raise ValueError(f"jenkins.plugins[{i}]: {name} {version}, but "
+                                     f"plugins_file pins {out[name]}")
+                out[name] = version or out.get(name)
+        except FetchError as e:
+            raise ValueError(e.message) from None
+        except OSError as e:
+            raise ValueError(f"jenkins.plugins_file: {e}") from None
+        return dict(sorted(out.items()))
 
 
 class SpinnakerClientCert(_Strict):
@@ -723,7 +827,40 @@ def resolve_paths(topo: Topology, base_dir: Path) -> tuple[Topology, list[str]]:
             items.append(item.model_copy(update={"configmap": cm}))
     if items:
         updates["hub_setup"] = items
+    if topo.jenkins is not None and topo.jenkins.enabled:
+        updates["jenkins"] = _jenkins_paths(topo, base_dir, problems)
     return (topo.model_copy(update=updates) if updates else topo), problems
+
+
+def _jenkins_paths(topo: Topology, base_dir: Path, problems: list[str]) -> JenkinsSpec:
+    j = topo.jenkins
+    assert j is not None
+    upd: dict[str, Any] = {}
+    if j.plugins_file is not None:
+        upd["plugins_file"] = (base_dir / j.plugins_file).resolve()
+        if not upd["plugins_file"].is_file():
+            problems.append(f"jenkins.plugins_file: file not found: {upd['plugins_file']}")
+    if j.config is not None:
+        upd["config"] = (base_dir / j.config).resolve()
+        if not upd["config"].is_dir():
+            problems.append(f"jenkins.config: directory not found: {upd['config']}")
+    elif topo.emulators is not None and topo.emulators.config is not None:
+        implicit = (base_dir / topo.emulators.config / "jenkins").resolve()
+        if implicit.is_dir():
+            upd["config"] = implicit
+    if j.secrets is not None:
+        upd["secrets"] = (base_dir / j.secrets).expanduser().resolve()
+        if not upd["secrets"].is_dir():
+            problems.append(f"jenkins.secrets: directory not found: {upd['secrets']}")
+    elif upd.get("config") is not None and (upd["config"] / "secrets").is_dir():
+        upd["secrets"] = upd["config"] / "secrets"
+    new = j.model_copy(update=upd)
+    if not any(p.startswith("jenkins.plugins_file") for p in problems):
+        try:
+            new.additions()
+        except ValueError as e:
+            problems.append(str(e))
+    return new
 
 
 def load_topology(path: Path, *, strict: bool = True) -> Topology:

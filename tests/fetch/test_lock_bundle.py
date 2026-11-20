@@ -69,12 +69,17 @@ def test_lock_validation_errors(tmp_path: Path):
 def test_packaged_lock_is_fully_pinned():
     lock = packaged_lock()
     assert lock.images and all(i.digest and set(PLATS) <= set(i.platforms) for i in lock.images)
-    from mockyard.fetch.jenkins_plugins import CATALOG_NAME, load_declared
+    from mockyard.fetch.jenkins_plugins import CATALOG_NAME, load_declared, lock_current
 
     plugins = {f.name for f in lock.files_for("jenkins-plugin")}
     assert set(load_declared().plugins) <= plugins and len(plugins) > len(load_declared().plugins)
     assert all(f.size for f in lock.files_for("jenkins-plugin"))
-    assert any(f.name == CATALOG_NAME and f.sha256 for f in lock.files)  # the resolution input
+    # The resolution input is recorded in the `jenkins:` section, not as a file to fetch (the
+    # upstream catalog changes every few hours: its old sha256 can never be downloaded).
+    assert not any(f.name == CATALOG_NAME for f in lock.files)
+    assert lock.jenkins is not None and lock.jenkins.catalog
+    assert lock_current(lock, load_declared(), {}) is None  # in step with jenkins-plugins.yaml
+    assert set(lock.jenkins.requires) == plugins
     assert all(f.sha256 for f in lock.files)
 
 
