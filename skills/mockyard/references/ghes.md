@@ -62,7 +62,9 @@ repositories:
       tags: ['v\d+\.\d+\.\d+']
       unpinned: ['release/.*']   # optional: branches that follow the source's tip
 auth: {strict: false}          # true: verify App JWTs (RS256) against each app's public_key
-pulls: {mergeable_null_first: false}   # true: first GET after a change says mergeable: null
+pulls: {mergeable_null_first: false,    # true: first GET after a change says mergeable: null
+        update_branch_delay: 0}         # seconds between update-branch's 202 and its merge
+labels: {defaults: true}       # every repository starts with GitHub's default labels
 webhook_timeout: 10            # seconds per delivery attempt
 apps: []                       # see "GitHub Apps" below
 ```
@@ -371,6 +373,122 @@ Stats (`commits`, `additions`, `deletions`, `changed_files`) are frozen when the
 Issue comments: list (per PR and per repository), create, get, update, delete; reviews and
 review comments answer the standard 501.
 
+### Commit to pull requests (`commits/{commit_sha}/pulls`)
+
+`commit_sha` is a SHA or anything that names a commit (a branch name, as the description
+allows). What the emulator knows per PR: its head and base SHAs (for a merged PR, as they were
+at the merge) and, once merged, the merge or squash commit. A PR *contains* the commits in
+`base..head`; a merged PR *introduced* its merge commit (method `merge`: the two-parent
+commit; `squash`: the squash commit) and, for a `merge` merge, the commits it contained (they
+reach the base with the merge commit). `rebase` merges are not emulated (405), so there are no
+rebased copies to associate.
+
+* A commit on the default branch: the merged PRs that introduced it (any base branch).
+* Any other commit: the open PRs that contain it and the merged PRs that contained or
+  introduced it (a squash-merged PR's original commits stay on its head branch only, and
+  still list that PR). Closed unmerged PRs are not listed.
+
+Sorted by PR number, paginated (`per_page`, `page`, `Link`), `pull-request-simple` objects.
+An unknown commit answers 422 `No commit found for SHA: <x>`, an empty repository 409.
+
+### Update branch (`PUT pulls/{n}/update-branch`)
+
+Merges the base's tip into the head branch: a commit with parents (head, base), message
+`Merge branch '<base>' into <head>`, author the caller, committer `GitHub Enterprise
+<noreply@<hostname>>`. The head branch moves through the same path as a REST ref update, so it
+has every consequence of a real push: `push` webhook, `synchronize`, `refs/pull/<n>/head`,
+check suites for Apps with `checks`, a new test merge. Answers 202 `{"message": "Updating pull
+request branch.", "url": <PR html_url>}`; 422 for a closed PR, `expected_head_sha` not the
+head (`expected head sha didn't match current head ref.`), nothing to merge (`There are no new
+commits on the base branch.`) and conflicts (`merge conflict between base and head`); 404
+for an unknown PR; installations need `contents: write`.
+
+Timing: GitHub merges in a background job after the 202. With
+`pulls.update_branch_delay: 0` (default) the emulator merges before answering, so the next
+read sees the new head; with a delay of N seconds it answers 202 at once and merges N seconds
+later, re-checking first (head moved, conflict, nothing to merge: skipped, recorded in the PR
+timeline as `branch_update_failed` with the reason). A reset cancels pending merges. The PR
+timeline records `branch_updated` (`before`, `after`, `base`).
+
+`mergeable_state: behind` is never reported (it needs branch protection's "require branches to
+be up to date"), so tools that call update-branch only when `behind` do not reach it by
+themselves.
+
+## Labels
+
+Every repository has labels; with `labels.defaults: true` (default) it starts with GitHub's
+nine defaults (`bug`, `documentation`, `duplicate`, `enhancement`, `good first issue`, `help
+wanted`, `invalid`, `question`, `wontfix`, with GitHub's colours and descriptions, `default:
+true`), created on first use; `false` starts empty. Operations: list (sorted by name), create
+(`name`; `color` six hex digits without `#`, default `ededed`; `description` at most 100
+characters), get, update (`new_name`, `color`, `description`), delete; per issue number (a PR):
+list, add, set (replace), remove all, remove one. Names compare case-insensitively everywhere
+(a duplicate in another case is 422 `already_exists`); names with spaces or other reserved
+characters are URL-encoded in paths and in each label's `url` (`/labels/good%20first%20issue`);
+a name containing `/` cannot be addressed by the `{name}` paths. Add and set take
+`{"labels": [...]}`, a bare array, names or `{"name": ...}` objects (set also one string); a
+name the repository lacks is created (`ededed`, no description). Removing a label that is not
+on the issue answers 404 `Label does not exist`.
+
+A PR's labels are references: renaming or recolouring a label shows on every PR, deleting it
+removes it from them (without webhooks). They appear in every PR and issue representation
+(`pulls/get`, `pulls/list`, `commits/{sha}/pulls`, `issues/get`, the `pull_request` and
+`issue_comment` webhook payloads), sorted by name. Each label added to or removed from a PR
+raises `pull_request` `labeled` / `unlabeled` with `label` (one delivery per label), a PR
+timeline entry and a new `updated_at`. Writes need an identity (installations: `issues` or
+`pull_requests` write).
+
+## Releases
+
+Operations: list (newest first; drafts only for callers with push access), get by id (drafts
+likewise), get latest, get by tag (published releases only), create, update, delete,
+generate notes. Release assets are not emulated: `assets` is always `[]`, and the asset
+operations answer 501.
+
+* **Tags.** A release names a tag (`tag_name`, a valid ref name; one release per tag, else 422
+  `already_exists`). Publishing a release whose tag does not exist (create without `draft`, or
+  an update that publishes a draft or renames the tag) creates a lightweight tag at
+  `target_commitish` (a branch or SHA; default the default branch; unresolvable: 422 on
+  `target_commitish`), through the REST ref path (`create` and `push` webhooks). A draft
+  creates no tag. An existing tag, lightweight or annotated, is used as it is and
+  `target_commitish` is stored but ignored. Deleting a release keeps its tag.
+* **Fields.** `created_at` is the date of the release's commit (as the description says),
+  `published_at` when it was published (`null` for a draft), `updated_at` the last change;
+  `html_url` `<web>/<owner>/<repo>/releases/tag/<tag>`; `tarball_url`/`zipball_url` (null for
+  drafts; archives themselves are not served); `upload_url`
+  `<web>/api/uploads/repos/<owner>/<repo>/releases/<id>/assets{?name,label}` (the GHES upload
+  origin of the description; not served); `immutable: false`.
+* **Latest.** A published full release with `make_latest: "true"` (the default) becomes the
+  latest; `"false"` leaves the latest as it is; `"legacy"`, or losing the latest (deleted,
+  unpublished, made a pre-release), picks the published full release with the newest
+  `created_at`, then the higher version number in the tag. Drafts and pre-releases are never
+  latest. `GET releases/latest` without one: 404.
+* **Webhooks** (`release`, to Apps subscribed to it): create a draft `created`; create
+  published `created`, `published`, `released` (pre-release: `prereleased`); publish a draft
+  `published`, `released`/`prereleased`; full to pre-release `prereleased`, back `released`;
+  back to draft `unpublished`; name, body, tag name or `make_latest` changed `edited` with
+  `changes` (sent first); delete `deleted`.
+* **Generated notes** (`POST releases/generate-notes`, and `generate_release_notes: true` on
+  create, which uses the generated name unless `name` is given and appends the notes to
+  `body`): the PRs whose merge or squash commit is between the previous release and the
+  target (`previous_tag_name`, or else the newest published release whose tag is an ancestor
+  of the target), oldest merge first, in GitHub's default layout:
+
+  ```text
+  ## What's Changed
+  * <title> by @<author> in <web>/<owner>/<repo>/pull/<n>
+
+  ## New Contributors
+  * @<author> made their first contribution in <web>/<owner>/<repo>/pull/<n>
+
+  **Full Changelog**: <web>/<owner>/<repo>/compare/<previous>...<tag>
+  ```
+
+  (`**Full Changelog**: .../commits/<tag>` without a previous release; only that line when no
+  PR was merged). `name` is the tag. The target is the tag's commit, else
+  `target_commitish` (default the default branch); an unknown target or `previous_tag_name`
+  answers 404. `.github/release.yml` (categories, exclusions) is not read.
+
 ### Pull-request refs (`refs/pull/<n>/head`, `refs/pull/<n>/merge`)
 
 Every PR has refs in its base repository (where fork PRs would put them too):
@@ -480,13 +598,14 @@ preferences.
 |---|---|---|
 | `push` | | every ref change: git push (per ref), contents API, refs API, merges |
 | `create` / `delete` | | a branch or tag is created / deleted (with its `push`) |
-| `pull_request` | `opened`, `edited` (title, body, base; with `changes`), `closed` (`merged` true or false), `reopened`, `synchronize` (with `before`/`after`) | PR API calls; pushes to the head branch |
+| `pull_request` | `opened`, `edited` (title, body, base; with `changes`), `closed` (`merged` true or false), `reopened`, `synchronize` (with `before`/`after`), `labeled` / `unlabeled` (with `label`) | PR API calls; pushes to the head branch (also by update-branch); label changes |
 | `issue_comment` | `created`, `edited` (with `changes`), `deleted` | comment API calls on PRs |
 | `installation` | `created`, `deleted` | on demand: `POST /__ghes/apps/{id}/installations/{iid}/event` |
 | `ping` | | on demand: `POST /__ghes/apps/{id}/ping` |
 | `check_suite` | `requested`, `rerequested`, `completed` | a branch push (per App with the `checks` permission and auto-trigger on); re-request; all of the suite's latest runs completed. Only to the suite's App |
 | `check_run` | `created`, `completed`, `rerequested`, `requested_action` (with `requested_action.identifier`) | run created (a run created already completed also sends `completed`); run completed; re-request; a user clicking an action button (simulated: `POST /__ghes/repos/{o}/{r}/check-runs/{id}/requested-action`). Only to the run's App |
 | `status` | | a commit status is created (to every installed App subscribed to `status`) |
+| `release` | `created`, `published`, `released`, `prereleased`, `edited` (with `changes`), `unpublished`, `deleted` | release API calls (see "Releases") |
 
 A delivery goes to every App whose installation covers the repository, which subscribes to the
 event and has an active webhook URL. Payloads carry `repository`, `organization` (org-owned
@@ -518,7 +637,10 @@ Admin: `GET /__ghes/deliveries?event=&action=&app_id=&status=success|failure&aft
 (`{"action": "created"|"deleted"}`), `POST /__ghes/apps/{id}/installations/{iid}/token` (mint
 without a JWT, for strict mode). `GhesAdmin` wraps them (`wait_for_delivery`, `redeliver`,
 `ping`, `installation_event`, `drain_webhooks`) plus `open_pr`, `merge_pr`, `close_pr`,
-`comment`, `installation_token`, `set_app_webhook` and `as_app`.
+`comment`, `installation_token`, `set_app_webhook` and `as_app`, and `update_branch`,
+`commit_pulls`, `create_label`, `add_labels`, `remove_label`, `create_release`,
+`release_by_tag` (on `yard.github` the same with `"owner/name"`: `add_labels(repo, n,
+*labels)`, `release(repo, tag)`).
 
 ## Push detection
 
@@ -566,7 +688,9 @@ Journal events (source `ghes`):
 | `ghes.git.request` | | method, path, service, repo, status, protocol (`v0`/`v2`), identity, bytes_in/out, ref_updates |
 | `ghes.push` | `ghes/repos/<owner>/<repo>` | origin (`git`/`rest`), pusher, request_id, updates: ref, before, after, created, deleted, forced, commits |
 | `ghes.repo.created` / `.updated` / `.deleted` / `.renamed` / `.baseline` | `ghes/repos/<owner>/<repo>` | |
-| `ghes.pull_request.<action>` (`opened`, `edited`, `synchronize`, `closed`, `reopened`, `commented`, `comment_edited`, `comment_deleted`, `delivery`) | `ghes/repos/<owner>/<repo>/pulls/<n>` | number, actor, changes/before/after, comment_id, delivery |
+| `ghes.pull_request.<action>` (`opened`, `edited`, `synchronize`, `closed`, `reopened`, `commented`, `comment_edited`, `comment_deleted`, `labeled`, `unlabeled`, `branch_updated`, `branch_update_failed`, `delivery`) | `ghes/repos/<owner>/<repo>/pulls/<n>` | number, actor, changes/before/after, comment_id, delivery |
+| `ghes.label.created` / `.updated` / `.deleted` | `ghes/repos/<owner>/<repo>/labels` | id, name, actor |
+| `ghes.release.<first action>` (`created`, `edited`, `published`, `released`, `prereleased`, `unpublished`, `updated`), `ghes.release.deleted` | `ghes/repos/<owner>/<repo>/releases/<id>` | id, tag, actions (the webhook actions raised), actor |
 | `ghes.issue_comment.created` / `.edited` / `.deleted` | `ghes/repos/<owner>/<repo>/comments/<id>` | number, id, actor |
 | `ghes.webhook.delivery` (correlation: delivery GUID) | `ghes/deliveries/<n>-<event>` (immutable) | id, event, action, app_id, status, status_code, redelivery, duration |
 | `ghes.app.token_created`, `ghes.app.token_revoked` | | installation, expiry, narrowing (token redacted) |
@@ -582,12 +706,13 @@ head commit's subject) and `tags` (name -> object sha and peeled commit).
   Re-emitted on every change, comment and webhook delivery attempt. Keys, in order: `number`,
   `title`, `state`, `merged`, `draft`, `user`, `head`/`base` (`ref`, `sha`), `mergeable`,
   `mergeable_state` (as last computed by an API read; `null`/`unknown` before that and once
-  closed), `merged_by`, `merge_commit_sha`, `comments_count`, timestamps, `id`; then the bulky
-  ones: `body`, `comments` (live comments in order: `id`, `user`, `created_at`, `updated_at`,
+  closed), `merged_by`, `merge_commit_sha`, `comments_count`, timestamps, `id`, `labels`
+  (names); then the bulky ones: `body`, `comments` (live comments in order: `id`, `user`, `created_at`, `updated_at`,
   `body`), `timeline` (every change in order, each with `event`, `actor`, `at`: `opened` with
   `head`/`base`, `edited` with `fields`, `synchronize` with `before`/`after`, `commented`,
   `comment_edited`, `comment_deleted` with `comment_id`, `closed`, `reopened`, `merged` with
-  `method` and `merge_commit_sha`) and `deliveries` (paths of the `ghes/deliveries/<n>-<event>`
+  `method` and `merge_commit_sha`, `labeled`/`unlabeled` with `label`, `branch_updated` with
+  `before`/`after`/`base`, `branch_update_failed` with `reason`) and `deliveries` (paths of the `ghes/deliveries/<n>-<event>`
   entities raised for this PR, in attempt order). A deleted comment leaves `comments` but stays
   in `timeline`.
 * The PR file also has `checks` (after `body`) for the PR's head sha: `check_runs` (latest
@@ -600,6 +725,13 @@ head commit's subject) and `tags` (name -> object sha and peeled commit).
   actions); `ghes/repos/<owner>/<repo>/check-suites/<id>.yaml`: one suite with its runs;
   `ghes/repos/<owner>/<repo>/statuses/<sha>.yaml`: the combined status of a commit.
 * `ghes/repos/<owner>/<repo>/comments/<id>.yaml`: one issue comment (removed when deleted).
+* `ghes/repos/<owner>/<repo>/labels.yaml`: the repository's labels (`id`, `name`, `color`,
+  `description`, `default`), re-emitted on every label create, update or delete (including one
+  created by adding its name to a PR); absent while the repository has only its untouched
+  defaults.
+* `ghes/repos/<owner>/<repo>/releases/<id>.yaml`: one release (`tag_name`, `name`, `draft`,
+  `prerelease`, `latest`, `target_commitish`, `author`, timestamps, `body`), removed when
+  deleted.
 * `ghes/deliveries/<n>-<event>.yaml`: one delivery attempt, never rewritten.
 * `ghes/unimplemented/<n>.yaml`, `config-status/ghes.yaml`.
 
@@ -619,7 +751,12 @@ handlers; returns an unsubscribe function). Events are frozen dataclasses with `
   committer, added/removed/modified paths; at most 2048, `commits_truncated`), `head_commit`.
 * `RefCreated`, `RefDeleted` (`ref`, `sha`), `RepositoryCreated`, `RepositoryDeleted`,
   `RepositoryUpdated` (`changes`).
-* `PullRequestChanged` (`action`, `number`, `pull` snapshot, `changes`, `before`/`after`),
+* `PullRequestChanged` (`action`, `number`, `pull` snapshot, `changes`, `before`/`after`);
+  its subclass `mockyard.ghes.labels.PullRequestLabeled` (`labeled`/`unlabeled`, `label`
+  snapshot).
+* `mockyard.ghes.releases.ReleaseChanged` (`action`, `release` snapshot, `changes`; kind
+  `release`).
+*
   `IssueCommentChanged` (`action`, `number`, `comment` and `pull` snapshots, `changes`).
 
 The webhook dispatcher is subscribed first and the PR tracker (which turns head pushes into
@@ -674,6 +811,7 @@ answers `501` with a GitHub-shaped body naming its operationId, and is recorded 
 | [`checks/list-for-suite`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#list-check-runs-in-a-check-suite) | GET | `/repos/{owner}/{repo}/check-suites/{check_suite_id}/check-runs` |
 | [`checks/rerequest-suite`](https://docs.github.com/enterprise-server@3.16/rest/checks/suites#rerequest-a-check-suite) | POST | `/repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest` |
 | [`repos/list-commits`](https://docs.github.com/enterprise-server@3.16/rest/commits/commits#list-commits) | GET | `/repos/{owner}/{repo}/commits` |
+| [`repos/list-pull-requests-associated-with-commit`](https://docs.github.com/enterprise-server@3.16/rest/commits/commits#list-pull-requests-associated-with-a-commit) | GET | `/repos/{owner}/{repo}/commits/{commit_sha}/pulls` |
 | [`repos/get-commit`](https://docs.github.com/enterprise-server@3.16/rest/commits/commits#get-a-commit) | GET | `/repos/{owner}/{repo}/commits/{ref}` |
 | [`checks/list-for-ref`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#list-check-runs-for-a-git-reference) | GET | `/repos/{owner}/{repo}/commits/{ref}/check-runs` |
 | [`checks/list-suites-for-ref`](https://docs.github.com/enterprise-server@3.16/rest/checks/suites#list-check-suites-for-a-git-reference) | GET | `/repos/{owner}/{repo}/commits/{ref}/check-suites` |
@@ -703,6 +841,16 @@ answers `501` with a GitHub-shaped body naming its operationId, and is recorded 
 | [`issues/get`](https://docs.github.com/enterprise-server@3.16/rest/issues/issues#get-an-issue) | GET | `/repos/{owner}/{repo}/issues/{issue_number}` |
 | [`issues/list-comments`](https://docs.github.com/enterprise-server@3.16/rest/issues/comments#list-issue-comments) | GET | `/repos/{owner}/{repo}/issues/{issue_number}/comments` |
 | [`issues/create-comment`](https://docs.github.com/enterprise-server@3.16/rest/issues/comments#create-an-issue-comment) | POST | `/repos/{owner}/{repo}/issues/{issue_number}/comments` |
+| [`issues/remove-all-labels`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#remove-all-labels-from-an-issue) | DELETE | `/repos/{owner}/{repo}/issues/{issue_number}/labels` |
+| [`issues/list-labels-on-issue`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#list-labels-for-an-issue) | GET | `/repos/{owner}/{repo}/issues/{issue_number}/labels` |
+| [`issues/add-labels`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#add-labels-to-an-issue) | POST | `/repos/{owner}/{repo}/issues/{issue_number}/labels` |
+| [`issues/set-labels`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#set-labels-for-an-issue) | PUT | `/repos/{owner}/{repo}/issues/{issue_number}/labels` |
+| [`issues/remove-label`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#remove-a-label-from-an-issue) | DELETE | `/repos/{owner}/{repo}/issues/{issue_number}/labels/{name}` |
+| [`issues/list-labels-for-repo`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#list-labels-for-a-repository) | GET | `/repos/{owner}/{repo}/labels` |
+| [`issues/create-label`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#create-a-label) | POST | `/repos/{owner}/{repo}/labels` |
+| [`issues/delete-label`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#delete-a-label) | DELETE | `/repos/{owner}/{repo}/labels/{name}` |
+| [`issues/get-label`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#get-a-label) | GET | `/repos/{owner}/{repo}/labels/{name}` |
+| [`issues/update-label`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#update-a-label) | PATCH | `/repos/{owner}/{repo}/labels/{name}` |
 | [`pulls/list`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#list-pull-requests) | GET | `/repos/{owner}/{repo}/pulls` |
 | [`pulls/create`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#create-a-pull-request) | POST | `/repos/{owner}/{repo}/pulls` |
 | [`pulls/get`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#get-a-pull-request) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}` |
@@ -711,7 +859,16 @@ answers `501` with a GitHub-shaped body naming its operationId, and is recorded 
 | [`pulls/list-files`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#list-pull-requests-files) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}/files` |
 | [`pulls/check-if-merged`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#check-if-a-pull-request-has-been-merged) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}/merge` |
 | [`pulls/merge`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#merge-a-pull-request) | PUT | `/repos/{owner}/{repo}/pulls/{pull_number}/merge` |
+| [`pulls/update-branch`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#update-a-pull-request-branch) | PUT | `/repos/{owner}/{repo}/pulls/{pull_number}/update-branch` |
 | [`repos/get-readme`](https://docs.github.com/enterprise-server@3.16/rest/repos/contents#get-a-repository-readme) | GET | `/repos/{owner}/{repo}/readme` |
+| [`repos/list-releases`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#list-releases) | GET | `/repos/{owner}/{repo}/releases` |
+| [`repos/create-release`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#create-a-release) | POST | `/repos/{owner}/{repo}/releases` |
+| [`repos/generate-release-notes`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#generate-release-notes-content-for-a-release) | POST | `/repos/{owner}/{repo}/releases/generate-notes` |
+| [`repos/get-latest-release`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#get-the-latest-release) | GET | `/repos/{owner}/{repo}/releases/latest` |
+| [`repos/get-release-by-tag`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#get-a-release-by-tag-name) | GET | `/repos/{owner}/{repo}/releases/tags/{tag}` |
+| [`repos/delete-release`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#delete-a-release) | DELETE | `/repos/{owner}/{repo}/releases/{release_id}` |
+| [`repos/get-release`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#get-a-release) | GET | `/repos/{owner}/{repo}/releases/{release_id}` |
+| [`repos/update-release`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#update-a-release) | PATCH | `/repos/{owner}/{repo}/releases/{release_id}` |
 | [`repos/create-commit-status`](https://docs.github.com/enterprise-server@3.16/rest/commits/statuses#create-a-commit-status) | POST | `/repos/{owner}/{repo}/statuses/{sha}` |
 | [`repos/list-tags`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#list-repository-tags) | GET | `/repos/{owner}/{repo}/tags` |
 | [`users/get-authenticated`](https://docs.github.com/enterprise-server@3.16/rest/users/users#get-the-authenticated-user) | GET | `/user` |
@@ -775,11 +932,11 @@ attempted here.
 ## Known gaps
 
 * Not implemented: plain issues, PR reviews and review comments, requested reviewers,
-  labels/assignees/milestones, draft conversion, rebase merges, forks and cross-repository PRs,
+  assignees/milestones, draft conversion, rebase merges, forks and cross-repository PRs,
   repository/organization webhooks (`repos/create-webhook` and friends), installation
   suspension, user-to-server tokens, app manifests, GraphQL, SSH git, LFS, archives,
-  releases, branch protection and required checks (`protected: false`; never
-  `mergeable_state: blocked`), check run `deployment`, GitHub Actions statuses (`waiting`,
+  release assets, branch protection and required checks (`protected: false`; never
+  `mergeable_state: blocked` or `behind`), check run `deployment`, GitHub Actions statuses (`waiting`,
   `pending`, `requested`), the 1000-runs-per-name pruning, collaborators/teams.
 * Pull-request refs: fork (cross-repository) PRs are out of scope (`head` naming another owner
   answers 422), so there are no pull refs for fork heads; the design keeps the refs in the
@@ -803,6 +960,18 @@ attempted here.
   are accepted and ignored; `commits` lists every new commit (up to 2048); merge commits list no
   added/removed/modified paths.
 * Repository rename does not redirect the old name (GitHub answers 301).
+* Labels: no `label` webhook event (created/edited/deleted) and no `issues` events (there are
+  no plain issues; GitHub sends `pull_request` `labeled` for PRs); deleting a label removes it
+  from PRs without `unlabeled` deliveries (assumed); labels cannot be set when creating a PR
+  (`pulls/create` has no `labels`) and `issues/update` is 501; default labels are GitHub's
+  set, not an organization's configured defaults; a name containing `/` cannot be addressed.
+* Releases: assets (upload on the `/api/uploads` origin, list, get, delete, download) are not
+  emulated; `.github/release.yml` is not read by generated notes; `discussion_url`,
+  `body_html`/`body_text`, `mentions_count` and reactions are not rendered; drafts get the
+  same `html_url` as published releases (GitHub uses an `untagged-...` name); `immutable`
+  releases are not modelled.
+* Commit to PRs: the association is computed from the PRs' recorded head/base SHAs and merge
+  commits, not from an index of every commit ever pushed to a PR; rebase merges do not exist.
 * Seed bundles: the baseline store is written without a reachability bitmap, so a full clone
   of a very large seeded repository counts objects instead of reading a bitmap; SHA-256
   repositories are not supported. Change detection reads files under 1 MiB in full on every
