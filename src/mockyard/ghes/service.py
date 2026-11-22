@@ -45,6 +45,7 @@ from mockyard.ghes.labels import LabelService
 from mockyard.ghes.plumbing import Change, GitRepo, Person, RefConflict, format_iso
 from mockyard.ghes.pullcommits import BranchUpdater
 from mockyard.ghes.pulls import PullService
+from mockyard.ghes.releases import ReleaseService
 from mockyard.ghes.repos import (
     Baseline,
     BundleError,
@@ -155,6 +156,7 @@ class GhesService:
         self.webhooks = WebhookDispatcher(self)
         self.checks = ChecksService(self)
         self.labels = LabelService(self)
+        self.releases = ReleaseService(self)
         self.branch_updates = BranchUpdater(self)
         # Order matters: the dispatcher sees a Push before the PR tracker raises synchronize.
         self.events.subscribe(self.webhooks.handle)
@@ -375,6 +377,7 @@ class GhesService:
         self.pulls.reset()
         self.checks.reset()
         self.labels.reset()
+        self.releases.reset()
         self.branch_updates.reset()
         if self._baseline is None:
             self._baseline, self.seeded_shas = await self._build_baseline(
@@ -624,6 +627,7 @@ class GhesService:
         self.pulls.drop_repo(repo)
         self.checks.drop_repo(repo)
         self.labels.drop_repo(repo)
+        self.releases.drop_repo(repo)
         self._cached_snapshots.pop(repo.id, None)
         self.sink.emit(
             "ghes.repo.deleted",

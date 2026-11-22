@@ -247,7 +247,7 @@ PermissionLevel = Literal["read", "write", "admin"]
 
 APP_EVENTS = frozenset(
     {"push", "create", "delete", "pull_request", "issue_comment", "installation",
-     "check_run", "check_suite", "status"}
+     "check_run", "check_suite", "status", "release"}
 )
 """Events the emulator can deliver (``installation`` and ``ping`` only on demand)."""
 

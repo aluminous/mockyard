@@ -724,6 +724,14 @@ answers `501` with a GitHub-shaped body naming its operationId, and is recorded 
 | [`pulls/merge`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#merge-a-pull-request) | PUT | `/repos/{owner}/{repo}/pulls/{pull_number}/merge` |
 | [`pulls/update-branch`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#update-a-pull-request-branch) | PUT | `/repos/{owner}/{repo}/pulls/{pull_number}/update-branch` |
 | [`repos/get-readme`](https://docs.github.com/enterprise-server@3.16/rest/repos/contents#get-a-repository-readme) | GET | `/repos/{owner}/{repo}/readme` |
+| [`repos/list-releases`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#list-releases) | GET | `/repos/{owner}/{repo}/releases` |
+| [`repos/create-release`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#create-a-release) | POST | `/repos/{owner}/{repo}/releases` |
+| [`repos/generate-release-notes`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#generate-release-notes-content-for-a-release) | POST | `/repos/{owner}/{repo}/releases/generate-notes` |
+| [`repos/get-latest-release`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#get-the-latest-release) | GET | `/repos/{owner}/{repo}/releases/latest` |
+| [`repos/get-release-by-tag`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#get-a-release-by-tag-name) | GET | `/repos/{owner}/{repo}/releases/tags/{tag}` |
+| [`repos/delete-release`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#delete-a-release) | DELETE | `/repos/{owner}/{repo}/releases/{release_id}` |
+| [`repos/get-release`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#get-a-release) | GET | `/repos/{owner}/{repo}/releases/{release_id}` |
+| [`repos/update-release`](https://docs.github.com/enterprise-server@3.16/rest/releases/releases#update-a-release) | PATCH | `/repos/{owner}/{repo}/releases/{release_id}` |
 | [`repos/create-commit-status`](https://docs.github.com/enterprise-server@3.16/rest/commits/statuses#create-a-commit-status) | POST | `/repos/{owner}/{repo}/statuses/{sha}` |
 | [`repos/list-tags`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#list-repository-tags) | GET | `/repos/{owner}/{repo}/tags` |
 | [`users/get-authenticated`](https://docs.github.com/enterprise-server@3.16/rest/users/users#get-the-authenticated-user) | GET | `/user` |

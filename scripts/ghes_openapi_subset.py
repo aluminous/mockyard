@@ -58,6 +58,8 @@ WEBHOOKS: list[str] = [
     "check-run-requested-action", "check-suite-requested", "check-suite-completed",
     "check-suite-rerequested", "status",
     "pull-request-labeled", "pull-request-unlabeled",
+    "release-created", "release-published", "release-released", "release-prereleased",
+    "release-edited", "release-unpublished", "release-deleted",
 ]
 """``x-webhooks`` entries (event-action) the emulator delivers; their payload schemas and
 header parameters go into the subset."""

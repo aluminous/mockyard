@@ -445,6 +445,9 @@ class WebhookDispatcher:
         if repo is None:
             return None
         r = self.renderer()
+        build = getattr(event, "webhook_payload", None)
+        if build is not None:  # events defined outside this module (releases)
+            return build(self, r, repo)  # type: ignore[no-any-return]
         if isinstance(event, CheckRunChanged):
             payload = {"action": event.action,
                        "check_run": self._check_run(r, repo, event.run, event.suite)}
