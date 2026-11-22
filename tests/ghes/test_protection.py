@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import shutil
+import time
 from pathlib import Path
 from typing import Any
 
@@ -503,6 +504,50 @@ def test_rest_ref_writes_to_a_protected_branch(ghes: Server, tmp_path: Path,
     # the emulator's own merge is not a push: the merge endpoint still works
     assert merge(ghes, number).status_code == 200
     admin.commit_files("acme", "app", {"x.txt": "x\n"}, branch="main")  # the owner bypasses
+
+
+def test_update_branch_behind_then_merge_and_protected_head(ghes: Server, tmp_path: Path,
+                                                            admin: GhesAdmin) -> None:
+    """strict: behind -> update-branch (a push to the head) -> checks again -> merge; and an
+    update-branch into a protected head branch is refused like any push (also when delayed)."""
+    protect(ghes, required_status_checks={"strict": True, "contexts": ["ci"]})
+    number, sha = open_pr(ghes, tmp_path)
+    with ghes.http() as http:
+        http.post(f"{R}/statuses/{sha}", json={"state": "success", "context": "ci"})
+    admin.commit_files("acme", "app", {"other.txt": "o\n"}, branch="main")
+    assert state(ghes, number) == "behind"
+    with ghes.http() as http:
+        r = http.put(f"{R}/pulls/{number}/update-branch", json={"expected_head_sha": sha})
+        assert r.status_code == 202, r.text
+        new = http.get(f"{R}/pulls/{number}").json()["head"]["sha"]
+        assert new != sha and state(ghes, number) == "blocked"  # ci is not on the new head
+        http.post(f"{R}/statuses/{new}", json={"state": "success", "context": "ci"})
+    assert state(ghes, number) == "clean"
+    assert merge(ghes, number, sha=new).status_code == 200
+    # a protected head branch: update-branch is a push to it
+    admin.commit_files("acme", "app", {"dev.txt": "d\n"}, branch="develop")
+    protect(ghes, "develop", required_pull_request_reviews={"required_approving_review_count": 0})
+    with ghes.http() as http:
+        pr = http.post(f"{R}/pulls", json={"title": "D", "head": "develop", "base": "main"})
+        n2 = pr.json()["number"]
+        r = http.put(f"{R}/pulls/{n2}/update-branch", json={})
+        assert r.status_code == 422 and r.json()["message"] == text(
+            "rest_prefix", ref="refs/heads/develop", reason=text("pr_required"))
+        cfg = ghes.emulator.service.config.pulls
+        cfg.update_branch_delay = 0.2
+        try:
+            assert http.put(f"{R}/pulls/{n2}/update-branch", json={}).status_code == 202
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                pr_file = ghes.entity(f"ghes/repos/acme/app/pulls/{n2}") or {}
+                failed = [e for e in pr_file.get("timeline", [])
+                          if e["event"] == "branch_update_failed"]
+                if failed:
+                    break
+                time.sleep(0.1)
+        finally:
+            cfg.update_branch_delay = 0.0
+    assert failed and text("pr_required") in failed[0]["reason"]
 
 
 def test_fault_layer_on_protection_endpoints(ghes: Server, admin: GhesAdmin) -> None:

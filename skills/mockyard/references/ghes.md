@@ -423,9 +423,10 @@ later, re-checking first (head moved, conflict, nothing to merge: skipped, recor
 timeline as `branch_update_failed` with the reason). A reset cancels pending merges. The PR
 timeline records `branch_updated` (`before`, `after`, `base`).
 
-`mergeable_state: behind` is never reported (it needs branch protection's "require branches to
-be up to date"), so tools that call update-branch only when `behind` do not reach it by
-themselves.
+`mergeable_state: behind` comes from branch protection (`strict` required status checks and a
+head that does not contain the base; "Branch protection"), so tools that call update-branch
+only when they see `behind` reach it there. Into a protected head branch, update-branch is a
+push and is refused like one.
 
 ## Labels
 
@@ -658,7 +659,9 @@ to this protected branch`), `required_pull_request_reviews` set (`Changes must b
 pull request.`), required checks of the pushed commit not green (the texts above; a commit
 whose required checks are green may be pushed), merge commits under `required_linear_history`
 (`This branch must not contain merge commits.`). The merges the emulator performs for the merge
-endpoint are not pushes. Every text and its basis is in `MESSAGES`
+endpoint are not pushes; `update-branch` (a merge into the head branch) is one: refused 422 with
+the same message when the head branch is protected, and a delayed one records
+`branch_update_failed` on the PR timeline. Every text and its basis is in `MESSAGES`
 (`mockyard.ghes.protection`) and docs/FIDELITY.md.
 
 Stored and returned, not enforced: `required_conversation_resolution` (no review threads),
