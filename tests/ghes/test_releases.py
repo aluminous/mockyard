@@ -172,6 +172,22 @@ def test_release_webhooks(hooked: Server, receiver: Receiver) -> None:
     assert not receiver.matching("release", path="/ok/ent")  # not subscribed
 
 
+def test_admin_client_helpers(ghes: Server, tmp_path: Path, admin: GhesAdmin) -> None:
+    w = branch_with_commits(ghes, tmp_path, "helper", {"h.txt": "h\n"})
+    n = admin.open_pr("acme", "app", head="helper")["number"]
+    assert admin.create_label("acme", "app", "ship it", color="00ff00")["name"] == "ship it"
+    assert [lb["name"] for lb in admin.add_labels("acme", "app", n, ["ship it", "x"])] == [
+        "ship it", "x"]
+    assert [lb["name"] for lb in admin.remove_label("acme", "app", n, "ship it")] == ["x"]
+    sha = git("rev-parse", "HEAD", cwd=w).stdout.strip()
+    assert [p["number"] for p in admin.commit_pulls("acme", "app", sha)] == [n]
+    admin.commit_files("acme", "app", {"z.txt": "z\n"}, message="main moves")
+    assert admin.update_branch("acme", "app", n, expected_head_sha=sha)["message"]
+    assert admin.release_by_tag("acme", "app", "v8") is None
+    assert admin.create_release("acme", "app", "v8", name="Eight")["name"] == "Eight"
+    assert admin.release_by_tag("acme", "app", "v8")["tag_name"] == "v8"  # type: ignore[index]
+
+
 def test_reset_clears_releases_labels_and_pending_branch_updates(
         ghes: Server, tmp_path: Path, admin: GhesAdmin) -> None:
     branch_with_commits(ghes, tmp_path, "pending", {"p.txt": "p\n"})

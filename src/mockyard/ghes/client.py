@@ -333,6 +333,56 @@ class GhesAdmin:
         return self.api("POST", f"/repos/{owner}/{name}/issues/{number}/comments",
                         json={"body": body})
 
+    def update_branch(self, owner: str, name: str, number: int, *,
+                      expected_head_sha: str | None = None) -> dict[str, Any]:
+        body = {} if expected_head_sha is None else {"expected_head_sha": expected_head_sha}
+        return self.api("PUT", f"/repos/{owner}/{name}/pulls/{number}/update-branch", json=body)
+
+    def commit_pulls(self, owner: str, name: str, sha: str) -> list[dict[str, Any]]:
+        return self.api("GET", f"/repos/{owner}/{name}/commits/{sha}/pulls",
+                        params={"per_page": "100"})
+
+    # ------------------------------------------------------------------------ labels
+
+    def create_label(self, owner: str, name: str, label: str, *, color: str | None = None,
+                     description: str | None = None) -> dict[str, Any]:
+        body: dict[str, Any] = {"name": label}
+        if color is not None:
+            body["color"] = color
+        if description is not None:
+            body["description"] = description
+        return self.api("POST", f"/repos/{owner}/{name}/labels", json=body)
+
+    def add_labels(self, owner: str, name: str, number: int,
+                   labels: list[str]) -> list[dict[str, Any]]:
+        """Missing labels are created (as on GitHub); raises ``labeled`` per new label."""
+        return self.api("POST", f"/repos/{owner}/{name}/issues/{number}/labels",
+                        json={"labels": labels})
+
+    def remove_label(self, owner: str, name: str, number: int,
+                     label: str) -> list[dict[str, Any]]:
+        from urllib.parse import quote
+
+        return self.api("DELETE", f"/repos/{owner}/{name}/issues/{number}/labels/"
+                        f"{quote(label, safe='')}")
+
+    # ---------------------------------------------------------------------- releases
+
+    def create_release(self, owner: str, repo: str, tag: str, /,
+                       **fields: Any) -> dict[str, Any]:
+        """``fields``: ``target_commitish``, ``name``, ``body``, ``draft``, ``prerelease``,
+        ``make_latest``, ``generate_release_notes``."""
+        return self.api("POST", f"/repos/{owner}/{repo}/releases",
+                        json={"tag_name": tag, **fields})
+
+    def release_by_tag(self, owner: str, name: str, tag: str) -> dict[str, Any] | None:
+        resp = self._http.get(f"/api/v3/repos/{owner}/{name}/releases/tags/{tag}")
+        if resp.status_code == 404:
+            return None
+        if resp.status_code >= 400:
+            raise GhesError(resp)
+        return resp.json()
+
     # --------------------------------------------------------------------------- apps
 
     @staticmethod
