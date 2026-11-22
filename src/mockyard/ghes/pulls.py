@@ -195,6 +195,7 @@ class PullService:
             "labels": self.svc.labels.names(repo, pr.number),
             "body": pr.body,
             "checks": self.svc.checks.pull_checks(repo, pr.head_sha),
+            **({"reviews": reviews} if (reviews := self.svc.reviews.summary(repo, pr)) else {}),
             "comments": [
                 {"id": c.id, "user": c.user, "created_at": c.created_at,
                  "updated_at": c.updated_at, "body": c.body}
@@ -205,13 +206,16 @@ class PullService:
         }
 
     def mergeable_state(self, repo: RepoMeta, pr: PullRequest) -> tuple[bool | None, str]:
-        """``clean``/``dirty``/``unknown``, and ``unstable`` when mergeable but a latest check
-        run or commit status of the head is failing (assumed; ``blocked`` needs branch
-        protection, which the emulator does not have)."""
+        """``clean``/``dirty``/``unknown``; ``blocked``/``behind`` from branch protection
+        (mockyard.ghes.protection); ``unstable`` when mergeable but a latest check run or
+        commit status of the head is failing (assumed)."""
         if pr.state != "open" or pr.mergeable is None:
             return None, "unknown"
         if not pr.mergeable:
             return False, "dirty"
+        protected = self.svc.protection.merge_state(repo, pr)
+        if protected is not None:
+            return True, protected
         if self.svc.checks.failing(repo, pr.head_sha):
             return True, "unstable"
         return True, "clean"
@@ -279,6 +283,8 @@ class PullService:
                 return
             pr.mergeable = clean
             pr.mergeable_key = key
+        if mergeable:  # what mergeable_state needs from branch protection (strict: behind)
+            await self.svc.protection.note_refresh(repo, pr)
 
     # ------------------------------------------------------------------- pull refs
 
@@ -545,6 +551,9 @@ class PullService:
             if not clean or tree is None:
                 pr.mergeable, pr.mergeable_key = False, (pr.head_sha, base_sha)
                 raise _error(405, "Pull Request is not mergeable")
+            refusal = await self.svc.protection.merge_refusal(repo, pr, identity, method)
+            if refusal is not None:  # branch protection (mockyard.ghes.protection)
+                raise _error(405, refusal)
             author = self.svc.person_for(identity)
             committer = Person("GitHub Enterprise",
                                f"noreply@{self.svc.config.enterprise.hostname}", author.date)
@@ -567,7 +576,7 @@ class PullService:
             try:
                 await self.svc.set_ref(repo, f"refs/heads/{pr.base_ref}", new,
                                        expected_old=base_sha, identity=identity,
-                                       request_id=request_id)
+                                       request_id=request_id, enforce_protection=False)
             except Exception as exc:
                 from mockyard.ghes.service import ServiceError
 

@@ -43,7 +43,7 @@ def test_reset_restores_seed_and_republishes(ghes: Server, admin) -> None:  # no
     admin.create_repo("acme", "temp")
     with ghes.http() as http:
         http.delete("/api/v3/repos/acme/app/git/refs/heads/develop")
-        http.get("/api/v3/repos/acme/app/pulls/1/reviews")  # an unimplemented op: entity 1
+        http.get("/api/v3/repos/acme/app/pulls/1/comments")  # an unimplemented op: entity 1
     assert ghes.entity("ghes/unimplemented/1") is not None
     epoch = ghes.runtime.journal.bump_epoch().epoch
     admin.reset()
@@ -65,7 +65,7 @@ def test_reset_restores_seed_and_republishes(ghes: Server, admin) -> None:  # no
         assert repo["id"] == 1
         new = http.post("/api/v3/orgs/acme/repos", json={"name": "again"}).json()
         assert new["id"] == 5  # ids continue from the seeded ones, deterministically
-        http.get("/api/v3/repos/acme/app/pulls/1/reviews")
+        http.get("/api/v3/repos/acme/app/pulls/1/comments")
     assert ghes.entity("ghes/unimplemented/1") is not None
 
 
@@ -165,7 +165,7 @@ def test_app_events_the_emulator_never_sends_are_accepted_and_reported(tmp_path:
     config = tmp_path / "config"
     shutil.copytree(CONFIG, config)
     raw = yaml.safe_load((config / "ghes.yaml").read_text())
-    raw["apps"][0]["events"] += ["pull_request_review", "ping"]
+    raw["apps"][0]["events"] += ["pull_request_review_comment", "ping"]
     (config / "ghes.yaml").write_text(yaml.safe_dump(raw))
 
     async def run() -> None:
@@ -177,8 +177,9 @@ def test_app_events_the_emulator_never_sends_are_accepted_and_reported(tmp_path:
         assert rec is not None
         section = rec.state["sections"]["ghes"]
         assert section["status"] == "applied", section
-        assert section["detail"]["events_never_sent"] == {"ci-bot": ["pull_request_review"]}
-        assert emu.events_never_sent == {"ci-bot": ["pull_request_review"]}
+        assert section["detail"]["events_never_sent"] == {
+            "ci-bot": ["pull_request_review_comment"]}
+        assert emu.events_never_sent == {"ci-bot": ["pull_request_review_comment"]}
 
     asyncio.run(run())
 

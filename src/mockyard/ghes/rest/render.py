@@ -12,6 +12,7 @@ from mockyard.ghes.checks import CheckRun, CheckSuite, CommitStatus
 from mockyard.ghes.config import AppInstallation
 from mockyard.ghes.identity import Identity
 from mockyard.ghes.plumbing import CommitData, FileDiff, RefInfo, TreeEntry
+from mockyard.ghes.protection import branch_summary
 from mockyard.ghes.pulls import IssueComment, PullRequest
 from mockyard.ghes.repos import RepoMeta, legacy_node_id
 from mockyard.ghes.service import Account, GhesService
@@ -418,7 +419,7 @@ class Renderer:
         return {
             "name": name,
             "commit": {"sha": sha, "url": f"{self.u.repo_api(r)}/commits/{sha}"},
-            "protected": False,
+            "protected": self.svc.protection.get(r, name) is not None,
         }
 
     def branch_with_protection(self, r: RepoMeta, name: str, c: CommitData) -> dict[str, Any]:
@@ -430,15 +431,8 @@ class Renderer:
                 "self": f"{R}/branches/{q(name)}",
                 "html": f"{self.u.repo_web(r)}/tree/{q(name)}",
             },
-            "protected": False,
-            "protection": {
-                "enabled": False,
-                "required_status_checks": {
-                    "enforcement_level": "off",
-                    "contexts": [],
-                    "checks": [],
-                },
-            },
+            "protected": self.svc.protection.get(r, name) is not None,
+            "protection": branch_summary(self.svc.protection.get(r, name)),
             "protection_url": f"{R}/branches/{q(name)}/protection",
         }
 

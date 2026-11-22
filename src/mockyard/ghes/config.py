@@ -25,6 +25,9 @@ from pydantic import (
     model_validator,
 )
 
+from mockyard.ghes.protection import BranchProtection
+from mockyard.ghes.repohooks import WebhookConfig
+
 DEFAULT_VERSION = "3.16.0"
 NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
 LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
@@ -74,6 +77,10 @@ class Organization(_Model):
     """Logins that can see the org's private repositories. ``None``: every authenticated user."""
     default_branch: str = "main"
     created_at: str = SEED_DATE
+    admins: list[str] = Field(default_factory=list)
+    """Organization owners: admins of every repository of the org (branch protection)."""
+    hooks: list[WebhookConfig] = Field(default_factory=list)
+    """Organization webhooks (``/orgs/{org}/hooks``)."""
 
     @field_validator("login")
     @classmethod
@@ -170,6 +177,12 @@ class Repository(_Model):
     branches: list[str] = Field(default_factory=list)
     """Extra branches created at the seed commit."""
     created_at: str = SEED_DATE
+    admins: list[str] = Field(default_factory=list)
+    """Users with admin permission on this repository (branch protection, its bypass)."""
+    protection: dict[str, BranchProtection] = Field(default_factory=dict)
+    """Branch name -> classic branch protection (the ``PUT .../protection`` body)."""
+    hooks: list[WebhookConfig] = Field(default_factory=list)
+    """Repository webhooks (``/repos/{owner}/{repo}/hooks``)."""
 
     @field_validator("name")
     @classmethod
@@ -247,7 +260,7 @@ PermissionLevel = Literal["read", "write", "admin"]
 
 APP_EVENTS = frozenset(
     {"push", "create", "delete", "pull_request", "issue_comment", "installation",
-     "check_run", "check_suite", "status", "release"}
+     "check_run", "check_suite", "status", "pull_request_review", "release"}
 )
 """Events the emulator can deliver (``installation`` and ``ping`` only on demand)."""
 
@@ -408,6 +421,17 @@ class GhesConfig(_Model):
             for m in org.members or []:
                 if m.lower() not in user_logins:
                     raise ValueError(f"organization {org.login}: member {m!r} is not a user")
+            for m in org.admins:
+                if m.lower() not in user_logins:
+                    raise ValueError(f"organization {org.login}: admin {m!r} is not a user")
+        for r in self.repositories:
+            for m in r.admins:
+                if m.lower() not in user_logins:
+                    raise ValueError(f"repository {r.owner}/{r.name}: admin {m!r} is not a user")
+        hook_ids = [h.id for o in [*self.organizations, *self.repositories] for h in o.hooks
+                    if h.id is not None]
+        if len(hook_ids) != len(set(hook_ids)):
+            raise ValueError("duplicate webhook id")
         seen: set[str] = set()
         for r in self.repositories:
             if r.owner.lower() not in owners:

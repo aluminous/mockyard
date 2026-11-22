@@ -33,6 +33,7 @@ from mockyard.ghes.config import GhesConfig, events_never_sent, load_config
 from mockyard.ghes.gitexec import GitBinary
 from mockyard.ghes.githttp import GitHttpBridge, match_git_path
 from mockyard.ghes.identity import Identity
+from mockyard.ghes.protection_admin import protection_admin_routes, unimplemented_note
 from mockyard.ghes.repos import RepoMeta
 from mockyard.ghes.rest import build_registry
 from mockyard.ghes.rest.core import (
@@ -301,7 +302,7 @@ class GhesEmulator:
                 raise ApiError(
                     501,
                     f"The Mockyard GHES emulator does not implement {operation_id} "
-                    f"({method} {api_path}).",
+                    f"({method} {api_path})." + unimplemented_note(operation_id),
                 )
             ctx = Ctx(request, svc, identity, match, request_id, urls, media, rel, rate)
             resp = await match.route.handler(ctx)
@@ -523,19 +524,23 @@ class GhesEmulator:
                 items = [d for d in items if d.action == q["action"]]
             if q.get("app_id"):
                 items = [d for d in items if str(d.app_id) == q["app_id"]]
+            if q.get("hook_id"):  # organization and repository webhooks
+                items = [d for d in items if d.app_id is None and str(d.hook_id) == q["hook_id"]]
             if q.get("status") in ("success", "failure"):
                 items = [d for d in items if d.ok == (q["status"] == "success")]
             if q.get("after"):
                 items = [d for d in items if d.id > int(q["after"])]
             return JSONResponse({"deliveries": [
-                {**d.full(), "app_id": d.app_id, "error": d.error} for d in items
+                {**d.full(), "app_id": d.app_id, "hook_id": d.hook_id, "error": d.error}
+                for d in items
             ], "queued": hooks.stats()["queued"]})
 
         async def delivery(request: Request) -> JSONResponse:
             d = hooks.deliveries.get(int(request.path_params["n"]))
             if d is None:
                 return bad("no such delivery")
-            return JSONResponse({**d.full(), "app_id": d.app_id, "error": d.error})
+            return JSONResponse({**d.full(), "app_id": d.app_id, "hook_id": d.hook_id,
+                                 "error": d.error})
 
         async def redeliver(request: Request) -> JSONResponse:
             job = hooks.redeliver(int(request.path_params["n"]))
@@ -626,6 +631,7 @@ class GhesEmulator:
                 Route("/repos", repos, methods=["GET"]),
                 Route("/reconcile", reconcile, methods=["POST"]),
                 Route("/operations", operations, methods=["GET"]),
+                *protection_admin_routes(self.service),
             ]
         )
 

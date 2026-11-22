@@ -336,6 +336,42 @@ class GitHub:
     def ping(self, app_id: int) -> str:
         return self.admin.ping(app_id)
 
+    def create_hook(self, target: str, *, url: str,
+                    events: list[str] | tuple[str, ...] = ("push",), secret: str | None = None,
+                    content_type: str = "json", active: bool = True) -> dict[str, Any]:
+        """An organization (``"acme"``) or repository (``"acme/app"``) webhook; it is pinged."""
+        owner, _, name = target.partition("/")
+        return dict(self.admin.create_hook(owner, name or None, url=url, events=events,
+                                           secret=secret, content_type=content_type,
+                                           active=active))
+
+    # -- branch protection and reviews
+
+    def protect_branch(self, repo: str, branch: str = "main", *,
+                       required_checks: list[str] | None = None, strict: bool = False,
+                       required_reviews: int | None = None, enforce_admins: bool = False,
+                       **settings: Any) -> dict[str, Any]:
+        """``yard.github.protect_branch("acme/app", required_checks=["ci"])``; see
+        :meth:`GhesAdmin.protect_branch`."""
+        owner, name = _repo(repo)
+        return dict(self.admin.protect_branch(
+            owner, name, branch, required_checks=required_checks, strict=strict,
+            required_reviews=required_reviews, enforce_admins=enforce_admins, **settings))
+
+    def unprotect_branch(self, repo: str, branch: str = "main") -> None:
+        owner, name = _repo(repo)
+        self.admin.unprotect_branch(owner, name, branch)
+
+    def review_pr(self, repo: str, number: int, event: str = "APPROVE", *,
+                  body: str | None = None, token: str | None = None) -> dict[str, Any]:
+        """Review a PR as the facade's identity, or as the user of ``token``."""
+        owner, name = _repo(repo)
+        if token is None:
+            return dict(self.admin.review_pr(owner, name, number, event, body=body))
+        return dict(self.api("POST", f"/repos/{owner}/{name}/pulls/{number}/reviews",
+                             json={"event": event, "body": body},
+                             headers={"Authorization": f"token {token}"}))
+
     # -- checks and commit statuses
 
     def check_runs(self, repo: str, ref: str, *, name: str | None = None,

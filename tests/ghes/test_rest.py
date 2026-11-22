@@ -542,7 +542,7 @@ def test_unimplemented_operation_501(ghes: Server) -> None:
         assert "repos/list-branches-for-head-commit" in body["message"]
         assert body["status"] == "501"
         assert body["documentation_url"].startswith("https://docs.github.com/enterprise-server@3.16")
-        http.get("/api/v3/repos/acme/app/pulls/1/reviews")
+        http.get("/api/v3/repos/acme/app/pulls/1/comments")
         http.get("/api/v3/repos/acme/app/commits/main/branches-where-head")
         unknown = http.get("/api/v3/definitely/not/a/route")
         assert unknown.status_code == 404 and unknown.json()["message"] == "Not Found"
@@ -552,7 +552,7 @@ def test_unimplemented_operation_501(ghes: Server) -> None:
     assert first is not None
     assert first["operation_id"] == "repos/list-branches-for-head-commit" and first["count"] == 2
     second = ghes.entity("ghes/unimplemented/2")
-    assert second is not None and second["operation_id"] == "pulls/list-reviews"
+    assert second is not None and second["operation_id"] == "pulls/list-review-comments"
     events = ghes.events("ghes.api.unimplemented", after=seq)
     assert len(events) == 3
     req = [e for e in ghes.events("ghes.api.request", after=seq) if e.data["status"] == 501]

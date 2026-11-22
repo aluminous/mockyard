@@ -247,13 +247,12 @@ def test_issue_comments_crud(ghes: Server, tmp_path: Path, admin: GhesAdmin) -> 
     assert ghes.entity(f"ghes/repos/acme/app/comments/{second['id']}") is not None
 
 
-def test_reviews_are_unimplemented(ghes: Server, tmp_path: Path, admin: GhesAdmin) -> None:
+def test_review_comments_are_unimplemented(ghes: Server, tmp_path: Path,
+                                           admin: GhesAdmin) -> None:
     branch_with_commits(ghes, tmp_path, "rev", {"r.txt": "r\n"})
     n = admin.open_pr("acme", "app", head="rev")["number"]
     with ghes.http() as http:
         for method, path, oid in [
-            ("GET", f"{R}/pulls/{n}/reviews", "pulls/list-reviews"),
-            ("POST", f"{R}/pulls/{n}/reviews", "pulls/create-review"),
             ("GET", f"{R}/pulls/{n}/comments", "pulls/list-review-comments"),
             ("GET", f"{R}/pulls/comments/1", "pulls/get-review-comment"),
         ]:

@@ -11,6 +11,7 @@ import asyncio
 import contextlib
 import logging
 import re
+import sys
 import time
 import uuid
 from typing import Any
@@ -18,8 +19,15 @@ from typing import Any
 from starlette.types import Receive, Scope, Send
 
 from mockyard.ghes.gitexec import isolated_env, kill_group
-from mockyard.ghes.hooks import PUSH_FILE_ENV, PUSHER_ENV, REQUEST_ID_ENV, take_push_file
+from mockyard.ghes.hooks import (
+    PUSH_FILE_ENV,
+    PUSHER_ENV,
+    PYTHON_ENV,
+    REQUEST_ID_ENV,
+    take_push_file,
+)
 from mockyard.ghes.identity import Identity
+from mockyard.ghes.protection_hook import GIT_ENV, PROTECTION_FILE_ENV
 from mockyard.ghes.service import GhesService
 
 log = logging.getLogger(__name__)
@@ -160,6 +168,12 @@ class GitHttpBridge:
         if receive_pack:  # "deny updating a hidden ref" for a push to refs/pull/*
             env.update({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "receive.hideRefs",
                         "GIT_CONFIG_VALUE_0": PULL_REFS})
+        rules = svc.protection.push_rules(repo, identity) if rest == "git-receive-pack" else None
+        protect_file = svc.store.tmp_dir / f"protect-{uuid.uuid4().hex}.json"
+        if rules is not None:  # branch protection: the update hook (mockyard.ghes.protection)
+            await asyncio.to_thread(protect_file.write_text, svc.protection.dump_rules(rules))
+            env.update({PROTECTION_FILE_ENV: str(protect_file.resolve()),
+                        PYTHON_ENV: sys.executable, GIT_ENV: svc.binary.git})
         if "content-type" in headers:
             env["CONTENT_TYPE"] = headers["content-type"]
         if "content-length" in headers:
@@ -253,6 +267,8 @@ class GitHttpBridge:
                 await proc.wait()
             if push_file.exists():
                 await asyncio.to_thread(take_push_file, push_file)
+            if rules is not None:
+                await asyncio.to_thread(protect_file.unlink, missing_ok=True)
 
     @staticmethod
     async def _read_cgi_headers(

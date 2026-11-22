@@ -514,7 +514,7 @@ included. Which endpoint receives them depends on the plugins the project adds:
 
 | Endpoint | Plugin | Status |
 |---|---|---|
-| `/generic-webhook-trigger/invoke?token=<t>` | `generic-webhook-trigger` (project addition) | works end to end (live test): an App `push` webhook builds the job whose `genericTrigger` has that token, with the payload's variables (`$.ref`, `$.repository.full_name`); anonymous access is fine (the token selects the job) |
+| `/generic-webhook-trigger/invoke?token=<t>` | `generic-webhook-trigger` (project addition) | works end to end (live test): an App `push` webhook builds the job whose `genericTrigger` has that token, with the payload's variables (`$.ref`, `$.repository.full_name`); anonymous access is fine (the token selects the job). The same with an **organization webhook** (`yard.github.create_hook("acme", url=..., events=["push"])`, no App: how a Jenkins without GitHub plugins is triggered): live test `test_org_webhook_push_builds_through_generic_webhook_trigger` |
 | `/github-webhook/` | `github` (project addition) | would receive `push`; not verified (needs the GitHub plugin's server configuration in CasC) |
 | `/git/notifyCommit?url=<clone url>` | `git` (default) | answers 401 without the git plugin's access token (`?token=`, set in CasC / Manage Jenkins); not set up by Mockyard |
 
