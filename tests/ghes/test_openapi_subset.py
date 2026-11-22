@@ -94,7 +94,7 @@ def test_validator_catches_a_bad_response() -> None:
     bad = httpx.Response(200, json={"installed_version": 3}, request=req)
     with pytest.raises(AssertionError, match="verifiable_password_authentication"):
         validate(bad, "meta/get")
-    assert SUBSET.stat().st_size < 600_000
+    assert SUBSET.stat().st_size < 700_000
 
 
 def test_webhook_validator_catches_a_bad_payload() -> None:

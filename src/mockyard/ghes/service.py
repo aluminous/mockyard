@@ -41,9 +41,12 @@ from mockyard.ghes.domain import (
 from mockyard.ghes.gitexec import ZERO_SHA, GitBinary, kill_group
 from mockyard.ghes.hooks import RefUpdate, install_hooks
 from mockyard.ghes.identity import Authenticator, Identity
+from mockyard.ghes.labels import LabelService
 from mockyard.ghes.plumbing import Change, GitRepo, Person, RefConflict, format_iso
 from mockyard.ghes.protection import ProtectionService
+from mockyard.ghes.pullcommits import BranchUpdater
 from mockyard.ghes.pulls import PullService
+from mockyard.ghes.releases import ReleaseService
 from mockyard.ghes.repohooks import RepoHookService
 from mockyard.ghes.repos import (
     Baseline,
@@ -158,6 +161,9 @@ class GhesService:
         self.protection = ProtectionService(self)  # branch protection (mockyard.ghes.protection)
         self.reviews = ReviewService(self)
         self.repo_hooks = RepoHookService(self)  # organization and repository webhooks
+        self.labels = LabelService(self)
+        self.releases = ReleaseService(self)
+        self.branch_updates = BranchUpdater(self)
         # Order matters: the dispatcher sees a Push before the PR tracker raises synchronize.
         self.events.subscribe(self.webhooks.handle)
         self.events.subscribe(self.pulls.on_push, ["push"])  # type: ignore[arg-type]
@@ -378,6 +384,9 @@ class GhesService:
         self.pulls.reset()
         self.checks.reset()
         self.reviews.reset()
+        self.labels.reset()
+        self.releases.reset()
+        self.branch_updates.reset()
         if self._baseline is None:
             self._baseline, self.seeded_shas = await self._build_baseline(
                 self.config, self.seed_root
@@ -633,6 +642,8 @@ class GhesService:
         self.protection.drop_repo(repo)
         self.reviews.drop_repo(repo)
         self.repo_hooks.drop_repo(repo)
+        self.labels.drop_repo(repo)
+        self.releases.drop_repo(repo)
         self._cached_snapshots.pop(repo.id, None)
         self.sink.emit(
             "ghes.repo.deleted",

@@ -260,7 +260,7 @@ PermissionLevel = Literal["read", "write", "admin"]
 
 APP_EVENTS = frozenset(
     {"push", "create", "delete", "pull_request", "issue_comment", "installation",
-     "check_run", "check_suite", "status", "pull_request_review"}
+     "check_run", "check_suite", "status", "pull_request_review", "release"}
 )
 """Events the emulator can deliver (``installation`` and ``ping`` only on demand)."""
 
@@ -370,6 +370,13 @@ class Auth(_Model):
 class Pulls(_Model):
     mergeable_null_first: bool = False
     """Report ``mergeable: null`` on the first GET after a change (as while GitHub computes)."""
+    update_branch_delay: float = Field(default=0.0, ge=0)
+    """Seconds between ``update-branch``'s 202 and the merge into the head (0: before it)."""
+
+
+class Labels(_Model):
+    defaults: bool = True
+    """Give every repository GitHub's default labels (bug, documentation, ...)."""
 
 
 class RateLimit(_Model):
@@ -387,6 +394,7 @@ class GhesConfig(_Model):
     rate_limit: RateLimit = Field(default_factory=RateLimit)
     auth: Auth = Field(default_factory=Auth)
     pulls: Pulls = Field(default_factory=Pulls)
+    labels: Labels = Field(default_factory=Labels)
     webhook_timeout: float = 10.0
     """Seconds per webhook delivery attempt."""
     users: list[User] = Field(default_factory=lambda: [User(login="admin", site_admin=True)])

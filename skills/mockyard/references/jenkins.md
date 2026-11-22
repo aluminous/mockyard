@@ -518,8 +518,9 @@ included. Which endpoint receives them depends on the plugins the project adds:
 | `/github-webhook/` | `github` (project addition) | would receive `push`; not verified (needs the GitHub plugin's server configuration in CasC) |
 | `/git/notifyCommit?url=<clone url>` | `git` (default) | answers 401 without the git plugin's access token (`?token=`, set in CasC / Manage Jenkins); not set up by Mockyard |
 
-A filter on PR labels (a GHES `pull_request` event with `labels`) cannot match yet: the
-emulator has no labels.
+A filter on PR labels can match: GHES `pull_request` payloads carry the PR's `labels`, and
+adding a label raises `pull_request` `labeled` with `label` (docs/ghes.md, "Labels"); not
+verified against a Jenkins job here.
 
 ## The client: `mockyard.jenkins`
 

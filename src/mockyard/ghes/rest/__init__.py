@@ -8,15 +8,19 @@ from mockyard.ghes.rest import (
     contents,
     gitdata,
     hooks,
+    labels,
     meta,
     protection,
+    pullcommits,
     pulls,
+    releases,
     repos,
     reviews,
 )
 from mockyard.ghes.rest.registry import Registry, Route
 
-MODULES = (meta, repos, contents, gitdata, pulls, apps, checks, protection, reviews, hooks)
+MODULES = (meta, repos, contents, gitdata, pulls, apps, checks, labels, pullcommits, releases,
+           protection, reviews, hooks)
 
 
 def all_routes() -> list[Route]:
