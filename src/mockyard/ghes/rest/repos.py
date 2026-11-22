@@ -173,8 +173,10 @@ async def delete_repo(ctx: Ctx) -> ApiResponse:
 async def list_branches(ctx: Ctx) -> ApiResponse:
     repo = ctx.repo()
     refs = await ctx.service.store.git(repo).refs("refs/heads/")
-    if ctx.query_bool("protected"):
-        refs = []
+    protected = ctx.query_bool("protected")
+    if protected is not None:
+        refs = [r for r in refs if (ctx.service.protection.for_ref(repo, r.name) is not None)
+                == protected]
     page, link = ctx.paginate(refs)
     return ApiResponse(
         [ctx.render.short_branch(repo, r.name[len("refs/heads/") :], r.sha) for r in page],

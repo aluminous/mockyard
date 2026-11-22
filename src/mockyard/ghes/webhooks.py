@@ -8,6 +8,9 @@ to be built and queued. One attempt per delivery (no automatic retry), with a ti
 ``ghes/deliveries/<n>-<event>`` and a ``ghes.webhook.delivery`` journal event whose
 correlation is the delivery GUID. Redelivery repeats the stored request (same GUID, same body)
 as a new attempt marked ``redelivery``.
+
+Organization and repository webhooks (:mod:`mockyard.ghes.repohooks`) use the same queues and
+attempts; their jobs carry ``hook_id`` instead of an app (``app_id`` is ``None``).
 """
 
 from __future__ import annotations
@@ -46,6 +49,7 @@ from mockyard.ghes.repos import RepoMeta, legacy_node_id
 from mockyard.runtime import entity_path
 
 if TYPE_CHECKING:
+    from mockyard.ghes.repohooks import Hook
     from mockyard.ghes.rest.render import Renderer
     from mockyard.ghes.service import GhesService
 
@@ -61,7 +65,7 @@ def iso_now() -> str:
 
 @dataclass
 class Job:
-    app_id: int
+    app_id: int | None
     guid: str
     event: str
     action: str | None
@@ -71,13 +75,15 @@ class Job:
     redelivery: bool = False
     pull: tuple[int, int] | None = None
     """(repository id, PR number) when the event concerns a pull request."""
+    hook_id: int | None = None
+    """An organization or repository webhook (then ``app_id`` is ``None``)."""
 
 
 @dataclass
 class Delivery:
     id: int
     guid: str
-    app_id: int
+    app_id: int | None
     hook_id: int
     event: str
     action: str | None
@@ -148,8 +154,8 @@ class WebhookDispatcher:
         self.svc = service
         self.deliveries: dict[int, Delivery] = {}
         self._next_id = 1
-        self._queues: dict[int, asyncio.Queue[Job]] = {}
-        self._workers: dict[int, asyncio.Task[None]] = {}
+        self._queues: dict[int | str, asyncio.Queue[Job]] = {}
+        self._workers: dict[int | str, asyncio.Task[None]] = {}
         self._pending = 0
         self._idle = asyncio.Event()
         self._idle.set()
@@ -221,6 +227,11 @@ class WebhookDispatcher:
             job = self.enqueue(app, name, action, body, inst.id, repo.id)
             if job is not None and isinstance(event, PullRequestChanged | IssueCommentChanged):
                 job.pull = (repo.id, event.number)
+        for hook in self.svc.repo_hooks.for_repo(repo):  # organization and repository webhooks
+            if hook.wants(name, action):
+                job = self.enqueue_hook(hook, name, action, dict(payload), repo.id)
+                if isinstance(event, PullRequestChanged | IssueCommentChanged):
+                    job.pull = (repo.id, event.number)
 
     def enqueue(
         self,
@@ -238,18 +249,29 @@ class WebhookDispatcher:
             return None
         job = Job(app.id, guid or str(uuid.uuid4()), event, action, installation_id,
                   repository_id, payload, redelivery)
-        queue = self._queues.get(app.id)
+        self._queue(app.id, job)
+        return job
+
+    def enqueue_hook(self, hook: Hook, event: str, action: str | None, payload: dict[str, Any],
+                     repository_id: int | None, *, guid: str | None = None,
+                     redelivery: bool = False) -> Job:
+        """Queue a delivery for an organization or repository webhook (one queue per hook)."""
+        job = Job(None, guid or str(uuid.uuid4()), event, action, None, repository_id, payload,
+                  redelivery, hook_id=hook.id)
+        self._queue(f"hook-{hook.id}", job)
+        return job
+
+    def _queue(self, key: int | str, job: Job) -> None:
+        queue = self._queues.get(key)
         if queue is None:
-            queue = self._queues[app.id] = asyncio.Queue()
+            queue = self._queues[key] = asyncio.Queue()
         self._pending += 1
         self._idle.clear()
         queue.put_nowait(job)
-        if app.id not in self._workers or self._workers[app.id].done():
-            self._workers[app.id] = asyncio.create_task(self._worker(app.id),
-                                                        name=f"webhooks-{app.id}")
-        return job
+        if key not in self._workers or self._workers[key].done():
+            self._workers[key] = asyncio.create_task(self._worker(key), name=f"webhooks-{key}")
 
-    async def _worker(self, app_id: int) -> None:
+    async def _worker(self, app_id: int | str) -> None:
         queue = self._queues[app_id]
         while True:
             job = await queue.get()
@@ -268,25 +290,34 @@ class WebhookDispatcher:
             self._client = httpx.AsyncClient(transport=self._transport, follow_redirects=False)
         return self._client
 
-    async def _attempt(self, job: Job) -> Delivery:
-        app = self.svc.apps.apps[job.app_id]
+    async def _attempt(self, job: Job) -> Delivery | None:
         cfg = self.svc.config
-        url = app.hook_url or ""
-        body, ctype = encode_body(job.payload, app.hook_content_type)
+        hook = None
+        if job.hook_id is not None:  # organization or repository webhook
+            hook = self.svc.repo_hooks.hooks.get(job.hook_id)
+            if hook is None:
+                return None  # deleted while queued
+            url, secret, content_type = hook.url, hook.secret, hook.content_type
+            hook_id, target_id, target_type = hook.id, hook.target_id, hook.scope
+        else:
+            app = self.svc.apps.apps[job.app_id]  # type: ignore[index]
+            url, secret, content_type = app.hook_url or "", app.hook_secret, app.hook_content_type
+            hook_id, target_id, target_type = app.hook_id, app.id, "integration"
+        body, ctype = encode_body(job.payload, content_type)
         headers = {
             "Accept": "*/*",
             "User-Agent": HOOKSHOT,
             "X-GitHub-Event": job.event,
             "X-GitHub-Delivery": job.guid,
-            "X-GitHub-Hook-ID": str(app.hook_id),
-            "X-GitHub-Hook-Installation-Target-ID": str(app.id),
-            "X-GitHub-Hook-Installation-Target-Type": "integration",
+            "X-GitHub-Hook-ID": str(hook_id),
+            "X-GitHub-Hook-Installation-Target-ID": str(target_id),
+            "X-GitHub-Hook-Installation-Target-Type": target_type,
             "X-GitHub-Enterprise-Host": cfg.enterprise.hostname,
             "X-GitHub-Enterprise-Version": cfg.version,
             "Content-Type": ctype,
         }
-        if app.hook_secret:
-            sha1, sha256 = sign(app.hook_secret, body)
+        if secret:
+            sha1, sha256 = sign(secret, body)
             headers["X-Hub-Signature"] = sha1
             headers["X-Hub-Signature-256"] = sha256
         started = time.monotonic()
@@ -307,8 +338,8 @@ class WebhookDispatcher:
         delivery = Delivery(
             id=self._next_id,
             guid=job.guid,
-            app_id=app.id,
-            hook_id=app.hook_id,
+            app_id=job.app_id,
+            hook_id=hook_id,
             event=job.event,
             action=job.action,
             installation_id=job.installation_id,
@@ -332,14 +363,16 @@ class WebhookDispatcher:
         path = entity_path("ghes", "deliveries", f"{delivery.id}-{job.event}")
         self.svc.sink.emit(
             "ghes.webhook.delivery",
-            {"id": delivery.id, "event": job.event, "action": job.action, "app_id": app.id,
-             "status": status, "status_code": code, "redelivery": job.redelivery,
-             "duration": duration},
+            {"id": delivery.id, "event": job.event, "action": job.action, "app_id": job.app_id,
+             "hook_id": hook_id, "target_type": target_type, "status": status,
+             "status_code": code, "redelivery": job.redelivery, "duration": duration},
             entity=path,
-            state={**delivery.full(), "app_id": app.id, "hook_id": app.hook_id,
-                   "error": error},
+            state={**delivery.full(), "app_id": job.app_id, "hook_id": hook_id,
+                   "target_type": target_type, "error": error},
             correlation=job.guid,
         )
+        if hook is not None:
+            self.svc.repo_hooks.note_response(hook, code, status)
         if job.pull is not None:
             self.svc.pulls.add_delivery(*job.pull, path)
         return delivery
@@ -350,6 +383,14 @@ class WebhookDispatcher:
         old = self.deliveries.get(delivery_id)
         if old is None:
             return None
+        if old.app_id is None:  # organization or repository webhook
+            hook = self.svc.repo_hooks.hooks.get(old.hook_id)
+            if hook is None or not hook.active:
+                return None
+            job = self.enqueue_hook(hook, old.event, old.action, old.payload, old.repository_id,
+                                    guid=old.guid, redelivery=True)
+            job.pull = old.pull
+            return job
         app = self.svc.apps.apps[old.app_id]
         job = self.enqueue(app, old.event, old.action, old.payload, old.installation_id,
                            old.repository_id, guid=old.guid, redelivery=True)
@@ -373,6 +414,24 @@ class WebhookDispatcher:
         }
         payload = {"zen": ZEN, "hook_id": app.hook_id, "hook": hook}
         return self.enqueue(app, "ping", None, payload, None, None)
+
+    def ping_hook(self, hook: Hook, sender: Identity) -> Job | None:
+        """The ``ping`` of an organization or repository webhook."""
+        if not hook.active or not hook.url:
+            return None
+        r = self.renderer()
+        payload: dict[str, Any] = {"zen": ZEN, "hook_id": hook.id,
+                                   "hook": self.svc.repo_hooks.render(r, hook)}
+        repo_id = hook.repo_id
+        repo = next((x for x in self.svc.store.all() if x.id == repo_id), None)
+        if repo is not None:
+            payload.update(self._common(r, repo, sender))
+        else:
+            org = self.svc.account(hook.owner)
+            if org is not None:
+                payload["organization"] = r.org_simple(org)
+            payload["sender"] = self._sender(r, sender)
+        return self.enqueue_hook(hook, "ping", None, payload, repo_id)
 
     def installation_event(self, app: AppState, inst: AppInstallation, action: str,
                            sender: Identity) -> Job | None:
@@ -445,6 +504,9 @@ class WebhookDispatcher:
         if repo is None:
             return None
         r = self.renderer()
+        builder = getattr(event, "webhook", None)  # events that build their own payload
+        if builder is not None:
+            return await builder(self, r, repo)
         if isinstance(event, CheckRunChanged):
             payload = {"action": event.action,
                        "check_run": self._check_run(r, repo, event.run, event.suite)}
@@ -589,7 +651,7 @@ class WebhookDispatcher:
         branches = [
             {"name": ref.name[len("refs/heads/"):],
              "commit": {"sha": ref.sha, "url": f"{r.u.repo_api(repo)}/commits/{ref.sha}"},
-             "protected": False}
+             "protected": self.svc.protection.for_ref(repo, ref.name) is not None}
             for ref in await git.refs("refs/heads/") if ref.sha == st.sha
         ]
         creator = self.svc.account(st.creator)

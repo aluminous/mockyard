@@ -420,6 +420,48 @@ class GhesAdmin:
         return self._call("POST", f"/__ghes/apps/{app_id}/installations/{installation_id}/event",
                           json={"action": action})["guid"]
 
+    def create_hook(self, owner: str, name: str | None = None, *, url: str,
+                    events: list[str] | tuple[str, ...] = ("push",), secret: str | None = None,
+                    content_type: str = "json", active: bool = True) -> dict[str, Any]:
+        """An organization webhook (``name`` None) or a repository webhook, created through
+        the admin API (no permission check); its ``ping`` is sent. Returns the hook entity
+        (``id``, ``scope``, ``target``, ``events``, ``config``)."""
+        body: dict[str, Any] = {"url": url, "events": list(events), "secret": secret,
+                                "content_type": content_type, "active": active}
+        body["repo" if name is not None else "org"] = (f"{owner}/{name}" if name is not None
+                                                       else owner)
+        return self._call("POST", "/__ghes/hooks", json=body)
+
+    # ------------------------------------------------------------------- protection
+
+    def protect_branch(self, owner: str, name: str, branch: str = "main", *,
+                       required_checks: list[str] | None = None, strict: bool = False,
+                       required_reviews: int | None = None, enforce_admins: bool = False,
+                       **settings: Any) -> dict[str, Any]:
+        """Classic branch protection in one line, through the admin API (no admin identity
+        needed): ``required_checks`` (contexts, any source), ``strict``, ``required_reviews``
+        (approving reviews; 0 still requires a pull request), ``enforce_admins``; any other
+        key of the ``PUT .../protection`` body as a keyword (``required_linear_history=True``,
+        ``restrictions={"users": [...], "teams": []}``, ``required_status_checks={...}``)."""
+        body: dict[str, Any] = {"enforce_admins": enforce_admins, **settings}
+        if required_checks is not None:
+            body["required_status_checks"] = {"strict": strict, "contexts": required_checks}
+        if required_reviews is not None:
+            body["required_pull_request_reviews"] = {
+                "required_approving_review_count": required_reviews}
+        return self._call("PUT", f"/__ghes/repos/{owner}/{name}/branches/{branch}/protection",
+                          json=body)
+
+    def unprotect_branch(self, owner: str, name: str, branch: str = "main") -> None:
+        self._call("DELETE", f"/__ghes/repos/{owner}/{name}/branches/{branch}/protection")
+
+    def review_pr(self, owner: str, name: str, number: int, event: str = "APPROVE", *,
+                  body: str | None = None) -> dict[str, Any]:
+        """Submit a review as this client's identity (``APPROVE``, ``REQUEST_CHANGES``,
+        ``COMMENT``)."""
+        return self.api("POST", f"/repos/{owner}/{name}/pulls/{number}/reviews",
+                        json={"event": event, "body": body})
+
     # ------------------------------------------------------------------ checks, statuses
 
     def check_runs(self, owner: str, name: str, ref: str, *, check_name: str | None = None,

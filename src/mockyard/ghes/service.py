@@ -42,7 +42,9 @@ from mockyard.ghes.gitexec import ZERO_SHA, GitBinary, kill_group
 from mockyard.ghes.hooks import RefUpdate, install_hooks
 from mockyard.ghes.identity import Authenticator, Identity
 from mockyard.ghes.plumbing import Change, GitRepo, Person, RefConflict, format_iso
+from mockyard.ghes.protection import ProtectionService
 from mockyard.ghes.pulls import PullService
+from mockyard.ghes.repohooks import RepoHookService
 from mockyard.ghes.repos import (
     Baseline,
     BundleError,
@@ -52,6 +54,7 @@ from mockyard.ghes.repos import (
     legacy_node_id,
     seed_from_bundle,
 )
+from mockyard.ghes.reviews import ReviewService
 from mockyard.ghes.webhooks import WebhookDispatcher
 from mockyard.runtime import EventSink, entity_path
 
@@ -152,10 +155,14 @@ class GhesService:
         self.pulls = PullService(self)
         self.webhooks = WebhookDispatcher(self)
         self.checks = ChecksService(self)
+        self.protection = ProtectionService(self)  # branch protection (mockyard.ghes.protection)
+        self.reviews = ReviewService(self)
+        self.repo_hooks = RepoHookService(self)  # organization and repository webhooks
         # Order matters: the dispatcher sees a Push before the PR tracker raises synchronize.
         self.events.subscribe(self.webhooks.handle)
         self.events.subscribe(self.pulls.on_push, ["push"])  # type: ignore[arg-type]
         self.events.subscribe(self.checks.on_push, ["push"])  # type: ignore[arg-type]
+        self.events.subscribe(self.reviews.on_pull, ["pull_request"])  # type: ignore[arg-type]
         self._install_accounts(self._build_accounts(self.config, seed_root))
 
     # ------------------------------------------------------------------------- accounts
@@ -370,6 +377,7 @@ class GhesService:
         self.apps.reset()
         self.pulls.reset()
         self.checks.reset()
+        self.reviews.reset()
         if self._baseline is None:
             self._baseline, self.seeded_shas = await self._build_baseline(
                 self.config, self.seed_root
@@ -388,6 +396,8 @@ class GhesService:
             meta.homepage = rc.homepage
             meta.topics = list(rc.topics)
             await self.store.restore(meta, baseline)
+        self.protection.reset(self.config)
+        self.repo_hooks.reset(self.config)
         if self._pristine_snapshots is None:
             await self.refresh_snapshots()
             self._pristine_snapshots = copy.deepcopy(self._cached_snapshots)
@@ -531,6 +541,9 @@ class GhesService:
             for r in refs
             if r.name.startswith("refs/tags/")
         }
+        protection = self.protection.summary(repo)  # only when a branch is protected
+        if protection:
+            state["protection"] = protection
         return state
 
     async def emit_repo(
@@ -617,6 +630,9 @@ class GhesService:
             await self.store.delete(repo)
         self.pulls.drop_repo(repo)
         self.checks.drop_repo(repo)
+        self.protection.drop_repo(repo)
+        self.reviews.drop_repo(repo)
+        self.repo_hooks.drop_repo(repo)
         self._cached_snapshots.pop(repo.id, None)
         self.sink.emit(
             "ghes.repo.deleted",
@@ -719,14 +735,18 @@ class GhesService:
         identity: Identity,
         request_id: str | None,
         force: bool = True,
+        enforce_protection: bool = True,
     ) -> RefUpdate:
-        """Create/move (``new``) or delete (``new`` None) one ref, as the REST API does."""
+        """Create/move (``new``) or delete (``new`` None) one ref, as the REST API does.
+        ``enforce_protection=False``: the emulator's own merges (not pushes)."""
         git = self.store.git(repo)
         async with self.admit() as gen, self.store.lock(repo):
             self._check_generation(gen)
             current = await git.ref_sha(ref)
             if expected_old is not None and current != expected_old:
                 raise ServiceError(409, "Reference update failed")
+            if enforce_protection:  # branch protection (mockyard.ghes.protection)
+                await self.protection.check_update(repo, ref, current, new, identity)
             if new is None:
                 if current is None:
                     raise ServiceError(422, "Reference does not exist")
@@ -780,6 +800,8 @@ class GhesService:
             tree = await git.build_tree(base_tree, changes)
             msg = message if message.endswith("\n") else message + "\n"
             sha = await git.commit_tree(tree, [parent] if parent else [], msg, author, committer)
+            # branch protection (mockyard.ghes.protection); the contents API answers 409
+            await self.protection.check_update(repo, ref, parent, sha, identity, status=409)
             try:
                 await git.update_ref(ref, sha, parent)
             except RefConflict as exc:

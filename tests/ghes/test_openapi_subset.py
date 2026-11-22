@@ -67,7 +67,9 @@ def test_registry_rejects_unknown_operation() -> None:
         Registry([Route("GET", "/repos/{owner}/{repo}", "repos/nope", handler)])
     reg = build_registry()
     assert reg.match("GET", "/repos/o/r/git/ref/heads/a/b").params["ref"] == "heads/a/b"
-    assert reg.match("GET", "/repos/o/r/branches/x/y/protection").route is None
+    rename = reg.match("POST", "/repos/o/r/branches/x/y/rename")
+    assert rename.route is None and rename.params["branch"] == "x/y"
+    assert reg.match("GET", "/repos/o/r/branches/x/y/protection").params["branch"] == "x/y"
 
 
 def _check(schema: dict, value: object) -> bool:
@@ -92,7 +94,7 @@ def test_validator_catches_a_bad_response() -> None:
     bad = httpx.Response(200, json={"installed_version": 3}, request=req)
     with pytest.raises(AssertionError, match="verifiable_password_authentication"):
         validate(bad, "meta/get")
-    assert SUBSET.stat().st_size < 400_000
+    assert SUBSET.stat().st_size < 600_000
 
 
 def test_webhook_validator_catches_a_bad_payload() -> None:

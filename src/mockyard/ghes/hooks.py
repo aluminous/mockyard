@@ -12,6 +12,11 @@ updates are processed, so ``git push`` returns only after the journal and domain
 
 A push that did not update any ref (everything up to date, or all updates rejected) runs no
 hook and produces no file.
+
+Branch protection: an ``update`` hook (per ref, before git applies it) runs the emulator's
+``protection.py`` (a copy of :mod:`mockyard.ghes.protection_hook`) with the Python interpreter
+of the emulator, but only when the bridge passed ``MOCKYARD_GHES_PROTECTION_FILE`` (the pusher
+meets at least one protected branch it does not bypass); otherwise it exits at once.
 """
 
 from __future__ import annotations
@@ -24,6 +29,7 @@ from pathlib import Path
 PUSH_FILE_ENV = "MOCKYARD_GHES_PUSH_FILE"
 REQUEST_ID_ENV = "MOCKYARD_GHES_REQUEST_ID"
 PUSHER_ENV = "MOCKYARD_GHES_PUSHER"
+PYTHON_ENV = "MOCKYARD_GHES_PYTHON"
 
 POST_RECEIVE = f"""#!/bin/sh
 # Installed by the Mockyard GHES emulator (core.hooksPath). Do not edit.
@@ -36,6 +42,21 @@ exit 0
 """
 
 
+UPDATE = f"""#!/bin/sh
+# Installed by the Mockyard GHES emulator (core.hooksPath). Do not edit.
+if [ -n "$MOCKYARD_GHES_PROTECTION_FILE" ]; then
+  exec "${PYTHON_ENV}" -I -S "$(dirname "$0")/protection.py" "$@"
+fi
+exit 0
+"""
+
+
+def _protection_script() -> str:
+    from mockyard.ghes import protection_hook
+
+    return Path(protection_hook.__file__).read_text()
+
+
 @dataclass(frozen=True)
 class RefUpdate:
     ref: str
@@ -46,12 +67,14 @@ class RefUpdate:
 def install_hooks(hooks_dir: Path) -> Path:
     """Write the hook scripts (idempotent). Blocking file I/O: call at start-up."""
     hooks_dir.mkdir(parents=True, exist_ok=True)
-    hook = hooks_dir / "post-receive"
-    if not hook.exists() or hook.read_text() != POST_RECEIVE:
-        tmp = hooks_dir / ".post-receive.tmp"
-        tmp.write_text(POST_RECEIVE)
-        tmp.chmod(tmp.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
-        os.replace(tmp, hook)
+    for name, content in (("post-receive", POST_RECEIVE), ("update", UPDATE),
+                          ("protection.py", _protection_script())):
+        hook = hooks_dir / name
+        if not hook.exists() or hook.read_text() != content:
+            tmp = hooks_dir / f".{name}.tmp"
+            tmp.write_text(content)
+            tmp.chmod(tmp.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+            os.replace(tmp, hook)
     return hooks_dir
 
 

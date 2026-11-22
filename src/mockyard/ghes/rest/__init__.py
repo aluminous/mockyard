@@ -2,10 +2,21 @@
 
 from __future__ import annotations
 
-from mockyard.ghes.rest import apps, checks, contents, gitdata, meta, pulls, repos
+from mockyard.ghes.rest import (
+    apps,
+    checks,
+    contents,
+    gitdata,
+    hooks,
+    meta,
+    protection,
+    pulls,
+    repos,
+    reviews,
+)
 from mockyard.ghes.rest.registry import Registry, Route
 
-MODULES = (meta, repos, contents, gitdata, pulls, apps, checks)
+MODULES = (meta, repos, contents, gitdata, pulls, apps, checks, protection, reviews, hooks)
 
 
 def all_routes() -> list[Route]:
