@@ -43,6 +43,7 @@ from mockyard.ghes.hooks import RefUpdate, install_hooks
 from mockyard.ghes.identity import Authenticator, Identity
 from mockyard.ghes.labels import LabelService
 from mockyard.ghes.plumbing import Change, GitRepo, Person, RefConflict, format_iso
+from mockyard.ghes.pullcommits import BranchUpdater
 from mockyard.ghes.pulls import PullService
 from mockyard.ghes.repos import (
     Baseline,
@@ -154,6 +155,7 @@ class GhesService:
         self.webhooks = WebhookDispatcher(self)
         self.checks = ChecksService(self)
         self.labels = LabelService(self)
+        self.branch_updates = BranchUpdater(self)
         # Order matters: the dispatcher sees a Push before the PR tracker raises synchronize.
         self.events.subscribe(self.webhooks.handle)
         self.events.subscribe(self.pulls.on_push, ["push"])  # type: ignore[arg-type]
@@ -373,6 +375,7 @@ class GhesService:
         self.pulls.reset()
         self.checks.reset()
         self.labels.reset()
+        self.branch_updates.reset()
         if self._baseline is None:
             self._baseline, self.seeded_shas = await self._build_baseline(
                 self.config, self.seed_root

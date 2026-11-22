@@ -674,6 +674,7 @@ answers `501` with a GitHub-shaped body naming its operationId, and is recorded 
 | [`checks/list-for-suite`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#list-check-runs-in-a-check-suite) | GET | `/repos/{owner}/{repo}/check-suites/{check_suite_id}/check-runs` |
 | [`checks/rerequest-suite`](https://docs.github.com/enterprise-server@3.16/rest/checks/suites#rerequest-a-check-suite) | POST | `/repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest` |
 | [`repos/list-commits`](https://docs.github.com/enterprise-server@3.16/rest/commits/commits#list-commits) | GET | `/repos/{owner}/{repo}/commits` |
+| [`repos/list-pull-requests-associated-with-commit`](https://docs.github.com/enterprise-server@3.16/rest/commits/commits#list-pull-requests-associated-with-a-commit) | GET | `/repos/{owner}/{repo}/commits/{commit_sha}/pulls` |
 | [`repos/get-commit`](https://docs.github.com/enterprise-server@3.16/rest/commits/commits#get-a-commit) | GET | `/repos/{owner}/{repo}/commits/{ref}` |
 | [`checks/list-for-ref`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#list-check-runs-for-a-git-reference) | GET | `/repos/{owner}/{repo}/commits/{ref}/check-runs` |
 | [`checks/list-suites-for-ref`](https://docs.github.com/enterprise-server@3.16/rest/checks/suites#list-check-suites-for-a-git-reference) | GET | `/repos/{owner}/{repo}/commits/{ref}/check-suites` |
@@ -721,6 +722,7 @@ answers `501` with a GitHub-shaped body naming its operationId, and is recorded 
 | [`pulls/list-files`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#list-pull-requests-files) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}/files` |
 | [`pulls/check-if-merged`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#check-if-a-pull-request-has-been-merged) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}/merge` |
 | [`pulls/merge`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#merge-a-pull-request) | PUT | `/repos/{owner}/{repo}/pulls/{pull_number}/merge` |
+| [`pulls/update-branch`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#update-a-pull-request-branch) | PUT | `/repos/{owner}/{repo}/pulls/{pull_number}/update-branch` |
 | [`repos/get-readme`](https://docs.github.com/enterprise-server@3.16/rest/repos/contents#get-a-repository-readme) | GET | `/repos/{owner}/{repo}/readme` |
 | [`repos/create-commit-status`](https://docs.github.com/enterprise-server@3.16/rest/commits/statuses#create-a-commit-status) | POST | `/repos/{owner}/{repo}/statuses/{sha}` |
 | [`repos/list-tags`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#list-repository-tags) | GET | `/repos/{owner}/{repo}/tags` |

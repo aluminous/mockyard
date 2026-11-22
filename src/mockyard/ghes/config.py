@@ -357,6 +357,8 @@ class Auth(_Model):
 class Pulls(_Model):
     mergeable_null_first: bool = False
     """Report ``mergeable: null`` on the first GET after a change (as while GitHub computes)."""
+    update_branch_delay: float = Field(default=0.0, ge=0)
+    """Seconds between ``update-branch``'s 202 and the merge into the head (0: before it)."""
 
 
 class Labels(_Model):
