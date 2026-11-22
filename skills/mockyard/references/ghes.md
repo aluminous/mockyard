@@ -40,6 +40,11 @@ organizations:
     description: The Acme organization
     members: [admin]           # null: every authenticated user sees private repos
     default_branch: main       # for repositories created through the API
+    admins: [admin]            # org owners: admins of every org repository (protection bypass,
+                               # org webhooks); default none
+    hooks:                     # organization webhooks (see "Organization and repository webhooks")
+      - {url: http://jenkins/generic-webhook-trigger/invoke?token=t, events: [push],
+         content_type: json, secret: s3cret, active: true, id: null, insecure_ssl: "0"}
 repositories:
   - owner: acme                # a user or organization login
     name: app
@@ -49,6 +54,13 @@ repositories:
     seed: repos/acme/app       # directory under config/ghes/: the initial commit
     seed_message: Initial commit
     branches: [develop]        # extra branches at the seed commit
+    admins: []                 # users with admin permission on this repository
+    protection:                # branch -> classic branch protection (the PUT .../protection body)
+      main:
+        required_status_checks: {strict: true, contexts: [ci]}   # or checks: [{context, app_id}]
+        required_pull_request_reviews: {required_approving_review_count: 1}
+        enforce_admins: false
+    hooks: []                  # repository webhooks, same keys as organization hooks
   - owner: acme
     name: service
     default_branch: main       # must be one of the bundle's branches
@@ -300,7 +312,7 @@ apps:
     webhook: {url: http://receiver/hook, secret: s3cret, content_type: json, active: true,
               insecure_ssl: "0"}  # content_type json | form
     events: [push, create, delete, pull_request, issue_comment]   # installation: on demand;
-    # any GitHub event name is accepted (pull_request_review, ...); those the emulator never
+    # any GitHub event name is accepted (pull_request_review_comment, ...); those the emulator never
     # sends are reported as "declared, never sent" (config status, `mockyard status`)
     permissions: {metadata: read, contents: write, pull_requests: write, issues: write}
     public_key: null             # PEM text or a path under config/ghes/ (auth.strict)
@@ -368,8 +380,9 @@ committer `GitHub Enterprise <noreply@<hostname>>`; the base moves by compare-an
 concurrent change answers 409); `sha` must match the head (409); not open or conflicting: 405
 `Pull Request is not mergeable`; `rebase`: 405 (not supported). The head branch is not deleted.
 Stats (`commits`, `additions`, `deletions`, `changed_files`) are frozen when the PR closes.
-Issue comments: list (per PR and per repository), create, get, update, delete; reviews and
-review comments answer the standard 501.
+Issue comments: list (per PR and per repository), create, get, update, delete; reviews: see
+"Reviews"; review comments answer the standard 501. Into a protected base branch the merge is
+refused with 405 and the rule's message ("Branch protection").
 
 ### Pull-request refs (`refs/pull/<n>/head`, `refs/pull/<n>/merge`)
 
@@ -463,10 +476,117 @@ case-insensitively; at most 1000 statuses per sha and context (422), as the desc
 the latest status per context: `failure` if any is error/failure, `pending` if there are none
 or one is pending, else `success` (the description's rules).
 
-Pull requests: `mergeable_state` is `unstable` when the PR is mergeable but a latest check run
-of its head has a failing conclusion (failure, timed_out, cancelled, action_required) or a
-latest status is error/failure (assumed; `blocked`, which needs branch protection and required
-checks, is never reported; branch protection stays 501).
+Pull requests: `mergeable_state` is `unstable` when the PR is mergeable, meets its branch
+protection, and a latest check run of its head has a failing conclusion (failure, timed_out,
+cancelled, action_required) or a latest status is error/failure (assumed); `blocked` and
+`behind` come from branch protection (next section).
+
+## Branch protection
+
+Classic branch protection, per **exact branch name**: `PUT /repos/{o}/{r}/branches/{branch}/protection`
+(the description's body: the four keys `required_status_checks`, `enforce_admins`,
+`required_pull_request_reviews`, `restrictions` are required and may be `null`), `GET`,
+`DELETE`, and the sub-resources `required_status_checks` (GET/PATCH/DELETE, `contexts`
+GET/POST/PUT/DELETE), `required_pull_request_reviews` (GET/PATCH/DELETE), `enforce_admins`
+(GET/POST/DELETE), `required_signatures` (GET/POST/DELETE), `restrictions` (GET/DELETE,
+`users` and `apps` GET/POST/PUT/DELETE). Wildcard rules (`release/*`) exist in GitHub only
+through GraphQL and the UI and are not emulated; rulesets (`/rulesets`, `/rules/branches/{b}`)
+answer 501 with "Rulesets are not emulated; classic branch protection is".
+
+Ways to set it: the REST API (a repository admin or a site admin; installations need
+`administration: write`), `repositories[].protection` in `ghes.yaml` (restored by every reset),
+or one line in a test: `yard.github.protect_branch("acme/app", required_checks=["ci"],
+required_reviews=1, strict=True)` (`GhesAdmin.protect_branch(owner, name, branch, ...)`, through
+`PUT /__ghes/repos/{o}/{r}/branches/{branch}/protection`, no admin identity needed; any other
+key of the PUT body as a keyword; `unprotect_branch`). `GET /branches/{b}` and the branch list
+report `protected`, and `protection.required_status_checks` with `enforcement_level`
+(`off`, `non_admins`, `everyone` when `enforce_admins`), which is how tools read the required
+checks without admin access.
+
+**Who bypasses.** Repository admins, unless `enforce_admins`. Admins are: the owner of a
+user-owned repository, the organization's `admins` (owners), the repository's `admins`, and an
+installation whose token holds `administration: write`. Site admins are not repository admins
+by that alone (they may manage protection, not bypass it). `bypass_pull_request_allowances`
+(users, app slugs) skips the review requirement only.
+
+**Merging** (`PUT /pulls/{n}/merge`), after the 409 head check and the conflict check, answers
+405 with the first unmet rule, in this order:
+
+| Rule | Message |
+|---|---|
+| `lock_branch` | `Cannot change this locked branch` |
+| `restrictions` (actor not listed) | `You're not authorized to push to this branch. Visit ... for more information.` |
+| `required_linear_history` and `merge_method: merge` | `Merge commits are not allowed on this protected branch.` |
+| a latest `CHANGES_REQUESTED` review | `Changes have been requested.` |
+| too few approvals | `At least 1 approving review is required by reviewers with write access.` (`At least 2 approving reviews are ...`) |
+| a required check missing / pending / failing / from another App | `Required status check "ci" is expected.` / `... is in progress.` / `... is failing.` / `... was not set by the expected GitHub App.`; several missing: `2 of 3 required status checks are expected.` |
+| `strict` and the head is behind the base | `Head branch is not up to date with the base branch.` |
+
+A required context is met by the latest check run(s) of that name (latest per App and name)
+and by the latest commit status of that context (case-insensitive); when both exist both must
+pass; `success`, `neutral` and `skipped` pass. With `app_id` only that App's runs, and statuses
+created by that App's bot, count. `mergeable_state` is `blocked` (lock, reviews, required
+checks), else `behind` (strict, out of date), else `unstable`/`clean`; it does not depend on
+who reads the PR.
+
+**Pushes** to a protected branch are refused per ref for a pusher who does not bypass: through
+git (an `update` hook; `remote: error: GH006: Protected branch update failed for
+refs/heads/main.` then the reason, the ref `[remote rejected] (hook declined)`, other refs of
+the push go through), the git refs API (422) and the contents API (409, message `Protected
+branch update failed for refs/heads/main. <reason>`). Reasons: lock, restrictions, deletion
+without `allow_deletions` (`Cannot delete this protected branch`; git itself refuses deleting
+the default branch first), a non-fast-forward without `allow_force_pushes` (`Cannot force-push
+to this protected branch`), `required_pull_request_reviews` set (`Changes must be made through a
+pull request.`), required checks of the pushed commit not green (the texts above; a commit
+whose required checks are green may be pushed), merge commits under `required_linear_history`
+(`This branch must not contain merge commits.`). The merges the emulator performs for the merge
+endpoint are not pushes. Every text and its basis is in `MESSAGES`
+(`mockyard.ghes.protection`) and docs/FIDELITY.md.
+
+Stored and returned, not enforced: `required_conversation_resolution` (no review threads),
+`require_code_owner_reviews`, `require_last_push_approval`, `required_signatures`,
+`block_creations`, `allow_fork_syncing`, `dismissal_restrictions`. Teams are refused (422: the
+emulator has none).
+
+The repository entity gets `protection` (branch -> the settings that differ from the defaults)
+when a branch is protected; changes emit `ghes.branch_protection.updated` / `.deleted`.
+
+## Reviews
+
+`GET/POST /pulls/{n}/reviews`, `GET/PUT/DELETE .../reviews/{id}` (PUT edits the body, DELETE
+removes a pending review), `POST .../reviews/{id}/events` (submit), `PUT
+.../reviews/{id}/dismissals`. `event` `APPROVE`, `REQUEST_CHANGES` (body required), `COMMENT`
+(body required), or none (a pending review, listed for its author only, one per user). The PR
+author can neither approve nor request changes (422 `Can not approve your own pull request`).
+Review comments (`comments`, `/pulls/{n}/comments`) are not emulated. For protection, per user
+the latest APPROVED / CHANGES_REQUESTED / DISMISSED review decides; reviews by Apps do not
+count. `dismiss_stale_reviews` dismisses approvals when the head moves. Webhook
+`pull_request_review` `submitted` and `dismissed`; the PR state file gets `reviews` and timeline
+entries `reviewed`, `review_pending`, `review_dismissed`. `yard.github.review_pr(repo, n,
+"APPROVE", token=...)`.
+
+## Organization and repository webhooks
+
+`/orgs/{org}/hooks` and `/repos/{o}/{r}/hooks`: list, create, get, update, delete, `config`
+GET/PATCH, `pings`, `deliveries` (list with `cursor`, get) and `deliveries/{id}/attempts`
+(redeliver, 202). Org hooks need an org owner (`admins`) or a site admin, repository hooks a
+repository admin or a site admin; installations `organization_hooks` / `repository_hooks`;
+others get 404. Declared hooks (`organizations[].hooks`, `repositories[].hooks`) come back on
+every reset; API-created ones go. Ids: declared `id`, else 1, 2, ... (the next free one).
+`yard.github.create_hook("acme", url=..., events=["push"])` (or `"acme/app"`) creates one
+through `POST /__ghes/hooks` without a permission check.
+
+Delivery uses the App machinery (queue per hook, one attempt, `webhook_timeout`, delivery
+entities, redelivery with the same GUID): `X-GitHub-Hook-ID` is the hook id,
+`X-GitHub-Hook-Installation-Target-Type` `organization` or `repository` with the org or
+repository id as target id, `X-Hub-Signature-256` (and `X-Hub-Signature`) with the hook's
+secret, `content_type` `json` or `form` (default `form`, as the description says),
+`insecure_ssl` stored only. Payloads are the App payloads without `installation`. `events`
+selects (`*`: all; default `["push"]`); `check_run` reaches hooks only as `created` and
+`completed`, `check_suite` only as `completed`; `active: false` sends nothing. A `ping` goes
+out when a hook is created through the API (and on `POST .../pings`). The hook's
+`last_response` reflects the latest attempt. Entities: `ghes/hooks/<id>` (secret masked);
+deliveries carry `hook_id` and `target_type`; `GET /__ghes/deliveries?hook_id=` filters.
 
 Admin and client: `POST /__ghes/repos/{owner}/{repo}/check-runs/{id}/requested-action`
 (`{"identifier": ..., "sender": login}`) simulates the UI button. `GhesAdmin.check_runs`,
@@ -487,6 +607,10 @@ preferences.
 | `check_suite` | `requested`, `rerequested`, `completed` | a branch push (per App with the `checks` permission and auto-trigger on); re-request; all of the suite's latest runs completed. Only to the suite's App |
 | `check_run` | `created`, `completed`, `rerequested`, `requested_action` (with `requested_action.identifier`) | run created (a run created already completed also sends `completed`); run completed; re-request; a user clicking an action button (simulated: `POST /__ghes/repos/{o}/{r}/check-runs/{id}/requested-action`). Only to the run's App |
 | `status` | | a commit status is created (to every installed App subscribed to `status`) |
+| `pull_request_review` | `submitted`, `dismissed` | a review is submitted (created with an event, or a pending one submitted); dismissed (API or `dismiss_stale_reviews`) |
+
+Organization and repository webhooks get the same events (see "Organization and repository
+webhooks" for their selection and headers).
 
 A delivery goes to every App whose installation covers the repository, which subscribes to the
 event and has an active webhook URL. Payloads carry `repository`, `organization` (org-owned
@@ -518,7 +642,10 @@ Admin: `GET /__ghes/deliveries?event=&action=&app_id=&status=success|failure&aft
 (`{"action": "created"|"deleted"}`), `POST /__ghes/apps/{id}/installations/{iid}/token` (mint
 without a JWT, for strict mode). `GhesAdmin` wraps them (`wait_for_delivery`, `redeliver`,
 `ping`, `installation_event`, `drain_webhooks`) plus `open_pr`, `merge_pr`, `close_pr`,
-`comment`, `installation_token`, `set_app_webhook` and `as_app`.
+`comment`, `installation_token`, `set_app_webhook`, `as_app`, `create_hook`, `protect_branch`,
+`unprotect_branch` and `review_pr`. `GET /__ghes/deliveries` also takes `hook_id=`;
+`POST /__ghes/hooks` and `PUT|DELETE /__ghes/repos/{o}/{r}/branches/{b}/protection`,
+`GET /__ghes/repos/{o}/{r}/protection` are the admin side of hooks and protection.
 
 ## Push detection
 
@@ -570,6 +697,8 @@ Journal events (source `ghes`):
 | `ghes.issue_comment.created` / `.edited` / `.deleted` | `ghes/repos/<owner>/<repo>/comments/<id>` | number, id, actor |
 | `ghes.webhook.delivery` (correlation: delivery GUID) | `ghes/deliveries/<n>-<event>` (immutable) | id, event, action, app_id, status, status_code, redelivery, duration |
 | `ghes.app.token_created`, `ghes.app.token_revoked` | | installation, expiry, narrowing (token redacted) |
+| `ghes.branch_protection.updated` / `.deleted` | `ghes/repos/<owner>/<repo>` (its `protection`) | branch, actor |
+| `ghes.hook.configured` / `.created` / `.updated` / `.deleted` | `ghes/hooks/<id>` | id, scope, owner, actor |
 | `ghes.raw.request`, `ghes.reset`, `ghes.config.baseline` | | |
 
 The repository entity holds the metadata, `refs` (name -> sha), `branches` (name -> sha and the
@@ -600,6 +729,9 @@ head commit's subject) and `tags` (name -> object sha and peeled commit).
   actions); `ghes/repos/<owner>/<repo>/check-suites/<id>.yaml`: one suite with its runs;
   `ghes/repos/<owner>/<repo>/statuses/<sha>.yaml`: the combined status of a commit.
 * `ghes/repos/<owner>/<repo>/comments/<id>.yaml`: one issue comment (removed when deleted).
+* `ghes/hooks/<id>.yaml`: one organization or repository webhook (`scope`, `target`, `active`,
+  `events`, `config` with the secret masked); the PR file has `reviews` once a review exists,
+  the repository file `protection` once a branch is protected.
 * `ghes/deliveries/<n>-<event>.yaml`: one delivery attempt, never rewritten.
 * `ghes/unimplemented/<n>.yaml`, `config-status/ghes.yaml`.
 
@@ -654,6 +786,17 @@ answers `501` with a GitHub-shaped body naming its operationId, and is recorded 
 | [`apps/revoke-installation-access-token`](https://docs.github.com/enterprise-server@3.16/rest/apps/installations#revoke-an-installation-access-token) | DELETE | `/installation/token` |
 | [`meta/get`](https://docs.github.com/enterprise-server@3.16/rest/meta/meta#get-apiname-meta-information) | GET | `/meta` |
 | [`orgs/get`](https://docs.github.com/enterprise-server@3.16/rest/orgs/orgs#get-an-organization) | GET | `/orgs/{org}` |
+| [`orgs/list-webhooks`](https://docs.github.com/enterprise-server@3.16/rest/orgs/webhooks#list-organization-webhooks) | GET | `/orgs/{org}/hooks` |
+| [`orgs/create-webhook`](https://docs.github.com/enterprise-server@3.16/rest/orgs/webhooks#create-an-organization-webhook) | POST | `/orgs/{org}/hooks` |
+| [`orgs/delete-webhook`](https://docs.github.com/enterprise-server@3.16/rest/orgs/webhooks#delete-an-organization-webhook) | DELETE | `/orgs/{org}/hooks/{hook_id}` |
+| [`orgs/get-webhook`](https://docs.github.com/enterprise-server@3.16/rest/orgs/webhooks#get-an-organization-webhook) | GET | `/orgs/{org}/hooks/{hook_id}` |
+| [`orgs/update-webhook`](https://docs.github.com/enterprise-server@3.16/rest/orgs/webhooks#update-an-organization-webhook) | PATCH | `/orgs/{org}/hooks/{hook_id}` |
+| [`orgs/get-webhook-config-for-org`](https://docs.github.com/enterprise-server@3.16/rest/orgs/webhooks#get-a-webhook-configuration-for-an-organization) | GET | `/orgs/{org}/hooks/{hook_id}/config` |
+| [`orgs/update-webhook-config-for-org`](https://docs.github.com/enterprise-server@3.16/rest/orgs/webhooks#update-a-webhook-configuration-for-an-organization) | PATCH | `/orgs/{org}/hooks/{hook_id}/config` |
+| [`orgs/list-webhook-deliveries`](https://docs.github.com/enterprise-server@3.16/rest/orgs/webhooks#list-deliveries-for-an-organization-webhook) | GET | `/orgs/{org}/hooks/{hook_id}/deliveries` |
+| [`orgs/get-webhook-delivery`](https://docs.github.com/enterprise-server@3.16/rest/orgs/webhooks#get-a-webhook-delivery-for-an-organization-webhook) | GET | `/orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}` |
+| [`orgs/redeliver-webhook-delivery`](https://docs.github.com/enterprise-server@3.16/rest/orgs/webhooks#redeliver-a-delivery-for-an-organization-webhook) | POST | `/orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts` |
+| [`orgs/ping-webhook`](https://docs.github.com/enterprise-server@3.16/rest/orgs/webhooks#ping-an-organization-webhook) | POST | `/orgs/{org}/hooks/{hook_id}/pings` |
 | [`apps/get-org-installation`](https://docs.github.com/enterprise-server@3.16/rest/apps/apps#get-an-organization-installation-for-the-authenticated-app) | GET | `/orgs/{org}/installation` |
 | [`repos/list-for-org`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#list-organization-repositories) | GET | `/orgs/{org}/repos` |
 | [`repos/create-in-org`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#create-an-organization-repository) | POST | `/orgs/{org}/repos` |
@@ -663,6 +806,35 @@ answers `501` with a GitHub-shaped body naming its operationId, and is recorded 
 | [`repos/update`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#update-a-repository) | PATCH | `/repos/{owner}/{repo}` |
 | [`repos/list-branches`](https://docs.github.com/enterprise-server@3.16/rest/branches/branches#list-branches) | GET | `/repos/{owner}/{repo}/branches` |
 | [`repos/get-branch`](https://docs.github.com/enterprise-server@3.16/rest/branches/branches#get-a-branch) | GET | `/repos/{owner}/{repo}/branches/{branch}` |
+| [`repos/delete-branch-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#delete-branch-protection) | DELETE | `/repos/{owner}/{repo}/branches/{branch}/protection` |
+| [`repos/get-branch-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-branch-protection) | GET | `/repos/{owner}/{repo}/branches/{branch}/protection` |
+| [`repos/update-branch-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#update-branch-protection) | PUT | `/repos/{owner}/{repo}/branches/{branch}/protection` |
+| [`repos/delete-admin-branch-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#delete-admin-branch-protection) | DELETE | `/repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins` |
+| [`repos/get-admin-branch-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-admin-branch-protection) | GET | `/repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins` |
+| [`repos/set-admin-branch-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#set-admin-branch-protection) | POST | `/repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins` |
+| [`repos/delete-pull-request-review-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#delete-pull-request-review-protection) | DELETE | `/repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews` |
+| [`repos/get-pull-request-review-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-pull-request-review-protection) | GET | `/repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews` |
+| [`repos/update-pull-request-review-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#update-pull-request-review-protection) | PATCH | `/repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews` |
+| [`repos/delete-commit-signature-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#delete-commit-signature-protection) | DELETE | `/repos/{owner}/{repo}/branches/{branch}/protection/required_signatures` |
+| [`repos/get-commit-signature-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-commit-signature-protection) | GET | `/repos/{owner}/{repo}/branches/{branch}/protection/required_signatures` |
+| [`repos/create-commit-signature-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#create-commit-signature-protection) | POST | `/repos/{owner}/{repo}/branches/{branch}/protection/required_signatures` |
+| [`repos/remove-status-check-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#remove-status-check-protection) | DELETE | `/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks` |
+| [`repos/get-status-checks-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-status-checks-protection) | GET | `/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks` |
+| [`repos/update-status-check-protection`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#update-status-check-protection) | PATCH | `/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks` |
+| [`repos/remove-status-check-contexts`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#remove-status-check-contexts) | DELETE | `/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts` |
+| [`repos/get-all-status-check-contexts`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-all-status-check-contexts) | GET | `/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts` |
+| [`repos/add-status-check-contexts`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#add-status-check-contexts) | POST | `/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts` |
+| [`repos/set-status-check-contexts`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#set-status-check-contexts) | PUT | `/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts` |
+| [`repos/delete-access-restrictions`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#delete-access-restrictions) | DELETE | `/repos/{owner}/{repo}/branches/{branch}/protection/restrictions` |
+| [`repos/get-access-restrictions`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-access-restrictions) | GET | `/repos/{owner}/{repo}/branches/{branch}/protection/restrictions` |
+| [`repos/remove-app-access-restrictions`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#remove-app-access-restrictions) | DELETE | `/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps` |
+| [`repos/get-apps-with-access-to-protected-branch`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-apps-with-access-to-the-protected-branch) | GET | `/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps` |
+| [`repos/add-app-access-restrictions`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#add-app-access-restrictions) | POST | `/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps` |
+| [`repos/set-app-access-restrictions`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#set-app-access-restrictions) | PUT | `/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps` |
+| [`repos/remove-user-access-restrictions`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#remove-user-access-restrictions) | DELETE | `/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users` |
+| [`repos/get-users-with-access-to-protected-branch`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-users-with-access-to-the-protected-branch) | GET | `/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users` |
+| [`repos/add-user-access-restrictions`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#add-user-access-restrictions) | POST | `/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users` |
+| [`repos/set-user-access-restrictions`](https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#set-user-access-restrictions) | PUT | `/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users` |
 | [`checks/create`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#create-a-check-run) | POST | `/repos/{owner}/{repo}/check-runs` |
 | [`checks/get`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#get-a-check-run) | GET | `/repos/{owner}/{repo}/check-runs/{check_run_id}` |
 | [`checks/update`](https://docs.github.com/enterprise-server@3.16/rest/checks/runs#update-a-check-run) | PATCH | `/repos/{owner}/{repo}/check-runs/{check_run_id}` |
@@ -695,6 +867,17 @@ answers `501` with a GitHub-shaped body naming its operationId, and is recorded 
 | [`git/get-tag`](https://docs.github.com/enterprise-server@3.16/rest/git/tags#get-a-tag) | GET | `/repos/{owner}/{repo}/git/tags/{tag_sha}` |
 | [`git/create-tree`](https://docs.github.com/enterprise-server@3.16/rest/git/trees#create-a-tree) | POST | `/repos/{owner}/{repo}/git/trees` |
 | [`git/get-tree`](https://docs.github.com/enterprise-server@3.16/rest/git/trees#get-a-tree) | GET | `/repos/{owner}/{repo}/git/trees/{tree_sha}` |
+| [`repos/list-webhooks`](https://docs.github.com/enterprise-server@3.16/rest/repos/webhooks#list-repository-webhooks) | GET | `/repos/{owner}/{repo}/hooks` |
+| [`repos/create-webhook`](https://docs.github.com/enterprise-server@3.16/rest/repos/webhooks#create-a-repository-webhook) | POST | `/repos/{owner}/{repo}/hooks` |
+| [`repos/delete-webhook`](https://docs.github.com/enterprise-server@3.16/rest/repos/webhooks#delete-a-repository-webhook) | DELETE | `/repos/{owner}/{repo}/hooks/{hook_id}` |
+| [`repos/get-webhook`](https://docs.github.com/enterprise-server@3.16/rest/repos/webhooks#get-a-repository-webhook) | GET | `/repos/{owner}/{repo}/hooks/{hook_id}` |
+| [`repos/update-webhook`](https://docs.github.com/enterprise-server@3.16/rest/repos/webhooks#update-a-repository-webhook) | PATCH | `/repos/{owner}/{repo}/hooks/{hook_id}` |
+| [`repos/get-webhook-config-for-repo`](https://docs.github.com/enterprise-server@3.16/rest/repos/webhooks#get-a-webhook-configuration-for-a-repository) | GET | `/repos/{owner}/{repo}/hooks/{hook_id}/config` |
+| [`repos/update-webhook-config-for-repo`](https://docs.github.com/enterprise-server@3.16/rest/repos/webhooks#update-a-webhook-configuration-for-a-repository) | PATCH | `/repos/{owner}/{repo}/hooks/{hook_id}/config` |
+| [`repos/list-webhook-deliveries`](https://docs.github.com/enterprise-server@3.16/rest/repos/webhooks#list-deliveries-for-a-repository-webhook) | GET | `/repos/{owner}/{repo}/hooks/{hook_id}/deliveries` |
+| [`repos/get-webhook-delivery`](https://docs.github.com/enterprise-server@3.16/rest/repos/webhooks#get-a-delivery-for-a-repository-webhook) | GET | `/repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}` |
+| [`repos/redeliver-webhook-delivery`](https://docs.github.com/enterprise-server@3.16/rest/repos/webhooks#redeliver-a-delivery-for-a-repository-webhook) | POST | `/repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}/attempts` |
+| [`repos/ping-webhook`](https://docs.github.com/enterprise-server@3.16/rest/repos/webhooks#ping-a-repository-webhook) | POST | `/repos/{owner}/{repo}/hooks/{hook_id}/pings` |
 | [`apps/get-repo-installation`](https://docs.github.com/enterprise-server@3.16/rest/apps/apps#get-a-repository-installation-for-the-authenticated-app) | GET | `/repos/{owner}/{repo}/installation` |
 | [`issues/list-comments-for-repo`](https://docs.github.com/enterprise-server@3.16/rest/issues/comments#list-issue-comments-for-a-repository) | GET | `/repos/{owner}/{repo}/issues/comments` |
 | [`issues/delete-comment`](https://docs.github.com/enterprise-server@3.16/rest/issues/comments#delete-an-issue-comment) | DELETE | `/repos/{owner}/{repo}/issues/comments/{comment_id}` |
@@ -711,6 +894,13 @@ answers `501` with a GitHub-shaped body naming its operationId, and is recorded 
 | [`pulls/list-files`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#list-pull-requests-files) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}/files` |
 | [`pulls/check-if-merged`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#check-if-a-pull-request-has-been-merged) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}/merge` |
 | [`pulls/merge`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#merge-a-pull-request) | PUT | `/repos/{owner}/{repo}/pulls/{pull_number}/merge` |
+| [`pulls/list-reviews`](https://docs.github.com/enterprise-server@3.16/rest/pulls/reviews#list-reviews-for-a-pull-request) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}/reviews` |
+| [`pulls/create-review`](https://docs.github.com/enterprise-server@3.16/rest/pulls/reviews#create-a-review-for-a-pull-request) | POST | `/repos/{owner}/{repo}/pulls/{pull_number}/reviews` |
+| [`pulls/delete-pending-review`](https://docs.github.com/enterprise-server@3.16/rest/pulls/reviews#delete-a-pending-review-for-a-pull-request) | DELETE | `/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}` |
+| [`pulls/get-review`](https://docs.github.com/enterprise-server@3.16/rest/pulls/reviews#get-a-review-for-a-pull-request) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}` |
+| [`pulls/update-review`](https://docs.github.com/enterprise-server@3.16/rest/pulls/reviews#update-a-review-for-a-pull-request) | PUT | `/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}` |
+| [`pulls/dismiss-review`](https://docs.github.com/enterprise-server@3.16/rest/pulls/reviews#dismiss-a-review-for-a-pull-request) | PUT | `/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/dismissals` |
+| [`pulls/submit-review`](https://docs.github.com/enterprise-server@3.16/rest/pulls/reviews#submit-a-review-for-a-pull-request) | POST | `/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/events` |
 | [`repos/get-readme`](https://docs.github.com/enterprise-server@3.16/rest/repos/contents#get-a-repository-readme) | GET | `/repos/{owner}/{repo}/readme` |
 | [`repos/create-commit-status`](https://docs.github.com/enterprise-server@3.16/rest/commits/statuses#create-a-commit-status) | POST | `/repos/{owner}/{repo}/statuses/{sha}` |
 | [`repos/list-tags`](https://docs.github.com/enterprise-server@3.16/rest/repos/repos#list-repository-tags) | GET | `/repos/{owner}/{repo}/tags` |
@@ -774,13 +964,22 @@ attempted here.
 
 ## Known gaps
 
-* Not implemented: plain issues, PR reviews and review comments, requested reviewers,
+* Not implemented: plain issues, review comments, requested reviewers,
   labels/assignees/milestones, draft conversion, rebase merges, forks and cross-repository PRs,
-  repository/organization webhooks (`repos/create-webhook` and friends), installation
-  suspension, user-to-server tokens, app manifests, GraphQL, SSH git, LFS, archives,
-  releases, branch protection and required checks (`protected: false`; never
-  `mergeable_state: blocked`), check run `deployment`, GitHub Actions statuses (`waiting`,
-  `pending`, `requested`), the 1000-runs-per-name pruning, collaborators/teams.
+  installation suspension, user-to-server tokens, app manifests, GraphQL, SSH git, LFS,
+  archives, releases, rulesets and rule suites (501 naming classic protection), wildcard
+  branch-protection rules (GraphQL/UI only in GitHub), tag protection, check run `deployment`,
+  GitHub Actions statuses (`waiting`, `pending`, `requested`), the 1000-runs-per-name pruning,
+  collaborators/teams, `POST /repos/{o}/{r}/hooks/{id}/tests`, global (`/admin/hooks`) hooks.
+* Branch protection: stored but not enforced: `required_conversation_resolution`,
+  `require_code_owner_reviews`, `require_last_push_approval`, `required_signatures`,
+  `block_creations`, `allow_fork_syncing`, `dismissal_restrictions` (anyone with write access
+  may dismiss); `app_id: null` means "any source" (GitHub binds to the App that recently
+  provided the check); required checks on the test merge commit and the seven-day window are
+  not modelled; a refused git push shows `(hook declined)` where GitHub shows `(protected branch
+  hook declined)`; most refusal texts are assumed (`MESSAGES` in `mockyard.ghes.protection`).
+  Apps' approving reviews do not count. The REST statuses for refused ref writes (422 refs API,
+  409 contents API) are assumed.
 * Pull-request refs: fork (cross-repository) PRs are out of scope (`head` naming another owner
   answers 422), so there are no pull refs for fork heads; the design keeps the refs in the
   base repository, where they would go. The test merge is computed on PR reads and fetches,
@@ -793,8 +992,10 @@ attempted here.
 * Webhooks: no `X-Hub-Signature` when no secret is set (as the description shows only
   `X-Hub-Signature-256` among the header parameters, sending SHA-1 at all is assumed);
   `insecure_ssl` is stored, not used (no TLS); events other than the table above are not
-  raised (`repository`, `pull_request_review`, `check_suite` for manually created suites, ...); `commits` in push payloads is not
-  capped at 20.
+  raised (`repository`, `pull_request_review_comment`, `check_suite` for manually created
+  suites, ...); `commits` in push payloads is not capped at 20. Organization and repository
+  hooks: no `username`/`password` config, `last_response` status words other than `unused`
+  assumed.
 * Installation tokens use the classic 40-character `ghs_` form; the description mentions a
   newer `ghs_APPID_JWT` format rolling out from April 2026, not emulated.
 * Contents: `application/vnd.github.html+json` is answered as plain JSON (no markup

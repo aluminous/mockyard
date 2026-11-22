@@ -232,6 +232,25 @@ def test_webhook_from_ghes_builds_through_generic_webhook_trigger(yard: Yard) ->
     assert deliveries and all(e.data.get("status_code") == 200 for e in deliveries), deliveries
 
 
+def test_org_webhook_push_builds_through_generic_webhook_trigger(yard: Yard) -> None:
+    """An organization webhook (no App: how a Jenkins without GitHub plugins is triggered)
+    posts the push to Generic Webhook Trigger, which builds the job with its token."""
+    gh, jk = yard.github, yard.jenkins
+    gh.set_app_webhook(101, None)  # only the org hook calls Jenkins (reset restores the App's)
+    before = jk.latest_build_number("project/on-push") or 0
+    hook = gh.create_hook("acme", url="http://jenkins.acme.test/generic-webhook-trigger/"
+                          "invoke?token=project-push", events=["push"], secret="org-hook-secret")
+    gh.create_repo("acme/app", {"README.md": "app\n"})
+    gh.commit("acme/app", {"CHANGE.md": "x\n"}, branch="main", message="A push")
+    build = jk.wait_for_build("project/on-push", after=before, timeout=180)
+    assert "PUSHED acme/app refs/heads/main" in build.console
+    pushes = [d for d in gh.deliveries(event="push") if d.get("hook_id") == hook["id"]]
+    assert pushes and all(d["status_code"] == 200 for d in pushes), pushes
+    headers = pushes[-1]["request"]["headers"]
+    assert headers["X-GitHub-Hook-Installation-Target-Type"] == "organization"
+    assert "installation" not in pushes[-1]["request"]["payload"]
+
+
 def test_multibranch_git_branch_source(yard: Yard) -> None:
     gh, jk = yard.github, yard.jenkins
     jenkinsfile = ("pipeline { agent any; stages { stage('Hello') { steps { "
