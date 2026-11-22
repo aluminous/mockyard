@@ -200,15 +200,38 @@ def wait_release(y: Yard, sha: str, *, final: Sequence[str] = ("rolled_out", "fa
                                  description=f"the stand-in release of {sha[:12]} to finish",
                                  timeout=timeout, interval=1.0))
     except Exception as exc:  # say whether the webhook got there (a timeout with value None)
-        try:
-            sent = [{k: d.get(k) for k in ("id", "event", "action", "status", "status_code",
-                                           "duration", "delivered_at")}
-                    for d in y.github.deliveries()][-6:]
-            got = y.app.json("GET", "/deliveries")["deliveries"][-6:]
+        sent: list[Any]
+        got: list[Any]
+        try:  # the emulator's attempts for the App (one each, no retry), newest last
+            sent = [{k: d.get(k) for k in ("id", "guid", "event", "action", "status",
+                                           "status_code", "error", "duration", "delivered_at",
+                                           "url")}
+                    for d in y.github.deliveries(app_id=APP_ID)][-6:]
         except Exception as probe:  # noqa: BLE001 - the original failure matters more
-            sent, got = [f"unavailable: {probe}"], []
+            sent = [f"unavailable: {probe}"]
+        try:  # what the stand-in received (GUID -> record)
+            got = list(y.app.json("GET", "/github/deliveries")["deliveries"])[-6:]
+        except Exception as probe:  # noqa: BLE001
+            got = [f"unavailable: {probe}"]
         raise AssertionError(f"{exc}\nGHES deliveries: {sent}\nstand-in deliveries: {got}"
                              ) from exc
+
+
+def wait_webhook_path(y: Yard, timeout: float = 60) -> dict[str, Any]:
+    """Until a GHES ping to the App reaches the stand-in (200), after the stand-in was
+    redeployed. ``yard.app`` reaches the new pod through a port-forward straight to it; GHES
+    posts to the Service, which kube-proxy programs a moment later (on a loaded VM, seconds).
+    Until then every delivery fails at once with no retry (as on real GHES), so a merge
+    webhook sent in that window is lost."""
+    def ping() -> dict[str, Any] | None:
+        guid = y.github.ping(APP_ID)
+        y.github.drain_webhooks(15)
+        return next((d for d in y.github.deliveries(event="ping", app_id=APP_ID)
+                     if d["guid"] == guid), None)
+
+    return dict(y.wait_until(ping, lambda d: d is not None and d["status_code"] == 200,
+                             description="a GHES ping reaching the stand-in through its Service",
+                             timeout=timeout, interval=1.0))
 
 
 @dataclass(frozen=True)
@@ -581,6 +604,7 @@ def test_unexpected_kube_context_name_fails_clearly(stack: Stack) -> None:
                               lambda h: not h["ok"], timeout=60, interval=1.0,
                               description="the stand-in reporting the context problem")
         assert health["kube_contexts"]["prod-b"].endswith(expected), health
+        wait_webhook_path(y)
         m = merge_pr(y, {"README.md": "ctx\n"}, branch="ctx", title="Context")
         release = wait_release(y, m.sha, timeout=180)
         assert release["state"] == "failed" and expected in release["reason"], release
@@ -593,6 +617,7 @@ def test_unexpected_kube_context_name_fails_clearly(stack: Stack) -> None:
         y.app.wait_healthy(timeout=60)
         y.wait_until(lambda: y.app.json("GET", "/healthz"), lambda h: h["ok"], timeout=60,
                      interval=1.0, description="the stand-in healthy again")
+        wait_webhook_path(y)  # the next test's merge must not race the Service either
     y.reset()
 
 
