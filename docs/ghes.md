@@ -703,6 +703,16 @@ answers `501` with a GitHub-shaped body naming its operationId, and is recorded 
 | [`issues/get`](https://docs.github.com/enterprise-server@3.16/rest/issues/issues#get-an-issue) | GET | `/repos/{owner}/{repo}/issues/{issue_number}` |
 | [`issues/list-comments`](https://docs.github.com/enterprise-server@3.16/rest/issues/comments#list-issue-comments) | GET | `/repos/{owner}/{repo}/issues/{issue_number}/comments` |
 | [`issues/create-comment`](https://docs.github.com/enterprise-server@3.16/rest/issues/comments#create-an-issue-comment) | POST | `/repos/{owner}/{repo}/issues/{issue_number}/comments` |
+| [`issues/remove-all-labels`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#remove-all-labels-from-an-issue) | DELETE | `/repos/{owner}/{repo}/issues/{issue_number}/labels` |
+| [`issues/list-labels-on-issue`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#list-labels-for-an-issue) | GET | `/repos/{owner}/{repo}/issues/{issue_number}/labels` |
+| [`issues/add-labels`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#add-labels-to-an-issue) | POST | `/repos/{owner}/{repo}/issues/{issue_number}/labels` |
+| [`issues/set-labels`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#set-labels-for-an-issue) | PUT | `/repos/{owner}/{repo}/issues/{issue_number}/labels` |
+| [`issues/remove-label`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#remove-a-label-from-an-issue) | DELETE | `/repos/{owner}/{repo}/issues/{issue_number}/labels/{name}` |
+| [`issues/list-labels-for-repo`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#list-labels-for-a-repository) | GET | `/repos/{owner}/{repo}/labels` |
+| [`issues/create-label`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#create-a-label) | POST | `/repos/{owner}/{repo}/labels` |
+| [`issues/delete-label`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#delete-a-label) | DELETE | `/repos/{owner}/{repo}/labels/{name}` |
+| [`issues/get-label`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#get-a-label) | GET | `/repos/{owner}/{repo}/labels/{name}` |
+| [`issues/update-label`](https://docs.github.com/enterprise-server@3.16/rest/issues/labels#update-a-label) | PATCH | `/repos/{owner}/{repo}/labels/{name}` |
 | [`pulls/list`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#list-pull-requests) | GET | `/repos/{owner}/{repo}/pulls` |
 | [`pulls/create`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#create-a-pull-request) | POST | `/repos/{owner}/{repo}/pulls` |
 | [`pulls/get`](https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#get-a-pull-request) | GET | `/repos/{owner}/{repo}/pulls/{pull_number}` |

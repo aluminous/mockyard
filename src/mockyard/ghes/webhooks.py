@@ -500,6 +500,9 @@ class WebhookDispatcher:
             for side in ("head", "base"):
                 pr_json[side]["repo"] = self.repository(r, repo, False)
             payload["pull_request"] = pr_json
+            extra = getattr(event, "webhook_extra", None)
+            if extra is not None:  # labeled / unlabeled: ``label``
+                payload.update(extra(r, repo))
             payload.update(self._common(r, repo, event.actor))
             return "pull_request", event.action, payload
         if isinstance(event, IssueCommentChanged):

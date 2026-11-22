@@ -359,6 +359,11 @@ class Pulls(_Model):
     """Report ``mergeable: null`` on the first GET after a change (as while GitHub computes)."""
 
 
+class Labels(_Model):
+    defaults: bool = True
+    """Give every repository GitHub's default labels (bug, documentation, ...)."""
+
+
 class RateLimit(_Model):
     enabled: bool = True
     limit: int = 5000
@@ -374,6 +379,7 @@ class GhesConfig(_Model):
     rate_limit: RateLimit = Field(default_factory=RateLimit)
     auth: Auth = Field(default_factory=Auth)
     pulls: Pulls = Field(default_factory=Pulls)
+    labels: Labels = Field(default_factory=Labels)
     webhook_timeout: float = 10.0
     """Seconds per webhook delivery attempt."""
     users: list[User] = Field(default_factory=lambda: [User(login="admin", site_admin=True)])
