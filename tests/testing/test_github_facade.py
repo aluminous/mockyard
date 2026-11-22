@@ -48,6 +48,29 @@ def test_checks_and_statuses_forwarding() -> None:
         gh.check_runs("app", "main")
 
 
+def test_labels_releases_and_pull_helpers_forwarding() -> None:
+    admin = FakeAdmin()
+    gh = GitHub("http://ghes.test", admin=admin)  # type: ignore[arg-type]
+    gh.add_labels("acme/app", 3, "automerge", "bug")
+    gh.remove_label("acme/app", 3, "bug")
+    gh.create_label("acme/app", "release:minor", color="0e8a16")
+    gh.create_release("acme/app", "v1.0.0", target_commitish="main", draft=True)
+    gh.release("acme/app", "v1.0.0")
+    gh.update_branch("acme/app", 3, expected_head_sha="abc")
+    gh.commit_pulls("acme/app", "abc")
+    assert admin.calls == [
+        ("add_labels", ("acme", "app", 3, ["automerge", "bug"]), {}),
+        ("remove_label", ("acme", "app", 3, "bug"), {}),
+        ("create_label", ("acme", "app", "release:minor"),
+         {"color": "0e8a16", "description": None}),
+        ("create_release", ("acme", "app", "v1.0.0"),
+         {"target_commitish": "main", "draft": True}),
+        ("release_by_tag", ("acme", "app", "v1.0.0"), {}),
+        ("update_branch", ("acme", "app", 3), {"expected_head_sha": "abc"}),
+        ("commit_pulls", ("acme", "app", "abc"), {}),
+    ]
+
+
 OPENSSL = shutil.which("openssl")
 
 

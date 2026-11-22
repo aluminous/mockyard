@@ -445,6 +445,9 @@ class WebhookDispatcher:
         if repo is None:
             return None
         r = self.renderer()
+        build = getattr(event, "webhook_payload", None)
+        if build is not None:  # events defined outside this module (releases)
+            return build(self, r, repo)  # type: ignore[no-any-return]
         if isinstance(event, CheckRunChanged):
             payload = {"action": event.action,
                        "check_run": self._check_run(r, repo, event.run, event.suite)}
@@ -500,6 +503,9 @@ class WebhookDispatcher:
             for side in ("head", "base"):
                 pr_json[side]["repo"] = self.repository(r, repo, False)
             payload["pull_request"] = pr_json
+            extra = getattr(event, "webhook_extra", None)
+            if extra is not None:  # labeled / unlabeled: ``label``
+                payload.update(extra(r, repo))
             payload.update(self._common(r, repo, event.actor))
             return "pull_request", event.action, payload
         if isinstance(event, IssueCommentChanged):

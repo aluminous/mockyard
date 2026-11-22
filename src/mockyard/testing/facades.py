@@ -243,6 +243,46 @@ class GitHub:
         owner, name = _repo(repo)
         return dict(self.admin.comment(owner, name, number, body))
 
+    def update_branch(self, repo: str, number: int, *,
+                      expected_head_sha: str | None = None) -> dict[str, Any]:
+        """Merge the base into the PR's head branch (``pulls/{n}/update-branch``)."""
+        owner, name = _repo(repo)
+        return dict(self.admin.update_branch(owner, name, number,
+                                             expected_head_sha=expected_head_sha))
+
+    def commit_pulls(self, repo: str, sha: str) -> list[dict[str, Any]]:
+        """The pull requests associated with a commit (``commits/{sha}/pulls``)."""
+        owner, name = _repo(repo)
+        return list(self.admin.commit_pulls(owner, name, sha))
+
+    # -- labels and releases
+
+    def create_label(self, repo: str, label: str, *, color: str | None = None,
+                     description: str | None = None) -> dict[str, Any]:
+        owner, name = _repo(repo)
+        return dict(self.admin.create_label(owner, name, label, color=color,
+                                            description=description))
+
+    def add_labels(self, repo: str, number: int, *labels: str) -> list[dict[str, Any]]:
+        """Label a PR (missing labels are created); raises ``pull_request`` ``labeled``."""
+        owner, name = _repo(repo)
+        return list(self.admin.add_labels(owner, name, number, list(labels)))
+
+    def remove_label(self, repo: str, number: int, label: str) -> list[dict[str, Any]]:
+        owner, name = _repo(repo)
+        return list(self.admin.remove_label(owner, name, number, label))
+
+    def create_release(self, repo: str, tag: str, /, **fields: Any) -> dict[str, Any]:
+        """A release of ``tag`` (created at ``target_commitish`` when missing and not a
+        draft); ``fields`` as the REST body (``name``, ``body``, ``draft``, ...)."""
+        owner, name = _repo(repo)
+        return dict(self.admin.create_release(owner, name, tag, **fields))
+
+    def release(self, repo: str, tag: str) -> dict[str, Any] | None:
+        """The published release of ``tag``, or ``None``."""
+        owner, name = _repo(repo)
+        return self.admin.release_by_tag(owner, name, tag)
+
     # -- apps and webhooks
 
     def installation_token(self, app_id: int, installation_id: int, *,

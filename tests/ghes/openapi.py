@@ -29,7 +29,20 @@ WAIVERS: dict[tuple[str, str], str] = {
     # oneOf [validation-error, repository-rule-violation-error]: a validation-error body also
     # matches repository-rule-violation-error (no required properties), same problem.
     ("git/create-blob", "422"): "oneOf-as-anyOf",
+    # pull-request-simple types a label's description as a plain string, while `label`,
+    # `pull-request` and `issue` make it nullable (a label without description has null).
+    ("pulls/list", "200"): "label-description-nullable",
+    ("repos/list-pull-requests-associated-with-commit", "200"): "label-description-nullable",
 }
+
+
+def _label_description_nullable(comps: dict[str, Any]) -> dict[str, Any]:
+    import copy
+
+    comps = copy.deepcopy(comps)
+    items = comps["schemas"]["pull-request-simple"]["properties"]["labels"]["items"]
+    items["properties"]["description"] = {"anyOf": [{"type": "string"}, {"type": "null"}]}
+    return comps
 
 
 @cache
@@ -101,7 +114,10 @@ def validate(resp: httpx.Response, operation_id: str, *, media: str | None = Non
     converted = convert(schema)
     if WAIVERS.get((operation_id, str(resp.status_code))) == "oneOf-as-anyOf":
         converted = {("anyOf" if k == "oneOf" else k): v for k, v in converted.items()}
-    root = {"allOf": [converted], "components": components()}
+    comps = components()
+    if WAIVERS.get((operation_id, str(resp.status_code))) == "label-description-nullable":
+        comps = _label_description_nullable(comps)
+    root = {"allOf": [converted], "components": comps}
     validator = Draft4Validator(root, format_checker=Draft4Validator.FORMAT_CHECKER)
     errors = sorted(validator.iter_errors(body), key=lambda e: list(e.path))
     if errors:

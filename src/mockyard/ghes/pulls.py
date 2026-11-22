@@ -192,6 +192,7 @@ class PullService:
             "closed_at": pr.closed_at,
             "merged_at": pr.merged_at,
             "id": pr.id,
+            "labels": self.svc.labels.names(repo, pr.number),
             "body": pr.body,
             "checks": self.svc.checks.pull_checks(repo, pr.head_sha),
             "comments": [
