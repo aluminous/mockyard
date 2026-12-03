@@ -303,10 +303,13 @@ custom mocks and the built-in emulators share one interface, so either has what 
 * a **call journal**: every call as `{id, seq, service, request: {method, host, path, query,
   url, headers, body}, response: {status, headers, body}, matched_by, duration_ms, at, fault?,
   error?}` (credentials redacted, bodies up to 64 KiB; the status is `response.status`, 0 for
-  a reset or dropped call). `error` says what the client did not get: a reset or drop, a
-  client that disconnected before the answer was sent (the handler's status is kept), or
-  before the request was complete. Emulators keep the newest 500 in memory (`ServiceLayer`); the mock host keeps its
-  own, richer records (`matched_by`, suggestions), in the same shape.
+  a reset or dropped call). `error` says what the client did not get: a reset or drop, and, on
+  the emulators only, a client that disconnected before the answer was sent (the handler's
+  status is kept) or before the request was complete. The mock host records the answer it
+  sent without noticing a client that gave up: a call whose client timed out during
+  `delay_after_ms` is recorded with the handler's status, `error: null` and the full
+  `duration_ms`. Emulators keep the newest 500 in memory (`ServiceLayer`); the mock host keeps
+  its own, richer records (`matched_by`, suggestions), in the same shape.
 * the **admin endpoints**, the same shape everywhere: `PUT <prefix>/faults` (one rule),
   `GET <prefix>/faults`, `DELETE <prefix>/faults[?mock=]`, `GET|DELETE <prefix>/faults/<id>`,
   `GET <prefix>/calls?method=&path=&status=&after=`. Prefixes: `/__mocks` (rules name `mock`),
@@ -319,6 +322,36 @@ custom mocks and the built-in emulators share one interface, so either has what 
   service is found through `--control` (default `$MOCKYARD_CONTROL_URL` or `127.0.0.1:7300`,
   `serve all`), at `--url`, or in the environment of `-f <topology>` through a port-forward
   opened for the command (also when no control answers and `./mockyard.yaml` exists).
+  `calls` filters with `--method`, `--path`, `--status` and `--after <seq>`, and adds:
+  * `--expect N`: exit 0 iff exactly N calls match, else 1 with the calls and `expected N,
+    got M`; `--expect-none` is `--expect 0`. Without either, `calls` exits 0 (unless `--wait`
+    found nothing).
+  * `--wait SECONDS`: with `--expect N`, return as soon as N match (fail at the timeout);
+    without it, as soon as one matches (exit 1 if none); with `--expect-none`, watch that long
+    and fail as soon as one appears. It long-polls control's journal (`GET
+    /__admin/events?wait=`): a journalled call wakes it at once; services that do not journal
+    each call (spinnaker) are re-read at least every 0.5 s; with a bare `--url` (no control)
+    it re-reads every 0.2 s.
+  * `--since MARK` (mocks only; not with `--after`): the calls journalled after `mockyard mark`
+    printed MARK, read from the journal (`mocks.call` events, the same records `mockyard mock
+    calls --from-state` reads), so across resets and restarts of serve, as far back as the
+    journal goes. `--after` uses the service's own `seq`, which starts again at 1 when serve
+    restarts (a cursor above every current seq gets a warning on stderr). The emulators keep
+    calls in memory only: `--since` on them is an error.
+  * exit 2 for bad input: an unknown service (the error names the mocks that run), or
+    `--since` on an emulator. An empty result names the filters and cursor that matched
+    nothing; only an unfiltered one points at resets.
+
+  `mockyard mark [--control URL | -f topology] [--json]` prints the journal's seq now, after
+  flushing every component's event sink (`POST /__admin/flush`), so a call answered before
+  the mark is never counted after it (`calls --since` flushes too). Checking from a shell:
+
+  ```sh
+  M=$(mockyard mark)
+  ./run-the-flow                                    # the application calls the pager mock
+  mockyard calls pager --since $M --method POST --path /v1/pages --wait 5 --expect 1
+  mockyard calls pager --since $M --path /v1/escalations --wait 2 --expect-none
+  ```
 
 Where it sits: each emulator runs every HTTP request through its `ServiceLayer`
 (`GhesEmulator.app`, `SpinnakerEmulator.__call__`: one call each); the mock host applies the

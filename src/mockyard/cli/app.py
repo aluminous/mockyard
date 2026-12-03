@@ -73,6 +73,7 @@ EXTENSIONS: dict[str, tuple[str, str]] = {
     "fault": ("mockyard.cli.faults", "inject faults into ghes, spinnaker or a mock: add, list, "
                                      "clear"),
     "calls": ("mockyard.cli.faults", "what was called on ghes, spinnaker or a mock"),
+    "mark": ("mockyard.cli.faults", "the journal's seq now, for `calls <mock> --since`"),
     # One module may provide several commands; its register() adds all of them at once.
     "fetch": ("mockyard.fetch.cli", "download pinned artifacts into the cache"),
     "lock": ("mockyard.fetch.cli", "update or verify the lock of pinned artifacts"),

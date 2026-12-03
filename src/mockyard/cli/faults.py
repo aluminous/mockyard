@@ -1,4 +1,4 @@
-"""``mockyard fault add|list|clear <service>`` and ``mockyard calls <service>``.
+"""``mockyard fault add|list|clear <service>``, ``mockyard calls <service>`` and ``mockyard mark``.
 
 One CLI for every service: ``ghes``, ``spinnaker`` (or ``gate``), or a project mock's name.
 The service is found through control (``--control``, default ``$MOCKYARD_CONTROL_URL`` or
@@ -13,6 +13,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -20,18 +22,26 @@ import httpx
 
 from mockyard.core.errors import MockyardError
 from mockyard.core.http import trust_env
+from mockyard.runtime.client import AdminClient
 from mockyard.runtime.service import FaultsClient
 
 DEFAULT_CONTROL = "http://127.0.0.1:7300"
 EMULATORS = {"ghes": ("ghes", "/__ghes"), "spinnaker": ("spinnaker", "/__spinnaker"),
              "gate": ("spinnaker", "/__spinnaker")}
+HINT = ("for an environment (`mockyard up`) pass -f <topology>; else --url <the service's base "
+        "URL> or --control <control URL>")
+
+
+class BadInput(MockyardError):
+    """Bad input to `calls` (an unknown service, flags that do not fit it): exit 2."""
 
 
 def _environment_forward(args: argparse.Namespace, component: str) -> tuple[str, Any]:
     """A short-lived port-forward to the environment's emulator Pod (`-f`): the component's
-    URL and the forward (stop it when done)."""
+    URL and the forward (stop it when done). Control's port is forwarded too when the command
+    reads the journal (``args.control_url``)."""
     from mockyard.cluster import Environment
-    from mockyard.cluster.emulators import DEPLOYMENT, NAMESPACE
+    from mockyard.cluster.emulators import CONTROL_PORT, DEPLOYMENT, NAMESPACE
     from mockyard.core.portforward import PortForward, PortForwardError
     from mockyard.serve.components import component_spec
 
@@ -39,21 +49,27 @@ def _environment_forward(args: argparse.Namespace, component: str) -> tuple[str,
     if not env.emulators_enabled:
         raise MockyardError(f"environment {env.name!r} runs no emulators",
                             hint=f"`mockyard status -f {args.file}`")
-    port = component_spec(component).default_port()
-    fwd = PortForward(env.hub.kubeconfig, NAMESPACE, f"deployment/{DEPLOYMENT}", [port],
+    port = CONTROL_PORT if component == "control" else component_spec(component).default_port()
+    ports = [port] + ([CONTROL_PORT] if getattr(args, "needs_control", False)
+                      and port != CONTROL_PORT else [])
+    fwd = PortForward(env.hub.kubeconfig, NAMESPACE, f"deployment/{DEPLOYMENT}", ports,
                       same_ports=False)
     try:
         fwd.start(timeout=30)
     except PortForwardError as exc:
         raise MockyardError(f"environment {env.name!r}: {exc}",
                             hint=f"is it up? `mockyard status -f {args.file}`") from None
+    if CONTROL_PORT in ports:
+        args.control_url = fwd.url(CONTROL_PORT)
     return fwd.url(port), fwd
 
 
-def _client(args: argparse.Namespace) -> tuple[FaultsClient, httpx.Client]:
-    component, prefix = EMULATORS.get(args.service, ("mocks", "/__mocks"))
-    url = args.url
+def _resolve(args: argparse.Namespace, component: str) -> str:
+    """The component's base URL (``control``: control's own); sets ``args.control_url`` when
+    control is known (not with a bare ``--url``) and ``args.forward``."""
+    url = getattr(args, "url", None)
     args.forward = None
+    args.control_url = args.control if url is not None else None
     explicit = args.control or os.environ.get("MOCKYARD_CONTROL_URL")
     if url is None and args.file is not None and not explicit:
         url, args.forward = _environment_forward(args, component)
@@ -63,16 +79,31 @@ def _client(args: argparse.Namespace) -> tuple[FaultsClient, httpx.Client]:
 
         control = explicit or DEFAULT_CONTROL
         try:
-            url = endpoints_from_control(control).component(component)
+            endpoints = endpoints_from_control(control)
         except BackendError as exc:
             if not explicit and Path(DEFAULT_TOPOLOGY_FILE).is_file():
                 # no local control: the environment of ./mockyard.yaml, through a forward
                 args.file = Path(DEFAULT_TOPOLOGY_FILE)
                 url, args.forward = _environment_forward(args, component)
-            else:
-                raise MockyardError(str(exc), hint="for an environment (`mockyard up`) pass "
-                                    "-f <topology>; else --url <the service's base URL> or "
-                                    "--control <control URL>") from None
+                return url
+            raise MockyardError(str(exc), hint=HINT) from None
+        args.control_url = endpoints.control
+        if component == "control":
+            return endpoints.control
+        try:
+            url = endpoints.component(component)
+        except BackendError as exc:
+            if component == "mocks" and args.service not in EMULATORS:
+                running = ", ".join(sorted(endpoints.components)) or "none"
+                raise BadInput(f"unknown service {args.service!r}; running: {running} "
+                               "(no mocks)") from None
+            raise MockyardError(str(exc), hint=HINT) from None
+    return url
+
+
+def _client(args: argparse.Namespace) -> tuple[FaultsClient, httpx.Client]:
+    component, prefix = EMULATORS.get(args.service, ("mocks", "/__mocks"))
+    url = _resolve(args, component)
     http = httpx.Client(base_url=url.rstrip("/"), timeout=30, trust_env=trust_env(url))
     if component == "mocks":
         return FaultsClient(http, prefix, args.service, service_key="mock"), http
@@ -123,6 +154,11 @@ def cmd_fault(args: argparse.Namespace) -> int:
 def cmd_calls(args: argparse.Namespace) -> int:
     try:
         return _calls(args)
+    except BadInput as e:
+        print(f"error: {e.message}", file=sys.stderr)
+        if e.hint:
+            print(f"hint: {e.hint}", file=sys.stderr)
+        return 2
     finally:
         _close(args)
 
@@ -166,25 +202,179 @@ def _fault(args: argparse.Namespace) -> int:
 
 
 def _calls(args: argparse.Namespace) -> int:
+    if args.expect_none:
+        args.expect = 0
+    if args.expect is not None and args.expect < 0:
+        raise BadInput(f"--expect {args.expect}: the count cannot be negative")
+    if args.since is not None and args.service in EMULATORS:
+        raise BadInput(f"--since reads the journal, which holds the calls of mocks only; "
+                       f"{args.service} keeps its calls in memory (until a reset or restart)",
+                       hint=f"use --after <seq> (`mockyard calls {args.service} --json` shows "
+                       "each call's seq)")
+    args.needs_control = args.since is not None or bool(args.wait)
     client, http = _client(args)
+    admin = AdminClient(args.control_url + "/__admin", timeout=30) if args.control_url else None
     with http:
         try:
-            calls = client.calls(method=args.method, path=args.path, status=args.status,
-                                 after=args.after)
-        except (ValueError, RuntimeError) as exc:
+            if client.service_key == "mock":
+                known = client._call("GET", "/healthz")["mocks"]
+                if args.service not in known:
+                    raise BadInput(f"unknown mock {args.service!r}; known: {known}",
+                                   hint="the emulators are ghes and spinnaker (gate)")
+            if args.since is not None and admin is None:
+                raise MockyardError("--since reads the journal, which needs control",
+                                    hint="pass --control <control URL> (with --url)")
+            calls = _watch(args, client, admin)
+            if args.after:
+                _warn_stale_after(args, client)
+        except (ValueError, RuntimeError, httpx.HTTPError) as exc:
             raise MockyardError(str(exc)) from None
+        finally:
+            if admin is not None:
+                admin.close()
+    out = sys.stderr if args.json else sys.stdout
     if args.json:
         print(json.dumps(calls, indent=2, default=str))
-        return 0
-    for c in calls:
+    for c in [] if args.json else calls:
         req, resp = c["request"], c["response"]
         note = f"  fault {c['fault']['id']} {c['fault']['effect']}" if c.get("fault") else ""
         query = f"?{req['query']}" if req.get("query") else ""
         print(f"{c['id']}  {c['at']}  {req['method']} {req['path']}{query} -> "
               f"{resp['status'] or c.get('error', '-')}  {c['duration_ms']:.0f} ms{note}")
-    if not calls:
-        print(f"no calls recorded on {args.service} (calls clear on reset)")
+    if not calls and not args.json:
+        print(_nothing(args))
+    if args.expect is not None and len(calls) != args.expect:
+        print(f"expected {args.expect}, got {len(calls)}", file=out)
+        return 1
+    if args.expect is None and args.wait and not calls:
+        if args.json:
+            print(_nothing(args), file=out)
+        return 1
     return 0
+
+
+def _nothing(args: argparse.Namespace) -> str:
+    """What was asked, when nothing matched: a reset is the likely reason only without a
+    filter or cursor."""
+    asked = [f"--{k} {v}" for k, v in (("method", args.method), ("path", args.path),
+                                       ("status", args.status), ("after", args.after or None),
+                                       ("since", args.since)) if v is not None]
+    waited = f" (waited {args.wait:g} s)" if args.wait else ""
+    if asked:
+        return f"no calls on {args.service} match {' '.join(asked)}{waited}"
+    return (f"no calls recorded on {args.service}{waited} (calls clear on reset and when serve "
+            "restarts; `mockyard mark` and --since read the journal, which outlives both)")
+
+
+def _watch(args: argparse.Namespace, client: FaultsClient,
+           admin: AdminClient | None) -> list[dict[str, Any]]:
+    """The matching calls, once; with ``--wait`` until enough match (``--expect N``: N; else
+    one; ``--expect-none``: one, which fails) or the time is up. Waiting long-polls control's
+    journal: with ``--since`` the journal is the source; otherwise a journal event (each mock
+    call is one) wakes a re-read, at the latest every 0.5 s for services that do not journal
+    each call (spinnaker). Without control (a bare ``--url``) it re-reads every 0.2 s."""
+    from mockyard.mocks.capture import call_record
+
+    want = 1 if not args.expect else args.expect
+    deadline = time.monotonic() + (args.wait or 0)
+    if args.since is not None:
+        assert admin is not None
+        records: list[dict[str, Any]] = []
+        cursor = args.since
+
+        def pull(wait: float) -> None:
+            nonlocal cursor
+            while True:
+                page = admin.events(cursor, limit=5000, wait=wait)
+                for event in page.events:
+                    cursor = event.seq
+                    record = call_record(event.to_dict(), args.service)
+                    if record is not None:
+                        records.append(record)
+                if len(page.events) < 5000:
+                    return
+                wait = 0
+
+        def fetch() -> list[dict[str, Any]]:
+            return [r for r in records if _matches(args, r)]
+
+        def block(remaining: float) -> None:
+            pull(min(remaining, 60.0))
+
+        _flush(args.control_url)
+        pull(0)
+    else:
+        mark = admin.watermark().journal if admin is not None and args.wait else 0
+
+        def fetch() -> list[dict[str, Any]]:
+            return client.calls(method=args.method, path=args.path, status=args.status,
+                                after=args.after)
+
+        def block(remaining: float) -> None:
+            nonlocal mark
+            if admin is None:
+                time.sleep(min(remaining, 0.2))
+                return
+            mark = admin.events(mark, limit=1, wait=min(remaining, 0.5)).last_seq
+
+    calls = fetch()
+    while args.wait and len(calls) < want:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        block(remaining)
+        calls = fetch()
+    return calls
+
+
+def _matches(args: argparse.Namespace, record: dict[str, Any]) -> bool:
+    """The mock host's ``/calls`` filters, for records read from the journal."""
+    from mockyard.mocks.spec import path_matches
+
+    req = record.get("request") or {}
+    path = str(req.get("path", ""))
+    return ((args.method is None or req.get("method") == args.method.upper())
+            and (args.path is None or path == args.path or path_matches(args.path, path))
+            and (args.status is None or (record.get("response") or {}).get("status")
+                 == args.status))
+
+
+def _warn_stale_after(args: argparse.Namespace, client: FaultsClient) -> None:
+    """A cursor above every seq the service (the whole mock host, for mocks) has given out is
+    from before a restart: seqs start again at 1 then. Not detectable while it has no calls."""
+    newest = max((c["seq"] for c in client._call("GET", "/calls")["calls"]), default=None)
+    if newest is not None and newest < args.after:
+        print(f"warning: --after {args.after} is above the newest call's seq ({newest}): "
+              "seqs start again at 1 when serve restarts, so this cursor is probably from "
+              "before a restart; `mockyard mark` and --since survive restarts", file=sys.stderr)
+
+
+def _flush(control: str) -> int | None:
+    """Have every component send what its event sink holds (`POST /__admin/flush` of serve's
+    control), so that a call answered before now is in the journal; the journal's seq after
+    that, or None where control cannot flush (then the sinks catch up within milliseconds)."""
+    try:
+        resp = httpx.post(control.rstrip("/") + "/__admin/flush", timeout=30,
+                          trust_env=trust_env(control))
+        return int(resp.json()["seq"]) if resp.status_code == 200 else None
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return None
+
+
+def cmd_mark(args: argparse.Namespace) -> int:
+    try:
+        url = _resolve(args, "control")
+        with AdminClient(url.rstrip("/") + "/__admin", timeout=30) as admin:
+            try:
+                seq = _flush(url)
+                if seq is None:
+                    seq = admin.watermark().journal
+            except (httpx.HTTPError, ValueError, KeyError) as exc:
+                raise MockyardError(f"cannot read the journal's seq at {url}: {exc}") from None
+        print(json.dumps({"mark": seq}) if args.json else seq)
+        return 0
+    finally:
+        _close(args)
 
 
 def _common(p: argparse.ArgumentParser) -> None:
@@ -246,5 +436,34 @@ def register(subparsers: Any) -> None:
     calls.add_argument("--method", help="only this method")
     calls.add_argument("--path", help="only this path ({param}, *, ** allowed)")
     calls.add_argument("--status", type=int, help="only answers with this status")
-    calls.add_argument("--after", type=int, default=0, help="only calls after this seq")
+    cursor = calls.add_mutually_exclusive_group()
+    cursor.add_argument("--after", type=int, default=0,
+                        help="only calls after this seq (the service's own: starts again at 1 "
+                        "when serve restarts)")
+    cursor.add_argument("--since", type=int, metavar="MARK",
+                        help="mocks: only calls journalled after this `mockyard mark` (read "
+                        "from the journal, so across resets and restarts of serve)")
+    count = calls.add_mutually_exclusive_group()
+    count.add_argument("--expect", type=int, metavar="N",
+                       help="exit 0 iff exactly N calls match, else 1 (`expected N, got M`)")
+    count.add_argument("--expect-none", action="store_true", help="the same as --expect 0")
+    calls.add_argument("--wait", type=float, default=0, metavar="SECONDS",
+                       help="wait up to this long: for N matching calls with --expect N, for "
+                       "one without (exit 1 if none); with --expect-none watch this long and "
+                       "fail as soon as one appears")
     calls.set_defaults(func=cmd_calls)
+
+    mark = subparsers.add_parser(
+        "mark", help="print the journal's current seq, for `mockyard calls <mock> --since`",
+        description="The journal's seq now, after every component's event sink is flushed "
+        "(POST /__admin/flush), so a call answered before the mark is never counted after it. "
+        "It keeps counting across resets and restarts of serve, unlike a service's own seq.")
+    mark.add_argument("--control", help=f"control URL (default: $MOCKYARD_CONTROL_URL or "
+                                         f"{DEFAULT_CONTROL})")
+    mark.add_argument("-f", "--file", type=Path, default=None,
+                      help="the environment of this topology (`mockyard up`), through a "
+                      "port-forward (default when no control answers: ./mockyard.yaml)")
+    mark.add_argument("--workspace", type=Path, default=None,
+                      help="folder holding .mockyard/ (default: the topology file's folder)")
+    mark.add_argument("--json", action="store_true", help="machine-readable output")
+    mark.set_defaults(func=cmd_mark)

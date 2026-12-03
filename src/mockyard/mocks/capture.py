@@ -574,7 +574,6 @@ def calls_from_state(path: Path, name: str, *, unmatched: bool = False) -> list[
                             "--state-dir or an environment's share/state")
     out, seen = [], set()
     kind = "mocks.unmatched" if unmatched else "mocks.call"
-    prefix = f"mocks/{name}/{'unmatched' if unmatched else 'calls'}/"
     for file in files:
         for line in file.read_text(errors="replace").splitlines():
             if f'"{kind}"' not in line:
@@ -583,9 +582,8 @@ def calls_from_state(path: Path, name: str, *, unmatched: bool = False) -> list[
                 event = json.loads(line)
             except ValueError:
                 continue
-            record = event.get("state")
-            if event.get("kind") != kind or not isinstance(record, dict) or not str(
-                    event.get("entity", "")).startswith(prefix):
+            record = call_record(event, name, unmatched=unmatched)
+            if record is None:
                 continue
             record = _resolve_bodies(record, file.parent)
             key = json.dumps(record, sort_keys=True, default=str)
@@ -594,6 +592,20 @@ def calls_from_state(path: Path, name: str, *, unmatched: bool = False) -> list[
                 out.append(record)
     out.sort(key=lambda r: str(r.get("at") or ""))  # stable: same-second calls keep file order
     return out
+
+
+def call_record(event: dict[str, Any], name: str, *,
+                unmatched: bool = False) -> dict[str, Any] | None:
+    """Mock ``name``'s call record in one journal event (its ``mocks.call`` events, or with
+    ``unmatched`` its ``mocks.unmatched`` ones), else None. Also used by `mockyard calls
+    --since`, which reads the events from control."""
+    kind = "mocks.unmatched" if unmatched else "mocks.call"
+    prefix = f"mocks/{name}/{'unmatched' if unmatched else 'calls'}/"
+    record = event.get("state")
+    if event.get("kind") != kind or not isinstance(record, dict) or not str(
+            event.get("entity", "")).startswith(prefix):
+        return None
+    return record
 
 
 def _resolve_bodies(value: Any, base: Path) -> Any:

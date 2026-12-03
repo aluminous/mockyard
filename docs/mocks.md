@@ -239,7 +239,11 @@ sends the same placeholder and passes: `capture` names such matches in its next 
 | `mocks.expectation.registered` / `.removed` | `mocks/<name>/expectations/<id>` | the expectation (deleted on reset) |
 | `mocks.reset` | | `{mocks: [...]}` |
 
-`n` is per mock and keeps increasing across resets (entities are never overwritten).
+`n` is per mock and keeps increasing across resets, but it is kept in memory: when the host
+restarts (`serve all`, `mock run`) it starts again at 1, so a later call's `mocks/<name>/calls/<n>`
+entity (and its `state/mocks/<name>/calls/<n>.yaml` file) overwrites the one from before the
+restart. The journal keeps both events: read calls across restarts with `mockyard calls <name>
+--since <mark>` or `mockyard mock calls --state-dir/--from-state`, not from the entity files.
 
 **Hot reload.** `reload(name)` re-imports one mock when its folder's content hash changed
 (`force` to always). Success: the new version serves and its state starts fresh; other mocks are
@@ -759,6 +763,10 @@ With `--unmatched`, each unmatched call is also sent, in-process, to the mock fo
 is marked `served_now` (`"stub /missing (200)"`) and no longer counts. Exit 1 while any
 unmatched call is still missing from the mock, so neither a restart nor a reset clears the
 evidence; fixing the mock does. JSON: `{ok, source, calls, missing?}`.
+
+To check a flow's calls from a shell against `serve all` or an environment (exit codes,
+waiting, a cursor that survives restarts), use `mockyard mark` and `mockyard calls <name>
+--since $M --wait S --expect N` instead (docs/runtime.md, "Service capabilities").
 
 ### `stamp`
 
