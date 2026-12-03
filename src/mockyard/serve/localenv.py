@@ -159,12 +159,25 @@ def app_env(served: Served, caller: Mapping[str, str], *, java: bool = False,
     out.update({var: no_proxy for var in NO_PROXY_VARS})
     out["NODE_USE_ENV_PROXY"] = "1"
     folder = served.ca_bundle.parent / "env"
-    ca_pem = served.ca.read_text()
+    out.update(ca_env(served.ca, caller, folder, workspace=workspace))
+    if java:
+        out["JAVA_TOOL_OPTIONS"] = java_options(served, caller, folder)
+    return out
+
+
+def ca_env(ca: Path, caller: Mapping[str, str], folder: Path, *,
+           workspace: Path | None = None) -> dict[str, str]:
+    """The trust variables alone (``app_env`` without the proxy; ``mockyard dev`` uses this):
+    ``SSL_CERT_FILE``, ``REQUESTS_CA_BUNDLE``, ``CURL_CA_BUNDLE`` and ``GIT_SSL_CAINFO`` at one
+    bundle in ``folder`` (what ``caller`` trusts, core/trust.py, plus the CA ``ca``), and
+    ``NODE_EXTRA_CA_CERTS`` (``ca``, or merged with the caller's own)."""
+    out: dict[str, str] = {}
+    ca_pem = ca.read_text()
     base = trust_base(caller, workspace=workspace)
     bundle = _cached_file(folder, "ca-bundle", [*base.pems(), ca_pem])
     out.update({var: str(bundle) for var in BUNDLE_VARS})
     extra = caller.get("NODE_EXTRA_CA_CERTS")
-    if extra and Path(extra).is_file() and Path(extra).resolve() != served.ca.resolve():
+    if extra and Path(extra).is_file() and Path(extra).resolve() != ca.resolve():
         mine = [pem_der(p) for p in pem_blocks(ca_pem)]
         theirs = pem_blocks(Path(extra).read_text(errors="replace"))
         if [pem_der(p) for p in theirs] == mine:
@@ -173,9 +186,7 @@ def app_env(served: Served, caller: Mapping[str, str], *, java: bool = False,
             out["NODE_EXTRA_CA_CERTS"] = str(_cached_file(folder, "node-extra",
                                                           [*theirs, ca_pem]))
     else:
-        out["NODE_EXTRA_CA_CERTS"] = str(served.ca)
-    if java:
-        out["JAVA_TOOL_OPTIONS"] = java_options(served, caller, folder)
+        out["NODE_EXTRA_CA_CERTS"] = str(ca)
     return out
 
 

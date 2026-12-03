@@ -10,7 +10,8 @@ it under `mockyard serve exec -- <cmd>` and Mockyard's proxy port answers that n
 certificate the application trusts (workflow: `mockyard docs workflows/local-app`). Tests do
 the same with `subprocess.Popen(cmd, env=yard.env())`. In a cluster the claimed hostname
 already resolves to the emulators; the application mounts ConfigMap `mockyard-ca` ("In a
-cluster" below). Not yet (docs/plans/https-mocks.md): `mockyard dev`.
+cluster" below), and `mockyard dev` hands the laptop process the trust variables ("Under
+`mockyard dev`").
 
 ## Ports
 
@@ -191,9 +192,14 @@ The application's manifest mounts it and sets the variable its runtime reads:
 ```
 
 **`ca-bundle.pem` in a cluster** is Mozilla's root list as packaged by `certifi` (the
-version Mockyard's own lock pins) plus the environment CA. It is consumed by Linux
-containers, so this machine's roots (macOS keychains, a corporate CA from `doctor
---export-ca`) are not its base. Pointing a variable that **replaces** the store at it
+version Mockyard's own lock pins), then the corporate CA(s) `mockyard doctor --export-ca`
+wrote to `<workspace>/.tools/corp-ca.pem` when that file exists (the same file the host-side
+bundle adds: a corporate CA configured once reaches Mockyard, laptop processes and pods), then
+the environment CA, de-duplicated. That file holds every non-public CA of this machine's OS
+trust store, not only a TLS-inspection CA (an `mkcert` root, for instance); pods trust them as
+this machine does. `status` and `topology check` say when it is included (`ca-bundle.pem
+includes <n> CA(s) from ...`); it is read at every `wire`. The bundle is consumed by Linux
+containers, so this machine's own root bundle (macOS keychains) is not its base. Pointing a variable that **replaces** the store at it
 therefore swaps the image's own CA list for Mozilla's plus the CA: public sites still verify,
 but a corporate CA baked into the image does not. Where that matters, use the additive
 variable with `ca.pem`, or build the bundle in the image's entrypoint
@@ -235,6 +241,19 @@ TLS failure (`mocks.tls.handshake_failed`, reason `the client does not trust the
 CA` or `the client closed the connection during the handshake`). A `tls:<name>:443` check
 failing in `status` with the others fine means the emulators serve another CA than
 `share/ca` (the `tls ca` line says which): run `mockyard wire`.
+
+## Under `mockyard dev`
+
+The process `mockyard dev` runs on this machine (docs/dev-bridge.md) gets the trust variables
+of `serve exec` (`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO` at
+this machine's trust plus the environment CA; `NODE_EXTRA_CA_CERTS` at the CA), from the same
+code, without the proxy variables: the bridge already resolves cluster names and forwards the
+connections, with TLS end to end and the SNI the process sends. When the Deployment sets a
+variable to a file of its mounted `mockyard-ca` ConfigMap, that variable points at the local
+copy, and the local copy of `ca-bundle.pem` is this machine's trust plus the CA, not the
+cluster's certifi-based bundle (a corporate CA in the macOS keychain keeps working for the
+process's other calls). Calls from the cluster to the taken-over workload over `https://`
+are relayed as bytes; the process must serve TLS itself.
 
 ## Not supported
 

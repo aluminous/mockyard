@@ -99,7 +99,8 @@ def test_configmap_bundle_is_certifi_roots_plus_the_ca(tmp_path: Path) -> None:
     assert [c["metadata"]["namespace"] for c in cms] == ["app", "default"]
     data = cms[0]["data"]
     assert data["ca.pem"] == ca.pem()
-    assert data["ca-bundle.pem"].startswith(Path(certifi.where()).read_text()[:200])
+    first = Path(certifi.where()).read_text().split("-----BEGIN CERTIFICATE-----")[1]
+    assert data["ca-bundle.pem"].startswith("-----BEGIN CERTIFICATE-----" + first[:200])
     assert data["ca-bundle.pem"].endswith(ca.pem())
     ctx = ssl.create_default_context(cadata=data["ca-bundle.pem"])
     assert len(ctx.get_ca_certs()) > 100
@@ -300,3 +301,24 @@ def test_a_failing_tls_check_asks_for_wire_not_a_recreate() -> None:
                                Check("tls:ghes:443", "fail", "CERTIFICATE_VERIFY_FAILED")])
     st = EnvironmentStatus("x", True, "net", True, [cs])
     assert status_hint(st) == WIRE_HINT
+
+
+def test_the_exported_corporate_ca_joins_the_cluster_bundle(tmp_path: Path,
+                                                            monkeypatch) -> None:
+    """One CA override, not two: `.tools/corp-ca.pem` (doctor --export-ca), which the host's
+    trust already includes (core/trust.py), is in the ConfigMap's ca-bundle.pem too, once."""
+    ca, corp = load_or_create(tmp_path / "ca"), load_or_create(tmp_path / "corp")
+    without = env_ca.bundle(ca, tmp_path)
+    assert corp.pem() not in without
+    (tmp_path / ".tools").mkdir()
+    (tmp_path / ".tools" / "corp-ca.pem").write_text(corp.pem() + "\n" + corp.pem())
+    text = env_ca.bundle(ca, tmp_path)
+    assert text.count(corp.pem().strip()) == 1 and text.endswith(ca.pem())
+    assert text.count("BEGIN CERTIFICATE") == without.count("BEGIN CERTIFICATE") + 1
+    cm = env_ca.configmaps(ca, ["app"], tmp_path)[0]
+    assert corp.pem().strip() in cm["data"]["ca-bundle.pem"]
+    env = _env(tmp_path, FakeRunner(), monkeypatch)
+    env.workspace = tmp_path
+    env.emulator_ca()
+    assert f"ca-bundle.pem includes 1 CA(s) from {tmp_path / '.tools' / 'corp-ca.pem'}" \
+        in env.ca_check().detail

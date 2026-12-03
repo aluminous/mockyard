@@ -1,13 +1,18 @@
 # Plan: HTTPS for mocks and emulators
 
-Status: decisions taken 2026-12-03 (see Decisions); phase 0 done (docs/poc-findings/tls.md),
-phases 1 and 2 implemented (phase 2: the proxy port is `serve all`'s and `mock run`'s, not
-`serve mocks`'s alone; `mock run`'s is `--port` + 10, 8099), phase 3 implemented (cluster:
-the CA in `share/ca`, Secret and ConfigMap `mockyard-ca`, port 443, `tls:` in the topology,
-the reference HTTPS variant; `ca-bundle.pem` in a cluster is certifi's roots plus the CA;
-the public-suffix line in `topology check` was left out; Jenkins trusting the CA stays in
-phase 5). Assumptions given: the application does not pin certificates, and a private CA is
-acceptable.
+Status: phases 0-4 done (decisions taken 2026-12-03, see Decisions). Phase 0:
+docs/poc-findings/tls.md. Phase 2: the proxy port is `serve all`'s and `mock run`'s, not
+`serve mocks`'s alone (`mock run`'s is `--port` + 10, 8099). Phase 3 (cluster): the CA in
+`share/ca`, Secret and ConfigMap `mockyard-ca`, port 443, `tls:` in the topology, the
+reference HTTPS variant; `ca-bundle.pem` in a cluster is certifi's roots, plus
+`.tools/corp-ca.pem` when exported, plus the CA; the public-suffix line in `topology check`
+was left out. Phase 4 (dev bridge): `mockyard dev` adds `serve exec`'s trust variables
+without its proxy; a pod variable naming a file of the `mockyard-ca` ConfigMap gets a local
+copy holding laptop trust; HTTPS through the bridge is end to end (TLS claim ports too);
+inbound HTTPS is relayed as bytes, not terminated. What remains is phase 5 (each separable):
+TLS faults; Java trust store output and Jenkins in the hub trusting the CA; Gate's x509 port
+on `core/ca.py`; and the public-suffix note. Assumptions given: the application does not pin
+certificates, and a private CA is acceptable.
 
 ## Goal
 

@@ -198,6 +198,9 @@ class HubMixin(EnvironmentBase):
                   else f"generated ({env_ca.ca_file(self.layout.share)})")
         detail = (f"{origin}, SHA-256 {ca.fingerprint}; ConfigMap {env_ca.NAME} (ca.pem, "
                   "ca-bundle.pem) in every namespace")
+        corp, found = env_ca.corp_cas(self.workspace)
+        if found:
+            detail += f"; ca-bundle.pem includes {len(found)} CA(s) from {corp}"
         deployed = env_ca.deployed_fingerprint(self.hub.kubectl)
         if deployed != ca.fingerprint:
             return Check("tls ca", "warn", f"{detail}; the emulators serve "
@@ -225,7 +228,7 @@ class HubMixin(EnvironmentBase):
         ca = self.emulator_ca()
         assert ca is not None
         with timing.span("ca configmaps"):
-            return self._parallel(lambda h: env_ca.publish(h.kubectl, ca),
+            return self._parallel(lambda h: env_ca.publish(h.kubectl, ca, self.workspace),
                                   clusters or list(self.clusters.values()), "CA ConfigMaps")
 
     def generated_config(self, *, fetch_sources: bool = True) -> dict[str, str | Path]:

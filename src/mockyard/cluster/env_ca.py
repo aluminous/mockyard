@@ -9,9 +9,11 @@ topology's `tls.ca`. Two things carry it into the clusters:
   The Pod template carries the CA's fingerprint, so a different CA rolls the Pod.
 - ConfigMap `mockyard-ca` (`ca.pem`, `ca-bundle.pem`) in every namespace of every cluster, the
   way Kubernetes publishes `kube-root-ca.crt`: the application's manifest mounts it.
-  `ca-bundle.pem` is certifi's Mozilla roots (the version Mockyard's lock pins) plus the CA,
-  for the variables that replace a client's store; the host's own roots would be the wrong
-  base for Linux containers.
+  `ca-bundle.pem` is certifi's Mozilla roots (the version Mockyard's lock pins), the
+  corporate CA `doctor --export-ca` wrote to `<workspace>/.tools/corp-ca.pem` when there is
+  one (the host's trust has it too: one CA override, not two), and the CA, for the variables
+  that replace a client's store; the host's own roots would be the wrong base for Linux
+  containers.
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ from typing import Any
 from mockyard.cluster.kubectl import Kubectl
 from mockyard.core.ca import CA, CA_BUNDLE, CA_CERT, CA_KEY, load_or_create, load_provided
 from mockyard.core.naming import MANAGED_BY, MANAGED_BY_LABEL, SYSTEM_NAMESPACE
+from mockyard.core.trust import CORP_CA, bundle_pems, pem_blocks
 
 NAME = "mockyard-ca"
 """The Secret (in mockyard-system) and the ConfigMap (in every namespace)."""
@@ -53,12 +56,21 @@ def ca_file(share: Path, provided: Any = None) -> Path:
     return Path(provided.cert) if provided is not None else ca_dir(share) / CA_CERT
 
 
-def bundle(ca: CA) -> str:
-    """certifi's roots plus the CA (the ConfigMap's `ca-bundle.pem`)."""
+def corp_cas(workspace: Path | None) -> tuple[Path, list[str]]:
+    """`<workspace>/.tools/corp-ca.pem` (written by `mockyard doctor --export-ca`, also part
+    of the host's trust: core/trust.py) and its certificates; none when it is absent."""
+    path = (workspace or Path.cwd()) / CORP_CA
+    found = pem_blocks(path.read_text(errors="replace")) if path.is_file() else []
+    return path, bundle_pems(found)
+
+
+def bundle(ca: CA, workspace: Path | None = None) -> str:
+    """certifi's roots, the exported corporate CA(s) and the CA, de-duplicated (the
+    ConfigMap's `ca-bundle.pem`)."""
     import certifi
 
-    roots = Path(certifi.where()).read_text()
-    return roots.rstrip("\n") + "\n" + ca.pem()
+    roots = pem_blocks(Path(certifi.where()).read_text())
+    return "".join(bundle_pems([*roots, *corp_cas(workspace)[1], ca.pem()]))
 
 
 def secret(ca: CA) -> dict[str, Any]:
@@ -78,8 +90,9 @@ def secret(ca: CA) -> dict[str, Any]:
     }
 
 
-def configmaps(ca: CA, namespaces: list[str]) -> list[dict[str, Any]]:
-    data = {CA_CERT: ca.pem(), CA_BUNDLE: bundle(ca)}
+def configmaps(ca: CA, namespaces: list[str],
+               workspace: Path | None = None) -> list[dict[str, Any]]:
+    data = {CA_CERT: ca.pem(), CA_BUNDLE: bundle(ca, workspace)}
     return [{
         "apiVersion": "v1",
         "kind": "ConfigMap",
@@ -89,14 +102,14 @@ def configmaps(ca: CA, namespaces: list[str]) -> list[dict[str, Any]]:
     } for ns in namespaces]
 
 
-def publish(kubectl: Kubectl, ca: CA) -> list[str]:
+def publish(kubectl: Kubectl, ca: CA, workspace: Path | None = None) -> list[str]:
     """ConfigMap `mockyard-ca` in every active namespace of one cluster (server-side apply:
     the bundle is too large for a last-applied annotation). Returns the namespaces."""
     items = kubectl.get_json("namespaces", timeout=30).get("items", [])
     namespaces = sorted(i["metadata"]["name"] for i in items
                         if (i.get("status") or {}).get("phase", "Active") == "Active")
     if namespaces:
-        kubectl.apply(configmaps(ca, namespaces), server_side=True)
+        kubectl.apply(configmaps(ca, namespaces, workspace), server_side=True)
     return namespaces
 
 

@@ -467,6 +467,33 @@ def materialise(container: Mapping[str, Any], spec: Mapping[str, Any], src: Sour
     return out
 
 
+CA_CONFIGMAP = "mockyard-ca"
+"""The environment CA's ConfigMap (cluster/env_ca.py); its laptop copy holds laptop trust."""
+
+
+def laptop_ca(src: Sources, ca_pem: str, bundle: str) -> Sources:
+    """`src` with ConfigMap `mockyard-ca` holding what this machine trusts: `ca.pem` (the
+    environment CA, the same) and `ca-bundle.pem` = `bundle`, this machine's trust plus the CA
+    (serve/localenv.py `ca_env`), not the cluster's certifi-based bundle. A variable or argument
+    naming `/etc/.../ca-bundle.pem` under its mount is then rewritten to that local copy as
+    for any ConfigMap (docs/dev-bridge.md, "The process environment")."""
+    if CA_CONFIGMAP not in src.configmaps:
+        return src
+    from dataclasses import replace
+
+    cm = {**src.configmaps[CA_CONFIGMAP], "data": {"ca.pem": ca_pem, "ca-bundle.pem": bundle}}
+    cm.pop("binaryData", None)
+    return replace(src, configmaps={**src.configmaps, CA_CONFIGMAP: cm})
+
+
+def mark_laptop_ca(m: Materialised) -> None:
+    """Say on the mounted-files lines that the `mockyard-ca` copy is the laptop's trust."""
+    for mt in m.mounts:
+        if mt.local is not None and f"configMap {CA_CONFIGMAP}" in mt.kind:
+            mt.note = "; ".join(filter(None, [mt.note, "ca-bundle.pem: this machine's trust "
+                                              "plus the environment CA"]))
+
+
 def write_files(root: Path, m: Materialised) -> None:
     """Write `files/` below `root`: folders 0700, files 0600 (whatever the pod's modes: they
     hold Secrets and only this user needs them)."""

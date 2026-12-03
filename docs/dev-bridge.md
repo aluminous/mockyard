@@ -83,6 +83,7 @@ has `python3`; it needs 3.11 or later), or `--bridge-image`. No new image is eve
 | Not copied | the image's own `ENV` (`PATH`, `PYTHON_VERSION`, ...); and the laptop keeps its `PATH`, `HOME`, `PYTHONPATH`, `TMPDIR` and the like even when the Deployment sets them (printed) |
 | Mounted files | ConfigMap, Secret, projected and downward-API volumes (also `subPath` mounts) written under `.mockyard/<env>/dev/<cluster>/<namespace>/<name>/files/<mount path>`; `emptyDir` as an empty folder; other volume types (PVCs, hostPath, CSI) listed as not available |
 | Paths | a variable or command argument whose value is a path under a mount (also `--opt=/path` and `:`-separated lists) is rewritten to the local copy; the other mount paths are printed with their local copies (a program that opens `/etc/...` itself needs a variable or argument pointing at the copy) |
+| Trust (HTTPS) | when the environment has the emulators' CA (docs/tls.md): `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO` at one bundle, **this machine's trust** (what `mockyard serve exec` starts from: the shell's own `SSL_CERT_FILE`-style file, else the platform's roots, plus `.tools/corp-ca.pem`) **plus the environment CA**, and `NODE_EXTRA_CA_CERTS` at the CA (merged with the shell's own). The same code as `serve exec` without its proxy variables (the bridge already resolves and forwards). A variable the Deployment sets wins as usual; when it names a file of a mounted ConfigMap `mockyard-ca` (`SSL_CERT_FILE=/etc/mockyard-ca/ca-bundle.pem`), the local copy of that ConfigMap holds the laptop versions: `ca.pem` is the CA, `ca-bundle.pem` this machine's trust plus the CA (not the cluster's bundle, which starts from Mozilla's roots for Linux containers). Printed as one `trust:` line |
 | Service-account token | the laptop process has none; when the pod mounts one, the local service-account folder holds `ca.crt` and `namespace`, and `--service-account-token` adds a one-hour token (TokenRequest) for the pod's service account. In-cluster config (`load_incluster_config`) reads the fixed `/var/run/secrets/...` path and does not work here |
 | Precedence | the command gets this shell's variables with the pod's on top: **a variable the Deployment sets replaces the shell's** (as in the pod), and `mockyard dev` prints the replaced names. To set one yourself, `-- env NAME=value <command>` (or edit the `--env-file`). `VIRTUAL_ENV` of Mockyard's own venv is dropped for a `uv ...` command (no nested-`uv` warning) |
 | `--no-env` | only the bridge's own variables |
@@ -331,6 +332,14 @@ call retries the local port for 2 s (`--local-grace`; covers a reload restarting
 then the caller gets a reset and the agent prints `nothing listens on 127.0.0.1:<port>`. While the
 agent is away (restart, reconnect), inbound calls wait up to 15 s (server `--grace`) before reset.
 
+**HTTPS in either direction.** Outbound, TLS is end to end: the process starts TLS on the
+forwarder connection itself, with the SNI of the name it called, so the emulators serve the
+leaf for that name on 443 and on a mock's claimed TLS ports (`https://host:8443`); nothing in
+the bridge sees plaintext. Inbound, the bridge relays bytes to the local port and neither
+terminates nor originates TLS: a caller in the cluster that uses `https://` towards the taken-over
+workload reaches the laptop process only if the process itself serves TLS on that port with a
+certificate the caller trusts (as its pod would have). Mockyard's CA is not used there.
+
 ## Robustness
 
 * One TCP connection per stream: backpressure, half-close and resets come from TCP. No idle
@@ -393,6 +402,13 @@ instead (log in `<session>/agent.log`) and returns; `--stop` stops it.
 | `--token` | shared secret (default `$MOCKYARD_DEVBRIDGE_TOKEN`) |
 | `--laptop-dns IP` | the laptop's DNS servers (default `/etc/resolv.conf`) |
 | `--proxy-port`, `--udp-idle`, `--local-grace`, `--expose-observed`, `--connect-timeout` | as described above |
+
+Its proxy port forwards into the cluster: it is not `mockyard serve exec`'s proxy port (that one
+answers every name itself from a `serve all` on this machine). Mockyard never sets both; the
+trust variables `mockyard dev` adds contain no proxy variable. A non-Python client reaches the
+emulators over HTTPS through it with `curl --proxy http://127.0.0.1:<proxy port> --cacert
+<share>/ca/ca.pem https://ghes.acme.test/...` (the CONNECT tunnel is TLS end to end; the proxy
+port is in `<session>/agent/agent-state.json` and in `grpc_proxy`).
 
 `ALL_PROXY` is never set: requests and httpx fail on a SOCKS proxy without their SOCKS extras.
 `HTTP(S)_PROXY` is not set by default because it would also send pip, uv and git traffic of child

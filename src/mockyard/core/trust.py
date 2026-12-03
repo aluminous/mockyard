@@ -189,9 +189,8 @@ def trust_base(env: Mapping[str, str] | None = None, *, workspace: Path | None =
     return out
 
 
-def write_bundle(dest: Path, pems: Sequence[str]) -> int:
-    """``pems`` in order, de-duplicated by DER (a bundle rebuilt from itself is unchanged),
-    written atomically. Returns the number of certificates."""
+def bundle_pems(pems: Sequence[str]) -> list[str]:
+    """``pems`` in order, de-duplicated by DER (unreadable blocks dropped)."""
     seen, parts = set(), []
     for pem in pems:
         try:
@@ -201,6 +200,13 @@ def write_bundle(dest: Path, pems: Sequence[str]) -> int:
         if der not in seen:
             seen.add(der)
             parts.append(pem.strip() + "\n")
+    return parts
+
+
+def write_bundle(dest: Path, pems: Sequence[str]) -> int:
+    """``pems`` in order, de-duplicated by DER (a bundle rebuilt from itself is unchanged),
+    written atomically. Returns the number of certificates."""
+    parts = bundle_pems(pems)
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(f".{dest.name}.tmp")
     tmp.write_text("".join(parts))

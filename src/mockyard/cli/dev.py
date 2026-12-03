@@ -391,8 +391,12 @@ class Session:
                          if c.get("name") == plan.container)
         lines: list[str] = []
         m = devenv.Materialised()
+        ca_vars, ca_pem = self._ca_env()
         if not self.args.no_env:
             src = self._sources(spec)
+            if ca_vars:
+                src = devenv.laptop_ca(src, ca_pem,
+                                       Path(ca_vars["SSL_CERT_FILE"]).read_text())
             meta, st = pod.get("metadata") or {}, pod.get("status") or {}
             ctx = devenv.PodContext(
                 name=str(meta.get("name")), namespace=self.ns, uid=str(meta.get("uid", "")),
@@ -402,13 +406,14 @@ class Session:
                 labels=dict(meta.get("labels") or {}),
                 annotations=dict(meta.get("annotations") or {}))
             m = devenv.materialise(container, spec, src, ctx, self.dir)
+            devenv.mark_laptop_ca(m)
             devenv.write_files(self.dir, m)
         assert self.agent is not None and self.agent.agent is not None
         a = self.agent.agent
         bridge = bridge_env(a.socket_path, a.proxy_port, hide=self.args.hide,
                             direct=self.args.direct,
                             base_pythonpath=os.environ.get("PYTHONPATH"))
-        process_env = {**m.env, **bridge}
+        process_env = {**ca_vars, **m.env, **bridge}
         argv, changed = devenv.rewrite_args(self.command, m.mounts, self.dir)
         if self.args.env_file:
             path = self.args.env_file
@@ -437,6 +442,15 @@ class Session:
         for mt in m.mounts:
             if mt.local is None:
                 lines.append(f"  {mt.path}: {mt.kind} volume, {mt.note}")
+        if ca_vars:
+            ours = sorted(k for k in ca_vars if k not in m.env)
+            pods = sorted(k for k in ca_vars if k in m.env)
+            parts = [f"{', '.join(ours)} -> this machine's trust plus the environment CA "
+                     f"({ca_vars['SSL_CERT_FILE']})"] if ours else []
+            if pods:
+                parts.append(f"the pod's {', '.join(pods)} kept (a ConfigMap {devenv.CA_CONFIGMAP} "
+                             "copy holds this machine's trust plus the environment CA)")
+            lines.append("trust: " + "; ".join(parts))
         for k, v in m.laptop_kept.items():
             lines.append(f"kept the laptop's {k} (the pod sets {k}={v})")
         env, replaced = merged_env(dict(os.environ), process_env, argv)
@@ -447,6 +461,19 @@ class Session:
         for w in m.warnings:
             lines.append(f"note: {w}")
         return env, argv, lines
+
+    def _ca_env(self) -> tuple[dict[str, str], str]:
+        """The trust variables for the laptop process (docs/tls.md, "Under mockyard dev"):
+        this machine's trust plus the environment CA, the one implementation `serve exec`
+        uses, without its proxy variables. Empty without emulators or before the CA exists."""
+        from mockyard.cluster.env_ca import ca_file
+        from mockyard.serve.localenv import ca_env
+
+        if not self.env.emulators_enabled or self.env.emulator_ca(create=False) is None:
+            return {}, ""
+        ca = ca_file(self.env.layout.share, self.env.topology.tls.ca)
+        return (ca_env(ca, dict(os.environ), self.env.layout.root / "dev" / "ca",
+                       workspace=self.env.workspace), ca.read_text())
 
     def _sources(self, spec: dict[str, Any]) -> devenv.Sources:
         cms = {(o.get("metadata") or {}).get("name"): o

@@ -176,6 +176,10 @@ def test_an_https_call_on_a_claimed_tls_port_and_a_provided_ca_pass(tmp_path: Pa
     report = check_topology(path)
     assert report.topology.tls.ca.cert == ca.directory / "ca.pem"
     assert report.summary["tls_ca"] == f"provided: {ca.directory / 'ca.pem'}"
+    (tmp_path / ".tools").mkdir()
+    (tmp_path / ".tools" / "corp-ca.pem").write_text(ca.pem())
+    assert check_topology(path).summary["tls_ca"].endswith(
+        f"; ca-bundle.pem also gets 1 CA(s) from {tmp_path / '.tools' / 'corp-ca.pem'}")
 
 
 @pytest.mark.parametrize("case", list(UP_ONLY))
