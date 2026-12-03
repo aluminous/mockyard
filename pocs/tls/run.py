@@ -579,11 +579,11 @@ def additive_trust(srv: Server, ports: dict[str, int], files: dict[str, Path]) -
 def os_private_cas() -> Any:
     try:
         sys.path.insert(0, str(HERE.parents[1] / "src"))
-        from mockyard.fetch import doctor as fd
+        from mockyard.core import trust as fd
     except Exception as exc:  # noqa: BLE001
         return f"not checked: {exc}"
     t0 = time.perf_counter()
-    public = {fd._der(p) for p in fd.public_pems()}
+    public = {fd.pem_der(p) for p in fd.public_pems()}
     n_all, private = 0, []
     for pem in fd.os_trust_store_pems():
         n_all += 1

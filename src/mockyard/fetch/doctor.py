@@ -13,7 +13,6 @@ from __future__ import annotations
 import base64
 import json
 import os
-import platform as pyplatform
 import re
 import socket
 import ssl
@@ -24,6 +23,10 @@ from typing import Any, Literal
 from urllib.parse import unquote, urljoin, urlsplit
 
 from mockyard.core.runner import CommandRunner
+from mockyard.core.trust import (
+    private_cas,
+    trust_base,
+)
 from mockyard.fetch.curl import Curl, CurlResponse, display_url, origin
 from mockyard.fetch.errors import FetchError
 from mockyard.fetch.fetcher import Fetcher
@@ -32,14 +35,6 @@ from mockyard.fetch.oci import RegistryClient, parse_reference
 
 Level = Literal["ok", "warn", "fail"]
 PROBE_HOST = "registry-1.docker.io"
-LINUX_BUNDLES = (
-    "/etc/ssl/certs/ca-certificates.crt",  # Debian, Ubuntu, Alpine
-    "/etc/pki/tls/certs/ca-bundle.crt",  # Fedora, RHEL
-    "/etc/ssl/ca-bundle.pem",  # openSUSE
-    "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem",
-    "/etc/ssl/cert.pem",
-)
-MAC_KEYCHAINS = ("/Library/Keychains/System.keychain",)
 PROXY_VARS = ("https_proxy", "HTTPS_PROXY", "http_proxy", "ALL_PROXY", "all_proxy",
               "NO_PROXY", "no_proxy")
 
@@ -109,16 +104,11 @@ def check_curl(curl: Curl) -> Check:
 
 
 def trust_source_description(info: dict[str, str]) -> str:
-    for var in ("CURL_CA_BUNDLE", "SSL_CERT_FILE"):
-        if os.environ.get(var):
-            return f"{var}={os.environ[var]}"
-    if pyplatform.system() == "Darwin":
-        return ("macOS: /etc/ssl/cert.pem, falling back to the keychain trust settings "
-                "(System keychain CAs are trusted)")
-    for b in LINUX_BUNDLES:
-        if Path(b).is_file():
-            return f"system bundle {b}"
-    return "curl's built-in default"
+    """Where the system curl gets its trust: core/trust.py's one resolved source, read with
+    the two variables curl honours (the keychain scan is left to ``ca-export``)."""
+    env = {k: v for k in ("CURL_CA_BUNDLE", "SSL_CERT_FILE") if (v := os.environ.get(k))}
+    base = trust_base(env, os_store=False)
+    return "curl's built-in default" if base.source in ("none", "certifi") else base.describe()
 
 
 # ------------------------------------------------------------------------ TLS interception
@@ -242,70 +232,12 @@ def check_tls(curl: Curl, host: str = PROBE_HOST) -> tuple[Check, TLSReport | No
 
 # ----------------------------------------------------------------------------- CA export
 
-_PEM_RE = re.compile(r"-----BEGIN CERTIFICATE-----[A-Za-z0-9+/=\s]+?-----END CERTIFICATE-----")
-
-
-def _pem_blocks(text: str) -> list[str]:
-    return [m.group(0).strip() for m in _PEM_RE.finditer(text)]
-
-
-def _der(pem: str) -> bytes:
-    body = "".join(pem.strip().splitlines()[1:-1])
-    return base64.b64decode(body)
-
-
-def os_trust_store_pems(runner: CommandRunner | None = None) -> list[str]:
-    runner = runner or CommandRunner()
-    pems: list[str] = []
-    if pyplatform.system() == "Darwin":
-        keychains = [k for k in MAC_KEYCHAINS if Path(k).exists()]
-        login = Path.home() / "Library/Keychains/login.keychain-db"
-        if login.exists():
-            keychains.append(str(login))
-        for k in keychains:
-            res = runner.run(["security", "find-certificate", "-a", "-p", k], check=False,
-                             timeout=60)
-            pems += _pem_blocks(res.stdout)
-    else:
-        for b in LINUX_BUNDLES:
-            if Path(b).is_file():
-                pems += _pem_blocks(Path(b).read_text(errors="replace"))
-                break
-    return pems
-
-
-def public_pems() -> list[str]:
-    try:
-        import certifi
-    except ImportError:
-        return []
-    return _pem_blocks(Path(certifi.where()).read_text())
-
-
-def is_ca(pem: str, runner: CommandRunner | None = None) -> bool:
-    """basicConstraints CA:TRUE, read with `openssl x509` (True when openssl is missing)."""
-    runner = runner or CommandRunner()
-    if not runner.which("openssl"):
-        return True
-    res = runner.run(["openssl", "x509", "-noout", "-text"], input=pem + "\n", check=False,
-                     timeout=30)
-    return res.returncode != 0 or "CA:TRUE" in res.stdout
-
 
 def export_private_cas(dest: Path, *, host: str = PROBE_HOST,
                        runner: CommandRunner | None = None) -> dict[str, Any]:
     """Write the OS trust store's non-public CA certificates to `dest` and check that they
     make `host` verify. Returns {"path", "count", "verifies", "detail"}."""
-    public = {_der(p) for p in public_pems()}
-    private, seen = [], set()
-    for pem in os_trust_store_pems(runner):
-        try:
-            der = _der(pem)
-        except ValueError:
-            continue
-        if der not in public and der not in seen and is_ca(pem, runner):
-            seen.add(der)
-            private.append(pem)
+    private = private_cas(runner)
     if not private:
         raise FetchError("no private CA found in the OS trust store",
                          hint="ask IT for the TLS-inspection root CA and install it first")

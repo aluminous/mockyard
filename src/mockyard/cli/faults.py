@@ -225,6 +225,8 @@ def _calls(args: argparse.Namespace) -> int:
                 raise MockyardError("--since reads the journal, which needs control",
                                     hint="pass --control <control URL> (with --url)")
             calls = _watch(args, client, admin)
+            tls_failures = (_tls_failures(args, client, admin)
+                            if args.expect == 0 and client.service_key == "mock" else [])
             if args.after:
                 _warn_stale_after(args, client)
         except (ValueError, RuntimeError, httpx.HTTPError) as exc:
@@ -238,19 +240,53 @@ def _calls(args: argparse.Namespace) -> int:
     for c in [] if args.json else calls:
         req, resp = c["request"], c["response"]
         note = f"  fault {c['fault']['id']} {c['fault']['effect']}" if c.get("fault") else ""
+        note += "  https" if c.get("scheme") == "https" else ""
         query = f"?{req['query']}" if req.get("query") else ""
         print(f"{c['id']}  {c['at']}  {req['method']} {req['path']}{query} -> "
               f"{resp['status'] or c.get('error', '-')}  {c['duration_ms']:.0f} ms{note}")
-    if not calls and not args.json:
+    if not calls and not args.json and not tls_failures:
         print(_nothing(args))
     if args.expect is not None and len(calls) != args.expect:
         print(f"expected {args.expect}, got {len(calls)}", file=out)
+        return 1
+    if tls_failures:
+        for f in tls_failures:
+            print(f"{f['id']}  {f['at']}  TLS handshake failed for {f.get('host') or '?'}: "
+                  f"{f.get('reason')}", file=out)
+        print(f"expected no calls: none reached HTTP, but {len(tls_failures)} TLS handshake(s) "
+              f"for {args.service} failed: something called it over HTTPS and the handshake "
+              "failed for the reason shown (usually: it does not trust the environment CA; "
+              "docs/tls.md)", file=out)
         return 1
     if args.expect is None and args.wait and not calls:
         if args.json:
             print(_nothing(args), file=out)
         return 1
     return 0
+
+
+def _tls_failures(args: argparse.Namespace, client: FaultsClient,
+                  admin: AdminClient | None) -> list[dict[str, Any]]:
+    """Failed TLS handshakes for the mock's hostnames, in the window the calls came from:
+    after the ``--since`` mark (journal), else since the last reset (the host's memory, as
+    for calls). ``--after`` does not narrow them (they have no call seq)."""
+    if args.since is None:
+        return list(client._call("GET", "/calls", params={"mock": args.service})
+                    .get("tls_failures") or [])
+    assert admin is not None
+    prefix = f"mocks/{args.service}/tls_failures/"
+    out, cursor = [], args.since
+    while True:
+        page = admin.events(cursor, limit=5000)
+        for event in page.events:
+            cursor = event.seq
+            ev = event.to_dict()
+            if (ev.get("kind") == "mocks.tls.handshake_failed"
+                    and str(ev.get("entity", "")).startswith(prefix)
+                    and isinstance(ev.get("state"), dict)):
+                out.append(ev["state"])
+        if len(page.events) < 5000:
+            return out
 
 
 def _nothing(args: argparse.Namespace) -> str:

@@ -509,10 +509,12 @@ def cmd_coverage(args: argparse.Namespace) -> int:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
-    import uvicorn
+    import asyncio
 
     from mockyard.mocks.host import MockHost
     from mockyard.runtime.app import ControlRuntime, build_control_app
+    from mockyard.serve.supervisor import Listener, https_listener, serve_listeners
+    from mockyard.serve.tls import ServeTLS
 
     if args.detach:
         return cmd_run_detached(args)
@@ -538,16 +540,32 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.reload:
         host.start_polling(args.poll)
     base = f"http://{args.host}:{args.port}"
-    server = uvicorn.Server(uvicorn.Config(app, host=args.host, port=args.port,
-                                           log_level="warning"))
+    tls = ServeTLS(Path(args.state_dir) / "ca")
+    secure = https_listener(tls, "mocks", app, args.host, _https_port(args),
+                            lambda info: _HostReporter(host))
+    stop = asyncio.Event()
+    loop: asyncio.AbstractEventLoop | None = None
 
-    def stop() -> None:
-        server.should_exit = True
+    def request_stop() -> None:
+        if loop is not None:
+            loop.call_soon_threadsafe(stop.set)
 
-    host.shutdown_hook = stop
+    host.shutdown_hook = request_stop
+
+    async def main() -> None:
+        nonlocal loop
+        loop = asyncio.get_running_loop()
+        # lifespan is off in serve_listeners: start and stop the journal runtime here
+        await serve_listeners(listeners, on_start=runtime.start if runtime else _nothing_async,
+                              on_stop=runtime.stop if runtime else _nothing_async, stop=stop)
+
+    listeners = [Listener("mocks", app, args.host, args.port).bind(), secure.bind()]
     print(f"mockyard mocks serving {', '.join(host.names()) or 'nothing'} on {base}", flush=True)
     print(f"  call with a Host header (curl -H 'Host: <name>' {base}/...) or {base}/_/<name>/...",
           flush=True)
+    print(f"  HTTPS on {secure.url} with any hostname as SNI; trust {tls.files['ca']} "
+          f"(curl --cacert {tls.files['ca']} --resolve <host>:{secure.port}:127.0.0.1 "
+          f"https://<host>:{secure.port}/...)", flush=True)
     print(f"  control API {base}/__mocks/mocks"
           + (f"; state files under {Path(args.state_dir) / 'state'}" if runtime else ""),
           flush=True)
@@ -555,11 +573,30 @@ def cmd_run(args: argparse.Namespace) -> int:
     print("  this command blocks while it serves; to run other commands meanwhile, start it "
           "with --detach (returns once the host answers)", flush=True)
     try:
-        server.run()
+        asyncio.run(main())
     finally:
         host.close()
         _remove_pid_file(Path(args.state_dir) / f"host-{args.port}.pid")
     return EXIT_OK
+
+
+def _https_port(args: argparse.Namespace) -> int:
+    from mockyard.serve.tls import https_port
+
+    return https_port(args.port) if args.https_port is None else int(args.https_port)
+
+
+async def _nothing_async() -> None:
+    return None
+
+
+class _HostReporter:
+    """``mock run`` has no serve component: failed handshakes go straight to the host."""
+
+    name = "mocks"
+
+    def __init__(self, host: Any) -> None:
+        self.tls_failed = host.tls_failed
 
 
 def _remove_pid_file(path: Path) -> None:
@@ -625,6 +662,7 @@ def cmd_run_detached(args: argparse.Namespace) -> int:
     argv = [sys.executable, "-m", "mockyard.mocks", "run", *args.names, "--dir", args.dir,
             "--host", args.host, "--port", str(args.port), "--state-dir", args.state_dir,
             "--poll", str(args.poll)]
+    argv += ["--https-port", str(args.https_port)] if args.https_port is not None else []
     argv += ["--reload"] if args.reload else []
     argv += ["--no-journal"] if args.no_journal else []
     with open(log, "w") as out:
@@ -641,6 +679,8 @@ def cmd_run_detached(args: argparse.Namespace) -> int:
         if health is not None:
             (state / f"host-{args.port}.pid").write_text(f"{proc.pid}\n")
             data = {"ok": True, "url": base, "pid": proc.pid, "log": str(log),
+                    "https": f"https://{args.host}:{_https_port(args)}",
+                    "ca": str((state / "ca" / "ca.pem").resolve()),
                     "mocks": health.get("mocks") or [], "errors": health.get("errors") or {},
                     "stop": stop_cmd, "reload": bool(args.reload)}
 
@@ -650,6 +690,7 @@ def cmd_run_detached(args: argparse.Namespace) -> int:
                          + (", reloading on changes" if args.reload else "") + ")",
                          f"  call with a Host header (curl -H 'Host: <name>' {base}/...) or "
                          f"{base}/_/<name>/...",
+                         f"  HTTPS on {data['https']} (any hostname as SNI; trust {data['ca']})",
                          f"  log: {log}",
                          f"  stop it: {stop_cmd}"]
                 lines += [f"  warning: mock {n} failed to load: {e}"
@@ -785,6 +826,9 @@ def _add_commands(sub: Any) -> None:
     p.add_argument("names", nargs="*")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8089)
+    p.add_argument("--https-port", type=int, default=None,
+                   help="HTTPS port, any hostname as SNI (default: --port + 100); the CA is "
+                        "<state-dir>/ca/ca.pem")
     p.add_argument("--reload", action="store_true", help="re-import mocks when files change")
     p.add_argument("--poll", type=float, default=1.0, help="reload poll interval in seconds")
     p.add_argument("--state-dir", default=".mockyard/mocks-local",

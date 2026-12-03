@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from mockyard.core.errors import MockyardError
 from mockyard.serve.components import COMPONENTS, DEFAULT_PORT_BASE
 from mockyard.serve.control import DEFAULT_SETTLE
 from mockyard.serve.logs import setup_logging
@@ -55,13 +56,13 @@ def cmd_component(args: argparse.Namespace) -> int:
         name=args.component, control_url=args.control, config_dir=_path(args.config),
         data_dir=_path(args.data), mocks_dir=_path(args.mocks), host=args.host, port=args.port,
         advertise_url=args.advertise_url, config_poll=args.config_poll, options=options,
-        drain_timeout=args.drain_timeout,
+        drain_timeout=args.drain_timeout, https_port=args.https_port, ca_dir=_path(args.ca_dir),
         endpoints_file=_path(args.endpoints_file), verbose=args.verbose,
     )
     try:
         asyncio.run(run_component(opts))
-    except ValueError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+    except (ValueError, MockyardError) as exc:
+        _error(exc)
         return 2
     return 0
 
@@ -75,14 +76,22 @@ def cmd_all(args: argparse.Namespace) -> int:
         host=args.host, port_base=args.port_base, single_port=args.single_port,
         components=_names(args.components) or None, settle=args.settle,
         config_poll=args.config_poll, options={"reload_interval": args.reload_interval},
-        endpoints_file=_path(args.endpoints_file), verbose=args.verbose,
+        ca_dir=_path(args.ca_dir), endpoints_file=_path(args.endpoints_file),
+        verbose=args.verbose,
     )
     try:
         asyncio.run(run_all(opts))
-    except ValueError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+    except (ValueError, MockyardError) as exc:
+        _error(exc)
         return 2
     return 0
+
+
+def _error(exc: Exception) -> None:
+    print(f"error: {exc}", file=sys.stderr)
+    hint = getattr(exc, "hint", None)
+    if hint:
+        print(f"hint: {hint}", file=sys.stderr)
 
 
 def _common(p: argparse.ArgumentParser) -> None:
@@ -91,6 +100,11 @@ def _common(p: argparse.ArgumentParser) -> None:
                    help="seconds between config reconcile polls (0: only on request)")
     p.add_argument("--endpoints-file", help="write the actual URLs here (JSON) once listening")
     p.add_argument("-v", "--verbose", action="store_true")
+
+
+def _ca_dir(p: argparse.ArgumentParser, default: str) -> None:
+    p.add_argument("--ca-dir", help="use this CA for HTTPS (a directory with ca.pem and "
+                                    f"ca-key.pem; default: one created in {default} and reused)")
 
 
 def _add_commands(sub: Any) -> None:
@@ -114,6 +128,9 @@ def _add_commands(sub: Any) -> None:
         p.add_argument("--data", help="private data directory (pod-local; may be wiped)")
         p.add_argument("--mocks", "--dir", dest="mocks", help="mocks directory")
         p.add_argument("--port", type=int, default=spec.default_port())
+        p.add_argument("--https-port", type=int, default=None,
+                       help="HTTPS port (default: --port + 100; 0 when --port is 0)")
+        _ca_dir(p, "<data>/../ca")
         p.add_argument("--advertise-url", help="URL control uses to reach this process "
                                                "(default http://127.0.0.1:<port>)")
         p.add_argument("--drain-timeout", type=float, default=5.0,
@@ -133,7 +150,9 @@ def _add_commands(sub: Any) -> None:
     p.add_argument("--port-base", type=int, default=DEFAULT_PORT_BASE,
                    help="control on this port, components on base+offset (0: free ports)")
     p.add_argument("--single-port", action="store_true",
-                   help="everything on --port-base, routed by path prefix and Host")
+                   help="everything on --port-base (HTTPS on --port-base + 100), routed by path "
+                        "prefix and Host")
+    _ca_dir(p, "<data>/ca")
     p.add_argument("--components", help=f"subset of {','.join(COMPONENTS)} (default: all "
                                         "whose inputs exist)")
     p.add_argument("--settle", type=float, default=DEFAULT_SETTLE)

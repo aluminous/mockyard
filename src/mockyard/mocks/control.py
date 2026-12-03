@@ -141,7 +141,8 @@ def build_control_router(host: MockHost) -> Router:
         )
         if q.get("status"):
             found = [c for c in found if str(c.status) == q["status"]]
-        return {"calls": [c.public() for c in found]}
+        return {"calls": [c.public() for c in found],
+                "tls_failures": host.tls_failures(q.get("mock"))}
 
     @route("/verify", ["POST"])
     def verify(request: Request, body: Any) -> Any:

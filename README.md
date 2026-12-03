@@ -102,6 +102,7 @@ with your own application.
 | Project mocks (and the workflow) | [docs/mocks.md](docs/mocks.md), [docs/workflows/add-a-mock.md](docs/workflows/add-a-mock.md) |
 | Running a workload on your laptop (`mockyard dev`) | [docs/dev-bridge.md](docs/dev-bridge.md), [docs/workflows/run-on-laptop.md](docs/workflows/run-on-laptop.md) |
 | The emulator processes (`mockyard serve`) | [docs/serve.md](docs/serve.md) |
+| HTTPS for mocks and emulators: the environment CA, trust files | [docs/tls.md](docs/tls.md) |
 | State, journal, admin API | [docs/runtime.md](docs/runtime.md) |
 | Jenkins in the hub | [docs/jenkins.md](docs/jenkins.md) |
 | Stand-in release API | [docs/standin.md](docs/standin.md) |

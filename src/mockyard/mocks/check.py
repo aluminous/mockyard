@@ -98,17 +98,19 @@ def find_mock_folders(mocks_dir: Path, names: list[str] | None = None) -> list[P
     return folders
 
 
-def claimed_ports(mocks_dir: Path | None) -> list[int]:
-    """The ports besides 80 that the mocks in `mocks_dir` claim (`hostnames: [host:port]`);
-    a mock.yaml that does not load claims none (the host reports it)."""
+def claimed_ports(mocks_dir: Path | None, *, tls: bool = False) -> list[int]:
+    """The ports besides 80 that the mocks in `mocks_dir` claim (`hostnames: [host:port]`),
+    or with ``tls`` the TLS ports besides 443 (`https://host:port`); a mock.yaml that does
+    not load claims none (the host reports it)."""
     if mocks_dir is None or not mocks_dir.is_dir():
         return []
     ports: set[int] = set()
     for folder in find_mock_folders(mocks_dir):
         try:
-            ports.update(MockConfig.load(folder).ports)
+            cfg = MockConfig.load(folder)
         except MockSpecError:
             continue
+        ports.update(cfg.tls_ports if tls else cfg.ports)
     return sorted(ports)
 
 

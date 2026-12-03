@@ -1,6 +1,7 @@
 # Plan: HTTPS for mocks and emulators
 
-Status: proposal, decisions taken 2026-12-03 (see Decisions), not started. Assumptions given: the application does not pin certificates,
+Status: decisions taken 2026-12-03 (see Decisions); phase 0 done (docs/poc-findings/tls.md),
+phase 1 implemented. Assumptions given: the application does not pin certificates,
 and a private CA is acceptable.
 
 ## Goal
@@ -44,8 +45,11 @@ TLS is a property of the serve layer (`serve/tls.py`), not of the mocks: mocks, 
 all get it the same way.
 
 - **Separate ports, one process.** Each component keeps its HTTP listener and gains an HTTPS
-  listener on the same app: uvicorn with an `SSLContext`, the pattern `X509Listener` already
-  uses. In a cluster the Service maps 80 to the HTTP port and 443 to the HTTPS port. Locally
+  listener on the same app: uvicorn with a protocol class that starts TLS itself
+  (`loop.start_tls`), not uvicorn's `config.ssl` (decided after phase 0: with `config.ssl` a
+  client that rejects the certificate by just closing, as Node and Java do, is never seen, and
+  an idle TLS client holds graceful shutdown for the whole graceful timeout;
+  docs/poc-findings/tls.md). The proxy port is the same class plus CONNECT. In a cluster the Service maps 80 to the HTTP port and 443 to the HTTPS port. Locally
   the HTTPS ports are the HTTP ports plus 100 (7401 ghes, 7402 mocks, 7403 spinnaker), and are
   listed in the endpoints file.
 - **Why not one port for both** (the first draft's idea, by peeking at the first byte): it
@@ -69,7 +73,9 @@ all get it the same way.
   hostnames need no certificate step.
 - A connection without SNI gets a default leaf (`localhost`, `127.0.0.1`, `::1`, the component
   and Service names).
-- Where the CA lives: `<state>/ca/` for `serve`, `.mockyard/<env>/share/ca/` for an environment,
+- Where the CA lives: `<data>/ca/` for `serve all` (not `<state>/`: that is the projection
+  root, rotated into history on every reset), `<data>/../ca/` for `serve <component>`,
+  `<state-dir>/ca/` for `mock run`, `.mockyard/<env>/share/ca/` for an environment,
   the pytest workspace for the local test backend. Key file mode 0600. It is created once and
   reused across restarts, so an application started earlier keeps trusting it.
 - Bring your own: topology `tls: {ca: {cert: ..., key: ...}}` and `serve --ca-dir`, for teams
@@ -109,9 +115,21 @@ existing way, the application gets it too, plus the environment CA.
 
 How each run mode gets them:
 
-- **`serve all` on the laptop:** the endpoints file gains `ca`, `ca_bundle` and `proxy`. A new
-  `mockyard serve env` prints the export lines, so the loop is
-  `eval "$(mockyard serve env)"` and then start the application.
+- **`serve all` on the laptop:** the endpoints file gains `ca`, `ca_bundle` and `proxy`.
+  `mockyard serve exec -- <cmd>` runs one command with the variables set; that, or a subshell
+  (`(eval "$(mockyard serve env)"; python app.py)`), is what the docs lead with.
+  `mockyard serve env` only prints the export lines. Not `eval` in the user's own shell:
+  with the proxy variables set there, every later command that honours them (pip, npm,
+  `git push`, `gh`) is sent to the proxy, which forwards nothing, and gets a 501 (phase 0
+  finding).
+- **The variables** (phase 0 client matrix): `HTTPS_PROXY`, `https_proxy`, `HTTP_PROXY`,
+  `http_proxy` (curl reads only the lowercase one for plain HTTP), `NO_PROXY`, `no_proxy`,
+  `NODE_USE_ENV_PROXY=1` (Node's `fetch` and `https` ignore the proxy variables without it);
+  `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE` and `GIT_SSL_CAINFO` all pointing at
+  `ca-bundle.pem`; `NODE_EXTRA_CA_CERTS` at `ca.pem` (or the merged file). Java ignores all of
+  them: the docs give a `JAVA_TOOL_OPTIONS` line (`-Dhttps.proxyHost/Port`,
+  `-Dhttp.proxyHost/Port`, `-Djavax.net.ssl.trustStore=...`); the trust store itself is a
+  later item and must start from the JDK's own CA list, since `trustStore` replaces it.
 - **pytest:** `yard.mocks.ca_file`, `yard.mocks.proxy_url` and `yard.env()` (the same variables
   as a dict, for `subprocess` or `monkeypatch`).
 - **`mockyard dev`:** sets the same variables for the process it starts; no flag.
@@ -147,6 +165,9 @@ python app.py                    # calls https://api.vendor.com as written
   report has.
 - `HTTP_PROXY` (plain requests with the full URL) is handled the same way, so plain-HTTP mocks
   become reachable under their real names too, replacing the `/_/<name>` workaround.
+- `CONNECT host:80` is plain HTTP inside the tunnel, a CONNECT to any other port is TLS; an
+  absolute-form `https://` request over a plain proxy connection (older axios) is accepted
+  and answered as HTTPS. (Phase 0; both cost nothing.)
 - `NO_PROXY=127.0.0.1,localhost,::1` keeps the application's own port and the control API
   direct. An existing `NO_PROXY` is extended, not replaced.
 - This is the one listener that must start TLS in the middle of a connection, so it is the one

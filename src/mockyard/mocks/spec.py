@@ -398,6 +398,9 @@ class MockConfig:
     ports: tuple[int, ...] = ()
     """Ports besides 80 the mock is reached on, from `hostnames` entries `host:port` (in a
     cluster the mocks Service opens them; `serve all` listens on them)."""
+    tls_ports: tuple[int, ...] = ()
+    """Ports besides 443 the mock is reached on over TLS, from `hostnames` entries
+    `https://host:port` (`serve all` listens on them with TLS)."""
 
     @classmethod
     def load(cls, folder: Path) -> MockConfig:
@@ -427,8 +430,15 @@ class MockConfig:
         hosts = raw.get("hostnames") or []
         if not isinstance(hosts, list):
             raise MockSpecError(f"{where}: hostnames must be a list of DNS names")
-        hostnames = [name] + [check_hostname(h) for h in hosts]
-        ports = sorted({p for h in hosts if (p := _host_port(h, where)) not in (None, 80)})
+        entries = [_host_entry(h, where) for h in hosts]
+        hostnames = [name] + [h for h, _, _ in entries]
+        ports = sorted({p for _, p, tls in entries if p is not None and not tls})
+        tls_ports = sorted({p for _, p, tls in entries if p is not None and tls})
+        both = sorted(set(ports) & set(tls_ports))
+        if both:
+            raise MockSpecError(f"{where}: port {both[0]} is claimed both as plain HTTP "
+                                f"(host:{both[0]}) and as TLS (https://host:{both[0]}); a port "
+                                "speaks one of the two")
         calls = []
         for i, item in enumerate(raw.get("client_calls") or []):
             w = f"{where}: client_calls[{i}]"
@@ -478,18 +488,39 @@ class MockConfig:
             spec_fallback=fallback,
             proxy=proxy,
             ports=tuple(ports),
+            tls_ports=tuple(tls_ports),
         )
 
 
-def _host_port(host: Any, where: str) -> int | None:
-    """The port of a `hostnames` entry `host:port` (None without one)."""
-    text = str(host).strip()
-    if text.startswith("[") or text.count(":") != 1:
-        return None
-    port = text.rsplit(":", 1)[1]
-    if not port.isdigit() or not 0 < int(port) < 65536:
-        raise MockSpecError(f"{where}: hostnames entry {host!r}: the port must be 1-65535")
-    return int(port)
+def _host_entry(entry: Any, where: str) -> tuple[str, int | None, bool]:
+    """A `hostnames` entry -> (hostname, extra port or None, TLS). ``host`` and ``host:port``
+    are plain HTTP (every claimed hostname also answers HTTPS on 443); ``https://host:port``
+    claims a TLS port; ``https://host`` and ``http://host[:port]`` mean what the bare forms
+    mean."""
+    text = str(entry).strip()
+    tls = False
+    if "://" in text:
+        scheme, _, rest = text.partition("://")
+        if scheme.lower() not in ("http", "https") or not rest or "/" in rest.rstrip("/"):
+            raise MockSpecError(f"{where}: hostnames entry {entry!r}: write host, host:port or "
+                                "https://host:port (no path)")
+        tls = scheme.lower() == "https"
+        text = rest.rstrip("/")
+    port: int | None = None
+    if not text.startswith("[") and text.count(":") == 1:
+        raw = text.rsplit(":", 1)[1]
+        if not raw.isdigit() or not 0 < int(raw) < 65536:
+            raise MockSpecError(f"{where}: hostnames entry {entry!r}: the port must be 1-65535")
+        port = int(raw)
+    host = check_hostname(text)
+    if port == (80 if tls else 443):
+        raise MockSpecError(
+            f"{where}: hostnames entry {entry!r}: port {port} is the "
+            f"{'plain HTTP' if tls else 'HTTPS'} port of every claimed hostname; write "
+            f"{host!r} alone (it answers http:// on 80 and https:// on 443)")
+    if port == (443 if tls else 80):
+        port = None
+    return host, port, tls
 
 
 def _parse_openapi(value: Any, where: str) -> tuple[str | None, str | None, str | None]:

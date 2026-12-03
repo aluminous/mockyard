@@ -117,3 +117,29 @@ def test_unknown_mock_fails_before_starting_anything(tmp_path: Path, capsys) -> 
                          "--port", str(free_port()), "--state-dir", str(tmp_path / "state"))
     assert code == 2 and "no mock folder nope" in out["error"]
     assert not (tmp_path / "state").exists()
+
+
+def test_run_serves_https_with_the_state_dir_ca(tmp_path: Path, capsys) -> None:
+    import ssl
+
+    mocks = tmp_path / "mocks"
+    write_mock(mocks, "real", stubs=[{"method": "GET", "path": "/ping",
+                                      "response": {"json": {"pong": 1}}}])
+    port, tls_port = str(free_port()), free_port()
+    code, out = run_json(capsys, "run", "--detach", "--dir", str(mocks), "--port", port,
+                         "--https-port", str(tls_port), "--state-dir", str(tmp_path / "s"))
+    try:
+        assert code == 0, out
+        assert out["https"] == f"https://127.0.0.1:{tls_port}"
+        ctx = ssl.create_default_context(cafile=out["ca"])
+        with socket.create_connection(("127.0.0.1", tls_port), timeout=10) as raw, \
+                ctx.wrap_socket(raw, server_hostname="real") as tls:
+            tls.sendall(b"GET /ping HTTP/1.1\r\nHost: real\r\nConnection: close\r\n\r\n")
+            data = b""
+            while chunk := tls.recv(65536):
+                data += chunk
+        assert data.startswith(b"HTTP/1.1 200") and b'{"pong": 1}' in data
+        calls = httpx.get(f"http://127.0.0.1:{port}/__mocks/calls").json()["calls"]
+        assert calls[0]["scheme"] == "https" and calls[0]["tls"]["sni"] == "real"
+    finally:
+        assert main(["stop", "--port", port]) == 0

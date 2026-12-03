@@ -19,7 +19,8 @@ development and for the `yard` fixture's local backend (`docs/testing.md`).
 ```
 
 Code: `src/mockyard/serve/` (`components.py` registry, `endpoint.py` component side,
-`control.py` control side, `supervisor.py` process lifecycle, `cli.py`).
+`control.py` control side, `supervisor.py` process lifecycle, `tls.py` HTTPS listeners,
+`cli.py`).
 `python -m mockyard.serve ...` is the same as `mockyard serve ...`.
 
 ## Commands
@@ -48,6 +49,17 @@ named in `--components`.
 then path prefixes (`/api/v3`, `/__ghes`, `/raw/` -> GHES; `/__mocks`, `/_/` -> mocks;
 `/__spinnaker` -> Spinnaker), then GHES (git paths).
 
+**HTTPS.** Every component also listens with TLS on its HTTP port plus 100 (7401 ghes, 7402
+mocks, 7403 spinnaker; with `--port-base 0` or `--port 0`, a free port), serving the same app;
+control stays HTTP only. `--single-port` gets an HTTPS twin on `--port-base` + 100. A component
+takes `--https-port` to choose its port. The certificates come from one environment CA:
+created in `<data>/ca/` (`serve all`; `<data>/../ca/` for `serve <component>`) and reused on
+every start, or the CA in `--ca-dir <dir>` (`ca.pem` + `ca-key.pem`, checked at start; bad
+input exits 2 with the reason). A leaf is minted for whatever name a client sends as SNI.
+The endpoints file gains `https` (component -> URL), `ca`, `ca_bundle` and `ca_fingerprint`.
+A failed handshake is logged (`TLS handshake failed`, with `sni` and `reason`) and journalled.
+Everything about certificates and trust: [tls.md](tls.md).
+
 Exit codes: 0 after a clean shutdown, 2 for bad input (missing `--config`, unknown component).
 
 The config folder is read as it is: a GHES repository with `source:` needs its generated
@@ -58,8 +70,9 @@ rejects the config with a message naming that command.
 
 ## Lifecycle
 
-Each process binds its sockets first, starts its runtime/component (GHES seeds from config),
-starts uvicorn (one server per port, signal handling owned by the supervisor), writes the
+Each process binds its sockets first (HTTP and HTTPS), starts its runtime/component (GHES
+seeds from config), starts uvicorn (one server per port, signal handling owned by the
+supervisor; an HTTPS port's protocol class starts TLS itself, serve/tls.py), writes the
 endpoints file and registers with control. On **SIGTERM/SIGINT** it stops accepting, waits for
 in-flight requests (2 s), stops the component, closes the sink (delivering what is queued for
 up to `--drain-timeout`), and for control stops the projector after a final flush, so

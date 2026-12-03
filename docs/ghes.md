@@ -19,6 +19,13 @@ URLs in responses (`url`, `html_url`, `clone_url`, `download_url`, `Link`) are b
 request's scheme and `Host` (plus the mount prefix), so they work from wherever the client
 reached the emulator; `external_url` in the config overrides that.
 
+**HTTPS.** `mockyard serve` also serves the emulator over TLS (locally on 7401; docs/serve.md,
+docs/tls.md): REST, raw files and git. A call over HTTPS gets `https://` URLs back, and git
+clones and pushes over it with the environment CA (`GIT_SSL_CAINFO=<ca.pem>`; git ignores
+`SSL_CERT_FILE`). URLs built without a request (webhook payloads, URLs in domain events) still
+use `external_url`, else `http://<enterprise.hostname>`: set `external_url: https://...` to
+change them once the receivers trust the CA.
+
 ## Configuration (`config/ghes.yaml`, component `ghes`)
 
 ```yaml

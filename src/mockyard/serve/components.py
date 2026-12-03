@@ -211,6 +211,11 @@ class MocksComponent:
     def set_test(self, test: str | None) -> None:
         self.host.set_test(test)
 
+    def tls_failed(self, info: dict[str, Any], *, port: int | None = None) -> None:
+        """A failed handshake on a serve HTTPS listener, recorded under the mock that claims
+        the name (serve/supervisor.py ``tls_reporter``)."""
+        self.host.tls_failed(info, port=port)
+
     def health(self) -> dict[str, Any]:
         errors = {}
         for name in self.host.names():

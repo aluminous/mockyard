@@ -45,6 +45,7 @@ from mockyard.serve.control import (
     single_port_app,
 )
 from mockyard.serve.endpoint import Registrar, wrap_component
+from mockyard.serve.tls import ServeTLS, https_port
 
 log = logging.getLogger(__name__)
 
@@ -65,6 +66,8 @@ class Listener:
     port: int
     sock: socket.socket | None = None
     advertise: str | None = None
+    http: type | None = None
+    """uvicorn ``http`` protocol class; an HTTPS listener's comes from serve/tls.py."""
 
     def bind(self) -> Listener:
         sock = socket.socket(socket.AF_INET6 if ":" in self.host else socket.AF_INET)
@@ -86,12 +89,14 @@ class Listener:
         host = "127.0.0.1" if self.host in ("0.0.0.0", "") else self.host
         if ":" in host:
             host = f"[{host}]"
-        return f"http://{host}:{self.port}"
+        return f"{'https' if self.http is not None else 'http'}://{host}:{self.port}"
 
 
-def uvicorn_config(app: ASGIApp, *, verbose: bool = False) -> uvicorn.Config:
+def uvicorn_config(app: ASGIApp, *, verbose: bool = False,
+                   http: type | None = None) -> uvicorn.Config:
     return uvicorn.Config(
         app,
+        **({"http": http} if http is not None else {}),
         log_level="info" if verbose else "warning",
         lifespan="off",
         access_log=verbose,
@@ -100,6 +105,41 @@ def uvicorn_config(app: ASGIApp, *, verbose: bool = False) -> uvicorn.Config:
         timeout_graceful_shutdown=2,
         log_config=None,
     )
+
+
+def tls_reporter(tls: ServeTLS, pick: Callable[[dict[str, Any]], Component | None],
+                 listener: str, port: int | None = None) -> Callable[[dict[str, Any]], None]:
+    """What an HTTPS listener calls on a failed handshake: a warning in the serve log and a
+    journal event of the component ``pick(info)`` names (a mock's own ``tls_failed`` hook
+    knows which mock a name belongs to; the others get ``<component>.tls.handshake_failed``
+    with entity ``<component>/tls_failures/<n>``)."""
+    from mockyard.runtime.journal import entity_path
+
+    def report(info: dict[str, Any]) -> None:
+        info = {**info, "listener": listener}
+        log.warning("TLS handshake failed", extra={k: info.get(k) for k in
+                                                   ("listener", "sni", "reason", "client")})
+        component = pick(info)
+        if component is None:
+            return
+        hook = getattr(component, "tls_failed", None)
+        if hook is not None:
+            hook(info, port=port)
+            return
+        n = tls.number(component.name)
+        component.ctx.sink.emit(f"{component.name}.tls.handshake_failed", info,
+                                entity=entity_path(component.name, "tls_failures", n),
+                                state=info)
+
+    return report
+
+
+def https_listener(tls: ServeTLS, name: str, app: ASGIApp, host: str, port: int,
+                   pick: Callable[[dict[str, Any]], Component | None],
+                   claimed_port: int | None = None) -> Listener:
+    report = tls_reporter(tls, pick, f"{name}:https", claimed_port)
+    return Listener(f"{name}:https", app, host, port,
+                    http=tls.protocol(f"{name}:https", report))
 
 
 def write_endpoints(path: Path | None, data: dict[str, Any]) -> None:
@@ -136,7 +176,7 @@ async def serve_listeners(
     try:
         await on_start()
         for lst in listeners:
-            server = _Server(uvicorn_config(lst.app, verbose=verbose))
+            server = _Server(uvicorn_config(lst.app, verbose=verbose, http=lst.http))
             servers.append(server)
             assert lst.sock is not None
             tasks.append(asyncio.create_task(server.serve(sockets=[lst.sock]),
@@ -202,6 +242,10 @@ class ComponentOptions:
     """On shutdown, how long the sink keeps trying to deliver queued events to control."""
     endpoints_file: Path | None = None
     verbose: bool = False
+    https_port: int | None = None
+    """Default: ``port + 100`` (0 when ``port`` is 0)."""
+    ca_dir: Path | None = None
+    """A provided CA (``ca.pem``, ``ca-key.pem``); default: created in ``<data>/../ca``."""
 
 
 @dataclass
@@ -220,6 +264,8 @@ class AllOptions:
     options: dict[str, Any] = field(default_factory=dict)
     endpoints_file: Path | None = None
     verbose: bool = False
+    ca_dir: Path | None = None
+    """A provided CA (``ca.pem``, ``ca-key.pem``); default: created in ``<data>/ca``."""
 
 
 def _runtime(journal: Path | None, state: Path | None, config: Path | None,
@@ -280,10 +326,12 @@ async def run_component(opts: ComponentOptions, *, stop: asyncio.Event | None = 
     if problems:
         raise ValueError("; ".join(problems))
     sink = HttpEventSink(opts.control_url.rstrip("/") + ADMIN_PREFIX, opts.name)
+    data_dir = opts.data_dir or Path(".mockyard") / "data" / opts.name
+    tls = ServeTLS(data_dir.parent / "ca", provided=opts.ca_dir, names=spec.hostnames)
     ctx = ComponentContext(
         name=opts.name,
         sink=sink,
-        data_dir=opts.data_dir or Path(".mockyard") / "data" / opts.name,
+        data_dir=data_dir,
         config_dir=opts.config_dir,
         mocks_dir=opts.mocks_dir,
         config_poll=opts.config_poll or None,
@@ -291,8 +339,14 @@ async def run_component(opts: ComponentOptions, *, stop: asyncio.Event | None = 
     )
     component = spec.build(ctx)
     port = spec.default_port() if opts.port is None else opts.port
-    listener = Listener(opts.name, wrap_component(component), opts.host, port,
-                        advertise=opts.advertise_url).bind()
+    app = wrap_component(component)
+    listener = Listener(opts.name, app, opts.host, port, advertise=opts.advertise_url).bind()
+    secure = https_listener(tls, opts.name, app, opts.host,
+                            https_port(port) if opts.https_port is None else opts.https_port,
+                            lambda info: component).bind()
+    listeners = [listener, secure]
+    if opts.name == "mocks":
+        listeners += _claimed_tls_listeners(tls, component, app, opts.host, opts.mocks_dir)
     registrar = Registrar(
         opts.control_url, name=opts.name, url=listener.url,
         on_registered=lambda body: component.set_test(body.get("test")),
@@ -303,6 +357,7 @@ async def run_component(opts: ComponentOptions, *, stop: asyncio.Event | None = 
         write_endpoints(opts.endpoints_file, {
             "pid": os.getpid(), "mode": opts.name, "version": __version__,
             "control": opts.control_url, "components": {opts.name: listener.url},
+            "https": {opts.name: secure.url}, **tls.endpoints(),
         })
 
     async def on_stop() -> None:
@@ -312,8 +367,23 @@ async def run_component(opts: ComponentOptions, *, stop: asyncio.Event | None = 
         finally:
             await asyncio.to_thread(sink.close, opts.drain_timeout)
 
-    await serve_listeners([listener], on_start=component.start, on_stop=on_stop,
+    await serve_listeners(listeners, on_start=component.start, on_stop=on_stop,
                           after_listen=after_listen, stop=stop, verbose=opts.verbose)
+
+
+def _claimed_tls_listeners(tls: ServeTLS, component: Component, app: ASGIApp, host: str,
+                           mocks_dir: Path | None) -> list[Listener]:
+    """The TLS ports mocks claim (``hostnames: [https://host:port]``), as in a cluster."""
+    from mockyard.mocks.check import claimed_ports
+
+    out = []
+    for claimed in claimed_ports(mocks_dir, tls=True):
+        try:
+            out.append(https_listener(tls, f"mocks:{claimed}", app, host, claimed,
+                                      lambda info: component, claimed).bind())
+        except OSError as exc:
+            log.warning("claimed mock TLS port not served", extra={"reason": str(exc)})
+    return out
 
 
 # -------------------------------------------------------------------------------------- all
@@ -356,10 +426,17 @@ async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None) -> Non
     control_app = build_control(runtime, directory, orchestrator, info)
     wrapped = {n: (c, wrap_component(c, top_level_health=not opts.single_port))
                for n, c in components.items()}
+    tls = ServeTLS(data_dir / "ca", provided=opts.ca_dir,
+                   names=[h for c in components for h in component_spec(c).hostnames])
+    secure: dict[str, Listener] = {}
     if opts.single_port:
-        listeners = [Listener("all", single_port_app(control_app, wrapped), opts.host,
-                              opts.port_base).bind()]
+        app = single_port_app(control_app, wrapped)
+        listeners = [Listener("all", app, opts.host, opts.port_base).bind()]
         urls = {n: listeners[0].url for n in components}
+        twin = https_listener(tls, "all", app, opts.host, https_port(opts.port_base),
+                              lambda info: _owner(components, info)).bind()
+        secure = {n: twin for n in components}
+        listeners.append(twin)
     else:
         def port(offset: int) -> int:
             return 0 if opts.port_base == 0 else opts.port_base + offset
@@ -369,6 +446,11 @@ async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None) -> Non
             listeners.append(Listener(name, app, opts.host,
                                       port(component_spec(name).port_offset)).bind())
         urls = {lst.name: lst.url for lst in listeners[1:]}
+        for name, (component, app) in wrapped.items():
+            secure[name] = https_listener(
+                tls, name, app, opts.host, https_port(port(component_spec(name).port_offset)),
+                lambda info, c=component: c).bind()
+        listeners += secure.values()
     if "mocks" in wrapped:  # the ports mocks claim (`hostnames: [host:port]`), as in a cluster
         from mockyard.mocks.check import claimed_ports
 
@@ -378,6 +460,8 @@ async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None) -> Non
                                           claimed).bind())
             except OSError as exc:
                 log.warning("claimed mock port not served", extra={"reason": str(exc)})
+        listeners += _claimed_tls_listeners(tls, wrapped["mocks"][0], wrapped["mocks"][1],
+                                            opts.host, opts.mocks_dir)
 
     started: list[Component] = []
 
@@ -395,6 +479,7 @@ async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None) -> Non
             "control": listeners[0].url, "components": urls,
             "state_dir": str(opts.state_dir), "config_dir": str(opts.config_dir),
             "data_dir": str(data_dir), "single_port": opts.single_port,
+            "https": {n: lst.url for n, lst in secure.items()}, **tls.endpoints(),
         })
 
     async def on_stop() -> None:
@@ -410,3 +495,13 @@ async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None) -> Non
 
     await serve_listeners(listeners, on_start=on_start, on_stop=on_stop,
                           after_listen=after_listen, stop=stop, verbose=opts.verbose)
+
+
+def _owner(components: dict[str, Component], info: dict[str, Any]) -> Component | None:
+    """Single-port mode: the component whose hostnames include the SNI name, else mocks (it
+    records names nobody claims), else the first."""
+    sni = (info.get("sni") or "").lower()
+    for component in components.values():
+        if sni and sni in component.hostnames():
+            return component
+    return components.get("mocks") or next(iter(components.values()), None)

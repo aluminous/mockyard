@@ -488,6 +488,17 @@ def _gone(send: Send) -> str | None:
     return None
 
 
+TLS_SCOPE_KEY = "mockyard.tls"
+"""Where the serve layer's HTTPS listeners put ``{sni, version}`` in a request's scope
+(serve/tls.py); absent on plain HTTP."""
+
+
+def scope_tls(scope: Scope) -> dict[str, Any] | None:
+    """The record field ``tls`` (``{sni, version}``) of a request that came over TLS."""
+    info = scope.get(TLS_SCOPE_KEY)
+    return {"sni": info.get("sni"), "version": info.get("version")} if info else None
+
+
 def scope_headers(scope: Scope) -> dict[str, str]:
     out: dict[str, str] = {}
     for k, v in scope.get("headers", []):
@@ -682,6 +693,7 @@ class ServiceLayer:
             joined[k] = f"{joined[k]}, {v}" if k in joined else v
         record: dict[str, Any] = {
             "id": f"{self.service}-{n}", "seq": n, "service": self.service, "n": n,
+            "scheme": scope.get("scheme", "http"),
             "request": {
                 "method": method, "host": host, "path": rel, "query": query,
                 "url": f"{scope.get('scheme', 'http')}://{host}{rel}"
@@ -700,6 +712,9 @@ class ServiceLayer:
             record["fault"] = fault.to_dict()
         if error:
             record["error"] = error
+        tls = scope_tls(scope)
+        if tls is not None:
+            record["tls"] = tls
         self.calls.append(record)
 
     async def _admin(self, sub: str, request: Request) -> Response:

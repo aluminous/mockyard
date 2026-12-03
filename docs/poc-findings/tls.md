@@ -24,7 +24,7 @@ observable); which real clients reach it with environment variables only; and wh
 | OS | macOS 27.0, arm64 |
 | Server Python | 3.13.13 (uv-managed, OpenSSL 3.5.6); also 3.11.15 for the lower-bound run |
 | uvicorn / h11 | 0.54.0 / 0.16.0 (project venv); 0.32.0 / 0.14.0 (lower-bound run) |
-| cryptography / cffi / pycparser | 51.0.0 / 2.1.1 / 3.12 |
+| cryptography / cffi / pycparser | 51.0.0 / 2.1.1 / 3.12 (re-run on 48.0.1 after the cap, below) |
 | curl | 8.7.1, Apple build, LibreSSL 3.3.6 default backend (SecureTransport alternative) |
 | git | 2.54.0 (Apple Git-157, Apple libcurl) |
 | Client Python | 3.13.13; requests 2.34.2, urllib3 2.8.0, httpx 0.29.0, certifi 2026.11.20 |
@@ -193,7 +193,7 @@ Demonstrated in `run.py`:
 - `NODE_EXTRA_CA_CERTS` already set: the merged file (existing extras + CA) lets Node reach both
   the corporate-signed server and the proxied vendor.
 - **Trap:** do not parse the base bundle with `cryptography`: macOS's `cert.pem` holds a
-  certificate with a negative serial number, which cryptography 51 warns about and says it will
+  certificate with a negative serial number, which cryptography 48 and 51 warn about and says it will
   refuse in a future release. Copy PEM blocks as text (de-duplicate by the base64 body), parse
   only our own certificates.
 
@@ -226,16 +226,26 @@ with no second step. On this machine the keychains hold 2 certificates and no pr
 
 ### 6. `cryptography` footprint
 
-`cryptography>=46,<52` added to `[project.dependencies]`; locked 51.0.0, which pulls `cffi`
-2.1.1 and `pycparser` 3.12. Justification: minting certificates in-process per SNI name; the
+`cryptography>=46,<49` in `[project.dependencies]`; locked 48.0.1, which pulls `cffi` 2.1.1
+and `pycparser` 3.12. Justification: minting certificates in-process per SNI name; the
 `openssl` CLI is not in the emulator image and cannot run per connection.
 
-| Platform | Wheel the lock gives | Size |
+**Why the cap below 49** (decided after this PoC, 2026-12-04): cryptography 49.0.0 dropped the
+macOS `universal2` wheels and ships macOS arm64 only, so on an Intel Mac `uv sync` would build
+it from source (needs Rust). The reference locks are generated for darwin-amd64 hosts too.
+PyPI's file list for 48.0.1 has, for the platforms that matter: `cp311-abi3-macosx_10_9_universal2`
+(darwin-arm64 and darwin-amd64, 8.0 MB), `cp311-abi3-manylinux_2_34_x86_64` (4.75 MB) and
+`_aarch64` (4.70 MB) (linux-amd64/arm64 and the emulator image's Python 3.12 on bookworm's glibc
+2.36), plus the older manylinux tags; `cffi` 2.1.1 has cp311-cp313 wheels for all four. The
+PoC ran first on 51.0.0, then again in full on 48.0.1 with the same results: the
+negative-serial warning on macOS `cert.pem` is the same in 48 (trap below), and
+`pkcs12.serialize_java_truststore` exists in 48. Lift the cap when Intel Macs stop mattering.
+
+| Platform | Wheel the lock gives (48.0.1) | Size |
 |---|---|---|
-| macOS arm64 (dev) | `cryptography-51.0.0-cp311-abi3-macosx_11_0_arm64` | 4.0 MB, 11 MB installed |
-| Linux amd64 (image) | `cp311-abi3-manylinux_2_34_x86_64` + `cffi cp312 manylinux2014_x86_64` + `pycparser py3-none-any` | 4.92 + 0.22 + 0.06 MB; cryptography unpacked 15.5 MB |
-| Linux arm64 (image) | `cp311-abi3-manylinux_2_34_aarch64` + `cffi cp312 manylinux2014_aarch64` + pycparser | 4.87 + 0.22 + 0.06 MB |
-| macOS x86_64 | **none since cryptography 49** (46-48 had universal2): an Intel Mac would build from the sdist, which needs Rust | |
+| macOS arm64 and x86_64 (dev) | `cryptography-48.0.1-cp311-abi3-macosx_10_9_universal2` | 8.0 MB (51.0.0's arm64-only wheel: 4.0 MB, 11 MB installed) |
+| Linux amd64 (image) | `cp311-abi3-manylinux_2_34_x86_64` + `cffi cp312 manylinux2014_x86_64` + `pycparser py3-none-any` | 4.75 + 0.22 + 0.06 MB (51.0.0 unpacked: 15.5 MB) |
+| Linux arm64 (image) | `cp311-abi3-manylinux_2_34_aarch64` + `cffi cp312 manylinux2014_aarch64` + pycparser | 4.70 + 0.22 + 0.06 MB |
 
 The abi3 wheels cover Python 3.11 to 3.14; both supported Python versions ran the PoC.
 
@@ -249,15 +259,12 @@ packages, so the image is rebuilt automatically. The legacy lane uses the same e
 emulator image's inputs as `python-wheel` files (`recipe_inputs`), so they gain about 5.2 MB per
 platform once relocked.
 
-**Consequence now, not in phase 3:** the six committed reference locks under
-`examples/reference/` are stale with the new wheels, and
-`tests/cluster/test_reference_locks.py::test_reference_lock_is_current` fails for all six
-(missing `wheel:cryptography`, `wheel:cffi`, `wheel:pycparser`). The regeneration command is in
-that test module's docstring (`uv run mockyard lock update -f examples/reference/<topology>.yaml
---host-platform darwin-arm64,darwin-amd64,linux-amd64,linux-arm64`); it builds the emulator
-image to record its digest, which this phase was told not to do, so it was not run. Phase 3 also
-updates the counts in docs/offline.md ("15 wheels", bundle sizes) and checks that an existing
-cache without the new wheels fails `up --offline` with a clear "run fetch" message.
+The six committed reference locks under `examples/reference/` went stale with the new wheels
+(`tests/cluster/test_reference_locks.py`); they were regenerated in phase 1 with the command in
+that test's docstring, which needs `--platform linux/arm64 --platform linux/amd64` with `-f`
+(else only the host's node platform is pinned and the other platform's wheels drop out).
+Phase 3 updates the counts in docs/offline.md ("15 wheels", bundle sizes) and checks that an
+existing cache without the new wheels fails `up --offline` with a clear "run fetch" message.
 
 ## Recommendation for the implementation
 

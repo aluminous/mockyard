@@ -6,7 +6,10 @@ the topology or a profile changes what it needs (a new image, another Istio or R
 new wheel); this test then fails and names what is missing. Regenerate with
 
     uv run mockyard lock update -f examples/reference/<topology>.yaml \\
+        --platform linux/arm64 --platform linux/amd64 \\
         --host-platform darwin-arm64,darwin-amd64,linux-amd64,linux-arm64
+
+(with ``-f`` the node platforms default to this machine's only, which drops the other one).
 
 Derived images (the emulator image) are recorded too but are informational:
 their names change with Mockyard's own source, and `up` rebuilds them from the locked inputs.

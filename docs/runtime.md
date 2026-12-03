@@ -300,9 +300,10 @@ custom mocks and the built-in emulators share one interface, so either has what 
   (status, headers, body)`): what an injected status looks like when the fault gives no
   `body`. GHES and Gate supply theirs (`ghes/faults.py`, `spinnaker/faults.py`); a project mock
   may supply one with `@mock.fault_response(presets=...)`; the default is Mockyard's JSON.
-* a **call journal**: every call as `{id, seq, service, request: {method, host, path, query,
-  url, headers, body}, response: {status, headers, body}, matched_by, duration_ms, at, fault?,
-  error?}` (credentials redacted, bodies up to 64 KiB; the status is `response.status`, 0 for
+* a **call journal**: every call as `{id, seq, service, scheme, request: {method, host, path,
+  query, url, headers, body}, response: {status, headers, body}, matched_by, duration_ms, at,
+  fault?, error?, tls?}` (`scheme` `http` or `https`; `tls {sni, version}` for a call that
+  came over a serve HTTPS listener, docs/tls.md; credentials redacted, bodies up to 64 KiB; the status is `response.status`, 0 for
   a reset or dropped call). `error` says what the client did not get: a reset or drop, and, on
   the emulators only, a client that disconnected before the answer was sent (the handler's
   status is kept) or before the request was complete. The mock host records the answer it
@@ -338,6 +339,13 @@ custom mocks and the built-in emulators share one interface, so either has what 
     journal goes. `--after` uses the service's own `seq`, which starts again at 1 when serve
     restarts (a cursor above every current seq gets a warning on stderr). The emulators keep
     calls in memory only: `--since` on them is an error.
+  * with `--expect-none` on a mock, a failed TLS handshake for one of its hostnames counts
+    too (exit 1, one line per failure with its reason): the application tried to call it over
+    HTTPS and never reached HTTP, usually because it does not trust the environment CA
+    (docs/tls.md). The window is the one the calls come from: after the `--since` mark
+    (`mocks.tls.handshake_failed` journal events), else since the last reset (the host's
+    memory, as for calls); `--after` does not narrow it, since a failed handshake has no seq.
+    One-line output marks calls that came over TLS with `https` at the end.
   * exit 2 for bad input: an unknown service (the error names the mocks that run), or
     `--since` on an emulator. An empty result names the filters and cursor that matched
     nothing; only an unfiltered one points at resets.

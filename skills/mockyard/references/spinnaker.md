@@ -22,7 +22,7 @@ artifact replacement), `artifacts.py` (fetchers, expected-artifact binding), `tr
 
 | How | Command |
 |---|---|
-| In the hub / `serve all` | `mockyard serve spinnaker --config <dir> --control <url>` (port 7303); started by `serve all` when `config/spinnaker/` exists |
+| In the hub / `serve all` | `mockyard serve spinnaker --config <dir> --control <url>` (port 7303, HTTPS on 7403 with the environment CA, docs/tls.md; no client certificates there: that is the x509 port below); started by `serve all` when `config/spinnaker/` exists |
 | Standalone | `mockyard spinnaker serve --config config [--port 8084] [--scale 0.1]`: Gate at `/`, admin at `/__spinnaker`, journal at `/__admin` |
 | Check a template | `mockyard spinnaker check template.json [--json] [--config config]` (exit 0 supported, 1 not, 2 bad input) |
 | Test certificates | `mockyard spinnaker x509 init\|issue ...` (see "Authentication and authorization") |

@@ -71,6 +71,7 @@ from mockyard.runtime.service import (
     disconnect,
     response_answer,
     run_fault,
+    scope_tls,
     send_answer,
 )
 
@@ -122,6 +123,8 @@ class Call:
     """Route of a handler that returned ``mock.unhandled()`` before another source answered."""
     derived: str | None = None
     """Set when a handler answered with ``mock.derived()``: the recording it was built from."""
+    tls: dict[str, Any] | None = None
+    """``{sni, version}`` when the call came over TLS (serve/tls.py)."""
 
     @property
     def id(self) -> str:
@@ -141,6 +144,7 @@ class Call:
             "seq": self.seq,
             "mock": self.mock,
             "n": self.n,
+            "scheme": self.scheme,
             "request": {
                 "method": self.method,
                 "host": self.host,
@@ -162,6 +166,8 @@ class Call:
             "test": self.test,
             "at": iso_time(self.at),
         }
+        if self.tls:
+            out["tls"] = self.tls
         if self.target:
             out["target"] = self.target
         if self.synthesised:
@@ -269,6 +275,8 @@ class MockHost:
         self._exp_ids = itertools.count(1)
         self._call_numbers: dict[str, itertools.count[int]] = {}  # survive resets
         self._expectations: list[Expectation] = []
+        self._tls_failures: list[dict[str, Any]] = []
+        self._tls_numbers: dict[str, itertools.count[int]] = {}  # survive resets
         self.faults = FaultSet()
         """Every mock's fault rules (service = the mock's name; docs/runtime.md)."""
         self._poller: threading.Thread | None = None
@@ -428,7 +436,8 @@ class MockHost:
         self._hosts = hosts
         ports: dict[int, str] = {}
         for entry in self._entries.values():
-            for port in entry.loaded.config.ports if entry.loaded is not None else ():
+            cfg = entry.loaded.config if entry.loaded is not None else None
+            for port in (*cfg.ports, *cfg.tls_ports) if cfg is not None else ():
                 ports.setdefault(port, entry.name)
         self._ports = ports
 
@@ -639,6 +648,30 @@ class MockHost:
             and (not unmatched or c.matched_by == "none")
         ]
 
+    def tls_failed(self, info: Mapping[str, Any], *, port: int | None = None) -> dict[str, Any]:
+        """A TLS handshake that failed on a serve HTTPS listener (serve/tls.py): recorded
+        under the mock that claims the SNI name (or the claimed TLS ``port``; else
+        ``_unclaimed``) and journalled as ``mocks.tls.handshake_failed``. The application
+        never reached HTTP, so there is no call: without this, "the application does not
+        trust the CA" would look like "the application made no call"."""
+        sni = str(info.get("sni") or "")
+        host = normalize_host(sni) if sni else ""
+        name = self._hosts.get(host) or (self._ports.get(port) if port else None)
+        mock = name or UNCLAIMED
+        with self._lock:
+            n = next(self._tls_numbers.setdefault(mock, itertools.count(1)))
+            record = {"id": f"{mock}-tls-{n}", "mock": mock, "host": host or None,
+                      **{k: v for k, v in info.items() if v is not None}, "test": self.test,
+                      "at": iso_time(time.time())}
+            self._tls_failures.append(record)
+        self._emit("mocks.tls.handshake_failed", record,
+                   entity=entity_path("mocks", mock, "tls_failures", n), state=record)
+        return record
+
+    def tls_failures(self, mock: str | None = None) -> list[dict[str, Any]]:
+        """Failed handshakes since the last reset (all mocks, or one)."""
+        return [r for r in list(self._tls_failures) if mock is None or r["mock"] == mock]
+
     def verify(self, *, after: int = 0) -> dict[str, Any]:
         """Every expectation saw exactly ``times`` calls and no call with ``seq`` above ``after``
         went unmatched."""
@@ -683,6 +716,7 @@ class MockHost:
         with self._lock:
             expectations, self._expectations = self._expectations, []
             self._calls = []
+            self._tls_failures = []
             self.faults.clear()
             for name, entry in list(self._entries.items()):
                 if entry.dynamic:
@@ -749,6 +783,7 @@ class MockHost:
             mock=entry.name if entry else UNCLAIMED,
             host=host or "",
             scheme=scope.get("scheme", "http"),
+            tls=scope_tls(scope),
             method=method,
             path=path,
             query=query,

@@ -95,8 +95,9 @@ def get_scan(request, scan_id: str):
 
 ```yaml
 name: scanner                    # DNS label; always one of the hostnames
-hostnames: [scanner.corp.test]   # extra Host header values this mock answers; `host:port`
-                                 #   also opens that port (below)
+hostnames: [scanner.corp.test]   # extra Host header values this mock answers, on HTTP and
+                                 #   HTTPS; `host:port` also opens that port, `https://host:port`
+                                 #   a TLS port (below)
 description: Internal code scanner.
 client_calls:                    # every call the application makes (provenance + coverage)
   - method: POST
@@ -125,6 +126,18 @@ listens on 9090 too, where a call whose Host no mock claims (`localhost:9090`) g
 that claimed the port. Dispatch is still by hostname, so the port opens for every mock hostname.
 An unclaimed port times out in a cluster (kube-proxy drops it; nothing answers): `mockyard
 topology check` reports a setup manifest that calls a mock hostname on an unclaimed port.
+
+**HTTPS.** Every claimed hostname also answers HTTPS, with nothing written: `serve` serves the
+mocks app on a TLS port too (locally 7402, `mock run`: `--port` + 100), with a certificate for
+whatever name the client sends (claimed or not: an unclaimed name gets the 501 over TLS). The
+application trusts the environment CA (`ca.pem`; [tls.md](tls.md)). A non-standard TLS port is
+the one place a scheme is written: `hostnames: ['https://billing.corp.test:8443']` opens 8443
+with TLS under `serve all` (the cluster's Services get it in a later phase). `host:443` and
+`https://host:80` are errors (the hostname alone already answers both), and one port cannot be
+claimed as both plain and TLS. A client that rejects the certificate never reaches HTTP: the
+host records the failed handshake under the mock that claims the name (`mocks.tls.
+handshake_failed`, entity `mocks/<name>/tls_failures/<n>`, also in `GET /__mocks/calls` as
+`tls_failures`), and `mockyard calls <name> --expect-none` fails on it.
 
 Unknown keys are errors. A **test lever** is a route your tests call to steer the mock (switch a
 scenario, seed data), never the application: list it with `source: test`. It then counts as used
@@ -197,8 +210,8 @@ mock that failed to load and has no working version answers **503** with the loa
 handler exception answers **500** with the exception and `mock.py:<line>`.
 
 **Records** (control API and journal): `id` (`<mock>-<n>`), `seq`, `mock`, `n`,
-`request {method, host, path, query, url, headers, body}`, `response {status, headers, body}`,
-`matched_by` (`expectation|handler|stub|proxy|spec|none`: what answered), `route`,
+`scheme` (`http` or `https`), `request {method, host, path, query, url, headers, body}`,
+`response {status, headers, body}`, `tls {sni, version}` (calls over TLS), `matched_by` (`expectation|handler|stub|proxy|spec|none`: what answered), `route`,
 `expectation` (the id of the expectation that answered, else of the newest passthrough one that
 matched),
 `duration_ms`, `test`, `at` (UTC, ISO-8601), and when relevant `target` (the proxy base URL of a
@@ -495,7 +508,8 @@ context manager). Expectations can also set
 
 `reset` and `drop` close the real socket under uvicorn (`mock run`, an environment); in
 process (`MocksClient(app=host)`) the client raises what httpx raises for them
-(`ReadError`, `RemoteProtocolError`). **Not faked**: TLS failures, DNS failures, half-open
+(`ReadError`, `RemoteProtocolError`). **Not faked** (yet): TLS failures (expired or
+wrong-host certificates), DNS failures, half-open
 connections. Use network-level tooling, an unreachable proxy target (502), or a paused
 cluster (`mockyard cluster <key> pause`) for those.
 
@@ -535,7 +549,7 @@ existing folder), **3** host unreachable.
 | `from-spec <name> [--dir mocks] [--operation ID]... [--write]` | stubs from the API description (below) |
 | `scan <src> [--name N] [--base-url-hint H]... [--dir mocks] [--write]` | propose `client_calls` from the application's source (below) |
 | `check [name...] [--dir mocks] [--upstream-root R] [--no-tests] [--strict]` | validate (below); `--strict` is the CI mode: warnings fail too |
-| `run [name...] [--dir mocks] [--host 127.0.0.1] [--port 8089] [--reload] [--poll 1.0] [--state-dir .mockyard/mocks-local] [--no-journal] [--detach]` | serve with uvicorn; journal + `state/` files as in a cluster; prints the exact `mock stop` command. `--reload` re-imports a mock within `--poll` seconds of an edit to its folder (a dropped `proxy:` too). `--detach`: below |
+| `run [name...] [--dir mocks] [--host 127.0.0.1] [--port 8089] [--https-port <port+100>] [--reload] [--poll 1.0] [--state-dir .mockyard/mocks-local] [--no-journal] [--detach]` | serve with uvicorn, on HTTP and on HTTPS (any hostname as SNI; the CA is `<state-dir>/ca/ca.pem`, [tls.md](tls.md)); journal + `state/` files as in a cluster; prints the exact `mock stop` command. `--reload` re-imports a mock within `--poll` seconds of an edit to its folder (a dropped `proxy:` too). `--detach`: below |
 | `accept <name> [ROUTE...] [--dir mocks]` | accept handlers `capture` generated as they are (all still-generated ones without ROUTE, e.g. `"GET /v1/items/{item_id}"`): `check` stops reporting `capture_review_left` for them. Only when the recorded values are everything the application can send |
 | `stop [--port P \| --url U]` | stop a `mock run` host (`POST /__mocks/shutdown`): exit 0 once the port is free; 3 when nothing answers there; 1 when the host refuses (not started by `mock run`) |
 | `calls <name> [--unmatched] [--url U] [--state-dir D \| --from-state PATH] [--dir mocks]` | recorded calls, from the running host and its journal; unmatched ones with ready-to-paste fixes ([below](#calls)) |

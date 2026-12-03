@@ -32,4 +32,5 @@ Each topic is the file `<topic>.md` in this folder; with Mockyard installed, `mo
 | [spinnaker-expressions](spinnaker-expressions.md) | The emulator evaluates `${...}` in pipeline JSON the way Spinnaker 1.25.4 does |
 | [standin](standin.md) | A small service that plays the owner's release backend in Mockyard's own end-to-end tests. |
 | [testing](testing.md) | Installing mockyard registers a pytest plugin (entry point `pytest11: mockyard`). |
+| [tls](tls.md) | An application that calls `https://api.vendor.test` reaches a Mockyard mock the same way it reaches one over plain HTTP |
 | [topology](topology.md) | A topology file declares one Mockyard environment |

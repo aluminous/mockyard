@@ -156,6 +156,9 @@ The answers of injected faults are listed separately, at the end ("Injected faul
 | Behaviour | Evidence | Notes |
 |---|---|---|
 | REST base path `/api/v3` | spec: `servers[0].url` `{protocol}://{hostname}/api/v3` | Pinned description: `github/rest-api-description@e4d3628f`, `descriptions/ghes-3.16/ghes-3.16.json`; subset `fixtures/ghes/3.16/openapi-subset.json` |
+| Served over HTTPS (serve layer, docs/tls.md) as well as plain HTTP, the same app on both; plain HTTP is answered, not redirected | spec: `servers[0].url` `{protocol}://{hostname}/api/v3` (the protocol is a variable); assumed for the rest | A real appliance serves HTTPS and, by default, redirects HTTP to it; Mockyard keeps HTTP for existing clients |
+| URLs in responses (`url`, `html_url`, `clone_url`, `git_url`-style fields, `Link`) take the scheme and `Host` of the request: `https://...` when called over HTTPS; `external_url` wins when set | assumed (real GHES answers on `https://<hostname>`; the pinned subset holds no URL examples to cite) | URLs built without a request (webhook payloads, a release's `html_url` from a domain event) use `external_url`, else `http://<enterprise.hostname>`: assumed, kept until in-cluster clients trust the CA (docs/plans/https-mocks.md, phase 3) |
+| Git smart HTTP over TLS (`git clone https://...` with the environment CA) | source: real `git http-backend` behind the serve layer's TLS listener | Verified with git 2.54 and `GIT_SSL_CAINFO` (tests/serve/test_tls.py) |
 | Response bodies of all implemented operations | spec: response schemas per operationId and status | Every JSON response in `tests/ghes` is validated; waivers (oneOf of schemas without required fields) listed in `tests/ghes/openapi.py` |
 | Unimplemented operation -> 501 with GitHub error body naming the operationId; entity `ghes/unimplemented/<n>` | assumed | Emulator-specific; a path that is no operation of the description answers 404 `Not Found` (assumed, GitHub's answer for unknown routes) |
 | Error body `{message, errors?, documentation_url, status}`; `documentation_url` = the operation's docs page | spec: `basic-error`, `validation-error`; operation `externalDocs.url` | `status` as a string (schema says string); key order assumed |
@@ -304,6 +307,9 @@ their own: the shapes are cited, the occasions are the test's.
 ## Spinnaker: Gate authentication and authorization
 
 Opt-in (`config/spinnaker/auth.yaml`; `mockyard.spinnaker.auth`, `mockyard.spinnaker.x509`).
+Separate from this: every Gate API answers on the serve layer's HTTPS port as well (server
+certificate only, docs/tls.md); the redirect `Location`s below take the request's scheme there
+(assumed: Gate builds them from the request URL, which behind TLS is `https`).
 No recording of an auth-enabled Gate exists (the capture ran with `fiat.enabled: false`,
 fixtures/spinnaker/1.25.4/versions/spinnaker-config.yaml), so rows cite upstream source at
 the tags of Spinnaker 1.25.4: gate `version-1.21.0`, fiat `v1.26.0` (gate's `fiatVersion`),
