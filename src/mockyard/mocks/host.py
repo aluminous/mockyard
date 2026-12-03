@@ -3,7 +3,8 @@
 Per request: the mock is picked by Host header (port ignored, case-insensitive) or by the
 convenience prefix ``/_/<name>/...``; then the first of these answers it:
 
-1. an **expectation** registered by a test (newest first),
+1. an **expectation** registered by a test (newest first; a ``passthrough`` expectation only
+   counts the call and leaves the answer to the rest of this list),
 2. a Python **handler** of the mock,
 3. a **stub** from ``stubs.yaml`` (file order),
 4. the **proxy** upstream when the mock is a pass-through proxy,
@@ -31,7 +32,7 @@ import threading
 import time
 import traceback
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -40,7 +41,7 @@ import httpx
 from starlette.responses import Response
 from starlette.types import Message, Receive, Scope, Send
 
-from mockyard.mocks import openapi, skeleton
+from mockyard.mocks import jsonpath, openapi, skeleton
 from mockyard.mocks.control import CONTROL_PREFIX, ControlError, build_control_router
 from mockyard.mocks.helper import DERIVED_HEADER, UNHANDLED_HEADER
 from mockyard.mocks.loader import LoadedMock, folder_digest, is_mock_folder, load_mock
@@ -59,6 +60,7 @@ from mockyard.mocks.spec import (
     redact_query,
 )
 from mockyard.runtime import EventSink, entity_path
+from mockyard.runtime.journal import is_sensitive_key
 from mockyard.runtime.service import (
     Answer,
     Disconnect,
@@ -183,7 +185,8 @@ class Expectation:
     mock: str
     host: str | None
     pattern: RequestPattern
-    response: ResponseSpec
+    response: ResponseSpec | None
+    """None for ``"response": "passthrough"``: count the call, let the mock answer it."""
     times: int | None
     since: int
     name: str | None = None
@@ -522,7 +525,12 @@ class MockHost:
             json_paths=raw.get("json_paths"),
             where="expectation",
         )
-        response = ResponseSpec.parse(raw.get("response"), where="expectation.response")
+        response = raw.get("response")
+        if isinstance(response, str) and response != "passthrough":
+            raise MockSpecError(
+                f"expectation.response must be a mapping or \"passthrough\", got {response!r}")
+        if response != "passthrough":
+            response = ResponseSpec.parse(response, where="expectation.response")
         times = raw.get("times", 1)
         if times is not None and (isinstance(times, bool) or not isinstance(times, int)
                                   or times < 0):
@@ -534,7 +542,7 @@ class MockHost:
                 mock=mock,
                 host=host,
                 pattern=pattern,
-                response=response,
+                response=response if isinstance(response, ResponseSpec) else None,
                 times=times,
                 since=self._calls[-1].seq if self._calls else 0,
                 name=raw.get("name"),
@@ -581,6 +589,16 @@ class MockHost:
         renderer = getattr(loaded.app, "fault_renderer", None) if loaded is not None else None
         return renderer or MockyardErrors(mock, key="mock")
 
+    def remove_expectation(self, exp_id: str) -> bool:
+        with self._lock:
+            found = [e for e in self._expectations if e.id == exp_id]
+            self._expectations = [e for e in self._expectations if e.id != exp_id]
+        for exp in found:
+            self._emit("mocks.expectation.removed", {"id": exp.id},
+                       entity=entity_path("mocks", exp.mock, "expectations", exp.id),
+                       deleted=True)
+        return bool(found)
+
     def count(self, exp: Expectation) -> int:
         """Calls matching the expectation's pattern since it was registered."""
         return sum(1 for c in self._calls if c.seq > exp.since and exp.applies(c))
@@ -595,7 +613,7 @@ class MockHost:
             "mock": exp.mock,
             "host": exp.host,
             **exp.pattern.to_dict(),
-            "response": exp.response.to_dict(),
+            "response": exp.response.to_dict() if exp.response else "passthrough",
             "times": exp.times,
         }
         if with_count:
@@ -629,9 +647,10 @@ class MockHost:
             got = self.count(exp)
             if exp.times is not None and got != exp.times:
                 label = exp.name or f"{exp.pattern.method or 'ANY'} {exp.pattern.path}"
+                near = self._near_miss(exp) if got < exp.times else None
                 failures.append(
                     f"expectation {exp.id} ({exp.mock}: {label}) expected {exp.times} call(s), "
-                    f"got {got}"
+                    f"got {got}" + (f"; near miss {near}" if near else "")
                 )
         unmatched = self.calls(unmatched=True, after=after)
         for c in unmatched:
@@ -641,6 +660,23 @@ class MockHost:
             )
         return {"ok": not failures, "failures": failures,
                 "unmatched": [c.public() for c in unmatched]}
+
+    def _near_miss(self, exp: Expectation) -> str | None:
+        """The call to ``exp``'s mock, method and path since it was registered that failed the
+        fewest of its other matchers (newest on a tie), described matcher by matcher. Values
+        under credential headers or body keys the journal redacts are not shown."""
+        route = replace(exp.pattern, headers={}, json_paths={})
+        best: tuple[Call, list[str]] | None = None
+        for c in list(self._calls):
+            if (c.seq <= exp.since or c.mock != exp.mock or exp.applies(c)
+                    or not route.matches(c.method, c.path, {}, None)):
+                continue
+            misses = _mismatches(exp, c)
+            if best is None or len(misses) <= len(best[1]):
+                best = (c, misses)
+        if best is None:
+            return None
+        return f"{best[0].id} (seq {best[0].seq}): " + "; ".join(best[1])
 
     def reset(self) -> None:
         """Clear expectations, calls, faults, test-registered services/proxies, and mock state."""
@@ -757,9 +793,9 @@ class MockHost:
         if entry is None:
             return self._unmatched(call, unclaimed=True)
         method = call.method
-        exp = next(
-            (e for e in reversed(self._expectations) if e.applies(call)), None
-        )
+        applying = [e for e in reversed(self._expectations) if e.applies(call)]
+        exp = next((e for e in applying if e.response is not None), None)
+        call.expectation = (exp or applying[0]).id if applying else None
         loaded = entry.loaded
         stub = None
         if exp is not None:
@@ -804,7 +840,7 @@ class MockHost:
         stub: Any,
     ) -> tuple[int, list[tuple[str, str]], bytes]:
         loaded = entry.loaded
-        if call.matched_by == "expectation" and exp is not None:
+        if call.matched_by == "expectation" and exp is not None and exp.response is not None:
             await exp.response.wait()
             return exp.response.render()
         if call.matched_by == "handler" and loaded is not None and loaded.app is not None:
@@ -1033,6 +1069,38 @@ class MockHost:
             )
 
 # ------------------------------------------------------------------------------- helpers
+
+
+def _mismatches(exp: Expectation, call: Call) -> list[str]:
+    """Each host, header and JSON-path matcher of ``exp`` that ``call`` fails, as text."""
+    out = []
+    if exp.host is not None and call.host != exp.host:
+        out.append(f"host: expected {exp.host!r}, got {call.host!r}")
+    for name, want in exp.pattern.headers.items():
+        got = call.headers.get(name)
+        if got == want:
+            continue
+        secret = is_sensitive_key(name)
+        if got is None:
+            out.append(f"header {name}: " + ("" if secret else f"expected {json.dumps(want)}, ")
+                       + "missing")
+        else:
+            out.append(f"header {name}: " + ("differs" if secret else
+                                             f"expected {json.dumps(want)}, got {json.dumps(got)}"))
+    for path, want in exp.pattern.json_paths.items():
+        got = jsonpath.lookup(call.body, path)
+        if got is not jsonpath.MISSING and jsonpath.as_string(got) == jsonpath.as_string(want):
+            continue
+        secret = any(isinstance(s, str) and is_sensitive_key(s) for s in jsonpath.parse(path))
+        expected = "" if secret else f"expected {json.dumps(want)}, "
+        if not isinstance(call.body, dict | list):
+            out.append(f"{path}: {expected}body is not JSON")
+        elif got is jsonpath.MISSING:
+            out.append(f"{path}: {expected}missing")
+        else:
+            out.append(f"{path}: " + ("differs" if secret else
+                                      f"{expected}got {json.dumps(got)}"))
+    return out
 
 
 def offline_host(loaded: LoadedMock) -> MockHost:

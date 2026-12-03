@@ -181,8 +181,8 @@ host.start_polling(1.0)                      # optional hot reload by content ha
 **Dispatch.** The mock is chosen by `Host` (port ignored, case-insensitive), or by the path
 prefix `/_/<name>/...` (stripped before matching). Then, first match wins:
 
-1. expectation (newest first), 2. handler, 3. stub, 4. proxy, 5. spec (`spec_fallback`),
-6. none.
+1. expectation (newest first; a `"response": "passthrough"` expectation only counts the call
+and lets 2-6 answer it), 2. handler, 3. stub, 4. proxy, 5. spec (`spec_fallback`), 6. none.
 
 A handler that returns `mock.unhandled()` declines: the call goes on to 3-6, with its
 `otherwise=` answer (if any) after the proxy.
@@ -198,7 +198,9 @@ handler exception answers **500** with the exception and `mock.py:<line>`.
 
 **Records** (control API and journal): `id` (`<mock>-<n>`), `seq`, `mock`, `n`,
 `request {method, host, path, query, url, headers, body}`, `response {status, headers, body}`,
-`matched_by` (`expectation|handler|stub|proxy|spec|none`), `route`, `expectation`,
+`matched_by` (`expectation|handler|stub|proxy|spec|none`: what answered), `route`,
+`expectation` (the id of the expectation that answered, else of the newest passthrough one that
+matched),
 `duration_ms`, `test`, `at` (UTC, ISO-8601), and when relevant `target` (the proxy base URL of a
 proxied call), `synthesised {spec, operation, operation_id, source}` (a `spec` answer),
 `fault`, `error`, `suggestion {handler, stub, stub_yaml, files, from_spec?}`.
@@ -268,12 +270,13 @@ reset (a host with a journal also writes them to disk).
 | `GET /mocks`, `GET /mocks/<name>` | | mock info: hostnames, status, error, routes, proxy |
 | `GET\|PUT\|PATCH /mocks/<name>/state` | `{key: value}` | a `Mock`'s `mock.state` (JSON): read, replace, set keys; reset with the mock |
 | `POST /mocks/<name>/reload`, `POST /reload` | `{force?}` | reload result(s) |
-| `POST /expectations` | `{mock, host?, method?, path, headers?, json_paths?, response, times?, name?}` | 201 expectation with `id`, `count` |
+| `POST /expectations` | `{mock, host?, method?, path, headers?, json_paths?, response?, times?, name?}`; `response` is a mapping or `"passthrough"`, omitted = an empty 200 ([below](#expectations)) | 201 expectation with `id`, `count` |
 | `GET /expectations`, `GET /expectations/<id>` | | with `count` |
+| `DELETE /expectations/<id>` | | 204; 404 for an unknown id. Removes one expectation: it no longer answers, counts or fails `verify` |
 | `GET /expectations/<id>/calls` | | `{calls}` matching since registration |
 | `POST /proxies` | `{name, target, host?}` | mock info |
 | `GET /calls` | `mock, method, path, unmatched=true, after=<seq>` | `{calls}` |
-| `POST /verify` | `after=<seq>` (unmatched calls up to it are ignored; `yard` passes the last call before the test began) | `{ok, failures, unmatched}` |
+| `POST /verify` | `after=<seq>` (unmatched calls up to it are ignored; `yard` passes the last call before the test began) | `{ok, failures, unmatched}`; an under-met expectation's failure names its near miss ([below](#expectations)) |
 | `POST /reset` | | clears expectations, calls, faults, test-registered mocks/proxies; resets state |
 | `PUT /faults`, `GET /faults`, `DELETE /faults?mock=`, `GET\|DELETE /faults/<id>` | `{mock, method?, path?, header?, times?, probability?, delay_ms?, delay_after_ms?, status?, body?, headers?, preset?, handled?, reset?, drop?, slow_body_ms?}` | faults ([below](#faults)) |
 | `PUT /test` | `{test}` | current test id (when the journal's is not available) |
@@ -290,12 +293,45 @@ field and the fix).
 * **JSON paths**: `$.a.b`, `$['a-b']`, `$.items[0].id` (negative indexes too). Values are
   compared as strings: strings as is, anything else as compact JSON, so `"3"` matches `3` and
   `"true"` matches `true`. Wildcards, filters, slices and `..` are rejected.
-* **Response**: `status`, `json`, `body`, `headers`, `delay_ms`; unknown keys are errors.
+* **Response**: `status`, `json`, `body`, `headers`, `delay_ms`; unknown keys are errors. The
+  expectation's answer **replaces** whatever the mock would have answered (handler, stub, proxy,
+  spec). **Omitting `response` answers an empty 200**, not the mock's answer (`mocks.service(
+  name).expect(path=...)` relies on this to answer for a mock no folder defines).
+* **`"response": "passthrough"`** only matches and counts: the call goes on to the next
+  expectation, then the handler, stub, proxy and spec as if the expectation did not exist, and
+  injected faults apply as usual. The record's `matched_by` says what answered and
+  `expectation` names the passthrough expectation. Use it to check a call without changing the
+  answer, for example its exact body (`json_paths`) or a credential header value: records keep
+  credential headers only redacted (`Bearer <redacted>`), so an expectation's `headers` is the
+  only way to check the value. With `times: 0` it asserts "never called" and the call still gets
+  the real answer. In Python: `expect(..., response="passthrough")`.
 * **`times`** is the exact expected count (default 1, `None` = unchecked), counted as calls
   matching the pattern **since registration** (calls before it do not count, and a call served
   by a newer overlapping expectation still counts).
 * `wait(calls=, timeout=)` polls until at least N; `verify()` checks the exact count; the global
-  `verify()` checks every expectation and fails if any unmatched call exists.
+  `verify()` checks every expectation and fails if any unmatched call exists. `delete()` (or
+  `DELETE /__mocks/expectations/<id>`) removes one expectation; `reset` removes all.
+* **Near misses.** When an expectation got fewer calls than `times`, and a call since it was
+  registered reached the same mock, method and path but failed its `host`, `headers` or
+  `json_paths`, the failure ends with the closest such call (fewest failing matchers, newest on
+  a tie) and each matcher it failed:
+  `expectation exp-1 (pager: POST /v1/messages) expected 1 call(s), got 0; near miss pager-2
+  (seq 2): $.dedup_key: expected "acme/shop#1", missing`. Values are shown as JSON
+  (`expected "t1", got "t2"`, `body is not JSON`); for a credential header or a body key the
+  journal redacts, only `differs` or `missing` is said.
+
+Check a call without changing the answer (curl; mocks control on `127.0.0.1:7302` under
+`mockyard serve all`):
+
+```bash
+curl -s -XPOST 127.0.0.1:7302/__mocks/expectations -H 'content-type: application/json' -d '{
+  "mock": "pager", "method": "POST", "path": "/v1/messages", "response": "passthrough",
+  "headers": {"authorization": "Bearer test-token"},
+  "json_paths": {"$.dedup_key": "acme/shop#1"}}'          # -> {"id": "exp-1", ...}
+# ... run the application; it gets the pager mock's own answer ...
+curl -s -XPOST 127.0.0.1:7302/__mocks/verify               # {"ok": true, ...} or near misses
+curl -s -XDELETE 127.0.0.1:7302/__mocks/expectations/exp-1  # 204: stop checking it
+```
 
 ## Proxy mode
 

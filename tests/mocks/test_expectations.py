@@ -4,6 +4,8 @@ import time
 
 import pytest
 
+from mockyard.mocks.client import MocksError
+
 from .conftest import SIMPLE, write_mock
 
 
@@ -184,3 +186,89 @@ def test_expectation_entity_emitted(env, journal):
     assert ev.entity == f"mocks/items/expectations/{exp.id}"
     mocks.reset()
     assert [e for e in journal.read() if e.kind == "mocks.expectation.removed"][0].deleted
+
+
+def test_passthrough_counts_and_leaves_the_answer_to_the_mock(env):
+    _, mocks = env
+    svc = mocks.service("items")
+    exp = svc.expect(method="POST", path="/v1/items", json_paths={"$.name": "a"},
+                     response="passthrough")
+    assert exp.info["response"] == "passthrough"
+    r = mocks.http.post("http://items/v1/items", json={"name": "a"})
+    assert (r.status_code, r.json()) == (201, {"id": "item-1"})  # the handler's answer
+    [rec] = exp.requests()
+    assert (rec.matched_by, rec.expectation) == ("handler", exp.id)
+    mocks.verify()
+    # an older answering expectation still answers under a newer passthrough one
+    svc.expect(path="/x", response={"json": {"v": 1}}, times=None)
+    seen = svc.expect(path="/x", response="passthrough")
+    assert mocks.http.get("http://items/x").json() == {"v": 1}
+    assert seen.count() == 1
+    with pytest.raises(ValueError, match='mapping or "passthrough"'):
+        svc.expect(path="/x", response="pass")
+
+
+def test_passthrough_with_a_fault(env):
+    _, mocks = env
+    svc = mocks.service("items")
+    exp = svc.expect(method="POST", path="/v1/items", response="passthrough")
+    svc.fault(method="POST", path="/v1/items", status=503)
+    assert mocks.http.post("http://items/v1/items", json={}).status_code == 503
+    assert exp.count() == 1
+    mocks.verify()
+
+
+def test_passthrough_times_zero_reports_without_hijacking(env):
+    _, mocks = env
+    exp = mocks.service("items").expect(method="POST", path="/v1/items", times=0,
+                                        response="passthrough")
+    r = mocks.http.post("http://items/v1/items", json={"name": "a"})
+    assert (r.status_code, r.json()) == (201, {"id": "item-1"})
+    with pytest.raises(AssertionError, match=rf"{exp.id} .* expected 0 call\(s\), got 1"):
+        mocks.verify()
+
+
+def test_delete_one_expectation(env):
+    _, mocks = env
+    svc = mocks.service("items")
+    gone = svc.expect(path="/v1/items/a", response={"json": {"from": "exp"}}, times=3)
+    kept = svc.expect(path="/never", times=0)
+    assert mocks.http.delete(f"/__mocks/expectations/{gone.id}").status_code == 204
+    assert mocks.http.get("http://items/v1/items/a").status_code == 404  # the handler again
+    listed = mocks.http.get("/__mocks/expectations").json()["expectations"]
+    assert [e["id"] for e in listed] == [kept.id]
+    assert mocks.http.delete(f"/__mocks/expectations/{gone.id}").status_code == 404
+    kept.delete()
+    with pytest.raises(MocksError, match="404"):
+        kept.delete()
+    mocks.verify()
+
+
+def test_verify_names_the_near_miss_for_a_json_path(env):
+    _, mocks = env
+    mocks.service("items").expect(method="POST", path="/v1/items",
+                                  json_paths={"$.dedup_key": "acme/shop#1", "$.n": 1},
+                                  response="passthrough")
+    mocks.http.post("http://items/v1/items", json={"dedupe_key": "acme/shop#1", "n": 2})
+    mocks.http.post("http://items/v1/items", json={"dedupe_key": "acme/shop#1", "n": 1})
+    mocks.http.get("http://items/v1/items/item-1")  # other method: not a near miss
+    [failure] = mocks.http.post("/__mocks/verify").json()["failures"]
+    assert failure.endswith('expected 1 call(s), got 0; near miss items-2 (seq 2): '
+                            '$.dedup_key: expected "acme/shop#1", missing')
+    with pytest.raises(AssertionError, match="near miss items-2"):
+        mocks.verify()
+
+
+def test_near_miss_keeps_credential_headers_redacted(env):
+    _, mocks = env
+    mocks.service("items").expect(
+        method="POST", path="/v1/items", response="passthrough",
+        headers={"Authorization": "Bearer right-token", "X-Tenant": "t1"},
+        json_paths={"$.password": "hunter22"})
+    mocks.http.post("http://items/v1/items", json={"password": "wrong-pass"},
+                    headers={"Authorization": "Bearer wrong-token", "X-Tenant": "t2"})
+    [failure] = mocks.http.post("/__mocks/verify").json()["failures"]
+    assert failure.endswith('near miss items-1 (seq 1): header authorization: differs; '
+                            'header x-tenant: expected "t1", got "t2"; $.password: differs')
+    for secret in ("right-token", "wrong-token", "hunter22", "wrong-pass"):
+        assert secret not in failure
