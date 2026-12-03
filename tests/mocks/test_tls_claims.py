@@ -48,3 +48,33 @@ def test_claimed_tls_ports(tmp_path: Path) -> None:
         "name: vendor\nhostnames: [a.test, 'a.test:9090', 'https://a.test:8443']\n")
     assert claimed_ports(tmp_path) == [9090]
     assert claimed_ports(tmp_path, tls=True) == [8443]
+
+
+def test_mock_new_accepts_urls(tmp_path: Path) -> None:
+    from mockyard.mocks.scaffold import new_mock
+
+    folder = new_mock(tmp_path, "vendor", ["https://api.vendor.com/v1?x=1",
+                                           "https://pay.vendor.com:8443", "http://old.vendor.com",
+                                           "metrics.vendor.com:9090"])
+    cfg = MockConfig.load(folder)
+    assert cfg.hostnames == ("vendor", "api.vendor.com", "pay.vendor.com", "old.vendor.com",
+                             "metrics.vendor.com")
+    assert cfg.tls_ports == (8443,) and cfg.ports == (9090,)
+
+
+def test_scan_treats_https_urls_as_it_treats_http_ones(tmp_path: Path) -> None:
+    """`mock scan` proposes the same client_calls for `https://` URLs as for `http://` ones
+    (path, method, confidence; the host is only a note)."""
+    from mockyard.mocks.scan import scan
+
+    def proposals(scheme: str) -> list[tuple[str, str, str]]:
+        (tmp_path / scheme).mkdir()
+        (tmp_path / scheme / "app.py").write_text(
+            "import requests\n\n"
+            f"def a():\n    return requests.get('{scheme}://api.vendor.test/v1/items?x=1')\n\n"
+            f"def b(i):\n    return requests.post(f'{scheme}://api.vendor.test/v1/items/{{i}}')\n")
+        found = scan(tmp_path / scheme, name="vendor", relative_to=tmp_path / scheme)
+        return sorted((p["method"], p["path"], p["confidence"]) for p in found["proposals"])
+
+    assert proposals("https") == proposals("http") == [
+        ("GET", "/v1/items", "high"), ("POST", "/v1/items/{i}", "high")]

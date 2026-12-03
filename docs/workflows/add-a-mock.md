@@ -345,14 +345,18 @@ provenance), so drift from the real service is noticed.
 
 ```sh
 mockyard mock run --detach --reload               # http://127.0.0.1:8089; returns, keeps serving
-BILLING_URL=http://127.0.0.1:8089/_/billing pytest tests/
+mockyard serve exec --url http://127.0.0.1:8089 -- pytest tests/   # the app's real URLs work
 mockyard mock calls billing --unmatched           # what the app called that the mock lacks
 mockyard mock coverage                            # routes/call sites never exercised
 mockyard mock stop                                # when done: stops the host (no kill needed)
 ```
 
-Locally, point the application at `http://127.0.0.1:8089/_/<name>` (or send
-`Host: <name>`); in the cluster it reaches the mock by its hostname. An unmatched call gets
+Locally, run the application under `mockyard serve exec` (above; `--url` for `mock run`,
+nothing for `serve all`): it reaches the mock by the hostname it already calls,
+`http://billing.corp.test` or `https://billing.corp.test`, through Mockyard's proxy port, with
+the environment CA trusted (`mockyard docs workflows/local-app`, docs/tls.md). When the
+application cannot use a proxy, point it at `http://127.0.0.1:8089/_/<name>` (or send
+`Host: <name>`). In the cluster it reaches the mock by its hostname. An unmatched call gets
 a 501 whose JSON names the mock, method and path, so the application's own error log points
 at the fix. `calls --unmatched` prints a handler skeleton and a `stubs.yaml` entry for each
 (built from the API description when the mock has one): paste one, correct the response to

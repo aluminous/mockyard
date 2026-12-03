@@ -192,7 +192,10 @@ host.start_polling(1.0)                      # optional hot reload by content ha
 ```
 
 **Dispatch.** The mock is chosen by `Host` (port ignored, case-insensitive), or by the path
-prefix `/_/<name>/...` (stripped before matching). Then, first match wins:
+prefix `/_/<name>/...` (stripped before matching). An application on this machine reaches a
+mock by its real URL (`https://api.vendor.com/...`) when it runs under `mockyard serve exec`
+(the proxy port sets `Host` and SNI for it; docs/tls.md); the `/_/<name>` prefix is for
+clients that cannot use a proxy. Then, first match wins:
 
 1. expectation (newest first; a `"response": "passthrough"` expectation only counts the call
 and lets 2-6 answer it), 2. handler, 3. stub, 4. proxy, 5. spec (`spec_fallback`), 6. none.
@@ -211,7 +214,8 @@ handler exception answers **500** with the exception and `mock.py:<line>`.
 
 **Records** (control API and journal): `id` (`<mock>-<n>`), `seq`, `mock`, `n`,
 `scheme` (`http` or `https`), `request {method, host, path, query, url, headers, body}`,
-`response {status, headers, body}`, `tls {sni, version}` (calls over TLS), `matched_by` (`expectation|handler|stub|proxy|spec|none`: what answered), `route`,
+`response {status, headers, body}`, `tls {sni, version}` (calls over TLS), `via_proxy: true`
+(calls through the serve proxy port), `matched_by` (`expectation|handler|stub|proxy|spec|none`: what answered), `route`,
 `expectation` (the id of the expectation that answered, else of the newest passthrough one that
 matched),
 `duration_ms`, `test`, `at` (UTC, ISO-8601), and when relevant `target` (the proxy base URL of a
@@ -549,7 +553,7 @@ existing folder), **3** host unreachable.
 | `from-spec <name> [--dir mocks] [--operation ID]... [--write]` | stubs from the API description (below) |
 | `scan <src> [--name N] [--base-url-hint H]... [--dir mocks] [--write]` | propose `client_calls` from the application's source (below) |
 | `check [name...] [--dir mocks] [--upstream-root R] [--no-tests] [--strict]` | validate (below); `--strict` is the CI mode: warnings fail too |
-| `run [name...] [--dir mocks] [--host 127.0.0.1] [--port 8089] [--https-port <port+100>] [--reload] [--poll 1.0] [--state-dir .mockyard/mocks-local] [--no-journal] [--detach]` | serve with uvicorn, on HTTP and on HTTPS (any hostname as SNI; the CA is `<state-dir>/ca/ca.pem`, [tls.md](tls.md)); journal + `state/` files as in a cluster; prints the exact `mock stop` command. `--reload` re-imports a mock within `--poll` seconds of an edit to its folder (a dropped `proxy:` too). `--detach`: below |
+| `run [name...] [--dir mocks] [--host 127.0.0.1] [--port 8089] [--https-port <port+100>] [--proxy-port <port+10>] [--reload] [--poll 1.0] [--state-dir .mockyard/mocks-local] [--no-journal] [--detach]` | serve with uvicorn, on HTTP and on HTTPS (any hostname as SNI; the CA is `<state-dir>/ca/ca.pem`, [tls.md](tls.md)), and a proxy port for `mockyard serve exec --url http://127.0.0.1:8089 -- <cmd>` (the application's real URLs reach the mocks); journal + `state/` files as in a cluster; prints the exact `mock stop` command. `--reload` re-imports a mock within `--poll` seconds of an edit to its folder (a dropped `proxy:` too). `--detach`: below |
 | `accept <name> [ROUTE...] [--dir mocks]` | accept handlers `capture` generated as they are (all still-generated ones without ROUTE, e.g. `"GET /v1/items/{item_id}"`): `check` stops reporting `capture_review_left` for them. Only when the recorded values are everything the application can send |
 | `stop [--port P \| --url U]` | stop a `mock run` host (`POST /__mocks/shutdown`): exit 0 once the port is free; 3 when nothing answers there; 1 when the host refuses (not started by `mock run`) |
 | `calls <name> [--unmatched] [--url U] [--state-dir D \| --from-state PATH] [--dir mocks]` | recorded calls, from the running host and its journal; unmatched ones with ready-to-paste fixes ([below](#calls)) |

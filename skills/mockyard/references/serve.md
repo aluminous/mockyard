@@ -31,7 +31,8 @@ Code: `src/mockyard/serve/` (`components.py` registry, `endpoint.py` component s
 | `mockyard serve ghes --config <dir> --data <dir> --control <url>` | 7301 | `config/ghes.yaml` |
 | `mockyard serve mocks --dir <mocks> --control <url> [--reload-interval 1.0]` | 7302 | |
 | `mockyard serve spinnaker --config <dir> --control <url>` | 7303 | `config/spinnaker/` |
-| `mockyard serve all --config <dir> --state <dir> [--mocks <dir>] [--data <dir>] [--port-base 7300] [--single-port] [--components ghes,mocks,spinnaker]` | 7300.. | |
+| `mockyard serve all --config <dir> --state <dir> [--mocks <dir>] [--data <dir>] [--port-base 7300] [--single-port] [--components ghes,mocks,spinnaker] [--ca-dir <dir>] [--proxy-port 7399]` | 7300.., proxy 7399 | |
+| `mockyard serve env [--control <url> \| --endpoints-file <f> \| --url <mock run>] [--java] [--json]` / `mockyard serve exec [same] -- <cmd>` | | a running `serve all` or `mock run` |
 
 Common flags: `--port` (`0`: a free port), `--host` (default `127.0.0.1`; **`0.0.0.0` in a
 Pod**), `--config-poll` (seconds, default 1; `0` disables the poll), `--endpoints-file
@@ -59,6 +60,23 @@ input exits 2 with the reason). A leaf is minted for whatever name a client send
 The endpoints file gains `https` (component -> URL), `ca`, `ca_bundle` and `ca_fingerprint`.
 A failed handshake is logged (`TLS handshake failed`, with `sni` and `reason`) and journalled.
 Everything about certificates and trust: [tls.md](tls.md).
+
+**The proxy port** (`serve all` only; `--port-base` + 99, 7399; `--proxy-port`; `proxy` in the
+endpoints file and in `GET /__admin/info`'s `tls`): an HTTP proxy that forwards nothing. An
+application on this machine started with `mockyard serve exec -- <cmd>` sends every call there:
+a `CONNECT host:443` tunnel gets a TLS handshake with a leaf for `host` (`CONNECT host:80`
+stays plain), a plain proxy request (`GET http://host/path`) is answered as is, and the
+request goes to the component that claims `host` (GHES by `ghes` and its enterprise
+hostname, Spinnaker by `spinnaker` and `gate`), else to mocks, where a name no mock claims
+gets the 501 with its hint. Records carry `via_proxy: true`; a failed handshake in a tunnel is
+journalled under the component that owns the CONNECT target.
+
+**`mockyard serve env` / `mockyard serve exec -- <cmd>`**: the variables an application needs
+to use the proxy and trust the CA (printed, or set for one command, which then replaces the
+`mockyard` process). They find the serve through `--control` (default
+`$MOCKYARD_CONTROL_URL` or `http://127.0.0.1:7300`), `--endpoints-file`, or `--url <mock run
+URL>`; exit 3 with a hint when nothing answers. `--java` adds `JAVA_TOOL_OPTIONS`. Details and
+the variable list: [tls.md](tls.md#serve-exec-and-serve-env).
 
 Exit codes: 0 after a clean shutdown, 2 for bad input (missing `--config`, unknown component).
 

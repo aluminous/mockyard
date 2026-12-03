@@ -418,9 +418,27 @@ class GitHub:
 class Mocks(MocksClient):
     """``yard.mocks``: :class:`~mockyard.mocks.MocksClient` plus URL helpers."""
 
-    def __init__(self, base_url: str, **kw: Any) -> None:
+    def __init__(self, base_url: str, *, served: Callable[[], Any] | None = None,
+                 **kw: Any) -> None:
         super().__init__(base_url, **kw)
         self.base_url = base_url.rstrip("/")
+        self._served = served
+
+    @property
+    def ca_file(self) -> Path:
+        """The environment CA (``ca.pem``) an application trusts for HTTPS to mocks."""
+        return Path(self._need_served().ca)
+
+    @property
+    def proxy_url(self) -> str:
+        """The serve proxy port (what ``HTTPS_PROXY``/``HTTP_PROXY`` point at; ``yard.env()``
+        sets them all)."""
+        return str(self._need_served().proxy)
+
+    def _need_served(self) -> Any:
+        if self._served is None:
+            raise RuntimeError("this Mocks client was not made by the yard fixture")
+        return self._served()
 
     def url(self, name: str, path: str = "/") -> str:
         """A URL reaching mock ``name`` from this machine, by path prefix (``/_/<name>``);

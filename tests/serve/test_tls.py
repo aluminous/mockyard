@@ -17,7 +17,7 @@ import pytest
 
 from mockyard.cli import main
 
-from .conftest import Proc, free_port, make_workspace, spawn, wait_healthy
+from .conftest import Proc, free_base, free_port, make_workspace, spawn, wait_healthy
 
 pytestmark = pytest.mark.timeout(120)
 
@@ -201,7 +201,7 @@ def test_expect_none_since_a_mark_counts_tls_failures(tmp_path: Path,
 
 def test_single_port_has_an_https_twin(tmp_path: Path) -> None:
     ws, _ = workspace(tmp_path)
-    port = free_port()
+    port = free_base()
     proc = spawn("single", ["all", "--config", str(ws["config"]), "--state", str(ws["state"]),
                             "--mocks", str(ws["mocks"]), "--data", str(ws["data"]),
                             "--port-base", str(port), "--single-port"], tmp_path)

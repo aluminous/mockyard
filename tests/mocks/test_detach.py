@@ -143,3 +143,32 @@ def test_run_serves_https_with_the_state_dir_ca(tmp_path: Path, capsys) -> None:
         assert calls[0]["scheme"] == "https" and calls[0]["tls"]["sni"] == "real"
     finally:
         assert main(["stop", "--port", port]) == 0
+
+
+def test_run_has_a_proxy_for_serve_exec_url(tmp_path: Path, capsys) -> None:
+    import subprocess
+    import sys
+
+    mocks = tmp_path / "mocks"
+    folder = write_mock(mocks, "real", stubs=[{"method": "GET", "path": "/ping",
+                                               "response": {"json": {"pong": 1}}}])
+    (folder / "mock.yaml").write_text("name: real\nhostnames: [api.real.test]\n")
+    port = free_port()
+    code, out = run_json(capsys, "run", "--detach", "--dir", str(mocks), "--port", str(port),
+                         "--https-port", str(free_port()), "--proxy-port", str(free_port()),
+                         "--state-dir", str(tmp_path / "s"))
+    try:
+        assert code == 0, out
+        script = ("import urllib.request,sys\n"
+                  "for u in sys.argv[1:]: print(urllib.request.urlopen(u).read().decode())")
+        env = {k: v for k, v in os.environ.items() if "proxy" not in k.lower()}
+        res = subprocess.run([sys.executable, "-m", "mockyard.serve", "exec", "--url",
+                              out["url"], "--", sys.executable, "-c", script,
+                              "https://api.real.test/ping", "http://api.real.test/ping"],
+                             env=env, capture_output=True, text=True, timeout=60)
+        assert res.stdout.count('"pong": 1') == 2, res.stderr
+        calls = httpx.get(f"{out['url']}/__mocks/calls").json()["calls"]
+        assert [(c["scheme"], c.get("via_proxy")) for c in calls] == [("https", True),
+                                                                      ("http", True)]
+    finally:
+        assert main(["stop", "--port", str(port)]) == 0

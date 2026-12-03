@@ -11,7 +11,7 @@ import pytest
 from mockyard.cli.app import main as cli_main
 from mockyard.ghes.client import GhesAdmin
 
-from .conftest import Proc, free_port, make_workspace, spawn, tree, wait_healthy
+from .conftest import Proc, free_base, free_port, make_workspace, spawn, tree, wait_healthy
 
 pytestmark = pytest.mark.timeout(90)
 
@@ -90,7 +90,7 @@ def test_serve_all_tree_equals_multi_process_tree(tmp_path: Path) -> None:
 
 def test_single_port_mode(tmp_path: Path) -> None:
     ws = make_workspace(tmp_path)
-    port = free_port()
+    port = free_base()
     proc = spawn("single", ["all", "--config", str(ws["config"]), "--state", str(ws["state"]),
                             "--mocks", str(ws["mocks"]), "--data", str(ws["data"]),
                             "--port-base", str(port), "--single-port"], tmp_path)

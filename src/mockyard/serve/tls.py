@@ -32,13 +32,14 @@ import threading
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from uvicorn.protocols.http.h11_impl import H11Protocol
 
 from mockyard.core.ca import CA, mint_leaf
-from mockyard.runtime.service import TLS_SCOPE_KEY
+from mockyard.runtime.service import PROXY_SCOPE_KEY, TLS_SCOPE_KEY
 
 log = logging.getLogger(__name__)
 
@@ -265,10 +266,121 @@ def https_protocol(cache: LeafCache, report: Report, *, listener: str = "https")
                 {"cache": cache, "report": staticmethod(report), "listener": listener})
 
 
+# ------------------------------------------------------------------------------ proxy port
+
+MAX_HEAD = 65536
+
+
+class ProxyProtocol(TLSProtocol):
+    """The proxy port: an HTTP proxy that forwards nothing. The first request head on a
+    connection decides:
+
+    - ``CONNECT host:port``: answer 200; then, unless the port is 80, a server-side TLS
+      handshake on the same connection with the leaf for ``host`` (:class:`TLSProtocol`),
+      after which this object is uvicorn's h11 protocol on the TLS transport. Port 80 is plain
+      HTTP inside the tunnel. The scope carries ``mockyard.proxy: {connect: "host:port"}``.
+    - anything else is plain HTTP for h11 at once: a proxy request in absolute form
+      (``GET http://host/path``, also ``https://`` from clients that send that over plain
+      HTTP), rewritten to origin form by :func:`absolute_form` around the app.
+
+    ``CONNECT`` after a plain request on the same connection is answered 405 (by
+    :func:`absolute_form`); clients open a new connection for a tunnel."""
+
+    listener = "proxy"
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._mode = "head"
+        self._head = b""
+        self.extras = {PROXY_SCOPE_KEY: {"connect": None}}
+
+    def data_received(self, data: bytes) -> None:
+        if self._mode != "head":
+            super().data_received(data)
+            return
+        self._head += data
+        end = self._head.find(b"\r\n\r\n")
+        if end < 0:
+            if len(self._head) > MAX_HEAD:
+                self.transport.close()
+            return
+        head, self._head = self._head, b""
+        if not head.startswith(b"CONNECT "):
+            self._mode = "http"
+            super().data_received(head)
+            return
+        words = head.split(b"\r\n", 1)[0].decode("latin-1").split()
+        target = words[1] if len(words) >= 2 else ""
+        parts = urlsplit(f"//{target}")
+        try:
+            host, port = parts.hostname or "", parts.port or 443
+        except ValueError:
+            host, port = "", 0
+        if not host:
+            self.transport.write(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n"
+                                 b"Connection: close\r\n\r\n")
+            self.transport.close()
+            return
+        self.extras = {PROXY_SCOPE_KEY: {"connect": f"{host}:{port}"}}
+        self.transport.write(b"HTTP/1.1 200 Connection established\r\n\r\n")
+        if port == 80:  # a tunnel for plain HTTP
+            self._mode = "http"
+            self.connection_made(self.transport)
+            if rest := head[end + 4:]:
+                super().data_received(rest)
+            return
+        self.begin_tls(host, f"{host}:{port}")
+
+
+def proxy_protocol(cache: LeafCache, report: Report, *, listener: str = "proxy") -> type:
+    """The uvicorn ``http`` protocol class for a proxy port (:class:`ProxyProtocol`)."""
+    return type("ProxyPortProtocol", (ProxyProtocol,),
+                {"cache": cache, "report": staticmethod(report), "listener": listener})
+
+
+def absolute_form(app: Any) -> Any:
+    """ASGI middleware for the proxy port: a request in absolute form (``GET http://host/p``)
+    is rewritten to origin form; the URL's host replaces the ``Host`` header (RFC 9112 3.2.2)
+    and its scheme becomes the scope's. uvicorn already split the target at ``?``, so the
+    query string is kept as it is."""
+
+    async def wrapped(scope: Any, receive: Any, send: Any) -> None:
+        if scope.get("type") == "http":
+            path = scope.get("path", "")
+            if path.startswith(("http://", "https://")):
+                u = urlsplit(path)
+                headers = [(k, v) for k, v in scope["headers"] if k != b"host"]
+                headers.append((b"host", u.netloc.encode("latin-1")))
+                raw = (scope.get("raw_path") or path.encode()).decode("latin-1")
+                raw_path = urlsplit(raw).path or "/"
+                scope = {**scope, "scheme": u.scheme, "path": u.path or "/",
+                         "raw_path": raw_path.encode("latin-1"), "headers": headers,
+                         PROXY_SCOPE_KEY: {**(scope.get(PROXY_SCOPE_KEY) or {}),
+                                           "absolute": f"{u.scheme}://{u.netloc}"}}
+            elif scope.get("method") == "CONNECT":
+                await send({"type": "http.response.start", "status": 405,
+                            "headers": [(b"content-length", b"0")]})
+                await send({"type": "http.response.body", "body": b""})
+                return
+        await app(scope, receive, send)
+
+    return wrapped
+
+
+def target_host(info: Mapping[str, Any]) -> str:
+    """The host a failed handshake was for: the SNI name, else the CONNECT target's host."""
+    if info.get("sni"):
+        return str(info["sni"]).lower()
+    target = str(info.get("target") or "")
+    return (urlsplit(f"//{target}").hostname or "") if target else ""
+
+
 # ----------------------------------------------------------------------------- per process
 
 HTTPS_PORT_OFFSET = 100
 """A component's HTTPS port is its HTTP port plus this (7402 for mocks on 7302); 0 stays 0."""
+PROXY_PORT_OFFSET = 99
+"""``serve all``'s proxy port is ``--port-base`` plus this (7399); 0 stays 0."""
 
 
 def https_port(port: int) -> int:
@@ -297,6 +409,9 @@ class ServeTLS:
 
     def protocol(self, listener: str, report: Report) -> type:
         return https_protocol(self.cache, report, listener=listener)
+
+    def proxy(self, listener: str, report: Report) -> type:
+        return proxy_protocol(self.cache, report, listener=listener)
 
     def number(self, component: str) -> int:
         return next(self._counters.setdefault(component, itertools.count(1)))

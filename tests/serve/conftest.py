@@ -107,6 +107,23 @@ def free_port() -> int:
     return fp()
 
 
+def free_base(offsets: tuple[int, ...] = (0, 99, 100)) -> int:
+    """A port whose ``+offsets`` are free too (single-port mode also binds base + 99, the
+    proxy, and base + 100, the HTTPS twin)."""
+    import socket
+
+    for _ in range(50):
+        base = free_port()
+        try:
+            for off in offsets:
+                with socket.socket() as s:
+                    s.bind(("127.0.0.1", base + off))
+        except OSError:
+            continue
+        return base
+    raise AssertionError("no free block of ports")
+
+
 def wait_healthy(control: str, timeout: float = 30.0) -> dict[str, Any]:
     deadline = time.monotonic() + timeout
     last: Any = None

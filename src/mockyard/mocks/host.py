@@ -62,6 +62,7 @@ from mockyard.mocks.spec import (
 from mockyard.runtime import EventSink, entity_path
 from mockyard.runtime.journal import is_sensitive_key
 from mockyard.runtime.service import (
+    PROXY_SCOPE_KEY,
     Answer,
     Disconnect,
     Fault,
@@ -125,6 +126,8 @@ class Call:
     """Set when a handler answered with ``mock.derived()``: the recording it was built from."""
     tls: dict[str, Any] | None = None
     """``{sni, version}`` when the call came over TLS (serve/tls.py)."""
+    via_proxy: bool = False
+    """The call came through the serve proxy port (``HTTPS_PROXY``/``HTTP_PROXY``)."""
 
     @property
     def id(self) -> str:
@@ -168,6 +171,8 @@ class Call:
         }
         if self.tls:
             out["tls"] = self.tls
+        if self.via_proxy:
+            out["via_proxy"] = True
         if self.target:
             out["target"] = self.target
         if self.synthesised:
@@ -281,6 +286,9 @@ class MockHost:
         """Every mock's fault rules (service = the mock's name; docs/runtime.md)."""
         self._poller: threading.Thread | None = None
         self._stop = threading.Event()
+        self.tls_info: dict[str, Any] = {}
+        """Set by `mockyard mock run`: its proxy, HTTPS URL and CA files, reported by
+        ``/__mocks/healthz`` for `mockyard serve exec --url` (serve/localenv.py)."""
         self.shutdown_hook: Callable[[], None] | None = None
         """Set by `mockyard mock run` only: `POST /__mocks/shutdown` calls it to stop the
         server. Without it (the in-cluster mocks container, embedded hosts) the endpoint
@@ -654,8 +662,8 @@ class MockHost:
         ``_unclaimed``) and journalled as ``mocks.tls.handshake_failed``. The application
         never reached HTTP, so there is no call: without this, "the application does not
         trust the CA" would look like "the application made no call"."""
-        sni = str(info.get("sni") or "")
-        host = normalize_host(sni) if sni else ""
+        target = str(info.get("sni") or info.get("target") or "")
+        host = normalize_host(target) if target else ""
         name = self._hosts.get(host) or (self._ports.get(port) if port else None)
         mock = name or UNCLAIMED
         with self._lock:
@@ -784,6 +792,7 @@ class MockHost:
             host=host or "",
             scheme=scope.get("scheme", "http"),
             tls=scope_tls(scope),
+            via_proxy=PROXY_SCOPE_KEY in scope,
             method=method,
             path=path,
             query=query,

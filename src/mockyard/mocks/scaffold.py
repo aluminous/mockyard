@@ -12,7 +12,7 @@ from pathlib import Path
 import yaml
 
 from mockyard.mocks.openapi import load_spec
-from mockyard.mocks.spec import MockSpecError, check_hostname, check_name, check_upstream_url
+from mockyard.mocks.spec import MockSpecError, check_name, check_upstream_url, hostname_claim
 
 MOCK_PY = '''\
 """Mock of the {name} service.
@@ -146,7 +146,7 @@ def new_mock(
     """Scaffold ``mocks_dir/name``. With ``proxy`` or ``openapi`` the folder starts from that
     instead of a hand-written example route (no mock.py)."""
     check_name(name)
-    hosts = [check_hostname(h) for h in hostnames or []]
+    hosts = [hostname_claim(h) for h in hostnames or []]
     if proxy is not None:
         proxy = check_upstream_url(proxy)
     spec_file: Path | None = None
@@ -162,7 +162,8 @@ def new_mock(
     folder = mocks_dir / name
     if folder.exists():
         raise MockSpecError(f"{folder} already exists; pick another name or edit it in place")
-    host_lines = "".join(f"\n  - {h}" for h in dict.fromkeys([name, *hosts]))
+    host_lines = "".join(f"\n  - {json.dumps(h) if ':' in h else h}"
+                         for h in dict.fromkeys([name, *hosts]))
     if spec_file is not None and spec_doc is not None:
         folder.mkdir(parents=True)
         suffix = ".json" if spec_file.suffix == ".json" else ".yaml"

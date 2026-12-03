@@ -21,7 +21,7 @@ import json
 import logging
 import time
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -350,6 +350,9 @@ class ControlInfo:
     state_dir: Path | None
     config_dir: Path | None
     journal: Path | None
+    tls: dict[str, Any] = field(default_factory=dict)
+    """``serve all``: ``proxy``, ``https``, ``ca``, ``ca_bundle``, ``ca_fingerprint`` (what
+    ``mockyard serve env`` and ``yard.env()`` read; docs/tls.md)."""
 
 
 def _json_error(message: str, status: int, **extra: Any) -> JSONResponse:
@@ -433,6 +436,7 @@ def build_control(
             "seq": journal.last_seq,
             "test": journal.test,
             "components": directory.describe(),
+            **({"tls": info.tls} if info.tls else {}),
         })
 
     async def reset(request: Request) -> Response:

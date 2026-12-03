@@ -493,6 +493,10 @@ TLS_SCOPE_KEY = "mockyard.tls"
 (serve/tls.py); absent on plain HTTP."""
 
 
+PROXY_SCOPE_KEY = "mockyard.proxy"
+"""Set on every request that came through the serve proxy port (``{connect, absolute?}``)."""
+
+
 def scope_tls(scope: Scope) -> dict[str, Any] | None:
     """The record field ``tls`` (``{sni, version}``) of a request that came over TLS."""
     info = scope.get(TLS_SCOPE_KEY)
@@ -715,6 +719,8 @@ class ServiceLayer:
         tls = scope_tls(scope)
         if tls is not None:
             record["tls"] = tls
+        if PROXY_SCOPE_KEY in scope:
+            record["via_proxy"] = True
         self.calls.append(record)
 
     async def _admin(self, sub: str, request: Request) -> Response:

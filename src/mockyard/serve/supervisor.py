@@ -45,7 +45,14 @@ from mockyard.serve.control import (
     single_port_app,
 )
 from mockyard.serve.endpoint import Registrar, wrap_component
-from mockyard.serve.tls import ServeTLS, https_port
+from mockyard.serve.tls import (
+    PROXY_PORT_OFFSET,
+    ProxyProtocol,
+    ServeTLS,
+    absolute_form,
+    https_port,
+    target_host,
+)
 
 log = logging.getLogger(__name__)
 
@@ -89,7 +96,8 @@ class Listener:
         host = "127.0.0.1" if self.host in ("0.0.0.0", "") else self.host
         if ":" in host:
             host = f"[{host}]"
-        return f"{'https' if self.http is not None else 'http'}://{host}:{self.port}"
+        tls = self.http is not None and not issubclass(self.http, ProxyProtocol)
+        return f"{'https' if tls else 'http'}://{host}:{self.port}"
 
 
 def uvicorn_config(app: ASGIApp, *, verbose: bool = False,
@@ -266,6 +274,8 @@ class AllOptions:
     verbose: bool = False
     ca_dir: Path | None = None
     """A provided CA (``ca.pem``, ``ca-key.pem``); default: created in ``<data>/ca``."""
+    proxy_port: int | None = None
+    """Default: ``port_base + 99`` (7399; 0 when ``port_base`` is 0)."""
 
 
 def _runtime(journal: Path | None, state: Path | None, config: Path | None,
@@ -462,6 +472,13 @@ async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None) -> Non
                 log.warning("claimed mock port not served", extra={"reason": str(exc)})
         listeners += _claimed_tls_listeners(tls, wrapped["mocks"][0], wrapped["mocks"][1],
                                             opts.host, opts.mocks_dir)
+    proxy_port = opts.proxy_port if opts.proxy_port is not None else (
+        0 if opts.port_base == 0 else opts.port_base + PROXY_PORT_OFFSET)
+    proxy = proxy_listener(tls, proxy_router(wrapped), opts.host, proxy_port,
+                           lambda info: _owner(components, info)).bind()
+    listeners.append(proxy)
+    info.tls = {"proxy": proxy.url, "https": {n: lst.url for n, lst in secure.items()},
+                **tls.endpoints()}
 
     started: list[Component] = []
 
@@ -479,7 +496,7 @@ async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None) -> Non
             "control": listeners[0].url, "components": urls,
             "state_dir": str(opts.state_dir), "config_dir": str(opts.config_dir),
             "data_dir": str(data_dir), "single_port": opts.single_port,
-            "https": {n: lst.url for n, lst in secure.items()}, **tls.endpoints(),
+            **info.tls,
         })
 
     async def on_stop() -> None:
@@ -498,10 +515,50 @@ async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None) -> Non
 
 
 def _owner(components: dict[str, Component], info: dict[str, Any]) -> Component | None:
-    """Single-port mode: the component whose hostnames include the SNI name, else mocks (it
+    """The component a failed handshake belongs to (single-port twin, proxy port): an
+    emulator whose hostnames include the SNI name (else the CONNECT target), else mocks (it
     records names nobody claims), else the first."""
-    sni = (info.get("sni") or "").lower()
-    for component in components.values():
-        if sni and sni in component.hostnames():
+    host = target_host(info)
+    for name, component in components.items():
+        if name != "mocks" and host and host in component.hostnames():
             return component
     return components.get("mocks") or next(iter(components.values()), None)
+
+
+def proxy_router(wrapped: dict[str, tuple[Component, ASGIApp]]) -> ASGIApp:
+    """The proxy port's app: by ``Host``, an emulator that claims the name (GHES: ``ghes`` and
+    its enterprise hostname; Spinnaker: ``spinnaker``, ``gate``), else the mocks app, which
+    answers its mocks' hostnames and records every other name as ``_unclaimed`` with the 501.
+    Nothing is forwarded anywhere."""
+    from starlette.responses import JSONResponse
+
+    from mockyard.mocks.spec import normalize_host
+
+    fallback = wrapped["mocks"][1] if "mocks" in wrapped else None
+
+    async def route(scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] != "http":
+            return
+        host = normalize_host(dict(scope.get("headers") or []).get(b"host", b"")
+                              .decode("latin-1"))
+        for name, (component, app) in wrapped.items():
+            if name != "mocks" and host in component.hostnames():
+                await app(scope, receive, send)
+                return
+        if fallback is None:
+            await JSONResponse({"error": f"mockyard: no component claims host {host!r} and no "
+                                         "mocks run here (nothing is forwarded)"},
+                               status_code=502)(scope, receive, send)
+            return
+        await fallback(scope, receive, send)
+
+    return absolute_form(route)
+
+
+def proxy_listener(tls: ServeTLS, app: ASGIApp, host: str, port: int,
+                   pick: Callable[[dict[str, Any]], Component | None],
+                   name: str = "proxy") -> Listener:
+    """The proxy port: ``HTTPS_PROXY``/``HTTP_PROXY`` for an application on this machine
+    (serve/tls.py :class:`~mockyard.serve.tls.ProxyProtocol`)."""
+    report = tls_reporter(tls, pick, name)
+    return Listener(name, app, host, port, http=tls.proxy(name, report))

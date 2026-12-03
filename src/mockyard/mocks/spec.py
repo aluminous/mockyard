@@ -492,6 +492,21 @@ class MockConfig:
         )
 
 
+def hostname_claim(text: str) -> str:
+    """A `hostnames` entry for what a user typed (``mock new --hostname``): a hostname, a
+    ``host:port``, or a URL whose path and query are dropped. ``https://api.vendor.com``
+    becomes ``api.vendor.com`` (a claimed hostname answers HTTPS on 443 anyway);
+    ``https://api.vendor.com:8443`` stays a TLS port claim."""
+    value = text.strip()
+    if "://" in value:
+        scheme, _, rest = value.partition("://")
+        value = f"{scheme}://{rest.split('/', 1)[0].split('?', 1)[0]}"
+    host, port, tls = _host_entry(value, "--hostname")
+    if port is None:
+        return host
+    return f"https://{host}:{port}" if tls else f"{host}:{port}"
+
+
 def _host_entry(entry: Any, where: str) -> tuple[str, int | None, bool]:
     """A `hostnames` entry -> (hostname, extra port or None, TLS). ``host`` and ``host:port``
     are plain HTTP (every claimed hostname also answers HTTPS on 443); ``https://host:port``

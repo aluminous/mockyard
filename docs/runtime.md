@@ -302,8 +302,9 @@ custom mocks and the built-in emulators share one interface, so either has what 
   may supply one with `@mock.fault_response(presets=...)`; the default is Mockyard's JSON.
 * a **call journal**: every call as `{id, seq, service, scheme, request: {method, host, path,
   query, url, headers, body}, response: {status, headers, body}, matched_by, duration_ms, at,
-  fault?, error?, tls?}` (`scheme` `http` or `https`; `tls {sni, version}` for a call that
-  came over a serve HTTPS listener, docs/tls.md; credentials redacted, bodies up to 64 KiB; the status is `response.status`, 0 for
+  fault?, error?, tls?, via_proxy?}` (`scheme` `http` or `https`; `tls {sni, version}` for a
+  call that came over a serve HTTPS listener, `via_proxy: true` for one through the serve
+  proxy port, docs/tls.md; credentials redacted, bodies up to 64 KiB; the status is `response.status`, 0 for
   a reset or dropped call). `error` says what the client did not get: a reset or drop, and, on
   the emulators only, a client that disconnected before the answer was sent (the handler's
   status is kept) or before the request was complete. The mock host records the answer it

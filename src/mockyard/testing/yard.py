@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import os
 import re
 import shutil
 import time
@@ -19,6 +20,7 @@ from mockyard.core import timing
 from mockyard.core.http import trust_env
 from mockyard.ghes.client import GhesAdmin
 from mockyard.runtime.client import AdminClient
+from mockyard.serve.localenv import NotServing, Served, app_env
 from mockyard.testing.backend import BackendError, Endpoints
 from mockyard.testing.facades import (
     App,
@@ -81,8 +83,20 @@ class YardSession:
     @property
     def mocks(self) -> Mocks:
         if self._mocks is None:
-            self._mocks = Mocks(self.endpoints.component("mocks"))
+            self._mocks = Mocks(self.endpoints.component("mocks"), served=lambda: self.served)
         return self._mocks
+
+    @cached_property
+    def served(self) -> Served:
+        """The proxy port and CA files of a local or attached ``serve all`` (``yard.env()``)."""
+        ep = self.endpoints
+        try:
+            return Served.from_info({**ep.info, "control": ep.control,
+                                     "components": ep.components}, f"serve at {ep.control}")
+        except NotServing as exc:
+            raise BackendError(f"{exc.message}; yard.env() and yard.mocks.proxy_url work with "
+                               "the local and attach backends (`serve all` on this machine)"
+                               ) from None
 
     @property
     def spinnaker(self) -> Spinnaker:
@@ -311,6 +325,12 @@ class Yard:
     @property
     def mocks(self) -> Mocks:
         return self.session.mocks
+
+    def env(self, *, java: bool = False) -> dict[str, str]:
+        """``os.environ`` plus what ``mockyard serve exec`` sets: start the application under
+        test with ``subprocess.Popen(cmd, env=yard.env())`` and it reaches every mock and
+        emulator by its real hostname, ``http://`` and ``https://`` (docs/tls.md)."""
+        return {**os.environ, **app_env(self.session.served, dict(os.environ), java=java)}
 
     @cached_property
     def events(self) -> Events:

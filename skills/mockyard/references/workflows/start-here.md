@@ -25,6 +25,7 @@ section you need (`mockyard docs mocks#recordings-recordingsyaml`), or find line
 | No `mockyard.yaml` yet; set up an environment from a description | `mockyard docs workflows/new-environment` |
 | Change clusters, hostnames, versions, contexts, images, Jenkins labels, egress | `mockyard docs workflows/edit-topology` |
 | Run your own image built with `podman build` (rebuild, restart, the new build runs) | `mockyard docs workflows/local-image` |
+| Run your application as a process on this machine against `serve all` (no cluster), calling real `http://`/`https://` URLs, and check what it called | `mockyard docs workflows/local-app` |
 | Debug your application from the IDE or shell on this machine while the environment runs in the clusters | `mockyard docs workflows/run-on-laptop` |
 | The application reads a real git repository (templates, libraries) and needs its branches and tags in GHES | `mockyard docs workflows/ghes-source-repo` |
 | Jenkins pipelines, shared libraries or jobs run against the environment | `mockyard docs workflows/jenkins-project` |

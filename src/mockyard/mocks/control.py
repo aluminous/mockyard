@@ -55,7 +55,8 @@ def build_control_router(host: MockHost) -> Router:
     @route("/healthz", ["GET"])
     def healthz(request: Request, body: Any) -> Any:
         errors = {e.name: e.error for e in host._entries.values() if e.status == "error"}
-        return {"ok": True, "mocks": host.names(), "errors": errors, "test": host.test}
+        return {"ok": True, "mocks": host.names(), "errors": errors, "test": host.test,
+                **({"tls": host.tls_info} if host.tls_info else {})}
 
     @route("/mocks", ["GET"])
     def mocks(request: Request, body: Any) -> Any:

@@ -76,7 +76,8 @@ def cmd_all(args: argparse.Namespace) -> int:
         host=args.host, port_base=args.port_base, single_port=args.single_port,
         components=_names(args.components) or None, settle=args.settle,
         config_poll=args.config_poll, options={"reload_interval": args.reload_interval},
-        ca_dir=_path(args.ca_dir), endpoints_file=_path(args.endpoints_file),
+        ca_dir=_path(args.ca_dir), proxy_port=args.proxy_port,
+        endpoints_file=_path(args.endpoints_file),
         verbose=args.verbose,
     )
     try:
@@ -85,6 +86,67 @@ def cmd_all(args: argparse.Namespace) -> int:
         _error(exc)
         return 2
     return 0
+
+
+def _served(args: argparse.Namespace) -> Any:
+    from mockyard.serve.localenv import discover
+
+    return discover(control=args.control, url=args.url, endpoints_file=_path(args.endpoints_file))
+
+
+def cmd_env(args: argparse.Namespace) -> int:
+    """``serve env``: the export lines (or JSON) that ``serve exec`` would set."""
+    import json
+    import shlex
+
+    from mockyard.serve.localenv import app_env
+
+    try:
+        env = app_env(_served(args), dict(os.environ), java=args.java)
+    except MockyardError as exc:
+        _error(exc)
+        return 3
+    if args.json:
+        print(json.dumps(env, indent=2))
+    else:
+        for key, value in env.items():
+            print(f"export {key}={shlex.quote(value)}")
+    return 0
+
+
+def cmd_exec(args: argparse.Namespace) -> int:
+    """``serve exec -- <cmd>``: replace this process with ``cmd`` in the extended environment
+    (its signals and exit code are the command's own)."""
+    from mockyard.serve.localenv import app_env
+
+    command = list(args.argv)
+    if command and command[0] == "--":
+        command = command[1:]
+    if not command:
+        print("error: serve exec needs a command: mockyard serve exec -- <cmd> [args...]",
+              file=sys.stderr)
+        return 2
+    try:
+        env = {**os.environ, **app_env(_served(args), dict(os.environ), java=args.java)}
+    except MockyardError as exc:
+        _error(exc)
+        return 3
+    try:
+        os.execvpe(command[0], command, env)
+    except OSError as exc:
+        print(f"error: cannot run {command[0]!r}: {exc}", file=sys.stderr)
+        return 127
+    return 0  # pragma: no cover - execvpe does not return
+
+
+def _discovery(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--control", help="control URL of a `serve all` (default: "
+                                     "$MOCKYARD_CONTROL_URL or http://127.0.0.1:7300)")
+    p.add_argument("--url", help="a `mockyard mock run` host instead (e.g. http://127.0.0.1:8089)")
+    p.add_argument("--endpoints-file", help="read the serve's endpoints file instead")
+    p.add_argument("--java", action="store_true",
+                   help="also JAVA_TOOL_OPTIONS: proxy properties and a PKCS12 trust store "
+                        "made of the JDK's own CAs plus the environment CA")
 
 
 def _error(exc: Exception) -> None:
@@ -141,6 +203,19 @@ def _add_commands(sub: Any) -> None:
         _common(p)
         p.set_defaults(serve_func=cmd_component, component=name)
 
+    p = sub.add_parser("env", help="print the variables that make an application on this "
+                                   "machine reach the running serve by real hostnames")
+    _discovery(p)
+    p.add_argument("--json", action="store_true", help="a JSON object instead of export lines")
+    p.set_defaults(serve_func=cmd_env)
+
+    p = sub.add_parser("exec", help="run a command with those variables (recommended: "
+                                    "mockyard serve exec -- python app.py)")
+    _discovery(p)
+    p.add_argument("argv", nargs=argparse.REMAINDER, metavar="-- command",
+                   help="the command and its arguments")
+    p.set_defaults(serve_func=cmd_exec)
+
     p = sub.add_parser("all", help="control and every component in one process")
     p.add_argument("--config", required=True, help="config/ directory")
     p.add_argument("--state", required=True, help="state/ directory")
@@ -153,6 +228,10 @@ def _add_commands(sub: Any) -> None:
                    help="everything on --port-base (HTTPS on --port-base + 100), routed by path "
                         "prefix and Host")
     _ca_dir(p, "<data>/ca")
+    p.add_argument("--proxy-port", type=int, default=None,
+                   help="the proxy port for applications on this machine (HTTPS_PROXY; default "
+                        "--port-base + 99, 7399; 0 with --port-base 0); nothing is forwarded "
+                        "out: every host is answered here (docs/tls.md)")
     p.add_argument("--components", help=f"subset of {','.join(COMPONENTS)} (default: all "
                                         "whose inputs exist)")
     p.add_argument("--settle", type=float, default=DEFAULT_SETTLE)

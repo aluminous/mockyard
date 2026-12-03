@@ -1,7 +1,8 @@
 # Plan: HTTPS for mocks and emulators
 
 Status: decisions taken 2026-12-03 (see Decisions); phase 0 done (docs/poc-findings/tls.md),
-phase 1 implemented. Assumptions given: the application does not pin certificates,
+phases 1 and 2 implemented (phase 2: the proxy port is `serve all`'s and `mock run`'s, not
+`serve mocks`'s alone; `mock run`'s is `--port` + 10, 8099). Assumptions given: the application does not pin certificates,
 and a private CA is acceptable.
 
 ## Goal

@@ -513,8 +513,13 @@ def cmd_run(args: argparse.Namespace) -> int:
 
     from mockyard.mocks.host import MockHost
     from mockyard.runtime.app import ControlRuntime, build_control_app
-    from mockyard.serve.supervisor import Listener, https_listener, serve_listeners
-    from mockyard.serve.tls import ServeTLS
+    from mockyard.serve.supervisor import (
+        Listener,
+        https_listener,
+        proxy_listener,
+        serve_listeners,
+    )
+    from mockyard.serve.tls import ServeTLS, absolute_form
 
     if args.detach:
         return cmd_run_detached(args)
@@ -559,13 +564,19 @@ def cmd_run(args: argparse.Namespace) -> int:
         await serve_listeners(listeners, on_start=runtime.start if runtime else _nothing_async,
                               on_stop=runtime.stop if runtime else _nothing_async, stop=stop)
 
-    listeners = [Listener("mocks", app, args.host, args.port).bind(), secure.bind()]
+    proxy = proxy_listener(tls, absolute_form(app), args.host, _proxy_port(args),
+                           lambda info: _HostReporter(host)).bind()
+    listeners = [Listener("mocks", app, args.host, args.port).bind(), secure.bind(), proxy]
+    host.tls_info = {"proxy": proxy.url, "https": {"mocks": secure.url}, **tls.endpoints()}
     print(f"mockyard mocks serving {', '.join(host.names()) or 'nothing'} on {base}", flush=True)
     print(f"  call with a Host header (curl -H 'Host: <name>' {base}/...) or {base}/_/<name>/...",
           flush=True)
     print(f"  HTTPS on {secure.url} with any hostname as SNI; trust {tls.files['ca']} "
           f"(curl --cacert {tls.files['ca']} --resolve <host>:{secure.port}:127.0.0.1 "
           f"https://<host>:{secure.port}/...)", flush=True)
+    print(f"  proxy on {proxy.url}: run the application with `mockyard serve exec --url {base} "
+          "-- <cmd>` and it reaches every mock by its real hostname, http:// and https://",
+          flush=True)
     print(f"  control API {base}/__mocks/mocks"
           + (f"; state files under {Path(args.state_dir) / 'state'}" if runtime else ""),
           flush=True)
@@ -578,6 +589,12 @@ def cmd_run(args: argparse.Namespace) -> int:
         host.close()
         _remove_pid_file(Path(args.state_dir) / f"host-{args.port}.pid")
     return EXIT_OK
+
+
+def _proxy_port(args: argparse.Namespace) -> int:
+    if args.proxy_port is not None:
+        return int(args.proxy_port)
+    return 0 if args.port == 0 else args.port + 10
 
 
 def _https_port(args: argparse.Namespace) -> int:
@@ -663,6 +680,7 @@ def cmd_run_detached(args: argparse.Namespace) -> int:
             "--host", args.host, "--port", str(args.port), "--state-dir", args.state_dir,
             "--poll", str(args.poll)]
     argv += ["--https-port", str(args.https_port)] if args.https_port is not None else []
+    argv += ["--proxy-port", str(args.proxy_port)] if args.proxy_port is not None else []
     argv += ["--reload"] if args.reload else []
     argv += ["--no-journal"] if args.no_journal else []
     with open(log, "w") as out:
@@ -680,6 +698,7 @@ def cmd_run_detached(args: argparse.Namespace) -> int:
             (state / f"host-{args.port}.pid").write_text(f"{proc.pid}\n")
             data = {"ok": True, "url": base, "pid": proc.pid, "log": str(log),
                     "https": f"https://{args.host}:{_https_port(args)}",
+                    "proxy": f"http://{args.host}:{_proxy_port(args)}",
                     "ca": str((state / "ca" / "ca.pem").resolve()),
                     "mocks": health.get("mocks") or [], "errors": health.get("errors") or {},
                     "stop": stop_cmd, "reload": bool(args.reload)}
@@ -691,6 +710,8 @@ def cmd_run_detached(args: argparse.Namespace) -> int:
                          f"  call with a Host header (curl -H 'Host: <name>' {base}/...) or "
                          f"{base}/_/<name>/...",
                          f"  HTTPS on {data['https']} (any hostname as SNI; trust {data['ca']})",
+                         f"  proxy on {data['proxy']}: `mockyard serve exec --url {base} -- "
+                         "<cmd>` reaches every mock by its real hostname",
                          f"  log: {log}",
                          f"  stop it: {stop_cmd}"]
                 lines += [f"  warning: mock {n} failed to load: {e}"
@@ -761,7 +782,9 @@ def _add_commands(sub: Any) -> None:
     p = sub.add_parser("new", help="scaffold a mock folder that passes `check`")
     p.add_argument("name")
     p.add_argument("--hostname", action="append", default=[],
-                   help="extra Host header value this mock answers (repeatable)")
+                   help="extra hostname this mock answers, http and https (repeatable); a URL "
+                        "is accepted (https://api.vendor.com -> api.vendor.com; a non-443 TLS "
+                        "port stays: https://host:8443)")
     p.add_argument("--proxy", metavar="BASE_URL",
                    help="start by recording the real service: forward and record every call "
                         "(then `capture`)")
@@ -826,6 +849,8 @@ def _add_commands(sub: Any) -> None:
     p.add_argument("names", nargs="*")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8089)
+    p.add_argument("--proxy-port", type=int, default=None,
+                   help="the proxy port for `mockyard serve exec --url` (default: --port + 10)")
     p.add_argument("--https-port", type=int, default=None,
                    help="HTTPS port, any hostname as SNI (default: --port + 100); the CA is "
                         "<state-dir>/ca/ca.pem")

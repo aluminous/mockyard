@@ -9,6 +9,11 @@ Everything it starts is stopped on exit (also on failure); `out/run/` holds the 
 (`report.json`, `events.jsonl`); `out/cache/` keeps a client venv (requests, httpx) and
 `node_modules` (axios), created on first run. Plan: [docs/plans/https-mocks.md](../plans/https-mocks.md).
 
+**The PoC folder was removed in phase 2** (it is in git history, commit ee1b86b): its code
+became `src/mockyard/serve/tls.py` (HTTPS listeners, the proxy port) and
+`src/mockyard/serve/localenv.py` (`mockyard serve exec`/`env`). The client matrix is re-run by
+`tests/serve/test_proxy.py` with every client present on the machine.
+
 ## Question
 
 Phase 0 of the plan: can one environment CA mint a leaf per SNI name in-process; can component
