@@ -83,7 +83,9 @@ class YardSession:
     @property
     def mocks(self) -> Mocks:
         if self._mocks is None:
-            self._mocks = Mocks(self.endpoints.component("mocks"), served=lambda: self.served)
+            ca = self.endpoints.info.get("cluster_ca")
+            self._mocks = Mocks(self.endpoints.component("mocks"), served=lambda: self.served,
+                                ca_file=Path(ca) if ca else None)
         return self._mocks
 
     @cached_property
@@ -94,6 +96,13 @@ class YardSession:
             return Served.from_info({**ep.info, "control": ep.control,
                                      "components": ep.components}, f"serve at {ep.control}")
         except NotServing as exc:
+            if ep.info.get("cluster_ca"):
+                raise BackendError(
+                    "yard.env() and yard.mocks.proxy_url work with the local and attach "
+                    "backends (`serve all` on this machine); in a cluster the application "
+                    "mounts ConfigMap mockyard-ca and resolves mock hostnames itself "
+                    "(docs/tls.md, \"In a cluster\"); yard.mocks.ca_file is that CA on this "
+                    "machine") from None
             raise BackendError(f"{exc.message}; yard.env() and yard.mocks.proxy_url work with "
                                "the local and attach backends (`serve all` on this machine)"
                                ) from None

@@ -141,6 +141,9 @@ class StandinConfig(_Model):
     release_timeout: float = 1800.0
     """A release not finished after this many seconds fails with what it was waiting for."""
     webhook_stage: WebhookStageConfig = Field(default_factory=WebhookStageConfig)
+    notify_url: str | None = None
+    """POST every finished release (`{release, repo, sha, state, reason}`) here: an outside
+    system the backend reports to (the reference HTTPS variant: a project mock over HTTPS)."""
     base_dir: str | None = Field(None, exclude=True)
     """Directory relative paths are resolved against (the config file's folder)."""
 

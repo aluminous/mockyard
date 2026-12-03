@@ -53,7 +53,7 @@ root.
    | reads other clusters through a kubeconfig with fixed context names | `kubeconfigs:` with `contexts: {<context>: <cluster key>}` (`mockyard docs topology#kubeconfigs-for-the-hub`) |
    | calls other clusters as its own least-privilege ServiceAccount, from a token and CA file | the same entry with `service_account:`, `rbac:` (inline `rules` or your own `role`) and `files: <secret>`; `mockyard kubeconfig --can-i` after a 403 (`mockyard docs topology#least-privilege-credentials`) |
    | must be reachable from the targets under a hostname | `expose:` with `node_port` 30000-32767 and `hostnames:` (`mockyard docs topology#exposed-hub-services`) |
-   | calls internal HTTP services | a mock per service: `mockyard docs workflows/add-a-mock` |
+   | calls internal HTTP services | a mock per service: `mockyard docs workflows/add-a-mock`; over `https://` the hostname claim is enough, and the application's manifest mounts ConfigMap `mockyard-ca` and sets the variable its runtime reads (`mockyard docs tls#in-a-cluster`) |
    | has a project mock that the target clusters call | `mounts: {mocks: mocks}` and `emulators: {expose_to_targets: [<mock name>]}` (`mockyard docs topology#emulators`) |
    | talks to GitHub Enterprise | `mockyard-config/ghes.yaml` (`mockyard docs ghes#configuration-configghesyaml-component-ghes`) |
    | uses Spinnaker | `spinnaker: {accounts: {<account>: <cluster key>}}` (`mockyard docs topology#spinnaker-accounts`) |

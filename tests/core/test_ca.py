@@ -89,6 +89,21 @@ def test_provided_ca_is_checked(tmp_path: Path) -> None:
         load_provided(tmp_path / "garbage")
 
 
+def test_provided_ca_by_file_names_with_a_label(tmp_path: Path) -> None:
+    """The topology's `tls.ca` names the two files; messages carry its key."""
+    key = ec.generate_private_key(ec.SECP256R1())
+    d = _write(tmp_path / "corp", _cert(key, ca=True), key)
+    (d / "ca.pem").rename(d / "corp-ca.crt")
+    ca = load_provided(cert_file=d / "corp-ca.crt", key_file=d / "ca-key.pem", label="tls.ca")
+    assert ca.origin == "provided"
+    with pytest.raises(CAError, match=r"^tls\.ca: .*corp-ca\.key is missing"):
+        load_provided(cert_file=d / "corp-ca.crt", key_file=d / "corp-ca.key", label="tls.ca")
+    with pytest.raises(CAError, match=r"^tls\.ca: ca-key\.pem is not the key of corp-ca\.crt"):
+        load_provided(cert_file=d / "corp-ca.crt", key_file=_write(
+            tmp_path / "other", _cert(key, ca=True), ec.generate_private_key(ec.SECP256R1()))
+            / "ca-key.pem", label="tls.ca")
+
+
 def test_trust_base_uses_the_variable_first(tmp_path: Path) -> None:
     corp = tmp_path / "corp.pem"
     corp.write_text(load_or_create(tmp_path / "corp").pem())

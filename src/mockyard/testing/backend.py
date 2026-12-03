@@ -462,6 +462,10 @@ class ClusterBackend:
                    "topology": str(env.topology.source), "forwards": dict(self.forward.local),
                    "variables": env.emulator_variables(),
                    "rollouts": {"time_scale": env.topology.rollouts.time_scale}}
+        if env.emulators_enabled:
+            from mockyard.cluster.env_ca import ca_file
+
+            ep.info["cluster_ca"] = str(ca_file(env.layout.share, env.topology.tls.ca))
         try:
             if env.jenkins_enabled:
                 with timing.span("port-forward jenkins"):

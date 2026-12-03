@@ -38,9 +38,10 @@ podman image store where `up` runs): <names>`.
 container runtime. Install them before going offline; `mockyard doctor` checks that `kubectl`
 (>= 1.26 recommended) and `helm` (>= 3.8; Helm 4 works) are present and prints their versions.
 
-For the single-cluster reference topology on `linux/arm64`: 6 images, 40 files (4 Kind
-binaries, 2 manifests, 3 charts, 14 Debian packages, 2 tools, 15 wheels) and 1 derived image;
-the bundle for one host platform is 86 blobs, 660 MiB (962 MiB before the emulator image moved to
+For the single-cluster reference topology on `linux/arm64`: 6 images, 43 files (4 Kind
+binaries, 2 manifests, 3 charts, 14 Debian packages, 2 tools, 18 wheels: `cryptography`,
+`cffi` and `pycparser` came with HTTPS) and 1 derived image;
+the bundle for one host platform is 89 blobs, 665 MiB (962 MiB before the emulator image moved to
 the slim base).
 
 `up` **prefetches** the inventory into the cache before it creates anything (every image,

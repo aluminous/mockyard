@@ -292,8 +292,9 @@ class EmulatorsSpec(_Strict):
     expose_to_targets: list[str] = Field(
         default_factory=list, description="'ghes' and/or project mock names reachable from targets"
     )
-    node_port_base: int = Field(default=30300, ge=30000, le=32700)
-    """Hub NodePorts for target access: base + the component's port offset (ghes 30301)."""
+    node_port_base: int = Field(default=30300, ge=30000, le=32600)
+    """Hub NodePorts for target access: base + the component's port offset (ghes 30301), and
+    for HTTPS 100 more (ghes 30401)."""
 
     @field_validator("expose_to_targets")
     @classmethod
@@ -630,6 +631,18 @@ class MountsSpec(_Strict):
     )
 
 
+class CASpec(_Strict):
+    cert: Path = Field(description="the CA certificate (PEM)")
+    key: Path = Field(description="its unencrypted private key (PEM, EC or RSA)")
+
+
+class TlsSpec(_Strict):
+    """HTTPS towards the emulators (docs/tls.md, "In a cluster")."""
+
+    ca: CASpec | None = Field(default=None, description="a CA of your own instead of the "
+                              "environment CA Mockyard creates in share/ca")
+
+
 class EgressSpec(_Strict):
     """Traffic from inside the clusters to the outside (docs/offline.md, "Egress")."""
 
@@ -693,6 +706,7 @@ class Topology(_Strict):
     egress: EgressSpec = Field(default_factory=EgressSpec)
     istio: IstioSpec = Field(default_factory=IstioSpec)
     rollouts: RolloutsSpec = Field(default_factory=RolloutsSpec)
+    tls: TlsSpec = Field(default_factory=TlsSpec)
 
     _source: Path | None = PrivateAttr(default=None)
 
@@ -927,7 +941,26 @@ def resolve_paths(topo: Topology, base_dir: Path) -> tuple[Topology, list[str]]:
         updates["hub_setup"] = items
     if topo.jenkins is not None and topo.jenkins.enabled:
         updates["jenkins"] = _jenkins_paths(topo, base_dir, problems)
+    if topo.tls.ca is not None:
+        updates["tls"] = TlsSpec(ca=_ca_paths(topo.tls.ca, base_dir, problems))
     return (topo.model_copy(update=updates) if updates else topo), problems
+
+
+def _ca_paths(ca: CASpec, base_dir: Path, problems: list[str]) -> CASpec:
+    """`tls.ca` with resolved paths; a missing file or an unusable CA is a problem."""
+    from mockyard.core.ca import CAError, load_provided
+
+    cert, key = (base_dir / ca.cert).expanduser().resolve(), \
+        (base_dir / ca.key).expanduser().resolve()
+    missing = [f"tls.ca.{k}: file not found: {p}" for k, p in (("cert", cert), ("key", key))
+               if not p.is_file()]
+    problems += missing
+    if not missing:
+        try:
+            load_provided(cert_file=cert, key_file=key, label="tls.ca")
+        except CAError as e:
+            problems.append(e.message)
+    return CASpec(cert=cert, key=key)
 
 
 def _jenkins_paths(topo: Topology, base_dir: Path, problems: list[str]) -> JenkinsSpec:

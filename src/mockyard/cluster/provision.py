@@ -142,6 +142,7 @@ class ProvisionMixin(HubMixin, EnvironmentBase):
         options[istio.TUNING_OPTION] = self.topology.istio.harness_tuning
         if self.emulators_enabled:
             options["emulators"] = self.emulator_plan()
+            options["tls_ca"] = self.emulator_ca()
         if self.jenkins_enabled:
             options["jenkins"] = self.jenkins_plan()
         return ComponentContext(

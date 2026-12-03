@@ -1,0 +1,50 @@
+# The reference scenario's HTTPS variant (docs/reference-scenario.md, "HTTPS variant"):
+# mockyard.yaml, but the stand-in reaches GHES over https:// and reports finished releases
+# to the project mock release-audit at https://audit.vendor.test, trusting ConfigMap
+# mockyard-ca. Nothing is configured per mock: the claim is enough.
+#   mockyard up -f examples/reference/mockyard-https.yaml
+schema: 1
+name: reference-https
+clusters:
+  hub:      {profile: modern, roles: [hub]}
+  target-a: {profile: modern, roles: [target]}
+  target-b: {profile: modern, roles: [target]}
+# The application's own kubeconfig (it reads the Rollouts in each target by context name).
+kubeconfigs:
+  - namespace: app
+    secret: target-kubeconfig
+    contexts: {target-a: target-a, target-b: target-b}
+    current_context: target-a
+# The Spinnaker emulator's accounts: account name -> cluster. Mockyard generates the accounts
+# kubeconfig (context = account name) and share/config/spinnaker/accounts.yaml.
+spinnaker:
+  accounts: {target-a: target-a, target-b: target-b}
+# The application under test, for yard.app (port-forward, health, reset).
+app:
+  name: release-api
+  namespace: app
+  service: release-api
+  port: 8080
+  health: /healthz
+  reset: /admin/reset
+  reset_quiet: 2
+# The targets' Rollouts notifications reach the stand-in through this NodePort alias.
+expose:
+  - {name: rollouts-sink, namespace: app, service: rollouts-sink, port: 8080, node_port: 30090,
+     hostnames: [rollouts-sink.corp.test]}
+images:
+  - docker.io/library/python:3.12-alpine     # the released Rollout's image (and the probe pod)
+mounts:
+  mocks: mocks                     # release-audit: claims audit.vendor.test
+emulators:
+  config: config                   # ghes.yaml + seed, spinnaker/ (timing, echo.yaml)
+  expose_to_targets: [release-audit]   # https://audit.vendor.test from the targets too
+hub_setup:
+  - configmap:
+      name: standin-config
+      namespace: app
+      files: {standin.yaml: standin/standin-https.yaml, template.json: standin/template.json}
+  - k8s/standin-https.yaml
+target_setup:
+  - setup/namespace.yaml
+  - setup/rollouts-notifications.yaml

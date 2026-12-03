@@ -92,7 +92,8 @@ class StatusMixin(DevMixin, EgressMixin, MirrorMixin, HubMixin, EnvironmentBase)
             cs.checks.append(Check("api", "fail", e.message.splitlines()[0]))
         if probes and cs.api_ready:
             probes_ = [Check(c.spec, "ok" if c.ok else "fail", c.detail)
-                       for c in probe.run_checks(h.kubectl, self.expected_checks(h))]
+                       for c in probe.run_checks(h.kubectl, self.expected_checks(h),
+                                                     ca=self.probe_ca())]
             cs.checks += self._mark_not_wired(h, probes_)
             cs.checks.append(self.registry_check(h, record))
             cs.checks.append(self.images_check(h))

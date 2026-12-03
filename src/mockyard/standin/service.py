@@ -24,6 +24,7 @@ from mockyard.standin.echo import EchoEvent, parse_echo_event
 from mockyard.standin.gate import EXECUTION_TERMINAL, Gate
 from mockyard.standin.github import GithubApp, verify_signature
 from mockyard.standin.kube import KubeContextError, KubeError, KubeReader
+from mockyard.standin.outbound import call
 from mockyard.standin.releases import ClusterState, Release, execution_rank, iso
 
 log = logging.getLogger("mockyard.standin")
@@ -477,11 +478,26 @@ class Standin:
 
     async def _comment(self, release: Release) -> None:
         """Finish reporting: the PR comment first (as before checks existed), then the
-        check run's final state."""
+        check run's final state, then `notify_url`."""
         try:
             await self._comment_pr(release)
         finally:
             await self._report_check(release)
+            await self._notify(release)
+
+    async def _notify(self, release: Release) -> None:
+        """POST the finished release to `notify_url` (an outside system). Never raises: the
+        outcome is on the release timeline."""
+        url = self.cfg.notify_url
+        if not url:
+            return
+        body = {"release": release.id, "repo": f"{release.owner}/{release.name}",
+                "sha": release.sha, "state": release.state, "reason": release.reason}
+        try:
+            resp = await call(self.client, "notify", "POST", url, self.cfg.http, json=body)
+            release.add(self.clock.now(), "notify", url=url, status=resp.status_code)
+        except Exception as exc:
+            release.add(self.clock.now(), "notify_failed", url=url, error=_error(exc))
 
     async def _comment_pr(self, release: Release) -> None:
         if release.pr is None or not self.cfg.github.comment_on_finish:

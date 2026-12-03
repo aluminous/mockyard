@@ -1,0 +1,80 @@
+# The stand-in release API for the HTTPS variant (mockyard-https.yaml, mockyard-single-https):
+# k8s/standin.yaml plus the environment CA. ConfigMap `mockyard-ca` (ca.pem, ca-bundle.pem) is
+# published by `mockyard up`/`wire` in every namespace, `app` included; SSL_CERT_FILE points
+# Python (httpx, urllib) at the bundle: Mozilla's roots plus the CA (docs/tls.md, "In a cluster").
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: app
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: release-api
+  namespace: app
+  labels: {app.kubernetes.io/name: release-api}
+spec:
+  replicas: 1                     # state is in memory: exactly one replica
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: release-api}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: release-api}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: standin
+          image: ${emulators.image}
+          imagePullPolicy: IfNotPresent
+          command: [python, -m, mockyard.standin]
+          # Configuration by environment, as the owner's application does it: paths name the
+          # mounts below (`mockyard dev` rewrites them to local copies on the laptop).
+          env:
+            - {name: STANDIN_CONFIG, value: /etc/standin/config/standin.yaml}
+            - {name: STANDIN_KUBE__KUBECONFIG, value: /etc/standin/kube/config}
+            - {name: SSL_CERT_FILE, value: /etc/mockyard-ca/ca-bundle.pem}
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+          volumeMounts:
+            - {name: config, mountPath: /etc/standin/config, readOnly: true}
+            - {name: kubeconfig, mountPath: /etc/standin/kube, readOnly: true}
+            - {name: mockyard-ca, mountPath: /etc/mockyard-ca, readOnly: true}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: config
+          configMap: {name: standin-config}
+        - name: kubeconfig
+          secret:
+            secretName: target-kubeconfig     # created by `mockyard up` (kubeconfigs:)
+            items: [{key: config, path: config}]
+        - name: mockyard-ca
+          configMap: {name: mockyard-ca}
+---
+# GHES webhooks, the pipeline's webhook stage and Echo call this Service (in-hub DNS); it is
+# also the topology's `app:` Service (yard.app) and the source of the `release-api` expose.
+apiVersion: v1
+kind: Service
+metadata:
+  name: release-api
+  namespace: app
+spec:
+  selector: {app.kubernetes.io/name: release-api}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+---
+# Source of the `rollouts-sink` expose: the targets' Argo Rollouts notifications.
+apiVersion: v1
+kind: Service
+metadata:
+  name: rollouts-sink
+  namespace: app
+spec:
+  selector: {app.kubernetes.io/name: release-api}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

@@ -149,6 +149,15 @@ key. Relative paths are relative to the config file. Full example:
 | `http.timeout`, `http.retries`, `http.backoff` | 10, 2, 0.2 | every outbound call; retries on transport errors and 502/503/504 (not for the trigger, application/template creation, or PR comments) |
 | `reconcile_interval`, `release_timeout` | 2, 1800 | seconds |
 | `webhook_stage.fail`, `webhook_stage.status` | false, 500 | failure injection default |
+| `notify_url` | null | POST `{release, repo, sha, state, reason}` here when a release finishes (an outside system the backend reports to); the outcome is a `notify` or `notify_failed` timeline entry, never a release failure |
+
+**HTTPS.** Every outbound call uses httpx, which verifies `https://` URLs with the file
+`SSL_CERT_FILE` names (default: certifi's roots). In a cluster the deployment mounts
+ConfigMap `mockyard-ca` and points `SSL_CERT_FILE` at its `ca-bundle.pem`
+(`examples/reference/k8s/standin-https.yaml`; docs/tls.md, "In a cluster"); then
+`github.api_url: https://ghes.acme.test/api/v3` and a `notify_url` on a mock's claimed
+hostname work as written. The reference scenario's HTTPS variant does exactly that
+(docs/reference-scenario.md).
 
 **JWT.** Always RS256-structured (`{"alg":"RS256","typ":"JWT"}`, `iat` = now - 60, `exp` =
 now + 540, `iss` = App id). With `private_key_path` it is signed in pure Python
@@ -255,4 +264,5 @@ failure; duplicate and out-of-order Echo events; events before the trigger answe
 redelivered webhook; signatures and ignored events; unknown kube context; Gate save not yet
 visible (retried; second release updates by id); save never visible; Rollout abort; reset;
 push routing and dedupe; JWT signing (PKCS#1/PKCS#8, verified by the emulator's checker);
-kubeconfig parsing; Echo parsing (plain, wrapped, flattened); execution polling fallback.
+kubeconfig parsing; Echo parsing (plain, wrapped, flattened); execution polling fallback;
+`notify_url` over HTTPS with and without the CA in `SSL_CERT_FILE`.

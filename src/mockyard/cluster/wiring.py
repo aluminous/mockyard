@@ -39,6 +39,8 @@ class WiringReport:
     dns_changed: list[str] = field(default_factory=list)
     target_setup: dict[str, int] = field(default_factory=dict)
     hub_setup: int = 0
+    ca_configmaps: dict[str, int] = field(default_factory=dict)
+    """Cluster key -> namespaces given ConfigMap `mockyard-ca`."""
     rollouts_restarted: list[str] = field(default_factory=list)
     checks: dict[str, list[probe.ProbeCheck]] = field(default_factory=dict)
 
@@ -49,8 +51,10 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
         """Apply cross-cluster wiring and verify it from inside every cluster.
 
         Order: emulator config sync, CoreDNS (so no pod caches an early NXDOMAIN), probe pods,
-        kubeconfig Secrets, hub_setup (the application under test), exposed Services, target
-        aliases of emulator Services, target_setup, and a bounded verification loop.
+        kubeconfig Secrets, the emulators again if the environment CA changed, hub_setup (the
+        application under test; ConfigMap `mockyard-ca` before its workloads are waited for),
+        exposed Services, target aliases of emulator Services, target_setup, ConfigMap
+        `mockyard-ca` in every namespace of every cluster, and a bounded verification loop.
         """
         report = WiringReport()
         with timing.span("config sync"):
@@ -66,6 +70,7 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
         with timing.span("kubeconfig secrets"):
             report.kubeconfig_secrets = self._wire_kubeconfigs(report)
         report.spinnaker_accounts = self.wire_spinnaker_accounts()
+        self.roll_on_ca_change()
         report.hub_setup = self.apply_hub_setup()
         with timing.span("expose"):
             report.exposes = expose.reconcile(self.hub.kubectl, self.effective_exposes())
@@ -84,6 +89,7 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
             )
             report.target_setup = {k: len(v) for k, v in setups.items()}
             report.rollouts_restarted = [k for k, v in restarted.items() if v]
+        report.ca_configmaps = {k: len(v) for k, v in self.publish_ca().items()}
         self._check_roles()
         report.checks = self._verify()
         return report
@@ -273,8 +279,11 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
             specs.append(probe.dns(self.hub.node_name))
             specs += [probe.dns(n) for e in self.topology.expose for n in e.hostnames]
         # Emulator names: resolve and connect on port 80 (hub: the Services; targets: the
-        # local alias Services forwarding to the hub's NodePorts).
+        # local alias Services forwarding to the hub's NodePorts), and on 443 complete a TLS
+        # handshake verified with the environment CA.
         specs += [probe.tcp(n, 80) for n in self.alias_hostnames(h)]
+        if self.probe_ca():  # none before the first `up`/`wire` that has the CA
+            specs += [probe.tls(n, 443) for n in self.tls_hostnames(h)]
         return specs
 
     def wire_dns_names(self, h: ClusterHandle) -> list[str]:
@@ -292,7 +301,7 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
                 nonlocal last, attempts
                 attempts += 1
                 with timing.span("probe attempt", cluster=h.key, checks=len(specs)):
-                    last = probe.run_checks(h.kubectl, specs)
+                    last = probe.run_checks(h.kubectl, specs, ca=self.probe_ca())
                 return last if all(c.ok for c in last) else None
 
             if not specs:

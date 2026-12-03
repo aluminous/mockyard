@@ -1,7 +1,8 @@
 """In-cluster probe pod for name resolution and reachability checks.
 
-One small pod per cluster (`mockyard-system/probe`) answers "does this name resolve from a pod?"
-and "can a pod open a TCP connection to host:port?". `up` uses it to verify wiring before it
+One small pod per cluster (`mockyard-system/probe`) answers "does this name resolve from a pod?",
+"can a pod open a TCP connection to host:port?" and "does host:port complete a TLS handshake
+for host with a certificate the environment CA verifies?". `up` uses it to verify wiring before it
 returns; `status` re-runs the same checks, which is how a restarted environment (node IPs changed,
 pod DNS broken) is detected.
 """
@@ -26,10 +27,11 @@ DNS_REPEAT = 40
 restart, terminating old pods may still answer some queries with NXDOMAIN."""
 
 _SCRIPT = r"""
-import json, socket, sys
+import json, socket, ssl, sys
 out = {}
 repeat = int(sys.argv[1])
-for arg in sys.argv[2:]:
+ca = sys.argv[2]
+for arg in sys.argv[3:]:
     kind, _, target = arg.partition(":")
     try:
         if kind == "dns":
@@ -38,6 +40,12 @@ for arg in sys.argv[2:]:
                 infos = socket.getaddrinfo(target, None, proto=socket.IPPROTO_TCP)
                 addrs |= {i[4][0] for i in infos}
             out[arg] = [True, ",".join(sorted(addrs))]
+        elif kind == "tls":
+            host, port = target.rsplit(":", 1)
+            ctx = ssl.create_default_context(cadata=ca or None)
+            with socket.create_connection((host, int(port)), timeout=3) as s:
+                with ctx.wrap_socket(s, server_hostname=host) as t:
+                    out[arg] = [True, f"verified ({t.version()})"]
         else:
             host, port = target.rsplit(":", 1)
             socket.create_connection((host, int(port)), timeout=3).close()
@@ -50,7 +58,7 @@ print(json.dumps(out))
 
 @dataclass(frozen=True)
 class ProbeCheck:
-    """`dns:<name>` or `tcp:<host>:<port>`."""
+    """`dns:<name>`, `tcp:<host>:<port>` or `tls:<host>:<port>`."""
 
     spec: str
     ok: bool
@@ -63,6 +71,11 @@ def dns(name: str) -> str:
 
 def tcp(host: str, port: int) -> str:
     return f"tcp:{host}:{port}"
+
+
+def tls(host: str, port: int) -> str:
+    """A TLS handshake for `host`, verified with the CA `run_checks` is given."""
+    return f"tls:{host}:{port}"
 
 
 def probe_manifests(image: str = PROBE_IMAGE) -> list[dict[str, Any]]:
@@ -97,15 +110,17 @@ def deploy(kubectl: Kubectl, *, timeout: float = 240.0) -> None:
 
 
 def run_checks(
-    kubectl: Kubectl, specs: Sequence[str], *, timeout: float = 45.0, repeat: int = DNS_REPEAT
+    kubectl: Kubectl, specs: Sequence[str], *, timeout: float = 45.0, repeat: int = DNS_REPEAT,
+    ca: str = "",
 ) -> list[ProbeCheck]:
-    """Run checks in the probe pod. A missing or broken probe pod yields failed checks."""
+    """Run checks in the probe pod; `tls:` checks verify with `ca` (PEM). A missing or broken
+    probe pod yields failed checks."""
     if not specs:
         return []
     try:
         res = kubectl.exec(
             PROBE_POD,
-            ["python3", "-c", _SCRIPT, str(repeat), *specs],
+            ["python3", "-c", _SCRIPT, str(repeat), ca, *specs],
             namespace=SYSTEM_NAMESPACE,
             timeout=timeout,
             check=False,

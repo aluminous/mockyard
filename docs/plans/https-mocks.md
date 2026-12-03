@@ -2,8 +2,12 @@
 
 Status: decisions taken 2026-12-03 (see Decisions); phase 0 done (docs/poc-findings/tls.md),
 phases 1 and 2 implemented (phase 2: the proxy port is `serve all`'s and `mock run`'s, not
-`serve mocks`'s alone; `mock run`'s is `--port` + 10, 8099). Assumptions given: the application does not pin certificates,
-and a private CA is acceptable.
+`serve mocks`'s alone; `mock run`'s is `--port` + 10, 8099), phase 3 implemented (cluster:
+the CA in `share/ca`, Secret and ConfigMap `mockyard-ca`, port 443, `tls:` in the topology,
+the reference HTTPS variant; `ca-bundle.pem` in a cluster is certifi's roots plus the CA;
+the public-suffix line in `topology check` was left out; Jenkins trusting the CA stays in
+phase 5). Assumptions given: the application does not pin certificates, and a private CA is
+acceptable.
 
 ## Goal
 

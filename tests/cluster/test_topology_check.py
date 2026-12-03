@@ -121,10 +121,61 @@ UP_ONLY = {
         {"setup/analysis.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: x}\n"
                                 "data: {address: 'http://ledger.corp.test:9090'}\n"},
         "calls ledger.corp.test:9090, but mock ledger answers ledger.corp.test on port 80 only"),
+    "mock hostname called over HTTPS on a port the mock claims for plain HTTP only": (
+        BASE + "target_setup: [setup/analysis.yaml]\n",
+        {"setup/analysis.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: x}\n"
+                                "data: {address: 'https://ledger.corp.test:9090'}\n",
+         "mocks/ledger/mock.yaml": "name: ledger\nhostnames: [ledger.corp.test:9090]\n"},
+        "calls https://ledger.corp.test:9090, but mock ledger answers https://ledger.corp.test "
+        "on port 443 only"),
+    "provided CA that is not a CA": (
+        BASE + "tls: {ca: {cert: corp/ca.pem, key: corp/ca-key.pem}}\n",
+        {"corp/ca.pem": "LEAF", "corp/ca-key.pem": "KEY"},
+        "tls.ca: ca.pem is not a CA certificate"),
+    "provided CA file missing": (
+        BASE + "tls: {ca: {cert: corp/ca.pem, key: corp/nope.pem}}\n",
+        {"corp/ca.pem": "x"}, "tls.ca.key: file not found: "),
     "broken mock.yaml in the mocks folder": (
         BASE, {"mocks/billing/mock.yaml": "name: billing\nproxy: not-a-url\n"},
         "mounts.mocks: mock billing: "),
 }
+
+
+def _leaf_files() -> dict[str, str]:
+    """A certificate that is not a CA, with its key (for the `tls.ca` check)."""
+    import datetime as dt
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "leaf")])
+    now = dt.datetime.now(dt.UTC)
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name)
+            .public_key(key.public_key()).serial_number(1).not_valid_before(now)
+            .not_valid_after(now + dt.timedelta(days=1)).sign(key, hashes.SHA256()))
+    return {"corp/ca.pem": cert.public_bytes(serialization.Encoding.PEM).decode(),
+            "corp/ca-key.pem": key.private_bytes(
+                serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                serialization.NoEncryption()).decode()}
+
+
+def test_an_https_call_on_a_claimed_tls_port_and_a_provided_ca_pass(tmp_path: Path) -> None:
+    from mockyard.core.ca import load_or_create
+
+    ca = load_or_create(tmp_path / "corp")
+    path = project(tmp_path, BASE + "target_setup: [setup/analysis.yaml]\n"
+                   "tls: {ca: {cert: corp/ca.pem, key: corp/ca-key.pem}}\n", {
+        "setup/analysis.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: x}\n"
+                               "data: {a: 'https://ledger.corp.test:8443', "
+                               "b: 'https://ledger.corp.test/x'}\n",
+        "mocks/ledger/mock.yaml": "name: ledger\nhostnames: ['https://ledger.corp.test:8443']\n"})
+    assert lines(path) == []
+    report = check_topology(path)
+    assert report.topology.tls.ca.cert == ca.directory / "ca.pem"
+    assert report.summary["tls_ca"] == f"provided: {ca.directory / 'ca.pem'}"
 
 
 @pytest.mark.parametrize("case", list(UP_ONLY))
@@ -134,6 +185,8 @@ def test_mistakes_found_before_up(tmp_path: Path, case: str) -> None:
         data = yaml.safe_load((resources.files("mockyard.profiles") / "modern.yaml").read_text())
         data.pop("istio")
         files = {"no-istio.yaml": yaml.safe_dump(data)}
+    if files.get("corp/ca.pem") == "LEAF":
+        files = _leaf_files()
     found = lines(project(tmp_path, topology, files))
     assert any(expected in line for line in found), found
     assert all("; fix: " in line for line in found)

@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from mockyard.cluster import env_ca
 from mockyard.cluster.components.base import ComponentContext
 from mockyard.cluster.kubectl import Kubectl, namespace_manifest
 from mockyard.cluster.profiles import Profile
@@ -38,6 +39,7 @@ from mockyard.core.readiness import wait_until
 
 if TYPE_CHECKING:
     from mockyard.cluster.handle import ClusterHandle
+    from mockyard.core.ca import CA
 
 NAMESPACE = SYSTEM_NAMESPACE
 DEPLOYMENT = "emulators"
@@ -48,6 +50,14 @@ MOCKS = "/mockyard/mocks"
 DATA = "/var/lib/mockyard"
 LABELS = {MANAGED_BY_LABEL: MANAGED_BY, "app.kubernetes.io/name": "mockyard-emulators"}
 GENERATION_FILE = ".generation"
+TLS_NODE_PORT_OFFSET = 100
+"""A component's HTTPS NodePort in the hub is its HTTP one plus this (ghes 30401)."""
+
+
+def https_port(port: int) -> int:
+    """The component's HTTPS port: serve/tls.py `https_port` (not imported: it loads uvicorn
+    into every CLI command)."""
+    return port + 100
 
 
 def service_fqdn(name: str) -> str:
@@ -74,6 +84,9 @@ class EmulatorComponent:
     ports: tuple[int, ...] = ()
     """More Service ports that reach the component's port (mocks: the ports mocks claim with
     `hostnames: [host:port]`), in the hub and in the target alias Services."""
+    tls_ports: tuple[int, ...] = ()
+    """More Service ports that reach the component's HTTPS port (mocks: the ports mocks claim
+    with `hostnames: ['https://host:port']`); 443 always does."""
 
 
 @dataclass(frozen=True)
@@ -126,11 +139,12 @@ def mock_hostnames(mocks_dir: Path | None) -> dict[str, list[str]]:
     return out
 
 
-def mock_ports(mocks_dir: Path | None) -> list[int]:
-    """The ports besides 80 that project mocks claim (`hostnames: [host:port]`)."""
+def mock_ports(mocks_dir: Path | None, *, tls: bool = False) -> list[int]:
+    """The ports besides 80 that project mocks claim (`hostnames: [host:port]`), or with
+    `tls` besides 443 (`hostnames: ['https://host:port']`)."""
     from mockyard.mocks.check import claimed_ports
 
-    return claimed_ports(mocks_dir)
+    return claimed_ports(mocks_dir, tls=tls)
 
 
 DYNAMIC_HOSTNAMES: dict[str, Callable[[Path, Path | None], list[str]]] = {
@@ -162,7 +176,9 @@ def plan(
         hosts = list(spec.hostnames) + (dynamic(config_dir, mocks_dir) if dynamic else [])
         port = spec.default_port()
         ports = tuple(p for p in mock_ports(mocks_dir) if p != port) if name == "mocks" else ()
-        comps.append(EmulatorComponent(name, port, tuple(dict.fromkeys(hosts)), ports))
+        tls = tuple(p for p in mock_ports(mocks_dir, tls=True)
+                    if p not in {port, https_port(port), *ports}) if name == "mocks" else ()
+        comps.append(EmulatorComponent(name, port, tuple(dict.fromkeys(hosts)), ports, tls))
     return EmulatorPlan(image, tuple(comps), mocks_dir is not None, skipped, dict(options or {}))
 
 
@@ -175,23 +191,27 @@ def _probe(port: int) -> dict[str, Any]:
     }
 
 
-def _container(name: str, port: int, args: list[str], plan_: EmulatorPlan) -> dict[str, Any]:
+def _container(name: str, port: int, args: list[str], plan_: EmulatorPlan,
+               tls: bool = False) -> dict[str, Any]:
     extras = EXTRAS[name](plan_) if name in EXTRAS else ContainerExtras()
     mounts = [
         {"name": "share", "mountPath": f"{SHARE}/config", "subPath": "config", "readOnly": True},
         {"name": "share", "mountPath": f"{SHARE}/state", "subPath": "state"},
         {"name": "mocks", "mountPath": MOCKS, "readOnly": True},
         {"name": "data", "mountPath": DATA},
+        *([{"name": "ca", "mountPath": env_ca.MOUNT, "readOnly": True}] if tls else []),
         *extras.volume_mounts,
     ]
+    tls_args = ["--ca-dir", env_ca.MOUNT] if tls else []
     return {
         "name": name,
         "image": plan_.image,
         "imagePullPolicy": "IfNotPresent",
         "command": ["python", "-m", "mockyard.serve"],
-        "args": [*args, *extras.args],
+        "args": [*args, *tls_args, *extras.args],
         "env": [{"name": "PYTHONUNBUFFERED", "value": "1"}, *extras.env],
         "ports": [{"name": "http", "containerPort": port},
+                  *([{"name": "https", "containerPort": https_port(port)}] if tls else []),
                   *({"name": n, "containerPort": p} for n, p in extras.ports)],
         "readinessProbe": _probe(port),
         "volumeMounts": mounts,
@@ -199,7 +219,9 @@ def _container(name: str, port: int, args: list[str], plan_: EmulatorPlan) -> di
     }
 
 
-def manifests(plan_: EmulatorPlan) -> list[dict[str, Any]]:
+def manifests(plan_: EmulatorPlan, ca: CA | None = None) -> list[dict[str, Any]]:
+    """The emulator Pod's Deployment, its Services and, with the environment `ca`, Secret
+    `mockyard-ca` mounted by every component (`--ca-dir`; docs/tls.md)."""
     control_args = [
         CONTROL,
         "--host",
@@ -232,7 +254,7 @@ def manifests(plan_: EmulatorPlan) -> list[dict[str, Any]]:
             "--mocks",
             MOCKS,
         ]
-        containers.append(_container(c.name, c.port, args, plan_))
+        containers.append(_container(c.name, c.port, args, plan_, tls=ca is not None))
     extra_volumes = [
         v for c in [CONTROL, *plan_.names] if c in EXTRAS for v in EXTRAS[c](plan_).volumes
     ]
@@ -241,6 +263,7 @@ def manifests(plan_: EmulatorPlan) -> list[dict[str, Any]]:
         if plan_.mocks_mounted
         else {"name": "mocks", "emptyDir": {}}
     )
+    ca_volume = [{"name": "ca", "secret": {"secretName": env_ca.NAME, "defaultMode": 0o400}}]
     deployment = {
         "apiVersion": "apps/v1",
         "kind": "Deployment",
@@ -250,7 +273,8 @@ def manifests(plan_: EmulatorPlan) -> list[dict[str, Any]]:
             "strategy": {"type": "Recreate"},
             "selector": {"matchLabels": dict(LABELS)},
             "template": {
-                "metadata": {"labels": dict(LABELS)},
+                "metadata": {"labels": dict(LABELS), **({"annotations": {
+                    env_ca.FINGERPRINT: ca.fingerprint}} if ca is not None else {})},
                 "spec": {
                     "terminationGracePeriodSeconds": 15,
                     "containers": containers,
@@ -258,22 +282,34 @@ def manifests(plan_: EmulatorPlan) -> list[dict[str, Any]]:
                         {"name": "share", "hostPath": {"path": SHARE, "type": "Directory"}},
                         mocks_volume,
                         {"name": "data", "emptyDir": {}},
+                        *(ca_volume if ca is not None else []),
                         *extra_volumes,
                     ],
                 },
             },
         },
     }
-    services = [
-        _service(name, port, EXTRAS[name](plan_).ports if name in EXTRAS else (), claimed)
-        for name, port, claimed in [(CONTROL, CONTROL_PORT, ()),
-                                    *[(c.name, c.port, c.ports) for c in plan_.components]]
+    services = [_service(CONTROL, CONTROL_PORT, EXTRAS[CONTROL](plan_).ports
+                         if CONTROL in EXTRAS else ())]
+    services += [
+        _service(c.name, c.port, EXTRAS[c.name](plan_).ports if c.name in EXTRAS else (),
+                 c.ports, c.tls_ports if ca is not None else None)
+        for c in plan_.components
     ]
-    return [namespace_manifest(NAMESPACE), deployment, *services]
+    secret = [env_ca.secret(ca)] if ca is not None else []
+    return [namespace_manifest(NAMESPACE), *secret, deployment, *services]
 
 
 def _service(name: str, port: int, extra: tuple[tuple[str, int], ...] = (),
-             claimed: tuple[int, ...] = ()) -> dict[str, Any]:
+             claimed: tuple[int, ...] = (),
+             tls: tuple[int, ...] | None = None) -> dict[str, Any]:
+    """Port 80 and the native port to `port`, `extra` as they are, `claimed` to `port`; with
+    `tls` (None: no HTTPS) 443 and the `tls` ports to the HTTPS port (`port` + 100)."""
+    taken = {80, port, *(q for _, q in extra)}
+    https = [] if tls is None else [
+        {"name": "https", "port": 443, "targetPort": https_port(port)},
+        *({"name": f"t{p}", "port": p, "targetPort": https_port(port)} for p in tls
+          if p not in taken | set(claimed) | {443})]
     return {
         "apiVersion": "v1",
         "kind": "Service",
@@ -290,26 +326,31 @@ def _service(name: str, port: int, extra: tuple[tuple[str, int], ...] = (),
                 *({"name": n, "port": p, "targetPort": p} for n, p in extra),
                 *({"name": f"p{p}", "port": p, "targetPort": port} for p in claimed
                   if p != port and p not in {q for _, q in extra}),
+                *https,
             ],
         },
     }
 
 
-def target_alias(name: str, hub_ip: str, node_port: int,
-                 ports: tuple[int, ...] = ()) -> list[dict[str, Any]]:
+def target_alias(name: str, hub_ip: str, node_port: int, ports: tuple[int, ...] = (),
+                 tls_ports: tuple[int, ...] | None = None) -> list[dict[str, Any]]:
     """In a target: Service `<name>` (port 80 and the claimed `ports`, no selector) whose
     endpoint is the hub node's NodePort, so `http://<hostname>/` works there without a port in
-    the URL (and `http://<hostname>:<claimed port>/` too)."""
+    the URL (and `http://<hostname>:<claimed port>/` too). With `tls_ports` (None: no HTTPS)
+    also 443 and those ports, to the hub's HTTPS NodePort (`node_port` + 100)."""
     meta = {"name": name, "namespace": NAMESPACE, "labels": {MANAGED_BY_LABEL: MANAGED_BY}}
-    names = ["http", *(f"p{p}" for p in ports)]
-    numbers = [80, *ports]
+    entries = [("http", 80, node_port), *((f"p{p}", p, node_port) for p in ports)]
+    if tls_ports is not None:
+        tls_node_port = node_port + TLS_NODE_PORT_OFFSET
+        entries += [("https", 443, tls_node_port),
+                     *((f"t{p}", p, tls_node_port) for p in tls_ports
+                       if p not in {80, 443, *ports})]
     return [
         {
             "apiVersion": "v1",
             "kind": "Service",
             "metadata": dict(meta),
-            "spec": {"ports": [{"name": n, "port": p, "targetPort": node_port}
-                               for n, p in zip(names, numbers, strict=True)]},
+            "spec": {"ports": [{"name": n, "port": p, "targetPort": t} for n, p, t in entries]},
         },
         {
             "apiVersion": "v1",
@@ -317,7 +358,7 @@ def target_alias(name: str, hub_ip: str, node_port: int,
             "metadata": dict(meta),
             "subsets": [
                 {"addresses": [{"ip": hub_ip}],
-                 "ports": [{"name": n, "port": node_port} for n in names]}
+                 "ports": [{"name": n, "port": t} for n, _, t in entries]}
             ],
         },
     ]
@@ -450,7 +491,8 @@ class Emulators:
         return plan_
 
     def install(self, cluster: ClusterHandle, ctx: ComponentContext) -> None:
-        cluster.kubectl.apply(manifests(self._plan(ctx)), server_side=True)
+        cluster.kubectl.apply(manifests(self._plan(ctx), ctx.options.get("tls_ca")),
+                              server_side=True)
 
     def wait_ready(self, cluster: ClusterHandle, ctx: ComponentContext) -> None:
         k = cluster.kubectl

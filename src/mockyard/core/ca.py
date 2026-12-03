@@ -139,48 +139,50 @@ def _wait_for_pair(directory: Path, wait: float) -> CA:
         time.sleep(0.05)
 
 
-def load_provided(directory: Path) -> CA:
-    """A CA the user provides: ``<directory>/ca.pem`` and ``ca-key.pem``, checked (readable,
-    a CA that may sign certificates, not expired, the key belongs to it)."""
-    cert_p, key_p = directory / CA_CERT, directory / CA_KEY
+def load_provided(directory: Path | None = None, *, cert_file: Path | None = None,
+                  key_file: Path | None = None, label: str | None = None) -> CA:
+    """A CA the user provides: ``<directory>/ca.pem`` and ``ca-key.pem`` (or ``cert_file`` and
+    ``key_file``), checked (readable, a CA that may sign certificates, not expired, the key
+    belongs to it). Messages start with ``label`` (default ``--ca-dir <directory>``)."""
+    cert_p = cert_file or Path(directory or ".") / CA_CERT
+    key_p = key_file or Path(directory or ".") / CA_KEY
+    where = label or f"--ca-dir {directory}"
     for p in (cert_p, key_p):
         if not p.is_file():
-            raise CAError(f"--ca-dir {directory}: {p.name} is missing",
+            raise CAError(f"{where}: {p.name if directory else p} is missing",
                           hint=f"the directory needs {CA_CERT} (the CA certificate, PEM) and "
-                               f"{CA_KEY} (its unencrypted private key, PEM)")
+                               f"{CA_KEY} (its unencrypted private key, PEM)" if directory
+                          else "the CA certificate and its unencrypted private key, both PEM")
     try:
         cert = x509.load_pem_x509_certificate(cert_p.read_bytes())
     except (OSError, ValueError) as exc:
-        raise CAError(f"--ca-dir {directory}: {CA_CERT} is not a PEM certificate: {exc}"
-                      ) from None
+        raise CAError(f"{where}: {cert_p.name} is not a PEM certificate: {exc}") from None
     try:
         key = serialization.load_pem_private_key(key_p.read_bytes(), None)
     except (OSError, ValueError, TypeError) as exc:
-        raise CAError(f"--ca-dir {directory}: {CA_KEY} is not an unencrypted PEM private key: "
+        raise CAError(f"{where}: {key_p.name} is not an unencrypted PEM private key: "
                       f"{exc}") from None
     if not isinstance(key, (ec.EllipticCurvePrivateKey, rsa.RSAPrivateKey)):
-        raise CAError(f"--ca-dir {directory}: {CA_KEY} is a {type(key).__name__}; use an EC "
-                      "or RSA key")
+        raise CAError(f"{where}: {key_p.name} is a {type(key).__name__}; use an EC or RSA key")
     try:
         is_ca = cert.extensions.get_extension_for_class(x509.BasicConstraints).value.ca
     except x509.ExtensionNotFound:
         is_ca = False
     if not is_ca:
-        raise CAError(f"--ca-dir {directory}: {CA_CERT} is not a CA certificate "
+        raise CAError(f"{where}: {cert_p.name} is not a CA certificate "
                       "(basicConstraints CA:TRUE missing)")
     try:
         usage = cert.extensions.get_extension_for_class(x509.KeyUsage).value
         if not usage.key_cert_sign:
-            raise CAError(f"--ca-dir {directory}: {CA_CERT} may not sign certificates "
+            raise CAError(f"{where}: {cert_p.name} may not sign certificates "
                           "(keyUsage without keyCertSign)")
     except x509.ExtensionNotFound:
         pass
     if cert.not_valid_after_utc <= _now():
-        raise CAError(f"--ca-dir {directory}: {CA_CERT} expired on "
-                      f"{cert.not_valid_after_utc:%Y-%m-%d}")
+        raise CAError(f"{where}: {cert_p.name} expired on {cert.not_valid_after_utc:%Y-%m-%d}")
     if not _same_key(cert, key):
-        raise CAError(f"--ca-dir {directory}: {CA_KEY} is not the key of {CA_CERT}")
-    return CA(cert, key, directory, "provided")
+        raise CAError(f"{where}: {key_p.name} is not the key of {cert_p.name}")
+    return CA(cert, key, cert_p.parent, "provided")
 
 
 def _san(name: str) -> x509.GeneralName:

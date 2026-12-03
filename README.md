@@ -11,6 +11,9 @@ emulators you can read, reset and inspect:
   the real system or marked as assumed ([docs/FIDELITY.md](docs/FIDELITY.md)).
 - **Project mocks:** small Python mocks of internal systems your application calls
   ([docs/mocks.md](docs/mocks.md)), checked in seconds without a cluster.
+- **HTTPS as written:** a claimed hostname answers `https://` too, with certificates from one
+  environment CA; the application trusts it through ConfigMap `mockyard-ca` in a cluster, or
+  `mockyard serve exec` on the laptop ([docs/tls.md](docs/tls.md)).
 - **Dev bridge:** run one workload on your laptop, under your debugger, as if it ran in its
   pod: `mockyard dev` gives the process the pod's environment and network view and sends the
   cluster's calls to it ([docs/dev-bridge.md](docs/dev-bridge.md)).

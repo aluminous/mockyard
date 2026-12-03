@@ -1,0 +1,11 @@
+name: release-audit
+hostnames: [audit.vendor.test]
+description: >-
+  The outside system the stand-in reports finished releases to, in the reference scenario's
+  HTTPS variant (docs/reference-scenario.md): the stand-in calls https://audit.vendor.test as
+  written and verifies the certificate with ConfigMap mockyard-ca.
+client_calls:
+  - method: POST
+    path: /v1/releases
+    source: standin/standin-https.yaml:35
+    note: notify_url, once per finished release

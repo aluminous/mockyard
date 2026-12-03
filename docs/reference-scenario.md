@@ -213,6 +213,40 @@ too. On arm64 the legacy targets' ingress gateway is a placeholder (VirtualServi
 real; ingress traffic is not proxied). Measured numbers and the differences a test author must
 know: [docs/legacy.md](legacy.md).
 
+## HTTPS variant
+
+The application calls its dependencies over `https://` as written, and nothing is configured
+per mock: `mockyard-single-https.yaml`, `mockyard-https.yaml` (three clusters) and
+`mockyard-legacy-single-https.yaml` are the reference topologies plus
+
+* `mounts.mocks: mocks` with one project mock, `release-audit`, that claims
+  `audit.vendor.test` (by hostname only, like any plain-HTTP mock); the three-cluster one
+  also lists it in `emulators.expose_to_targets`, so the targets' alias Services carry 443;
+* `standin/standin{,-single}-https.yaml`: `github.api_url: https://ghes.acme.test/api/v3`
+  and `notify_url: https://audit.vendor.test/v1/releases` (the stand-in reports each
+  finished release there; docs/standin.md);
+* `k8s/standin-https.yaml`: `k8s/standin.yaml` plus a volume from ConfigMap `mockyard-ca` at
+  `/etc/mockyard-ca` and `SSL_CERT_FILE=/etc/mockyard-ca/ca-bundle.pem` (docs/tls.md,
+  "In a cluster").
+
+Spinnaker still fetches the manifest from `http://ghes.acme.test` (`github.web_url`), and GHES
+still delivers its webhook to the stand-in over plain HTTP: what changes is the application's
+own outbound traffic. `tests/live/test_live_reference_https.py` (lanes `single`, `three`,
+`legacy-single`; environments `tlsp3-solo`, `tlsp3-ref`, `tlsp3-legacy-solo`; select with
+`-k`) asserts that `up` verified `tls:<name>:443` with the CA in every cluster and that
+ConfigMap `mockyard-ca` holds the CA, runs one release to `rolled_out`, and checks that the
+mock recorded `POST /v1/releases` with scheme `https` and SNI `audit.vendor.test`, that
+GHES served the stand-in's token calls over `https`, and that no TLS handshake failure was
+journalled. It then makes the same call from the stand-in's pod without `SSL_CERT_FILE`:
+Python fails with `CERTIFICATE_VERIFY_FAILED` and the mock lists one TLS failure, `the client
+does not trust the environment CA`.
+
+```bash
+MOCKYARD_LIVE=1 uv run pytest tests/live/test_live_reference_https.py -k "single and not legacy"
+MOCKYARD_LIVE=1 uv run pytest tests/live/test_live_reference_https.py -k three
+MOCKYARD_LIVE=1 uv run pytest tests/live/test_live_reference_https.py -k legacy
+```
+
 ## Adapting it to a real application
 
 The stand-in is a placeholder for your release backend. To run your application instead:

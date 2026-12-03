@@ -146,11 +146,12 @@ class EnvironmentStatus:
 
 
 def probe_host(name: str) -> str | None:
-    """The hostname of a `dns:<name>` or `tcp:<host>:<port>` check name; None for others."""
+    """The hostname of a `dns:<name>`, `tcp:<host>:<port>` or `tls:<host>:<port>` check name;
+    None for others."""
     kind, _, target = name.partition(":")
     if kind == "dns":
         return target
-    if kind == "tcp":
+    if kind in ("tcp", "tls"):
         return target.rsplit(":", 1)[0]
     return None
 

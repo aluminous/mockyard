@@ -22,7 +22,7 @@ next to it (the environment may be running or not).
 
 | Edited section | Apply with |
 |---|---|
-| `kubeconfigs`, `expose`, `hub_setup`, `target_setup`, `spinnaker`, `egress` | `mockyard wire` |
+| `kubeconfigs`, `expose`, `hub_setup`, `target_setup`, `spinnaker`, `egress`, `tls` | `mockyard wire` (a changed `tls.ca` rolls the emulator Pod and republishes ConfigMap `mockyard-ca`; restart application pods that read the old one) |
 | `images`, `emulators`, `jenkins` | `mockyard up` |
 | files in the `emulators.config` folder (`ghes.yaml`, `spinnaker/`) | `mockyard config push` |
 | a GHES repository's `source:` or `refs:` in `ghes.yaml` (add, change, remove) | `mockyard lock update`, then `mockyard config push` (`config push` alone fails: `... other refs patterns than ghes.yaml has now`) |

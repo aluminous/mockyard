@@ -5,11 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from mockyard.cluster import dns, ghes_sources, spinnaker_accounts
+from mockyard.cluster import dns, env_ca, ghes_sources, spinnaker_accounts
 from mockyard.cluster.components import jenkins as jenkins_component
 from mockyard.cluster.emulators import (
     GENERATION_FILE,
     NAMESPACE,
+    TLS_NODE_PORT_OFFSET,
     EmulatorPlan,
     control_health,
     control_post,
@@ -26,6 +27,7 @@ from mockyard.cluster.setup import apply_setup, render_hub_setup, wait_workloads
 from mockyard.cluster.status import Check
 from mockyard.cluster.topology import ExposeSpec, JenkinsSpec
 from mockyard.core import timing
+from mockyard.core.ca import CA
 from mockyard.core.errors import MockyardError
 from mockyard.jenkins.manifests import JenkinsPlan
 
@@ -35,6 +37,7 @@ CONTROL_PORT = 7300
 class HubMixin(EnvironmentBase):
     _emulator_built: Any = None
     _emulator_plan: EmulatorPlan | None = None
+    _emulator_ca: CA | None = None
     _jenkins_built: Any = None
     _jenkins_config_changed: bool = False
 
@@ -169,6 +172,62 @@ class HubMixin(EnvironmentBase):
                 log.info("emulators: %s not deployed (%s)", name, why)
         return self._emulator_plan
 
+    def emulator_ca(self, *, create: bool = True) -> CA | None:
+        """The environment CA (docs/tls.md): the topology's `tls.ca`, else the one in
+        `share/ca`, created when missing (`create=False`: None then). Memoized."""
+        if self._emulator_ca is None:
+            self._emulator_ca = env_ca.environment_ca(self.layout.share, self.topology.tls.ca,
+                                                      create=create)
+        return self._emulator_ca
+
+    def probe_ca(self) -> str:
+        """The CA the probe's `tls:` checks verify with ("" when there is none yet)."""
+        ca = self.emulator_ca(create=False) if self.emulators_enabled else None
+        return ca.pem() if ca is not None else ""
+
+    def ca_check(self) -> Check:
+        """`status`: which CA, its fingerprint, the ConfigMap, and whether the emulators serve
+        it."""
+        try:
+            ca = self.emulator_ca(create=False)
+        except MockyardError as e:
+            return Check("tls ca", "fail", e.message.splitlines()[0])
+        if ca is None:
+            return Check("tls ca", "warn", "no environment CA yet: run `mockyard wire`")
+        origin = (f"provided ({self.topology.tls.ca.cert})" if self.topology.tls.ca
+                  else f"generated ({env_ca.ca_file(self.layout.share)})")
+        detail = (f"{origin}, SHA-256 {ca.fingerprint}; ConfigMap {env_ca.NAME} (ca.pem, "
+                  "ca-bundle.pem) in every namespace")
+        deployed = env_ca.deployed_fingerprint(self.hub.kubectl)
+        if deployed != ca.fingerprint:
+            return Check("tls ca", "warn", f"{detail}; the emulators serve "
+                         f"{deployed or 'no CA'}: run `mockyard wire`")
+        return Check("tls ca", "ok", detail)
+
+    def roll_on_ca_change(self) -> bool:
+        """Re-apply the emulators when the hub's Secret carries another CA than the
+        environment's (`tls.ca` changed or `share/ca` was deleted): that rolls their Pod."""
+        if not self.emulators_enabled or "emulators" not in self.hub.components:
+            return False
+        ca = self.emulator_ca()
+        assert ca is not None
+        if env_ca.deployed_fingerprint(self.hub.kubectl) in (None, ca.fingerprint):
+            return False
+        log.info("environment CA changed (%s); rolling the emulators", ca.fingerprint)
+        self.install_components(only=["emulators"])
+        return True
+
+    def publish_ca(self, clusters: list[ClusterHandle] | None = None) -> dict[str, list[str]]:
+        """ConfigMap `mockyard-ca` in every namespace of `clusters` (default: all). Returns
+        cluster key -> namespaces."""
+        if not self.emulators_enabled:
+            return {}
+        ca = self.emulator_ca()
+        assert ca is not None
+        with timing.span("ca configmaps"):
+            return self._parallel(lambda h: env_ca.publish(h.kubectl, ca),
+                                  clusters or list(self.clusters.values()), "CA ConfigMaps")
+
     def generated_config(self, *, fetch_sources: bool = True) -> dict[str, str | Path]:
         """Files Mockyard adds to the emulator config: Spinnaker's accounts, and the bundle of
         every GHES `source:` repository (from the cache, fetched when missing)."""
@@ -287,8 +346,10 @@ class HubMixin(EnvironmentBase):
     def effective_exposes(self) -> list[ExposeSpec]:
         """`expose:` plus a NodePort alias for every emulator Service reachable from targets."""
         extra = [
-            ExposeSpec(name=name, namespace=NAMESPACE, service=name, port=80, node_port=port)
+            ExposeSpec(name=f"{name}{suffix}", namespace=NAMESPACE, service=name, port=svc,
+                       node_port=port + offset)
             for name, (port, _) in self.exposed_to_targets().items()
+            for suffix, svc, offset in (("", 80, 0), ("-https", 443, TLS_NODE_PORT_OFFSET))
         ]
         return [*self.topology.expose, *extra]
 
@@ -326,6 +387,14 @@ class HubMixin(EnvironmentBase):
     def alias_hostnames(self, h: ClusterHandle) -> list[str]:
         return [r.hostname for r in self.aliases().get(h.key, [])]
 
+    def tls_hostnames(self, h: ClusterHandle) -> list[str]:
+        """The emulator names that answer HTTPS on 443 in this cluster (Jenkins does not)."""
+        if not self.emulators_enabled:
+            return []
+        if h.is_hub:
+            return list(dict.fromkeys(r.hostname for r in self._emulator_aliases()))
+        return self.alias_hostnames(h)
+
     def emulator_variables(self) -> dict[str, str]:
         if not self.emulators_enabled:
             return self.jenkins_variables()
@@ -346,7 +415,8 @@ class HubMixin(EnvironmentBase):
         objs = []
         for name, (port, _) in exposed.items():
             comp = plan_.component(name)
-            objs += target_alias(name, hub_ip, port, comp.ports if comp else ())
+            objs += target_alias(name, hub_ip, port, comp.ports if comp else (),
+                                 comp.tls_ports if comp else ())
         self._parallel(
             lambda h: h.kubectl.apply(objs, server_side=True),
             [h for h in self.clusters.values() if not h.is_hub],
@@ -362,6 +432,9 @@ class HubMixin(EnvironmentBase):
             s.detail["objects"] = len(objs)
             with timing.span("apply"):
                 apply_setup(self.hub.kubectl, objs)
+            # Before waiting: a workload that mounts ConfigMap `mockyard-ca` in a namespace
+            # hub_setup just created starts once it is there.
+            self.publish_ca([self.hub])
             wait_workloads(self.hub.kubectl, objs)
         return len(objs)
 
@@ -370,6 +443,7 @@ class HubMixin(EnvironmentBase):
             return []
         health = control_health(self.hub.kubectl)
         checks = [
+            self.ca_check(),
             Check(
                 "emulators",
                 "ok" if health.get("ok") else "fail",

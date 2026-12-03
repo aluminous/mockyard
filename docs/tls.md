@@ -8,8 +8,9 @@ HTTPS the same way: TLS lives in the serve layer, not in the emulators.
 On this machine an application keeps calling `https://api.vendor.com` exactly as written: run
 it under `mockyard serve exec -- <cmd>` and Mockyard's proxy port answers that name with a
 certificate the application trusts (workflow: `mockyard docs workflows/local-app`). Tests do
-the same with `subprocess.Popen(cmd, env=yard.env())`. Not yet (docs/plans/https-mocks.md):
-the cluster (port 443 on the Services, the CA ConfigMap) and `mockyard dev`.
+the same with `subprocess.Popen(cmd, env=yard.env())`. In a cluster the claimed hostname
+already resolves to the emulators; the application mounts ConfigMap `mockyard-ca` ("In a
+cluster" below). Not yet (docs/plans/https-mocks.md): `mockyard dev`.
 
 ## Ports
 
@@ -149,6 +150,91 @@ and graceful shutdown are uvicorn's; an idle tunnel does not hold a shutdown (1 
 - Reasons are plain: `the client does not trust the environment CA` (curl, git, Python send
   that alert), `the client closed the connection during the handshake` (Node and Java just
   close when they do not trust the CA), `plain HTTP sent to the HTTPS port`, timeouts.
+
+## In a cluster
+
+`mockyard up` and `mockyard wire` do three things (docs/topology.md, "HTTPS (`tls`)"):
+
+- **The CA** is created on this machine in `.mockyard/<env>/share/ca/` (`ca.pem`,
+  `ca-key.pem`, mode 0600), or is your own with topology `tls: {ca: {cert: ..., key: ...}}`.
+  It goes to the emulator Pod only, as Secret `mockyard-system/mockyard-ca`, and every
+  component serves its HTTPS port from it (`--ca-dir`). The Pod template carries the CA's
+  fingerprint, so a different CA (an edited `tls.ca`) rolls the Pod on the next `wire` or
+  `up`.
+- **Port 443** on every emulator Service (`ghes`, `mocks`, `spinnaker`) in the hub, to the
+  component's HTTPS port; a mock's `https://host:8443` claim opens 8443 the same way. In
+  targets, the alias Services of `emulators.expose_to_targets` get 443 (and the TLS claim
+  ports) to a second hub NodePort, the HTTP one plus 100 (ghes 30401, mocks 30402). The
+  CoreDNS aliases are per hostname, so `https://<claimed hostname>/` needs nothing else.
+  `up`/`wire` verify it: besides `tcp:<name>:80`, every emulator name gets
+  `tls:<name>:443`, a handshake from the probe Pod verified with the CA (also in `status`).
+- **ConfigMap `mockyard-ca`** with `ca.pem` and `ca-bundle.pem` in every namespace of every
+  cluster, the way Kubernetes publishes `kube-root-ca.crt`. `wire` (and `up`) apply it after
+  `hub_setup` (before its workloads are waited for) and after `target_setup`, so namespaces
+  your setup files create have it. A namespace created later (by a test, by Spinnaker) gets
+  it from the next `mockyard wire`; a pod that mounts it before then waits in
+  `ContainerCreating`, which `wire` resolves.
+
+The application's manifest mounts it and sets the variable its runtime reads:
+
+```yaml
+    spec:
+      containers:
+        - name: app
+          env:
+            - {name: SSL_CERT_FILE, value: /etc/mockyard-ca/ca-bundle.pem}  # see the table
+          volumeMounts:
+            - {name: mockyard-ca, mountPath: /etc/mockyard-ca, readOnly: true}
+      volumes:
+        - name: mockyard-ca
+          configMap: {name: mockyard-ca}
+```
+
+**`ca-bundle.pem` in a cluster** is Mozilla's root list as packaged by `certifi` (the
+version Mockyard's own lock pins) plus the environment CA. It is consumed by Linux
+containers, so this machine's roots (macOS keychains, a corporate CA from `doctor
+--export-ca`) are not its base. Pointing a variable that **replaces** the store at it
+therefore swaps the image's own CA list for Mozilla's plus the CA: public sites still verify,
+but a corporate CA baked into the image does not. Where that matters, use the additive
+variable with `ca.pem`, or build the bundle in the image's entrypoint
+(`cat /etc/ssl/certs/ca-certificates.crt /etc/mockyard-ca/ca.pem > /tmp/ca.pem`).
+
+| Runtime | Variable | File |
+|---|---|---|
+| Python `urllib`, `httpx`, `ssl` | `SSL_CERT_FILE` (replaces) | `ca-bundle.pem` |
+| Python `requests` | `REQUESTS_CA_BUNDLE` (replaces) | `ca-bundle.pem` |
+| curl, git | `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO` (replace) | `ca-bundle.pem` |
+| Go (Linux) | `SSL_CERT_FILE` (replaces) | `ca-bundle.pem` |
+| Node | `NODE_EXTRA_CA_CERTS` (adds) | `ca.pem` |
+| Java | no variable: a trust store (`-Djavax.net.ssl.trustStore`) made of the JDK's `cacerts` plus `ca.pem`, built in the entrypoint with `keytool -importcert`; not provided yet | `ca.pem` |
+
+**What survives what.** The CA lives on this machine, not in the clusters: it is the same
+after `wire`, after an emulator Pod restart, after `up` of a running environment and after
+`down` then `up` (the share folder is kept), so images and test clients that trust it keep
+working. `down --purge` deletes it; the next `up` creates a new one. A provided CA is used
+as is; Mockyard never writes next to it.
+
+**Tests** on the cluster backend: `yard.mocks.ca_file` is the CA on this machine (for a
+client that reaches an emulator through a port-forward with the hostname set);
+`yard.env()` and `yard.mocks.proxy_url` stay local-loop only and say so.
+
+**GHES URLs** in webhook payloads and domain events (no request to take the scheme from) use
+`external_url` from `ghes.yaml`, else `http://<hostname>`. That default is unchanged in a
+cluster. To make GHES HTTPS-first, set `external_url: https://ghes.acme.test` in `ghes.yaml`
+(docs/ghes.md; it then also fixes the URLs in every response, `http://` callers included):
+every receiver of those URLs must trust the CA. Jenkins in the hub does
+not yet: its JVM needs a trust store with the CA (`-Djavax.net.ssl.trustStore` in
+`JAVA_OPTS`, the JDK's `cacerts` plus `ca.pem`) and its git `GIT_SSL_CAINFO`, on the
+controller and on agent pods. Until then keep Jenkins on `http://` URLs (`${ghes.url}`).
+
+**Troubleshooting.** `x509: certificate signed by unknown authority` (Go),
+`CERTIFICATE_VERIFY_FAILED` (Python), `unable to verify the first certificate` (Node),
+`PKIX path building failed` (Java): the application does not trust the CA. Check the mount
+and the variable for its runtime (table above); `mockyard calls <mock>` shows the attempt as a
+TLS failure (`mocks.tls.handshake_failed`, reason `the client does not trust the environment
+CA` or `the client closed the connection during the handshake`). A `tls:<name>:443` check
+failing in `status` with the others fine means the emulators serve another CA than
+`share/ca` (the `tls ca` line says which): run `mockyard wire`.
 
 ## Not supported
 

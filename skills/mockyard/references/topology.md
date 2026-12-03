@@ -133,6 +133,7 @@ emulators:
 | `istio.harness_tuning` | `true` (default): Mockyard's Istio value overrides (see Istio harness tuning); `false`: the charts' defaults. |
 | `rollouts.time_scale` | `0 < x <= 1`, default `1` (untouched): `yard` runs timed Rollout pauses, AnalysisRun intervals and scale-down delays at `x` times their duration, without changing the manifests (docs/testing.md, "Time scale"); overridable per test. Not part of the shape hash. |
 | `egress` | `{mode: report \| block \| off, allow: [hostnames or CIDRs], fail_tests: false}`: traffic from the clusters to outside the environment (default `report`; see Egress). |
+| `tls.ca` | `{cert: <file>, key: <file>}`: your own CA for HTTPS to the emulators instead of the one Mockyard creates (see HTTPS (`tls`)). Not part of the shape hash. |
 
 **Single-cluster mode:** give one cluster the roles `[hub, target]` and map every context name to
 it (`contexts: {target-a: main, target-b: main}`). Everything else works the same way; see
@@ -542,7 +543,38 @@ port. (The hub node's IP is recorded at `up`; environments are recreate-only.)
 
 `status` reports `emulators` and `emulator <name>` from control's `/healthz` (through the API
 server proxy), plus the NodePort aliases. `up`/`wire` verify every emulator name with 40
-consecutive lookups and a TCP connection on port 80 from inside each cluster.
+consecutive lookups, a TCP connection on port 80 and a TLS handshake on 443 verified with the
+environment CA (`tls:<name>:443`) from inside each cluster.
+
+## HTTPS (`tls`)
+
+Every emulator Service (`ghes`, `mocks`, `spinnaker`) also has **port 443**, to the
+component's HTTPS port (its native port + 100), and a mock's `hostnames:
+['https://host:8443']` opens 8443 on the `mocks` Service the same way. In targets, each
+`emulators.expose_to_targets` alias Service gets 443 (and those ports) to a second hub
+NodePort, the HTTP one plus 100 (GHES 30401, mocks 30402; `node_port_base` is therefore at
+most 32600). The CoreDNS aliases are per hostname, so `https://ghes.acme.test/` and
+`https://<mock hostname>/` work wherever `http://` does. `topology check` reports a setup file
+that calls `https://<mock hostname>:<port>` on a port the mock does not claim with
+`https://`, as it does for plain ports.
+
+The certificates come from one **environment CA**: created by `up`/`wire` in
+`.mockyard/<env>/share/ca/` (kept by `down`, deleted by `down --purge`), or yours:
+
+```yaml
+tls:
+  ca: {cert: certs/test-ca.pem, key: certs/test-ca-key.pem}   # relative to this file
+```
+
+A provided CA must be a CA certificate that may sign certificates, not expired, with its
+unencrypted EC or RSA key (`topology check` and `doctor` say which of these fails:
+`tls.ca: ca.pem is not a CA certificate (basicConstraints CA:TRUE missing)`). The key goes to
+the emulator Pod only (Secret `mockyard-system/mockyard-ca`). Applications trust the CA by
+mounting **ConfigMap `mockyard-ca`** (`ca.pem`, `ca-bundle.pem`), which `up`/`wire` publish
+in every namespace of every cluster; the manifest snippet and the variable per runtime are
+in docs/tls.md, "In a cluster". `status` shows it on its `tls ca` line: generated or
+provided (with the file), the SHA-256 fingerprint, the ConfigMap, and a warning with
+`run mockyard wire` when the emulators serve another CA.
 
 ## Jenkins
 
@@ -779,6 +811,8 @@ receiving service cannot tell which cluster called it from the address.
                             `mockyard kubeconfig --secret <ns>/<secret>`
   kubeconfig/<ns>.<files>/  its token/CA/server files (`... --files`)
   share/config/             mounted at /mockyard/share/config in the hub node
+  share/ca/                 the environment CA (ca.pem, ca-key.pem; docs/tls.md); kept by
+                            `down`, deleted by `down --purge`
   share/state/              mounted at /mockyard/share/state in the hub node
   registry/                 the registry proxy's folder, mounted at /registry in it:
     config.json             what it serves (rewritten by `up` and `wire`)
@@ -804,7 +838,7 @@ Pods see host changes under `share/` but inotify does not fire for them: poll.
 |---|---|
 | `mockyard up [--offline] [--bundle TAR] [--cache DIR] [--timings] [--json]` | Prefetches (or, offline, checks) every artifact, checks the local images, creates the network, starts the registry proxy, creates the clusters (in parallel), waits for readiness, runs the registry canary, patches CoreDNS, applies the egress rules, discards the node image's layer blobs, installs components (their pods pull through the registry proxy), wires, applies `target_setup`, verifies. On a running environment with the same shape: rewrites the proxy's config (restarting it if it is missing or its code changed), runs the canary, re-applies the emulators and Jenkins, and re-applies wiring. When `env.json` says the last `up` did not finish (it failed after the clusters were Ready: canary, CoreDNS, a component), `up` instead runs every step that follows (CoreDNS, egress rules, blob prune, components, hooks, wiring; installs are idempotent) and then records the environment as complete. |
 | `mockyard wire [--timings] [--json]` | Needs a running environment (`environment '<name>' is not up`, before any work). Re-applies wiring (after deploying an exposed Service). First, when a derived image the environment runs (the emulator image, Jenkins) builds to a different tag than `env.json` records (a change to Mockyard's own code, a new plugin set), it is built into the cache, the registry proxy's config is rewritten to serve the new tag, and its workloads are re-applied with it, so their pods roll and pull it through the proxy; old images stay in the nodes. |
-| `mockyard status [--json] [--timings]` | Per cluster: container, API `/readyz`, node Ready, node IP unchanged, in-cluster probes, `registry` and `images` (see Images and the registry proxy), egress; a `dev <ns>/<name>` line per workload taken over by `mockyard dev`; plus kubeconfig Secrets and exposes. Exit code 1 if unhealthy (also when the last `up` did not finish: run `mockyard up` again); the `hint` names the one next step for what failed. `--timings`: the last `up`'s breakdown instead (no checks run). |
+| `mockyard status [--json] [--timings]` | Per cluster: container, API `/readyz`, node Ready, node IP unchanged, in-cluster probes, `registry` and `images` (see Images and the registry proxy), egress; a `dev <ns>/<name>` line per workload taken over by `mockyard dev`; plus kubeconfig Secrets, exposes and the environment CA (`tls ca`). Exit code 1 if unhealthy (also when the last `up` did not finish: run `mockyard up` again); the `hint` names the one next step for what failed. `--timings`: the last `up`'s breakdown instead (no checks run). |
 | `mockyard down [--purge] [--force] [--timings] [--json]` | Deletes clusters (the node containers, killed at once, and the volumes Kind made for them; not `kind delete`, which waits out a 10 s stop timeout), the registry proxy and its folder, and the network; `--purge` also deletes `.mockyard/<env>/`. Safe on partial state. Only node containers on the environment's network or recorded in `env.json` are deleted. The registry proxy carries the workspace that started it (label `io.mockyard.workspace`): without `env.json` here and with another workspace on the proxy (a second checkout of the same topology has the same names), `down` and `up` refuse (`environment '<name>' belongs to the workspace <path>`); `--force` deletes it anyway, for when that workspace is gone. A proxy started before the label is treated as this workspace's. The topology is read leniently: folders and files it names (`hub_setup`, `mounts.mocks`, a profile file) need not exist and the lock is not read; a file that does not parse is an error saying `down` needs it. |
 | `mockyard reload <workload> [-n NS] [--cluster KEY] [--timeout S] [--json]` | Runs the current local build of a workload's image: `<name>` (a Deployment) or `<kind>/<name>` (deployment, statefulset, daemonset), in the hub unless `--cluster`. Sets each container that uses a declared local image to `<name>@sha256:<digest of the current build>` (a rollout whatever the pull policy), or restarts the workload when nothing changed; waits until it is rolled out; prints what changed and the time. Fails when the workload uses no declared local image. |
 | `mockyard topology check [--json]` | Validates the topology file without a machine and summarises it ([Checking a topology](#checking-a-topology)). |

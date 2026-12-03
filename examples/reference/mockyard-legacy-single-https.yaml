@@ -1,0 +1,41 @@
+# The HTTPS variant on the legacy profile (Kubernetes 1.21; docs/legacy.md), single-cluster:
+# mockyard-single-https.yaml with `profile: legacy`.
+#   mockyard up -f examples/reference/mockyard-legacy-single-https.yaml
+schema: 1
+name: reference-legacy-solo-https
+clusters:
+  main: {profile: legacy, roles: [hub, target]}
+kubeconfigs:
+  - namespace: app
+    secret: target-kubeconfig
+    contexts: {target-a: main, target-b: main}
+    current_context: target-a
+spinnaker:
+  accounts: {target-a: main, target-b: main}
+app:
+  name: release-api
+  namespace: app
+  service: release-api
+  port: 8080
+  health: /healthz
+  reset: /admin/reset
+  reset_quiet: 2
+expose:
+  - {name: rollouts-sink, namespace: app, service: rollouts-sink, port: 8080, node_port: 30090,
+     hostnames: [rollouts-sink.corp.test]}
+images:
+  - docker.io/library/python:3.12-alpine
+mounts:
+  mocks: mocks                     # release-audit: claims audit.vendor.test
+emulators:
+  config: config
+hub_setup:
+  - configmap:
+      name: standin-config
+      namespace: app
+      files: {standin.yaml: standin/standin-single-https.yaml,
+              template.json: standin/template.json}
+  - k8s/standin-https.yaml
+target_setup:
+  - setup/namespaces-single.yaml
+  - setup/rollouts-notifications-single.yaml
