@@ -85,9 +85,13 @@ def build_control_router(host: MockHost) -> Router:
         exp = host.expect(body)
         return JSONResponse(host.expectation_info(exp), status_code=201)
 
-    @route("/expectations/{id}", ["GET"])
+    @route("/expectations/{id}", ["GET", "DELETE"])
     def expectation(request: Request, body: Any) -> Any:
-        return host.expectation_info(find_exp(request.path_params["id"]))
+        exp = find_exp(request.path_params["id"])
+        if request.method == "DELETE":
+            host.remove_expectation(exp.id)
+            return Response(status_code=204)
+        return host.expectation_info(exp)
 
     @route("/expectations/{id}/calls", ["GET"])
     def expectation_calls(request: Request, body: Any) -> Any:

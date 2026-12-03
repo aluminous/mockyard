@@ -132,7 +132,7 @@ class MocksClient:
             except ValueError:
                 message = resp.text
             raise MocksError(f"{method} {CONTROL}{path}: {resp.status_code}: {message}")
-        return resp.json()
+        return None if resp.status_code == 204 else resp.json()
 
     # ------------------------------------------------------------------------ endpoints
 
@@ -192,13 +192,14 @@ class MockEndpoint:
         self,
         method: str | None = None,
         path: str = "/",
-        response: dict[str, Any] | None = None,
+        response: dict[str, Any] | str | None = None,
         headers: dict[str, str] | None = None,
         json_paths: dict[str, Any] | None = None,
         times: int | None = 1,
         name: str | None = None,
     ) -> Expectation:
-        """Answer matching calls with ``response``; ``times`` is the exact expected count."""
+        """Answer matching calls with ``response`` (``"passthrough"``: count them but let the
+        mock answer as usual); ``times`` is the exact expected count."""
         payload = {
             "mock": self.name,
             "host": self.host,
@@ -240,7 +241,7 @@ class ProxyEndpoint(MockEndpoint):
         self,
         method: str | None = None,
         path: str = "/",
-        response: dict[str, Any] | None = None,
+        response: dict[str, Any] | str | None = None,
         headers: dict[str, str] | None = None,
         json_paths: dict[str, Any] | None = None,
         times: int | None = 1,
@@ -279,6 +280,10 @@ class Expectation:
 
     def requests(self) -> list[RequestRecord]:
         return [RequestRecord.from_public(r) for r in self.records()]
+
+    def delete(self) -> None:
+        """Remove this expectation (it no longer answers, counts or fails verification)."""
+        self.client._call("DELETE", f"/expectations/{self.id}")
 
     def verify(self) -> None:
         got = self.count()
