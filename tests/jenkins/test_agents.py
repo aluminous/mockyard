@@ -152,6 +152,14 @@ def test_node_script_and_lever_scripts() -> None:
 def test_launcher_without_a_usable_java(tmp_path: Path) -> None:
     """The injected Java does not run (as on Alpine) and the image has none: the launcher
     says so and exits 1, recording the tools it found."""
+    # Only what the launcher runs: the host's /usr/bin may have a Java 17+ (GitHub's runners).
+    path = tmp_path / "bin"
+    path.mkdir()
+    for tool in ("sh", "grep", "head", "id", "sleep"):
+        host = shutil.which(tool)
+        assert host is not None, tool
+        (path / tool).symlink_to(host)
+    (path / "git").symlink_to(path / "sh")  # one of ag.TOOLS, only looked up
     rt = tmp_path / "rt"
     (rt / "java" / "bin").mkdir(parents=True)
     fake = rt / "java" / "bin" / "java"
@@ -159,12 +167,13 @@ def test_launcher_without_a_usable_java(tmp_path: Path) -> None:
     fake.chmod(0o755)
     script = ag.launcher_script().replace(ag.RUNTIME_DIR, str(rt))
     res = subprocess.run(["sh", "-c", script], capture_output=True, text=True, timeout=30,
-                         env={"PATH": "/usr/bin:/bin", "MOCKYARD_AGENT_NODE": "musl"})
+                         env={"PATH": str(path), "MOCKYARD_AGENT_NODE": "musl"})
     assert res.returncode == 1, res
     assert "musl cannot start" in res.stderr and "apk add openjdk17-jre-headless" in res.stderr
     assert "(Error relocating: symbol not found)" in res.stderr
     tools = ag.parse_tools((rt / "tools").read_text())
-    assert tools["java"] == "none" and "sh" not in tools["missing"]
+    assert tools["java"] == "none" and tools["found"] == "git"
+    assert tools["missing"].split() == [t for t in ag.TOOLS if t != "git"]
     assert subprocess.run(["sh", "-n", "-c", ag.runtime_script()]).returncode == 0
 
 
