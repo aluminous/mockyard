@@ -4,30 +4,31 @@ A mock-first, multi-cluster test environment for CI/CD systems. Mockyard keeps r
 release flow actually exercises and replaces the heavy external systems with small Python
 emulators you can read, reset and inspect:
 
-- **Real:** Kubernetes ([Kind](https://kind.sigs.k8s.io/)), Argo Rollouts, Istio, Jenkins.
-- **Emulated:** Spinnaker (Gate API, v2 pipeline templates, `webhook` and `deployManifest`
+- Real: Kubernetes ([Kind](https://kind.sigs.k8s.io/)), Argo Rollouts, Istio, Jenkins.
+- Emulated: Spinnaker (Gate API, v2 pipeline templates, `webhook` and `deployManifest`
   with real `kubectl` against your clusters, Echo events) and GitHub Enterprise Server 3.16
   (REST, smart-HTTP git, Apps, webhooks). Every emulated behaviour is backed by a recording of
   the real system or marked as assumed ([docs/FIDELITY.md](docs/FIDELITY.md)).
-- **Project mocks:** small Python mocks of internal systems your application calls
+- Project mocks are small Python mocks of internal systems your application calls
   ([docs/mocks.md](docs/mocks.md)), checked in seconds without a cluster.
-- **HTTPS as written:** a claimed hostname answers `https://` too, with certificates from one
+- HTTPS works as written: a claimed hostname answers `https://` too, with certificates from one
   environment CA; the application trusts it through ConfigMap `mockyard-ca` in a cluster, or
   `mockyard serve exec` on the laptop ([docs/tls.md](docs/tls.md)).
-- **Dev bridge:** run one workload on your laptop, under your debugger, as if it ran in its
-  pod: `mockyard dev` gives the process the pod's environment and network view and sends the
+- The dev bridge runs one workload on your laptop, under your debugger, as if it ran in its
+  pod. `mockyard dev` gives the process the pod's environment and network view and sends the
   cluster's calls to it ([docs/dev-bridge.md](docs/dev-bridge.md)).
-- **Topology:** a hub cluster (your application, Jenkins, the emulators) plus target clusters
-  (Rollouts + Istio), or one cluster for a fast loop. Declared in one `mockyard.yaml`.
-- **Two platform generations:** `modern` (Kubernetes 1.31, Argo Rollouts 1.8.3, Istio 1.25.5)
-  and `legacy` (Kubernetes 1.21, Rollouts 1.4.1, Istio 1.10.6), per cluster, mixed in one
-  environment if you like ([docs/legacy.md](docs/legacy.md)).
-- **State as files:** every emulator projects its state to YAML under
+- The topology is a hub cluster (your application, Jenkins, the emulators) plus target
+  clusters (Rollouts + Istio), or one cluster for a fast loop. It is declared in one
+  `mockyard.yaml`.
+- There are two platform generations, `modern` (Kubernetes 1.31, Argo Rollouts 1.8.3, Istio
+  1.25.5) and `legacy` (Kubernetes 1.21, Rollouts 1.4.1, Istio 1.10.6), per cluster, mixed in
+  one environment if you like ([docs/legacy.md](docs/legacy.md)).
+- Every emulator projects its state to YAML under
   `.mockyard/<env>/share/state/` while it runs; tests assert through the `yard` pytest fixture.
-- **Hermetic:** nodes pull only from the environment's read-only registry proxy, which serves
-  the pinned images from the fetch cache and your own `podman build` images from the local store
-  (no load step); any other image is refused and reported by `status` as a failure. Every
-  attempt from inside a cluster to reach the outside is reported
+- Environments are hermetic: nodes pull only from the environment's read-only registry proxy,
+  which serves the pinned images from the fetch cache and your own `podman build` images from
+  the local store (no load step); any other image is refused and reported by `status` as a
+  failure. Every attempt from inside a cluster to reach the outside is reported
   (or blocked: `egress: {mode: block}`), and an environment can come up with no network at
   all from a bundle (`mockyard up --bundle env.bundle.tar`, [docs/offline.md](docs/offline.md)).
 
