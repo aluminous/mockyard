@@ -225,11 +225,62 @@ def _java_props(options: str) -> tuple[list[str], dict[str, str]]:
     return kept, managed
 
 
+_JKS_MAGICS = (b"\xfe\xed\xfe\xed", b"\xce\xce\xce\xce")
+"""JKS and JCEKS: the same layout for certificate entries."""
+
+
+def _jks_certs(data: bytes, password: str | None) -> list[bytes]:
+    """The trusted certificates (DER) of a JKS or JCEKS store; private keys are skipped. The
+    digest that ends the store is checked only with a ``password``, as Java does: without one
+    Java reads the store unverified, and so must we (``cacerts`` may have any password)."""
+    pos = 4
+
+    def take(n: int) -> bytes:
+        nonlocal pos
+        if pos + n > len(data):
+            raise ValueError("the JKS store is truncated")
+        pos += n
+        return data[pos - n:pos]
+
+    def number(size: int = 4) -> int:
+        return int.from_bytes(take(size), "big")
+
+    def cert() -> bytes:
+        if version == 2:
+            take(number(2))  # the certificate's type: "X.509"
+        return take(number())
+
+    version = number()
+    if version not in (1, 2):
+        raise ValueError(f"JKS version {version} is unknown")
+    ders = []
+    for _ in range(number()):
+        tag = number()
+        take(number(2))  # alias
+        take(8)  # creation time
+        if tag == 1:
+            take(number())  # the encrypted key, then its chain
+            for _ in range(number()):
+                cert()
+        elif tag == 2:
+            ders.append(cert())
+        else:  # a JCEKS secret key: a serialized Java object, without a length to skip it by
+            raise ValueError(f"the JKS store has an entry of an unsupported kind ({tag})")
+    body = data[:pos]
+    digest = take(20)
+    if password and digest != hashlib.sha1(
+            password.encode("utf-16-be") + b"Mighty Aphrodite" + body).digest():
+        raise ValueError("the JKS store is damaged, or "
+                         "-Djavax.net.ssl.trustStorePassword is not its password")
+    return ders
+
+
 def java_options(served: Served, caller: Mapping[str, str], folder: Path) -> str:
     """``JAVA_TOOL_OPTIONS``: the caller's own options, the proxy properties (Java ignores
     the proxy variables) and a PKCS12 trust store that starts from the store the caller's
     options name, else the JDK's own ``lib/security/cacerts``, plus the environment CA
-    (``javax.net.ssl.trustStore`` replaces the JDK's list, so it must hold it)."""
+    (``javax.net.ssl.trustStore`` replaces the JDK's list, so it must hold it). The source is
+    PKCS12 or JKS (Debian's and Ubuntu's ``cacerts``)."""
     from cryptography import x509
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.serialization import pkcs12
@@ -237,19 +288,26 @@ def java_options(served: Served, caller: Mapping[str, str], folder: Path) -> str
     kept, managed = _java_props(caller.get("JAVA_TOOL_OPTIONS", ""))
     source = Path(managed["javax.net.ssl.trustStore"]) if managed.get(
         "javax.net.ssl.trustStore") else java_home(caller) / "lib" / "security" / "cacerts"
-    password = managed.get("javax.net.ssl.trustStorePassword", JAVA_STORE_PASSWORD)
+    password = managed.get("javax.net.ssl.trustStorePassword")
     try:
-        # the JDK's list holds a certificate with a negative serial number, which
+        # the JDK's list holds certificates with the serial number 0, which
         # cryptography warns about (and may refuse one day: then copy cacerts and add the CA
         # with `keytool -importcert` instead)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            store = pkcs12.load_pkcs12(source.read_bytes(), password.encode() or None)
+            data = source.read_bytes()
+            if data[:4] in _JKS_MAGICS:
+                certs = [x509.load_der_x509_certificate(d) for d in _jks_certs(data, password)]
+            else:
+                secret = JAVA_STORE_PASSWORD if password is None else password
+                store = pkcs12.load_pkcs12(data, secret.encode() or None)
+                certs = [c.certificate for c in store.additional_certs]
     except (OSError, ValueError) as exc:
-        raise MockyardError(f"--java: cannot read the trust store {source} as PKCS12: {exc}",
-                            hint="JKS stores are not supported; convert it with `keytool "
-                                 "-importkeystore -deststoretype PKCS12`") from None
-    certs = [c.certificate for c in store.additional_certs]
+        raise MockyardError(f"--java: cannot read the trust store {source}: {exc}",
+                            hint="it must be a PKCS12 or JKS store; name its password with "
+                                 "-Djavax.net.ssl.trustStorePassword in JAVA_TOOL_OPTIONS "
+                                 "(another format: convert it with `keytool -importkeystore "
+                                 "-deststoretype PKCS12`)") from None
     ca = x509.load_pem_x509_certificate(served.ca.read_bytes())
     ders = [c.public_bytes(serialization.Encoding.DER) for c in certs]
     if ca.public_bytes(serialization.Encoding.DER) not in ders:  # else: our own output

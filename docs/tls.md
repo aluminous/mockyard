@@ -96,7 +96,9 @@ every later command that honours them (pip, npm, `git push`, `gh`) is sent to th
 which forwards nothing, and gets a 501. A subshell is fine:
 `(eval "$(mockyard serve env)"; ./start.sh)`.
 
-Java limits: a trust store must be PKCS12 (JKS is refused with a hint), and paths with spaces
+The trust store Java starts from may be PKCS12 or JKS (Debian's and Ubuntu's `cacerts`); the
+result is PKCS12 either way. A JKS store's integrity digest is checked only when the caller's
+options give `-Djavax.net.ssl.trustStorePassword`, as Java does. Java limit: paths with spaces
 in `JAVA_TOOL_OPTIONS` are not supported.
 
 ## Clients
