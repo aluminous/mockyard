@@ -189,6 +189,10 @@ class PortForward:
 
     def _close_listeners(self) -> None:
         for sock in [*self._listeners, *list(self._conns)]:
+            try:  # Linux: close() alone leaves a blocked accept()/recv() (and the port) alive
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass  # macOS: ENOTCONN for a listener, whose close() does wake accept()
             try:
                 sock.close()
             except OSError:
