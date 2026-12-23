@@ -92,6 +92,29 @@ def _command_name(argv: Sequence[str]) -> str | None:
     return next((a for a in argv if not a.startswith("-")), None)
 
 
+class _Parser(argparse.ArgumentParser):
+    """Accepts `fault clear ghes --url URL ID` on Python 3.11 too (subparsers inherit the class).
+
+    argparse before 3.12 settles an optional positional as "absent" together with the required
+    one before it, so a value after the next option is left over. Only then, and only for a
+    parser argparse can do it for, the arguments are parsed again with positionals apart.
+    """
+
+    _again = False  # parse_known_intermixed_args may call parse_known_args itself
+
+    def parse_known_args(self, args: Any = None, namespace: Any = None) -> Any:
+        first = super().parse_known_args(args, namespace)
+        if self._again or namespace is not None or not first[1]:
+            return first
+        self._again = True
+        try:
+            return self.parse_known_intermixed_args(args)
+        except TypeError:  # subcommands or a REMAINDER: not supported by argparse
+            return first
+        finally:
+            self._again = False
+
+
 def build_parser(argv: Sequence[str] = ()) -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
@@ -109,7 +132,7 @@ def build_parser(argv: Sequence[str] = ()) -> argparse.ArgumentParser:
     )
     common.add_argument("-v", "--verbose", action="store_true", help="log every command")
 
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="mockyard", description="Multi-cluster Kind environments for CI/CD tests.",
         epilog=START_HERE, formatter_class=argparse.RawDescriptionHelpFormatter,
     )
