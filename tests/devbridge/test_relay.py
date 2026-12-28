@@ -353,12 +353,15 @@ def test_udp_many_sockets_no_misrouting(lab) -> None:
         s.settimeout(5)
         socks.append(s)
     try:
-        for i in range(10):
+        # In rounds: Linux drops datagrams of a longer burst (its default receive buffer holds
+        # fewer than 300, however small they are).
+        for i in range(0, 10, 2):
+            for k in (i, i + 1):
+                for j, s in enumerate(socks):
+                    s.sendto(f"{j}:{k}".encode(), ("127.0.0.1", fwd))
             for j, s in enumerate(socks):
-                s.sendto(f"{j}:{i}".encode(), ("127.0.0.1", fwd))
-        for j, s in enumerate(socks):
-            got = sorted(s.recvfrom(100)[0].decode() for _ in range(10))
-            assert got == sorted(f"{j}:{i}" for i in range(10))
+                got = sorted(s.recvfrom(100)[0].decode() for _ in range(2))
+                assert got == [f"{j}:{i}", f"{j}:{i + 1}"]
         big = pattern_bytes(9000)
         socks[0].sendto(big, ("127.0.0.1", fwd))
         assert socks[0].recvfrom(65535)[0] == big
