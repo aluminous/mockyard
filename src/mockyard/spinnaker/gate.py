@@ -571,11 +571,12 @@ class Gate:
         return [{**c, "index": i} for i, c in enumerate(configs)]
 
     async def pipeline_config(self, request: Request) -> Response:
-        """``38``; not found: 200 with an empty body (assumed: Gate returns null)."""
+        """``38``; not found: 404 (Gate's ``ApplicationController.getPipelineConfig``)."""
         app, name = request.path_params["app"], request.path_params["name"]
         cfg = next((c for c in self._indexed(app) if c.get("name") == name), None)
         if cfg is None:
-            return empty(200)
+            return gate_error(404, f"Pipeline config (id: {name}) not found for "
+                                   f"Application (id: {app})")
         return json_response(cfg)
 
     async def pipeline_delete(self, request: Request) -> Response:

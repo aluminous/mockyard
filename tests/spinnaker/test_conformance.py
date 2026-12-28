@@ -516,7 +516,8 @@ def test_gate_api_replay() -> None:
                 # the capture waited until the saved config was readable
                 app_, pname = req["body"]["application"], req["body"]["name"]
                 h.wait(lambda app_=app_, pname=pname: h.gate.get(
-                    f"/applications/{app_}/pipelineConfigs/{pname}").content, "visible")
+                    f"/applications/{app_}/pipelineConfigs/{pname}").status_code == 200,
+                       "visible")
             if name.startswith("10-") and body:
                 tid = body["ref"].rsplit("/", 1)[-1]
                 h.wait(lambda tid=tid: h.gate.get(f"/tasks/{tid}").json()["status"] ==
