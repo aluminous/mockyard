@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -14,6 +15,7 @@ from fakes import EXAMPLES, FakeRunner
 
 from mockyard.cluster import dns, mirror, reload
 from mockyard.cluster.environment import Environment
+from mockyard.cluster.images import ImageArchive
 from mockyard.cluster.mirror_env import OLD_ENVIRONMENT
 from mockyard.cluster.registry import ClusterRecord, EnvRecord, save_record
 from mockyard.cluster.status import (
@@ -103,6 +105,29 @@ def test_legacy_kind_config(write_topology) -> None:
     for h in hosts:
         assert (env.layout.certs_dir / h / "hosts.toml").read_text() == mirror.hosts_toml(
             env.proxy_url)
+
+
+@pytest.mark.parametrize("store", ["config", "manifest", "other"])
+def test_proxy_image_accepts_either_kind_of_image_id(write_topology, tmp_path: Path,
+                                                     store: str) -> None:
+    """Podman's image ID is the config digest; Docker's containerd store uses the manifest
+    digest. Any other ID after the load is an error."""
+    env = env_for(write_topology)
+    config = "sha256:" + "11" * 32
+    manifest = env.fetcher.cache.put_bytes(json.dumps({"config": {"digest": config}}).encode())
+    archive = ImageArchive(tmp_path / "python.tar", ("docker.io/library/python:3",),
+                           "linux/arm64")
+    object.__setattr__(archive, "manifest_digest", manifest)
+    env.image_source = SimpleNamespace(fetch=lambda ref, *, platform: archive)
+    env.node_platform = lambda: "linux/arm64"
+    iid = {"config": config, "manifest": manifest, "other": "sha256:" + "22" * 32}[store]
+    env.runner.on("image", "inspect", stdout=[{"Id": iid}])
+    env.runner.on("load", "-i", stdout="Loaded image: docker.io/library/python:3\n")
+    if store == "other":
+        with pytest.raises(MockyardError, match="is not image"):
+            env.proxy_image()
+    else:
+        assert env.proxy_image().startswith("localhost/mockyard/library-python:")
 
 
 def test_proxy_config_and_served_images(write_topology) -> None:

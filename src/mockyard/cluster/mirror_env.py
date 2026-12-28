@@ -97,11 +97,12 @@ class MirrorMixin(HubMixin, EnvironmentBase):
                     return self._proxy_image
                 # The runtime may already hold the same image (same config, so the same image
                 # ID) with another manifest digest: compare image IDs, not repo digests.
+                # Docker's containerd image store uses the manifest digest as the image ID.
                 want = str(cache.read_json(md)["config"]["digest"])
                 local = local_node_image(pinned)
-                if self.engine.image_id(local) != want:
+                if self.engine.image_id(local) not in (want, md):
                     load_archive(self.engine, archive, local)  # never re-points a user's tag
-                    if self.engine.image_id(local) != want:
+                    if self.engine.image_id(local) not in (want, md):
                         raise MockyardError(f"loaded {archive.path} but {local} is not image "
                                             f"{want}")
                 self._proxy_image = local
