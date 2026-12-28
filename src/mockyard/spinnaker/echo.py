@@ -251,9 +251,10 @@ class EchoPublisher:
                 # OkHttp follows redirects (307/308 keep method and body): a receiver that
                 # redirects "<path>/" to "<path>" still gets the event.
                 with self.timing.io():
-                    resp = await asyncio.wait_for(
-                        client.send(request, follow_redirects=True),
-                        timeout=self.timing.read_timeout())
+                    # Not wait_for: before Python 3.12 it swallows a cancel that arrives as the
+                    # answer completes, and stop() then waits for this worker forever.
+                    async with asyncio.timeout(self.timing.read_timeout()):
+                        resp = await client.send(request, follow_redirects=True)
                     await resp.aread()
                 status = resp.status_code
                 if status >= 300:

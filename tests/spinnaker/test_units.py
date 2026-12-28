@@ -3,6 +3,7 @@ reset with the ledger, config, CLI and the ``yard.spinnaker`` facade."""
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import random
@@ -10,12 +11,14 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 import yaml
 
 from mockyard.spinnaker.compat import check_document
 from mockyard.spinnaker.config import ConfigError, EchoConfig, EchoEndpoint, SpinnakerConfig
 from mockyard.spinnaker.deployer import RecordingDeployer, last_applied
+from mockyard.spinnaker.echo import EchoEvent, EchoPublisher
 from mockyard.spinnaker.expressions import Expressions
 from mockyard.spinnaker.manifests import (
     deploy_order,
@@ -539,3 +542,28 @@ def test_save_visibility_delay(h: Harness) -> None:
 def h() -> Any:
     with running(scale=0.01) as harness:
         yield harness
+
+
+def test_echo_stop_ends_a_worker_cancelled_as_its_answer_completes() -> None:
+    """A reset during a delivery hung for good on Python 3.11: `wait_for` swallowed the cancel
+    that arrived between the answer and the worker's next step."""
+    publisher = EchoPublisher(EchoConfig(), Timing(), None, None, None)  # type: ignore[arg-type]
+    publisher._record = lambda *a: None  # type: ignore[method-assign]
+    event = EchoEvent("orca:pipeline:starting", "e", {}, None, None)
+
+    async def run() -> bool:
+        class Client(httpx.AsyncClient):
+            async def send(self, request: httpx.Request, **kw: Any) -> httpx.Response:
+                asyncio.get_running_loop().call_soon(worker.cancel)
+                return httpx.Response(200)
+
+        async with Client() as client:
+            publisher.client_factory = lambda: client
+            q: asyncio.Queue[EchoEvent | None] = asyncio.Queue()
+            q.put_nowait(event)
+            worker = asyncio.create_task(publisher._worker(EchoEndpoint("http://x/"), q))
+            done, _ = await asyncio.wait({worker}, timeout=1)
+            worker.cancel()  # so the loop can close when it is still running
+            return worker in done
+
+    assert asyncio.run(run())
