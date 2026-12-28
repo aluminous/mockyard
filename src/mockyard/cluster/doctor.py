@@ -484,6 +484,7 @@ KNOWN_REDIRECTS = {
     "quay.io": ["cdn01.quay.io"],
     "ghcr.io": ["pkg-containers.githubusercontent.com"],
     "github.com": ["release-assets.githubusercontent.com"],
+    "blob.istio.io": ["istio-release.r2.istio.io"],
 }
 
 

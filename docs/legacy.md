@@ -94,7 +94,7 @@ The install is chosen per **version family** (`mockyard.cluster.components.istio
 
 | | Istio 1.10.6 | Istio 1.25.5 |
 |---|---|---|
-| Charts | no Helm repository carries 1.10; the release archive `istio-1.10.6-linux-amd64.tar.gz` (pinned URL + sha256) has `manifests/charts/{base, istio-control/istio-discovery, gateways/istio-ingress}` | `base`, `istiod`, `gateway` .tgz from `istio-release.storage.googleapis.com/charts` |
+| Charts | no Helm repository carries 1.10; the release archive `istio-1.10.6-linux-amd64.tar.gz` (pinned URL + sha256) has `manifests/charts/{base, istio-control/istio-discovery, gateways/istio-ingress}` | `base`, `istiod`, `gateway` .tgz from `blob.istio.io/istio-release/charts` |
 | Pilot image value | `pilot.image` (a full reference when it contains `/`); global hub/tag left alone so the injection template keeps the official proxy | `pilot.image` |
 | Gateway chart values | `gateways.istio-ingressgateway.*`; `global.hub=docker.io/istio`, `global.tag=1.10.6` must be set (the chart defaults to `gcr.io/istio-testing:latest`) | top-level `service.type`, `resources`, `imagePullPolicy` |
 | Gateway labels / Deployment | `istio: ingressgateway`, `istio-ingressgateway` | `istio: ingress`, `istio-ingress` |
