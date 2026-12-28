@@ -10,7 +10,7 @@ was left out. Phase 4 (dev bridge): `mockyard dev` adds `serve exec`'s trust var
 without its proxy; a pod variable naming a file of the `mockyard-ca` ConfigMap gets a local
 copy holding laptop trust; HTTPS through the bridge is end to end (TLS claim ports too);
 inbound HTTPS is relayed as bytes, not terminated. What remains is phase 5 (each separable):
-TLS faults; Java trust store output and Jenkins in the hub trusting the CA; Gate's x509 port
+TLS faults; Java trust store output (Jenkins in the hub trusts the CA since); Gate's x509 port
 on `core/ca.py`; and the public-suffix note. Assumptions given: the application does not pin
 certificates, and a private CA is acceptable.
 

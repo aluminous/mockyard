@@ -19,6 +19,9 @@ builds (stock `jenkins/jenkins` LTS plus one layer of pinned plugins), with:
 * an init container that waits until every hostname Jenkins needs (GHES, project mocks)
   resolves, because the JVM caches failed lookups (the main container also disables the
   negative cache);
+* the environment CA (docs/tls.md), when there is one: ConfigMap `mockyard-ca` mounted, the CA
+  variables of curl, git, Python and Node, and an init container that writes the JVM's trust
+  store (the JDK's `cacerts` plus the CA);
 * readiness on `/whoAmI/api/json` (503 while Jenkins is starting; readable when secured);
 * Service `jenkins` (port 80 and 8080) and CoreDNS aliases (`jenkins` plus configured names).
 """
@@ -32,7 +35,14 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from mockyard.core.naming import MANAGED_BY, MANAGED_BY_LABEL
-from mockyard.jenkins.agents import NODES_GROOVY, AgentPlan, node_specs
+from mockyard.jenkins.agents import (
+    CA_CONFIGMAP,
+    CA_DIR,
+    NODES_GROOVY,
+    AgentPlan,
+    import_ca,
+    node_specs,
+)
 
 NAMESPACE = "mockyard-jenkins"
 """Not `jenkins`: a namespace of that name makes the bare name `jenkins` unresolvable in other
@@ -52,6 +62,12 @@ AUTH_MOUNT = "/run/mockyard"
 STATUS_FILE = f"{HOME}/mockyard-status.json"
 INIT_FILE = f"{HOME}/init.groovy.d/mockyard.groovy"
 ADMIN_USER = "mockyard"
+TRUST_MOUNT = "/mockyard/trust"
+CA_ENV = {
+    **dict.fromkeys(("SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", "GIT_SSL_CAINFO"),
+                    f"{CA_DIR}/ca-bundle.pem"),
+    "NODE_EXTRA_CA_CERTS": f"{CA_DIR}/ca.pem"}
+"""How curl, git, Python and Node in the Jenkins container trust the environment CA."""
 
 JVM_FLAGS = (
     "-Djenkins.install.runSetupWizard=false",
@@ -101,6 +117,11 @@ class JenkinsPlan:
     """API token of Mockyard's own admin user `mockyard` (used once security is on)."""
     security: dict[str, Any] | None = field(default=None, hash=False, compare=False)
     """Topology `jenkins.security` with every user's password and token, or None."""
+    ca: str = ""
+    """The environment CA's fingerprint: Jenkins and its agents trust it ("": no CA)."""
+    ca_configmap: dict[str, Any] | None = field(default=None, hash=False, compare=False)
+    """ConfigMap `mockyard-ca` for the namespace, applied with it: `wire` publishes it only
+    after Jenkins is ready."""
     agents: tuple[AgentPlan, ...] = ()
     """`jenkins.agents`: permanent inbound nodes, each a pod (mockyard.jenkins.agents)."""
 
@@ -112,7 +133,9 @@ class JenkinsPlan:
 
     @property
     def java_opts(self) -> str:
-        return " ".join([*JVM_FLAGS, "-Xms256m", f"-Xmx{self.heap}"])
+        trust = [f"-Djavax.net.ssl.trustStore={TRUST_MOUNT}/cacerts",
+                 "-Djavax.net.ssl.trustStorePassword=changeit"] if self.ca else []
+        return " ".join([*JVM_FLAGS, *trust, "-Xms256m", f"-Xmx{self.heap}"])
 
     @property
     def auth_json(self) -> str:
@@ -344,7 +367,9 @@ def container_env(plan: JenkinsPlan) -> list[dict[str, str]]:
         env.append({"name": "CASC_JENKINS_CONFIG", "value": casc})
     if plan.secrets:
         env.append({"name": "SECRETS", "value": f"{CONFIG_MOUNT}/secrets"})
-    env += [{"name": k, "value": v} for k, v in plan.env]
+    own = dict(plan.env)  # the topology's jenkins.env wins over the CA variables
+    env += [{"name": k, "value": v} for k, v in
+            ({**CA_ENV, **own} if plan.ca else own).items()]
     return env
 
 
@@ -366,6 +391,11 @@ def manifests(plan: JenkinsPlan) -> list[dict[str, Any]]:
         mounts.append({"name": "config", "mountPath": CONFIG_MOUNT, "readOnly": True})
         volumes.append({"name": "config", "hostPath": {"path": CONFIG_HOST_PATH,
                                                          "type": "DirectoryOrCreate"}})
+    if plan.ca:
+        mounts += [{"name": "ca", "mountPath": CA_DIR, "readOnly": True},
+                   {"name": "trust", "mountPath": TRUST_MOUNT, "readOnly": True}]
+        volumes += [{"name": "ca", "configMap": {"name": CA_CONFIGMAP}},
+                    {"name": "trust", "emptyDir": {}}]
     container: dict[str, Any] = {
         "name": "jenkins",
         "image": plan.image,
@@ -394,16 +424,29 @@ def manifests(plan: JenkinsPlan) -> list[dict[str, Any]]:
             "command": ["sh", "-c", wait_script(plan.wait_for)],
             "resources": {"requests": {"cpu": "10m", "memory": "16Mi"}},
         }]
+    if plan.ca:
+        store = f"{TRUST_MOUNT}/cacerts"
+        pod.setdefault("initContainers", []).append({
+            "name": "trust-store",
+            "image": plan.image,
+            "imagePullPolicy": "IfNotPresent",
+            "command": ["sh", "-c", "set -eu; cp /opt/java/openjdk/lib/security/cacerts "
+                        f"{store}; {import_ca(store)}"],
+            "volumeMounts": [{"name": "ca", "mountPath": CA_DIR, "readOnly": True},
+                             {"name": "trust", "mountPath": TRUST_MOUNT}],
+            "resources": {"requests": {"cpu": "10m", "memory": "64Mi"}},
+        })
     # A changed init script (executors, labels, URL) or users roll the pod; so does CasC or
     # secrets on/off (env). Edited CasC, seed and secret files do not: `wire`, `config push`
     # and every reset re-apply them in place.
     data = {"mockyard.groovy": init_script(plan)}
     if plan.casc and plan.agents:
         data[AGENTS_CASC] = agents_casc(plan)
-    rolls = _hash(json.dumps(data, sort_keys=True) + plan.auth_json)
+    rolls = _hash(json.dumps(data, sort_keys=True) + plan.auth_json + plan.ca)
     return [
         {"apiVersion": "v1", "kind": "Namespace",
          "metadata": {"name": ns, "labels": {MANAGED_BY_LABEL: MANAGED_BY}}},
+        *([plan.ca_configmap] if plan.ca_configmap else []),
         {"apiVersion": "v1", "kind": "ConfigMap",
          "metadata": {"name": INIT_CONFIGMAP, **meta},
          "data": data},

@@ -171,6 +171,14 @@ def test_a_changed_ca_rolls_the_emulators_and_status_says_so(tmp_path: Path,
     secret["metadata"]["annotations"][env_ca.FINGERPRINT] = ca.fingerprint
     runner.on("get", "secret", "mockyard-ca", stdout=secret)
     assert not env.roll_on_ca_change() and installed == [["emulators"]]
+    installed.clear()  # Jenkins trusts the CA: it rolls too
+    secret["metadata"]["annotations"][env_ca.FINGERPRINT] = "OLD"
+    runner.on("get", "secret", "mockyard-ca", stdout=secret)
+    with monkeypatch.context() as m:
+        m.setattr(Environment, "jenkins_enabled", True)
+        assert env.roll_on_ca_change() and installed == [["emulators", "jenkins"]]
+    secret["metadata"]["annotations"][env_ca.FINGERPRINT] = ca.fingerprint
+    runner.on("get", "secret", "mockyard-ca", stdout=secret)
     check = env.ca_check()
     assert check.level == "ok"
     assert check.detail.startswith(f"generated ({env.layout.share / 'ca' / 'ca.pem'}), "

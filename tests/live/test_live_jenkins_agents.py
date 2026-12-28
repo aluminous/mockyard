@@ -216,6 +216,32 @@ pipeline {
     NUMBERS["agent memory after build MiB"] = round(agent_memory_mib(env_of(yard), "linux"))
 
 
+def test_https_with_the_environment_ca(yard: Yard) -> None:
+    """The controller and the agents trust the environment CA: any HTTP status (501: no mock
+    claims the name) means the TLS handshake passed."""
+    url = "https://mocks.mockyard-system.svc.cluster.local/"
+    code = ("import sys, urllib.request, urllib.error\\n"
+            "try: urllib.request.urlopen(sys.argv[1])\\n"
+            "except urllib.error.HTTPError as e: print('PYTHON', e.code)\\n")
+    for label in ("linux", "jenkins-slave"):  # uid 1001, and root
+        job = pipeline(yard, f"https-{label}", f"""
+node('{label}') {{
+  def r = httpRequest(url: '{url}', validResponseCodes: '501')
+  echo "STEP ${{r.status}}"
+  writeFile file: 't.py', text: "{code}"
+  sh 'python3 t.py {url}'
+}}""")
+        console = yard.jenkins.run(job).console
+        assert "STEP 501" in console and "PYTHON 501" in console, console
+    out = yard.jenkins.client.script(f"""
+println 'JVM ' + new URL('{url}').openConnection().responseCode
+println 'CURL ' + ['curl', '-sS', '-o', '/dev/null', '-w', '%{{http_code}}', '{url}'].execute().text
+def g = ['git', 'ls-remote', '{url}a.git'].execute(); g.waitFor(); println 'GIT ' + g.err.text
+""")
+    assert "JVM 501" in out and "CURL 501" in out, out
+    assert "returned error: 501" in out, out
+
+
 def test_agent_any_lands_on_an_agent(yard: Yard) -> None:
     job = pipeline(yard, "any", """
 pipeline {
