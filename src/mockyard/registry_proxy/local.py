@@ -13,8 +13,8 @@ Two archive shapes are understood:
   v1.tar`, digest = diff_id, which containerd checks on unpack) and an OCI manifest is written
   over them. The config digest must equal the image ID.
 * **OCI layout** (`index.json`, Docker 25+ with the containerd image store): the image's own
-  manifest and blobs are served as they are (layers may be compressed). Implemented by analogy
-  with Docker's documentation; not run here (no Docker on the development machine).
+  manifest and blobs are served as they are (layers may be compressed). The image ID is the
+  digest of that manifest (or of the index holding it).
 
 Store layout (`<store>/`): `blobs/sha256/<hex>`, `exports/<image id>.json` (local names,
 manifest digest, every blob digest, export time), `tmp/`.
@@ -99,9 +99,10 @@ class RuntimeAPI:
 
     @contextmanager
     def export(self, image_id: str) -> Iterator[BinaryIO]:
-        path = f"/images/{image_id}/get"
         if self.prefix.endswith("libpod"):
-            path += "?format=docker-archive"
+            path = f"/images/{image_id}/get?format=docker-archive"
+        else:  # Docker refuses a bare 64-digit ID ("invalid repository name")
+            path = f"/images/sha256:{image_id}/get"
         conn, resp = self._get(path)
         try:
             if resp.status != 200:

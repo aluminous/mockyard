@@ -19,7 +19,13 @@ from typing import Any
 
 import pytest
 
-from mockyard.registry_proxy.local import OCI_LAYER_TAR, LocalStore, RuntimeAPI, oci_manifest
+from mockyard.registry_proxy.local import (
+    OCI_LAYER_TAR,
+    LocalImageError,
+    LocalStore,
+    RuntimeAPI,
+    oci_manifest,
+)
 from mockyard.registry_proxy.server import Handler, Proxy, split_name
 
 NODE = "my-t-main-control-plane"
@@ -351,6 +357,16 @@ def test_runtime_api_paths(runtime: tuple[FakeRuntime, str]) -> None:
     assert api.image_id("localhost/x:1") == image_id
     assert api.image_id("localhost/nope:1") is None
     assert fake.calls[0] == "/v4.0.0/libpod/images/localhost%2Fx%3A1/json"
+
+
+def test_docker_export_names_the_image_with_its_algorithm(
+        runtime: tuple[FakeRuntime, str]) -> None:
+    """Docker answers 500 "invalid repository name" to a bare 64-digit ID."""
+    fake, sock = runtime
+    image_id = fake.build("localhost/x:1", b"x")
+    with pytest.raises(LocalImageError), RuntimeAPI(sock, "docker").export(image_id):
+        pass  # the fake only knows bare IDs: the path is what matters
+    assert fake.calls == [f"/v1.41/images/sha256:{image_id}/get"]
 
 
 def test_oci_manifest_is_deterministic() -> None:
