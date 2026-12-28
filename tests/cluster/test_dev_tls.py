@@ -79,13 +79,14 @@ def _session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, ca: bool = True
         emulators_enabled=True, emulator_ca=lambda create=True: made,
         layout=SimpleNamespace(share=share, root=tmp_path),
         topology=SimpleNamespace(tls=SimpleNamespace(ca=None)), workspace=tmp_path)
-    s.args = argparse.Namespace(no_env=False, hide="uvloop", direct="", env_file=None)
+    s.args = argparse.Namespace(no_env=False, hide="uvloop", direct="", env_file=None,
+                                proxy_env=False, block_unknown_hosts=False)
     s.command = ["python", "-m", "app"]
     s.dir = tmp_path / "session"
     s.ns = "app"
     s.name = "release-api"
     s.agent = SimpleNamespace(agent=SimpleNamespace(socket_path=tmp_path / "ctl",
-                                                    proxy_port=7071))
+                                                    proxy_port=7071, upstreams=None))
     monkeypatch.setattr(dev_cli.Session, "_sources", lambda self, spec: src or sources())
     monkeypatch.setenv("SSL_CERT_FILE", str(_corp(tmp_path)))
     for var in (*PROXY_VARS, "NO_PROXY", "no_proxy", "NODE_EXTRA_CA_CERTS"):
