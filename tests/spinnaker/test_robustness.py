@@ -309,7 +309,7 @@ def test_url_function_served_by_the_same_event_loop(tmp_path: Path) -> None:
                             "value": f"${{#jsonFromUrl('{url}')['greeting']}}"}]}]})
                         ).status_code == 200
                 while not (await gate.get("/applications/refapp/pipelineConfigs/fetch")
-                           ).content:
+                           ).status_code == 200:
                     await asyncio.sleep(0.01)
                 ref = (await gate.post("/pipelines/refapp/fetch", json={})).json()["ref"]
                 eid = ref.rsplit("/", 1)[-1]

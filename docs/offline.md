@@ -157,8 +157,8 @@ three-cluster reference topology needs the same blobs (its clusters run the same
 - `inventory`: what the topology needs and whether a lock exists.
 - `reachability`: every host the artifacts come from, including token realms and the CDN
   hosts blobs redirect to: the allowlist to hand to a network team (for the reference topology:
-  `auth.docker.io, cdn01.quay.io, dl.k8s.io, files.pythonhosted.org, github.com,
-  istio-release.storage.googleapis.com, production.cloudfront.docker.com, quay.io,
+  `auth.docker.io, blob.istio.io, cdn01.quay.io, dl.k8s.io, files.pythonhosted.org, github.com,
+  istio-release.r2.istio.io, production.cloudfront.docker.com, quay.io,
   registry-1.docker.io, release-assets.githubusercontent.com`).
 - `--offline`: no probes; `offline-cache` says whether the cache holds every artifact, and
   `hosts` lists the hosts without redirect discovery (known CDN targets added).

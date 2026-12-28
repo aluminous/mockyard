@@ -182,7 +182,7 @@ argo_rollouts:
 istio:
   version: 1.25.5
   artifacts:
-    base: {url: https://istio-release.storage.googleapis.com/charts/base-1.25.5.tgz, sha256: ...}
+    base: {url: https://blob.istio.io/istio-release/charts/base-1.25.5.tgz, sha256: ...}
     istiod: {url: .../istiod-1.25.5.tgz, sha256: ...}
     gateway: {url: .../gateway-1.25.5.tgz, sha256: ...}
   images: [docker.io/istio/pilot:1.25.5, docker.io/istio/proxyv2:1.25.5]
@@ -358,8 +358,8 @@ therefore mounted only when local images are declared, the proxy only issues the
 calls it needs (image inspect and export), and it listens only on the environment's network.
 On Podman the container needs `--security-opt label=disable` for the socket (SELinux on the
 Podman machine denies the connect otherwise); without local images it runs with the default
-labels. Docker (socket `/var/run/docker.sock`, the classic and the containerd image store)
-is implemented by analogy with Docker's API documentation and is not tested.
+labels. Docker uses the socket `/var/run/docker.sock`. Docker 29 with the containerd image
+store (an lwm machine on macOS arm64) is tested; the classic image store is not.
 
 ### Node configuration
 

@@ -525,9 +525,13 @@ def test_save_visibility_delay(h: Harness) -> None:
     h.clock.limit = h.clock.now() + timing.save_pipeline + timing.save_visibility / 2
     assert h.gate.post("/pipelines", json={"application": "refapp", "name": "v",
                                            "stages": []}).status_code == 200
-    assert h.gate.get("/applications/refapp/pipelineConfigs/v").content == b""
+    absent = h.gate.get("/applications/refapp/pipelineConfigs/v")
+    assert absent.status_code == 404
+    assert absent.json()["message"] == \
+        "Pipeline config (id: v) not found for Application (id: refapp)"
     h.clock.limit = None
-    h.wait(lambda: h.gate.get("/applications/refapp/pipelineConfigs/v").content, "visible")
+    h.wait(lambda: h.gate.get("/applications/refapp/pipelineConfigs/v").status_code == 200,
+           "visible")
     assert h.gate.get("/applications/refapp/pipelineConfigs/v").json()["name"] == "v"
 
 
