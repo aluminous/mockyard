@@ -42,15 +42,23 @@ from typing import Any
 
 import pytest
 
-from mockyard.devbridge import PRELOAD_DIR
+from mockyard.devbridge.run import bridge_env
 
 from . import dnsmsg
 
 PY = sys.executable
+LAPTOP = str(Path(__file__).with_name("laptop.py"))
 CIDRS = ["10.96.0.0/16", "10.97.0.0/16"]
 LAPTOP_DNS = "192.0.2.53"
 SEARCH = "default.svc.cluster.local,svc.cluster.local,cluster.local"
+GIT_REPO = {"info/refs": b"%s\trefs/heads/main\n" % (b"ab" * 20), "HEAD": b"ref: refs/heads/main\n"}
 PATTERN = hashlib.sha256(b"mockyard").digest() * 2048  # 64 KiB
+
+
+def shell_env() -> dict[str, str]:
+    """This process's environment without a bridge's or a proxy's variables."""
+    return {k: v for k, v in os.environ.items()
+            if not k.startswith("MOCKYARD_DEV") and not k.lower().endswith("_proxy")}
 
 
 def free_port(kinds: tuple[int, ...] = (socket.SOCK_STREAM,)) -> int:
@@ -185,7 +193,12 @@ class FakeCluster:
                 q = dict(urllib.parse.parse_qsl(u.query))
                 if u.path == "/stall":
                     await asyncio.sleep(float(q.get("s", "1")))
-                if u.path.rstrip("/") == "/version" or u.path.startswith("/api/"):
+                if u.path.startswith("/repo.git/"):  # git's "dumb" HTTP protocol: plain files
+                    data = GIT_REPO.get(u.path.removeprefix("/repo.git/"))
+                    w.write(b"HTTP/1.1 %s\r\nContent-Type: text/plain\r\nContent-Length: %d"
+                            b"\r\n\r\n" % (b"200 OK" if data else b"404 Not Found",
+                                            len(data or b"")) + (data or b""))
+                elif u.path.rstrip("/") == "/version" or u.path.startswith("/api/"):
                     await self.kube(w, u.path.rstrip("/"), headers)
                 elif u.path == "/bytes":
                     size = int(q["n"])
@@ -298,8 +311,7 @@ class Proc:
         self.name = name
         self.log = log
         self.logf = open(log, "ab")
-        e = {k: v for k, v in os.environ.items() if not k.startswith("MOCKYARD_DEV")}
-        e.update(env or {})
+        e = {**shell_env(), **(env or {})}
         self.popen = subprocess.Popen(argv, stdout=self.logf, stderr=subprocess.STDOUT, env=e,
                                       cwd=cwd, start_new_session=True)
 
@@ -439,9 +451,10 @@ class Lab:
             argv += ["--token", self.token]
         return argv + (extra or [])
 
-    def start_agent(self, extra: list[str] | None = None, wait: bool = True) -> Proc:
-        proc = Proc("agent", [PY, "-m", "mockyard.devbridge.agent", *self.agent_argv(extra)],
-                    self._log("agent"))
+    def start_agent(self, extra: list[str] | None = None, wait: bool = True,
+                    env: dict[str, str] | None = None) -> Proc:
+        proc = Proc("agent", [PY, LAPTOP, "mockyard.devbridge.agent", *self.agent_argv(extra)],
+                    self._log("agent"), env=env)
         self.procs.append(proc)
         self.agent = proc
         if wait:
@@ -482,10 +495,9 @@ class Lab:
     # -------------------------------------------------------------- application processes
 
     def env(self, **extra: str) -> dict[str, str]:
-        e = {k: v for k, v in os.environ.items() if not k.startswith("MOCKYARD_DEV")}
-        e.update({"PYTHONPATH": str(PRELOAD_DIR), "MOCKYARD_DEV_CONTROL": str(self.control),
-                  "MOCKYARD_DEV_HIDE": "uvloop",
-                  "grpc_proxy": f"http://127.0.0.1:{self.proxy_port()}"})
+        status = self.status()
+        e = {**shell_env(), **bridge_env(self.control, status["proxy_port"],
+                                         upstream=status["upstream"])}
         if self.cluster.certdir is not None:
             e["SSL_CERT_FILE"] = str(self.cluster.certdir / "ca.crt")
         e.update(extra)

@@ -1,8 +1,8 @@
 """Run a command with the dev bridge: agent + application in one step.
 
     python -m mockyard.devbridge.run --server HOST:PORT [--port SERVICE:LOCAL ...]
-        [--env-file PATH] [--hide MODULES] [--direct NAMES] [--proxy-env] [--detach | --stop]
-        [-- COMMAND ...]
+        [--env-file PATH] [--hide MODULES] [--direct NAMES] [--no-proxy-env]
+        [--block-unknown-hosts] [--detach | --stop] [-- COMMAND ...]
 
 With a command: starts the agent, waits until it reaches the server, runs the command with the
 bridge environment (stdio passed through, SIGTERM/SIGHUP/SIGQUIT/SIGUSR1/SIGUSR2 forwarded, and
@@ -43,9 +43,13 @@ def say(msg: str) -> None:
 
 
 def bridge_env(control_socket: Path | str, proxy_port: int, *, hide: str = "uvloop",
-               direct: str = "", proxy_env: bool = False,
-               base_pythonpath: str | None = None) -> dict[str, str]:
-    """The variables a bridged process needs (all harmless for non-Python programs)."""
+               direct: str = "", proxy_env: bool = True, upstream: bool = False,
+               block: bool = False, base_pythonpath: str | None = None) -> dict[str, str]:
+    """The variables a bridged process needs (all harmless for non-Python programs).
+
+    ``proxy_env`` sends the programs it starts through the agent's proxy. The Python process
+    itself does not use that proxy (``MOCKYARD_DEV_PROXY`` tells the preload which one to
+    ignore), except with an ``upstream`` proxy, which only the agent's proxy chains to."""
     pythonpath = str(PRELOAD_DIR)
     if base_pythonpath:
         pythonpath += os.pathsep + base_pythonpath
@@ -54,12 +58,29 @@ def bridge_env(control_socket: Path | str, proxy_port: int, *, hide: str = "uvlo
            "MOCKYARD_DEV_HIDE": hide, "grpc_proxy": proxy}
     if direct:
         env["MOCKYARD_DEV_DIRECT"] = direct
+    if block:
+        env["MOCKYARD_DEV_BLOCK"] = "1"
     if proxy_env:
-        no_proxy = ",".join(["localhost", "127.0.0.1", "::1",
-                             *[d for d in direct.split(",") if d]])
+        # Loopback only: the shell's own NO_PROXY may list .svc or 10.0.0.0/8, and those would
+        # miss the bridge. The agent applies --direct and the shell's NO_PROXY itself.
+        no_proxy = "localhost,127.0.0.1,::1"
         env.update({"HTTP_PROXY": proxy, "HTTPS_PROXY": proxy, "http_proxy": proxy,
                     "https_proxy": proxy, "NO_PROXY": no_proxy, "no_proxy": no_proxy})
+        if not upstream:
+            env["MOCKYARD_DEV_PROXY"] = proxy
     return env
+
+
+def mode_lines(proxy_env: bool, block: bool) -> list[str]:
+    """What to print at start about child programs and blocking."""
+    lines = []
+    if proxy_env:
+        lines.append("programs the process starts (git, kubectl, curl) reach the cluster through "
+                     "HTTP_PROXY/HTTPS_PROXY (--no-proxy-env: not set)")
+    if block:
+        lines.append("connections that are neither for the cluster nor local are refused "
+                     "(--block-unknown-hosts); allow one with --direct NAME")
+    return lines
 
 
 def write_env_file(path: Path, env: dict[str, str]) -> None:
@@ -240,11 +261,14 @@ def _detach(a: argparse.Namespace, cfg: AgentConfig, agent_argv: list[str]) -> i
         say(f"the agent did not connect within {a.connect_timeout:g}s; see {log_path}")
         return 2
     env = bridge_env(status["control_socket"], int(status["proxy_port"]), hide=a.hide,
-                     direct=a.direct, proxy_env=a.proxy_env,
-                     base_pythonpath=os.environ.get("PYTHONPATH"))
+                     direct=a.direct, proxy_env=a.proxy_env, upstream=status["upstream"],
+                     block=a.block_unknown_hosts, base_pythonpath=os.environ.get("PYTHONPATH"))
     if a.env_file:
         write_env_file(a.env_file, env)
         say(f"wrote {a.env_file}")
+    for line in [cfg.upstreams.note, *mode_lines(a.proxy_env, a.block_unknown_hosts)]:
+        if line:
+            say(line)
     say(f"agent running in the background (pid {proc.pid}, log {log_path}); stop it with "
         f"python -m mockyard.devbridge.run --server {a.server} --session-dir "
         f"{shlex.quote(str(cfg.session_dir))} --stop")
@@ -282,12 +306,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--hide", default=os.environ.get("MOCKYARD_DEV_HIDE", "uvloop"),
                     help="comma-separated modules the application cannot import "
                          "(MOCKYARD_DEV_HIDE; default uvloop; empty hides nothing)")
-    ap.add_argument("--direct", default=os.environ.get("MOCKYARD_DEV_DIRECT", ""),
-                    help="comma-separated names (exact, or *.suffix) and CIDRs resolved and "
-                         "reached on this machine (MOCKYARD_DEV_DIRECT)")
-    ap.add_argument("--proxy-env", action="store_true",
-                    help="also set HTTP_PROXY/HTTPS_PROXY/NO_PROXY to the agent's proxy port "
-                         "(for programs without the Python preload)")
+    ap.add_argument("--proxy-env", action=argparse.BooleanOptionalAction, default=True,
+                    help="set HTTP_PROXY/HTTPS_PROXY/NO_PROXY to the agent's proxy port, for the "
+                         "programs the command starts (default: set)")
     ap.add_argument("--connect-timeout", type=float, default=DEFAULT_CONNECT_TIMEOUT,
                     help="seconds to wait for the server before giving up")
     mode = ap.add_mutually_exclusive_group()
@@ -315,12 +336,12 @@ def main(argv: list[str] | None = None) -> int:
     if a.detach:
         if command:
             ap.error("--detach takes no command")
-        skip = {"--env-file", "--hide", "--direct", "--connect-timeout", "--session-dir"}
+        skip = {"--env-file", "--hide", "--connect-timeout", "--session-dir"}
         agent_argv: list[str] = []
         it = iter(argv)
         for item in it:
             name = item.split("=", 1)[0]
-            if name in ("--detach", "--proxy-env"):
+            if name in ("--detach", "--proxy-env", "--no-proxy-env"):
                 continue
             if name in skip:
                 if "=" not in item:
@@ -337,7 +358,10 @@ def main(argv: list[str] | None = None) -> int:
         assert watch.agent is not None
         env = bridge_env(watch.agent.socket_path, watch.agent.proxy_port, hide=a.hide,
                          direct=a.direct, proxy_env=a.proxy_env,
+                         upstream=bool(watch.agent.upstreams), block=a.block_unknown_hosts,
                          base_pythonpath=os.environ.get("PYTHONPATH"))
+        for line in mode_lines(a.proxy_env, a.block_unknown_hosts):
+            say(line)
         if a.env_file:
             write_env_file(a.env_file, env)
             say(f"wrote {a.env_file}")

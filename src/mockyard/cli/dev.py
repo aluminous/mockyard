@@ -63,6 +63,13 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
                    help="modules the process cannot import (default uvloop; '' hides nothing)")
     p.add_argument("--direct", default=os.environ.get("MOCKYARD_DEV_DIRECT", ""),
                    help="names (exact, *.suffix) and CIDRs that stay on the laptop")
+    p.add_argument("--no-proxy-env", dest="proxy_env", action="store_false",
+                   help="do not set HTTP_PROXY/HTTPS_PROXY/NO_PROXY, which take the programs the "
+                   "process starts (git, kubectl, curl) to the cluster")
+    p.add_argument("--block-unknown-hosts", action="store_true",
+                   default=os.environ.get("MOCKYARD_DEV_BLOCK") == "1",
+                   help="match the cluster: refuse connections that are neither for the cluster, "
+                   "local nor in --direct, instead of making them from this machine")
     p.add_argument("--service-account-token", action="store_true",
                    help="also write a short-lived token (TokenRequest, 1 h) for the pod's "
                    "service account into the local copy of its service-account folder")
@@ -180,15 +187,21 @@ def _stop(env: Any, args: argparse.Namespace) -> int:
 # ----------------------------------------------------------------------------- a session
 
 
+def proxy_vars(env: dict[str, str]) -> list[str]:
+    return sorted(k for k in env if k.upper() in ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"))
+
+
 def merged_env(shell: dict[str, str], process_env: dict[str, str], argv: Sequence[str]
                ) -> tuple[dict[str, str], list[str]]:
     """The command's environment: this shell's, then the pod's and the bridge's variables
     on top (the pod's values win, as in the pod; docs/dev-bridge.md). Returns it and the
     shell variables whose values were replaced. `VIRTUAL_ENV` of Mockyard's own venv is
     dropped for a `uv` command (`uv run mockyard dev ... -- uv run app` warned that it does
-    not match the project's environment)."""
+    not match the project's environment), and a proxy variable of the shell when the process
+    has it in the other case (programs differ in which one they prefer)."""
     replaced = sorted(k for k, v in process_env.items() if k in shell and shell[k] != v)
-    env = {**shell, **process_env}
+    ours = {k.upper() for k in proxy_vars(process_env)}
+    env = {**{k: v for k, v in shell.items() if k.upper() not in ours}, **process_env}
     if argv and Path(argv[0]).name == "uv" and "VIRTUAL_ENV" not in process_env and \
             env.get("VIRTUAL_ENV") == sys.prefix:
         del env["VIRTUAL_ENV"]
@@ -358,6 +371,7 @@ class Session:
     def _connect(self, plan: dt.TakeoverPlan, ports: dict[int, int], token: str,
                  record: Any) -> None:
         from mockyard.core.portforward import PortForward, PortForwardError
+        from mockyard.devbridge import upstream
         from mockyard.devbridge.agent import AgentConfig
         from mockyard.devbridge.run import AgentThread
 
@@ -374,7 +388,10 @@ class Session:
         crec = record.clusters.get(self.h.key)
         cidrs = [c for c in (crec.pod_subnet, crec.service_subnet) if c] if crec else []
         cfg = AgentConfig(server=("127.0.0.1", local), session_dir=self.dir / "agent",
-                          ports=ports, cidrs=cidrs, token=token)
+                          ports=ports, cidrs=cidrs, token=token,
+                          direct=[d.strip() for d in self.args.direct.split(",") if d.strip()],
+                          block=self.args.block_unknown_hosts,
+                          upstreams=upstream.from_env(os.environ))
         self.agent = AgentThread(cfg, 30.0)
         if not self.agent.start():
             raise MockyardError("the dev bridge agent did not connect to the bridge pod (see "
@@ -384,7 +401,7 @@ class Session:
     def _environment(self, deploy: dict[str, Any], plan: dt.TakeoverPlan,
                      pod: dict[str, Any], ports: dict[int, int]
                      ) -> tuple[dict[str, str], list[str], list[str]]:
-        from mockyard.devbridge.run import bridge_env, write_env_file
+        from mockyard.devbridge.run import bridge_env, mode_lines, write_env_file
 
         spec = dt.pod_spec(deploy)
         container = next(c for c in spec.get("containers") or []
@@ -410,8 +427,15 @@ class Session:
             devenv.write_files(self.dir, m)
         assert self.agent is not None and self.agent.agent is not None
         a = self.agent.agent
+        pods_proxy = proxy_vars(m.env)
+        proxy_env = self.args.proxy_env and not pods_proxy
+        if pods_proxy:
+            lines.append(f"note: the Deployment sets {', '.join(pods_proxy)}: programs the process "
+                         "starts use the pod's proxy settings, not the dev bridge's")
+        lines += mode_lines(proxy_env, self.args.block_unknown_hosts)
         bridge = bridge_env(a.socket_path, a.proxy_port, hide=self.args.hide,
-                            direct=self.args.direct,
+                            direct=self.args.direct, proxy_env=proxy_env,
+                            upstream=bool(a.upstreams), block=self.args.block_unknown_hosts,
                             base_pythonpath=os.environ.get("PYTHONPATH"))
         process_env = {**ca_vars, **m.env, **bridge}
         argv, changed = devenv.rewrite_args(self.command, m.mounts, self.dir)

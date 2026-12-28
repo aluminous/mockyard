@@ -23,8 +23,13 @@ What it changes -- one layer, the standard library ``socket`` module:
 Plus one ``sys.meta_path`` finder: modules in ``MOCKYARD_DEV_HIDE`` (default ``uvloop``) cannot
 be imported, and importing a module known to bypass the socket layer (``aiodns``, ``pycares``,
 ``grpc``, an unhidden ``uvloop``) prints one notice. The finder only observes those modules.
+When ``urllib.request`` is imported, its ``getproxies_environment`` is made to omit the agent's
+own proxy (``MOCKYARD_DEV_PROXY``): the proxy variables are for the programs this process starts,
+its own connections are bridged here.
 
 Without a reachable agent the preload fails open: one line on stderr, then the laptop's network.
+With ``MOCKYARD_DEV_BLOCK=1`` (``--block-unknown-hosts``) nothing falls back to that network: a
+connection outside the cluster is refused, unless it is local or in ``MOCKYARD_DEV_DIRECT``.
 """
 
 import os
@@ -33,6 +38,8 @@ import sys
 _ENV_CONTROL = "MOCKYARD_DEV_CONTROL"
 _ENV_HIDE = "MOCKYARD_DEV_HIDE"
 _ENV_DIRECT = "MOCKYARD_DEV_DIRECT"
+_ENV_PROXY = "MOCKYARD_DEV_PROXY"
+_ENV_BLOCK = "MOCKYARD_DEV_BLOCK"
 _ENV_VERBOSE = "MOCKYARD_DEV_VERBOSE"
 #: Notices already printed in this process tree (children inherit it and stay quiet).
 _ENV_NOTICED = "MOCKYARD_DEV_NOTICED"
@@ -76,13 +83,115 @@ def _split(value):
     return [p.strip() for p in (value or "").split(",") if p.strip()]
 
 
+def _ip(text):
+    """The address in ``text`` (a v4-mapped one as IPv4), or None when it is not one."""
+    import ipaddress
+    try:
+        a = ipaddress.ip_address(text.split("%", 1)[0])
+    except ValueError:
+        return None
+    return a.ipv4_mapped if a.version == 6 and a.ipv4_mapped is not None else a
+
+
+def blocked_message(host):
+    return (f"{host} is not in the cluster: blocked by --block-unknown-hosts; allow it with "
+            f"--direct {host}")
+
+
+class LaptopSide:
+    """What never goes to the cluster: loopback, this machine's names, and the entries of
+    ``--direct`` (names, ``*.suffix`` patterns, CIDRs). The agent uses this class too."""
+
+    def __init__(self, items):
+        import ipaddress
+        import socket
+
+        self.local_names = {"localhost", "localhost.localdomain", "ip6-localhost"}
+        try:
+            self.local_names.add(socket.gethostname().lower())
+        except Exception:
+            pass
+        self.names, self.suffixes, self.nets = set(), [], []
+        for item in items:
+            try:
+                self.nets.append(ipaddress.ip_network(item, strict=False))
+            except ValueError:
+                item = item.lower().rstrip(".")
+                if item.startswith("*."):
+                    self.suffixes.append(item[1:])
+                elif item.startswith("."):
+                    self.suffixes.append(item)
+                else:
+                    self.names.add(item)
+
+    def local(self, host):
+        """Loopback or a name of this machine."""
+        a = _ip(host)
+        if a is not None:
+            return a.is_loopback or a.is_unspecified
+        n = host.lower().rstrip(".")
+        return n in self.local_names or n.endswith(".localhost")
+
+    def direct(self, host):
+        """Listed in ``--direct``."""
+        a = _ip(host)
+        if a is not None:
+            return any(a in n for n in self.nets)
+        n = host.lower().rstrip(".")
+        return n in self.names or any(n.endswith(s) for s in self.suffixes)
+
+    def has(self, host):
+        return self.local(host) or self.direct(host)
+
+
 # --------------------------------------------------------------------------- import switch
 
 
-class _ImportSwitch:
-    """The one generic switch: hide modules, observe bypassing ones. Patches nothing."""
+def _omit_agent_proxy(module, url):
+    """Make ``urllib.request`` (which requests, httpx and aiohttp ask too) not report the
+    agent's proxy; ``os.environ`` keeps it for child processes."""
+    orig = module.getproxies_environment
 
-    def __init__(self, hidden, watched):
+    def getproxies_environment():
+        proxies = orig()
+        for scheme in ("http", "https"):
+            if proxies.get(scheme) == url:
+                # a proxy the application set itself in the other spelling still counts
+                other = os.environ.get(scheme.upper() + "_PROXY")
+                if other and other != url:
+                    proxies[scheme] = other
+                else:
+                    del proxies[scheme]
+        return proxies
+
+    getproxies_environment.__doc__ = orig.__doc__
+    module.getproxies_environment = getproxies_environment
+    if module.getproxies is orig:  # the same function except on macOS and Windows
+        module.getproxies = getproxies_environment
+
+
+def _after_load(spec, then):
+    """Call ``then(module)`` once the module of ``spec`` has run."""
+    loader = getattr(spec, "loader", None)
+    load = getattr(loader, "exec_module", None)
+    if load is None or isinstance(loader, type):
+        return spec
+
+    def exec_module(module):
+        load(module)
+        if module.__name__ == spec.name:
+            then(module)
+
+    loader.exec_module = exec_module
+    return spec
+
+
+class _ImportSwitch:
+    """The one generic switch: hide modules, observe bypassing ones, and patch
+    ``urllib.request``'s view of the proxy variables when it is imported."""
+
+    def __init__(self, hidden, watched, proxy=None):
+        self.proxy = proxy
         self.hide_value = ",".join(hidden)
         self.hidden = frozenset(hidden)
         self.watched = dict(watched)
@@ -98,6 +207,9 @@ class _ImportSwitch:
                          "to allow it (its connections then bypass the dev bridge)")
             raise ModuleNotFoundError(f"No module named {name!r} (hidden by mockyard dev, "
                                       "MOCKYARD_DEV_HIDE)", name=name)
+        if name == "urllib.request" and self.proxy:
+            return _after_load(self._find_elsewhere(name, path, target),
+                               lambda module: _omit_agent_proxy(module, self.proxy))
         if name in self.watched and name not in self.seen:
             self.seen.add(name)
             spec = self._find_elsewhere(name, path, target)
@@ -135,7 +247,10 @@ def install_import_switch(environ=None):
         watched["grpc"] = ("the gRPC C core resolves and connects in C, bypassing the dev bridge; "
                            "set grpc_proxy=http://127.0.0.1:<agent proxy port> (mockyard dev "
                            "sets it) to route its channels through the bridge")
-    switch = _ImportSwitch(hide, watched)
+    own = environ.get(_ENV_PROXY)
+    if own and "urllib.request" in sys.modules:
+        _omit_agent_proxy(sys.modules["urllib.request"], own)
+    switch = _ImportSwitch(hide, watched, own)
     sys.meta_path.insert(0, switch)
     return switch
 
@@ -160,15 +275,9 @@ class _Bridge:
         self.fwd = {}  # (proto, ip, port) -> local port
         self.rev = {}  # (proto, local port) -> (ip, port)
         self.reported = set()
-        self.direct_names = set()
-        self.direct_suffixes = []
-        self.direct_nets = []
-        self._direct = _split(os.environ.get(_ENV_DIRECT))
-        self.local_names = {"localhost", "localhost.localdomain", "ip6-localhost"}
-        try:
-            self.local_names.add(socket.gethostname().lower())
-        except Exception:
-            pass
+        self.block = os.environ.get(_ENV_BLOCK) == "1"
+        self.learned = {}  # block mode: address the laptop resolved -> (name, allowed)
+        self._laptop = None
         self.orig = {n: getattr(socket, n) for n in ("getaddrinfo", "gethostbyname",
                                                     "gethostbyname_ex")}
         self.orig_m = {n: getattr(socket.socket, n) for n in (
@@ -184,6 +293,12 @@ class _Bridge:
     def note(self, msg):
         if self.verbose:
             _say(f"pid {os.getpid()}: {msg}")
+
+    @property
+    def laptop(self):
+        if self._laptop is None:  # at the first network call, not at import
+            self._laptop = LaptopSide(_split(os.environ.get(_ENV_DIRECT)))
+        return self._laptop
 
     # -------------------------------------------------------------- agent
 
@@ -209,11 +324,12 @@ class _Bridge:
             res = json.loads(data.decode() or "{}")
         except (OSError, ValueError) as e:
             self.down_until = time.monotonic() + AGENT_RETRY
-            _notice_once("agent", "the dev bridge agent is not reachable at {} ({}): this "
-                                  "process uses the laptop's network directly until it is back; "
-                                  "start it with `python -m mockyard.devbridge.run` (or keep "
-                                  "its terminal open)".format(self.control, getattr(e, "strerror",
-                                                                                None) or e))
+            until = ("connections are refused (--block-unknown-hosts)" if self.block else
+                     "this process uses the laptop's network directly")
+            _notice_once("agent", "the dev bridge agent is not reachable at {} ({}): {} until it "
+                                  "is back; start it with `python -m mockyard.devbridge.run` (or "
+                                  "keep its terminal open)".format(
+                                      self.control, getattr(e, "strerror", None) or e, until))
             return None
         finally:
             s.close()
@@ -233,17 +349,6 @@ class _Bridge:
                "laptop_dns": set(res.get("laptop_dns", [])),
                "synthetic": ipaddress.ip_network(res.get("synthetic_net", SYNTHETIC_NET)),
                "final": True}
-        for item in self._direct:
-            try:
-                self.direct_nets.append(ipaddress.ip_network(item, strict=False))
-            except ValueError:
-                item = item.lower().rstrip(".")
-                if item.startswith("*."):
-                    self.direct_suffixes.append(item[1:])
-                elif item.startswith("."):
-                    self.direct_suffixes.append(item)
-                else:
-                    self.direct_names.add(item)
         self.config = cfg
         self.note("active: control {}, cidrs {}, laptop DNS {}".format(
             self.control, [str(c) for c in cfg["cidrs"]], sorted(cfg["laptop_dns"])))
@@ -252,19 +357,20 @@ class _Bridge:
     # -------------------------------------------------------------- names
 
     def is_ip(self, host):
-        import ipaddress
-        try:
-            ipaddress.ip_address(host.split("%", 1)[0])
-            return True
-        except ValueError:
-            return False
+        return _ip(host) is not None
 
     def stays_local(self, name):
-        n = name.lower().rstrip(".")
-        if n in self.local_names or n.endswith(".localhost"):
-            return True
-        self.get_config()
-        return n in self.direct_names or any(n.endswith(s) for s in self.direct_suffixes)
+        return self.laptop.has(name)
+
+    def learn(self, name, addresses):
+        """Block mode: remember which name the laptop resolved to these addresses, and whether
+        it may be connected to (a connection only shows the address)."""
+        if self.block:
+            allowed = self.stays_local(name)
+            for text in addresses:
+                key = str(_ip(text))
+                if allowed or key not in self.learned:
+                    self.learned[key] = (name, allowed)
 
     def remote_address(self, name):
         """The synthetic address for a name the server resolves, else None."""
@@ -288,11 +394,13 @@ class _Bridge:
         socket = self.socket
         orig = self.orig["getaddrinfo"]
         h = host.decode("idna") if isinstance(host, bytes) else host
-        if (not h or flags & socket.AI_NUMERICHOST or self.is_ip(h) or self.stays_local(h)):
+        if not h or flags & socket.AI_NUMERICHOST or self.is_ip(h):
             return orig(host, port, family, type, proto, flags)
-        addr = self.remote_address(h)
+        addr = None if self.stays_local(h) else self.remote_address(h)
         if addr is None:
-            return orig(host, port, family, type, proto, flags)
+            infos = orig(host, port, family, type, proto, flags)
+            self.learn(h, [i[4][0] for i in infos])
+            return infos
         if family not in (0, socket.AF_UNSPEC, socket.AF_INET, socket.AF_INET6):
             raise socket.gaierror(socket.EAI_FAMILY, "ai_family not supported")
         if isinstance(port, bytes):
@@ -330,14 +438,18 @@ class _Bridge:
             addr = self.remote_address(host)
             if addr:
                 return addr
-        return self.orig["gethostbyname"](host)
+        addr = self.orig["gethostbyname"](host)
+        self.learn(host, [addr])
+        return addr
 
     def gethostbyname_ex(self, host):
         if not self.is_ip(host) and not self.stays_local(host):
             addr = self.remote_address(host)
             if addr:
                 return host, [], [addr]
-        return self.orig["gethostbyname_ex"](host)
+        found = self.orig["gethostbyname_ex"](host)
+        self.learn(host, found[2])
+        return found
 
     # -------------------------------------------------------------- routing
 
@@ -352,18 +464,13 @@ class _Bridge:
 
     def bridged(self, ip, port):
         """True when ``ip:port`` belongs to the cluster side."""
-        import ipaddress
-
-        try:
-            a = ipaddress.ip_address(ip.split("%", 1)[0])
-        except ValueError:
+        a = _ip(ip)
+        if a is None:
             return False
-        if a.version == 6 and a.ipv4_mapped is not None:
-            a = a.ipv4_mapped
         cfg = self.get_config()
         if a in cfg["synthetic"]:
             return True
-        if any(a in n for n in self.direct_nets):
+        if self.laptop.direct(ip):
             return False
         if port == 53 and str(a) in cfg["laptop_dns"]:
             return True
@@ -397,13 +504,24 @@ class _Bridge:
 
     def _synthetic(self, ip):
         import ipaddress
-        try:
-            a = ipaddress.ip_address(ip.split("%", 1)[0])
-        except ValueError:
-            return False
-        if a.version == 6 and a.ipv4_mapped is not None:
-            a = a.ipv4_mapped
-        return a in ipaddress.ip_network(SYNTHETIC_NET)
+        a = _ip(ip)
+        return a is not None and a in ipaddress.ip_network(SYNTHETIC_NET)
+
+    def check_block(self, ip, port):
+        """Block mode: refuse a connection that would leave through the laptop's network."""
+        if not self.block or self.laptop.has(ip):
+            return
+        name, allowed = self.learned.get(str(_ip(ip)), (ip, False))
+        if allowed:
+            return
+        import errno
+        if self.config is None:
+            msg = (f"mockyard dev agent not reachable for {name}:{port}, and "
+                   "--block-unknown-hosts allows no other way")
+        else:
+            msg = blocked_message(name)
+            _notice_once(f"block:{ip}", msg)
+        raise ConnectionRefusedError(errno.ECONNREFUSED, msg)
 
     def rewrite(self, sock, address):
         socket = self.socket
@@ -427,10 +545,9 @@ class _Bridge:
                 return address
             address = infos[0][4]
             host = address[0]
-        if not self.bridged(host, port):
-            return address
-        lp = self.local_port(proto, host, port)
+        lp = self.local_port(proto, host, port) if self.bridged(host, port) else None
         if not lp:
+            self.check_block(host, port)
             return address
         if sock.family == socket.AF_INET:
             return ("127.0.0.1", lp)
@@ -475,7 +592,11 @@ class _Bridge:
             return orig_m["connect"](self, bridge.rewrite(self, address))
 
         def connect_ex(self, address):
-            return orig_m["connect_ex"](self, bridge.rewrite(self, address))
+            try:
+                address = bridge.rewrite(self, address)
+            except ConnectionRefusedError as e:
+                return e.errno
+            return orig_m["connect_ex"](self, address)
 
         def sendto(self, data, *args):
             if len(args) == 1:
@@ -531,6 +652,12 @@ class _Bridge:
             fn.__doc__ = orig.__doc__
             setattr(socket, fn.__name__, fn)
 
+    def uninstall(self):
+        for name, fn in self.orig.items():
+            setattr(self.socket, name, fn)
+        for name, fn in self.orig_m.items():
+            setattr(self.socket.socket, name, fn)
+
 
 _STATE = {}
 
@@ -547,3 +674,10 @@ def activate(environ=None):
     bridge.install()
     _STATE["bridge"] = bridge
     return True
+
+
+def deactivate():
+    """Undo the socket layer (the agent's own process: it would ask itself, and wait)."""
+    bridge = _STATE.pop("bridge", None)
+    if bridge is not None:
+        bridge.uninstall()

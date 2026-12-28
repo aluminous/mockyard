@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -11,6 +12,7 @@ from test_dev_takeover import SERVICES, deployment, rec
 
 from mockyard.cli import app, dev
 from mockyard.cluster import devbridge_env as de
+from mockyard.cluster import devenv
 from mockyard.cluster import devtakeover as dt
 from mockyard.cluster.status import Check, ClusterStatus, EnvironmentStatus, status_hint
 from mockyard.core.errors import MockyardError
@@ -37,6 +39,95 @@ def test_pod_variables_win_over_the_shell_and_are_named() -> None:
     assert "VIRTUAL_ENV" not in env
     env, _ = dev.merged_env({"VIRTUAL_ENV": "/elsewhere"}, {}, ["uv", "run", "x"])
     assert env["VIRTUAL_ENV"] == "/elsewhere"
+
+
+def test_a_proxy_variable_replaces_the_shells_in_either_case() -> None:
+    env, _ = dev.merged_env({"http_proxy": "http://corp", "HTTPS_PROXY": "http://corp"},
+                            {"HTTP_PROXY": "http://pod"}, ["x"])
+    assert env == {"HTTP_PROXY": "http://pod", "HTTPS_PROXY": "http://corp"}
+
+
+def session(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *argv: str,
+            pod_env: dict[str, str] | None = None) -> Any:
+    """A Session far enough along to build the process environment (no cluster)."""
+    for name in ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+        monkeypatch.delenv(name.lower(), raising=False)
+    s = object.__new__(dev.Session)
+    s.args, s.ns, s.name, s.dir = parse("dev", "release-api", *argv), "app", "release-api", tmp_path
+    s.command = s.args.dev_command
+    s.forward = None
+    monkeypatch.setattr(s, "_ca_env", lambda: ({}, ""), raising=False)
+    monkeypatch.setattr(s, "_sources", lambda _spec: devenv.Sources(), raising=False)
+    s.deploy = deployment()
+    s.deploy["spec"]["template"]["spec"]["containers"][1]["env"] = [
+        {"name": k, "value": v} for k, v in (pod_env or {}).items()]
+    return s
+
+
+def process_env(s: Any, upstreams: Any = ()) -> tuple[dict[str, str], str]:
+    s.agent = SimpleNamespace(agent=SimpleNamespace(socket_path="/a.sock", proxy_port=4321,
+                                                    upstreams=upstreams))
+    plan = dt.plan_takeover(s.deploy, SERVICES, container="standin")
+    env, _argv, lines = s._environment(s.deploy, plan, {}, {})
+    return env, "\n".join(lines)
+
+
+def test_child_programs_get_the_agents_proxy(monkeypatch: pytest.MonkeyPatch,
+                                             tmp_path: Path) -> None:
+    proxy = "http://127.0.0.1:4321"
+    env_file = tmp_path / "x.env"
+    s = session(monkeypatch, tmp_path, "--env-file", str(env_file), "--", "x")
+    env, lines = process_env(s)
+    for k in ("HTTP_PROXY", "https_proxy", "MOCKYARD_DEV_PROXY"):
+        assert env[k] == proxy and f"{k}={proxy}" in env_file.read_text()
+    assert env["NO_PROXY"] == env["no_proxy"] == "localhost,127.0.0.1,::1"
+    assert "MOCKYARD_DEV_BLOCK" not in env
+    assert "programs the process starts (git, kubectl, curl) reach the cluster" in lines
+    env, _ = process_env(s, upstreams=["corp"])  # Python has to chain through the agent's too
+    assert env["HTTP_PROXY"] == proxy and "MOCKYARD_DEV_PROXY" not in env
+    env, lines = process_env(session(monkeypatch, tmp_path, "--no-proxy-env", "--", "x"))
+    assert "HTTP_PROXY" not in env and "programs the process starts" not in lines
+    env, lines = process_env(session(monkeypatch, tmp_path, "--block-unknown-hosts", "--", "x"))
+    assert env["MOCKYARD_DEV_BLOCK"] == "1" and "--block-unknown-hosts" in lines
+
+
+def test_the_pods_proxy_settings_win(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    s = session(monkeypatch, tmp_path, "--", "x", pod_env={"https_proxy": "http://pod:1"})
+    env, lines = process_env(s)
+    assert env["https_proxy"] == "http://pod:1"
+    assert not {"HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "NO_PROXY", "no_proxy",
+                "MOCKYARD_DEV_PROXY"} & set(env)
+    assert "note: the Deployment sets https_proxy: programs the process starts use" in lines
+
+
+def test_agent_configuration(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from mockyard.core import portforward
+    from mockyard.devbridge import run
+
+    class Started:
+        def __init__(self, *args: Any, **_: Any) -> None:
+            self.cfg, self.local = args[0], {7070: 1234}
+
+        def start(self) -> bool:
+            return True
+
+    monkeypatch.setattr(portforward, "PortForward", Started)
+    monkeypatch.setattr(run, "AgentThread", Started)
+    record = SimpleNamespace(clusters={})
+
+    def cfg(*argv: str) -> Any:
+        s = session(monkeypatch, tmp_path, *argv)
+        monkeypatch.setenv("HTTPS_PROXY", "http://corp:3128")
+        s.h = SimpleNamespace(key="hub", kubeconfig=tmp_path / "k")
+        s._connect(SimpleNamespace(bridge="b", agent_port=7070), {}, "t", record)
+        return s.agent.cfg
+
+    c = cfg("--direct", "a.example, *.b", "--block-unknown-hosts")
+    assert c.direct == ["a.example", "*.b"] and c.block and c.upstreams.https.name == "corp:3128"
+    assert not cfg().block
+    monkeypatch.setenv("MOCKYARD_DEV_BLOCK", "1")
+    assert cfg().block
 
 
 def test_port_maps() -> None:

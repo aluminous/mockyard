@@ -35,6 +35,10 @@ namespace, and the command that starts your application here (the same one as in
    arguments that name a mounted path point at the local copy; the table it prints lists the
    rest. It calls `https://` names as in the pod: a `trust:` line names the CA variables
    (this machine's trust plus the environment CA; `mockyard docs tls#under-mockyard-dev`).
+   Programs the application starts (`git`, `kubectl`, `curl`) reach the cluster through
+   `HTTP_PROXY`/`HTTPS_PROXY`; `ssh` does not (use `https://` remotes). To refuse everything
+   that would leave through this machine's network instead of the cluster, add
+   `--block-unknown-hosts` (`mockyard docs dev-bridge#blocking-the-laptops-network`).
    If the application listens on another port than its pod, map it:
    `--port 8080:8081` (Service port 8080 to local port 8081).
 
@@ -73,6 +77,7 @@ namespace, and the command that starts your application here (the same one as in
 | `status`: `... is taken over by mockyard dev, pid N ... is no longer running: stale: run ...` | run the command it names; `mockyard up` and `mockyard wire` also restore it |
 | `127.0.0.1:8080 is already in use on this machine (pid N, ...)` | stop that program, or `--port 8080:<free port>` and start your application there |
 | `[mockyard-dev] aiodns is imported: it resolves names with c-ares ...` | run with `--hide uvloop,aiodns` (the line names the setting) |
+| `<host> is not in the cluster: blocked by --block-unknown-hosts` | the cluster does not know that host; allow it with `--direct <host>` |
 | `inbound call refused: nothing listens on 127.0.0.1:8080` | your application is not listening (yet), or on another port: `--port` |
 | `CERTIFICATE_VERIFY_FAILED` / `unable to get local issuer certificate` from the process | a client that reads none of the `trust:` variables (Java: none; Go on macOS: the keychain); give it `<share>/ca/ca.pem` its own way (`mockyard docs tls#clients`) |
 | `the port-forward to the bridge pod dropped and was restarted` | nothing; the agent reconnects by itself (calls during the gap wait up to 15 s) |

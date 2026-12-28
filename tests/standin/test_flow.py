@@ -77,6 +77,10 @@ def test_merged_pr_rolls_out_and_comments(stack: Stack) -> None:
         assert c["status"] == "healthy" and c["phase"] == "Healthy"
         assert c["stable_hash"] == c["canary_hash"] == "bbb222" and c["current_step"] == 2
         assert c["notified_completed"] and c["steps_completed"] == ["1"]
+    # The comment is made after the state changes.
+    s.wait(lambda: "ghes.comment" in [e["kind"] for e in s.release(rid)["timeline"]],
+           "ghes.comment on the timeline")
+    done = s.release(rid)
     kinds = [e["kind"] for e in done["timeline"]]
     for kind in ("github.webhook", "ghes.read", "gate.saved", "gate.triggered",
                  "spinnaker.webhook_stage", "spinnaker.echo", "rollouts.notification",

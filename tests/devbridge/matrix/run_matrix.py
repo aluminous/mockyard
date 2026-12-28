@@ -48,6 +48,8 @@ from devbridge.conftest import (  # noqa: E402
     wait_for,
 )
 
+from mockyard.devbridge.run import bridge_env  # noqa: E402
+
 OUT = ROOT / ".tools" / "devbridge-matrix"
 VENV = OUT / "venv"
 VPY = VENV / "bin" / "python"
@@ -65,8 +67,9 @@ ASYNC = ["asyncio_open_connection", "loop_getaddrinfo", "httpx_async", "aiohttp_
 # (label, environment kind, extra variables, cases or None for all, loops)
 CONFIGS: list[tuple[str, str, dict[str, str], list[str] | None, list[str]]] = [
     ("no bridge", "none", {}, None, ["asyncio"]),
-    ("product default (preload, hide uvloop, grpc_proxy)", "bridge", {}, None, ["asyncio"]),
-    ("preload without grpc_proxy", "bridge", {"grpc_proxy": None}, ["grpcio"], ["asyncio"]),
+    ("product default (preload, hide uvloop, proxy variables)", "bridge", {}, None, ["asyncio"]),
+    ("preload without grpc_proxy", "bridge",  # gRPC also reads the lowercase ones
+     {"grpc_proxy": None, "http_proxy": None, "https_proxy": None}, ["grpcio"], ["asyncio"]),
     ("explicit uvloop loop, uvloop hidden (default)", "bridge", {}, ASYNC, ["uvloop"]),
     ("explicit uvloop loop, MOCKYARD_DEV_HIDE=", "bridge", {"MOCKYARD_DEV_HIDE": ""}, ASYNC,
      ["uvloop"]),
@@ -156,9 +159,7 @@ def run_case(lab: Lab, base: dict[str, str], label: str, kind: str, extra: dict[
              case: str, loop: str) -> dict[str, Any]:
     env = dict(base)
     if kind == "bridge":
-        env.update({k: v for k, v in lab.env().items()
-                    if k in ("PYTHONPATH", "MOCKYARD_DEV_CONTROL", "MOCKYARD_DEV_HIDE",
-                             "grpc_proxy")})
+        env.update(bridge_env(lab.control, lab.proxy_port()))
     proxy_port = lab.proxy_port()
     for k, v in extra.items():
         if v is None:

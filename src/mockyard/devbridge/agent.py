@@ -8,7 +8,8 @@
   resolution through the server, synthetic addresses for cluster names, one local forwarder
   port per remote destination (TCP and UDP), listen reports;
 * exposes a proxy port for programs without the preload: SOCKS5 (CONNECT and UDP ASSOCIATE,
-  by name) and HTTP (CONNECT and absolute-URI requests);
+  by name) and HTTP (CONNECT and absolute-URI requests); what does not belong to the cluster is
+  dialled from the laptop, through the shell's own HTTP(S)_PROXY when it has one;
 * dials the application's local port for every inbound stream the server announces.
 
 Synthetic addresses, forwarder ports and the proxy port are kept in ``agent-state.json`` in the
@@ -40,7 +41,8 @@ from pathlib import Path
 from typing import Any
 
 from mockyard import __version__
-from mockyard.devbridge import wire
+from mockyard.devbridge import upstream, wire
+from mockyard.devbridge.preload import LaptopSide, blocked_message
 from mockyard.devbridge.wire import WireError
 
 #: Synthetic addresses handed to the application for names the server resolves
@@ -57,6 +59,8 @@ DEFAULT_LOCAL_GRACE = 2.0
 STREAM_TIMEOUT = 20.0
 #: How long a resolve from the preload waits for a (re)connecting server.
 RESOLVE_WAIT = 5.0
+#: What the HTTP proxy answers for a failed connection (anything else: 502).
+HTTP_STATUS = {"blocked": "403 Forbidden", "timeout": "504 Gateway Timeout"}
 
 
 class AgentError(Exception):
@@ -105,6 +109,9 @@ class AgentConfig:
     udp_idle: float = DEFAULT_UDP_IDLE
     local_grace: float = DEFAULT_LOCAL_GRACE
     expose_observed: bool = False
+    direct: list[str] = field(default_factory=list)  # names, *.suffixes, CIDRs of the laptop
+    block: bool = False  # refuse proxy requests that would be dialled from the laptop
+    upstreams: upstream.Upstreams = field(default_factory=upstream.Upstreams)
 
 
 class SessionLock:
@@ -200,6 +207,8 @@ class Agent:
         self.tasks = wire.TaskSet()
         self.cidrs = [ipaddress.ip_network(c, strict=False) for c in cfg.cidrs]
         self.laptop_dns: list[str] = []
+        self.laptop = LaptopSide(cfg.direct)
+        self.upstreams = cfg.upstreams
         self.connected = asyncio.Event()
         self.ever_connected = False
         self.fatal: str | None = None
@@ -235,6 +244,9 @@ class Agent:
             raise
 
     async def _start_locked(self) -> None:
+        preload = sys.modules.get("_mockyard_devbridge_preload")
+        if preload and os.environ.get("MOCKYARD_DEV_CONTROL") == str(self.socket_path):
+            preload.deactivate()  # started from a shell that sourced this session's env file
         self.state = State(self.session_dir / STATE_FILE)
         if self.state.port_map:
             for svc, local in self.state.port_map.items():
@@ -262,6 +274,13 @@ class Agent:
         self.servers.append(psrv)
         self.proxy_port = psrv.sockets[0].getsockname()[1]
         self.state.proxy_port = self.proxy_port
+        self.upstreams.drop_own(self.proxy_port)
+        if self.upstreams.note:
+            say(self.upstreams.note)
+        if self.upstreams:
+            names = {u.name for u in (self.upstreams.http, self.upstreams.https) if u}
+            say(f"what the agent's proxy dials from this machine goes through this shell's proxy "
+                f"({', '.join(sorted(names))})")
         # forwarders from the last run, on the same ports
         for (proto, host, port), local in list(self.state.forwarders.items()):
             got = await self._bind_forwarder(proto, host, port, local)
@@ -512,6 +531,8 @@ class Agent:
                 if syn == text:
                     return name, port
             return None
+        if self.laptop.direct(text):
+            return None
         if port == 53 and text in self.laptop_dns:
             return "@dns", 53
         if addr.is_loopback or addr.is_unspecified:
@@ -657,6 +678,7 @@ class Agent:
                 "proxy_port": self.proxy_port, "control_socket": str(self.socket_path),
                 "ports": {str(k): v for k, v in self.ports.items()}, "listens": self.listens,
                 "forwarders": len(self.tcp_fwd) + len(self.udp_fwd),
+                "upstream": bool(self.upstreams),
                 "udp_associations_open": sum(len(f.assocs) for f in self.udp_fwd.values()),
                 "stats": self.stats}
 
@@ -678,10 +700,61 @@ class Agent:
                 UnicodeDecodeError):
             wire.close(w)
 
-    def _proxy_target(self, host: str, port: int) -> tuple[str, int]:
-        if wire.is_ip(host):
-            return self.target_for(host, port) or (host, port)
-        return host, port
+    async def _bridge_stream(self, op: str, host: str, port: int
+                             ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter] | None:
+        """The server's stream for a proxied destination, or None when it is the laptop's: the
+        rules of the preload. In block mode the latter must be local or in ``--direct``."""
+        by_ip = wire.is_ip(host)
+        if by_ip:
+            target = self.target_for(host, port)
+            if target is None and ipaddress.ip_address(host.split("%", 1)[0]) in SYNTHETIC_NET:
+                raise WireError("unreachable", f"{host} stands for no name of this session")
+        else:
+            target = None if self.laptop.has(host) else (host, port)
+        if target is not None:
+            try:
+                r, w, _ = await self.open_stream(op, host=target[0], port=target[1])
+                return r, w
+            except WireError as e:
+                if by_ip or e.code != "nxdomain":
+                    raise
+        if self.cfg.block and not self.laptop.has(host):
+            self._quietly(f"block{host}", blocked_message(host))
+            raise WireError("blocked", blocked_message(host))
+        return None
+
+    async def _dial(self, host: str, port: int, *, plain: bool = False
+                    ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter,
+                               upstream.Upstream | None]:
+        """Connect to a proxied destination. The third item is set for a ``plain`` http://
+        request that goes to an upstream proxy: it is sent there with its absolute URI."""
+        found = await self._bridge_stream("tcp", host, port)
+        if found is not None:
+            return *found, None
+        up = None if self.laptop.local(host) else self.upstreams.pick(host, port, plain=plain)
+        dest = wire.fmt_hostport(host, port)
+        what = f"{dest} from this machine" + (f" through the proxy {up.name}" if up else "")
+        w: asyncio.StreamWriter | None = None
+        try:
+            async with asyncio.timeout(STREAM_TIMEOUT):
+                r, w = await asyncio.open_connection(*((up.host, up.port) if up else (host, port)),
+                                                     limit=wire.MAX_LINE)
+                if up is not None and not plain:
+                    await up.connect(r, w, host, port)
+        except BaseException as e:
+            if w is not None:
+                wire.reset(w)
+            if isinstance(e, socket.gaierror) and up is None:
+                raise WireError("nxdomain", f"{host}: known neither in the cluster nor on this "
+                                            f"machine ({e.strerror or e})") from None
+            if isinstance(e, TimeoutError):
+                raise WireError("timeout", f"{what}: timed out") from None
+            if isinstance(e, (OSError, EOFError, asyncio.LimitOverrunError)):
+                code = "refused" if isinstance(e, ConnectionRefusedError) else "unreachable"
+                raise WireError(code, f"{what}: {getattr(e, 'strerror', None) or e}") from None
+            raise
+        wire.tune(w)
+        return r, w, up if plain else None
 
     async def _socks(self, r: asyncio.StreamReader, w: asyncio.StreamWriter) -> None:
         n = (await r.readexactly(1))[0]
@@ -708,11 +781,11 @@ class Agent:
             await w.drain()
             wire.close(w)
             return
-        host, port = self._proxy_target(host, port)
         try:
-            br, bw, _ = await self.open_stream("tcp", host=host, port=port)
+            br, bw, _ = await self._dial(host, port)
         except WireError as e:
-            code = {"nxdomain": 4, "refused": 5, "timeout": 6, "unreachable": 3}.get(e.code, 1)
+            code = {"blocked": 2, "nxdomain": 4, "refused": 5, "timeout": 6,
+                    "unreachable": 3}.get(e.code, 1)
             w.write(bytes([5, code, 0, 1]) + b"\0" * 6)
             await w.drain()
             wire.close(w)
@@ -727,7 +800,7 @@ class Agent:
         agent = self
         queues: dict[tuple[str, int], asyncio.Queue[bytes]] = {}
         client: dict[str, Any] = {"addr": None}
-        streams: list[asyncio.StreamWriter] = []
+        assocs: list[asyncio.Task[Any]] = []
 
         class Relay(asyncio.DatagramProtocol):
             transport: asyncio.DatagramTransport
@@ -747,26 +820,40 @@ class Agent:
                 q = queues.get(key)
                 if q is None:
                     q = queues[key] = asyncio.Queue()
-                    agent.tasks.spawn(assoc(key, data[3:hdr_len]))
+                    assocs.append(agent.tasks.spawn(assoc(key, data[3:hdr_len])))
                 q.put_nowait(data[hdr_len:])
 
         async def assoc(key: tuple[str, int], addr_hdr: bytes) -> None:
-            host, port = self._proxy_target(*key)
+            def reply(d: bytes) -> None:
+                if client["addr"] is not None:
+                    relay.transport.sendto(b"\0\0\0" + addr_hdr + d, client["addr"])
+
+            class FromLaptop(asyncio.DatagramProtocol):
+                def datagram_received(self, data: bytes, src: Any) -> None:
+                    reply(data)
+
             try:
-                sr, sw, _ = await self.open_stream("udp", host=host, port=port)
-            except WireError as e:
-                self._quietly(f"udp{key}", f"UDP to {wire.fmt_hostport(*key)} failed: "
-                                           f"{e.message}")
+                found = await self._bridge_stream("udp", *key)
+                if found is None:
+                    direct, _ = await loop.create_datagram_endpoint(FromLaptop, remote_addr=key)
+            except (WireError, OSError) as e:
+                if not (isinstance(e, WireError) and e.code == "blocked"):  # already said
+                    self._quietly(f"udp{key}", f"UDP to {wire.fmt_hostport(*key)} failed: "
+                                               f"{getattr(e, 'message', e)}")
                 return
-            streams.append(sw)
             self.stats["udp_associations"] += 1
+            if found is None:
+                try:
+                    while True:
+                        direct.sendto(await queues[key].get())
+                finally:
+                    direct.close()
+            sr, sw = found
 
             async def down() -> None:
                 with contextlib.suppress(asyncio.IncompleteReadError, OSError):
                     while True:
-                        d = await wire.read_frame(sr)
-                        if client["addr"] is not None:
-                            relay.transport.sendto(b"\0\0\0" + addr_hdr + d, client["addr"])
+                        reply(await wire.read_frame(sr))
 
             dt = self.tasks.spawn(down())
             try:
@@ -787,8 +874,8 @@ class Agent:
             await r.read()  # the association lives as long as the TCP connection
         finally:
             tr.close()
-            for sw in streams:
-                wire.close(sw)
+            for t in assocs:
+                t.cancel()
             wire.close(w)
 
     async def _http(self, first: bytes, r: asyncio.StreamReader,
@@ -806,12 +893,10 @@ class Agent:
             except ValueError as e:
                 await _http_error(w, "400 Bad Request", str(e))
                 return
-            host, port = self._proxy_target(host, port)
             try:
-                br, bw, _ = await self.open_stream("tcp", host=host, port=port)
+                br, bw, _ = await self._dial(host, port)
             except WireError as e:
-                status = "504 Gateway Timeout" if e.code == "timeout" else "502 Bad Gateway"
-                await _http_error(w, status, e.message)
+                await _http_error(w, HTTP_STATUS.get(e.code, "502 Bad Gateway"), e.message)
                 return
             w.write(b"HTTP/1.1 200 Connection established\r\n\r\n")
             await w.drain()
@@ -826,8 +911,14 @@ class Agent:
         if not u.hostname:
             await _http_error(w, "400 Bad Request", "no host in the request URI")
             return
-        host, port = self._proxy_target(u.hostname, u.port or 80)
+        try:
+            br, bw, up = await self._dial(u.hostname, u.port or 80, plain=True)
+        except WireError as e:
+            await _http_error(w, HTTP_STATUS.get(e.code, "502 Bad Gateway"), e.message)
+            return
         path = (u.path or "/") + (f"?{u.query}" if u.query else "")
+        if up is not None:
+            path = f"http://{u.netloc.rpartition('@')[2]}{path}"
         out = [f"{method} {path} {version}"]
         for h in lines[1:]:
             name = h.split(":", 1)[0].strip().lower()
@@ -838,13 +929,8 @@ class Agent:
         # One request per proxied connection: the request body is relayed as bytes without
         # parsing, so the connection cannot be reused for a second request.
         out.append("Connection: close")
-        try:
-            br, bw, _ = await self.open_stream("tcp", host=host, port=port)
-        except WireError as e:
-            status = "504 Gateway Timeout" if e.code == "timeout" else "502 Bad Gateway"
-            await _http_error(w, status, e.message)
-            return
-        bw.write(("\r\n".join(out) + "\r\n\r\n").encode("latin-1"))
+        auth = up.auth if up is not None else ""
+        bw.write(("\r\n".join(out) + f"\r\n{auth}\r\n").encode("latin-1"))
         self.stats["tcp_streams"] += 1
         await wire.splice(r, w, br, bw)
 
@@ -1028,6 +1114,14 @@ def add_agent_arguments(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--cidr", action="append", default=[],
                     help="cluster address range whose addresses are reached through the bridge "
                          "(repeatable; e.g. the Service and Pod CIDRs)")
+    ap.add_argument("--direct", default=os.environ.get("MOCKYARD_DEV_DIRECT", ""),
+                    help="comma-separated names (exact, or *.suffix) and CIDRs resolved and "
+                         "reached on this machine (MOCKYARD_DEV_DIRECT)")
+    ap.add_argument("--block-unknown-hosts", action="store_true",
+                    default=os.environ.get("MOCKYARD_DEV_BLOCK") == "1",
+                    help="refuse connections that are neither for the cluster, local nor in "
+                         "--direct, instead of making them from this machine "
+                         "(MOCKYARD_DEV_BLOCK=1)")
     ap.add_argument("--laptop-dns", action="append", default=None, metavar="IP",
                     help="this machine's DNS servers (default: /etc/resolv.conf); queries to "
                          "them are answered by the server's resolver")
@@ -1048,7 +1142,9 @@ def config_from_args(a: argparse.Namespace) -> AgentConfig:
         server=server, session_dir=(a.session_dir or default_session_dir(a.server)).absolute(),
         ports=parse_port_maps(a.port), cidrs=a.cidr, laptop_dns=a.laptop_dns, token=a.token,
         proxy_port=a.proxy_port, udp_idle=a.udp_idle, local_grace=a.local_grace,
-        expose_observed=a.expose_observed)
+        expose_observed=a.expose_observed, block=a.block_unknown_hosts,
+        direct=[d.strip() for d in a.direct.split(",") if d.strip()],
+        upstreams=upstream.from_env(os.environ))
 
 
 async def run_agent(cfg: AgentConfig, stop: asyncio.Event | None = None,

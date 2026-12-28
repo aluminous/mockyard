@@ -10,7 +10,9 @@ TLS end to end (the emulators mint the leaf for the SNI the laptop sends). Asser
 rolls out from the laptop, the mock recorded the laptop's call over https, GHES served it over
 https, no handshake failure was journalled; a second Python process under the preload reaches
 the claimed TLS port `https://audit.vendor.test:8443`; and curl (not Python, no preload)
-reaches 443 and 8443 through the agent's proxy port with `--proxy` and `--cacert`.
+reaches 443 and 8443 through the agent's proxy port with `--proxy` and `--cacert`. Then git,
+kubectl and curl, started by a Python process of a `--block-unknown-hosts` session with nothing
+but its environment, reach GHES, the target's API server and the mock.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ import test_live_reference as ref
 from dev_support import STANDIN, LaptopApp, port_free
 from live_support import leftovers
 
+from mockyard.devbridge.run import read_env_file
 from mockyard.testing import Yard
 
 pytestmark = [pytest.mark.live, pytest.mark.timeout(3600)]
@@ -40,6 +43,7 @@ SOLO = (
 )
 HOST = "audit.vendor.test"
 MOCK = "release-audit"
+REPO_URL = "https://ghes.acme.test/acme/release-app.git"
 PY_CALL = r"""
 import httpx, json, sys
 r = httpx.post(sys.argv[1], json={"release": "preload"}, timeout=20)
@@ -142,6 +146,66 @@ def test_https_from_the_laptop_process(stack: ref.Stack) -> None:
     assert app.proc is not None and app.proc.returncode in (0, 130), app.tail()
     assert not env_file.exists()
     stack.numbers.put("dev_https", numbers)
+
+
+CHILDREN = r"""
+import json, os, re, socket, subprocess, sys, tempfile
+kubeconfig, repo = sys.argv[1:]
+kubectl = ["kubectl", "--kubeconfig", kubeconfig, "--context", "target-a", "-n", "app"]
+def run(*argv):
+    r = subprocess.run(argv, capture_output=True, text=True, timeout=60)
+    return [r.returncode, (r.stdout + r.stderr).strip()[-600:]]
+out = {}
+with tempfile.TemporaryDirectory() as d:
+    out["git"] = run("git", "clone", "-q", repo, d + "/r")
+    out["readme"] = os.path.exists(d + "/r/README.md")
+out["get"] = run(*kubectl, "get", "service", "release-api", "-o", "name")
+pod = "release-api-mockyard-dev"
+out["exec"] = run(*kubectl, "exec", pod, "--", "echo", "from-the-pod")
+pf = subprocess.Popen([*kubectl, "port-forward", "pod/" + pod, ":7070"], text=True,
+                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+line = pf.stdout.readline()
+try:
+    port = int(re.search(r"127.0.0.1:(\d+) ->", line).group(1))
+    out["port-forward"] = run("curl", "-sS", "-m", "20", f"http://127.0.0.1:{port}/healthz")
+finally:
+    pf.kill()
+out["curl"] = run("curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}",
+                  "https://ghes.acme.test/api/v3/meta")
+out["unknown name"] = run("curl", "-sS", "-m", "20", "https://laptop-only.invalid/")
+out["unknown ip"] = run("curl", "-sS", "-m", "20", "https://203.0.113.9/")
+try:
+    socket.create_connection(("203.0.113.9", 443), 20)
+except OSError as e:
+    out["python"] = [type(e).__name__, str(e)]
+print("CHILDREN " + json.dumps(out), flush=True)
+"""
+
+
+def test_programs_the_process_starts(stack: ref.Stack) -> None:
+    env_file = stack.env.layout.root / "dev-children.env"
+    app = LaptopApp(stack.env, STANDIN, tag="children",
+                    extra=["--env-file", str(env_file), "--block-unknown-hosts"]).start()
+    try:
+        app.wait_listening()
+        child_env = {**os.environ, **read_env_file(env_file)}
+        config = app.session_dir / "files/etc/standin/kube/config"
+        res = subprocess.run([sys.executable, "-c", CHILDREN, str(config), REPO_URL],
+                             env=child_env, capture_output=True, text=True, timeout=300)
+        line = next((x for x in res.stdout.splitlines() if x.startswith("CHILDREN ")), "")
+        assert line, res.stdout + res.stderr + app.tail()
+        out = json.loads(line.split(" ", 1)[1])
+        assert out["git"][0] == 0 and out["readme"], out
+        assert out["get"] == [0, "service/release-api"], out
+        assert out["exec"][0] == 0 and "from-the-pod" in out["exec"][1], out
+        assert out["port-forward"][0] == 0, out
+        assert out["curl"] == [0, "200"], out
+        for name in ("unknown name", "unknown ip"):
+            assert out[name][0] != 0 and "403" in out[name][1], out
+        assert out["python"][0] == "ConnectionRefusedError", out
+        assert "--block-unknown-hosts" in out["python"][1], out
+    finally:
+        app.stop()
 
 
 def test_teardown(stack: ref.Stack) -> None:
