@@ -29,7 +29,7 @@ from urllib.parse import urlencode
 
 import yaml
 
-from mockyard.cluster import dns
+from mockyard.cluster import dns, env_ca
 from mockyard.cluster.components.base import ComponentContext
 from mockyard.cluster.profiles import Profile
 from mockyard.core import timing
@@ -223,7 +223,11 @@ def complete_plan(env: Any, base: JenkinsPlan, spec: Any) -> JenkinsPlan:
             k: render(v, variables_ or {}, f"jenkins.agents.{ag.name}.env.{k}")
             for k, v in ag.env.items()}}.items())),
         resources={k: dict(v) for k, v in ag.resources.items()}) for ag in spec.agents)
-    return replace(base, config=config is not None or secrets_dir is not None, casc=casc,
+    # Read-only callers (no image: status, URLs) never create the CA.
+    ca = env.emulator_ca(create=bool(base.image)) if env.emulators_enabled else None
+    ca_configmap = env_ca.configmaps(ca, [base.namespace], env.workspace)[0] if ca else None
+    return replace(base, ca=ca.fingerprint if ca else "", ca_configmap=ca_configmap,
+                   config=config is not None or secrets_dir is not None, casc=casc,
                    seeds=seeds, secrets=secrets_dir is not None,
                    env=tuple(sorted(values.items())), admin_token=a["admin_token"],
                    security=security, agents=agents)
@@ -557,7 +561,7 @@ def sync_agents(kubectl: Kubectl, plan: JenkinsPlan,
     secrets = {str(k): str(v) for k, v in (result.pop("secrets", None) or {}).items()}
     kubectl.apply(agent_pods.manifests(agents, secrets, namespace=ns,
                                        jenkins_image=jenkins_image(kubectl, plan),
-                                       url=agent_url(plan)), server_side=True)
+                                       url=agent_url(plan), ca=plan.ca), server_side=True)
     want = {agent_pods.deployment_name(n) for a in agents for n in a.nodes}
     have = kubectl.get_json("deployments", "-l", selector, namespace=ns).get("items") or []
     for d in have:

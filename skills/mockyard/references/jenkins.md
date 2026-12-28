@@ -507,6 +507,25 @@ method: WorkflowScript.x()` error, or a SUCCESS build that ran no step at all, r
 `JenkinsBuildFailed`, naming the plugin that usually provides the step. Pass
 `check_console=False` to accept such a build.
 
+### HTTPS and the environment CA
+
+The controller and the agents trust the environment CA (docs/tls.md), so a Jenkinsfile calls
+`https://<mock or GHES hostname>` without any setup. Without emulators there is no CA and
+nothing changes.
+
+| Call | Trusts the CA through |
+|---|---|
+| `httpRequest`, Groovy `new URL(...)`, plugins (the controller's and the agent's JVM) | `-Djavax.net.ssl.trustStore`: the JDK's `cacerts` plus the CA, written by an init container |
+| `sh` steps and `checkout`: curl, git, Python, Node | `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO`, `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `NODE_EXTRA_CA_CERTS` |
+| Java that a build step starts (Maven, Gradle) | **not set up**: it uses the image's own JDK. Give the agent `env: {JAVA_TOOL_OPTIONS: "-Djavax.net.ssl.trustStore=/mockyard-agent/java/lib/security/cacerts"}` (Java then prints `Picked up JAVA_TOOL_OPTIONS` on stderr) |
+
+On an agent the variables name `/mockyard-agent/ca-bundle.pem`: the image's own CA list (its
+system bundle and whatever file these variables already name) plus `ca-bundle.pem`, so a
+corporate CA baked into the image keeps working. On the controller they name the mounted
+`ca-bundle.pem`; a variable set in `jenkins.env` wins. A step that sets one of them itself, or
+runs a tool with its own trust store, is on its own. Another CA (`tls.ca` edited) rolls Jenkins
+and its agents on the next `up` or `wire`.
+
 ## Webhooks into Jenkins
 
 The GHES emulator delivers App webhooks (docs/ghes.md) to any in-cluster URL, Jenkins's

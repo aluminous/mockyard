@@ -132,6 +132,62 @@ def test_agent_manifests() -> None:
     assert ann[1] == deps[1]["spec"]["template"]["metadata"]["annotations"]
 
 
+def test_agent_pods_mount_the_environment_ca() -> None:
+    plan = plan_with_agents()
+
+    def pods(ca: str) -> list[dict[str, Any]]:
+        return [d["spec"]["template"] for d in ag.manifests(
+            plan.agents, {}, namespace=plan.namespace, jenkins_image=plan.image, url="u",
+            ca=ca)[1:]]
+
+    for t in pods("AB"):
+        assert {"name": "ca", "configMap": {"name": "mockyard-ca"}} in t["spec"]["volumes"]
+        for c in (*t["spec"]["initContainers"], *t["spec"]["containers"]):
+            assert {"name": "ca", "mountPath": "/etc/mockyard-ca", "readOnly": True} in \
+                c["volumeMounts"]
+    assert pods("AB")[0]["metadata"]["annotations"] != pods("CD")[0]["metadata"]["annotations"]
+    assert "mockyard-ca" not in json.dumps([t["spec"]["volumes"] for t in pods("")])
+    runner = KubeRunner({"get deployments": {"items": []}}, script={"secrets": {}})
+    comp.sync_agents(kube(runner), JenkinsPlan(image="x", ca="AB", agents=plan.agents))
+    assert any("configMap" in (i or "") for i in runner.inputs)
+
+
+@pytest.mark.skipif(shutil.which("sh") is None, reason="needs sh")
+@pytest.mark.parametrize("with_ca", [True, False])
+def test_launcher_adds_the_ca_to_what_the_image_trusts(tmp_path: Path, with_ca: bool) -> None:
+    rt, ca = tmp_path / "rt", tmp_path / "ca"
+    (rt / "java" / "bin").mkdir(parents=True)
+    ca.mkdir()
+    if with_ca:
+        (ca / "ca.pem").write_text("ENV-CA\n")
+        (ca / "ca-bundle.pem").write_text("ROOTS\nENV-CA\n")
+    (tmp_path / "image.pem").write_text("IMAGE-CORP-CA")  # no newline at the end
+    fake = rt / "java" / "bin" / "java"  # records what the agent is started with, then ends it
+    fake.write_text(f"""#!/bin/sh
+[ "$1" = -version ] && exit 0
+echo "$@" > {tmp_path}/args; env > {tmp_path}/env; kill $PPID
+""")
+    fake.chmod(0o755)
+    script = ag.launcher_script().replace(ag.RUNTIME_DIR, str(rt)).replace(ag.CA_DIR, str(ca))
+    subprocess.run(["sh", "-c", script], capture_output=True, text=True, timeout=30,
+                   env={"PATH": "/usr/bin:/bin", "MOCKYARD_AGENT_NODE": "n",
+                        "SSL_CERT_FILE": str(tmp_path / "image.pem")})
+    env = dict(ln.split("=", 1) for ln in (tmp_path / "env").read_text().splitlines()
+               if "=" in ln)
+    args = (tmp_path / "args").read_text()
+    if not with_ca:
+        assert env["SSL_CERT_FILE"] == str(tmp_path / "image.pem")
+        assert "CURL_CA_BUNDLE" not in env and "trustStore" not in args
+        return
+    for name in ("SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", "GIT_SSL_CAINFO"):
+        assert env[name] == str(rt / "ca-bundle.pem")
+    bundle = (rt / "ca-bundle.pem").read_text().splitlines()
+    assert {"ROOTS", "ENV-CA", "IMAGE-CORP-CA"} <= set(bundle)
+    assert (rt / "ca-extra.pem").read_text().split() == ["ENV-CA"]
+    assert env["NODE_EXTRA_CA_CERTS"] == str(rt / "ca-extra.pem")
+    assert f"-Djavax.net.ssl.trustStore={rt}/java/lib/security/cacerts" in args
+
+
 def test_node_script_and_lever_scripts() -> None:
     plan = plan_with_agents()
     sync = ag.sync_script(ag.node_specs(plan.agents))

@@ -18,6 +18,10 @@ image. Nothing Jenkins-specific is needed in that image:
   Secret `jenkins-agents`; each pod mounts its own key. The pod template carries a hash of
   the secret, so a new controller pod (a new key) rolls the agents with the new secret.
 
+With the environment CA (docs/tls.md) the init container adds it to the injected Java's
+`cacerts`, and the launcher gives the agent, so every build step, the CA variables of curl,
+git, Python and Node: the image's own CA list plus `ca-bundle.pem`.
+
 The nodes themselves are created and re-asserted by Mockyard's settings script after
 Configuration as Code (every start, reset and `wire`): see `NODES_GROOVY`.
 """
@@ -36,6 +40,9 @@ REMOTE_FS = "/home/jenkins/agent"
 RUNTIME_DIR = "/mockyard-agent"
 SECRET_DIR = "/run/mockyard-agent"
 SECRET = "jenkins-agents"
+CA_DIR = "/etc/mockyard-ca"
+"""ConfigMap `mockyard-ca` (`ca.pem`, `ca-bundle.pem`; docs/tls.md) in the Jenkins pods."""
+CA_CONFIGMAP = "mockyard-ca"
 DEPLOYMENT_PREFIX = "jenkins-agent-"
 APP = "jenkins-agent"
 AGENT_LABEL = "mockyard.io/jenkins-agent"
@@ -176,13 +183,36 @@ echo "mockyard-agent: node $node, java $jsrc, uid $(id -u), tools:$found; missin
 case " $missing " in *" git "*)
   echo "mockyard-agent: WARNING: no git in this image: checkout scm and git steps fail" >&2;;
 esac
+trust=""
+if [ -r "{CA_DIR}/ca.pem" ]; then  # the environment CA, on top of what the image trusts
+  for f in "{CA_DIR}/ca-bundle.pem" "${{SSL_CERT_FILE:-}}" "${{REQUESTS_CA_BUNDLE:-}}" \\
+      "${{CURL_CA_BUNDLE:-}}" "${{GIT_SSL_CAINFO:-}}" /etc/ssl/certs/ca-certificates.crt \\
+      /etc/pki/tls/certs/ca-bundle.crt; do
+    if [ -f "$f" ] && [ -r "$f" ]; then cat "$f"; echo; fi
+  done > "$d/ca-bundle.pem"
+  for f in "{CA_DIR}/ca.pem" "${{NODE_EXTRA_CA_CERTS:-}}"; do
+    if [ -f "$f" ] && [ -r "$f" ]; then cat "$f"; echo; fi
+  done > "$d/ca-extra.pem"
+  export SSL_CERT_FILE="$d/ca-bundle.pem" REQUESTS_CA_BUNDLE="$d/ca-bundle.pem" \\
+    CURL_CA_BUNDLE="$d/ca-bundle.pem" GIT_SSL_CAINFO="$d/ca-bundle.pem" \\
+    NODE_EXTRA_CA_CERTS="$d/ca-extra.pem"
+  trust="-Djavax.net.ssl.trustStore=$d/java/lib/security/cacerts"
+  trust="$trust -Djavax.net.ssl.trustStorePassword=changeit"
+fi
 while :; do
-  "$java" $MOCKYARD_AGENT_JAVA_OPTS -jar "$d/agent.jar" -url "$MOCKYARD_AGENT_URL" -webSocket \\
-    -name "$node" -secret "@{SECRET_DIR}/secret" -workDir "{REMOTE_FS}" -noReconnect
+  "$java" $MOCKYARD_AGENT_JAVA_OPTS $trust -jar "$d/agent.jar" -webSocket \\
+    -url "$MOCKYARD_AGENT_URL" -name "$node" -secret "@{SECRET_DIR}/secret" \\
+    -workDir "{REMOTE_FS}" -noReconnect
   echo "mockyard-agent: the agent exited ($?); reconnecting in 3s"
   sleep 3
 done
 """
+
+
+def import_ca(store: str) -> str:
+    """Shell (the Jenkins image): the environment CA into a copy of the JDK's `cacerts`."""
+    return (f"chmod u+w {store}; /opt/java/openjdk/bin/keytool -importcert -noprompt "
+            f"-storepass changeit -alias mockyard-ca -file {CA_DIR}/ca.pem -keystore {store}")
 
 
 def runtime_script() -> str:
@@ -192,6 +222,9 @@ set -eu
 d={RUNTIME_DIR}
 rm -rf "$d/java" "$d/WEB-INF"
 cp -R /opt/java/openjdk "$d/java"
+if [ -r "{CA_DIR}/ca.pem" ]; then
+  {import_ca('"$d/java/lib/security/cacerts"')}
+fi
 war=/usr/share/jenkins/jenkins.war
 jar=$(/opt/java/openjdk/bin/jar tf "$war" | grep '^WEB-INF/lib/remoting-.*\\.jar$')
 cd "$d"
@@ -210,8 +243,9 @@ def _hash(*parts: str) -> str:
 
 
 def manifests(agents: Sequence[AgentPlan], secrets: Mapping[str, str], *, namespace: str,
-              jenkins_image: str, url: str) -> list[dict[str, Any]]:
-    """The Secret with every node's inbound secret and one Deployment per node."""
+              jenkins_image: str, url: str, ca: str = "") -> list[dict[str, Any]]:
+    """The Secret with every node's inbound secret and one Deployment per node. `ca`: the
+    environment CA's fingerprint (its ConfigMap is mounted; another CA rolls the pods)."""
     meta = {"namespace": namespace, "labels": {MANAGED_BY_LABEL: MANAGED_BY,
                                                "app.kubernetes.io/name": APP}}
     out: list[dict[str, Any]] = [{
@@ -219,6 +253,8 @@ def manifests(agents: Sequence[AgentPlan], secrets: Mapping[str, str], *, namesp
         "metadata": {"name": SECRET, **meta},
         "stringData": {n: secrets.get(n, "") for a in agents for n in a.nodes}}]
     init = runtime_script()
+    ca_mounts = [{"name": "ca", "mountPath": CA_DIR, "readOnly": True}] if ca else []
+    ca_volumes = [{"name": "ca", "configMap": {"name": CA_CONFIGMAP}}] if ca else []
     for a in agents:
         resources = {k: dict(v) for k, v in DEFAULT_RESOURCES.items()}
         for k, v in a.resources.items():
@@ -237,7 +273,7 @@ def manifests(agents: Sequence[AgentPlan], secrets: Mapping[str, str], *, namesp
                 "initContainers": [{
                     "name": "runtime", "image": jenkins_image, "imagePullPolicy": "IfNotPresent",
                     "command": ["sh", "-c", init],
-                    "volumeMounts": [{"name": "runtime", "mountPath": RUNTIME_DIR}],
+                    "volumeMounts": [{"name": "runtime", "mountPath": RUNTIME_DIR}, *ca_mounts],
                     "resources": {"requests": {"cpu": "10m", "memory": "64Mi"}},
                 }],
                 "containers": [{
@@ -252,6 +288,7 @@ def manifests(agents: Sequence[AgentPlan], secrets: Mapping[str, str], *, namesp
                         {"name": "runtime", "mountPath": RUNTIME_DIR},
                         {"name": "work", "mountPath": REMOTE_FS},
                         {"name": "secret", "mountPath": SECRET_DIR, "readOnly": True},
+                        *ca_mounts,
                     ],
                 }],
                 "volumes": [
@@ -259,9 +296,10 @@ def manifests(agents: Sequence[AgentPlan], secrets: Mapping[str, str], *, namesp
                     {"name": "work", "emptyDir": {}},
                     {"name": "secret", "secret": {"secretName": SECRET, "defaultMode": 0o444,
                                                   "items": [{"key": node, "path": "secret"}]}},
+                    *ca_volumes,
                 ],
             }
-            rolls = _hash(secrets.get(node, ""), init, jenkins_image, url)
+            rolls = _hash(secrets.get(node, ""), init, jenkins_image, url, ca)
             out.append({
                 "apiVersion": "apps/v1", "kind": "Deployment",
                 "metadata": {"name": deployment_name(node), "namespace": namespace,

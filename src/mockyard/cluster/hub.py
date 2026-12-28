@@ -208,16 +208,18 @@ class HubMixin(EnvironmentBase):
         return Check("tls ca", "ok", detail)
 
     def roll_on_ca_change(self) -> bool:
-        """Re-apply the emulators when the hub's Secret carries another CA than the
-        environment's (`tls.ca` changed or `share/ca` was deleted): that rolls their Pod."""
+        """Re-apply the emulators (and Jenkins, which trusts the CA) when the hub's Secret carries
+        another CA than the environment's (`tls.ca` changed or `share/ca` was
+        deleted): that rolls their Pods."""
         if not self.emulators_enabled or "emulators" not in self.hub.components:
             return False
         ca = self.emulator_ca()
         assert ca is not None
         if env_ca.deployed_fingerprint(self.hub.kubectl) in (None, ca.fingerprint):
             return False
-        log.info("environment CA changed (%s); rolling the emulators", ca.fingerprint)
-        self.install_components(only=["emulators"])
+        log.info("environment CA changed (%s); rolling the emulators%s", ca.fingerprint,
+                 " and Jenkins" if self.jenkins_enabled else "")
+        self.install_components(only=["emulators", *(["jenkins"] * self.jenkins_enabled)])
         return True
 
     def publish_ca(self, clusters: list[ClusterHandle] | None = None) -> dict[str, list[str]]:

@@ -211,6 +211,41 @@ def test_manifests() -> None:
         "users": [], "anonymous_read": True}
 
 
+def test_the_controller_trusts_the_environment_ca(tmp_path: Path) -> None:
+    env = _env(tmp_path)
+    assert env.jenkins_plan(image=False).ca == ""  # read-only callers create no CA
+    plan = env.jenkins_plan()
+    ca = env.emulator_ca()
+    assert ca is not None and plan.ca == ca.fingerprint
+    objs = manifests(plan)
+    # The ConfigMap comes with the namespace: `wire` publishes it only once Jenkins is ready.
+    assert [o["kind"] for o in objs[:2]] == ["Namespace", "ConfigMap"]
+    assert objs[1]["metadata"]["name"] == "mockyard-ca"
+    assert objs[1]["metadata"]["namespace"] == "mockyard-jenkins"
+    assert objs[1]["data"]["ca.pem"] == ca.pem()
+    template = next(o for o in objs if o["kind"] == "Deployment")["spec"]["template"]
+    pod = template["spec"]
+    c = {e["name"]: e["value"] for e in pod["containers"][0]["env"]}
+    for name in ("SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", "GIT_SSL_CAINFO"):
+        assert c[name] == "/etc/mockyard-ca/ca-bundle.pem"
+    assert c["NODE_EXTRA_CA_CERTS"] == "/etc/mockyard-ca/ca.pem"
+    assert "-Djavax.net.ssl.trustStore=/mockyard/trust/cacerts" in c["JAVA_OPTS"].split()
+    assert {"name": "ca", "configMap": {"name": "mockyard-ca"}} in pod["volumes"]
+    init = pod["initContainers"][-1]
+    assert init["name"] == "trust-store" and "keytool -importcert" in init["command"][-1]
+    # Another CA rolls the pod; the project's own value of a variable wins, once.
+    from dataclasses import replace
+
+    other = manifests(replace(plan, ca="OTHER", env=(("SSL_CERT_FILE", "/mine.pem"),)))
+    t2 = next(o for o in other if o["kind"] == "Deployment")["spec"]["template"]
+    assert t2["metadata"]["annotations"] != template["metadata"]["annotations"]
+    assert [e["value"] for e in t2["spec"]["containers"][0]["env"]
+            if e["name"] == "SSL_CERT_FILE"] == ["/mine.pem"]
+    # Without emulators there is no CA: nothing is mounted.
+    plain = _env(tmp_path, HUB + "jenkins: {}\n").jenkins_plan()
+    assert plain.ca == "" and "mockyard-ca" not in json.dumps(manifests(plain))
+
+
 def test_health_and_status_checks() -> None:
     plan = JenkinsPlan(image="", plugins=("git", "workflow-cps", "structs"),
                        labels=("jenkins-slave",))

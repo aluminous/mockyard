@@ -230,10 +230,8 @@ client that reaches an emulator through a port-forward with the hostname set);
 `external_url` from `ghes.yaml`, else `http://<hostname>`. That default is unchanged in a
 cluster. To make GHES HTTPS-first, set `external_url: https://ghes.acme.test` in `ghes.yaml`
 (docs/ghes.md; it then also fixes the URLs in every response, `http://` callers included):
-every receiver of those URLs must trust the CA. Jenkins in the hub does
-not yet: its JVM needs a trust store with the CA (`-Djavax.net.ssl.trustStore` in
-`JAVA_OPTS`, the JDK's `cacerts` plus `ca.pem`) and its git `GIT_SSL_CAINFO`, on the
-controller and on agent pods. Until then keep Jenkins on `http://` URLs (`${ghes.url}`).
+every receiver of those URLs must trust the CA. Jenkins in the hub does, on the controller
+and on its agents (docs/jenkins.md, "HTTPS and the environment CA").
 
 **Troubleshooting.** `x509: certificate signed by unknown authority` (Go),
 `CERTIFICATE_VERIFY_FAILED` (Python), `unable to verify the first certificate` (Node),
