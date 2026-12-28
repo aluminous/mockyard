@@ -247,7 +247,7 @@ failing in `status` with the others fine means the emulators serve another CA th
 The process `mockyard dev` runs on this machine (docs/dev-bridge.md) gets the trust variables
 of `serve exec` (`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO` at
 this machine's trust plus the environment CA; `NODE_EXTRA_CA_CERTS` at the CA), from the same
-code, without the proxy variables: the bridge already resolves cluster names and forwards the
+code, without its proxy variables (the ones set are the dev bridge's own): the bridge already resolves cluster names and forwards the
 connections, with TLS end to end and the SNI the process sends. When the Deployment sets a
 variable to a file of its mounted `mockyard-ca` ConfigMap, that variable points at the local
 copy, and the local copy of `ca-bundle.pem` is this machine's trust plus the CA, not the

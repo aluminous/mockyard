@@ -9,6 +9,8 @@ application's code or configuration:
   (through the hub's exposed node port and the Service), and `yard.app` in tests;
 * the process's own calls keep using in-cluster names (GHES, Gate, mocks, the target API servers
   named in the kubeconfig Secret), and its DNS queries are answered by the cluster's DNS;
+* programs it starts (`git`, `kubectl`, `curl`) reach the same names, through proxy variables
+  ([below](#programs-the-process-starts));
 * it gets the pod's variables and copies of its mounted ConfigMaps and Secrets; a kubeconfig
   Secret is copied byte for byte (context names and in-cluster server names kept: they resolve
   through the bridge).
@@ -83,7 +85,8 @@ has `python3`; it needs 3.11 or later), or `--bridge-image`. No new image is eve
 | Not copied | the image's own `ENV` (`PATH`, `PYTHON_VERSION`, ...); and the laptop keeps its `PATH`, `HOME`, `PYTHONPATH`, `TMPDIR` and the like even when the Deployment sets them (printed) |
 | Mounted files | ConfigMap, Secret, projected and downward-API volumes (also `subPath` mounts) written under `.mockyard/<env>/dev/<cluster>/<namespace>/<name>/files/<mount path>`; `emptyDir` as an empty folder; other volume types (PVCs, hostPath, CSI) listed as not available |
 | Paths | a variable or command argument whose value is a path under a mount (also `--opt=/path` and `:`-separated lists) is rewritten to the local copy; the other mount paths are printed with their local copies (a program that opens `/etc/...` itself needs a variable or argument pointing at the copy) |
-| Trust (HTTPS) | when the environment has the emulators' CA (docs/tls.md): `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO` at one bundle, **this machine's trust** (what `mockyard serve exec` starts from: the shell's own `SSL_CERT_FILE`-style file, else the platform's roots, plus `.tools/corp-ca.pem`) **plus the environment CA**, and `NODE_EXTRA_CA_CERTS` at the CA (merged with the shell's own). The same code as `serve exec` without its proxy variables (the bridge already resolves and forwards). A variable the Deployment sets wins as usual; when it names a file of a mounted ConfigMap `mockyard-ca` (`SSL_CERT_FILE=/etc/mockyard-ca/ca-bundle.pem`), the local copy of that ConfigMap holds the laptop versions: `ca.pem` is the CA, `ca-bundle.pem` this machine's trust plus the CA (not the cluster's bundle, which starts from Mozilla's roots for Linux containers). Printed as one `trust:` line |
+| Trust (HTTPS) | when the environment has the emulators' CA (docs/tls.md): `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO` at one bundle, **this machine's trust** (what `mockyard serve exec` starts from: the shell's own `SSL_CERT_FILE`-style file, else the platform's roots, plus `.tools/corp-ca.pem`) **plus the environment CA**, and `NODE_EXTRA_CA_CERTS` at the CA (merged with the shell's own). The same code as `serve exec` without its proxy variables (those of the bridge are the next row). A variable the Deployment sets wins as usual; when it names a file of a mounted ConfigMap `mockyard-ca` (`SSL_CERT_FILE=/etc/mockyard-ca/ca-bundle.pem`), the local copy of that ConfigMap holds the laptop versions: `ca.pem` is the CA, `ca-bundle.pem` this machine's trust plus the CA (not the cluster's bundle, which starts from Mozilla's roots for Linux containers). Printed as one `trust:` line |
+| Proxy variables | `HTTP_PROXY`, `HTTPS_PROXY` (both cases) at the agent's proxy port and `NO_PROXY` with the loopback names, for the programs the process starts ([below](#programs-the-process-starts)). When the Deployment sets any of the three itself, the pod's values are used and none of these are set (printed). `--no-proxy-env` leaves them out |
 | Service-account token | the laptop process has none; when the pod mounts one, the local service-account folder holds `ca.crt` and `namespace`, and `--service-account-token` adds a one-hour token (TokenRequest) for the pod's service account. In-cluster config (`load_incluster_config`) reads the fixed `/var/run/secrets/...` path and does not work here |
 | Precedence | the command gets this shell's variables with the pod's on top: **a variable the Deployment sets replaces the shell's** (as in the pod), and `mockyard dev` prints the replaced names. To set one yourself, `-- env NAME=value <command>` (or edit the `--env-file`). `VIRTUAL_ENV` of Mockyard's own venv is dropped for a `uv ...` command (no nested-`uv` warning) |
 | `--no-env` | only the bridge's own variables |
@@ -101,6 +104,7 @@ variables were copied and which were rewritten, the mounted-path table, notes, a
 [mockyard dev] app/release-api (main) is served from this laptop, taken over in 2.0s; inbound: release-api:8080, rollouts-sink:8080, rollouts-sink-nodeport:8080 (node port 30090) -> 127.0.0.1:8080
 [mockyard dev] outbound: cluster names and 10.100.0.0/16, 10.101.0.0/16 through bridge pod release-api-mockyard-dev (port-forward 127.0.0.1:7070)
 [mockyard dev] environment: 2 variables from the pod spec (+33 Service variables); paths rewritten to local copies: STANDIN_CONFIG, STANDIN_KUBE__KUBECONFIG
+[mockyard dev] programs the process starts (git, kubectl, curl) reach the cluster through HTTP_PROXY/HTTPS_PROXY (--no-proxy-env: not set)
 [mockyard dev] mounted in the pod -> local copy (a program that opens the pod path itself needs the local one):
 [mockyard dev]   /etc/standin/kube  ->  .../dev/main/app/release-api/files/etc/standin/kube  (secret target-kubeconfig)
 [mockyard dev] stop: Ctrl-C (restores the Deployment); from another shell: mockyard dev release-api -n app --stop
@@ -194,8 +198,9 @@ waits 30 s per call).
 
 ```
 mockyard dev <workload> [-n NS] [--cluster KEY] [--container NAME] [--port SVC:LOCAL ...]
-    [--env-file PATH] [--no-env] [--hide MODULES] [--direct NAMES] [--service-account-token]
-    [--bridge-image IMAGE] [--keep] [-- COMMAND ...]
+    [--env-file PATH] [--no-env] [--hide MODULES] [--direct NAMES] [--no-proxy-env]
+    [--block-unknown-hosts] [--service-account-token] [--bridge-image IMAGE] [--keep]
+    [-- COMMAND ...]
 mockyard dev <workload> [-n NS] [--cluster KEY] --stop [--json]
 mockyard dev [<workload>] [-n NS] --status [--json]
 ```
@@ -208,6 +213,8 @@ mockyard dev [<workload>] [-n NS] --status [--json]
 | `--env-file PATH` | write the process environment for an IDE (no command: the session waits for Ctrl-C) |
 | `--no-env` | do not copy the pod's variables and files |
 | `--hide`, `--direct` | `MOCKYARD_DEV_HIDE` (default `uvloop`), `MOCKYARD_DEV_DIRECT` (below) |
+| `--no-proxy-env` | do not set `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` for the programs the process starts |
+| `--block-unknown-hosts` | refuse connections that would be made from this machine's network ([below](#blocking-the-laptops-network); default `MOCKYARD_DEV_BLOCK=1`) |
 | `--service-account-token` | write a one-hour token for the pod's service account into the local service-account folder |
 | `--bridge-image` | the bridge pod's image (Python 3.11+) |
 | `--keep` | leave the takeover in place on exit |
@@ -245,7 +252,7 @@ library upgrade does not need a preload change.
 | `socket.socket.connect`, `connect_ex`, `sendto` | A TCP or UDP destination on the cluster side is replaced by a local forwarder port the agent allocates for that destination. No proxy handshake runs in the application's socket, so non-blocking sockets, TLS and asyncio behave as usual. |
 | `recvfrom`, `recvfrom_into`, `recvmsg`, `getpeername` | The forwarder's address is replaced by the original destination (DNS clients check the reply's source). |
 | `listen` | The port is reported to the agent (inbound port discovery). |
-| one `sys.meta_path` finder | Hides the modules in `MOCKYARD_DEV_HIDE`; prints one notice when a module that bypasses the socket layer is imported. It patches nothing. |
+| one `sys.meta_path` finder | Hides the modules in `MOCKYARD_DEV_HIDE`; prints one notice when a module that bypasses the socket layer is imported; when `urllib.request` is imported, makes its `getproxies_environment` omit the agent's own proxy ([below](#programs-the-process-starts)). |
 
 A destination is on the cluster side when it is a synthetic address, an address in a cluster
 CIDR given to the agent (`--cidr`), port 53 of one of the laptop's DNS servers, or port 53 of any
@@ -266,7 +273,70 @@ reload parents, `--workers`, gunicorn workers and multiprocessing children are a
 (`the dev bridge agent is not reachable at ...: this process uses the laptop's network directly
 until it is back`), names then resolve on the laptop, and the agent is asked again after two
 seconds. A connection to a synthetic address fails at once with `ConnectionRefusedError` naming
-the agent instead of timing out. A program never breaks because the bridge is missing.
+the agent instead of timing out. A program never breaks because the bridge is missing. With
+`--block-unknown-hosts` it is the other way round (below).
+
+## Programs the process starts
+
+`git`, `kubectl` and `curl` do not use Python's sockets, so the preload does not reach them. They
+read `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY`, which `mockyard dev` and `run` point at the
+agent's proxy port (HTTP `CONNECT` and absolute `http://` URIs; SOCKS5 on the same port).
+`git ls-remote https://ghes.acme.test/...` or `kubectl` with the pod's kubeconfig then work from the
+process. The proxy routes as the preload does:
+
+| Destination | Reached |
+|---|---|
+| `localhost`, `*.localhost`, loopback, this machine's own name, `--direct` entries | from this machine |
+| a name the cluster resolves, an address in the cluster CIDRs | through the bridge pod |
+| a name the cluster does not know, any other address | from this machine |
+
+The cluster's DNS usually knows public names too, so a `pip install` or `git clone` from the
+internet that the process starts goes through the bridge pod, as its own requests do. It shows in
+the egress report, and `egress: {mode: block}` makes it a name the cluster does not know. To keep
+such a host on this machine: `--direct github.com,pypi.org,*.pythonhosted.org`.
+
+`NO_PROXY` holds the loopback names only. The shell's own is not merged in: corporate ones often
+list `.svc` or `10.0.0.0/8`, and cluster names would then miss the bridge.
+
+**A proxy the shell already has** (`HTTP_PROXY`/`HTTPS_PROXY` of a corporate network) is replaced
+in the process's environment, and the agent uses it instead for what it dials from this machine:
+with its credentials, honouring the shell's `NO_PROXY`, never for loopback. Only `http://` proxies
+are supported; for an `https://` or SOCKS one the agent prints a note and dials directly. The
+credentials are not printed or written anywhere.
+
+**The Python process itself does not use the agent's proxy**: its connections are bridged by the
+preload, and through a proxy a refused connection would become a `502` response instead of an
+exception. The variables stay in `os.environ` for its children, but `urllib.request.getproxies`,
+which urllib, requests, httpx and aiohttp (`trust_env`) ask, does not report them. Two exceptions
+use the proxy, and see its `502`: a library that reads the variables by itself
+(websocket-client), and every library when the shell has a proxy of its own, because only
+the agent's proxy chains to it.
+
+Programs that ignore the variables are not bridged: `ssh` (so `git@host:` remotes), `psql` and
+others built on libpq, `ping`.
+
+## Blocking the laptop's network
+
+By default what the cluster does not know is reached from this machine. With
+`--block-unknown-hosts` (or `MOCKYARD_DEV_BLOCK=1`) it is refused, so the process depends on
+nothing its pod could not reach: only the cluster (through the bridge pod), loopback, this
+machine's own name and `--direct` entries can be connected to.
+
+* **Python**: the connection raises `ConnectionRefusedError` (`connect_ex` returns
+  `ECONNREFUSED`). Names still resolve as without the option; a name only this machine knows
+  resolves, and connecting to it is refused.
+* **Programs using the proxy**: `403 Forbidden` (SOCKS reply 2).
+* One line per destination says so: `pypi.example is not in the cluster: blocked by
+  --block-unknown-hosts; allow it with --direct pypi.example`.
+* **Without the agent** the preload refuses these connections too instead of failing open.
+
+A name the cluster resolves goes through the bridge pod, public names included: whether the pod
+reaches it is the topology's `egress` setting. To stop public hosts there as well, set
+`egress: {mode: block}` ([offline.md](offline.md#egress-report-and-block)).
+
+It is a check on the application, not a sandbox: what bypasses the bridge is not blocked either
+(programs that ignore the proxy variables, or all of them with `--no-proxy-env` or the pod's own
+proxy settings; native networking and `sendmsg` in the process).
 
 ## The hide switch and its cost
 
@@ -290,6 +360,7 @@ connections bypass the bridge, or make the import optional. A hidden module rais
 | `aiodns`, `pycares` | c-ares sends its own DNS queries from C; aiohttp uses it by default when `aiodns` is installed | `MOCKYARD_DEV_HIDE=uvloop,aiodns` (aiohttp falls back to its threaded resolver) |
 | `grpc` | the gRPC C core resolves and connects in C | `grpc_proxy` pointing at the agent's proxy port; `run` sets it |
 | any other library with native networking (libpq, librdkafka, ...) | does not use Python sockets | not covered; use its own proxy settings or the proxy port |
+| a program the process starts that ignores the proxy variables (`ssh`, so `git@host:` remotes; `psql`) | does not use Python sockets | not covered; use `https://` remotes, or a proxy setting of its own (`ssh -o ProxyCommand='nc -X 5 -x 127.0.0.1:<proxy port> %h %p'`) |
 
 Importing `aiodns`, `pycares`, `grpc` or an unhidden `uvloop` prints one line per module and
 process tree on stderr, for example:
@@ -375,8 +446,8 @@ preload): for a server started some other way, or reached through another transp
 
 ```
 python -m mockyard.devbridge.run --server HOST:PORT [--port SERVICE:LOCAL ...] [--env-file PATH]
-    [--hide MODULES] [--direct NAMES] [--proxy-env] [--cidr CIDR ...] [--session-dir DIR]
-    [--detach | --stop] [-- COMMAND ...]
+    [--hide MODULES] [--direct NAMES] [--no-proxy-env] [--block-unknown-hosts] [--cidr CIDR ...]
+    [--session-dir DIR] [--detach | --stop] [-- COMMAND ...]
 ```
 
 With a command it starts the agent (in a thread of the `run` process, so it cannot outlive it),
@@ -398,21 +469,19 @@ instead (log in `<session>/agent.log`) and returns; `--stop` stops it.
 | `--env-file PATH` | write the environment below as `KEY=VALUE` lines |
 | `--hide MODULES` | `MOCKYARD_DEV_HIDE`, default `uvloop`; `''` hides nothing |
 | `--direct NAMES` | `MOCKYARD_DEV_DIRECT` |
-| `--proxy-env` | also set `HTTP_PROXY`, `HTTPS_PROXY` (and lower case) and `NO_PROXY` |
+| `--no-proxy-env` | do not set `HTTP_PROXY`, `HTTPS_PROXY` (and lower case) and `NO_PROXY` (`--proxy-env`, the default, is still accepted) |
+| `--block-unknown-hosts` | refuse connections from this machine's network ([above](#blocking-the-laptops-network)) |
 | `--token` | shared secret (default `$MOCKYARD_DEVBRIDGE_TOKEN`) |
 | `--laptop-dns IP` | the laptop's DNS servers (default `/etc/resolv.conf`) |
 | `--proxy-port`, `--udp-idle`, `--local-grace`, `--expose-observed`, `--connect-timeout` | as described above |
 
 Its proxy port forwards into the cluster: it is not `mockyard serve exec`'s proxy port (that one
-answers every name itself from a `serve all` on this machine). Mockyard never sets both; the
-trust variables `mockyard dev` adds contain no proxy variable. A non-Python client reaches the
-emulators over HTTPS through it with `curl --proxy http://127.0.0.1:<proxy port> --cacert
+answers every name itself from a `serve all` on this machine). Mockyard never sets both. A
+non-Python client in another shell reaches the emulators over HTTPS through it with `curl --proxy http://127.0.0.1:<proxy port> --cacert
 <share>/ca/ca.pem https://ghes.acme.test/...` (the CONNECT tunnel is TLS end to end; the proxy
 port is in `<session>/agent/agent-state.json` and in `grpc_proxy`).
 
 `ALL_PROXY` is never set: requests and httpx fail on a SOCKS proxy without their SOCKS extras.
-`HTTP(S)_PROXY` is not set by default because it would also send pip, uv and git traffic of child
-processes through the cluster.
 
 ## Environment variables
 
@@ -423,7 +492,9 @@ processes through the cluster.
 | `MOCKYARD_DEV_HIDE` | `run` (`--hide`) | modules made unimportable; default `uvloop` |
 | `MOCKYARD_DEV_DIRECT` | `run` (`--direct`) | names, `*.suffix` patterns, CIDRs kept on the laptop |
 | `grpc_proxy` | `run` | `http://127.0.0.1:<proxy port>` for the gRPC C core |
-| `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` | `run --proxy-env` | the proxy port for programs without the preload |
+| `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` (both cases) | `run`, unless `--no-proxy-env` | the proxy port for programs without the preload; loopback names |
+| `MOCKYARD_DEV_PROXY` | `run`, unless the shell has a proxy of its own | the agent's proxy URL, which the Python process itself ignores |
+| `MOCKYARD_DEV_BLOCK=1` | `run --block-unknown-hosts`, developer | refuse connections from the laptop's network |
 | `MOCKYARD_DEV_VERBOSE=1` | developer | the preload logs each resolution and route |
 | `MOCKYARD_DEV_NOTICED` | preload | notices already printed in this process tree |
 | `MOCKYARD_DEVBRIDGE_TOKEN` | developer, Mockyard | default `--token` of agent and server |
@@ -472,8 +543,8 @@ already multiplex connections, and TCP gives flow control, half-close and resets
 * **The environment depends on this machine** while a workload is taken over: a sleeping laptop,
   a closed lid or a breakpoint stops that service for everyone (`status` says so; CI `yard`
   sessions refuse to run).
-* **Python only**: the preload is Python's; other runtimes can use the agent's proxy port
-  (`--proxy-env` of `python -m mockyard.devbridge.run`) but are not supported by `mockyard dev`.
+* **Python only**: the preload is Python's; other runtimes get the proxy variables, but an
+  application in another language is not supported by `mockyard dev`.
   `uvloop` is hidden by default (above).
 * **One workload at a time** is what is verified; two `mockyard dev` sessions for different
   Deployments use separate agents and port-forwards and are expected to work, untested.

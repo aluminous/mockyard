@@ -15,13 +15,13 @@ from mockyard.devbridge import PRELOAD_DIR
 from mockyard.devbridge.agent import running_agent_pid
 from mockyard.devbridge.run import read_env_file
 
-from .conftest import PY, Proc, free_port, wait_for
+from .conftest import LAPTOP, PY, Proc, free_port, shell_env, wait_for
 
 pytestmark = pytest.mark.timeout(60)
 
 
 def run_argv(lab, *extra: str) -> list[str]:
-    argv = [PY, "-m", "mockyard.devbridge.run", *lab.agent_argv(), "--connect-timeout", "10"]
+    argv = [PY, LAPTOP, "mockyard.devbridge.run", *lab.agent_argv(), "--connect-timeout", "10"]
     return argv + list(extra)
 
 
@@ -32,8 +32,7 @@ def script(tmp: Path, code: str) -> str:
 
 
 def clean_env() -> dict[str, str]:
-    return {k: v for k, v in os.environ.items()
-            if not k.startswith("MOCKYARD_DEV") and k not in ("PYTHONPATH",)}
+    return {k: v for k, v in shell_env().items() if k != "PYTHONPATH"}
 
 
 def test_runs_the_command_and_tears_down(make_lab, tmp_path) -> None:
@@ -43,7 +42,8 @@ def test_runs_the_command_and_tears_down(make_lab, tmp_path) -> None:
     cmd = script(tmp_path, f"""
         import os, socket, sys, threading, urllib.request
         print("env", os.environ["PYTHONPATH"].split(os.pathsep)[0],
-              "HTTP_PROXY" in os.environ, "ALL_PROXY" in os.environ, os.environ["grpc_proxy"])
+              os.environ["HTTP_PROXY"] == os.environ["https_proxy"] == os.environ["grpc_proxy"],
+              "ALL_PROXY" in os.environ, os.environ["NO_PROXY"])
         print("out", urllib.request.urlopen("http://catalog.corp.test/x", timeout=10).status)
         srv = socket.socket()
         srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -67,8 +67,8 @@ def test_runs_the_command_and_tears_down(make_lab, tmp_path) -> None:
     lines = p.stdout.splitlines()
     env_line = next(ln for ln in lines if ln.startswith("env")).split()
     assert env_line[1] == str(PRELOAD_DIR)
-    assert env_line[2:4] == ["False", "False"]  # no HTTP(S)_PROXY / ALL_PROXY by default
-    assert env_line[4].startswith("http://127.0.0.1:")
+    assert env_line[2:5] == ["True", "False", "localhost,127.0.0.1,::1"]  # never ALL_PROXY
+    assert "programs the process starts (git, kubectl, curl) reach the cluster" in p.stderr
     assert "out 200" in lines and "in inbound ok" in lines
     assert "to stderr" in p.stderr
     assert running_agent_pid(lab.session) is None
@@ -158,11 +158,10 @@ def test_env_file_for_an_application_started_separately(make_lab, tmp_path) -> N
     assert env["MOCKYARD_DEV_HIDE"] == "uvloop"
     assert env["MOCKYARD_DEV_DIRECT"] == "pypi.corp.example"
     assert env["HTTP_PROXY"] == env["grpc_proxy"]
-    assert "pypi.corp.example" in env["NO_PROXY"]
+    assert env["NO_PROXY"] == "localhost,127.0.0.1,::1"  # --direct is the agent's to apply
     app = subprocess.run([PY, "-c", "import urllib.request; print(urllib.request.urlopen("
                                     "'http://catalog.corp.test/ide', timeout=10).status)"],
-                         env={**clean_env(), **env, "NO_PROXY": "*"}, capture_output=True,
-                         text=True, timeout=30)
+                         env={**clean_env(), **env}, capture_output=True, text=True, timeout=30)
     assert app.stdout.strip() == "200", app.stderr
     os.kill(runner.popen.pid, signal.SIGTERM)
     assert runner.popen.wait(15) == 0
