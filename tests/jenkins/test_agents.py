@@ -310,6 +310,16 @@ def test_wait_fails_fast_naming_the_agent_and_its_log() -> None:
     assert set(comp.wait_agents(kube(online), plan)) == {"linux-1", "linux-2", "fallback"}
 
 
+def test_wait_names_an_agent_jenkins_took_offline_for_disk(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    full = {"computer": [{"displayName": "linux-2", "offline": True,
+                          "offlineCauseReason": "Disk space is below threshold of 1.00 GiB."}]}
+    runner = KubeRunner({"/computer/api/json": full, "get pods": {"items": [_pod("linux-2")]}})
+    with pytest.raises(MockyardError, match="(?s)did not connect in 0s: offline: Disk space is "
+                                            "below threshold.*check `disk`"):
+        comp.wait_agents(kube(runner), plan_with_agents(), ["linux-2"], timeout=0)
+
+
 def test_agents_status_check() -> None:
     plan = plan_with_agents()
     mark = "Mockyard agent: x"

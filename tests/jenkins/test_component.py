@@ -267,7 +267,8 @@ def test_health_and_status_checks() -> None:
     assert h.unmet == ("git needs git-client",)  # an optional dependency is not required
     assert any("services/jenkins:http/proxy/pluginManager/api/json?depth=1" in " ".join(c)
                for c in runner.calls)
-    [up, plug] = checks(kubectl, plan)  # type: ignore[arg-type]
+    [up, plug, dsk] = checks(kubectl, plan)  # type: ignore[arg-type]
+    assert (dsk.name, dsk.level) == ("jenkins disk", "warn") and "cannot read" in dsk.detail
     assert up.name == "jenkins" and up.level == "ok"
     assert "labels built-in jenkins-slave" in up.detail and h.missing_labels == ()
     unlabelled = NullRunner({"proxy/computer/(built-in)/api/json": {"assignedLabels": [
@@ -276,7 +277,7 @@ def test_health_and_status_checks() -> None:
                              "proxy/pluginManager": {"plugins": []}})
     ku = SimpleNamespace(run=lambda *a, **k: unlabelled.run(["kubectl", *a], check=False,
                                                              timeout=5))
-    [bad, _] = checks(ku, JenkinsPlan(image="", labels=("jenkins-slave",)))  # type: ignore[arg-type]
+    [bad, _, _] = checks(ku, JenkinsPlan(image="", labels=("jenkins-slave",)))  # type: ignore[arg-type]
     assert bad.level == "fail" and "lacks label(s) jenkins-slave" in bad.detail
     assert plug.level == "fail"
     assert "3 failed: workflow-cps, structs, git needs git-client" in plug.detail
@@ -510,3 +511,92 @@ def test_seeds_and_reapply_run_as_the_system() -> None:
     # locked out (anonymous under a new matrix): seeds and CasC run as the system.
     assert "ACL.as2(hudson.security.ACL.SYSTEM2)" in init_script(JenkinsPlan(image=""))
     assert "ACL.as2(hudson.security.ACL.SYSTEM2)" in scripts.reapply()
+
+
+# -- disk space: Jenkins' own node monitors -------------------------------------------------------
+def _computer(name: str, free: int, *, offline: bool = False, tmp: int | None = None,
+              threshold: int = 1024**3) -> dict[str, Any]:
+    space = {"_class": "hudson.node_monitors.DiskSpaceMonitorDescriptor$DiskSpace",
+             "threshold": threshold, "warningThreshold": 2 * threshold,
+             "totalSize": 100 * 1024**3}
+    return {
+        "displayName": name, "offline": offline, "temporarilyOffline": offline,
+        "offlineCause": {"_class": space["_class"]} if offline else None,
+        "offlineCauseReason": "Disk space is below threshold of 1.00 GiB. Only 800.00 MiB out "
+                              "of 100.00 GiB left on /var/jenkins_home." if offline else "",
+        "monitorData": {
+            "hudson.node_monitors.SwapSpaceMonitor": None,
+            "hudson.node_monitors.DiskSpaceMonitor": {**space, "path": "/var/jenkins_home",
+                                                      "size": free},
+            "hudson.node_monitors.TemporarySpaceMonitor": {
+                **space, "path": "/tmp", "size": free if tmp is None else tmp}}}
+
+
+def _disk(computers: Any) -> Any:
+    from mockyard.cluster.components.jenkins import disk_check
+
+    runner = NullRunner({"proxy/computer/api/json": computers})
+    kubectl = SimpleNamespace(run=lambda *a, **k: runner.run(["kubectl", *a], check=False,
+                                                              timeout=5))
+    return disk_check(kubectl, JenkinsPlan(image=""))  # type: ignore[arg-type]
+
+
+def test_jenkins_disk_check() -> None:
+    gib = 1024**3
+    ok = _disk({"computer": [_computer("Built-In Node", 30 * gib), _computer("linux-1", 9 * gib)]})
+    assert ok.level == "ok" and ok.detail.startswith(
+        "built-in: 30.0 GiB free on /var/jenkins_home (Jenkins takes a node offline at 1.0 GiB); "
+        "linux-1: 9.0 GiB free")
+    low = _disk({"computer": [_computer("Built-In Node", 30 * gib, tmp=int(1.5 * gib)),
+                              _computer("linux-1", 9 * gib)]})  # the lower of home and temp
+    assert low.level == "warn" and "built-in: 1.5 GiB free on /tmp" in low.detail
+    assert "linux-1" not in low.detail
+    off = _disk({"computer": [_computer("Built-In Node", 800 * 1024**2, offline=True)]})
+    assert off.level == "fail" and off.detail.startswith(
+        "offline for lack of disk space: built-in: 800 MiB free on /var/jenkins_home")
+    assert "wait in the queue" in off.detail and "back online by itself" in off.detail
+    own = _disk({"computer": [_computer("Built-In Node", 3 * gib, threshold=2 * gib)]})
+    assert own.level == "warn" and "offline at 2.0 GiB" in own.detail  # the project's threshold
+    fresh = _disk({"computer": [{"displayName": "Built-In Node", "offline": False,
+                                 "monitorData": {}}]})
+    assert fresh.level == "ok" and "no reading yet" in fresh.detail
+    other = _disk({"computer": [{"displayName": "linux-1", "offline": True, "offlineCause": {
+        "_class": "hudson.slaves.OfflineCause$ChannelTermination"}}]})
+    assert other.level == "ok"  # offline, but not for disk space: the agents check's business
+    unreachable = _disk(None)
+    assert unreachable.level == "warn" and unreachable.ok and "cannot read" in unreachable.detail
+
+
+def test_stuck_build_names_the_full_disk() -> None:
+    from mockyard.testing.jenkins import _stuck_hint
+
+    why = "All nodes of label \u2018linux\u2019 are offline"
+    full = SimpleNamespace(get_json=lambda *a, **k: {"computer": [
+        _computer("linux-1", 800 * 1024**2, offline=True)]})
+    hint = _stuck_hint(why, full)
+    assert hint is not None and "every node that has it is offline: Jenkins took them offline " \
+        "for lack of disk space (linux-1: 800 MiB free on /var/jenkins_home" in hint
+    held = SimpleNamespace(get_json=lambda *a, **k: {"computer": [
+        {"displayName": "linux-1", "offline": True}]})
+    assert "killed with hold=True" in (_stuck_hint(why, held) or "")  # the usual reading
+
+    def down(*a: Any, **k: Any) -> Any:
+        raise RuntimeError("no answer")
+
+    assert "killed with hold=True" in (_stuck_hint(why, SimpleNamespace(get_json=down)) or "")
+    assert "killed with hold=True" in (_stuck_hint(why) or "")
+
+
+def test_jenkins_that_does_not_start_names_a_low_disk() -> None:
+    from mockyard.cluster.components.jenkins import low_disk_note
+
+    def note(free_kb: int | None) -> str:
+        out = None if free_kb is None else (
+            "Filesystem 1024-blocks Used Available Capacity Mounted on\n"
+            f"overlay 104857600 1 {free_kb} 99% /var/jenkins_home\n")
+        res = SimpleNamespace(ok=out is not None, stdout=out or "")
+        return low_disk_note(SimpleNamespace(run=lambda *a, **k: res),  # type: ignore[arg-type]
+                             JenkinsPlan(image=""))
+
+    assert "its disk is low: 300 MiB free" in note(300 * 1024) and "1 GiB" in note(300 * 1024)
+    assert note(30 * 1024**2) == "" and note(None) == ""

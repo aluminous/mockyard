@@ -28,6 +28,11 @@ IMAGES_HINT = (
 REGISTRY_HINT = "run `mockyard up` to restart the registry proxy"
 DEV_HINT = ("a workload is taken over by a `mockyard dev` that no longer runs: restore it with "
             "the `mockyard dev <name> --stop` command its line names")
+DISK_HINT = (
+    "free disk space where the failing `disk` check names it; a full disk also breaks other "
+    "checks, so look at those again afterwards. Jenkins re-measures about hourly and puts a "
+    "node it took offline back online by itself once enough is free"
+)
 INFRA_CHECKS = ("node-ip", "api", "kubeconfig")
 
 
@@ -93,6 +98,8 @@ class EnvironmentStatus:
     network_exists: bool
     clusters: list[ClusterStatus] = field(default_factory=list)
     wiring: list[Check] = field(default_factory=list)
+    host: list[Check] = field(default_factory=list)
+    """Checks of the machine itself: free disk space of the host (cluster/disk.py)."""
     hint: str | None = None
     complete: bool = True
     """False when the last `up` recorded the nodes but did not finish (`env.json`)."""
@@ -106,6 +113,7 @@ class EnvironmentStatus:
             and bool(self.clusters)
             and all(c.healthy or c.paused for c in self.clusters)
             and all(c.ok for c in self.wiring)
+            and all(c.ok for c in self.host)
         )
 
     def problems(self) -> list[str]:
@@ -129,12 +137,14 @@ class EnvironmentStatus:
                 out.append(f"{c.key}: node is not Ready")
             out += [f"{c.key}: {k.name}: {k.detail}" for k in c.checks if not k.ok]
         out += [f"hub: {k.name}: {k.detail}" for k in self.wiring if not k.ok]
+        out += [f"{k.name}: {k.detail}" for k in self.host if not k.ok]
         return out
 
     def failing(self) -> list[tuple[str, Check]]:
-        """(cluster key or `hub-wiring`, check) of every failing check."""
+        """(cluster key, `hub-wiring` or `host`, check) of every failing check."""
         out = [(c.key, k) for c in self.clusters for k in c.checks if not k.ok]
-        return out + [("hub-wiring", k) for k in self.wiring if not k.ok]
+        out += [("hub-wiring", k) for k in self.wiring if not k.ok]
+        return out + [("host", k) for k in self.host if not k.ok]
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -188,11 +198,20 @@ def mark_not_wired(
     return out
 
 
+def disk_failed(st: EnvironmentStatus) -> bool:
+    """A `disk`, `disk (host)` or `jenkins disk` check fails."""
+    return any(k.name.split(" ")[0] == "disk" or k.name == "jenkins disk"
+               for _, k in st.failing())
+
+
 def status_hint(st: EnvironmentStatus) -> str:
     """The one next step for an unhealthy (existing, complete) environment, from what failed:
     infrastructure (node IP, API, cross-cluster DNS of wired names) needs a recreate; the
     registry proxy an `up`; an undeclared image an edit of `images:`; names not wired yet and
-    the hub wiring a `wire`. Infrastructure wins over everything else."""
+    the hub wiring a `wire`. A full disk wins over everything: it is the likely cause of
+    the rest. Infrastructure wins over everything else."""
+    if disk_failed(st):
+        return DISK_HINT
     if any(c.container != "running" or not c.api_ready or not c.node_ready
            for c in st.clusters):
         return RECREATE_HINT

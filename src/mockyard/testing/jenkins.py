@@ -39,8 +39,10 @@ from mockyard.jenkins.client import (
 )
 from mockyard.jenkins.diagnose import (
     diagnose,
+    disk_offline_hint,
     error_lines,
     label_hint,
+    node_disks,
     waiting_for_label,
     waiting_for_offline,
 )
@@ -73,11 +75,22 @@ class JenkinsBuildStuck(AssertionError):
     message names the label and the topology's `jenkins.labels` setting."""
 
 
-def _stuck_hint(text: str) -> str | None:
-    """Why a build waits forever: a label no node has, or one whose nodes are all offline."""
+def _stuck_hint(text: str, client: Any = None) -> str | None:
+    """Why a build waits forever: a label no node has, or one whose nodes are all offline
+    (with `client`: because Jenkins took them offline for lack of disk space, if so)."""
     if (label := waiting_for_label(text)) is not None:
         return label_hint(label)
     if (label := waiting_for_offline(text)) is not None:
+        disk = None
+        if client is not None:
+            try:
+                disk = disk_offline_hint(node_disks(client.get_json("/computer/api/json",
+                                                                    "nodes")))
+            except Exception:  # noqa: BLE001 - the hint is an extra; keep the label's
+                disk = None
+        if disk:
+            return f"the build waits for label '{label}', and every node that has it is " \
+                   f"offline: {disk}"
         return label_hint(label, offline=True)
     return None
 
@@ -360,7 +373,7 @@ class Jenkins:
         try:
             number = self.client.wait_queue(queue_id, timeout=timeout)
         except JenkinsTimeout as e:
-            hint = _stuck_hint(str(e))
+            hint = _stuck_hint(str(e), self.client)
             if hint is None:
                 raise
             raise JenkinsBuildStuck(f"Jenkins job {job}: {hint} ({e})") from None
@@ -390,7 +403,7 @@ class Jenkins:
                             f" #{number}") and leaf in name]
             except Exception:  # report the timeout itself
                 raise e from None
-            hint = _stuck_hint("\n".join([console, *whys]))
+            hint = _stuck_hint("\n".join([console, *whys]), self.client)
             if hint is None:
                 raise
             build = JenkinsBuild(self, self.client.build(job, number))

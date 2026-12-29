@@ -17,6 +17,7 @@ import uuid
 from collections.abc import Sequence
 from pathlib import Path
 
+from mockyard.cluster import disk
 from mockyard.cluster.components import default_registry
 from mockyard.cluster.engine import ContainerEngine
 from mockyard.cluster.kind import KindTool
@@ -374,11 +375,17 @@ def run_doctor(
     else:
         profiles, clusters = [load_profile("modern", workspace)], 3
         components = ["istio", "argo-rollouts"] * 2
+    from mockyard.fetch.cache import default_cache_dir
+
     runtime = check_runtime(engine)
     checks = [runtime]
+    checks += disk.host_checks([("the workspace's .mockyard", workspace / ".mockyard"),
+                                ("the fetch cache", default_cache_dir(workspace))])
     if runtime.ok:
         checks += [
             check_memory(engine, clusters, already_running, components),
+            disk.runtime_check(engine, clusters, already_running=already_running,
+                               jenkins="jenkins" in components),
             check_inotify(engine),
         ]
         shared = check_workspace_shared(engine, workspace)

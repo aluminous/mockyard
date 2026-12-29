@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from mockyard.cluster import dns, expose, probe
+from mockyard.cluster import disk, dns, expose, probe
 from mockyard.cluster.devbridge_env import DevMixin
 from mockyard.cluster.egress_env import EgressMixin
 from mockyard.cluster.emulators import mock_hostnames
@@ -15,9 +15,11 @@ from mockyard.cluster.registry import (
     EnvRecord,
 )
 from mockyard.cluster.status import (
+    DISK_HINT,
     Check,
     ClusterStatus,
     EnvironmentStatus,
+    disk_failed,
     mark_not_wired,
     status_hint,
 )
@@ -40,6 +42,9 @@ class StatusMixin(DevMixin, EgressMixin, MirrorMixin, HubMixin, EnvironmentBase)
         if not exists:
             st.hint = "run `mockyard up`"
             return st
+        if probes:
+            st.host = disk.host_checks([("the environment folder", self.layout.root),
+                                        ("the fetch cache", self.cache_dir)])
         self._prepare_status()
         st.clusters = list(
             self._parallel(
@@ -52,7 +57,9 @@ class StatusMixin(DevMixin, EgressMixin, MirrorMixin, HubMixin, EnvironmentBase)
         if probes and hub.api_ready:
             st.wiring = self._wiring_checks()
         self._status_records = None
-        if any(c.container == "missing" for c in st.clusters) or record is None:
+        if disk_failed(st):  # first: a full disk is the likely cause of whatever else fails
+            st.hint = DISK_HINT
+        elif any(c.container == "missing" for c in st.clusters) or record is None:
             st.hint = DOWN_HINT
         elif not st.complete:
             st.hint = "run `mockyard up` again: it finishes the steps the last one did not reach"
@@ -79,17 +86,25 @@ class StatusMixin(DevMixin, EgressMixin, MirrorMixin, HubMixin, EnvironmentBase)
             cs.checks.append(
                 Check("node-ip", "fail", f"changed from {rec.node_ip} to {cs.node_ip} since up")
             )
+        jenkins = h.key == self.hub.key and self.jenkins_enabled
         if not h.kubeconfig.is_file():
             cs.checks.append(Check("kubeconfig", "fail", f"{h.kubeconfig} is missing"))
+            if probes:
+                cs.checks.append(disk.node_check(self.engine, h.node_name, jenkins=jenkins))
             return cs
+        pressure = False
         try:
             ready = h.kubectl.run("get", "--raw", "/readyz", timeout=15, check=False)
             cs.api_ready = ready.ok and ready.stdout.strip() == "ok"
             if cs.api_ready:
                 items = h.kubectl.get_json("nodes", timeout=15).get("items", [])
                 cs.node_ready = bool(items) and all(_node_ready(n) for n in items)
+                pressure = any(_condition(n, "DiskPressure") for n in items)
         except CommandError as e:
             cs.checks.append(Check("api", "fail", e.message.splitlines()[0]))
+        if probes:  # also without an API server: a full disk is a reason it does not answer
+            cs.checks.append(disk.node_check(self.engine, h.node_name, jenkins=jenkins,
+                                             pressure=pressure))
         if probes and cs.api_ready:
             probes_ = [Check(c.spec, "ok" if c.ok else "fail", c.detail)
                        for c in probe.run_checks(h.kubectl, self.expected_checks(h),
@@ -185,5 +200,9 @@ class StatusMixin(DevMixin, EgressMixin, MirrorMixin, HubMixin, EnvironmentBase)
 
 
 def _node_ready(node: dict[str, object]) -> bool:
+    return _condition(node, "Ready")
+
+
+def _condition(node: dict[str, object], kind: str) -> bool:
     conditions = (node.get("status") or {}).get("conditions") or []  # type: ignore[union-attr]
-    return any(c.get("type") == "Ready" and c.get("status") == "True" for c in conditions)
+    return any(c.get("type") == kind and c.get("status") == "True" for c in conditions)

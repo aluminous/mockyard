@@ -29,7 +29,7 @@ from urllib.parse import urlencode
 
 import yaml
 
-from mockyard.cluster import dns, env_ca
+from mockyard.cluster import disk, dns, env_ca
 from mockyard.cluster.components.base import ComponentContext
 from mockyard.cluster.profiles import Profile
 from mockyard.core import timing
@@ -505,12 +505,54 @@ def checks(kubectl: Kubectl, plan: JenkinsPlan) -> list[Check]:
                                       f"(topology jenkins.labels){labels}")
     else:
         up = Check("jenkins", "ok", f"healthy, {h.executors} executor(s), {plan.url}{labels}")
-    out = [up, Check("jenkins plugins", "ok" if not h.failed else "fail", detail)]
+    out = [up, Check("jenkins plugins", "ok" if not h.failed else "fail", detail),
+           disk_check(kubectl, plan)]
     if (cfg := config_check(kubectl, plan)) is not None:
         out.append(cfg)
     if (ag := agents_check(kubectl, plan)) is not None:
         out.append(ag)
     return out
+
+
+def low_disk_note(kubectl: Kubectl, plan: JenkinsPlan) -> str:
+    """For a Jenkins that did not start: "; its disk is low: ..." when the filesystem of
+    `JENKINS_HOME` has less than the warning margin free ("" otherwise, or unreadable)."""
+    res = kubectl.run("exec", f"deployment/{DEPLOYMENT}", "-n", plan.namespace, "--", "df",
+                      "-Pk", "/var/jenkins_home", timeout=20, check=False)
+    spaces = disk.parse_df(res.stdout) if res.ok else []
+    if not spaces or spaces[0].free >= disk.WARN_BELOW:
+        return ""
+    return (f"; its disk is low: {disk.human(spaces[0].free)} free on the node's disk "
+            f"({disk.JENKINS_BREAKS}); free space, then `mockyard up` again")
+
+
+def disk_check(kubectl: Kubectl, plan: JenkinsPlan) -> Check:
+    """`jenkins disk`: what Jenkins' own node monitors measured, and whether it took a node
+    offline for it (then builds wait in the queue and nothing else says why)."""
+    from mockyard.cluster.status import Check
+    from mockyard.jenkins.diagnose import node_disks
+
+    raw = proxy_get(kubectl, "/computer/api/json", namespace=plan.namespace, plan=plan)
+    if raw is None:
+        return Check("jenkins disk", "warn", "cannot read Jenkins' node monitors "
+                     "(/computer/api/json does not answer)")
+    disks = node_disks(raw)
+    off = [d for d in disks if d.offline]
+    low = [d for d in disks if d.low and not d.offline]
+    if off:
+        return Check("jenkins disk", "fail", "offline for lack of disk space: "
+                     + "; ".join(d.describe() for d in off) + "; builds for these nodes wait "
+                     "in the queue. Free space on the node's disk (the `disk` check); Jenkins "
+                     "measures about hourly and puts the node back online by itself")
+    if low:
+        return Check("jenkins disk", "warn", "low: " + "; ".join(d.describe() for d in low)
+                     + ", and its builds then wait in the queue")
+    read = [d for d in disks if d.free is not None]
+    if not read:
+        return Check("jenkins disk", "ok", "no reading yet (Jenkins measures after it starts "
+                     "and then about hourly)")
+    return Check("jenkins disk", "ok", "; ".join(d.describe() for d in read)
+                 + "; Jenkins' own reading, refreshed about hourly")
 
 
 # -- agents (mockyard.jenkins.agents) -------------------------------------------------------------
@@ -644,7 +686,10 @@ def wait_agents(kubectl: Kubectl, plan: JenkinsPlan, nodes: Sequence[str] | None
                 continue
             a = agent_of(plan, n)
             pod = pods.get(n)
-            container, reason = problem or ("agent", "not connected")
+            why = states[n].offline_reason if n in states else ""
+            container, reason = problem or (
+                "agent", f"offline: {why} (`mockyard status`, check `disk`)"
+                if why.startswith("Disk space") else "not connected")
             logs = pod_log(kubectl, plan, pod["metadata"]["name"], container) if pod else \
                 "(no pod)"
             image = a.image if a else "?"
@@ -760,7 +805,7 @@ class JenkinsComponent:
                         f"{plan.namespace} logs deploy/jenkins` has the whole trace") from None
                 if time.monotonic() > deadline:
                     raise MockyardError(
-                        f"Jenkins did not become ready: {e.message}",
+                        f"Jenkins did not become ready: {e.message}{low_disk_note(k, plan)}",
                         hint=f"`mockyard kubectl hub -- -n {plan.namespace} logs deploy/jenkins "
                         "--all-containers` (the init container waits for the emulator "
                         "hostnames)") from None
