@@ -76,8 +76,8 @@ def get_scan(request, scan_id: str):
   global in `mock.py` keeps its value across resets, into the next test, until a reload.
 * Sync handlers run on the event loop: keep them tiny, never sleep or do I/O (use `delay_ms`
   faults or expectations for latency).
-* `mock.test_client()` returns a sync httpx client (Starlette `TestClient`) calling the mock
-  in-process.
+* `mock.test_client()` returns a sync Starlette `TestClient` calling the mock in-process: the
+  httpx API, built on `httpx2`, so its errors are `httpx2.HTTPError`, not `httpx.HTTPError`.
 * **Declining a call** (`return mock.unhandled(...)`): for a value or query the handler does
   not know. The host then tries a stub, then the proxy while `mock.yaml` has `proxy:` (the
   call is forwarded and recorded, so recording continues after you wrote the handler), then
@@ -532,7 +532,7 @@ gh = mocks.proxy("github", target="https://ghe.internal/api/v3")
 gh.intercept(...); gh.assert_called(method="GET", path="/repos/a/b", times=1)
 mocks.reset(); mocks.verify(after=0); mocks.last_seq(); mocks.requests(unmatched_only=False)
 mocks.mocks()
-mocks.reload("scanner"); mocks.http   # httpx client on the host (in-process: no network)
+mocks.reload("scanner"); mocks.http   # httpx client on the host (in-process: a TestClient, no network)
 ```
 
 `RequestRecord`: `id, mock, method, url, host, path, query, headers, body, status,
