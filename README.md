@@ -1,37 +1,45 @@
-# Mockyard
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/mockyard-logo-dark.svg">
+    <img src="docs/images/mockyard-logo-light.svg" alt="Mockyard" width="420">
+  </picture>
+</h1>
 
 Mockyard is a mock-first, multi-cluster test environment for CI/CD systems. It runs the real
 versions of what your release flow exercises and replaces the heavy external systems with small
-Python emulators you can read, reset and inspect:
+Python emulators you can read, reset and inspect.
 
-- Real: Kubernetes ([Kind](https://kind.sigs.k8s.io/)), Argo Rollouts, Istio, Jenkins.
-- Emulated: Spinnaker (Gate API, v2 pipeline templates, `webhook` and `deployManifest`
-  with real `kubectl` against your clusters, Echo events) and GitHub Enterprise Server 3.16
-  (REST, smart-HTTP git, Apps, webhooks). Every emulated behaviour is backed by a recording of
-  the real system or marked as assumed ([docs/FIDELITY.md](docs/FIDELITY.md)).
-- Project mocks are small Python mocks of internal systems your application calls
-  ([docs/mocks.md](docs/mocks.md)), checked in seconds without a cluster.
-- HTTPS works as written. A claimed hostname answers `https://` too, with certificates from one
-  environment CA. The application trusts that CA through ConfigMap `mockyard-ca` in a cluster,
-  or through `mockyard serve exec` on the laptop ([docs/tls.md](docs/tls.md)).
-- The dev bridge runs one workload on your laptop, under your debugger, as if it ran in its
-  pod. `mockyard dev` gives the process the pod's environment and network view and sends the
-  cluster's calls to it ([docs/dev-bridge.md](docs/dev-bridge.md)).
-- The topology is a hub cluster (your application, Jenkins, the emulators) plus target
-  clusters (Rollouts and Istio), or one cluster for a fast loop. You declare it in one
-  `mockyard.yaml`.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/stack-dark.svg">
+    <img src="docs/images/stack-light.svg" alt="The Mockyard stack, top to bottom. Yours: your application and tests. Emulated: Spinnaker, GitHub Enterprise, project mocks. Real: Jenkins, Argo Rollouts, Istio. Clusters: a hub and targets on Kind. Built in: HTTPS, images, egress, state. Host: Podman or Docker." width="800">
+  </picture>
+</p>
+
+- The Spinnaker emulator runs v2 pipeline templates with `webhook` and `deployManifest` stages;
+  `deployManifest` runs real `kubectl` against your clusters. The GitHub emulator follows
+  Enterprise Server 3.16. Every emulated behaviour is backed by a recording of the real system or
+  marked as assumed ([docs/FIDELITY.md](docs/FIDELITY.md)).
+- Project mocks are checked in seconds without a cluster ([docs/mocks.md](docs/mocks.md)).
+- HTTPS works as written. A claimed hostname answers `https://` too. The application trusts the
+  environment CA through ConfigMap `mockyard-ca` in a cluster, or through `mockyard serve exec`
+  on the laptop ([docs/tls.md](docs/tls.md)).
+- The dev bridge (`mockyard dev`) runs one workload on your laptop, under your debugger, with its
+  pod's environment and network view, and sends the cluster's calls to it
+  ([docs/dev-bridge.md](docs/dev-bridge.md)).
+- You declare the topology in one `mockyard.yaml`, with separate hub and target
+  [Kind](https://kind.sigs.k8s.io/) clusters or a single cluster for a fast loop
+  ([docs/topology.md](docs/topology.md)).
 - There are two platform generations, `modern` (Kubernetes 1.31, Argo Rollouts 1.8.3, Istio
   1.25.5) and `legacy` (Kubernetes 1.21, Rollouts 1.4.1, Istio 1.10.6). You choose one per
   cluster and can mix them in one environment ([docs/legacy.md](docs/legacy.md)).
 - Every emulator projects its state to YAML under
   `.mockyard/<env>/share/state/` while it runs. Tests assert through the `yard` pytest fixture.
-- Environments are hermetic. Nodes pull only from the environment's read-only registry proxy,
-  which serves the pinned images from the fetch cache and your own `podman build` images from
-  the local store, with no load step. The proxy refuses any other image, and `status` reports
-  it as a failure. Mockyard reports every attempt from inside a cluster to reach the outside.
-  With `egress: {mode: block}` it blocks those attempts. An environment can come up with no
-  network at all from a bundle (`mockyard up --bundle env.bundle.tar`,
-  [docs/offline.md](docs/offline.md)).
+- Environments are hermetic. Nodes pull only from a read-only registry proxy, which serves the
+  pinned images and your own `podman build` images with no load step, and refuses any other.
+  Mockyard reports every attempt from inside a cluster to reach the outside, or blocks it with
+  `egress: {mode: block}`. An environment can come up with no network at all from a bundle
+  (`mockyard up --bundle env.bundle.tar`, [docs/offline.md](docs/offline.md)).
 
 ## Requirements
 
