@@ -343,6 +343,9 @@ that every node uses as the mirror for every registry. It serves:
 * **nothing else**: any other request is answered 404 at once (containerd does not fall back
   to the real registry, below) and recorded with its registry, repository, reference and node.
 
+Nothing can be pushed to it. A test whose pipeline or application pushes an image runs a registry
+of its own in the hub: [`mockyard docs workflows/push-registry`](workflows/push-registry.md).
+
 The proxy runs from the pinned Python base image (`python:3.12-slim-bookworm`, the emulator
 image's base), loaded into the runtime from the fetch cache under the local tag
 `localhost/mockyard/library-python:3.12-slim-bookworm` with its digest checked (nothing is
