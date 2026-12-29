@@ -364,8 +364,8 @@ class PullService:
         code, out, err = await git.git.run_full("merge-tree", "--write-tree", base, head)
         if code == 0:
             return True, out.decode().split("\n", 1)[0].strip()
-        if code == 1:
-            return False, None
+        if code == 1 or await git.merge_base(base, head) is None:
+            return False, None  # conflicts, or unrelated histories (which git refuses to merge)
         from mockyard.ghes.gitexec import GitError
 
         raise GitError(["merge-tree"], code, err.decode("utf-8", "replace"))
@@ -426,6 +426,11 @@ class PullService:
                     "resource": "PullRequest", "code": "custom",
                     "message": f"A pull request already exists for {repo.owner}:{head_ref}.",
                 }])
+        if await git.merge_base(base_sha, head_sha) is None:
+            raise _error(422, "Validation Failed", [{
+                "resource": "PullRequest", "code": "custom",
+                "message": f"The {head_ref} branch has no history in common with {base}.",
+            }])
         if await git.count(f"{base_sha}..{head_sha}") == 0:
             raise _error(422, "Validation Failed", [{
                 "resource": "PullRequest", "code": "custom",

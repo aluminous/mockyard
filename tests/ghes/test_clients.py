@@ -93,6 +93,18 @@ def test_admin_client_keeps_the_executable_bit(ghes: Server, admin: GhesAdmin,
         GitFile("x", mode="100777")
 
 
+def test_commit_files_starts_a_missing_branch_from_the_default_branch(
+        ghes: Server, admin: GhesAdmin) -> None:
+    main = admin.branch_sha("acme", "app", "main")
+    result = admin.commit_files("acme", "app", {"new.txt": "n\n"}, branch="topic")
+    commit = admin.api("GET", f"/repos/acme/app/git/commits/{result.sha}")
+    assert [p["sha"] for p in commit["parents"]] == [main]
+    pr = admin.open_pr("acme", "app", head="topic", title="Topic")
+    files = admin.api("GET", f"/repos/acme/app/pulls/{pr['number']}/files")
+    assert [f["filename"] for f in files] == ["new.txt"]
+    assert admin.branch_sha("acme", "app", "main") == main
+
+
 def test_admin_client_repo_lifecycle(ghes: Server, admin: GhesAdmin, tmp_path: Path) -> None:
     tree = tmp_path / "tree"
     (tree / "k8s").mkdir(parents=True)

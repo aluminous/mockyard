@@ -388,6 +388,8 @@ parent, `<title> (#N)`, body = `* <commit message>` per commit); author = the me
 committer `GitHub Enterprise <noreply@<hostname>>`; the base moves by compare-and-swap (a
 concurrent change answers 409); `sha` must match the head (409); not open or conflicting: 405
 `Pull Request is not mergeable`; `rebase`: 405 (not supported). The head branch is not deleted.
+Opening a PR between branches with no common ancestor answers 422; an open PR whose head or base
+is force-pushed to an unrelated history stays open and is not mergeable (`dirty`).
 Stats (`commits`, `additions`, `deletions`, `changed_files`) are frozen when the PR closes.
 Issue comments: list (per PR and per repository), create, get, update, delete; reviews: see
 "Reviews"; review comments answer the standard 501. Into a protected base branch the merge is
