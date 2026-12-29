@@ -168,8 +168,10 @@ class GhesComponent:
         }
 
     def hostnames(self) -> list[str]:
-        cfg = self.emulator.service.config
-        return sorted({"ghes", cfg.enterprise.hostname.lower()})
+        from mockyard.ghes.isolation import subdomain_hostnames
+
+        host = self.emulator.service.config.enterprise.hostname.lower()
+        return sorted({"ghes", host, *subdomain_hostnames(host)})
 
 
 # -------------------------------------------------------------------------------------- mocks

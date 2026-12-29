@@ -10,6 +10,10 @@ URL layout (relative to wherever the app is mounted):
   ``git-receive-pack``)
 * ``/raw/<owner>/<repo>/<ref>/<path>`` and ``/<owner>/<repo>/raw/<ref>/<path>``  raw files
 * ``/__ghes/...``                         admin (healthz, reset, baseline, repos, reconcile)
+
+By ``Host``, the subdomain-isolation names (ghes/isolation.py): ``api.<host>/...`` is REST
+without the prefix, ``raw.<host>/<owner>/<repo>/<ref>/<path>`` a raw file, every other
+isolation subdomain a 501 that names it. ``/__ghes/...`` answers on all of them.
 """
 
 from __future__ import annotations
@@ -22,7 +26,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
@@ -33,6 +37,7 @@ from mockyard.ghes.config import GhesConfig, events_never_sent, load_config
 from mockyard.ghes.gitexec import GitBinary
 from mockyard.ghes.githttp import GitHttpBridge, match_git_path
 from mockyard.ghes.identity import Identity
+from mockyard.ghes.isolation import REFUSED, SERVED, split_host
 from mockyard.ghes.protection_admin import protection_admin_routes, unimplemented_note
 from mockyard.ghes.repos import RepoMeta
 from mockyard.ghes.rest import build_registry
@@ -211,17 +216,48 @@ class GhesEmulator:
         await self.start()
         await self.layer(scope, receive, send, self._route)
 
-    async def _route(self, scope: Scope, receive: Receive, send: Send) -> None:
+    def _main_hosts(self) -> frozenset[str]:
+        """Names that are the instance itself even when they start with an isolation label."""
+        cfg = self.service.config
+        names = {cfg.enterprise.hostname.lower()}
+        if cfg.external_url:
+            names.add((urlsplit(cfg.external_url).hostname or "").lower())
+        return frozenset(names)
+
+    def locate(self, scope: Scope) -> tuple[str | None, str, str]:
+        """``(isolation subdomain or None, Host without that subdomain, path below the mount
+        point)`` of a request."""
         root = scope.get("root_path", "")
         path = scope["path"]
         rel = path[len(root) :] if root and path.startswith(root) else path
-        if rel == API_PREFIX or rel.startswith(API_PREFIX + "/"):
-            await self._rest(scope, receive, send, rel)
-        elif rel.startswith(ADMIN_PREFIX + "/") or rel == ADMIN_PREFIX:
+        host = _header(scope, "host")
+        if not host:
+            server = scope.get("server") or ("localhost", 80)
+            host = f"{server[0]}:{server[1]}"
+        label, base = split_host(host, self._main_hosts())
+        return label, base, rel
+
+    async def _route(self, scope: Scope, receive: Receive, send: Send) -> None:
+        root = scope.get("root_path", "")
+        label, _, rel = self.locate(scope)
+        if rel.startswith(ADMIN_PREFIX + "/") or rel == ADMIN_PREFIX:
             child = dict(scope)
             child["root_path"] = root + ADMIN_PREFIX
             child["path"] = rel[len(ADMIN_PREFIX) :] or "/"
             await self._admin(child, receive, send)
+        elif label == "api":
+            await self._rest(scope, receive, send, rel, prefix="")
+        elif label == "raw":
+            parts = [unquote(p) for p in rel.strip("/").split("/")]
+            if len(parts) >= 4:
+                await self._raw(scope, receive, send, parts[0], parts[1], parts[2:])
+            else:
+                await Response("404: Not Found", 404, media_type="text/plain")(
+                    scope, receive, send)
+        elif label is not None:
+            await self._unserved(scope, receive, send, label, rel)
+        elif rel == API_PREFIX or rel.startswith(API_PREFIX + "/"):
+            await self._rest(scope, receive, send, rel)
         elif (raw := self._raw_target(rel)) is not None:
             await self._raw(scope, receive, send, *raw)
         elif (m := match_git_path(rel)) is not None:
@@ -245,16 +281,41 @@ class GhesEmulator:
                 return
 
     def urls(self, scope: Scope) -> Urls:
-        host = _header(scope, "host")
-        if not host:
-            server = scope.get("server") or ("localhost", 80)
-            host = f"{server[0]}:{server[1]}"
-        if self.service.config.external_url:
-            web = self.service.config.external_url.rstrip("/")
+        """URLs for the answer to this request. A request to an isolation subdomain
+        (``api.<host>``) gets the URLs of ``<host>``; one to ``api.<host>`` gets API URLs in
+        that form."""
+        label, host, _ = self.locate(scope)
+        cfg = self.service.config
+        if cfg.external_url:
+            web = cfg.external_url.rstrip("/")
             host = web.split("://", 1)[-1].split("/", 1)[0]
         else:
             web = f"{scope.get('scheme', 'http')}://{host}{scope.get('root_path', '')}"
-        return Urls(web, host)
+        return Urls(web, host, isolated=cfg.enterprise.subdomain_isolation,
+                    api_host=label == "api")
+
+    async def _unserved(
+        self, scope: Scope, receive: Receive, send: Send, label: str, rel: str
+    ) -> None:
+        """An isolation subdomain the emulator has no equivalent for: answered here (501),
+        never forwarded."""
+        host = _header(scope, "host") or label
+        body = {
+            "message": (
+                f"The Mockyard GHES emulator does not serve {host} ({REFUSED[label]}; GHES "
+                f"subdomain isolation). Served subdomains: {', '.join(SERVED)}."
+            ),
+            "documentation_url": "https://docs.github.com/enterprise-server@3.16/admin/"
+            "configuring-settings/hardening-security-for-your-enterprise/"
+            "enabling-subdomain-isolation",
+            "status": "501",
+        }
+        self.service.sink.emit(
+            "ghes.subdomain.unserved",
+            {"subdomain": label, "host": host, "method": scope["method"], "path": rel,
+             "status": 501},
+        )
+        await JSONResponse(body, 501)(scope, receive, send)
 
     # -------------------------------------------------------------------------- REST
 
@@ -267,14 +328,17 @@ class GhesEmulator:
             st.used += 1
         return st
 
-    async def _rest(self, scope: Scope, receive: Receive, send: Send, rel: str) -> None:
+    async def _rest(
+        self, scope: Scope, receive: Receive, send: Send, rel: str, prefix: str = API_PREFIX
+    ) -> None:
+        """``prefix`` is what precedes the API path in ``rel``: nothing on ``api.<host>``."""
         started = time.monotonic()
         svc = self.service
         request = Request(scope, receive)
         method = scope["method"]
         request_id = svc.next_request_id()
         identity = svc.auth.from_header(request.headers.get("authorization"))
-        api_path = rel[len(API_PREFIX) :] or "/"
+        api_path = rel[len(prefix) :] or "/"
         if api_path != "/":
             api_path = api_path.rstrip("/") or "/"
             if rel.endswith("/") and api_path.endswith("/contents"):

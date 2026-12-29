@@ -200,7 +200,7 @@ async def list_deliveries(ctx: Ctx) -> ApiResponse:
     link = None
     if rest:
         params = [(k, v) for k, v in ctx.request.query_params.multi_items() if k != "cursor"]
-        url = f"{ctx.urls.web}{ctx.path}?{urlencode([*params, ('cursor', str(rest[0].id))])}"
+        url = f"{ctx.here}?{urlencode([*params, ('cursor', str(rest[0].id))])}"
         link = f'<{url}>; rel="next"'
     return ApiResponse([d.item() for d in page], link=link)
 

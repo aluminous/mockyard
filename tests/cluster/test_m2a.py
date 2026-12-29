@@ -43,7 +43,9 @@ def test_plan_follows_the_registry(tmp_path: Path) -> None:
         == list(n for n in COMPONENTS if n in p.names)
     )
     ghes, mocks = p.component("ghes"), p.component("mocks")
-    assert ghes and ghes.port == 7301 and ghes.hostnames == ("ghes", "ghes.acme.test")
+    assert ghes and ghes.port == 7301
+    assert ghes.hostnames[:3] == ("ghes", "ghes.acme.test", "api.ghes.acme.test")
+    assert len(ghes.hostnames) == 20  # + the other subdomain-isolation names
     assert mocks and mocks.port == 7302 and mocks.hostnames == ("inventory", "inventory.corp.test")
     empty = plan(IMAGE, tmp_path, None)
     assert empty.names == ["mocks"] and "ghes" in empty.skipped and not empty.mocks_mounted
@@ -219,19 +221,27 @@ def test_environment_with_emulators(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(Environment, "emulator_build", lambda self: fake)
     env.sync_emulator_config()
     assert (env.layout.share_config / "ghes.yaml").is_file()
+    from mockyard.ghes.isolation import subdomain_hostnames
+
+    isolation = subdomain_hostnames("ghes.acme.test")  # api.ghes.acme.test, raw..., ...
     aliases = env.aliases()
     assert {(a.hostname, a.target) for a in aliases["hub"]} == {
         ("ghes", "ghes.mockyard-system.svc.cluster.local"),
         ("ghes.acme.test", "ghes.mockyard-system.svc.cluster.local"),
+        *((n, "ghes.mockyard-system.svc.cluster.local") for n in isolation),
         ("inventory", "mocks.mockyard-system.svc.cluster.local"),
         ("inventory.corp.test", "mocks.mockyard-system.svc.cluster.local"),
     }
     assert {a.hostname for a in aliases["target-a"]} == {
         "ghes",
         "ghes.acme.test",
+        *isolation,
         "inventory",
         "inventory.corp.test",
     }
+    # The isolation names are verified like the hostname: connect on 80 in every cluster.
+    for h in (env.hub, env.cluster("target-a")):
+        assert {f"tcp:{n}:80" for n in isolation} <= set(env.expected_checks(h))
     exposes = {(e.name, e.namespace, e.node_port) for e in env.effective_exposes()}
     assert {("ghes", "mockyard-system", 30301), ("mocks", "mockyard-system", 30302)} <= exposes
     assert "tcp:ghes.acme.test:80" in env.expected_checks(env.hub)

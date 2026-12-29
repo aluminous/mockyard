@@ -198,7 +198,8 @@ class WebhookDispatcher:
 
         cfg = self.svc.config
         web = (cfg.external_url or f"http://{cfg.enterprise.hostname}").rstrip("/")
-        return Renderer(self.svc, Urls(web, web.split("://", 1)[-1].split("/", 1)[0]))
+        return Renderer(self.svc, Urls(web, web.split("://", 1)[-1].split("/", 1)[0],
+                                       isolated=cfg.enterprise.subdomain_isolation))
 
     async def handle(self, event: DomainEvent) -> None:
         """Domain-event handler (subscribed before every other handler)."""
@@ -666,7 +667,7 @@ class WebhookDispatcher:
             "sha": st.sha,
             "name": repo.full_name,
             "target_url": st.target_url,
-            "avatar_url": f"{r.u.web}/avatars/u/{creator.id}" if creator else None,
+            "avatar_url": r.u.avatar("u", creator.id) if creator else None,
             "context": st.context,
             "description": st.description,
             "state": st.state,

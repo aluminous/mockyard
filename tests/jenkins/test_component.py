@@ -78,6 +78,11 @@ def test_topology_section_order_and_aliases(tmp_path: Path) -> None:
     # Jenkins waits for every emulator hostname (not its own).
     assert {"ghes", "ghes.acme.test", "inventory", "inventory.acme.test"} <= set(plan.wait_for)
     assert "jenkins" not in plan.wait_for
+    # Of GHES's subdomain-isolation names, only the ones the emulator serves.
+    assert [n for n in plan.wait_for if n.endswith(".ghes.acme.test")] == [
+        "api.ghes.acme.test", "raw.ghes.acme.test"]
+    assert ("uploads.ghes.acme.test", "ghes.mockyard-system.svc.cluster.local") in {
+        (a.hostname, a.target) for a in env.aliases()["hub"]}
     rules = {(a.hostname, a.target) for a in env.aliases()["hub"]}
     assert ("jenkins", "jenkins.mockyard-jenkins.svc.cluster.local") in rules
     assert ("jenkins.acme.test", "jenkins.mockyard-jenkins.svc.cluster.local") in rules

@@ -132,6 +132,23 @@ def test_tunnels_absolute_form_and_nothing_forwarded(served: tuple[Proc, dict[st
     assert status == 200
     assert json.loads(body)["clone_url"] == "https://ghes.acme.test/acme/app.git"
 
+    # ... and by its subdomain-isolation names (verified TLS for each name): REST without
+    # the prefix on api.<hostname>, raw files on raw.<hostname>, a 501 from the emulator (not
+    # the mocks' unclaimed answer) on the ones it does not serve
+    with ctx.wrap_socket(tunnel(port, "api.ghes.acme.test:443"),
+                         server_hostname="api.ghes.acme.test") as tls:
+        status, _, body = exchange(tls, get("/repos/acme/app", "api.ghes.acme.test"))
+    assert status == 200
+    assert json.loads(body)["url"] == "https://api.ghes.acme.test/repos/acme/app"
+    with ctx.wrap_socket(tunnel(port, "raw.ghes.acme.test:443"),
+                         server_hostname="raw.ghes.acme.test") as tls:
+        status, _, body = exchange(tls, get("/acme/app/main/README.md", "raw.ghes.acme.test"))
+    assert status == 200 and body.startswith(b"# app")
+    with ctx.wrap_socket(tunnel(port, "uploads.ghes.acme.test:443"),
+                         server_hostname="uploads.ghes.acme.test") as tls:
+        status, _, body = exchange(tls, get("/x", "uploads.ghes.acme.test"))
+    assert status == 501 and "does not serve uploads.ghes.acme.test" in body.decode()
+
 
 def test_handshake_failures_in_a_tunnel_go_to_the_target_owner(
         served: tuple[Proc, dict[str, Path]]) -> None:

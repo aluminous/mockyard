@@ -39,14 +39,14 @@ class GhesErrors:
     def __call__(self, status: int, preset: str | None, scope: Scope) -> Answer:
         emu = self.emulator
         svc = emu.service
-        root = scope.get("root_path", "")
-        rel = scope["path"][len(root):] if root and scope["path"].startswith(root) else \
-            scope["path"]
-        if not (rel == API_PREFIX or rel.startswith(API_PREFIX + "/")):
+        label, _, rel = emu.locate(scope)
+        prefix = "" if label == "api" else API_PREFIX
+        if label not in (None, "api") or not (
+                rel == prefix or rel.startswith(prefix + "/")):
             return response_answer(Response(f"{status}: {phrase(status)}\n", status,
                                             media_type="text/plain"))
         request = Request(scope)
-        api_path = rel[len(API_PREFIX):].rstrip("/") or "/"
+        api_path = rel[len(prefix):].rstrip("/") or "/"
         identity = svc.auth.from_header(request.headers.get("authorization"))
         rate = emu._rate_state(scope, identity, count=False)
         match = emu.registry.match(scope["method"], api_path)
