@@ -320,9 +320,10 @@ def cmd_up(args: argparse.Namespace) -> int:
                    "kubeconfig_secrets": result.wiring.kubeconfig_secrets,
                    "credential_files": result.wiring.credential_files,
                    "exposes": [e.__dict__ for e in result.wiring.exposes],
+                   "config_rejected": result.wiring.config_rejected,
                    "clusters": {k: {"name": h.name, "kubeconfig": str(h.kubeconfig)}
                                 for k, h in env.clusters.items()}}, result.timings)
-        return 0
+        return 1 if result.wiring.config_rejected else 0
     verb = "created" if result.created else "already running; wiring re-applied"
     print(f"environment {env.name} {verb} in {result.seconds:.1f}s")
     for name in result.wiring.kubeconfig_secrets:
@@ -334,7 +335,18 @@ def cmd_up(args: argparse.Namespace) -> int:
     for key, h in env.clusters.items():
         print(f"  {key}: {h.name} kubeconfig {h.kubeconfig}")
     _timings_out(args, result.timings)
+    if result.wiring.config_rejected:
+        # The environment is up, but not the one the config describes: fail like `wire`.
+        _print_config_rejected(result.wiring.config_rejected, "the environment is running")
+        return 1
     return 0
+
+
+def _print_config_rejected(lines: list[str], rest: str) -> None:
+    print(f"emulator config rejected (the emulator keeps its last good config; {rest}):",
+          file=sys.stderr)
+    for line in lines:
+        print(f"  {line}", file=sys.stderr)
 
 
 def cmd_down(args: argparse.Namespace) -> int:
@@ -381,10 +393,7 @@ def cmd_wire(args: argparse.Namespace) -> int:
         print(f"credential files Secret {name}")
     _timings_out(args, env.last_timings)
     if report.config_rejected:
-        print("emulator config rejected (the emulator keeps its last good config; the rest of "
-              "the wiring was applied):", file=sys.stderr)
-        for line in report.config_rejected:
-            print(f"  {line}", file=sys.stderr)
+        _print_config_rejected(report.config_rejected, "the rest of the wiring was applied")
         return 1
     return 0
 

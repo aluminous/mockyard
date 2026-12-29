@@ -518,7 +518,8 @@ topology file) is mirrored into `share/config` by `up`, by `wire` and by `mockya
 folder every second; `config push` and `wire` also ask control to reconcile at once (through
 the API server's Service proxy, no port-forward). A config an emulator rejects (the entity
 `config-status/<component>`) is printed with the emulator's reason and the command exits 1
-(`wire` after applying the rest of the wiring; `up` logs a warning); the emulator keeps its
+(`wire` and `up` after applying the rest of the wiring, so the environment is running); the
+emulator keeps its
 last good config.
 
 **Generated config files.** The mirror adds files Mockyard writes itself; none of them may exist

@@ -107,3 +107,27 @@ def test_wire_asks_control_and_collects_the_rejection(tmp_path: Path) -> None:
     assert "/__admin/reconcile" in runner.commands("create", "--raw")[0][-3]
     runner.on("create", "--raw", rc=1, stderr="no route")  # control unreachable: not a reject
     assert env.reconcile_emulator_config() == []
+
+
+def test_up_fails_on_a_rejected_config(
+        monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """`up` brings the environment up, then exits 1: it is not the one the config describes."""
+    from mockyard.cluster.environment import UpResult
+
+    class UpEnv(FakeEnv):
+        clusters: dict[str, Any] = {}
+
+        def up(self) -> UpResult:
+            return UpResult(created=True, seconds=1.0, wiring=self.wire())
+
+    monkeypatch.setattr(app.Environment, "load", lambda *a, **k: UpEnv())
+    monkeypatch.setattr(app, "_timed_command", lambda args, env, fn: fn())
+    args = argparse.Namespace(file=None, workspace=None, offline=False, bundle=None,
+                              cache=None, json=False, timings=False)
+    assert app.cmd_up(args) == 1
+    out = capsys.readouterr()
+    assert "environment demo created" in out.out
+    assert "the environment is running" in out.err and "not a git bundle" in out.err
+    args.json = True
+    assert app.cmd_up(args) == 1
+    assert "not a git bundle" in json.loads(capsys.readouterr().out)["config_rejected"][0]
