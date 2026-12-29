@@ -36,10 +36,19 @@ class Urls:
     web: str
     """``http://host`` (+ mount prefix): html_url, clone_url, raw."""
     host: str
+    isolated: bool = False
+    """``enterprise.subdomain_isolation``: raw files and avatars are on their subdomains."""
+    api_host: bool = False
+    """The request came to ``api.<host>``: API URLs keep that form (no ``/api/v3``)."""
+
+    def sub(self, label: str) -> str:
+        """``http://<label>.host`` (+ mount prefix): an isolation subdomain of ``web``."""
+        scheme, _, rest = self.web.partition("://")
+        return f"{scheme}://{label}.{rest}"
 
     @property
     def api(self) -> str:
-        return f"{self.web}/api/v3"
+        return self.sub("api") if self.api_host else f"{self.web}/api/v3"
 
     def repo_api(self, repo: RepoMeta) -> str:
         return f"{self.api}/repos/{repo.owner}/{repo.name}"
@@ -48,7 +57,13 @@ class Urls:
         return f"{self.web}/{repo.owner}/{repo.name}"
 
     def raw(self, repo: RepoMeta, ref: str, path: str) -> str:
-        return f"{self.web}/raw/{repo.owner}/{repo.name}/{q(ref)}/{q(path)}"
+        base = self.sub("raw") if self.isolated else f"{self.web}/raw"
+        return f"{base}/{repo.owner}/{repo.name}/{q(ref)}/{q(path)}"
+
+    def avatar(self, kind: str, ident: int) -> str:
+        """``kind``: ``u`` (a user, organization or bot) or ``b`` (a business)."""
+        base = self.sub("avatars") if self.isolated else f"{self.web}/avatars"
+        return f"{base}/{kind}/{ident}"
 
 
 class Renderer:
@@ -64,7 +79,7 @@ class Renderer:
             "login": a.login,
             "id": a.id,
             "node_id": a.node_id,
-            "avatar_url": f"{self.u.web}/avatars/u/{a.id}",
+            "avatar_url": self.u.avatar("u", a.id),
             "gravatar_id": "",
             "url": api,
             "html_url": (
@@ -149,7 +164,7 @@ class Renderer:
             "issues_url": f"{api}/issues",
             "members_url": f"{api}/members{{/member}}",
             "public_members_url": f"{api}/public_members{{/member}}",
-            "avatar_url": f"{self.u.web}/avatars/u/{a.id}",
+            "avatar_url": self.u.avatar("u", a.id),
             "description": a.description,
             "name": a.name or a.login,
             "company": "",
@@ -487,7 +502,7 @@ class Renderer:
             "slug": ent.slug,
             "name": ent.slug,
             "node_id": legacy_node_id("Enterprise", 1),
-            "avatar_url": f"{self.u.web}/avatars/b/1",
+            "avatar_url": self.u.avatar("b", 1),
             "description": None,
             "website_url": None,
             "html_url": f"{self.u.web}/enterprises/{ent.slug}",
@@ -516,7 +531,7 @@ class Renderer:
             "issues_url": f"{api}/issues",
             "members_url": f"{api}/members{{/member}}",
             "public_members_url": f"{api}/public_members{{/member}}",
-            "avatar_url": f"{self.u.web}/avatars/u/{a.id}",
+            "avatar_url": self.u.avatar("u", a.id),
             "description": a.description,
         }
 
@@ -852,7 +867,7 @@ class Renderer:
                       ) -> dict[str, Any]:
         out: dict[str, Any] = {
             "url": f"{self.u.repo_api(r)}/statuses/{st.sha}",
-            "avatar_url": f"{self.u.web}/avatars/u/{self.svc.account(st.creator).id}"
+            "avatar_url": self.u.avatar("u", self.svc.account(st.creator).id)
             if self.svc.account(st.creator) else None,
             "id": st.id,
             "node_id": legacy_node_id("StatusContext", st.id),

@@ -96,9 +96,17 @@ class Ctx:
     urls: Urls
     media: MediaType
     path: str
-    """Request path below the emulator's mount point (``/api/v3/...``)."""
+    """Request path below the emulator's mount point (``/api/v3/...``; on ``api.<host>``
+    without that prefix)."""
     rate: RateState | None = None
     _body: Any = None
+
+    @property
+    def here(self) -> str:
+        """This request's URL without its query, in the form the request used (Link headers)."""
+        if self.urls.api_host:
+            return f"{self.urls.api}{self.path}"
+        return f"{self.urls.web}{self.path}"
 
     @property
     def params(self) -> dict[str, str]:
@@ -200,7 +208,7 @@ class Ctx:
         last = max((total + per_page - 1) // per_page, 1)
         if total <= per_page and page == 1:
             return None
-        base = f"{self.urls.web}{self.path}"
+        base = self.here
         params = [(k, v) for k, v in self.request.query_params.multi_items() if k != "page"]
 
         def url(n: int) -> str:

@@ -26,10 +26,45 @@ clones and pushes over it with the environment CA (`GIT_SSL_CAINFO=<ca.pem>`; gi
 use `external_url`, else `http://<enterprise.hostname>`: set `external_url: https://...` to
 change them once the receivers trust the CA.
 
+### Subdomain isolation
+
+A GHES instance with subdomain isolation serves some content on subdomains of its hostname.
+The emulator answers every such name, with or without `enterprise.subdomain_isolation`, so an
+application configured for them stays inside the environment: `mockyard serve` routes them to
+the emulator on its ports and on the proxy port, a cluster environment gives each a CoreDNS
+alias in the hub and in targets (so `mockyard dev` resolves them through the bridge), and the
+HTTPS listener mints a leaf for whichever name the client asks for.
+
+| Host | Answer |
+|---|---|
+| `api.<hostname>` | REST without the `/api/v3` prefix (`http://api.ghes.acme.test/repos/acme/app`); `/api/v3/...` there is 404, as on a real instance |
+| `raw.<hostname>` | raw files at `/<owner>/<repo>/<ref>/<path>` (same lookup, auth and `?token=` as `/raw/...`) |
+| `assets`, `avatars`, `codeload`, `containers`, `docker`, `gist`, `gist-assets`, `gist-raw`, `maven`, `media`, `notebooks`, `npm`, `nuget`, `pages`, `render`, `reply`, `rubygems`, `uploads`, `viewscreen` | `501` with a JSON `message` naming the host and what a real instance serves there; journalled as `ghes.subdomain.unserved` |
+
+`/__ghes/...` answers on all of them. The hostname itself is unchanged: `/api/v3` keeps
+working beside `api.<hostname>`, and `/raw/...` stays served with the setting on (a real
+instance may answer 404 there). The first label decides, whatever follows it
+(`api.localhost:7301` works against a local emulator), except that `enterprise.hostname` and
+the host of `external_url` are always the instance itself. A name under the hostname that is
+not in the table is not claimed.
+
+`enterprise.subdomain_isolation` (default `false`) decides only which URLs responses and
+webhook payloads carry:
+
+| URL | `false` | `true` |
+|---|---|---|
+| `download_url` (contents) | `http://<host>/raw/<owner>/<repo>/<ref>/<path>` | `http://raw.<host>/<owner>/<repo>/<ref>/<path>` |
+| `avatar_url` | `http://<host>/avatars/u/<id>` | `http://avatars.<host>/u/<id>` |
+| API URLs (`url`, `*_url` templates, `Link`) | the form the request used: `http://<host>/api/v3/...`, or `http://api.<host>/...` for a request to `api.<host>` | the same |
+| `html_url`, `clone_url`, `raw_url` of a diff entry (`/<owner>/<repo>/raw/...`), `upload_url` (`/api/uploads/...`) | on `<host>` | on `<host>` |
+
+A fault's `path` matches the path as sent, so on `api.<hostname>` it has no `/api/v3`.
+
 ## Configuration (`config/ghes.yaml`, component `ghes`)
 
 ```yaml
 enterprise: {slug: acme, hostname: ghes.acme.test}
+#            subdomain_isolation: false  # true: raw and avatar URLs on raw.<hostname>, avatars.<hostname>
 version: 3.16.0                # installed_version and X-GitHub-Enterprise-Version
 external_url: null             # e.g. http://ghes.acme.test; default: from each request
 default_user: null             # identity for unknown credentials; default: first user
@@ -836,6 +871,7 @@ Journal events (source `ghes`):
 | `ghes.branch_protection.updated` / `.deleted` | `ghes/repos/<owner>/<repo>` (its `protection`) | branch, actor |
 | `ghes.hook.configured` / `.created` / `.updated` / `.deleted` | `ghes/hooks/<id>` | id, scope, owner, actor |
 | `ghes.raw.request`, `ghes.reset`, `ghes.config.baseline` | | |
+| `ghes.subdomain.unserved` | | subdomain, host, method, path, status (501) |
 
 The repository entity holds the metadata, `refs` (name -> sha), `branches` (name -> sha and the
 head commit's subject) and `tags` (name -> object sha and peeled commit).

@@ -131,7 +131,8 @@ An HTTP proxy that forwards nothing (serve/tls.py `ProxyProtocol`). `CONNECT hos
 answers 200 and then performs the TLS handshake itself, with a leaf for `host` (port 80: plain
 HTTP inside the tunnel). A plain proxy request in absolute form (`GET http://host/path?q`, also
 `https://...` from clients that send that) is answered as is. Either way the request goes to
-the component that claims `host`: GHES by `ghes` and its enterprise hostname, Spinnaker by
+the component that claims `host`: GHES by `ghes`, its enterprise hostname and that
+hostname's subdomain-isolation names (`api.<hostname>`, `raw.<hostname>`, ...; docs/ghes.md), Spinnaker by
 `spinnaker` and `gate`, else the mocks, where a name no mock claims gets the 501 with its
 hint (recorded under `_unclaimed`). A publicly resolvable name is answered here too: nothing
 leaves the machine, and the client never resolves the name itself. Keep-alive, flow control

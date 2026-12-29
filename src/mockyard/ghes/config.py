@@ -41,6 +41,10 @@ class _Model(BaseModel):
 class Enterprise(_Model):
     slug: str = "mockyard"
     hostname: str = "ghes.mockyard.local"
+    subdomain_isolation: bool = False
+    """Which URL form responses carry: raw files and avatars on ``raw.<hostname>`` and
+    ``avatars.<hostname>`` (true) or under ``/raw`` and ``/avatars`` (false). The subdomain
+    names are answered either way (ghes/isolation.py)."""
 
 
 class Token(_Model):

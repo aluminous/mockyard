@@ -113,12 +113,16 @@ EXTRAS: dict[str, Callable[[EmulatorPlan], ContainerExtras]] = {}
 
 # -- hostnames -------------------------------------------------------------------------------
 def ghes_hostnames(config_dir: Path) -> list[str]:
+    """The enterprise hostname first, then its subdomain-isolation names (`api.<hostname>`,
+    `raw.<hostname>`, ...): all resolve to the emulator, so none reaches a real host."""
     path = config_dir / "ghes.yaml"
     if not path.is_file():
         return []
     from mockyard.ghes.config import load_config
+    from mockyard.ghes.isolation import subdomain_hostnames
 
-    return [load_config(path).enterprise.hostname.lower()]
+    host = load_config(path).enterprise.hostname.lower()
+    return [host, *subdomain_hostnames(host)]
 
 
 def mock_hostnames(mocks_dir: Path | None) -> dict[str, list[str]]:
