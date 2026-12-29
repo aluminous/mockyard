@@ -67,7 +67,7 @@ def test_facade_end_to_end() -> None:
             done.assert_stage("Notify callback", status="SUCCEEDED")
             assert len(done.stages(type="deployManifest")) == 2
             assert {r["account"] for r in done.applied()} == {"target-a", "target-b"}
-            h.drain()
+            h.finish(done.id)  # the complete event follows the SUCCEEDED status
             assert {e["type"] for e in done.events()} >= {"orca:pipeline:complete"}
             try:
                 done.assert_stage("Deploy to account A", status="TERMINAL")
