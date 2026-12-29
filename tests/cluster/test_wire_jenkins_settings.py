@@ -5,10 +5,9 @@ These are not files of the Jenkins folder: they are rendered into the init scrip
 the auth Secret and the Deployment (`mockyard.jenkins.manifests`), and a changed one rolls the
 pod when the manifests are applied. `up` on a running environment applies them every time.
 
-Confirmed defect (expected failure): `wire` applies the Jenkins manifests only when the image
-tag (the plugin set) or the environment CA changed, and re-runs the settings script only when a
-file of the Jenkins folder changed. A changed `jenkins.security` is neither, so `wire` returns
-successfully, says nothing about Jenkins, and the running Jenkins keeps the old users.
+`wire` compares a hash of the rendered manifests with the one recorded in `env.json`
+(`jenkins_applied`) and applies the Jenkins component again when they differ; the image tag
+(the plugin set) and the Jenkins folder keep their own paths.
 """
 
 from __future__ import annotations
@@ -35,9 +34,6 @@ def load(project: Path, workspace: Path) -> Environment:
     return Environment.load(project / "mockyard.yaml", workspace=workspace, runner=FakeRunner())
 
 
-@pytest.mark.xfail(strict=True, reason="wire re-applies the Jenkins manifests only for a new "
-                   "image tag or CA, and the settings script only for a changed Jenkins "
-                   "folder: a changed jenkins.security is silently not applied")
 def test_wire_applies_a_changed_jenkins_security(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     shutil.copytree(REPO / "examples" / "jenkins", tmp_path / "jenkins")
@@ -71,8 +67,9 @@ def test_wire_applies_a_changed_jenkins_security(
         return WiringReport()
 
     monkeypatch.setattr(Environment, "_wire", wiring)
-    env.wire()  # mirrors the Jenkins folder for the first time
-    assert seen == ["reapply"]
+    env.wire()  # mirrors the Jenkins folder for the first time; no manifests hash recorded yet
+    assert seen == [("install", ["jenkins"]), "reapply"]
+    assert env.record().jenkins_applied == env.jenkins_manifests_hash() != ""
     seen.clear()
     env.wire()
     assert seen == []  # the control: nothing changed, nothing to do
@@ -87,5 +84,8 @@ def test_wire_applies_a_changed_jenkins_security(
     assert [u.name for u in env.topology.jenkins.security.users][:2] == ["alice", "carol"]
 
     env.wire()
-    assert any(s == "reapply" or (s[0] == "install" and "jenkins" in (s[1] or []))
-               for s in seen), "wire did nothing about the changed jenkins.security"
+    assert seen == [("install", ["jenkins"])]
+    assert env.record().jenkins_applied == env.jenkins_manifests_hash()
+    seen.clear()
+    env.wire()
+    assert seen == []

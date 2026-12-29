@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +19,7 @@ from mockyard.cluster.emulators import (
     emulator_variables,
     mock_hostnames,
     plan,
+    rejected_config,
     service_fqdn,
     sync_config,
     target_alias,
@@ -30,6 +33,7 @@ from mockyard.core import timing
 from mockyard.core.ca import CA
 from mockyard.core.errors import MockyardError
 from mockyard.jenkins.manifests import JenkinsPlan
+from mockyard.jenkins.manifests import manifests as jenkins_manifests
 
 CONTROL_PORT = 7300
 
@@ -139,6 +143,15 @@ class HubMixin(EnvironmentBase):
             labels=tuple(spec.labels),
         )
         return jenkins_component.complete_plan(self, base, spec)
+
+    def jenkins_manifests_hash(self) -> str:
+        """Hash of the Jenkins manifests the topology renders now ("": no Jenkins). It covers
+        what is not a file of the Jenkins folder: `jenkins.security`, `executors`, `labels`,
+        `env`, `hostnames`, `agents`, and whether there is CasC or a secrets folder."""
+        if not self.jenkins_enabled or "jenkins" not in self.hub.components:
+            return ""
+        text = json.dumps(jenkins_manifests(self.jenkins_plan()), sort_keys=True)
+        return hashlib.sha256(text.encode()).hexdigest()[:16]
 
     def jenkins_variables(self) -> dict[str, str]:
         """`${jenkins.url}`, `${jenkins.users.<name>.password|token}` (hub_setup and the
@@ -268,6 +281,23 @@ class HubMixin(EnvironmentBase):
             log.info("config synced from %s", e.config or "the topology")
         return changed
 
+    def reconcile_emulator_config(self) -> list[str]:
+        """`wire` / `up`: ask control to reconcile the mirrored config now (not left to the
+        pod's poll) and return what the emulators rejected (`rejected_config`); they keep
+        their last good config. Empty without emulators or a mirrored config."""
+        if not self.emulators_enabled or not self.layout.share_config.is_dir() \
+                or not self.hub.kubeconfig.is_file():
+            return []
+        with timing.span("reconcile"):
+            answer = control_post(self.hub.kubectl, "/__admin/reconcile")
+        if answer.get("error") or answer.get("failed"):
+            log.warning("could not confirm that the emulators applied the config: %s",
+                        answer.get("error") or answer.get("failed"))
+        rejected = rejected_config(answer)
+        for line in rejected:
+            log.warning("emulator config rejected, the last good one stays: %s", line)
+        return rejected
+
     def push_config(self, *, reconcile: bool = True) -> dict[str, Any]:
         """`mockyard config push`: sync now and, if the pod runs, reconcile at once (instead
         of waiting for its poll)."""
@@ -290,6 +320,7 @@ class HubMixin(EnvironmentBase):
             if reconcile and self.hub.kubeconfig.is_file():
                 with timing.span("reconcile"):
                     result["reconcile"] = control_post(self.hub.kubectl, "/__admin/reconcile")
+                result["rejected"] = rejected_config(result["reconcile"])
         if jenkins_config:
             changed = self.sync_jenkins_config()
             result["jenkins"] = {"changed": changed}

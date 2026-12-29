@@ -370,8 +370,9 @@ def cmd_wire(args: argparse.Namespace) -> int:
         _json_out({"environment": env.name, "kubeconfig_secrets": report.kubeconfig_secrets,
                    "credential_files": report.credential_files,
                    "exposes": [e.__dict__ for e in report.exposes],
-                   "dns_changed": report.dns_changed}, env.last_timings)
-        return 0
+                   "dns_changed": report.dns_changed,
+                   "config_rejected": report.config_rejected}, env.last_timings)
+        return 1 if report.config_rejected else 0
     for e in report.exposes:
         print(f"expose {e.namespace}/{e.name} :{e.node_port} {e.state}: {e.detail}")
     for name in report.kubeconfig_secrets:
@@ -379,6 +380,12 @@ def cmd_wire(args: argparse.Namespace) -> int:
     for name in report.credential_files:
         print(f"credential files Secret {name}")
     _timings_out(args, env.last_timings)
+    if report.config_rejected:
+        print("emulator config rejected (the emulator keeps its last good config; the rest of "
+              "the wiring was applied):", file=sys.stderr)
+        for line in report.config_rejected:
+            print(f"  {line}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -471,6 +478,8 @@ def cmd_config(args: argparse.Namespace) -> int:
     failed = None
     if "reconcile" in result:
         failed = result["reconcile"].get("failed") or result["reconcile"].get("error")
+    rejected = result.get("rejected") or []
+    failed = failed or rejected
     if args.json:
         _json_out(dict(result), env.last_timings)
         return 1 if failed else 0
@@ -481,7 +490,12 @@ def cmd_config(args: argparse.Namespace) -> int:
         jc = result["jenkins"]["changed"]
         print(f"jenkins config {'changed, re-applied' if jc else 'unchanged'}")
     if "reconcile" in result:
-        print("reconciled" if not failed else f"reconcile problems: {failed}")
+        if rejected:
+            print("config rejected (the emulator keeps its last good config):", file=sys.stderr)
+            for line in rejected:
+                print(f"  {line}", file=sys.stderr)
+        else:
+            print("reconciled" if not failed else f"reconcile problems: {failed}")
     if args.timings:
         _timings_out(args, env.last_timings)
     return 1 if failed else 0

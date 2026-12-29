@@ -43,6 +43,8 @@ class WiringReport:
     """Cluster key -> namespaces given ConfigMap `mockyard-ca`."""
     rollouts_restarted: list[str] = field(default_factory=list)
     checks: dict[str, list[probe.ProbeCheck]] = field(default_factory=dict)
+    config_rejected: list[str] = field(default_factory=list)
+    """Emulator config the emulators refused (they keep the last good one), one line each."""
 
 
 class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
@@ -59,6 +61,7 @@ class WiringMixin(EgressMixin, HubMixin, EnvironmentBase):
         report = WiringReport()
         with timing.span("config sync"):
             self.sync_emulator_config()
+            report.config_rejected = self.reconcile_emulator_config()
             jenkins_changed = self.sync_jenkins_config() or self._jenkins_config_changed
         report.dns_changed = self._apply_dns()
         if jenkins_changed:  # edited CasC / seeds / secrets: applied without a restart

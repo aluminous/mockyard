@@ -476,6 +476,23 @@ def control_post(kubectl: Kubectl, path: str, body: str = "{}") -> dict[str, Any
         return {"error": (res.stderr or res.stdout).strip()[:300]}
 
 
+def rejected_config(reconcile: Mapping[str, Any]) -> list[str]:
+    """What control's `/__admin/reconcile` answer says was rejected (the component keeps its
+    last good config): one line per component and error, naming the sections."""
+    statuses = dict(reconcile.get("components") or {})
+    if reconcile.get("control"):
+        statuses["control"] = reconcile["control"]
+    out: list[str] = []
+    for component, status in sorted(statuses.items()):
+        by_error: dict[str, list[str]] = {}
+        sections = status.get("sections") if isinstance(status, Mapping) else None
+        for name, section in sorted((sections or {}).items()):
+            if section and section.get("status") == "rejected":
+                by_error.setdefault(str(section.get("error")), []).append(name)
+        out += [f"{component} ({', '.join(names)}): {error}" for error, names in by_error.items()]
+    return out
+
+
 class Emulators:
     """Cluster component installed into the hub when `emulators.enabled`."""
 

@@ -515,8 +515,11 @@ components.
 **Config sync.** `emulators.config` (a folder in the consumer repository, relative to the
 topology file) is mirrored into `share/config` by `up`, by `wire` and by `mockyard config push`
 (copy changed files, delete removed ones, then bump `share/config/.generation`). The Pod polls the
-folder every second; `config push` also asks control to reconcile at once (through the API
-server's Service proxy, no port-forward).
+folder every second; `config push` and `wire` also ask control to reconcile at once (through
+the API server's Service proxy, no port-forward). A config an emulator rejects (the entity
+`config-status/<component>`) is printed with the emulator's reason and the command exits 1
+(`wire` after applying the rest of the wiring; `up` logs a warning); the emulator keeps its
+last good config.
 
 **Generated config files.** The mirror adds files Mockyard writes itself; none of them may exist
 in the consumer's folder (the sync fails naming the file):
@@ -860,7 +863,7 @@ Pods see host changes under `share/` but inotify does not fire for them: poll.
 | `mockyard kubeconfig --secret [<ns>/<secret>] --files \| --can-i [--context C] [-n NS] \| --rotate \| --revoke` | The entry's token/CA/server files for this machine (prints the folder); what its service account may do; a new token (the old one stops working); delete the token ([Least-privilege credentials](#least-privilege-credentials)). |
 | `mockyard kubectl <cluster> -- <args>` | Runs kubectl against that cluster. |
 | `mockyard rollouts record\|promote\|abort\|retry\|undo\|pods-ready\|time-scale\|verdict-mock` | The real Argo Rollouts of a running environment: record status timelines as JSON, drive a Rollout as `kubectl argo rollouts` does, fail its canary's readiness probes, run timed waits at a time scale, write the analysis-verdict mock (docs/testing.md, "Rollouts in tests"). A Rollout is `<cluster>/<namespace>/<name>`. |
-| `mockyard config push [--no-reconcile]` | Mirrors `emulators.config` into `share/config` (with the generated files) and asks control to reconcile now. |
+| `mockyard config push [--no-reconcile]` | Mirrors `emulators.config` into `share/config` (with the generated files) and asks control to reconcile now; exits 1 with the reason when an emulator rejected the config. |
 | `mockyard config export -o FOLDER [--offline] [--json]` | Writes the same mirror into `FOLDER` (a new or empty folder, or one an earlier export wrote) for `mockyard serve all --config FOLDER` or `--mockyard-config FOLDER`: the config folder plus the GHES `source:` bundles. No environment needed. |
 
 `up`, `wire` and `down` end with a short timing summary (total, the top phases, and for
