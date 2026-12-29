@@ -39,7 +39,7 @@ HTTPS listener mints a leaf for whichever name the client asks for.
 |---|---|
 | `api.<hostname>` | REST without the `/api/v3` prefix (`http://api.ghes.acme.test/repos/acme/app`); `/api/v3/...` there is 404, as on a real instance |
 | `raw.<hostname>` | raw files at `/<owner>/<repo>/<ref>/<path>` (same lookup, auth and `?token=` as `/raw/...`) |
-| `assets`, `avatars`, `codeload`, `containers`, `docker`, `gist`, `maven`, `media`, `notebooks`, `npm`, `nuget`, `pages`, `reply`, `rubygems`, `uploads`, `viewscreen` | `501` with a JSON `message` naming the host and what a real instance serves there; journalled as `ghes.subdomain.unserved` |
+| `assets`, `avatars`, `codeload`, `containers`, `docker`, `gist`, `gist-assets`, `gist-raw`, `maven`, `media`, `notebooks`, `npm`, `nuget`, `pages`, `render`, `reply`, `rubygems`, `uploads`, `viewscreen` | `501` with a JSON `message` naming the host and what a real instance serves there; journalled as `ghes.subdomain.unserved` |
 
 `/__ghes/...` answers on all of them. The hostname itself is unchanged: `/api/v3` keeps
 working beside `api.<hostname>`, and `/raw/...` stays served with the setting on (a real

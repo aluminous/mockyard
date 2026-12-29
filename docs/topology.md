@@ -528,7 +528,7 @@ aliases (rewrites in the main `.:53` block, applied with the same restart-and-wa
 the expose rewrites) make these names resolve to those Services:
 
 * GHES: `ghes`, the enterprise hostname from `config/ghes.yaml` (`ghes.acme.test`) and its
-  subdomain-isolation names (`api.ghes.acme.test`, `raw.ghes.acme.test` and 16 more;
+  subdomain-isolation names (`api.ghes.acme.test`, `raw.ghes.acme.test` and 19 more;
   docs/ghes.md, "Subdomain isolation");
 * mocks: every hostname of every project mock (from each `mock.yaml`, the mock's name first);
   a `host:port` entry also adds that port to the `mocks` Service here and in targets

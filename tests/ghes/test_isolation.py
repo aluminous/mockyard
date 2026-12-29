@@ -49,15 +49,17 @@ def test_split_host() -> None:
 
 
 def test_every_documented_subdomain_is_a_name() -> None:
-    """The rows of GitHub's "Enabling subdomain isolation" table (GHES 3.16), plus ``api``."""
+    """The rows of GitHub's "Enabling subdomain isolation" table (GHES 3.16), the names only
+    older releases had (2.9: ``gist-assets``, ``gist-raw``; until 3.6: ``render``), and ``api``."""
     documented = {"docker", "npm", "rubygems", "maven", "nuget", "assets", "avatars",
                   "codeload", "gist", "media", "notebooks", "pages", "raw", "reply", "uploads",
                   "viewscreen", "containers"}
-    assert set(LABELS) == documented | {"api"} and len(LABELS) == len(set(LABELS))
+    older = {"gist-assets", "gist-raw", "render"}
+    assert set(LABELS) == documented | older | {"api"} and len(LABELS) == len(set(LABELS))
     assert set(SERVED) == {"api", "raw"} and not set(SERVED) & set(REFUSED)
     names = subdomain_hostnames("GHES.Acme.Test.")
     assert names[:2] == ["api.ghes.acme.test", "raw.ghes.acme.test"]
-    assert len(names) == 18 and all(n.endswith(".ghes.acme.test") for n in names)
+    assert len(names) == 21 and all(n.endswith(".ghes.acme.test") for n in names)
 
 
 def test_component_and_cluster_claim_the_names(ghes: Server, tmp_path: Path) -> None:

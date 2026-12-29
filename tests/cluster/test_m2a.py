@@ -45,7 +45,7 @@ def test_plan_follows_the_registry(tmp_path: Path) -> None:
     ghes, mocks = p.component("ghes"), p.component("mocks")
     assert ghes and ghes.port == 7301
     assert ghes.hostnames[:3] == ("ghes", "ghes.acme.test", "api.ghes.acme.test")
-    assert len(ghes.hostnames) == 20  # + the other subdomain-isolation names
+    assert len(ghes.hostnames) == 23  # + the other subdomain-isolation names
     assert mocks and mocks.port == 7302 and mocks.hostnames == ("inventory", "inventory.corp.test")
     empty = plan(IMAGE, tmp_path, None)
     assert empty.names == ["mocks"] and "ghes" in empty.skipped and not empty.mocks_mounted
