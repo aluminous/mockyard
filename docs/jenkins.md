@@ -170,7 +170,14 @@ folder by `up`, `wire` and `mockyard config push`, and mounted read-only at
 jobs and credentials), and in place, without a restart, when `mockyard wire`, `mockyard up` on
 a running environment or `mockyard config push` finds a changed file (CasC reload, then
 Mockyard's settings, then the seeds). Turning CasC or secrets on or off (the first file in
-`casc/`) changes the pod's environment and rolls it.
+`casc/`) changes the pod's environment and rolls it: on `up` and `wire`, not on `config push`.
+
+**Settings in the topology** (`jenkins.security`, `executors`, `labels`, `env`, `hostnames`,
+`agents`) are not files of the folder: they are part of the Jenkins manifests. `up` applies
+the manifests every time; `wire` applies them when they differ from the ones it recorded
+(`jenkins_applied` in `env.json`) and waits for Jenkins. A changed init script, user list or
+container environment restarts the pod, which is a clean Jenkins again (no build history).
+`mockyard config push` does not apply them.
 
 **Precedence.** Mockyard's settings script runs after CasC (init.groovy.d) every time, and
 Mockyard owns these keys: the built-in node's **executors** (`jenkins.executors`), its

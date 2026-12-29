@@ -124,6 +124,9 @@ class EnvRecord(BaseModel):
     derived_images: dict[str, str] = Field(default_factory=dict)
     """recipe -> the derived image tag the environment runs (emulators, jenkins);
     `wire` and `up` compare it with what the current source builds (docs/topology.md)."""
+    jenkins_applied: str = ""
+    """Hash of the Jenkins manifests last applied (image, init script, users, env, agents);
+    `wire` applies them again when the topology renders others. "": not recorded yet."""
     node_config: int = 0
     """Version of the nodes' registry configuration (`cluster/mirror.py`); 0: created before
     the nodes pulled through the registry proxy (must be recreated)."""

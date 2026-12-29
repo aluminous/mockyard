@@ -251,6 +251,8 @@ class Environment(
                 self.ensure_registry()  # the proxy serves a new derived image before it rolls
             if changes:
                 self.refresh_derived(changes)
+            if record is not None and "jenkins" not in changes:
+                self.refresh_jenkins_settings(record)
             report = self._wire()
             if record is not None:
                 self.dev_reassert()
@@ -297,14 +299,29 @@ class Environment(
             if reapply:
                 self.install_components(only=reapply)
 
+    def refresh_jenkins_settings(self, record: EnvRecord) -> None:
+        """`wire`: apply the Jenkins manifests again when the topology renders others than the
+        recorded ones (`jenkins.security`, `executors`, `labels`, `env`, `hostnames`, `agents`,
+        the first CasC file or secrets folder), and wait for Jenkins. A changed init script,
+        user list or container environment restarts the Jenkins pod, which is then a clean
+        Jenkins configured from code (build history is gone), exactly as `up` does it."""
+        current = self.jenkins_manifests_hash()
+        if not current or current == record.jenkins_applied:
+            return
+        with timing.span("jenkins settings refresh"):
+            log.info("jenkins settings changed in the topology: applying them (the Jenkins "
+                     "pod restarts, as a clean Jenkins, if its init script, users or "
+                     "environment changed)")
+            self.install_components(only=["jenkins"])
+
     def _record_derived(self) -> None:
         record = self.record()
         if record is None:
             return
-        current = self.derived_images()
-        if record.derived_images != current:
-            save_record(self.layout.env_json,
-                        record.model_copy(update={"derived_images": current}))
+        update = {"derived_images": self.derived_images(),
+                  "jenkins_applied": self.jenkins_manifests_hash()}
+        if any(getattr(record, k) != v for k, v in update.items()):
+            save_record(self.layout.env_json, record.model_copy(update=update))
 
     def push_config(self, *, reconcile: bool = True) -> dict[str, Any]:
         with self._timed("config-push"):

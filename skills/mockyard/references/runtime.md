@@ -239,7 +239,10 @@ Event `source`, `kind`, `entity` and `correlation` are not redacted: never put s
 
 `ConfigRegistry(config_dir, sink, component)`, one per process for its own sections:
 `register(name, "ghes.yaml" | "spinnaker/templates/", loader)`.
-`reconcile()` hashes each section (file bytes, or a directory's non-hidden files), calls the
+`reconcile()` hashes each section (file bytes, or a directory's non-hidden files; a section
+registered with `seed_tree=True`, the GHES seed folder, as the seed import reads it: hidden
+names too, nothing under `.git`, each file with its executable bit, a symlink by its target),
+calls the
 loader for changed sections (all of them when `config/.generation` changes), and emits the entity
 `config-status/<component>` (`state/config-status/<component>.yaml`): `{component, generation,
 sections: {name: {status: applied|rejected, path, hash, error?, detail?}}}`. A loader rejects by raising; a returned mapping becomes `detail`. No file watching:

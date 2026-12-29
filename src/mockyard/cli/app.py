@@ -320,9 +320,10 @@ def cmd_up(args: argparse.Namespace) -> int:
                    "kubeconfig_secrets": result.wiring.kubeconfig_secrets,
                    "credential_files": result.wiring.credential_files,
                    "exposes": [e.__dict__ for e in result.wiring.exposes],
+                   "config_rejected": result.wiring.config_rejected,
                    "clusters": {k: {"name": h.name, "kubeconfig": str(h.kubeconfig)}
                                 for k, h in env.clusters.items()}}, result.timings)
-        return 0
+        return 1 if result.wiring.config_rejected else 0
     verb = "created" if result.created else "already running; wiring re-applied"
     print(f"environment {env.name} {verb} in {result.seconds:.1f}s")
     for name in result.wiring.kubeconfig_secrets:
@@ -334,7 +335,18 @@ def cmd_up(args: argparse.Namespace) -> int:
     for key, h in env.clusters.items():
         print(f"  {key}: {h.name} kubeconfig {h.kubeconfig}")
     _timings_out(args, result.timings)
+    if result.wiring.config_rejected:
+        # The environment is up, but not the one the config describes: fail like `wire`.
+        _print_config_rejected(result.wiring.config_rejected, "the environment is running")
+        return 1
     return 0
+
+
+def _print_config_rejected(lines: list[str], rest: str) -> None:
+    print(f"emulator config rejected (the emulator keeps its last good config; {rest}):",
+          file=sys.stderr)
+    for line in lines:
+        print(f"  {line}", file=sys.stderr)
 
 
 def cmd_down(args: argparse.Namespace) -> int:
@@ -370,8 +382,9 @@ def cmd_wire(args: argparse.Namespace) -> int:
         _json_out({"environment": env.name, "kubeconfig_secrets": report.kubeconfig_secrets,
                    "credential_files": report.credential_files,
                    "exposes": [e.__dict__ for e in report.exposes],
-                   "dns_changed": report.dns_changed}, env.last_timings)
-        return 0
+                   "dns_changed": report.dns_changed,
+                   "config_rejected": report.config_rejected}, env.last_timings)
+        return 1 if report.config_rejected else 0
     for e in report.exposes:
         print(f"expose {e.namespace}/{e.name} :{e.node_port} {e.state}: {e.detail}")
     for name in report.kubeconfig_secrets:
@@ -379,6 +392,9 @@ def cmd_wire(args: argparse.Namespace) -> int:
     for name in report.credential_files:
         print(f"credential files Secret {name}")
     _timings_out(args, env.last_timings)
+    if report.config_rejected:
+        _print_config_rejected(report.config_rejected, "the rest of the wiring was applied")
+        return 1
     return 0
 
 
@@ -471,6 +487,8 @@ def cmd_config(args: argparse.Namespace) -> int:
     failed = None
     if "reconcile" in result:
         failed = result["reconcile"].get("failed") or result["reconcile"].get("error")
+    rejected = result.get("rejected") or []
+    failed = failed or rejected
     if args.json:
         _json_out(dict(result), env.last_timings)
         return 1 if failed else 0
@@ -481,7 +499,12 @@ def cmd_config(args: argparse.Namespace) -> int:
         jc = result["jenkins"]["changed"]
         print(f"jenkins config {'changed, re-applied' if jc else 'unchanged'}")
     if "reconcile" in result:
-        print("reconciled" if not failed else f"reconcile problems: {failed}")
+        if rejected:
+            print("config rejected (the emulator keeps its last good config):", file=sys.stderr)
+            for line in rejected:
+                print(f"  {line}", file=sys.stderr)
+        else:
+            print("reconciled" if not failed else f"reconcile problems: {failed}")
     if args.timings:
         _timings_out(args, env.last_timings)
     return 1 if failed else 0
