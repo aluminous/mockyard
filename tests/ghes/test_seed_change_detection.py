@@ -1,13 +1,9 @@
 """A changed GHES seed folder through the path `mockyard wire` / `config push` take: the config
 folder is mirrored into `share/config` (`sync_config`), then the emulator reconciles.
 
-The expected failures are confirmed defects (diagnosis of "a changed GHES seed is not picked up
-by `mockyard wire`"): the mirror copies the change and bumps `.generation`, but the emulator's
-change check (`GhesEmulator._fingerprint` -> `runtime.config.content_hash`) skips every path
-with a hidden (`.`) part and ignores file modes, while the seeding itself (`repos._walk`) uses
-both. The emulator then answers `{"unchanged": True}`, reported as `applied`, and keeps the old
-baseline; a reset restores the old baseline too. Only a new emulator process (`down`/`up`) or
-an unrelated visible change picks the edit up.
+The emulator's change check must see what the seeding reads (`repos._walk`): hidden paths
+(`.github/...`, `.gitignore`, a repository named `.github`) and the executable bit, and nothing
+under a `.git` directory. `content_hash(..., seed_tree=True)` is that check.
 """
 
 from __future__ import annotations
@@ -21,6 +17,7 @@ import pytest
 from mockyard.cluster.emulators import sync_config
 from mockyard.ghes import GhesEmulator
 from mockyard.runtime.app import ControlRuntime
+from mockyard.runtime.config import content_hash
 
 GHES_YAML = """\
 users: [{login: admin, site_admin: true}]
@@ -88,26 +85,16 @@ def chmod_x(src: Path) -> None:
     os.chmod(src / "ghes" / "repos" / "acme" / "app" / "run.sh", 0o755)
 
 
-DEFECT = "the GHES change check skips hidden paths and file modes (runtime/config.py " \
-         "content_hash); the seeding uses both"
-
-
 @pytest.mark.parametrize("edit, repo, path, want", [
     pytest.param(edit_visible, "app", "README.md", ("100644", "v2\n"), id="visible-file"),
     pytest.param(edit_hidden_dir, "app", ".github/workflows/ci.yml", ("100644", "v2\n"),
-                 id="file-under-hidden-folder",
-                 marks=pytest.mark.xfail(strict=True, reason=DEFECT)),
-    pytest.param(edit_dotfile, "app", ".gitignore", ("100644", "v2\n"), id="dotfile-edited",
-                 marks=pytest.mark.xfail(strict=True, reason=DEFECT)),
-    pytest.param(add_dotfile, "app", ".mergify.yml", ("100644", "v2\n"), id="dotfile-added",
-                 marks=pytest.mark.xfail(strict=True, reason=DEFECT)),
-    pytest.param(delete_dotfile, "app", ".gitignore", None, id="dotfile-deleted",
-                 marks=pytest.mark.xfail(strict=True, reason=DEFECT)),
+                 id="file-under-hidden-folder"),
+    pytest.param(edit_dotfile, "app", ".gitignore", ("100644", "v2\n"), id="dotfile-edited"),
+    pytest.param(add_dotfile, "app", ".mergify.yml", ("100644", "v2\n"), id="dotfile-added"),
+    pytest.param(delete_dotfile, "app", ".gitignore", None, id="dotfile-deleted"),
     pytest.param(edit_dot_github_repo, ".github", "profile/README.md", ("100644", "v2\n"),
-                 id="repository-named-dot-github",
-                 marks=pytest.mark.xfail(strict=True, reason=DEFECT)),
-    pytest.param(chmod_x, "app", "run.sh", ("100755", "#!/bin/sh\n"), id="mode-only",
-                 marks=pytest.mark.xfail(strict=True, reason=DEFECT)),
+                 id="repository-named-dot-github"),
+    pytest.param(chmod_x, "app", "run.sh", ("100755", "#!/bin/sh\n"), id="mode-only"),
 ])
 def test_a_seed_edit_is_a_new_baseline_after_the_mirror_and_a_reconcile(
         source: Path, tmp_path: Path, edit, repo: str, path: str, want) -> None:
@@ -127,5 +114,46 @@ def test_a_seed_edit_is_a_new_baseline_after_the_mirror_and_a_reconcile(
         assert await entry(emu, repo, path) == want
         await emu.reset()
         assert await entry(emu, repo, path) == want
+
+    asyncio.run(run())
+
+
+def test_seed_tree_hash_covers_what_the_seed_import_reads(tmp_path: Path) -> None:
+    root = tmp_path / "ghes"
+    write(root / "app" / "README.md", "v1\n")
+    write(root / "app" / ".git" / "HEAD", "ref: refs/heads/main\n")
+    seen = {content_hash(root, seed_tree=True)}
+
+    def changed() -> bool:
+        digest = content_hash(root, seed_tree=True)
+        new = digest not in seen
+        seen.add(digest)
+        return new
+
+    write(root / "app" / ".git" / "HEAD", "ref: refs/heads/other\n")
+    assert not changed()  # the import skips .git folders
+    plain = content_hash(root)
+    write(root / "app" / ".DS_Store", "x")  # the import seeds it like any other file
+    assert changed() and content_hash(root) == plain  # the default still skips hidden names
+    os.symlink("README.md", root / "app" / "link")
+    assert changed()
+    (root / "app" / "link").unlink()
+    os.symlink("other", root / "app" / "link")  # a symlink is seeded by its target
+    assert changed()
+    os.chmod(root / "app" / "README.md", 0o755)
+    assert changed() and content_hash(root) == plain  # the default ignores modes too
+
+
+def test_a_hidden_seed_edit_without_the_mirror_is_applied(source: Path, tmp_path: Path) -> None:
+    """`mockyard serve` and the local test backend read the folder directly: no `.generation`
+    bump forces the sections, so the section hash itself must see the edit."""
+
+    async def run() -> None:
+        emu = GhesEmulator(data_dir=tmp_path / "data",
+                           sink=ControlRuntime.create().sink("ghes"), config_dir=source)
+        await emu.start()
+        edit_hidden_dir(source)
+        await emu.reconcile()
+        assert await entry(emu, "app", ".github/workflows/ci.yml") == ("100644", "v2\n")
 
     asyncio.run(run())

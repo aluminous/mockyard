@@ -98,7 +98,9 @@ class GhesEmulator:
         if self.config_dir is not None and config is None:
             self.config_registry = ConfigRegistry(self.config_dir, sink, "ghes")
             self.config_registry.register("ghes", CONFIG_FILE, self._load_config_section)
-            self.config_registry.register("ghes-seeds", f"{SEED_DIR}/", self._load_seed_section)
+            self.config_registry.register(
+                "ghes-seeds", f"{SEED_DIR}/", self._load_seed_section, seed_tree=True
+            )
         self._applied_fingerprint: str | None = None
         self.events_never_sent: dict[str, list[str]] = {}
         self._loop: asyncio.AbstractEventLoop | None = None
@@ -168,7 +170,7 @@ class GhesEmulator:
     def _fingerprint(self) -> str:
         assert self.config_dir is not None
         return content_hash(self.config_dir / CONFIG_FILE) + content_hash(
-            self.config_dir / SEED_DIR
+            self.config_dir / SEED_DIR, seed_tree=True
         )
 
     def _apply_from_disk(self) -> dict[str, Any]:

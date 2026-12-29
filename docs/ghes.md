@@ -126,7 +126,10 @@ apps: []                       # see "GitHub Apps" below
 The model is strict (`extra="forbid"`). It is registered with
 `mockyard.runtime.config.ConfigRegistry` under component `ghes` as two sections, `ghes`
 (`ghes.yaml`) and `ghes-seeds` (`ghes/`); a change to either re-seeds everything (new baseline)
-and re-emits the repository entities. A rejected config keeps the last good one (accounts,
+and re-emits the repository entities. A change under `ghes/` is whatever the seed import would
+read differently: any file's bytes or executable bit, a file added or removed, hidden names
+included (`.github/workflows/ci.yml`, `.gitignore`, `.DS_Store`, a repository folder named
+`.github`), a symlink's target; only `.git` folders are skipped, as in the import. A rejected config keeps the last good one (accounts,
 Apps and their keys included: an App `public_key` file that is missing or not a PEM public key
 rejects the config, naming the file); the status is the entity `config-status/ghes`.
 `POST /__ghes/reconcile` applies changes.
@@ -164,8 +167,7 @@ Rules (a violation rejects the config, which keeps the last good one; the messag
 * The file must exist and be a complete v2 or v3 bundle with SHA-1 objects: an incremental
   bundle (one with prerequisite commits, e.g. from `git bundle create x.bundle main~5..main`),
   a filtered one (`--filter`) or one whose pack fails to import is rejected, naming the file.
-* The bundle is a seed like a seed folder: any change to the file is a new baseline. Keep it
-  outside hidden (`.`) names, which the change detection skips.
+* The bundle is a seed like a seed folder: any change to the file is a new baseline.
 
 The import is a `git fetch` from the bundle file into an empty bare repository, with the same
 isolated environment as every other git process of the emulator (no user or system config, no

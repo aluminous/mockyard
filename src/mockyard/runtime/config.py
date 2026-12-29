@@ -30,6 +30,7 @@ class _Section:
     name: str
     rel_path: str
     loader: Loader
+    seed_tree: bool = False
     seen_hash: str | None = None
     status: dict[str, Any] | None = None
 
@@ -64,20 +65,37 @@ def _file_part(file: Path) -> bytes:
     return part
 
 
-def content_hash(path: Path) -> str:
+def content_hash(path: Path, *, seed_tree: bool = False) -> str:
     """sha256 over a file, or over a directory's non-hidden files (relative path + bytes;
-    for files of ``LARGE_FILE`` bytes or more, their cached sha256 instead of the bytes)."""
+    for files of ``LARGE_FILE`` bytes or more, their cached sha256 instead of the bytes).
+
+    ``seed_tree`` hashes a directory the way the GHES seed import reads it
+    (``mockyard.ghes.repos._walk``): hidden names count (``.github/``, ``.gitignore``, a
+    repository named ``.github``), only ``.git`` directories are skipped, and each entry carries
+    its git mode (the executable bit; a symlink by its target)."""
     if not path.exists():
         return "absent"
     h = hashlib.sha256()
     if path.is_file():
         h.update(b"file\0" + _file_part(path))
         return h.hexdigest()
-    for file in sorted(p for p in path.rglob("*") if p.is_file()):
+    for file in sorted(path.rglob("*")):
         rel = file.relative_to(path)
-        if any(part.startswith(".") for part in rel.parts):
+        if seed_tree:
+            if ".git" in rel.parts:
+                continue
+            if file.is_symlink():
+                part = b"120000\0" + os.fsencode(file.readlink())
+            elif file.is_file():
+                mode = b"100755" if file.stat().st_mode & 0o111 else b"100644"
+                part = mode + b"\0" + _file_part(file)
+            else:
+                continue
+        elif not file.is_file() or any(name.startswith(".") for name in rel.parts):
             continue
-        h.update(rel.as_posix().encode() + b"\0" + _file_part(file) + b"\0")
+        else:
+            part = _file_part(file)
+        h.update(rel.as_posix().encode() + b"\0" + part + b"\0")
     return h.hexdigest()
 
 
@@ -99,14 +117,17 @@ class ConfigRegistry:
         self._generation: str | None = None
         self._lock = threading.Lock()
 
-    def register(self, name: str, rel_path: str, loader: Loader) -> None:
-        """``rel_path`` is relative to the config root, e.g. ``ghes.yaml`` or ``spinnaker/x/``."""
+    def register(
+        self, name: str, rel_path: str, loader: Loader, *, seed_tree: bool = False
+    ) -> None:
+        """``rel_path`` is relative to the config root, e.g. ``ghes.yaml`` or ``spinnaker/x/``.
+        ``seed_tree``: hash the section as :func:`content_hash` does with ``seed_tree``."""
         pure = PurePosixPath(rel_path)
         if pure.is_absolute() or ".." in pure.parts or not pure.parts:
             raise ValueError(f"invalid config section path {rel_path!r}")
         if name in self._sections:
             raise ValueError(f"config section {name!r} already registered")
-        self._sections[name] = _Section(name, pure.as_posix(), loader)
+        self._sections[name] = _Section(name, pure.as_posix(), loader, seed_tree)
 
     def status(self) -> dict[str, Any]:
         return {
@@ -125,7 +146,7 @@ class ConfigRegistry:
             changed = False
             for section in self._sections.values():
                 path = self.root / section.rel_path
-                digest = content_hash(path)
+                digest = content_hash(path, seed_tree=section.seed_tree)
                 if not forced and digest == section.seen_hash:
                     continue
                 section.seen_hash = digest
