@@ -32,6 +32,22 @@ def pytest_configure(config: pytest.Config) -> None:
     config.stash[_START_KEY] = time.monotonic()  # "pytest start" for yard.timings
 
 
+def pytest_addhooks(pluginmanager: pytest.PytestPluginManager) -> None:
+    from mockyard.testing import hookspec
+
+    pluginmanager.add_hookspecs(hookspec)
+
+
+def _conftest_reset_hook(config: pytest.Config, session: YardSession) -> None:
+    """`def pytest_mockyard_reset(yard)` in a conftest.py becomes a reset hook of the session
+    (after the topology's `reset_hook`); with none, nothing is added."""
+    hook = config.hook.pytest_mockyard_reset
+    files = sorted({str(i.plugin_name) for i in hook.get_hookimpls()})  # the conftest's path
+    if files:
+        session.add_reset_hook(lambda yard: hook(yard=yard),
+                               label=f"pytest_mockyard_reset ({', '.join(files)})")
+
+
 def pytest_addoption(parser: pytest.Parser) -> None:
     group = parser.getgroup("mockyard", "mockyard test environment (the yard fixture)")
     group.addoption("--mockyard-backend", choices=["local", "attach", "cluster"], default=None,
@@ -171,6 +187,7 @@ def mockyard_session(request: pytest.FixtureRequest) -> Iterator[YardSession]:
                                f"{stop_exc})")
         pytest.fail(f"mockyard: {exc}", pytrace=False)
     session = YardSession(endpoints, timings=timings)
+    _conftest_reset_hook(request.config, session)
     try:
         yield session
     finally:

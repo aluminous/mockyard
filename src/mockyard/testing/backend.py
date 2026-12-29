@@ -334,6 +334,15 @@ def check_app_service(kubectl: Any, spec: Any) -> None:
             "in the topology to one of them")
 
 
+def reset_hook_info(topology: Any) -> dict[str, Any] | None:
+    """The topology's `reset_hook` as ``Endpoints.info["reset_hook"]``: ``YardSession`` runs
+    it on every reset (testing/reset_hook.py), with or without pytest."""
+    hook = getattr(topology, "reset_hook", None)
+    if hook is None:
+        return None
+    return {"path": str(hook.path), "function": hook.function, "timeout": hook.timeout}
+
+
 def forwarded_ports(containers: list[dict[str, Any]]) -> list[int]:
     """The emulator Pod ports forwarded to this machine: each container's ``http`` port only.
     Extra ports (Spinnaker's ``x509``, 8085) are for workloads in the hub; nothing listens on
@@ -466,6 +475,8 @@ class ClusterBackend:
             from mockyard.cluster.env_ca import ca_file
 
             ep.info["cluster_ca"] = str(ca_file(env.layout.share, env.topology.tls.ca))
+        if hook := reset_hook_info(env.topology):
+            ep.info["reset_hook"] = hook
         try:
             if env.jenkins_enabled:
                 with timing.span("port-forward jenkins"):

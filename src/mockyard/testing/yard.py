@@ -32,11 +32,13 @@ from mockyard.testing.facades import (
     placeholder,
     wait_until,
 )
+from mockyard.testing.reset_hook import DEFAULT_TIMEOUT, ResetHook
 from mockyard.testing.timings import SessionTimings
 
 
 class ResetFailed(RuntimeError):
-    """``POST /__admin/reset`` failed; the message names each component that failed."""
+    """``POST /__admin/reset`` failed (the message names each component that failed), or a
+    project reset hook did (its file, function and traceback)."""
 
 
 def safe_test_id(test_id: str, limit: int = 120) -> str:
@@ -62,6 +64,21 @@ class YardSession:
         self._mocks: Mocks | None = None
         self._spinnaker: Spinnaker | None = None
         self._app: App | None = None
+        self.reset_hooks: list[ResetHook] = []
+        """Project code every ``Yard.reset()`` runs, in order (docs/testing.md, "Reset
+        hook"); the topology's ``reset_hook`` is first."""
+        hook = endpoints.info.get("reset_hook")
+        if isinstance(hook, dict) and hook.get("path"):
+            self.reset_hooks.append(ResetHook.from_file(
+                hook["path"], str(hook.get("function") or "reset"),
+                float(hook.get("timeout") or DEFAULT_TIMEOUT)))
+
+    def add_reset_hook(self, fn: Callable[[Yard], Any], *, label: str | None = None,
+                       timeout: float = DEFAULT_TIMEOUT) -> ResetHook:
+        """Run ``fn(yard)`` on every reset from now on, after the topology's hook."""
+        hook = ResetHook(fn, label=label, timeout=timeout)
+        self.reset_hooks.append(hook)
+        return hook
 
     @property
     def app(self) -> App | None:
@@ -266,7 +283,8 @@ class Yard:
         clusters through the ledger, wait until it is gone), then GHES and mocks, the journal
         quiesces and the epoch is bumped; then the application under test (``app.reset``),
         a quiet period (``app.reset_quiet``: late calls of the old epoch, such as Rollouts
-        notifications already in flight, land now) and a second app reset that discards them.
+        notifications already in flight, land now) and a second app reset that discards them;
+        last the project's reset hooks (topology ``reset_hook``), which get this object.
         """
         from mockyard.testing import jenkins
 
@@ -296,6 +314,9 @@ class Yard:
                     with timing.span("app reset again"):
                         app.reset()
                 self.last_reset["app"] = first
+            for hook in getattr(self.session, "reset_hooks", ()):
+                with timing.span("reset hook", hook=hook.label):
+                    hook.run(self)  # the project's own reset; ResetFailed names it
             if self.session.has("mocks"):
                 self.mocks_after = self.session.mocks.last_seq()
         if tm is not None and isinstance(span, timing.Span):

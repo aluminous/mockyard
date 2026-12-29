@@ -129,6 +129,7 @@ emulators:
 | `hub_setup[]` | The application under test, applied in the hub once the emulators are healthy: a manifest path, or `{configmap: {name, namespace, files: {key: path}}}` (see Hub setup). |
 | `spinnaker` | The Spinnaker emulator's Kubernetes accounts: `{accounts: {<account>: <cluster key>}, secret: spinnaker-kubeconfig}` (see Spinnaker accounts); `client_certs: [{user, roles, namespace, secret}]`: Gate x509 client certificates as hub Secrets (docs/spinnaker.md, "Authentication and authorization"). |
 | `app` | The application under test for `yard.app`: `{name, namespace, service, port, health: /healthz, reset: <path>, reset_quiet: 2}` (see The application under test). |
+| `reset_hook` | Project Python that resets the application's own state (database, caches) on every `yard` reset: `<file>.py:<function>` relative to this file, or `{path, function: reset, timeout: 60}` (see The application under test). |
 | `target_setup[]` | Manifest files applied to every target cluster, rendered per cluster (see below). |
 | `istio.harness_tuning` | `true` (default): Mockyard's Istio value overrides (see Istio harness tuning); `false`: the charts' defaults. |
 | `rollouts.time_scale` | `0 < x <= 1`, default `1` (untouched): `yard` runs timed Rollout pauses, AnalysisRun intervals and scale-down delays at `x` times their duration, without changing the manifests (docs/testing.md, "Time scale"); overridable per test. Not part of the shape hash. |
@@ -702,6 +703,13 @@ clusters; the cluster backend opens a supervised port-forward to `service/<servi
 `yard.app` uses it (docs/testing.md). `health` (default `/healthz`) must answer below 500 before
 tests start; `reset` (optional) is POSTed by `yard.reset()` after the emulators' reset, then
 again after `reset_quiet` seconds (docs/testing.md, "Reset order").
+
+`reset_hook: tests/reset_app.py:reset_app` names a function `def reset_app(yard)` of the project
+that `yard.reset()` calls last, for what only the project can reset: its database, caches and
+configuration (docs/testing.md, "Reset hook"; how to write one: docs/workflows/reset-the-app.md).
+It needs no `app:` section. The path is relative to the topology file; the function defaults to
+`reset`; `{path, function, timeout}` sets the time limit (default 60 s). A missing file or
+function is a `topology check` problem. It changes nothing in the clusters.
 
 ## Kubeconfigs for the hub
 

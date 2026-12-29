@@ -105,7 +105,7 @@ the configured webhook), so each test points it where it wants.
 | `yard.events` | the journal: `wait_for(kind=, source=, where=, since=, timeout=)` returns the first matching `Event` (long-poll), `list(...)`, iteration, `since()` (a marker: pass it as `since=` to ignore earlier events). Default start: this test's reset. `kind`/`source` take globs (`ghes.pull_request.*`); `where` is a callable on the event or a mapping of dotted `data` keys (plus `entity`, `test`, `correlation`) |
 | `yard.state` | `path` (the `state/` directory), `read(entity)` (parsed YAML, after flushing every sink and waiting for the projector), `wait(entity, predicate=, timeout=)`, `file(entity)`, `sync()`, `entity(entity)` and `entities(prefix)` through the admin API (strongly consistent; no files). An entity is `"ghes/repos/acme/app"` or its raw parts as separate arguments: `entity("ghes", "repos", "acme", "app")` (not a tuple) |
 | `yard.wait_until(probe, predicate=, description=, timeout=10, interval=0.1)` | returns the value; raises `WaitTimeout` (an `AssertionError`) with the description and the last value or exception |
-| `yard.timings` | where the session's time goes: `session_setup` (attach or bring-up, port-forwards, health), `to_first_body`, `resets` (each with control's phases, the app's reset and quiet period), `reset_stats()`, per test `tests[<id>]` (`setup`, `body`, `teardown`, `waits` = time inside `wait_*` helpers during the body), `to_dict()`, `tree()` (docs/performance.md) |
+| `yard.timings` | where the session's time goes: `session_setup` (attach or bring-up, port-forwards, health), `to_first_body`, `resets` (each with control's phases, the app's reset and quiet period, the reset hook), `reset_stats()`, per test `tests[<id>]` (`setup`, `body`, `teardown`, `waits` = time inside `wait_*` helpers during the body), `to_dict()`, `tree()` (docs/performance.md) |
 | `yard.reset()`, `yard.epoch`, `yard.test_id`, `yard.unique_name(prefix)` | another reset mid-test; the current epoch; the pytest node id; `<prefix>-<hash of the test id>-<n>`, the same on every run |
 | `yard.cluster(name)` | cluster backend: one cluster by topology key (`hub`, `target-a`): `apply`/`delete` (dict, list, YAML text or a Path), `wait_deployment`, `rollout(name, namespace=)` (a probe: `state()` with phase, paused, stable/canary/old ReplicaSets with ready counts and scale-down deadlines, VirtualService route weights, canary step; `wait_for` (watched), `wait_paused`, `wait_phase`, `promote(full=)`, `abort`, `retry`, `undo`, `set_pods_ready`; see [Rollouts in tests](#rollouts-in-tests)), `wait_rollout`, `kubectl(*args)` (stdout), `get`, `undeclared_images()` (images a pod asks for that are not declared under `images:`, from the registry proxy's records: each has `pod`, `image`, `message()`), `egress_attempts()` (attempts to reach outside the environment: destination, kind, port, protocol, source namespace/pod, count, first/last seen, blocked; docs/offline.md), `unreachable()` (a context manager: the cluster's node is paused for the block, so its API server and pods stop answering; resumed on exit and on failure), `pause()`/`resume()`/`paused`, `kubeconfig`. Other backends raise `NotYetAvailable` |
 | `yard.rollouts` | cluster backend: the real Argo Rollouts. `rollout(cluster, name, namespace=)` (the probe above), `record("<cluster>/<ns>/<name>", ..., out=, normalised=, times=)` (status timeline fixtures), `time_scale` / `scaled(x)` / `actions` (timed pauses and analysis intervals at a fraction of their duration), `verdict(key, "pass"\|"fail"\|"inconclusive"\|"hang", value=)` / `verdict_values(template)` / `verdicts()` (the analysis-verdict mock); [Rollouts in tests](#rollouts-in-tests) |
@@ -141,10 +141,55 @@ before the next:
    answer (often a 501), and the end-of-test verification ignores it (it counts only calls
    after the last one recorded when the reset finished). State such a call changes in a mock
    is not undone.
+4. **The project's reset hook** (topology `reset_hook`, then `pytest_mockyard_reset`; see
+   [Reset hook](#reset-hook)): your Python, called with this `yard`, for the application's
+   own database, caches and configuration. It runs last, so late calls of step 3's quiet
+   period are in the application before it cleans; calls it makes to mocks are not verified.
 
 Spinnaker goes first so no pipeline is still fetching manifests from GHES or calling the
 application while those reset; the app goes last because the emulators' reset (deleting the
 Rollouts) is what produces its late notifications.
+
+## Reset hook
+
+`yard` cannot know the state your application keeps for itself, so the project provides the
+code that resets it; `mockyard docs workflows/reset-the-app` is the step-by-step, with the
+patterns (truncate through `kubectl exec`, re-seed, re-apply a ConfigMap, restart) and a worked
+Postgres example.
+
+```yaml
+# mockyard.yaml: a Python file relative to this file, and the function in it (default `reset`)
+reset_hook: tests/reset_app.py:reset_app
+# or: reset_hook: {path: tests/reset_app.py, function: reset_app, timeout: 120}
+```
+
+```python
+# tests/reset_app.py
+def reset_app(yard):                      # the Yard doing the reset: the one the test gets
+    yard.cluster("hub").kubectl("exec", "-n", "shop", "deploy/postgres", "--", "psql", "-U",
+                                "shop", "-c", "TRUNCATE orders RESTART IDENTITY CASCADE")
+```
+
+* **When**: every `yard.reset()`: the fixture's before each test and a test's own, as the last
+  step of the [reset order](#reset-order), before the reset returns. There is no quiet period
+  of its own: without `app.reset`, a hook that must outwait late calls sleeps itself.
+* **Where it is found**: the topology's `reset_hook` (cluster backend) is part of the session
+  (`YardSession.reset_hooks`), so it also runs for a `Yard` built without pytest.
+  `def pytest_mockyard_reset(yard)` in a `conftest.py` is the pytest-side form and works on
+  every backend, the local one included (which has no topology); it runs after the topology's
+  hook. Without pytest, `session.add_reset_hook(fn, timeout=)` adds one.
+* **Checked at load**: `mockyard topology check`, `up` and the session start refuse a
+  `reset_hook` whose file is missing, is not Python or does not define the function. The file
+  is imported at the first reset, by path, once per session.
+* **Failure**: an exception fails the reset (`ResetFailed`): the test errors with `reset hook
+  <file>:<function> failed: ...` and the hook's traceback. A hook still running after
+  `timeout` seconds (default 60) fails the reset too, with the line it is at; it runs in a
+  worker thread, which Python cannot stop, so the next reset fails at once while it is still
+  running.
+* **Timings**: `yard.timings.resets[n]["reset_hook"]` (seconds), a `reset hook` span in
+  `yard.timings.tree()`.
+* **Not run** by a reset from outside `yard`: `POST /__admin/reset` with `curl` (docs/serve.md)
+  resets the emulators only. Mockyard has no reset command of its own.
 
 ## Faults
 

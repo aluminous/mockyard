@@ -41,6 +41,7 @@ If `mockyard` is not on PATH, read `references/<topic>.md` in this skill's folde
 | Fake an internal service; a mock answers 501; record a real service | `mockyard docs workflows/add-a-mock` |
 | GHES needs a real git repository's branches and tags (`source:` in `ghes.yaml`) | `mockyard docs workflows/ghes-source-repo` |
 | `mockyard up` fails, `status` is UNHEALTHY, the environment misbehaves | `mockyard docs workflows/troubleshoot` |
+| Tests see data an earlier test left in the application (its database, caches, config): write its reset hook | `mockyard docs workflows/reset-the-app` |
 | Write a test against the environment | `mockyard docs testing` |
 
 Each workflow is a numbered list of commands and edits. Do the steps in order. When a command
