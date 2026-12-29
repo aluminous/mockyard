@@ -200,7 +200,7 @@ class GitHub:
     def commit(self, repo: str, files: Mapping[str, FileContent] | str | Path, *,
                message: str = "Update files", branch: str | None = None) -> CommitResult:
         """One commit writing (or with ``None`` deleting) each path; a directory adds all its
-        files. The branch is created when missing."""
+        files. A missing branch is created from the default branch."""
         owner, name = _repo(repo)
         if isinstance(files, str | Path):
             from mockyard.ghes.client import read_tree

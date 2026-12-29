@@ -163,6 +163,51 @@ def test_conflicts_and_numbering(ghes: Server, tmp_path: Path, admin: GhesAdmin)
         assert validate(http.get(f"{R}/pulls?state=bogus"), "pulls/list")
 
 
+def orphan(work: Path, branch: str) -> str:
+    """Commit a root commit on ``branch`` that shares no history with ``main``."""
+    git("checkout", "-q", "--orphan", branch, cwd=work)
+    (work / "orphan.txt").write_text("orphan\n")
+    git("add", "-A", cwd=work)
+    git("commit", "-q", "-m", "orphan", cwd=work)
+    return head(work)
+
+
+def test_create_without_common_history_is_refused(ghes: Server, tmp_path: Path) -> None:
+    work = branch_with_commits(ghes, tmp_path, "feature", {"a.txt": "a\n"})
+    orphan(work, "island")
+    git("push", "-q", "origin", "island", cwd=work)
+    with ghes.http() as http:
+        r = http.post(f"{R}/pulls", json={"title": "x", "head": "island", "base": "main"})
+        assert r.status_code == 422
+        assert validate(r, "pulls/create")["errors"] == [{
+            "resource": "PullRequest", "code": "custom",
+            "message": "The island branch has no history in common with main."}]
+        assert http.get(f"{R}/pulls?state=all").json() == []
+        ok = http.post(f"{R}/pulls", json={"title": "x", "head": "feature", "base": "main"})
+        assert ok.status_code == 201 and ok.json()["number"] == 1  # no number was used
+    assert [e.number for e in ghes.domain_events("pull_request")] == [1]
+
+
+def test_open_pr_force_pushed_to_unrelated_history(ghes: Server, tmp_path: Path,
+                                                   admin: GhesAdmin) -> None:
+    work = branch_with_commits(ghes, tmp_path, "feature", {"a.txt": "a\n"})
+    admin.open_pr("acme", "app", head="feature", title="x")
+    sha = orphan(work, "island")
+    git("push", "-q", "-f", "origin", "island:feature", cwd=work)
+    with ghes.http() as http:
+        r = http.get(f"{R}/pulls/1")
+        pr = validate(r, "pulls/get")
+        assert r.status_code == 200 and pr["state"] == "open" and pr["head"]["sha"] == sha
+        assert pr["mergeable"] is False and pr["mergeable_state"] == "dirty"
+        assert pr["merge_commit_sha"] is None
+        refused = http.put(f"{R}/pulls/1/merge")
+        assert refused.status_code == 405 and validate(refused, "pulls/merge")
+        update = http.put(f"{R}/pulls/1/update-branch")
+        assert update.status_code == 422 and validate(update, "pulls/update-branch")
+    git("fetch", "-q", "origin", "refs/pull/1/head", cwd=work)  # fetches keep working
+    assert head(work, "FETCH_HEAD") == sha
+
+
 def test_head_branch_deleted_keeps_pr_open(ghes: Server, tmp_path: Path,
                                            admin: GhesAdmin) -> None:
     work = branch_with_commits(ghes, tmp_path, "gone", {"g.txt": "g\n"})

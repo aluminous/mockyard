@@ -208,16 +208,17 @@ class GhesAdmin:
         message: str = "Update files",
         branch: str | None = None,
     ) -> CommitResult:
-        """One commit on ``branch`` (default branch if omitted; created if missing) that writes
-        or deletes (``None``) each path."""
+        """One commit on ``branch`` (default branch if omitted; created from the default branch
+        if missing) that writes or deletes (``None``) each path."""
         R = f"/repos/{owner}/{name}"
-        if branch is None:
-            branch = self.api("GET", R)["default_branch"]
+        default = self.api("GET", R)["default_branch"]
+        branch = branch or default
         if not self.api("GET", f"{R}/branches"):
             # The git database API cannot create the first ref of an empty repository (as on
             # GitHub): push the first commit with git instead.
             return self._push_first_commit(owner, name, files, message, branch)
-        parent = self._ref_sha(owner, name, f"heads/{branch}")
+        tip = self._ref_sha(owner, name, f"heads/{branch}")
+        parent = tip or self._ref_sha(owner, name, f"heads/{default}")
         tree_items: list[dict[str, Any]] = []
         for path, value in sorted(files.items()):
             if value is None:
@@ -239,7 +240,7 @@ class GhesAdmin:
             f"{R}/git/commits",
             json={"message": message, "tree": tree["sha"], "parents": [parent] if parent else []},
         )
-        if parent is None:
+        if tip is None:
             self.api("POST", f"{R}/git/refs",
                      json={"ref": f"refs/heads/{branch}", "sha": commit["sha"]})
         else:
