@@ -32,6 +32,7 @@ section you need (`mockyard docs mocks#recordings-recordingsyaml`), or find line
 | Jenkins pipelines, shared libraries or jobs run against the environment | `mockyard docs workflows/jenkins-project` |
 | Tests get `501` from a mock, or you need to fake service X | `mockyard docs workflows/add-a-mock` |
 | You can reach the real service and want to record it | `mockyard docs workflows/add-a-mock` (start A: record through the proxy) |
+| Tests see what an earlier test left in your application (database rows, caches, config) | `mockyard docs workflows/reset-the-app` |
 | `mockyard up` failed, `status` says `UNHEALTHY`, or the environment misbehaves | `mockyard docs workflows/troubleshoot` |
 | Write a test against the environment | `mockyard docs testing#the-yard-object` (Argo Rollouts: `mockyard docs testing#rollouts-in-tests`) |
 

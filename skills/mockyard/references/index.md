@@ -16,6 +16,7 @@ Each topic is the file `<topic>.md` in this folder; with Mockyard installed, `mo
 | [workflows/local-app](workflows/local-app.md) | Use this when the application runs as a plain process on this machine (no cluster) and calls services by their real URLs, `http://` or `h... |
 | [workflows/local-image](workflows/local-image.md) | Use this when you build your application's image yourself (`podman build -t ...` from a Dockerfile) and want the environment to run that... |
 | [workflows/push-registry](workflows/push-registry.md) | Use this when something under test pushes an image (a Jenkins pipeline or your application building and publishing one) and the test chec... |
+| [workflows/reset-the-app](workflows/reset-the-app.md) | Use this when tests see what an earlier test left in the application under test |
 | [workflows/run-on-laptop](workflows/run-on-laptop.md) | Use this when you want to debug your application (Python) from your IDE or shell while the environment runs in the clusters |
 | [dev-bridge](dev-bridge.md) | `mockyard dev` runs one Deployment's process on this machine (from a shell, or an IDE under a debugger) while the environment keeps runni... |
 | [fetch](fetch.md) | Every byte Mockyard needs from outside (container images, Kind and tool binaries, Helm charts, Jenkins plugins, Python wheels) comes thro... |

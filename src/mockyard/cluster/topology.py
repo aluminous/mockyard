@@ -5,6 +5,7 @@ See docs/topology.md for the format.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import re
@@ -606,6 +607,23 @@ class AppSpec(_Strict):
         return v
 
 
+class ResetHookSpec(_Strict):
+    """Project Python that `yard` runs on every reset, after the emulators are back at
+    baseline: `function(yard)` in the file `path` (docs/testing.md, "Reset hook")."""
+
+    path: Path = Field(description="a Python file, relative to the topology file")
+    function: str = Field(default="reset", description="the function in it: `def f(yard)`")
+    timeout: float = Field(default=60.0, gt=0, le=3600,
+                           description="seconds after which a hook still running fails the reset")
+
+    @field_validator("function")
+    @classmethod
+    def _function(cls, v: str) -> str:
+        if not v.isidentifier():
+            raise ValueError(f"{v!r} is not a Python function name")
+        return v
+
+
 class ConfigMapItem(_Strict):
     name: str
     namespace: str
@@ -703,6 +721,7 @@ class Topology(_Strict):
     )
     spinnaker: SpinnakerSpec | None = None
     app: AppSpec | None = None
+    reset_hook: ResetHookSpec | None = None
     egress: EgressSpec = Field(default_factory=EgressSpec)
     istio: IstioSpec = Field(default_factory=IstioSpec)
     rollouts: RolloutsSpec = Field(default_factory=RolloutsSpec)
@@ -719,6 +738,15 @@ class Topology(_Strict):
     @classmethod
     def _image_shorthand(cls, v: object) -> object:
         return {"refs": v} if isinstance(v, list) else v
+
+    @field_validator("reset_hook", mode="before")
+    @classmethod
+    def _reset_hook_shorthand(cls, v: object) -> object:
+        """`path/to/file.py:function`, or the file alone (function `reset`)."""
+        if isinstance(v, str):
+            path, sep, function = v.rpartition(":")
+            return {"path": path, "function": function} if sep else {"path": v}
+        return v
 
     @field_validator("hub_setup", mode="before")
     @classmethod
@@ -943,7 +971,55 @@ def resolve_paths(topo: Topology, base_dir: Path) -> tuple[Topology, list[str]]:
         updates["jenkins"] = _jenkins_paths(topo, base_dir, problems)
     if topo.tls.ca is not None:
         updates["tls"] = TlsSpec(ca=_ca_paths(topo.tls.ca, base_dir, problems))
+    if topo.reset_hook is not None:
+        updates["reset_hook"] = _reset_hook_path(topo.reset_hook, base_dir, problems)
     return (topo.model_copy(update=updates) if updates else topo), problems
+
+
+def _reset_hook_path(hook: ResetHookSpec, base_dir: Path, problems: list[str]) -> ResetHookSpec:
+    """`reset_hook` with its resolved path; a missing file, a file that is not Python or one
+    that does not define the function is a problem (found by reading it, not by running it)."""
+    full = (base_dir / hook.path).expanduser().resolve()
+    if not full.is_file():
+        problems.append(f"reset_hook.path: file not found: {full}")
+    elif full.suffix != ".py":
+        problems.append(f"reset_hook.path: {full} is not a Python file (.py)")
+    else:
+        try:
+            names = _module_names(full.read_text())
+        except (SyntaxError, ValueError) as e:
+            problems.append(f"reset_hook.path: {full} is not valid Python: {e}")
+        else:
+            if names is not None and hook.function not in names:
+                problems.append(
+                    f"reset_hook.function: {full} defines no function {hook.function!r}; write "
+                    f"`def {hook.function}(yard): ...` there or name the one it has "
+                    f"(`reset_hook: {hook.path}:<function>`)")
+    return hook.model_copy(update={"path": full})
+
+
+def _module_names(source: str) -> set[str] | None:
+    """Names a Python source binds at module level (also inside `if`, `try`, `with`), or None
+    when that cannot be told without running it (`from x import *`)."""
+    names: set[str] = set()
+    todo = list(ast.parse(source).body)
+    while todo:
+        st = todo.pop()
+        if isinstance(st, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            names.add(st.name)
+        elif isinstance(st, ast.Import | ast.ImportFrom):
+            if any(a.name == "*" for a in st.names):
+                return None
+            names.update(a.asname or a.name.split(".")[0] for a in st.names)
+        elif isinstance(st, ast.Assign | ast.AnnAssign):
+            for t in st.targets if isinstance(st, ast.Assign) else [st.target]:
+                names.update(n.id for n in ast.walk(t) if isinstance(n, ast.Name))
+        elif isinstance(st, ast.If | ast.Try | ast.With):
+            for part in ("body", "orelse", "finalbody"):
+                todo += getattr(st, part, [])
+            for handler in getattr(st, "handlers", []):
+                todo += handler.body
+    return names
 
 
 def _ca_paths(ca: CASpec, base_dir: Path, problems: list[str]) -> CASpec:
