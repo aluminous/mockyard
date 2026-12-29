@@ -10,7 +10,9 @@ most likely provides the missing step.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Any
 
 STEP_PLUGINS: dict[str, str] = {
     "pipeline": "pipeline-model-definition",
@@ -154,3 +156,76 @@ def label_hint(label: str, *, offline: bool = False) -> str:
             f"agent with it (`jenkins: {{agents: [{{name: ..., labels: [{label}], image: ...}}]}}`)"
             f" or give the built-in node the label (`jenkins: {{labels: [{label}]}}`) in the "
             "topology (docs/jenkins.md)")
+
+
+# -- disk space (Jenkins' own node monitors) -----------------------------------------------------
+_GIB = 1024**3
+_SPACE_MONITORS = {"hudson.node_monitors.DiskSpaceMonitor": "disk",
+                   "hudson.node_monitors.TemporarySpaceMonitor": "temp"}
+
+
+@dataclass(frozen=True)
+class NodeDisk:
+    """What Jenkins measured for one node (`/computer/api/json`, `monitorData`): the lowest of
+    its Free Disk Space (the node's root: `JENKINS_HOME` on the built-in node) and Free Temp
+    Space readings, with the thresholds in force. Jenkins (2.479.1,
+    hudson.node_monitors.DiskSpaceMonitorDescriptor) takes the node offline when `free <=
+    threshold` (default 1 GiB), only warns below `warning` (default 2 GiB), measures about
+    hourly, and puts the node back online by itself at a later measurement."""
+
+    node: str
+    offline: bool
+    """Jenkins took the node offline for lack of disk space."""
+    path: str = ""
+    free: int | None = None
+    threshold: int = _GIB
+    warning: int = 2 * _GIB
+    reason: str = ""
+
+    @property
+    def low(self) -> bool:
+        return self.free is not None and self.free < self.warning
+
+    def describe(self) -> str:
+        at = f"Jenkins takes a node offline at {_size(self.threshold)}"
+        if self.free is None:
+            return f"{self.node}: {self.reason or 'no reading'}"
+        return f"{self.node}: {_size(self.free)} free on {self.path} ({at})"
+
+
+def _size(n: int) -> str:
+    return f"{n / _GIB:.1f} GiB" if n >= _GIB else f"{n // 1024**2} MiB"
+
+
+def node_disks(computers: Mapping[str, Any] | None) -> list[NodeDisk]:
+    out = []
+    for raw in (computers or {}).get("computer") or []:
+        name = str(raw.get("displayName") or "")
+        name = "built-in" if name == "Built-In Node" else name
+        cause = str((raw.get("offlineCause") or {}).get("_class") or "")
+        reason = str(raw.get("offlineCauseReason") or "")
+        offline = bool(raw.get("offline")) and (
+            cause.endswith("DiskSpace") or reason.startswith("Disk space is below threshold"))
+        readings = [m for key, m in (raw.get("monitorData") or {}).items()
+                    if key in _SPACE_MONITORS and isinstance(m, Mapping)
+                    and isinstance(m.get("size"), int)]
+        if not readings:
+            out.append(NodeDisk(name, offline, reason=reason))
+            continue
+        m = min(readings, key=lambda m: m["size"])
+        thr, warn = m.get("threshold"), m.get("warningThreshold")
+        thr = thr if isinstance(thr, int) and thr >= 0 else _GIB
+        out.append(NodeDisk(name, offline, str(m.get("path") or "?"), m["size"], thr,
+                            warn if isinstance(warn, int) and warn >= 0 else 2 * thr, reason))
+    return out
+
+
+def disk_offline_hint(disks: list[NodeDisk]) -> str | None:
+    """For a build that waits for offline nodes: Jenkins took them offline for disk space."""
+    off = [d for d in disks if d.offline]
+    if not off:
+        return None
+    return ("Jenkins took them offline for lack of disk space ("
+            + "; ".join(d.describe() for d in off) + "): free space on the hub node's disk "
+            "(`mockyard status` shows it as `disk`); Jenkins measures about hourly and puts "
+            "the node back online by itself")

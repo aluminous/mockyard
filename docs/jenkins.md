@@ -429,6 +429,11 @@ def test_report_from_the_fallback_agent(yard):
   when a pod cannot pull its image (`ImagePullBackOff`: the hint names `images:`), its init
   container fails or its launcher exits (no usable Java), and otherwise after 300 s, naming
   the agent, its node and image and the last log lines of the failing container.
+* `status` adds `jenkins disk`, Jenkins' own node monitors (Free Disk Space and Free Temp
+  Space, refreshed about hourly): a **fail** when Jenkins took a node offline for lack of
+  space (by default at 1 GiB free; Mockyard leaves the thresholds alone, a project's CasC may
+  set them), a **warning** below the warning threshold (default 2 GiB). A build waiting for
+  such a node raises `JenkinsBuildStuck` naming the disk.
 * `status` adds `jenkins agents`: every node with its state, labels, executors, mode, image,
   the Java in use and the tools found (`git bash curl python3 make mvn node npm docker java`
   are looked for); a **fail** when a node is missing or not connected, a **warning** when one

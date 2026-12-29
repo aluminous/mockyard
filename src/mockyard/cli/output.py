@@ -48,7 +48,7 @@ def print_status(st: EnvironmentStatus) -> None:
         if c.paused:
             print(f"  paused  {c.key}: unreachable on purpose; `mockyard cluster {c.key} "
                   "resume` brings it back")
-    for w in st.wiring:
+    for w in [*st.wiring, *st.host]:
         print(f"  {_MARK[w.level]:4}  {w.name}: {w.detail}")
     problems = st.problems()
     if problems:

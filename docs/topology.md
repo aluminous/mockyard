@@ -430,6 +430,15 @@ sha256:...: not found`, then `ProvisioningFailed ... create process timeout`).
 
 `status` checks per cluster:
 
+* `disk`: free space of the node's `/var` (images, pod storage, Jenkins home; inside the
+  container VM on macOS), from one `df` in the node: `WARN` below 2 GiB, `FAIL` at 1 GiB on
+  the hub with Jenkins (Jenkins takes its nodes offline there), else at 512 MiB, and on a
+  `DiskPressure` node condition. `disk (host)`, once per host filesystem, covers
+  `.mockyard/<env>` and the fetch cache (`WARN` below 2 GiB, `FAIL` at 512 MiB). A reading
+  that cannot be taken is a `WARN` that says so. A failing disk check replaces the other
+  next-step hints: a full disk is the likely cause of the rest. `doctor` reports
+  `disk (host)` and `disk (runtime)` (where the containers run), the latter also counting the
+  about 1.3 GiB per cluster an `up` will take;
 * `dev <namespace>/<name>`, only while a Deployment is taken over by `mockyard dev`
   (docs/dev-bridge.md): `WARN` while it is served from this machine (the environment depends on
   it; status stays healthy), `FAIL` with `stale: run `mockyard dev <name> -n <ns> --stop`` when
