@@ -524,6 +524,13 @@ artifacts=[{"type": "docker/image", "name": ..., "reference": ...}])`.
 (every trigger path): a unique match among the trigger's artifacts (type, name, version,
 location and reference of `matchArtifact` as whole-value regexes), else with `usePriorArtifact`
 one of the latest execution's artifacts, else with `useDefaultArtifact` the default artifact.
+Expressions in them see the trigger, so a default artifact can carry
+`${ trigger.parameters['tag'] }`; one that fails to evaluate stays as written. Expressions in
+`matchArtifact` are evaluated before matching only for v2 and webhook triggers, against the
+parameters given (no defaults). A **template's** `expectedArtifacts` (with `templateVariables`)
+are bound for v2 and webhook triggers and as a `pipeline` stage's child; there an instance's own
+are ignored. A direct trigger binds the instance's own instead, as Orca does, so trigger such a
+template with `v2=True`.
 Unbound: Gate answers `400 "400 "` and stores a TERMINAL execution canceled by `system` whose
 `cancellationReason` says which (`Failed on startup: Unmatched expected artifact ...`). Bound
 artifacts are consumed by `manifestArtifactId` (deployManifest, patchManifest, runJob),

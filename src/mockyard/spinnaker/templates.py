@@ -142,6 +142,8 @@ def plan(template: Mapping[str, Any], config: Mapping[str, Any], expressions: Ex
                           + list(config.get("notifications") or [])),
         "templateVariables": jmap(tvars),
     }
+    if tpipe.get("expectedArtifacts"):  # the template's own; an instance's are not merged in
+        pipeline["expectedArtifacts"] = expressions.plan(tpipe["expectedArtifacts"], tvars).value
     return Plan(pipeline, tvars, {})
 
 

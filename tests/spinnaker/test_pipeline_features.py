@@ -163,6 +163,73 @@ def test_required_image_bound_from_trigger_artifacts(h: Harness) -> None:
     assert live["spec"]["template"]["spec"]["containers"][0]["image"] == IMAGE["reference"]
 
 
+TAGGED = {"id": "img", "matchArtifact": {"type": "docker/image", "name": "app"},
+          "useDefaultArtifact": True, "defaultArtifact": {
+              "type": "docker/image", "name": "app", "version": "${trigger.nope.x}",
+              "reference": "app:${ trigger.parameters['tag'] }"}}
+TAG = [{"name": "tag", "default": "v0"}]
+
+
+def bound_artifact(h: Harness, path: str, name: str, body: dict[str, Any]) -> dict[str, Any]:
+    ref = h.gate.post(f"/pipelines/{path}{name}", json={"type": "manual", **body}).json()["ref"]
+    trigger = h.finish(ref.rsplit("/", 1)[-1])["trigger"]
+    [expected] = trigger["resolvedExpectedArtifacts"]
+    assert trigger["expectedArtifacts"] == [expected]
+    assert expected["boundArtifact"] in trigger["artifacts"]
+    return dict(expected["boundArtifact"])
+
+
+@pytest.mark.parametrize("path", ["refapp/", "v2/refapp/"])
+def test_expected_artifact_expressions_see_the_trigger(h: Harness, path: str) -> None:
+    h.ensure_app()
+    h.save_pipeline({"application": "refapp", "name": "tag", "stages": [],
+                     "parameterConfig": TAG, "expectedArtifacts": [TAGGED]})
+    art = bound_artifact(h, path, "tag", {"parameters": {"tag": "v7"}})
+    assert art["reference"] == "app:v7"
+    assert art["version"] == "${trigger.nope.x}"  # a failed expression stays as written
+    assert bound_artifact(h, path, "tag", {})["reference"] == "app:v0"  # the default
+
+
+def test_only_echo_evaluates_what_an_expected_artifact_matches(h: Harness) -> None:
+    h.ensure_app()
+    match = {"type": "docker/image", "reference": "app:${ trigger.parameters['tag'] }"}
+    h.save_pipeline({"application": "refapp", "name": "match", "stages": [],
+                     "expectedArtifacts": [{"id": "img", "matchArtifact": match}]})
+    body = {"type": "manual", "parameters": {"tag": "v7"}, "artifacts": [
+        {"type": "docker/image", "name": "app", "reference": f"app:{t}"} for t in ("v6", "v7")]}
+    assert bound_artifact(h, "v2/refapp/", "match", body)["reference"] == "app:v7"
+    assert h.gate.post("/pipelines/refapp/match", json=body).status_code == 400
+
+
+def test_template_expected_artifacts(h: Harness) -> None:
+    """The template's expected artifacts, with its variables filled in, are bound when the
+    planned pipeline is started (Echo); a direct trigger binds the instance's own."""
+    h.ensure_app()
+    default = {**TAGGED["defaultArtifact"], "version": "${templateVariables.env}"}
+    h.save_template({"id": "art", "schema": "v2", "metadata": {
+        "name": "art", "description": "d", "owner": "o", "scopes": ["global"]},
+        "protect": False, "variables": [{"name": "env", "type": "string"}],
+        "pipeline": {"stages": [], "parameterConfig": TAG, "triggers": [
+            {"type": "webhook", "enabled": True, "source": "art-hook",
+             "expectedArtifactIds": ["img"]}],
+            "expectedArtifacts": [{**TAGGED, "defaultArtifact": default}]}})
+    h.save_pipeline({"application": "refapp", "name": "tpl", "schema": "v2",
+                     "type": "templatedPipeline", "variables": {"env": "prod"},
+                     "template": {"reference": "spinnaker://art", "artifactAccount":
+                                  "front50ArtifactCredentials",
+                                  "type": "front50/pipelineTemplate"}})
+    art = bound_artifact(h, "v2/refapp/", "tpl", {"parameters": {"tag": "v7"}})
+    assert (art["reference"], art["version"]) == ("app:v7", "prod")
+    eid = h.trigger("refapp", "tpl", {"type": "manual"})
+    assert h.finish(eid)["trigger"]["resolvedExpectedArtifacts"] == []
+    before = set(h.emu.store.executions)
+    h.gate.post("/webhooks/webhook/art-hook", json={"artifacts": [
+        {"type": "docker/image", "name": "app", "reference": "app:hook"}]})
+    [fired] = h.wait(lambda: set(h.emu.store.executions) - before, "the webhook's execution")
+    trigger = h.finish(fired)["trigger"]
+    assert trigger["resolvedExpectedArtifacts"][0]["boundArtifact"]["reference"] == "app:hook"
+
+
 def test_templated_limit_concurrent_default() -> None:
     template = {"id": "t", "schema": "v2", "variables": [], "pipeline": {"stages": []}}
     cfg = {"application": "a", "name": "n", "template": {"reference": "spinnaker://t"}}
