@@ -343,8 +343,6 @@ class GhesEmulator:
         api_path = rel[len(prefix) :] or "/"
         if api_path != "/":
             api_path = api_path.rstrip("/") or "/"
-            if rel.endswith("/") and api_path.endswith("/contents"):
-                api_path += "/"
         media = parse_accept(request.headers.get("accept"))
         urls = self.urls(scope)
         rate = self._rate_state(scope, identity, count=api_path != "/rate_limit")

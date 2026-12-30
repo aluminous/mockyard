@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 Handler = Callable[["Ctx"], Awaitable["ApiResponse"]]
 
-GREEDY_PARAMS = frozenset({"path", "ref", "branch", "basehead"})
+GREEDY_PARAMS = frozenset({"path", "ref", "legacy_ref", "branch", "basehead"})
 """Path parameters whose values may contain ``/`` (file paths, ref names, ``a...b``)."""
 
 OPERATIONS_RESOURCE = "operations-3.16.json"
