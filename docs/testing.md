@@ -272,6 +272,13 @@ was started in; those from the ini file, to pytest's rootdir. The boolean variab
 `false`, `no`, `off` (any case; empty is off); any other value is a usage error naming the
 variable. A command-line flag always turns its option on.
 
+**Config that was not pushed stops the session.** Attaching to a running environment does not
+apply your files, so the cluster backend first compares the `emulators.config` and Jenkins
+folders with what `up`, `wire` or `config push` last applied. On a difference every test errors
+with the changed files and `run mockyard config push`. It reads only local files that changed
+(6 ms for 1,000 files, 0.1 s for 20,000 on Linux; at most about 0.5 s) and shows as
+`config pushed` in `--mockyard-timings`. An updated lock or an edited topology is not noticed.
+
 **The fastest loop for what you change** (measured on a kept single-cluster environment,
 docs/performance.md):
 

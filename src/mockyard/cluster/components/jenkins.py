@@ -233,6 +233,24 @@ def complete_plan(env: Any, base: JenkinsPlan, spec: Any) -> JenkinsPlan:
                    security=security, agents=agents)
 
 
+def _secret_files(spec: Any) -> dict[str, str | Path]:
+    if spec.secrets is None or (spec.config is not None and
+                                spec.secrets == spec.config / "secrets"):
+        return {}
+    return {f"secrets/{p.name}": p for p in sorted(spec.secrets.iterdir())
+            if p.is_file() and not p.name.startswith(".")}
+
+
+def unpushed_config(env: Any) -> list[str]:
+    """What `sync_project_config` would change (`Environment.unpushed_config`)."""
+    from mockyard.cluster.emulators import unsynced
+
+    spec = env.topology.jenkins
+    if spec.config is None and spec.secrets is None:
+        return []
+    return unsynced(spec.config, env.layout.share / "jenkins", _secret_files(spec))
+
+
 def sync_project_config(env: Any) -> bool:
     """Mirror `jenkins.config` into `share/jenkins` (the pod's CONFIG_MOUNT), plus the files
     of a separate `jenkins.secrets` folder as `secrets/<name>`. True if anything changed."""
@@ -244,12 +262,7 @@ def sync_project_config(env: Any) -> bool:
         if not dest.exists():
             return False
         return sync_config(None, dest, {})
-    generated: dict[str, str | Path] = {}
-    if spec.secrets is not None and (spec.config is None or
-                                     spec.secrets != spec.config / "secrets"):
-        for p in sorted(spec.secrets.iterdir()):
-            if p.is_file() and not p.name.startswith("."):
-                generated[f"secrets/{p.name}"] = p
+    generated = _secret_files(spec)
     for f in (spec.config / "casc").glob("**/*.y*ml") if spec.config else ():
         try:
             yaml.safe_load(f.read_text())

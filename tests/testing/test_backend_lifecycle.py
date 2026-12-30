@@ -143,12 +143,23 @@ def test_cluster_backend_finishes_an_incomplete_environment() -> None:
     env = SimpleNamespace(name="e", emulators_enabled=True,
                           topology=SimpleNamespace(source="t.yaml"),
                           status=lambda probes: st, up=lambda: ups.append("up"),
+                          unpushed_config=lambda: [],
                           dev_takeovers=lambda: (_ for _ in ()).throw(MockyardError("stop")))
     with pytest.raises(BackendError, match="did not finish.*run `mockyard up -f t.yaml` again"):
         ClusterBackend(environment=env, up=False).start()
     with pytest.raises(BackendError, match="stop"):
         ClusterBackend(environment=env).start()
     assert ups == ["up"]
+
+
+def test_cluster_backend_refuses_config_that_was_not_pushed() -> None:
+    st = SimpleNamespace(exists=True, clusters=[], complete=True)
+    env = SimpleNamespace(name="e", emulators_enabled=True,
+                          topology=SimpleNamespace(source="t.yaml"), status=lambda probes: st,
+                          unpushed_config=lambda: ["ghes.yaml", "a", "b", "c", "d"])
+    with pytest.raises(BackendError, match=r"ghes.yaml, a, b and 2 more changed since .*; run "
+                       "`mockyard config push -f t.yaml`"):
+        ClusterBackend(environment=env).start()
 
 
 # -- boolean settings --------------------------------------------------------------------------
