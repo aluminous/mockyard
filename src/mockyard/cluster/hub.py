@@ -23,6 +23,7 @@ from mockyard.cluster.emulators import (
     service_fqdn,
     sync_config,
     target_alias,
+    unsynced,
 )
 from mockyard.cluster.env_base import EnvironmentBase, log
 from mockyard.cluster.handle import ClusterHandle
@@ -280,6 +281,19 @@ class HubMixin(EnvironmentBase):
             self._emulator_plan = None  # hostnames may have changed
             log.info("config synced from %s", e.config or "the topology")
         return changed
+
+    def unpushed_config(self) -> list[str]:
+        """Files of the emulator and Jenkins config folders that changed since `up`, `wire` or
+        `config push` last mirrored them, so what runs does not have them (`unsynced`)."""
+        e = self.topology.emulators
+        out: list[str] = []
+        if self.emulators_enabled and e is not None and e.config is not None:
+            ours = (spinnaker_accounts.ACCOUNTS_FILE, f"{ghes_sources.GHES_DIR}/source-bundles/")
+            out += [f for f in unsynced(e.config, self.layout.share_config)
+                    if not f.startswith(ours)]
+        if self.jenkins_enabled:
+            out += [f"jenkins: {f}" for f in jenkins_component.unpushed_config(self)]
+        return out
 
     def reconcile_emulator_config(self) -> list[str]:
         """`wire` / `up`: ask control to reconcile the mirrored config now (not left to the

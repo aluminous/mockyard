@@ -19,11 +19,12 @@ Per-component extras (volumes, Secrets, env, arguments) are a small hook: `EXTRA
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shutil
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -424,6 +425,48 @@ def sync_config(
     if changed or not gen.exists():
         gen.write_text(f"{time.time_ns()}\n")
     return changed
+
+
+def unsynced(source: Path | None, dest: Path, added: Mapping[str, str | Path] | None = None, *,
+             budget: float = 0.4) -> list[str]:
+    """Files that changed in `source` (or in `added`, more files `sync_config` puts in `dest`)
+    since `dest` was last synced, without writing anything. A test session asks at its start
+    (testing/backend.py), so it is quick: files not touched since then are not read, unless a
+    folder was (a folder renamed into place keeps its files' times), and those only until
+    `budget` seconds are spent."""
+    end = time.monotonic() + budget
+    gen = dest / GENERATION_FILE
+    synced = gen.stat().st_mtime_ns if gen.is_file() else 0
+    more = added or {}
+    first, rest, folder_touched = list(more), [], False
+    for rel, touched, is_file in _changes(source, synced) if source else ():
+        if is_file:
+            (first if touched else rest).append(rel)
+        else:
+            folder_touched = folder_touched or touched
+    have = {rel for rel, _, is_file in _changes(dest, synced) if is_file}
+
+    def differs(rel: str) -> bool:
+        src = more[rel] if rel in more or source is None else source / rel
+        return rel not in have or not _same(src, dest / rel)
+
+    out = [rel for rel in first if differs(rel)]
+    out += [rel for rel in rest if rel not in have or (
+        folder_touched and time.monotonic() < end and differs(rel))]
+    return sorted(out) + sorted(have - {*first, *rest})
+
+
+def _changes(root: Path, since: int) -> Iterator[tuple[str, bool, bool]]:
+    """(relative path, changed at or after `since`, is a file) of what `_files` lists and of
+    the folders. By ctime: `mv` and `cp -p` keep an old mtime."""
+    skip = len(os.path.join(root, ""))
+    for folder, _, files in os.walk(root):
+        yield folder[skip:], os.stat(folder).st_ctime_ns >= since, False
+        for name in files:
+            path = os.path.join(folder, name)
+            with contextlib.suppress(FileNotFoundError):  # a dangling symlink
+                if name != GENERATION_FILE:
+                    yield path[skip:], os.stat(path).st_ctime_ns >= since, True
 
 
 def _same(src: Path | str, dst: Path) -> bool:

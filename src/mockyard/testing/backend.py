@@ -435,6 +435,14 @@ class ClusterBackend:
                     raise BackendError(f"environment {env.name!r}: {'; '.join(st.problems())}; "
                                        f"run `mockyard up -f {env.topology.source}` again")
                 env.up()
+            with timing.span("config pushed"):
+                unpushed = env.unpushed_config()
+            if unpushed:
+                more = f" and {len(unpushed) - 3} more" if len(unpushed) > 3 else ""
+                raise BackendError(
+                    f"environment {env.name!r} does not run your current config: "
+                    f"{', '.join(unpushed[:3])}{more} changed since it was last applied; run "
+                    f"`mockyard config push -f {env.topology.source}`")
             with timing.span("dev takeovers"):
                 takeovers = check_takeovers(env.dev_takeovers(), offline=self.offline)
             with timing.span("emulator deployment"):
