@@ -107,27 +107,36 @@ def test_legacy_kind_config(write_topology) -> None:
             env.proxy_url)
 
 
-@pytest.mark.parametrize("store", ["config", "manifest", "other"])
+@pytest.mark.parametrize("held", [True, False])
+@pytest.mark.parametrize("store", ["config", "manifest", "repo-digest", "other"])
 def test_proxy_image_accepts_either_kind_of_image_id(write_topology, tmp_path: Path,
-                                                     store: str) -> None:
-    """Podman's image ID is the config digest; Docker's containerd store uses the manifest
-    digest. Any other ID after the load is an error."""
+                                                     store: str, held: bool) -> None:
+    """The proxy's image passes the node image's check (`holds_image`): the config digest
+    (Podman) or the manifest digest (Docker's containerd store) as the image ID, or the
+    manifest digest among the repo digests. Anything else after the load is an error."""
     env = env_for(write_topology)
-    config = "sha256:" + "11" * 32
-    manifest = env.fetcher.cache.put_bytes(json.dumps({"config": {"digest": config}}).encode())
+    config, manifest = "sha256:" + "11" * 32, "sha256:" + "33" * 32
     archive = ImageArchive(tmp_path / "python.tar", ("docker.io/library/python:3",),
-                           "linux/arm64")
-    object.__setattr__(archive, "manifest_digest", manifest)
+                           "linux/arm64", manifest_digest=manifest, config_digest=config)
     env.image_source = SimpleNamespace(fetch=lambda ref, *, platform: archive)
-    env.node_platform = lambda: "linux/arm64"
-    iid = {"config": config, "manifest": manifest, "other": "sha256:" + "22" * 32}[store]
-    env.runner.on("image", "inspect", stdout=[{"Id": iid}])
-    env.runner.on("load", "-i", stdout="Loaded image: docker.io/library/python:3\n")
+    env.runner.on("info", stdout={"host": {"arch": "arm64"}})
+    iid = {"config": config, "manifest": manifest}.get(store, "sha256:" + "22" * 32)
+    image = {"Id": iid, "RepoDigests": [f"x@{manifest}"] if store == "repo-digest" else []}
+    loaded = [held]
+
+    def load(_argv: tuple[str, ...], _i: str | None) -> tuple[int, str, str]:
+        loaded.append(True)
+        return 0, "Loaded image: docker.io/library/python:3\n", ""
+
+    env.runner.on("image", "inspect", fn=lambda _a, _i: (
+        (0, json.dumps([image]), "") if loaded[-1] else (1, "", "no such image")))
+    env.runner.on("load", "-i", fn=load)
     if store == "other":
-        with pytest.raises(MockyardError, match="is not image"):
+        with pytest.raises(MockyardError, match="is another image"):
             env.proxy_image()
     else:
         assert env.proxy_image().startswith("localhost/mockyard/library-python:")
+        assert len(env.runner.commands("load")) == (0 if held else 1)
 
 
 def test_proxy_config_and_served_images(write_topology) -> None:

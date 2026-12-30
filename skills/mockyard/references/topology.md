@@ -409,7 +409,9 @@ manifest, Istio's sidecar injection template) asks the proxy for the manifest at
 container start. Pods may reference an image by tag or by digest. A rebuilt local image under
 the same tag reaches running pods with `mockyard reload` (below).
 
-The Kind node image is loaded into the runtime once and checked against its pinned digest,
+The Kind node image is loaded into the runtime once and checked against its pinned digest: the
+runtime must report the archive's platform manifest digest, or an image ID equal to its config
+digest (Podman 6.2 writes its own manifest on `load`, so only the image ID matches there). It is
 tagged `localhost/mockyard/kindest-node:<tag>`, and Kind is given that tag. Loading puts back
 any tag the archive carries that already named another image in your runtime store (your own
 `podman pull` of the same tag keeps pointing at your image); the same holds for the proxy's

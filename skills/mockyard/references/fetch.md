@@ -49,8 +49,8 @@ not exist. Exit code 0 means success, 1 means failure or problems found.
 
 Python API: `Fetcher.download(url, sha256=..., dest=...)`, `RegistryClient.pull(ref,
 platform)`, and `CurlOciImageSource(...).fetch(ref, platform=...)`. The last one returns an
-`ImageArchive` with `ref`, `path`, `names`, `platform`, `digest` and `manifest_digest`. That
-is the shape the cluster layer's `ImageSource` Protocol expects.
+`ImageArchive` with `ref`, `path`, `names`, `platform`, `digest`, `manifest_digest` and
+`config_digest`. That is the shape the cluster layer's `ImageSource` Protocol expects.
 
 ## How a download works
 
