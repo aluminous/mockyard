@@ -13,9 +13,8 @@ import httpx
 import pytest
 
 from mockyard.mocks.cli import main
-from mockyard_emulators.core.app import free_port
 
-from .conftest import write_mock
+from .conftest import free_base, write_mock
 
 
 def run_json(capsys: pytest.CaptureFixture[str], *argv: str) -> tuple[int, dict]:
@@ -36,7 +35,7 @@ def test_detach_returns_once_ready_reloads_refuses_a_second_and_pairs_with_stop(
     mocks = tmp_path / "mocks"
     folder = write_mock(mocks, "real", stubs=[{"method": "GET", "path": "/ping",
                                                "response": {"json": {"pong": 1}}}])
-    port = str(free_port())
+    port = str(free_base())
     state = tmp_path / "state"
     started = time.monotonic()
     code, out = run_json(capsys, "run", "--detach", "--reload", "--poll", "0.1", "--dir",
@@ -95,7 +94,7 @@ def test_detach_text_output_and_a_port_held_by_another_program(tmp_path: Path, c
                      str(tmp_path / "state")])
         assert code == 1
         assert "in use by another program" in capsys.readouterr().err
-    port = str(free_port())
+    port = str(free_base())
     capsys.readouterr()
     code = main(["run", "--detach", "--dir", str(mocks), "--port", port, "--state-dir",
                  str(tmp_path / "state")])
@@ -114,7 +113,7 @@ def test_detach_text_output_and_a_port_held_by_another_program(tmp_path: Path, c
 def test_unknown_mock_fails_before_starting_anything(tmp_path: Path, capsys) -> None:
     write_mock(tmp_path / "mocks", "real", stubs=[])
     code, out = run_json(capsys, "run", "nope", "--detach", "--dir", str(tmp_path / "mocks"),
-                         "--port", str(free_port()), "--state-dir", str(tmp_path / "state"))
+                         "--port", str(free_base()), "--state-dir", str(tmp_path / "state"))
     assert code == 2 and "no mock folder nope" in out["error"]
     assert not (tmp_path / "state").exists()
 
@@ -125,7 +124,8 @@ def test_run_serves_https_with_the_state_dir_ca(tmp_path: Path, capsys) -> None:
     mocks = tmp_path / "mocks"
     write_mock(mocks, "real", stubs=[{"method": "GET", "path": "/ping",
                                       "response": {"json": {"pong": 1}}}])
-    port, tls_port = str(free_port()), free_port()
+    base = free_base((0, 10, 101))  # not the default HTTPS port
+    port, tls_port = str(base), base + 101
     code, out = run_json(capsys, "run", "--detach", "--dir", str(mocks), "--port", port,
                          "--https-port", str(tls_port), "--state-dir", str(tmp_path / "s"))
     try:
@@ -153,9 +153,9 @@ def test_run_has_a_proxy_for_serve_exec_url(tmp_path: Path, capsys) -> None:
     folder = write_mock(mocks, "real", stubs=[{"method": "GET", "path": "/ping",
                                                "response": {"json": {"pong": 1}}}])
     (folder / "mock.yaml").write_text("name: real\nhostnames: [api.real.test]\n")
-    port = free_port()
+    port = free_base((0, 11, 101))  # not the default ports
     code, out = run_json(capsys, "run", "--detach", "--dir", str(mocks), "--port", str(port),
-                         "--https-port", str(free_port()), "--proxy-port", str(free_port()),
+                         "--https-port", str(port + 101), "--proxy-port", str(port + 11),
                          "--state-dir", str(tmp_path / "s"))
     try:
         assert code == 0, out
