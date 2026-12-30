@@ -16,6 +16,7 @@ from fakes import EXAMPLES, FakeRunner
 from mockyard.cluster import dns, mirror, reload
 from mockyard.cluster.environment import Environment
 from mockyard.cluster.images import ImageArchive
+from mockyard.cluster.kind import containerd_cgroupfs_patch
 from mockyard.cluster.mirror_env import OLD_ENVIRONMENT
 from mockyard.cluster.registry import ClusterRecord, EnvRecord, save_record
 from mockyard.cluster.status import (
@@ -105,6 +106,36 @@ def test_legacy_kind_config(write_topology) -> None:
     for h in hosts:
         assert (env.layout.certs_dir / h / "hosts.toml").read_text() == mirror.hosts_toml(
             env.proxy_url)
+
+
+@pytest.mark.parametrize("profile", ["modern", "legacy"])
+def test_cgroupfs_adds_to_the_kind_config(write_topology, profile: str) -> None:
+    def configured(text: str) -> dict:
+        env = Environment.load(write_topology(text), runner=FakeRunner())
+        env._node_platform = "linux/arm64"
+        env._write_configs()
+        return yaml.safe_load(env.layout.kind_config("main").read_text())
+
+    default = configured(LOCAL % profile)
+    assert set(default) - {"containerdConfigPatches", "containerdConfigPatchesJSON6902"} == {
+        "kind", "apiVersion", "networking", "nodes"}
+    assert configured(LOCAL % profile + "runtime: {cgroup_driver: systemd}\n") == default
+    cfg = configured(LOCAL % profile + "runtime: {cgroup_driver: cgroupfs}\n")
+    assert cfg.pop("kubeadmConfigPatches") == [
+        "kind: KubeletConfiguration\ncgroupDriver: cgroupfs\n"]
+    *registry, cgroups = cfg.pop("containerdConfigPatches")
+    assert cgroups == containerd_cgroupfs_patch()
+    assert registry == default.pop("containerdConfigPatches", [])  # the mirror's are kept
+    assert cfg == default
+
+
+def test_cgroupfs_patches_the_tables_kind_itself_sets() -> None:
+    # Kind's node config sets SystemdCgroup in these two tables, in every Kind version
+    assert containerd_cgroupfs_patch() == (
+        '[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc.options]\n'
+        "  SystemdCgroup = false\n"
+        '[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.test-handler.options]\n'
+        "  SystemdCgroup = false\n")
 
 
 @pytest.mark.parametrize("held", [True, False])

@@ -116,6 +116,7 @@ emulators:
 | `schema` | Must be `1`. |
 | `name` | Environment name. Lowercase letters, digits and `-`, starting with a letter. |
 | `runtime.provider` | `podman` or `docker`. |
+| `runtime.cgroup_driver` | `systemd` (default: Kind's own configuration, nothing added) or `cgroupfs`: kubelet and containerd in every node manage cgroups without systemd. Use `cgroupfs` on a runtime whose containers cannot use systemd cgroups, such as a gVisor-based sandbox; the symptom there is that `kubeadm init` times out after about 4 minutes waiting for the kubelet. Changing it needs `down` then `up`. Clusters below Kubernetes 1.24 (`legacy`) use cgroupfs either way. |
 | `clusters.<key>.profile` | A packaged profile name (`modern`) or a path to a profile YAML file. |
 | `clusters.<key>.roles` | Non-empty list of `hub` and/or `target`. Exactly one cluster is the hub. |
 | `clusters.<key>.pod_subnet`, `service_subnet` | Optional overrides of the default subnets. |

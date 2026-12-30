@@ -48,9 +48,10 @@ class ExtraMount:
 def kind_config(
     *, node_image: str, subnets: Subnets, mounts: Sequence[ExtraMount] = (),
     containerd_patches: Sequence[str] = (), containerd_json_patches: Sequence[str] = (),
+    kubeadm_patches: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """Kind `Cluster` config: one control-plane node, explicit subnets, optional extraMounts
-    and containerd config patches (merge patches; RFC 6902 patches)."""
+    """Kind `Cluster` config: one control-plane node, explicit subnets, optional extraMounts,
+    containerd config patches (merge patches; RFC 6902 patches) and kubeadm config patches."""
     node: dict[str, Any] = {"role": "control-plane", "image": node_image}
     if mounts:
         node["extraMounts"] = [m.to_kind() for m in mounts]
@@ -64,7 +65,27 @@ def kind_config(
         cfg["containerdConfigPatches"] = list(containerd_patches)
     if containerd_json_patches:
         cfg["containerdConfigPatchesJSON6902"] = list(containerd_json_patches)
+    if kubeadm_patches:
+        cfg["kubeadmConfigPatches"] = list(kubeadm_patches)
     return cfg
+
+
+KUBELET_CGROUPFS_PATCH = "kind: KubeletConfiguration\ncgroupDriver: cgroupfs\n"
+"""Merged by Kind into the KubeletConfiguration it generates for every Kubernetes version."""
+
+
+def containerd_cgroupfs_patch() -> str:
+    """containerd's half of `runtime.cgroup_driver: cgroupfs`: runc without systemd cgroups.
+
+    The tables are the ones Kind's own node config sets `SystemdCgroup = true` in (`runc` and
+    its copy `test-handler`), in every Kind version: a version 2 config with the
+    `io.containerd.grpc.v1.cri` plugin, which containerd 2 migrates. A patch for containerd
+    2's own `io.containerd.cri.v1.runtime` table also starts the cluster, but containerd then
+    skips Kind's runtimes section, losing `base_runtime_spec` and `test-handler` (seen on a
+    Kind 0.31 node, containerd 2.2)."""
+    return "".join(
+        f'[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.{name}.options]\n'
+        "  SystemdCgroup = false\n" for name in ("runc", "test-handler"))
 
 
 class KindTool:
@@ -178,4 +199,5 @@ def ready_after(output: str) -> float | None:
     return minutes * 60 + value
 
 
-__all__ = ["ExtraMount", "KindTool", "kind_config", "kind_url", "ready_after", "sha256_file"]
+__all__ = ["ExtraMount", "KindTool", "containerd_cgroupfs_patch", "kind_config", "kind_url",
+           "ready_after", "sha256_file"]

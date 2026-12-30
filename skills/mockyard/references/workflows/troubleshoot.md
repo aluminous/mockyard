@@ -21,8 +21,7 @@ You need: the topology file (`mockyard.yaml`, or pass `-f <file>` to every comma
 
 3. **Match a row below** and apply its fix. Never delete clusters, containers or volumes that
    this topology's environment did not create.
-4. **Run the "Done when" check.** If it still fails, go back to step 2: the problem list
-   changes as problems are fixed.
+4. **Run the "Done when" check.** If it still fails, go back to step 2.
 
 ## Machine (`mockyard doctor`)
 
@@ -61,6 +60,7 @@ You need: the topology file (`mockyard.yaml`, or pass `-f <file>` to every comma
 | `images.refs[<i>]: local image <name> is not in the podman image store` | a declared local image was not built (or was removed) | `podman build -t <name> <context>`, then `mockyard up` |
 | `environment '<name>' was created by an older Mockyard: its nodes are not configured to pull through the registry proxy` (in `status`: `registry: environment '<name>' was created by an older Mockyard ...`) | the environment predates the registry proxy | `mockyard down`, then `mockyard up` |
 | `registry canary: these nodes did not ask the registry proxy for these registry hosts, ...` | a node's containerd does not use the mirror configuration (its pulls would reach the real registry) | look in the node: `podman exec <node> sh -c 'containerd config dump \| grep config_path; ls /etc/containerd/certs.d'`; then `mockyard down`, `mockyard up`; report it if it persists |
+| `kind create` fails after about 4 minutes: `kubeadm init` timed out waiting for the kubelet to be healthy | the runtime's containers cannot use systemd cgroups (a gVisor-based sandbox) | `runtime: {cgroup_driver: cgroupfs}` in the topology, `mockyard down`, then `mockyard up` |
 | `kind create` fails for a cluster with `profile: legacy` | Kind 0.17 refuses Kubernetes 1.21 on rootless Podman | `podman info --format '{{.Host.Security.Rootless}}'` prints `true`: the user must switch the machine to rootful (`mockyard docs legacy`) |
 
 ## A running environment (`mockyard status`)

@@ -40,6 +40,9 @@ class _Strict(BaseModel):
 
 class RuntimeSpec(_Strict):
     provider: Literal["podman", "docker"] = "podman"
+    cgroup_driver: Literal["systemd", "cgroupfs"] = Field(
+        default="systemd", description="cgroupfs: for runtimes whose containers cannot use "
+        "systemd cgroups (gVisor-based sandboxes); systemd: Kind's defaults, nothing added")
 
 
 class ClusterSpec(_Strict):
@@ -1100,9 +1103,12 @@ def shape_hash(
     (`kubeconfigs`, `expose`, `target_setup`) and `images` are excluded, because `up` re-applies
     them to a running environment."""
     subnets = topology.subnets()
+    runtime = topology.runtime.model_dump(mode="json")
+    if topology.runtime.cgroup_driver == "systemd":  # only when set (older records)
+        del runtime["cgroup_driver"]
     shape = {
         "name": topology.name,
-        "runtime": topology.runtime.model_dump(mode="json"),
+        "runtime": runtime,
         "clusters": {
             k: {
                 "roles": c.roles,
