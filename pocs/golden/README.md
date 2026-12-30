@@ -57,6 +57,9 @@ uv run python pocs/golden/w_run_job.py [case ...]
 uv run python pocs/golden/x_timeouts.py [case ...]
 uv run python pocs/golden/y_rollouts.py [case ...]
 uv run python pocs/golden/slim.py --only features/
+# session 4 (features/artifact-expressions/; deploys nothing; run4.sh does it with stack up/down)
+uv run python pocs/golden/za_artifact_expressions.py [case ...]
+uv run python pocs/golden/slim.py --only features/artifact-expressions/
 uv run python pocs/golden/index.py       # regenerates fixtures/spinnaker/1.25.4/README.md
 uv run python pocs/golden/stack.py reset # wipe Front50/Redis state without recreating the cluster
 uv run python pocs/golden/stack.py down
