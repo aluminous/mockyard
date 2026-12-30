@@ -633,16 +633,27 @@ class Session:
 
 
 def local_listener(port: int) -> str | None:
-    """Who listens on 127.0.0.1:`port` (`pid N, <command>`), or None when it is free."""
+    """Who answers on this machine's `port` (`pid N, <command>`), or None when it is free.
+    On macOS the bind succeeds next to a wildcard listener (0.0.0.0 or ::), so the addresses
+    inbound calls are relayed to are dialled too."""
     import socket
+
+    def answers(host: str) -> bool:
+        try:
+            with socket.create_connection((host, port), timeout=1):
+                return True
+        except OSError:
+            return False
 
     with socket.socket() as s:
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             s.bind(("127.0.0.1", port))
-            return None
+            taken = False
         except OSError:
-            pass
+            taken = True
+    if not (taken or answers("127.0.0.1") or answers("::1")):
+        return None
     try:
         out = subprocess.run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-Fpc"],
                              capture_output=True, text=True, timeout=10).stdout
