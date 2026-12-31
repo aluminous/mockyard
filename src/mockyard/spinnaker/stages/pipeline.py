@@ -113,7 +113,7 @@ class PipelineStage(StageType):
             "parentPipelineStageId": run.stage.id,
             "resolvedExpectedArtifacts": [], "expectedArtifacts": [],
         }
-        from mockyard.spinnaker.gate import GateHttpError
+        from mockyard.spinnaker.gate import PIPELINE_STAGE, GateHttpError
 
         try:
             # StartPipelineTask.getUser: the child runs as the parent's authenticated user
@@ -121,7 +121,7 @@ class PipelineStage(StageType):
 
             identity = (Identity(parent.user or "anonymous", list(parent.allowed_accounts))
                         if enabled(emu) else None)
-            child = await emu.create_execution(cfg, {}, trigger=trigger, origin=None,
+            child = await emu.create_execution(cfg, {}, PIPELINE_STAGE, trigger=trigger,
                                                identity=identity)
         except GateHttpError as exc:
             text = exc.response.body.decode(errors="replace")[:500]

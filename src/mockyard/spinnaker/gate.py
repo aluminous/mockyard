@@ -15,6 +15,7 @@ import logging
 import time
 import uuid
 from collections.abc import Awaitable, Callable, Mapping
+from dataclasses import dataclass
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
 
@@ -615,7 +616,8 @@ class Gate:
         if identity is not None and not body.get("user"):
             body["user"] = identity.user  # PipelineController: trigger.user ?: spinnakerUser
         try:
-            execution = await self.emu.create_execution(cfg, body, v2=v2, identity=identity)
+            execution = await self.emu.create_execution(cfg, body, V2 if v2 else DIRECT,
+                                                        identity=identity)
         except GateHttpError as exc:
             return exc.response
         ref = f"/pipelines/{execution.id}"
@@ -664,7 +666,7 @@ class Gate:
                 return
             for cfg, body in fired:
                 try:
-                    await self.emu.create_execution(cfg, body, v2=False)
+                    await self.emu.create_execution(cfg, body, WEBHOOK)
                 except GateHttpError as exc:
                     log.info("webhook %s: %s/%s not started (%s)", source,
                              cfg.get("application"), cfg.get("name"), exc.response.status_code)
@@ -835,18 +837,49 @@ class Gate:
 # ------------------------------------------------------------------------ execution build
 
 
-def build_trigger(body: Mapping[str, Any], parameter_config: list[Mapping[str, Any]], *,
-                  v2: bool, apply_defaults: bool) -> dict[str, Any]:
-    params = dict(body.get("parameters") or {})
-    if apply_defaults:
-        for p in parameter_config:
-            name = p.get("name")
-            if name and name not in params and "default" in p:
-                params[str(name)] = p.get("default")
+@dataclass(frozen=True)
+class TriggerRoute:
+    """How an execution is started, given by the caller: a trigger's ``type`` can say anything.
+    What ``create_execution`` does differently per route is a field here."""
+
+    saved_config: bool = False
+    """Orca gets the *saved* config: it binds that config's artifacts, then the template's
+    while planning it (V2PipelineGenerator). Otherwise the planned pipeline is started, and a
+    templated one lists its ``source``."""
+    template_defaults: bool = True
+    """A template's parameter defaults apply (a plain config's always do)."""
+    through_echo: bool = False
+    """Echo evaluates the expected artifacts against the trigger as given, before defaults."""
+    trigger_event: bool = False
+    """The trigger gains the event's ids, and the answer does not wait for Orca's: a failed
+    start is returned, not raised."""
+    child: bool = False
+    """The caller passes the complete trigger; artifacts are bound only when there are expected
+    ones, and the execution has no ``origin``."""
+
+
+DIRECT = TriggerRoute(saved_config=True, template_defaults=False)  # gate-api/43, exec-by-id
+"""``POST /pipelines/{app}/{nameOrId}``, whatever ``type`` the body has."""
+V2 = TriggerRoute(through_echo=True, trigger_event=True)
+"""``POST /pipelines/v2/{app}/{name}``."""
+WEBHOOK = TriggerRoute(through_echo=True, template_defaults=False)
+"""A ``webhook`` trigger fired by ``POST /webhooks/webhook/{source}``."""
+PIPELINE_STAGE = TriggerRoute(child=True)
+"""A ``pipeline`` stage starting its child."""
+
+
+def apply_defaults(params: dict[str, Any], parameter_config: list[Mapping[str, Any]]) -> None:
+    for p in parameter_config:
+        name = p.get("name")
+        if name and name not in params and "default" in p:
+            params[str(name)] = p.get("default")
+
+
+def build_trigger(body: Mapping[str, Any]) -> dict[str, Any]:
     trigger: dict[str, Any] = {
         "type": body.get("type") or "manual",
         "user": body.get("user") or "anonymous",
-        "parameters": params,
+        "parameters": dict(body.get("parameters") or {}),
         "artifacts": list(body.get("artifacts") or []),
         "notifications": list(body.get("notifications") or []),
         "rebake": bool(body.get("rebake", False)),
@@ -907,9 +940,9 @@ def _sorted_stages(stages: list[Stage]) -> list[Stage]:
 
 
 async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body: Mapping[str, Any],
-                     *, v2: bool, trigger: dict[str, Any] | None = None,
-                     origin: str | None = "api", identity: Identity | None = None
-                     ) -> Execution:
+                           route: TriggerRoute, *, trigger: dict[str, Any] | None = None,
+                           identity: Identity | None = None) -> Execution:
+    """``body``: the trigger as sent; ``trigger``: the complete one of a ``route.child``."""
     templated = is_templated(cfg)
     if templated:
         tid, tag = template_reference(cfg)
@@ -936,34 +969,24 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
             "message": "Mockyard Spinnaker emulator cannot run this pipeline: "
                        + "; ".join(blocking),
             "mockyard": {"compatibility": report.to_json()}}, status_code=501))
-    # Direct triggers apply the *saved* config's parameter defaults (empty for templated
-    # pipelines: gate-api/43, exec-by-id); the v2 (Echo) trigger applies the template's.
-    direct = trigger is None
     if trigger is None:
-        trigger = build_trigger(body, param_config if (v2 or not templated) else [], v2=v2,
-                                apply_defaults=v2 or not templated)
-    else:
-        params = trigger.setdefault("parameters", {})
-        for p in param_config:  # a pipeline stage's trigger gets the child's defaults
-            if p.get("name") and p["name"] not in params and "default" in p:
-                params[str(p["name"])] = p.get("default")
-    # Gate hands a direct trigger's saved config to Orca, which binds that config's artifacts,
-    # then the template's while planning it (V2PipelineGenerator). Echo (v2, webhooks) and a
-    # pipeline stage start the planned pipeline.
-    echo = direct and (v2 or body.get("type") == "webhook")
+        trigger = build_trigger(body)
+    if route.template_defaults or not templated:
+        apply_defaults(trigger.setdefault("parameters", {}), param_config)
     sources = [pipeline]
-    if templated and direct and not echo:
+    if templated and route.saved_config:
         sources = [cfg, template.get("pipeline") or {}]
-    given = {**trigger, "parameters": dict(body.get("parameters") or {})} if echo else None
+    given = ({**trigger, "parameters": dict(body.get("parameters") or {})}
+             if route.through_echo else None)
     startup_error = None
-    if direct or pipeline.get("expectedArtifacts"):
+    if not route.child or pipeline.get("expectedArtifacts"):
         startup_error = await off_loop(
             [[s.get("expectedArtifacts") for s in sources], trigger.get("artifacts")],
             resolve_trigger_artifacts, emu, cfg, sources, trigger, given=given,
             timing=emu.config.timing)
     build = now_ms()
     eid = ulid(build)
-    if v2:
+    if route.trigger_event:
         trigger.update({"executionId": eid, "eventId": new_uuid(), "enabled": False,
                         "preferred": False})
     stages = []
@@ -986,8 +1009,8 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
         # config; templates.plan applies V2SchemaExecutionGenerator's defaults.
         limit_concurrent=java_bool(pipeline.get("limitConcurrent")),
         keep_waiting_pipelines=java_bool(pipeline.get("keepWaitingPipelines")),
-        pipeline=dict(pipeline), templated=templated, origin=origin,
-        source=pipeline.get("source") if templated and (echo or not direct) else None,
+        pipeline=dict(pipeline), templated=templated, origin=None if route.child else "api",
+        source=pipeline.get("source") if templated and not route.saved_config else None,
         user=None if trigger.get("user") == "[anonymous]" else "anonymous",
         notifications=[dict(n) for n in pipeline.get("notifications") or []
                        if isinstance(n, Mapping)])
@@ -1009,7 +1032,7 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
         execution.canceled_by = "system"
         execution.cancellation_reason = f"Failed on startup: {startup_error}"
         emu.store.add_execution(execution)
-        if v2:
+        if route.trigger_event:
             return execution
         raise GateHttpError(gate_error(400, "400 "))
     emu.store.add_execution(execution)
