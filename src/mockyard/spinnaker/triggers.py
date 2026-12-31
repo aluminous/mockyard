@@ -36,9 +36,6 @@ from typing import Any
 from mockyard.spinnaker.artifacts import ArtifactResolutionError, artifact_matches
 from mockyard.spinnaker.model import java_hash_order
 
-FIRED = frozenset({"webhook"})
-"""Trigger types the emulator fires itself."""
-
 
 def java_text(value: Any) -> str:
     """``Object.toString()`` of a Jackson-parsed JSON value (constraints are matched

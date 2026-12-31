@@ -50,7 +50,6 @@ if TYPE_CHECKING:
 RECORDINGS_FILE = "recordings.yaml"
 REQUEST_HEADERS = ("accept", "content-type", "if-match", "if-none-match")
 RESPONSE_HEADERS = ("content-type", "etag", "link", "location", "retry-after")
-MAX_ISSUES_PER_RECORDING = 5
 
 HEADER = """\
 # Real responses recorded through the proxy by `mockyard mock capture {name}`.

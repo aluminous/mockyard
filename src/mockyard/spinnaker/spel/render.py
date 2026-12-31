@@ -34,7 +34,6 @@ from mockyard.spinnaker.spel.javatypes import (
     LONG_MIN,
     Bean,
     JArray,
-    JChar,
     JClass,
     JEntry,
     JEnum,
@@ -381,7 +380,3 @@ def java_trim(s: str) -> str:
     while end > start and s[end - 1] <= " ":
         end -= 1
     return s[start:end]
-
-
-def char_text(v: Any) -> str:
-    return str(v) if isinstance(v, JChar) else java_to_string(v)

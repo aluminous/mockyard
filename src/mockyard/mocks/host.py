@@ -596,9 +596,6 @@ class MockHost:
     def clear_faults(self, mock: str | None = None) -> None:
         self.faults.clear(mock)
 
-    def fault_info(self, fault: Fault) -> dict[str, Any]:
-        return {"mock": fault.service, **fault.to_dict()}
-
     def _errors(self, mock: str) -> Any:
         """The mock's own fault renderer (``@mock.fault_response``), else Mockyard's."""
         entry = self._entries.get(mock)

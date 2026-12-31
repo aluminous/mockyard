@@ -4,7 +4,7 @@ A fault with ``status`` and no ``body`` answers like Gate's own error handler: t
 error body ``{timestamp, status, error, message}`` (``message`` is the status phrase) with the
 CORS, request-id and security headers of every recorded Gate exchange. No load balancer is
 modelled in front of Gate: for an ingress-shaped 502/504 give the fault a ``body`` and
-``headers``. Gate has no presets (no auth model yet).
+``headers``. Gate has no presets: its own 401 and 403 come from ``auth.yaml`` (``auth.py``).
 """
 
 from __future__ import annotations

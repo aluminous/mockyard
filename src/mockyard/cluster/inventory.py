@@ -28,7 +28,6 @@ find every byte in the cache.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -399,7 +398,3 @@ def blocking(items: Sequence[Drift]) -> list[Drift]:
 def summary(inv: Inventory) -> dict[str, Any]:
     return {"platforms": inv.platforms, "hosts": inv.hosts, "counts": inv.counts(),
             "recipes": inv.recipes, "artifacts": inv.labels()}
-
-
-def dump_json(data: Any) -> str:
-    return json.dumps(data, indent=2, default=str)

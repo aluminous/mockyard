@@ -21,7 +21,7 @@ import yaml
 
 from mockyard.spinnaker.artifacts import ArtifactError
 from mockyard.spinnaker.deployer import DeployError
-from mockyard.spinnaker.manifests import CORE_GROUPS, to_floats
+from mockyard.spinnaker.manifests import to_floats
 from mockyard.spinnaker.model import Task, java_hash_order, jmap
 from mockyard.spinnaker.stages import StageRun, StageType, TaskDef, TaskResult
 from mockyard.spinnaker.stages.deploy import (
@@ -63,13 +63,6 @@ def split_manifest_name(text: str) -> tuple[str, str, str, str]:
     api = "apps/v1" if kind in ("Deployment", "ReplicaSet", "StatefulSet", "DaemonSet") \
         else "v1"
     return skind, kind, api, name.strip()
-
-
-def spinnaker_kind_of(kind: str, api_version: str) -> str:
-    group = api_version.split("/", 1)[0] if "/" in api_version else ""
-    if group in CORE_GROUPS:
-        return kind[:1].lower() + kind[1:]
-    return f"{kind}.{group}"
 
 
 def image_artifact(image: str) -> dict[str, Any]:

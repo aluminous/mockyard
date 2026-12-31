@@ -241,13 +241,6 @@ def resolve(declared: Declared, catalog: Catalog, fixed: Mapping[str, str] | Non
                 f"(the oldest, {oldest.version}, needs {oldest.required_core})")
         return ok
 
-    newest: dict[str, Release] = {}
-
-    def newest_compatible(name: str) -> Release:
-        if name not in newest:
-            newest[name] = compatible(name)[0]
-        return newest[name]
-
     def satisfiable(rel: Release) -> str | None:
         for d in rel.required():
             try:
@@ -385,7 +378,7 @@ def fetch_catalog(download: Downloader, *, known: Iterable[str] = (),
     the previous resolution); otherwise, or with `refresh`, the current one is fetched. It only
     ever adds releases, so with the default set pinned a newer document changes nothing
     already in a lock."""
-    from mockyard.fetch.cache import sha256_file
+    from mockyard.core.download import sha256_file
 
     path: Path | None = None
     if not refresh and cached is not None:
@@ -407,7 +400,7 @@ def fetch_catalog(download: Downloader, *, known: Iterable[str] = (),
         except FetchError as e:
             raise FetchError(f"cannot get the Jenkins plugin catalog: {e.message}",
                              hint=e.hint) from None
-    return parse_catalog(json.loads(path.read_bytes())), sha256_file(path)[7:]
+    return parse_catalog(json.loads(path.read_bytes())), sha256_file(path)
 
 
 def lock_core(lock: Lock) -> str | None:

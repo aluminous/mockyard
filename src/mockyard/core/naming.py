@@ -23,6 +23,8 @@ MAX_ENV_PLUS_CLUSTER = DNS_LABEL_MAX - len(CLUSTER_PREFIX) - 1 - len(NODE_SUFFIX
 MANAGED_BY_LABEL = "app.kubernetes.io/managed-by"
 MANAGED_BY = "mockyard"
 SYSTEM_NAMESPACE = "mockyard-system"
+CA_NAME = "mockyard-ca"
+"""The environment CA's Secret (in mockyard-system) and ConfigMap (in every namespace)."""
 
 
 def check_dns_label(value: str, what: str = "name") -> str:

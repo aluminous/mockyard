@@ -41,7 +41,6 @@ SUFFIX = "-mockyard-dev"
 DEFAULT_AGENT_PORT = 7070
 CODE_DIR = "/opt/mockyard-dev"
 RECORD_VERSION = 1
-SA_DIR = "/var/run/secrets/kubernetes.io/serviceaccount"
 
 KINDS = {"deployment": "deployment", "deploy": "deployment", "deployments": "deployment",
          "deployment.apps": "deployment"}

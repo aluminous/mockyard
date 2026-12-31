@@ -251,13 +251,15 @@ sections: {name: {status: applied|rejected, path, hash, error?, detail?}}}`. A l
 ## Running
 
 ```python
+from mockyard.ghes.app import GhesEmulator, build_ghes_app
 from mockyard.runtime.app import ControlRuntime, build_control_app, BackgroundServer, serve
 
 runtime = ControlRuntime.create(journal_path=".mockyard/dev/journal.jsonl",
                                 state_dir=".mockyard/dev/state",
                                 config_dir=".mockyard/dev/config")
-ghes = build_ghes_app(runtime.sink("ghes"))           # each emulator gets its own sink
-app = build_control_app(runtime, mounts={"/ghes": ghes})
+ghes = GhesEmulator(data_dir=".mockyard/dev/ghes", config_dir=".mockyard/dev/config",
+                    sink=runtime.sink("ghes"))        # each emulator gets its own sink
+app = build_control_app(runtime, mounts={"/ghes": build_ghes_app(ghes)})
 serve(app, port=8080)                                 # or: with BackgroundServer(app) as srv: ...
 ```
 

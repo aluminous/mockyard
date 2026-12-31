@@ -29,9 +29,8 @@ from pathlib import Path
 from mockyard.cluster.engine import ContainerEngine
 from mockyard.cluster.status import Check
 from mockyard.core.errors import MockyardError
+from mockyard.core.sizes import GIB, MIB, human
 
-MIB = 1024**2
-GIB = 1024**3
 WARN_BELOW = 2 * GIB
 JENKINS_OFFLINE_AT = GIB
 """Jenkins' default `freeSpaceThreshold`; a project's Configuration as Code may set another
@@ -54,10 +53,6 @@ class Space:
     path: str
     free: int
     total: int
-
-
-def human(n: int) -> str:
-    return f"{n / GIB:.1f} GiB" if n >= GIB else f"{n // MIB} MiB"
 
 
 def parse_df(text: str) -> list[Space]:

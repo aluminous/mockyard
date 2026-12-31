@@ -15,7 +15,6 @@ import xml.etree.ElementTree as ET
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
-PIPELINE_JOB = "org.jenkinsci.plugins.workflow.job.WorkflowJob"
 CPS_SCM = "org.jenkinsci.plugins.workflow.cps.CpsScmFlowDefinition"
 CPS_INLINE = "org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition"
 GIT_SCM = "hudson.plugins.git.GitSCM"

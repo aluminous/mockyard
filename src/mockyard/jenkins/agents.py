@@ -29,12 +29,11 @@ Configuration as Code (every start, reset and `wire`): see `NODES_GROOVY`.
 from __future__ import annotations
 
 import hashlib
-import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from mockyard.core.naming import MANAGED_BY, MANAGED_BY_LABEL
+from mockyard.core.naming import CA_NAME, MANAGED_BY, MANAGED_BY_LABEL
 
 REMOTE_FS = "/home/jenkins/agent"
 RUNTIME_DIR = "/mockyard-agent"
@@ -42,7 +41,6 @@ SECRET_DIR = "/run/mockyard-agent"
 SECRET = "jenkins-agents"
 CA_DIR = "/etc/mockyard-ca"
 """ConfigMap `mockyard-ca` (`ca.pem`, `ca-bundle.pem`; docs/tls.md) in the Jenkins pods."""
-CA_CONFIGMAP = "mockyard-ca"
 DEPLOYMENT_PREFIX = "jenkins-agent-"
 APP = "jenkins-agent"
 AGENT_LABEL = "mockyard.io/jenkins-agent"
@@ -254,7 +252,7 @@ def manifests(agents: Sequence[AgentPlan], secrets: Mapping[str, str], *, namesp
         "stringData": {n: secrets.get(n, "") for a in agents for n in a.nodes}}]
     init = runtime_script()
     ca_mounts = [{"name": "ca", "mountPath": CA_DIR, "readOnly": True}] if ca else []
-    ca_volumes = [{"name": "ca", "configMap": {"name": CA_CONFIGMAP}}] if ca else []
+    ca_volumes = [{"name": "ca", "configMap": {"name": CA_NAME}}] if ca else []
     for a in agents:
         resources = {k: dict(v) for k, v in DEFAULT_RESOURCES.items()}
         for k, v in a.resources.items():
@@ -424,7 +422,3 @@ def parse_tools(text: str) -> dict[str, str]:
         if sep:
             out[k.strip()] = v.strip()
     return out
-
-
-def specs_json(agents: Sequence[AgentPlan]) -> str:
-    return json.dumps(node_specs(agents), sort_keys=True)
