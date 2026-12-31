@@ -25,7 +25,9 @@ changing what `yard` offers to existing tests.
 | Reference for parity | The real product. Today's emulator is the reference only where no recording or specification exists. |
 | Storage | Files are the state. A restart continues from the folder. Edits by hand count after a reload or restart, not live. |
 | Location | A second package in this repository (uv workspace). Its own repository is a later question. |
-| GHES evidence | Record from a throwaway organization on github.com, labelled as github.com. |
+| GHES evidence | Record from a throwaway organization on github.com, labelled as github.com. This comes last. |
+| Restart with an execution running | Waits, judgments, finished and queued executions continue; anything else running ends `TERMINAL`. |
+| Name | `mockyard-emulators`, imported as `mockyard_emulators`. |
 
 ## Where things stand
 
@@ -61,7 +63,7 @@ back even if something tried.
 ```
 packages/emulators/
   pyproject.toml            own dependencies, own tests, no dependency on mockyard
-  src/mockyard_emulators/   working name; settle it before anyone outside uses it
+  src/mockyard_emulators/
     core/                   records (files), events, faults, calls, config, server
     ghes/
     spinnaker/
@@ -195,13 +197,9 @@ at a time.
 *Done when* a parity run that kills and restarts the emulator between requests gives the same
 answers, and `reset` and `snapshot` are folder operations.
 
-**4. Simplify, and record github.com.** Two independent lines of work.
-- *Simplify*: one module per pull request, largest and most tangled first (`gate.py`,
-  `executor.py`, `auth.py`, `ghes/service.py`). The rule is that the parity report does not
-  change. A pull request that needs a new waiver is a behaviour change and is handled as one.
-- *Record*: go through the GHES `assumed` rows that describe GitHub itself. Webhooks need no
-  public receiver, since GitHub's API returns the headers and body of each App or webhook delivery
-  it attempted. Known differences from GHES 3.16 become waivers. Scrub tokens before committing.
+**4. Simplify.** One module per pull request, largest and most tangled first (`gate.py`,
+`executor.py`, `auth.py`, `ghes/service.py`). The rule is that the parity report does not change.
+A pull request that needs a new waiver is a behaviour change and is handled as one.
 
 **5. Decide.** Keep the package if all of these hold; otherwise fold it back in and keep the
 parity suite, which is worth having either way:
@@ -210,7 +208,13 @@ parity suite, which is worth having either way:
 - the `state/` copy can be dropped for the emulators, so one storage system remains, not two;
 - it has fewer lines than it started with.
 
-Only then consider a final name, a separate repository and publishing.
+Only then consider a separate repository and publishing.
+
+**6. Record github.com.** Last, and useful whatever stage 5 decides, because the cases are data.
+Until then the GHES `assumed` rows stay listed as unproven. Go through the rows that describe
+GitHub itself. Webhooks need no public receiver, since GitHub's API returns the headers and body
+of each App or webhook delivery it attempted. Known differences from GHES 3.16 become waivers.
+Scrub tokens before committing. It needs a throwaway organization, an App in it and a token.
 
 ## Speed
 
@@ -229,11 +233,3 @@ it spreads one file's tests over processes, which running files side by side doe
 | File writes slow executions down | Largest write is 15 ms; compare suite time before and after stage 3 |
 | Moving files conflicts with work in progress | Stage 0, and one short move |
 | Two storage systems stay for good | Dropping one is a condition in stage 5 |
-
-## Open
-
-1. **The name.** `mockyard_emulators` is a working name. It costs little to change until stage 5.
-2. **The github.com organization.** Needed for stage 4 only: a throwaway organization, an App in it
-   and a token.
-3. **Running executions after a restart.** The rule above ends most of them. Say so if you need
-   them to continue.
