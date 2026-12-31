@@ -23,9 +23,9 @@ from mockyard.spinnaker.deployer import RecordingDeployer
 from mockyard.spinnaker.echo import EVENTS_KEPT, EchoPublisher
 from mockyard.spinnaker.model import Task
 from mockyard.spinnaker.stages import StageRun, StageType, TaskDef, TaskResult
+from parity.sink import GoldenSink
 
 from .harness import Harness, running
-from .sink import GoldenSink
 from .test_units import TEMPLATE, run_plain, statuses, wait_stage
 
 

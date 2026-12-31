@@ -75,6 +75,9 @@ class VirtualClock(Clock):
         self._holds = 0
         self.limit: float | None = None
         """Emulated time never passes this (tests: keep a stage running until they act)."""
+        self._target: float | None = None
+        """Where :meth:`advance` is going, even when nothing is left to do on the way."""
+        self._arrived = asyncio.Event()
         self.settle = settle
         self._loop: asyncio.AbstractEventLoop | None = None
         self._driver: asyncio.Task[None] | None = None
@@ -141,6 +144,13 @@ class VirtualClock(Clock):
             await task
         raise TimeoutError(f"no answer within {timeout:g} emulated seconds")
 
+    async def advance(self, seconds: float) -> None:
+        """Run emulated time ``seconds`` further, answer once it got there, and hold it there
+        (``limit``) until the next call or ``limit = None``."""
+        self.limit = self._target = self._now + max(0.0, seconds)
+        self._arrived = arrived = asyncio.Event()
+        await arrived.wait()
+
     @contextlib.contextmanager
     def hold(self) -> Iterator[None]:
         """Freeze emulated time while the block runs (a test acting at a precise moment)."""
@@ -158,14 +168,24 @@ class VirtualClock(Clock):
     async def _drive(self) -> None:
         while True:
             await asyncio.sleep(self.settle)
+            if self._target is not None and (self._now >= self._target
+                                             or self.limit != self._target):
+                self._target = None
+                self._arrived.set()
             # drop sleepers that were canceled
             while self._heap and self._heap[0][2] is not None and self._heap[0][2].done():
                 heapq.heappop(self._heap)
-            if not self._heap or not self._idle():
+            if not self._idle():
+                continue
+            if not self._heap or (self.limit is not None and self._heap[0][0] > self.limit):
+                target = self.limit
+                if target is not None and self._target == target and self._now < target:
+                    await asyncio.sleep(self.settle)
+                    if self._idle() and self.limit == target and not (
+                            self._heap and self._heap[0][0] <= target):
+                        self._now = target
                 continue
             when = self._heap[0][0]
-            if self.limit is not None and when > self.limit:
-                continue
             # Twice idle in a row: tasks that just woke have had their chance to run.
             await asyncio.sleep(self.settle)
             if not self._idle() or not self._heap or self._heap[0][0] != when:

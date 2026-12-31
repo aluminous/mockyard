@@ -12,8 +12,9 @@ What the recordings show (``gate-api/33-plan.json``, ``34``, ``35``, ``expressio
 * every planned stage gets ``notifications: []``; the template's ``parameterConfig`` entries
   get ``inherited: true``; the plan has ``id`` (``"unknown"`` when unsaved), ``source`` and
   ``templateVariables`` (with defaults);
-* the planned stage list is in Java HashMap order of the ``refId``s, and an execution of a
-  templated pipeline lists its stages in the reverse of that order (``reference/run1-final``:
+* the planned stage list follows the graph: a stage after those it requires, siblings in Java
+  HashMap order of their ``refId``s (``stages/composite/success/01-plan.json``); an execution
+  of a templated pipeline lists its stages by ``refId`` (``reference/run1-final``:
   ``deployA, deployB, webhook``; ``expr-template``: ``hook, tv``).
 """
 
@@ -121,7 +122,13 @@ def plan(template: Mapping[str, Any], config: Mapping[str, Any], expressions: Ex
             st["requisiteStageRefIds"] = java_hash_order(
                 [str(r) for r in st["requisiteStageRefIds"]])
     by_ref = {str(s.get("refId")): jmap(s) for s in substituted}
-    ordered = [by_ref[r] for r in java_hash_order(list(by_ref))]
+    ordered: list[dict[str, Any]] = []
+    left = java_hash_order(list(by_ref))
+    while left:
+        ready = [r for r in left if not set(by_ref[r].get("requisiteStageRefIds") or ())
+                 & set(left)] or left  # a cycle: as they come
+        ordered += [by_ref[r] for r in ready]
+        left = [r for r in left if r not in ready]
     params = []
     for p in tpipe.get("parameterConfig") or []:
         entry = dict(p)

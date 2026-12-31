@@ -23,6 +23,7 @@ from mockyard.runtime import EventSink, entity_path
 from mockyard.runtime.config import ConfigRegistry
 from mockyard.runtime.service import ServiceLayer
 from mockyard.spinnaker.artifacts import ArtifactFetcher
+from mockyard.spinnaker.clock import RealClock, VirtualClock
 from mockyard.spinnaker.config import KubeAccount, SpinnakerConfig
 from mockyard.spinnaker.deployer import Deployer, DeployError, KubectlDeployer, RecordingDeployer
 from mockyard.spinnaker.echo import EchoPublisher
@@ -473,6 +474,10 @@ class SpinnakerEmulator:
             new.timing.scale = self._scale_override
         if self._clock_override is not None:
             new.timing.clock = self._clock_override
+        elif isinstance(self.config.timing.clock, VirtualClock):  # what runs sleeps on it
+            new.timing.clock = self.config.timing.clock
+        else:
+            new.timing.clock = RealClock(new.timing)
         if self._io_override is not None:
             new.timing.io_timeout = self._io_override
         registry = builtin_registry()

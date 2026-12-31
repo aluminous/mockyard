@@ -4,6 +4,7 @@ when available, real), the produced artifact consumed by deployManifest, failure
 from __future__ import annotations
 
 import base64
+import json
 import shutil
 from pathlib import Path
 from typing import Any
@@ -13,9 +14,8 @@ import yaml
 
 from mockyard.spinnaker.config import ArtifactAccount
 
-from . import scenarios as S
 from .ghes_helper import ghes_repo
-from .harness import Harness, running
+from .harness import FIX, Harness, running
 from .test_units import statuses
 
 NEEDS_GIT = pytest.mark.skipif(shutil.which("git") is None, reason="git needed")
@@ -121,7 +121,8 @@ def test_bake_failure_shape(tmp_path: Path) -> None:
 def test_bake_overlay_with_patch(tmp_path: Path) -> None:
     """overlay-first-bake-timeout's tree (a strategic-merge patch): baked normally; the
     recorded NETWORK timeout only when the bake time exceeds Orca's read timeout."""
-    _, files = S.repository_files("stages/bake-manifest/overlay-first-bake-timeout")
+    case = FIX / "stages/bake-manifest/overlay-first-bake-timeout"
+    files = json.loads((case / "repository-files-at-commit.json").read_text())["files"]
     with ghes_repo(tmp_path, files) as (_, url, sha), running(scale=0.01) as h:
         h.emu.config.accounts.artifacts.append(ArtifactAccount("repo", "gitrepo"))
         h.emu.config.git_cache = str(tmp_path / "cache")

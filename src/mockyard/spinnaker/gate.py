@@ -276,7 +276,7 @@ class Gate:
         for name, accts in accounts.items():
             out[name] = {"name": name, "accounts": ",".join(sorted(accts))}
         for name, attrs in self.store.applications.items():
-            entry = {k: v for k, v in attrs.items() if k != "trafficGuards"}
+            entry = dict(attrs)
             if name in out:
                 entry["accounts"] = out[name]["accounts"]
             out[name] = entry
@@ -693,12 +693,11 @@ class Gate:
 
     async def executions_by_config(self, request: Request) -> Response:
         """``GET /executions?pipelineConfigIds=a,b`` (features/limit-concurrent/*/
-        *-executions-by-config.json): the same listing over those configs' executions
-        (``expand`` defaults to false here: assumed, Gate's ExecutionsController)."""
+        *-executions-by-config.json): the same listing over those configs' executions."""
         q = request.query_params
         ids = {i.strip() for i in q.get("pipelineConfigIds", "").split(",") if i.strip()}
         execs = [e for e in list(self.store.executions.values()) if e.pipeline_config_id in ids]
-        return self._listing(execs, q, False)
+        return self._listing(execs, q, True)
 
     @staticmethod
     def _listing(execs: list[Execution], q: Any, expand_default: bool) -> Response:
@@ -781,15 +780,23 @@ class Gate:
 
     # ------------------------------------------------------------- credentials
 
+    async def auth_user(self, request: Request) -> Response:
+        """``GET /auth/user`` without ``auth.yaml`` (features/auth/anonymous/01, 02); with it
+        ``auth.py`` answers before the routes."""
+        return json_response({
+            "email": "anonymous", "username": "anonymous", "firstName": None, "lastName": None,
+            "roles": [], "allowedAccounts": [], "enabled": True, "accountNonExpired": True,
+            "credentialsNonExpired": True, "accountNonLocked": True, "authorities": []})
+
     async def credentials(self, request: Request) -> Response:
         """``02``/``03``: ``[]`` as recorded (Clouddriver's account cache was not warm); with
-        ``credentials_visible`` the configured accounts (assumed shape)."""
+        ``credentials_visible`` the configured accounts (features/auth/anonymous/03)."""
         if not self.emu.config.credentials_visible:
             return json_response([])
-        return json_response([{"name": a.name, "type": "kubernetes", "providerVersion": "V2",
-                               "cloudProvider": "kubernetes", "accountType": a.name,
-                               "environment": a.name}
-                              for a in self.emu.config.accounts.kubernetes])
+        return json_response([{"name": a.name, "type": "kubernetes",
+                               "requiredGroupMembership": [], "permissions": {},
+                               "authorized": True}
+                              for a in reversed(self.emu.config.accounts.kubernetes)])
 
     async def credential(self, request: Request) -> Response:
         """``04``: 200 with an empty body."""
@@ -1141,11 +1148,46 @@ def build_admin(emu: SpinnakerEmulator) -> Router:
         return JSONResponse({acct: [o for o in objs.values()]
                              for acct, objs in dep.objects.items()})
 
+    async def deployer(request: Request) -> Response:
+        from mockyard.spinnaker.deployer import RecordingDeployer
+
+        if not isinstance(emu.deployer, RecordingDeployer):
+            return JSONResponse({"error": "the deployer is not the recording deployer"}, 409)
+        try:
+            emu.deployer.set_up(json.loads(await request.body() or b"{}"))
+        except (ValueError, TypeError, AttributeError) as exc:
+            return JSONResponse({"error": str(exc)}, 400)
+        return await deployer_objects(request)
+
+    async def clock(request: Request) -> Response:
+        """``GET``: now and the hold. ``PUT {"hold": true}`` stops emulated time, ``false``
+        lets it run; ``POST {"advance": seconds}`` runs it that much further, holds it there
+        and answers then (``"wait": false``: at once)."""
+        from mockyard.spinnaker.clock import VirtualClock
+
+        c = emu.config.timing.clock
+        if not isinstance(c, VirtualClock):
+            return JSONResponse({"error": "the clock is real time; set timing.clock: virtual "
+                                          "in config/spinnaker/spinnaker.yaml"}, 409)
+        if request.method != "GET":
+            try:
+                body = json.loads(await request.body())
+                if request.method == "PUT":
+                    c.limit = c.now() if {True: True, False: False}[body["hold"]] else None
+                elif body.get("wait", True):
+                    await c.advance(float(body["advance"]))
+                else:
+                    c.limit = c.now() + float(body["advance"])
+            except (ValueError, TypeError, KeyError, AttributeError):
+                return JSONResponse({"error": 'PUT {"hold": true or false} or POST {"advance": '
+                                              'seconds, "wait": true or false}'}, 400)
+        return JSONResponse({"now": c.now(), "held_at": c.limit})
+
     async def timing(request: Request) -> Response:
         if request.method == "PUT":
             body = json.loads(await request.body() or b"{}")
             for key, value in body.items():
-                if hasattr(emu.config.timing, key):
+                if key != "clock" and hasattr(emu.config.timing, key):
                     setattr(emu.config.timing, key, value)
         return JSONResponse(emu.config.timing.to_json())
 
@@ -1165,7 +1207,9 @@ def build_admin(emu: SpinnakerEmulator) -> Router:
         Route("/echo", echo),
         Route("/echo/drain", drain, methods=["POST"]),
         Route("/executions/{id}/wait", wait_execution),
+        Route("/deployer", deployer, methods=["PUT"]),
         Route("/deployer/objects", deployer_objects),
+        Route("/clock", clock, methods=["GET", "PUT", "POST"]),
         Route("/timing", timing, methods=["GET", "PUT"]),
         Route("/auth{rest:path}", auth_admin),
     ])
@@ -1222,6 +1266,7 @@ def build_gate(emu: SpinnakerEmulator) -> ASGIApp:
         Route("/pipelines/{app}/{name}", wrap(gate.trigger), methods=["POST"]),
         Route("/pipelines/{app}/{name}", wrap(gate.pipeline_delete), methods=["DELETE"]),
         Route("/pipelines/{id}", wrap(gate.execution_get), methods=G),
+        Route("/auth/user", wrap(gate.auth_user), methods=G),
         Route("/credentials", wrap(gate.credentials), methods=G),
         Route("/credentials/{name}", wrap(gate.credential), methods=G),
         Route("/artifacts/credentials", wrap(gate.artifact_credentials), methods=G),

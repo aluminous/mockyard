@@ -1,0 +1,238 @@
+# What the golden folders (fixtures/spinnaker/1.25.4/) cannot say by themselves. Every folder
+# with recorded exchanges is a case; docs/parity.md explains the keys.
+
+# The capture's configuration (versions/spinnaker-config.yaml): config/spinnaker/ of the emulator.
+config:
+  spinnaker.yaml: |
+    strict: false        # as Orca: run what the emulator does not know, do not refuse it
+    timing: {clock: virtual, scale: 0.01, io_timeout: 3}
+    bake: {git_cache: "${tmp}/git"}
+  accounts.yaml: |
+    deployer: recording
+    accounts:
+      - {name: target-a, kinds: &kinds [namespace, pod, replicaSet, service, configMap, secret,
+          deployment, Rollout.argoproj.io, VirtualService.networking.istio.io]}
+      - {name: target-b, kinds: *kinds}
+  artifacts.yaml: |
+    artifacts:
+      docker: [{name: docker-registry}]
+      kubernetes: [{name: kubernetes}]
+      gitrepo: [{name: gitea}]
+      custom: [{name: custom-artifact}]
+      github:
+        - {name: ghes, token: ghp_alice_token_0002}
+        - {name: ghes-raw, token: ghp_alice_token_0002, useContentAPI: true}
+  echo.yaml: |
+    endpoints:
+      - {url: "${sink}/echo/plain"}
+      - {url: "${sink}/echo/wrap", wrap: true}
+      - {url: "${sink}/echo/flatten", flatten: true}
+      - {url: "${sink}/echo/toggle", retryCount: 3}
+
+# For every case: a path (regular expression) that cannot match, `in` which files, and why.
+waivers:
+  - path: (outputs\.manifests|resultObjects\[\d+\]\.manifests)\[[^\]]+\]\.(spec|status)
+    reason: &live "live objects read back from the API server carry fields it fills in (defaults,
+      status, uid, ...); the recording deployer returns what was applied"
+  - path: (context|outputs)\.manifest\.(spec|status)
+    reason: *live
+  - path: "(manifests\\[[^\\]]+\\]|\\.manifest)\\.metadata\\.(uid|managedFields|resourceVersion\
+      |creationTimestamp|generation|selfLink)"
+    reason: *live
+  - path: \.metadata\.annotations\.deployment\.kubernetes\.io/revision
+    reason: set by the Deployment controller; the recording deployer has none
+
+cases:
+  echo:
+    pipelines: [echo/baseline-final.json, echo/toggle-500-final.json, echo/toggle-drop-final.json]
+    sink:
+      02-toggle-500-trigger.json: {/echo/toggle: {mode: status, status: 500}}
+      03-toggle-drop-trigger.json: {/echo/toggle: {mode: drop}}
+    waivers:
+      - path: ^orca:pipeline:starting
+        in: toggle-drop-echo-requests.json
+        reason: "OkHttp itself repeated the first event's request on each of its pooled
+          connections (7 requests instead of 3)"
+  expressions:
+    templates: [expressions/template-expr.json]
+    evaluate_expression: {execution: corpus, file: expressions/corpus.json}
+    waivers:
+      - path: "(variables\\[current_stage\\]\\.value|outputs\\.current_stage)\\.(context\\.(variables\\[current_stage\\]\
+          |expressionEvaluationSummary)|tasks)"
+        in: corpus-final.json
+        reason: "#currentStage() returns Orca's live stage object; which pass's snapshot ends up
+          nested in the stored value depends on when Jackson serialized it"
+      - path: stages\[2\]\.context\.exception\.details\.errors
+        in: expr-lenient-fields-final.json
+        reason: "the errors' order is a Java HashMap's over keys that contain the sink's host
+          name; the summary itself is compared"
+      - path: \.keys\[[78]\]
+        in: /hook/expr/typed
+        reason: "mixedList and mixedMap share a HashMap bucket: their order depends on the
+          capacities of all maps the payload was copied through"
+  reference:
+    templates: ["reference/01-template.json#response.body"]
+  failures/*:
+    templates: ["gate-api/14-template-create.json#request.body"]
+  gate-api:
+    templates: []
+    applications: []
+    deployer: {namespaces: {target-a: [golden-ref], target-b: [golden-ref]}}
+    waivers:
+      - path: \.body\[(coredns|gitea|golden|local|spin)\]
+        in: "??-applications*.json"
+        reason: &others applications Clouddriver derived from other objects of the capture's cluster
+      - path: \.body\[refapp\]
+        in: 13-applications.json
+        reason: Gate's 5 s application cache did not show the new application yet
+      - path: \.body\.order$
+        in: 05-artifact-credentials.json
+        reason: Clouddriver lists its accounts by type, the emulator as configured
+      - path: &cold authentication\.allowedAccounts
+        reason: &coldwhy "[] until Clouddriver's account cache was warm (every later recording,
+          e.g. reference/, has both accounts)"
+      - path: \.body(\.golden-reference)?\.length
+        in: "??-template-*.json"
+        reason: "Front50 1.25 also lists its internal copies of a template ('latest', digests);
+          the emulator lists the latest version and each tag once"
+      - path: "stages\\[deployA\\]\\.(status|startTime|endTime|tasks|outputs|context\\.(kato\\.|artifacts\
+          |outputs\\.|messages|stableManifests|failedManifests|deploy\\.server))"
+        reason: &siblings "deployB fails while deployA's equally long deploy is one Kato poll
+          before or after its end, so A is canceled one task earlier or later"
+      - path: ^(\[deployA\]|orca:(stage|task):.* / Deploy to account A)
+        reason: *siblings
+  variants/namespace-override:
+    templates: ["gate-api/14-template-create.json#request.body"]
+  variants/rerun:
+    templates: ["gate-api/14-template-create.json#request.body"]
+  variants/skip-expression-evaluation:
+    serve:
+      - file: &skip variants/skip-expression-evaluation/artifact-manifest-template.yaml
+        url: "/harness/golden-expr/raw/commit/7c34c5f06cbad0d35e1e5190965abb8f7641e949/\
+          manifests/cm-artifact-skip-true.yaml"
+        replace: {NAME: cm-artifact-skip-true}
+      - file: *skip
+        url: "/harness/golden-expr/raw/commit/1bc1d10767d2475b743cde099fbd7a9717fa4d6f/\
+          manifests/cm-artifact-skip-false.yaml"
+        replace: {NAME: cm-artifact-skip-false}
+    waivers:
+      - path: ^\$\.body\.index$
+        in: 02-pipeline-config.json
+        reason: the capture's application held three older configurations
+      - path: "stages\\[[01]\\]\\.(status|tasks\\[2\\]\\.(status|startTime)|context\\.kato\\.)"
+        reason: &race "the text stages failed while the artifact stages' kubectl still ran, which
+          canceled them; here all four applies take equal time, so they may fail first"
+      - path: ^(\[[12]\]|orca:(stage|task):.* / Artifact skip=(True|False))
+        reason: *race
+  variants/skip-expression-evaluation-safe:
+    serve:
+      - file: &safe variants/skip-expression-evaluation-safe/artifact-manifest-template.yaml
+        url: "/harness/golden-expr/raw/commit/c0092ca0e7946331bb30952f35db09ada9d80fb7/\
+          manifests/cm2-artifact-skip-true.yaml"
+        replace: {NAME: cm2-artifact-skip-true, "namespace: golden-expr\n": "namespace: golden-expr2\n"}
+      - file: *safe
+        url: "/harness/golden-expr/raw/commit/071bb74b3ce8c02655687c44e2f24601de158c28/\
+          manifests/cm2-artifact-skip-false.yaml"
+        replace: {NAME: cm2-artifact-skip-false, "namespace: golden-expr\n": "namespace: golden-expr2\n"}
+  features/auth/anonymous:
+    waivers:
+      - path: \.body
+        in: 03-credentials.json
+        reason: "the emulator answers [] like gate-api/02; with credentials_visible this list
+          (tests/spinnaker/test_auth.py)"
+      - path: \.body\[(clouddriver|coredns|gitea|golden|local|rosco|spin)\]
+        in: 04-applications.json
+        reason: *others
+      - path: *cold
+        reason: *coldwhy
+  features/triggers/webhook-*:
+    serve:
+      - file: "features/triggers/_webhook-setup/artifact-source.json#content"
+        url: "/harness/golden-hooks/raw/commit/2c9326d5c149d502a17a6a65876eaae498a4854b/\
+          manifests/hook-cm.yaml"
+    after: [features/triggers/_webhook-setup]
+    applications: [trigapp]
+    waivers:
+      - path: \[hook-target\]\.stages\[1\]\.(tasks\[[12]\]|context\.(kato|deploy)\.)
+        in: 03-executions-after.json
+        reason: a snapshot while the deploy ran, one task further here than in the capture
+  features/expected-artifacts/*:
+    serve:
+      - file: "features/expected-artifacts/_setup/repository-files.json#manifest"
+        url: "/harness/golden-artifacts/raw/commit/e10a35bfd1a55a693897c1d67d3071516e4c9ea8/\
+          manifests/app.yaml"
+        replace: {ARTIFACT_SOURCE: http-file}
+  features/expected-artifacts/use-prior-artifact/run-2-without-artifacts:
+    after: [features/expected-artifacts/use-prior-artifact/run-1-with-artifacts]
+  features/expected-artifacts/bake-*:
+    git: {files: "features/expected-artifacts/_setup/repository-files.json#kustomizeFiles",
+          commit: 624ce481e46d25a2d9c667382f44b5c2c6657458}
+  features/rollouts-controller/*:
+    skip: "needs the Argo Rollouts controller: the recording deployer's objects never change
+      by themselves (a real cluster: docs/poc-findings)"
+  features/run-job/*:
+    deployer:
+      generateNameSuffix: c945k
+      jobs:
+        golden-job-ok:
+          logs: |-
+            starting
+            SPINNAKER_PROPERTY_RELEASE=r-job-1
+            SPINNAKER_PROPERTY_COLOR=blue
+            SPINNAKER_CONFIG_JSON={"nested": {"a": 1}, "list": [1, 2]}
+            done
+        golden-job-fail: {state: Failed, logs: SPINNAKER_PROPERTY_REASON=boom}
+        golden-job-gen-: {logs: "plain\nSPINNAKER_PROPERTY_IGNORED=yes"}
+        golden-job-ttl: {state: Deleted}
+    waivers:
+      - path: (jobStatus|job_status\]?(\.value)?)\.(pods|createdTime)
+        reason: pods and times of the capture's Job; the recording deployer runs none
+  features/run-job/ttl-seconds-after-finished-0:
+    waivers:
+      - path: ^\$\.applied\[0\]
+        in: run-objects-golden-job.yaml
+        reason: the emulator's list of what it applied keeps a Job that deleted itself
+  features/timeouts/deploy-manifest-never-ready:
+    skip: "needs a Deployment that never becomes ready: the recording deployer's objects are
+      stable at once (tests/spinnaker/test_features.py checks the timeout)"
+  features/timeouts/webhook-wait-for-completion:
+    skip: webhook waitForCompletion is not emulated (it is refused)
+  features/timeouts/execution-window-closed:
+    skip: execution windows are not emulated (they are refused)
+  stages/bake-manifest/*:
+    git: {files: "stages/bake-manifest/repository-files.json#files",
+          commit: b36fc3f4154a9e56df97b9d1c25210a3e86987ef}
+  stages/bake-manifest/broken-kustomization: &kustomize
+    waivers:
+      - path: \.exception\.details\.(responseBody|errors\[0\])$
+        reason: "kustomize's own words: Rosco bundles v3.8.5, the emulator runs the installed
+          one (tests/spinnaker/test_bake.py checks the shape)"
+  stages/bake-manifest/missing-kustomization-path: *kustomize
+  stages/bake-manifest/overlay-first-bake-timeout:
+    skip: "an accident of the capture: kustomize under QEMU took longer than Orca's 20 s read
+      timeout (tests/spinnaker/test_bake.py checks the timeout)"
+  stages/check-preconditions/cluster-size:
+    skip: clusterSize needs Clouddriver's cluster model; it is not emulated (it is refused)
+  stages/composite/*:
+    git: {files: "stages/composite/repository-files.json#files",
+          commit: 02c2f33e8db7ef4b51c344012c63a81bd42a4800}
+    children:  # built by pocs/golden/r_composite.py, not kept as a fixture
+      - configId: 98c6f333-d78c-4fed-b79f-f6f596256d55
+        application: refapp
+        name: legacy-child
+        parameterConfig: [{name: release, default: ""}]
+        stages: [{refId: "1", requisiteStageRefIds: [], type: wait, name: Child wait,
+                  waitTime: 2}]
+  stages/expressions/stage-helpers:
+    waivers:
+      - path: first_manifest_name
+        reason: the first of a Java Set of deployed objects, in hash order
+  github-artifact:
+    recorded: github-artifact/ghes-requests.json
+
+# Recordings cited by docs/FIDELITY.md that are no case: who checks them.
+elsewhere:
+  versions/: facts about the capture itself (versions, configuration)
+  stages/versions/: facts about the capture itself (versions, configuration)
+  expressions-stages/: tests/spinnaker/spel/test_corpus2.py evaluates every entry
+  failures/deploy-namespace-missing/: the same execution as gate-api/exec-by-name

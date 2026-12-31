@@ -41,7 +41,8 @@ S3_KEY, S3_SECRET = "harness-minio", "harness-minio-password"  # throwaway, only
 
 # service -> (image, port, host port, memory, JAVA_OPTS); digests from published.yaml of release
 # spinnaker-1.25.4 in aluminous/cloud-backports. orca, echo and front50 were OOM-killed at 896,
-# 704 and 768 MiB.
+# 704 and 768 MiB. With OmitStackTraceInFastThrow (the default) a hot JVM drops exception messages
+# that Orca puts into expression errors.
 SERVICES = {
     "front50": ("front50:0.26.2-20210216140019@sha256:"
                 "232ceccad4d556151749e48985ef549d782c1a1ade5081e547a8cc88db99425e",
@@ -51,7 +52,8 @@ SERVICES = {
                     7002, 27002, "1280m", "-Xms192m -Xmx640m -XX:MaxMetaspaceSize=256m"),
     "orca": ("orca:2.19.0-20210209140018@sha256:"
              "a0aecabff105be04d9cd3344dc1b8ea018728c5151483810cff634448da92491",
-             8083, 28083, "1280m", "-Xms128m -Xmx576m -Xss512k -XX:MaxMetaspaceSize=224m"),
+             8083, 28083, "1280m", "-Xms128m -Xmx576m -Xss512k -XX:MaxMetaspaceSize=224m "
+             "-XX:-OmitStackTraceInFastThrow"),
     "echo": ("echo:2.15.0-20201009170017@sha256:"
              "6765ce1cdaf16733cf61550d0f7067fb6bc2830e56c6decd90f6499a7f19bdcd",
              8089, 28089, "1280m", "-Xms128m -Xmx512m -Xss512k -XX:MaxMetaspaceSize=192m"),

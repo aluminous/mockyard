@@ -70,6 +70,8 @@ class SpinnakerStore:
         self.unimplemented_counts: dict[int, int] = {}
         self.echo_seq = 0
         self._dirty: set[str] = set()
+        self._statuses: dict[str, dict[str, Any]] = {}
+        """Execution id -> its last ``spinnaker.execution.status`` event."""
         self._flush_handle: asyncio.TimerHandle | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self.coalesce = 0.02
@@ -180,9 +182,12 @@ class SpinnakerStore:
         with self.lock:
             self.executions[execution.id] = execution
         self._emit_execution(execution, "spinnaker.execution.created")
+        self._emit_status(execution)
 
     def execution_changed(self, execution: Execution, *, now: bool = False) -> None:
-        """Report the execution's state; coalesced (20 ms) unless ``now`` or finished."""
+        """Report the execution's state; coalesced (20 ms) unless ``now`` or finished. Every
+        change of a status is an event of its own, at once."""
+        self._emit_status(execution)
         if now or execution.status in COMPLETED or self._loop is None:
             self._dirty.discard(execution.id)
             self._emit_execution(execution, "spinnaker.execution.updated")
@@ -190,6 +195,15 @@ class SpinnakerStore:
         self._dirty.add(execution.id)
         if self._flush_handle is None:
             self._flush_handle = self._loop.call_later(self.coalesce, self._flush)
+
+    def _emit_status(self, execution: Execution) -> None:
+        stages = [{"refId": s.ref_id, "status": s.status,
+                   "tasks": [[t.name, t.status] for t in s.tasks]} for s in execution.stages]
+        state = {"status": execution.status, "stages": stages}
+        if self._statuses.get(execution.id) != state:
+            self._statuses[execution.id] = state
+            self.sink.emit("spinnaker.execution.status", {"id": execution.id, **state},
+                           correlation=execution.id)
 
     def _flush(self) -> None:
         self._flush_handle = None
@@ -305,3 +319,4 @@ class SpinnakerStore:
             self.unimplemented_counts.clear()
             self.echo_seq = 0
             self._dirty.clear()
+            self._statuses.clear()

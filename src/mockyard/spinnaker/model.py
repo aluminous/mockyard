@@ -306,9 +306,11 @@ class Execution:
         })
         if self.origin is not None:
             out["origin"] = self.origin
-        out.update({
-            "trigger": self.trigger_json(),
-        })
+        trigger = self.trigger_json()
+        if not expand and "parentExecution" in trigger:
+            # stages/pipeline/child-success-wait/04-executions-list.json
+            trigger["parentExecution"] = {**trigger["parentExecution"], "stages": []}
+        out["trigger"] = trigger
         if self.pipeline_config_id is not None:
             out["pipelineConfigId"] = self.pipeline_config_id
         if self.source is not None:

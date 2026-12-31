@@ -474,14 +474,14 @@ def answer_empty_200(reason: str) -> Response:
 
 def user_json(p: Principal, fiat_roles: list[str]) -> dict[str, Any]:
     """``GET /auth/user``: kork ``User`` serialised by Gate's plain ObjectMapper (fields in
-    declaration order, then the getter-only properties; that tail order is assumed);
+    declaration order, then the getter-only properties: features/auth/anonymous/01);
     ``roles`` = Fiat's roles when it has any (``AuthController.user``), ``authorities`` the
     same names."""
     roles = sorted(fiat_roles) if fiat_roles else list(p.external_roles or ["USER"])
     return {"email": p.name, "username": p.name, "firstName": None, "lastName": None,
             "roles": roles, "allowedAccounts": list(p.allowed_accounts),
-            "authorities": [{"authority": r} for r in roles], "accountNonExpired": True,
-            "accountNonLocked": True, "credentialsNonExpired": True, "enabled": True}
+            "enabled": True, "accountNonExpired": True, "credentialsNonExpired": True,
+            "accountNonLocked": True, "authorities": [{"authority": r} for r in roles]}
 
 
 LOGIN_PAGE = ("<!DOCTYPE html><html><head><title>Please sign in</title></head><body>"

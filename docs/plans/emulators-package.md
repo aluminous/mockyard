@@ -1,6 +1,7 @@
 # Plan: the emulators as their own package
 
-Status: proposed, nothing built. Decisions taken 2026-12-31 (see Decisions). Figures were measured
+Status: the Spinnaker part of stage 1 is built ([parity suite](../parity.md)); the GHES part waits
+for stage 0. Decisions taken 2026-12-31 (see Decisions). Figures were measured
 at `bb6d674` on a 4-core Linux machine.
 
 ## Goal
@@ -185,6 +186,13 @@ have no test.
 deliberately broken behaviours each fail it, and the cases that deploy nothing pass against the
 real Spinnaker containers.
 
+As built for Spinnaker, it differs from this plan in three ways:
+- The recordings' own folders are the cases. One YAML file adds what a folder cannot say.
+- `events` and `records` stay with stage 2, because `mockyard spinnaker serve` alone already serves
+  both under `/__admin`. Only an event for every status change was added.
+- There are no `baseline` cases. Four ledger rows had no test (45, 71, 140 and 353 of
+  `FIDELITY.md`); they got ordinary tests, which do the same with less machinery.
+
 **2. Move.** Create the package, move the code and its tests, cut the ties listed above, and give
 it a CI job. Files move unchanged, apart from imports, so that review is quick.
 *Done when* the parity report is identical, Mockyard's full suite passes, and the reference
@@ -220,17 +228,15 @@ Scrub tokens before committing. It needs a throwaway organization, an App in it 
 
 ## Speed
 
-The conformance cases are independent, and each starts its own emulator, so they can run in
-parallel. The Spinnaker files add up to about 340 s of work, which suggests about 90 s on 4
-cores; that is arithmetic, not a measurement. It needs `pytest-xdist` (a development dependency:
-it spreads one file's tests over processes, which running files side by side does not).
+The Spinnaker parity suite replays its cases on four emulators at a time and takes about 92 s on 4
+cores, measured (the suite it replaces: 171 s). No `pytest-xdist`: the runner starts the emulators
+itself.
 
 ## Risks
 
 | Risk | What limits it |
 |---|---|
 | The suite passes but would miss a real change | Break behaviours on purpose in stage 1; run cases against the real Spinnaker |
-| `baseline` cases make a wrong behaviour look proven | Counted apart, and replaced as recordings arrive |
 | github.com differs from GHES 3.16 | The 3.16 API description wins on shape; each recording says where it came from |
 | File writes slow executions down | Largest write is 15 ms; compare suite time before and after stage 3 |
 | Moving files conflicts with work in progress | Stage 0, and one short move |
