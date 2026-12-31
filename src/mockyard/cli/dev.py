@@ -401,7 +401,12 @@ class Session:
     def _environment(self, deploy: dict[str, Any], plan: dt.TakeoverPlan,
                      pod: dict[str, Any], ports: dict[int, int]
                      ) -> tuple[dict[str, str], list[str], list[str]]:
-        from mockyard.devbridge.run import bridge_env, mode_lines, write_env_file
+        from mockyard.devbridge.run import (
+            bridge_env,
+            left_out_line,
+            mode_lines,
+            write_env_file,
+        )
 
         spec = dt.pod_spec(deploy)
         container = next(c for c in spec.get("containers") or []
@@ -441,14 +446,13 @@ class Session:
         argv, changed = devenv.rewrite_args(self.command, m.mounts, self.dir)
         if self.args.env_file:
             path = self.args.env_file
-            write_env_file(path, process_env)
-            text = path.read_text().split("\n", 1)[1]
-            fd = os.open(path, os.O_WRONLY | os.O_TRUNC | os.O_CREAT, 0o600)
-            with os.fdopen(fd, "w") as f:
-                f.write(f"{de.ENV_FILE_MARK} {self.ns}/{self.name}; valid while it runs; "
-                        "removed on restore\n" + text)
-            os.chmod(path, 0o600)
-            lines.append(f"wrote {path} ({len(process_env)} variables, mode 0600)")
+            left_out = write_env_file(path, process_env, header=(
+                f"{de.ENV_FILE_MARK} {self.ns}/{self.name}; valid while it runs; removed on "
+                "restore"))
+            lines.append(f"wrote {path} ({len(process_env) - len(left_out)} variables, "
+                         "mode 0600)")
+            if left_out:
+                lines.append(left_out_line(path, left_out))
         links = sum(1 for o in m.origin.values() if o == "service variable")
         rw = ", ".join(sorted(m.rewritten)) or "none"
         if not self.args.no_env:

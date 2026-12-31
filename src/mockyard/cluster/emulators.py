@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import logging
 import os
 import shutil
 import time
@@ -41,6 +42,8 @@ from mockyard.core.readiness import wait_until
 if TYPE_CHECKING:
     from mockyard.cluster.handle import ClusterHandle
     from mockyard.core.ca import CA
+
+log = logging.getLogger("mockyard")
 
 NAMESPACE = SYSTEM_NAMESPACE
 DEPLOYMENT = "emulators"
@@ -433,7 +436,7 @@ def unsynced(source: Path | None, dest: Path, added: Mapping[str, str | Path] | 
     since `dest` was last synced, without writing anything. A test session asks at its start
     (testing/backend.py), so it is quick: files not touched since then are not read, unless a
     folder was (a folder renamed into place keeps its files' times), and those only until
-    `budget` seconds are spent."""
+    `budget` seconds are spent (the rest counts as unchanged, with a warning)."""
     end = time.monotonic() + budget
     gen = dest / GENERATION_FILE
     synced = gen.stat().st_mtime_ns if gen.is_file() else 0
@@ -451,8 +454,18 @@ def unsynced(source: Path | None, dest: Path, added: Mapping[str, str | Path] | 
         return rel not in have or not _same(src, dest / rel)
 
     out = [rel for rel in first if differs(rel)]
-    out += [rel for rel in rest if rel not in have or (
-        folder_touched and time.monotonic() < end and differs(rel))]
+    unread = 0
+    for rel in rest:
+        if rel not in have:
+            out.append(rel)
+        elif folder_touched and time.monotonic() >= end:
+            unread += 1
+        elif folder_touched and differs(rel):
+            out.append(rel)
+    if unread:
+        log.warning("%s: %d of %d files were not compared with what runs (stopped after %.1f s); "
+                    "if one of them changed, run `mockyard config push`", source, unread,
+                    len(first) + len(rest), budget)
     return sorted(out) + sorted(have - {*first, *rest})
 
 

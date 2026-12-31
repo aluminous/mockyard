@@ -34,8 +34,9 @@ def load(project: Path, workspace: Path) -> Environment:
     return Environment.load(project / "mockyard.yaml", workspace=workspace, runner=FakeRunner())
 
 
-def test_wire_applies_a_changed_jenkins_security(
-        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.fixture
+def running(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, list[Any]]:
+    """The project folder of a recorded environment, and what `wire` then does to Jenkins."""
     shutil.copytree(REPO / "examples" / "jenkins", tmp_path / "jenkins")
     project = tmp_path / "jenkins" / "project"
     monkeypatch.setattr(HubMixin, "emulator_build",
@@ -60,13 +61,21 @@ def test_wire_applies_a_changed_jenkins_security(
     monkeypatch.setattr(Environment, "check_local_images", lambda self: None)
 
     def wiring(self: Environment) -> WiringReport:
-        # What `_wire` does about Jenkins (wiring.py): mirror the folder, re-apply if it
-        # changed; the CA roll is its only other path to the Jenkins manifests.
+        # What `_wire` does about Jenkins (wiring.py): mirror the config and the folder,
+        # re-apply if the folder changed; the CA roll is its only other path to the manifests.
+        self.sync_emulator_config()
         if self.sync_jenkins_config() or self._jenkins_config_changed:
             self.reapply_jenkins()
         return WiringReport()
 
     monkeypatch.setattr(Environment, "_wire", wiring)
+    return project, seen
+
+
+def test_wire_applies_a_changed_jenkins_security(
+        running: tuple[Path, list[Any]], tmp_path: Path) -> None:
+    project, seen = running
+    env = load(project, tmp_path / "ws")
     env.wire()  # mirrors the Jenkins folder for the first time; no manifests hash recorded yet
     assert seen == [("install", ["jenkins"]), "reapply"]
     assert env.record().jenkins_applied == env.jenkins_manifests_hash() != ""
@@ -88,4 +97,26 @@ def test_wire_applies_a_changed_jenkins_security(
     assert env.record().jenkins_applied == env.jenkins_manifests_hash()
     seen.clear()
     env.wire()
+    assert seen == []
+
+
+def test_wire_applies_a_changed_ghes_hostname(
+        running: tuple[Path, list[Any]], tmp_path: Path) -> None:
+    """The Jenkins manifests carry the emulators' addresses (`MOCKYARD_GHES_URL`), which come
+    from the emulator config: `wire` recorded their new hash without having applied them."""
+    project, seen = running
+    load(project, tmp_path / "ws").wire()
+    before = load(project, tmp_path / "ws").record().jenkins_applied
+    seen.clear()
+
+    ghes = project / "config" / "ghes.yaml"
+    ghes.write_text(ghes.read_text().replace("hostname: ghes.acme.test",
+                                             "hostname: git.acme.test"))
+    env = load(project, tmp_path / "ws")
+    env.wire()
+    assert "git.acme.test" in str(env.jenkins_plan().env)
+    assert seen == [("install", ["jenkins"])]
+    assert env.record().jenkins_applied == env.jenkins_manifests_hash() != before
+    seen.clear()
+    load(project, tmp_path / "ws").wire()
     assert seen == []
