@@ -163,6 +163,31 @@ def test_required_image_bound_from_trigger_artifacts(h: Harness) -> None:
     assert live["spec"]["template"]["spec"]["containers"][0]["image"] == IMAGE["reference"]
 
 
+def test_webhook_matches_the_templates_expected_artifacts(h: Harness) -> None:
+    """The template's trigger names the template's expected artifact, bound from the payload."""
+    h.ensure_app()
+    h.save_template({"id": "art", "schema": "v2", "metadata": {
+        "name": "art", "description": "d", "owner": "o", "scopes": ["global"]},
+        "protect": False, "variables": [{"name": "image", "type": "string"}],
+        "pipeline": {"stages": [], "triggers": [
+            {"type": "webhook", "enabled": True, "source": "art-hook",
+             "expectedArtifactIds": ["img"]}],
+            "expectedArtifacts": [{"id": "img", "matchArtifact": {
+                "type": "docker/image", "name": "${templateVariables.image}"}}]}})
+    h.save_pipeline({"application": "refapp", "name": "tpl", "schema": "v2",
+                     "type": "templatedPipeline", "variables": {"image": "app"},
+                     "template": {"reference": "spinnaker://art", "artifactAccount":
+                                  "front50ArtifactCredentials",
+                                  "type": "front50/pipelineTemplate"}})
+    before = set(h.emu.store.executions)
+    for name in ("other", "app"):  # the first matches nothing, so it starts nothing
+        h.gate.post("/webhooks/webhook/art-hook", json={"artifacts": [
+            {"type": "docker/image", "name": name, "reference": f"{name}:hook"}]})
+    [fired] = h.wait(lambda: set(h.emu.store.executions) - before, "the webhook's execution")
+    trigger = h.finish(fired)["trigger"]
+    assert trigger["resolvedExpectedArtifacts"][0]["boundArtifact"]["reference"] == "app:hook"
+
+
 def test_templated_limit_concurrent_default() -> None:
     template = {"id": "t", "schema": "v2", "variables": [], "pipeline": {"stages": []}}
     cfg = {"application": "a", "name": "n", "template": {"reference": "spinnaker://t"}}

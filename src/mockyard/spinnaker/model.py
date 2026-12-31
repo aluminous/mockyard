@@ -242,6 +242,9 @@ class Execution:
     origin: str | None = "api"
     """``api`` for Gate triggers; executions started by a ``pipeline`` stage have none
     (stages/pipeline/*/child-final.json)."""
+    source: dict[str, Any] | None = None
+    """``{type: templatedPipeline, version: v2}`` when a planned template was started (v2,
+    webhook, ``pipeline`` stage); a direct trigger has none (features/artifact-expressions/)."""
     user: str | None = "anonymous"
     """``authentication.user``: the caller with auth on (``config/spinnaker/auth.yaml``); None
     for an Echo-started (webhook) execution
@@ -308,6 +311,8 @@ class Execution:
         })
         if self.pipeline_config_id is not None:
             out["pipelineConfigId"] = self.pipeline_config_id
+        if self.source is not None:
+            out["source"] = dict(self.source)
         out.update({"notifications": [jmap(n) for n in self.notifications],
                     "initialConfig": {}, "systemNotifications": []})
         return out

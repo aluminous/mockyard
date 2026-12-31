@@ -1,0 +1,167 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-12-31T00:28:21.276+00:00",
+  "elapsedMs": 1022.2,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:28084"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.29.0"
+      ],
+      [
+        "content-length",
+        "713"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "artexpr",
+      "name": "match",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [
+        {
+          "name": "tag",
+          "default": "from-default",
+          "required": false
+        }
+      ],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "evaluateVariables",
+          "name": "Read artifacts",
+          "variables": [
+            {
+              "key": "artifacts",
+              "value": "${trigger.artifacts}"
+            },
+            {
+              "key": "resolved",
+              "value": "${trigger.resolvedExpectedArtifacts}"
+            },
+            {
+              "key": "expected_ids",
+              "value": "${trigger.expectedArtifacts.![id]}"
+            }
+          ]
+        }
+      ],
+      "expectedArtifacts": [
+        {
+          "id": "by-tag",
+          "displayName": "by-tag",
+          "useDefaultArtifact": false,
+          "usePriorArtifact": false,
+          "matchArtifact": {
+            "type": "docker/image",
+            "reference": "golden/app:${ trigger.parameters['tag'] }"
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "d51168c3-2d25-4024-b64c-e06a0dc99466"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Thu, 31 Dec 2026 00:28:22 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}

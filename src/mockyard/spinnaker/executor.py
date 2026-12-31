@@ -268,11 +268,12 @@ class Executor:
     # ---------------------------------------------------------------- creation
 
     async def prepare(self, execution: Execution) -> None:
-        """The creation-time pass over the whole stage list (execution still null); in a
-        worker thread when a stage can reach a ``#fromUrl``-family function (the execution
-        is not started yet: nothing else touches it meanwhile)."""
-        await off_loop([s.context for s in execution.stages], self._prepare, execution,
-                       timing=self.timing)
+        """The creation-time pass over the whole stage list and the trigger's artifacts
+        (execution still null); in a worker thread when one can reach a ``#fromUrl``-family
+        function (the execution is not started yet: nothing else touches it meanwhile)."""
+        await off_loop([[s.context for s in execution.stages], execution.trigger.get("artifacts"),
+                        execution.trigger.get("expectedArtifacts")],
+                       self._prepare, execution, timing=self.timing)
 
     def _prepare(self, execution: Execution) -> None:
         trigger = copy.deepcopy(execution.trigger)
@@ -284,6 +285,12 @@ class Executor:
                 raise
             if isinstance(evaluated.value, Mapping):
                 stage.context = jmap(dict(evaluated.value), deep=False)
+        # Same pass, same trigger as written; a failed expression stays as written too
+        # (features/artifact-expressions/).
+        root["templateVariables"] = execution.pipeline.get("templateVariables") or {}
+        for key in ("artifacts", "expectedArtifacts", "resolvedExpectedArtifacts"):
+            if key in trigger:
+                execution.trigger[key] = self.expressions.evaluate(trigger[key], root).value
 
     # ------------------------------------------------------------------- running
 

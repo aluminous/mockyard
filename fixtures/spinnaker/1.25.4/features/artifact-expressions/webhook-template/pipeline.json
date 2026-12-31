@@ -1,0 +1,25 @@
+{
+  "schema": "v2",
+  "application": "artexpr",
+  "name": "tpl-hook",
+  "type": "templatedPipeline",
+  "template": {
+    "artifactAccount": "front50ArtifactCredentials",
+    "reference": "spinnaker://golden-artexpr",
+    "type": "front50/pipelineTemplate"
+  },
+  "variables": {
+    "env": "prod"
+  },
+  "exclude": [],
+  "triggers": [
+    {
+      "type": "webhook",
+      "enabled": true,
+      "source": "artexpr-template"
+    }
+  ],
+  "parameterConfig": [],
+  "notifications": [],
+  "stages": []
+}

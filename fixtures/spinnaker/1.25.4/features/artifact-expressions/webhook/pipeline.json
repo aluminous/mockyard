@@ -1,0 +1,62 @@
+{
+  "application": "artexpr",
+  "name": "hook",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "tag",
+      "default": "from-default",
+      "required": false
+    }
+  ],
+  "triggers": [
+    {
+      "type": "webhook",
+      "enabled": true,
+      "source": "artexpr-plain"
+    }
+  ],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "evaluateVariables",
+      "name": "Read artifacts",
+      "variables": [
+        {
+          "key": "artifacts",
+          "value": "${trigger.artifacts}"
+        },
+        {
+          "key": "resolved",
+          "value": "${trigger.resolvedExpectedArtifacts}"
+        },
+        {
+          "key": "expected_ids",
+          "value": "${trigger.expectedArtifacts.![id]}"
+        }
+      ]
+    }
+  ],
+  "expectedArtifacts": [
+    {
+      "id": "from-config",
+      "displayName": "from-config",
+      "useDefaultArtifact": true,
+      "usePriorArtifact": false,
+      "matchArtifact": {
+        "type": "docker/image",
+        "name": "golden/app"
+      },
+      "defaultArtifact": {
+        "type": "docker/image",
+        "name": "golden/app-${parameters.tag}",
+        "reference": "golden/app:${ trigger.parameters['tag'] }",
+        "version": "${trigger.nope.x}",
+        "location": "${execution.id}"
+      }
+    }
+  ]
+}

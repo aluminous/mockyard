@@ -648,8 +648,7 @@ class Gate:
                 if template is None:
                     continue
                 try:
-                    view = {**plan(template, cfg, self.emu.expressions).pipeline,
-                            "expectedArtifacts": cfg.get("expectedArtifacts") or []}
+                    view = plan(template, cfg, self.emu.expressions).pipeline
                 except PlanError:
                     continue
             for trig in webhook_matches(view, source, payload):
@@ -866,21 +865,21 @@ def build_trigger(body: Mapping[str, Any], parameter_config: list[Mapping[str, A
 
 
 def resolve_trigger_artifacts(emu: SpinnakerEmulator, cfg: Mapping[str, Any],
-                              trigger: dict[str, Any]) -> str | None:
-    """``ArtifactUtils.resolveArtifacts`` (orca-core 2.19.0), run by
-    ``OperationsController.parsePipelineTrigger`` for every started pipeline: the config's
-    ``expectedArtifacts`` are bound against the trigger's artifacts (Echo's received
-    artifacts are passed in ``trigger.artifacts`` too); the trigger then carries all
-    artifacts, and ``expectedArtifacts`` = ``resolvedExpectedArtifacts`` = the bound
-    expected artifacts. Returns the startup failure message, or None."""
+                              sources: list[Mapping[str, Any]], trigger: dict[str, Any], *,
+                              given: Mapping[str, Any] | None = None) -> str | None:
+    """``ArtifactUtils.resolveArtifacts`` (orca-core 2.19.0), run for every started pipeline:
+    each source's ``expectedArtifacts`` are bound against the trigger's artifacts (Echo's
+    received artifacts are passed in ``trigger.artifacts`` too); the trigger then carries all
+    artifacts, and ``expectedArtifacts`` = ``resolvedExpectedArtifacts`` = the bound expected
+    artifacts of the last source. ``given`` (triggers that go through Echo): the trigger before
+    parameter defaults, which expressions are evaluated against before binding
+    (``ExpectedArtifactExpressionEvaluationPostProcessor``). Returns the startup failure
+    message, or None."""
     from mockyard.spinnaker.artifacts import (
         ArtifactResolutionError,
         execution_artifacts,
         resolve_expected_artifacts,
     )
-
-    expected = [e for e in cfg.get("expectedArtifacts") or [] if isinstance(e, Mapping)]
-    received = [a for a in trigger.get("artifacts") or [] if isinstance(a, Mapping)]
 
     def prior() -> list[dict[str, Any]]:
         # getPriorArtifacts: the config's most recent execution (latest startTime).
@@ -889,14 +888,19 @@ def resolve_trigger_artifacts(emu: SpinnakerEmulator, cfg: Mapping[str, Any],
         runs.sort(key=lambda e: (e.start_time is not None, e.start_time or 0, e.id))
         return execution_artifacts(runs[-1]) if runs else []
 
-    try:
-        artifacts, bound = resolve_expected_artifacts(expected, received, prior)
-    except ArtifactResolutionError as exc:
-        return str(exc)
-    # Jackson writes them from HashMaps (features/triggers/webhook-matching-with-artifacts)
-    trigger["artifacts"] = [jmap(a) for a in artifacts]
-    trigger["expectedArtifacts"] = [jmap(b) for b in bound]
-    trigger["resolvedExpectedArtifacts"] = [jmap(b) for b in bound]
+    for source in sources:
+        expected = [e for e in source.get("expectedArtifacts") or [] if isinstance(e, Mapping)]
+        if given is not None:
+            expected = emu.expressions.evaluate(expected, {"trigger": given}).value
+        received = [a for a in trigger.get("artifacts") or [] if isinstance(a, Mapping)]
+        try:
+            artifacts, bound = resolve_expected_artifacts(expected, received, prior)
+        except ArtifactResolutionError as exc:
+            return str(exc)
+        # Jackson writes them from HashMaps (features/triggers/webhook-matching-with-artifacts)
+        trigger["artifacts"] = [jmap(a) for a in artifacts]
+        trigger["expectedArtifacts"] = [jmap(b) for b in bound]
+        trigger["resolvedExpectedArtifacts"] = [jmap(b) for b in bound]
     return None
 
 
@@ -946,9 +950,25 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
         for p in param_config:  # a pipeline stage's trigger gets the child's defaults
             if p.get("name") and p["name"] not in params and "default" in p:
                 params[str(p["name"])] = p.get("default")
+    # Gate hands a direct trigger's saved config to Orca, which binds that config's artifacts,
+    # then the template's while planning it (V2PipelineGenerator). Echo (v2, webhooks) and a
+    # pipeline stage start the planned pipeline.
+    echo = direct and (v2 or body.get("type") == "webhook")
+    sources = [pipeline]
+    if templated and direct and not echo:
+        sources = [cfg, template.get("pipeline") or {}]
+    given = {**trigger, "parameters": dict(body.get("parameters") or {})} if echo else None
     startup_error = None
-    if direct or cfg.get("expectedArtifacts"):
-        startup_error = resolve_trigger_artifacts(emu, cfg, trigger)
+    try:
+        if direct or pipeline.get("expectedArtifacts"):
+            startup_error = await off_loop(
+                [[s.get("expectedArtifacts") for s in sources], trigger.get("artifacts")],
+                resolve_trigger_artifacts, emu, cfg, sources, trigger, given=given,
+                timing=emu.config.timing)
+    except ExpressionsUnavailable as exc:
+        raise GateHttpError(JSONResponse({
+            "error": "Not Implemented", "status": 501,
+            "message": f"Mockyard Spinnaker emulator: {exc}"}, status_code=501)) from None
     build = now_ms()
     eid = ulid(build)
     if v2:
@@ -975,28 +995,36 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
         limit_concurrent=java_bool(pipeline.get("limitConcurrent")),
         keep_waiting_pipelines=java_bool(pipeline.get("keepWaitingPipelines")),
         pipeline=dict(pipeline), templated=templated, origin=origin,
+        source=pipeline.get("source") if templated and (echo or not direct) else None,
         user=None if trigger.get("user") == "[anonymous]" else "anonymous",
         notifications=[dict(n) for n in pipeline.get("notifications") or []
                        if isinstance(n, Mapping)])
     if identity is not None:
         execution.user = identity.user
-    if startup_error is not None:
-        # ExecutionLauncher.fail -> handleStartupFailure: stored TERMINAL, canceled by
-        # "system", never started (no Echo events); Gate answers Orca's 400.
-        execution.status = TERMINAL
-        execution.canceled = True
-        execution.canceled_by = "system"
-        execution.cancellation_reason = f"Failed on startup: {startup_error}"
+    if startup_error is not None:  # expressions find only the artifacts that were sent
+        execution.trigger = {k: v for k, v in trigger.items() if k in body or k not in (
+            "artifacts", "expectedArtifacts", "resolvedExpectedArtifacts")}
         if "expectedArtifacts" not in body:  # resolution never wrote it (recorded)
-            execution.trigger.pop("expectedArtifacts", None)
-        emu.store.add_execution(execution)
-        raise GateHttpError(gate_error(400, "400 "))
+            trigger.pop("expectedArtifacts", None)
     try:
         await emu.executor.prepare(execution)
     except ExpressionsUnavailable as exc:
         raise GateHttpError(JSONResponse({
             "error": "Not Implemented", "status": 501,
             "message": f"Mockyard Spinnaker emulator: {exc}"}, status_code=501)) from None
+    if startup_error is not None:
+        # ExecutionLauncher.fail -> handleStartupFailure: stored TERMINAL, canceled by
+        # "system", never started (no Echo events); Gate answers Orca's 400. Echo doesn't
+        # report it: a v2 trigger is still answered 202.
+        execution.trigger = {**trigger, **execution.trigger}
+        execution.status = TERMINAL
+        execution.canceled = True
+        execution.canceled_by = "system"
+        execution.cancellation_reason = f"Failed on startup: {startup_error}"
+        emu.store.add_execution(execution)
+        if v2:
+            return execution
+        raise GateHttpError(gate_error(400, "400 "))
     emu.store.add_execution(execution)
     emu.executor.start(execution)
     return execution

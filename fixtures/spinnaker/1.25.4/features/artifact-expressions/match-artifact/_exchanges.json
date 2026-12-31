@@ -1,0 +1,48 @@
+{
+  "generated": "index of recorded Gate exchanges in this folder",
+  "exchanges": [
+    {
+      "file": "01-save-pipeline.json",
+      "method": "POST",
+      "path": "/pipelines",
+      "status": 200,
+      "note": "save pipeline config"
+    },
+    {
+      "file": "02-trigger-a.json",
+      "method": "POST",
+      "path": "/pipelines/v2/artexpr/match",
+      "status": 202,
+      "note": "trigger execution a (v2, through Echo)"
+    },
+    {
+      "file": "03-trigger-b.json",
+      "method": "POST",
+      "path": "/pipelines/artexpr/match",
+      "status": 400,
+      "note": "trigger execution b (direct)"
+    },
+    {
+      "file": "04-b-executions.json",
+      "method": "GET",
+      "path": "/executions?pipelineConfigIds=6e032151-0acd-4790-b07e-80eec1bd59d2&limit=5",
+      "status": 200,
+      "note": "executions of the config after trigger b"
+    },
+    {
+      "file": "05-trigger-c.json",
+      "method": "POST",
+      "path": "/pipelines/v2/artexpr/match",
+      "status": 202,
+      "note": "trigger execution c (v2, through Echo)"
+    }
+  ],
+  "executions": {
+    "a": "01MB4R15NY3GRYMYH62CNWR2RP",
+    "c": "01MB4R1C64V0WRFBWEEQFJDQWX"
+  },
+  "statuses": {
+    "a": "SUCCEEDED",
+    "c": "TERMINAL"
+  }
+}

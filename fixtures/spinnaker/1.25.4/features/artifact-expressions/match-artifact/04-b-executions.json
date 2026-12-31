@@ -1,0 +1,423 @@
+{
+  "note": "executions of the config after trigger b",
+  "startedAt": "2026-12-31T00:29:43.912+00:00",
+  "elapsedMs": 88.5,
+  "request": {
+    "method": "GET",
+    "path": "/executions?pipelineConfigIds=6e032151-0acd-4790-b07e-80eec1bd59d2&limit=5",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:28084"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.29.0"
+      ]
+    ],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "52b19fdd-97c7-4b86-bc37-08feda698e18"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Thu, 31 Dec 2026 00:29:43 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": [
+      {
+        "type": "PIPELINE",
+        "id": "01MB4R175PXCH52JXMH3HQ2XHF",
+        "application": "artexpr",
+        "name": "match",
+        "buildTime": 1798676978870,
+        "canceled": true,
+        "canceledBy": "system",
+        "cancellationReason": "Failed on startup: Illegal repetition near index 11\ngolden/app:${ trigger.parameters['tag'] }\n           ^",
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01MB4R175P9DCR02GGA8P1BGQ6",
+            "refId": "1",
+            "type": "evaluateVariables",
+            "name": "Read artifacts",
+            "status": "NOT_STARTED",
+            "context": {
+              "variables": [
+                {
+                  "value": [
+                    {
+                      "type": "docker/image",
+                      "name": "golden/app",
+                      "reference": "golden/app:v6"
+                    },
+                    {
+                      "type": "docker/image",
+                      "name": "golden/app",
+                      "reference": "golden/app:v7"
+                    }
+                  ],
+                  "key": "artifacts"
+                },
+                {
+                  "value": "${trigger.resolvedExpectedArtifacts}",
+                  "key": "resolved"
+                },
+                {
+                  "value": "${trigger.expectedArtifacts.![id]}",
+                  "key": "expected_ids"
+                }
+              ]
+            },
+            "outputs": {},
+            "tasks": [],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "status": "TERMINAL",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "tag": "v7"
+          },
+          "artifacts": [
+            {
+              "reference": "golden/app:v6",
+              "name": "golden/app",
+              "type": "docker/image"
+            },
+            {
+              "reference": "golden/app:v7",
+              "name": "golden/app",
+              "type": "docker/image"
+            }
+          ],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": []
+        },
+        "pipelineConfigId": "6e032151-0acd-4790-b07e-80eec1bd59d2",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      },
+      {
+        "type": "PIPELINE",
+        "id": "01MB4R15NY3GRYMYH62CNWR2RP",
+        "application": "artexpr",
+        "name": "match",
+        "buildTime": 1798676977370,
+        "canceled": false,
+        "limitConcurrent": false,
+        "keepWaitingPipelines": false,
+        "stages": [
+          {
+            "id": "01MB4R15PT8Y4GXAAWAB7Q9SSS",
+            "refId": "1",
+            "type": "evaluateVariables",
+            "name": "Read artifacts",
+            "startTime": 1798676977462,
+            "endTime": 1798676977671,
+            "status": "SUCCEEDED",
+            "context": {
+              "variables": [
+                {
+                  "value": [
+                    {
+                      "customKind": false,
+                      "reference": "golden/app:v6",
+                      "metadata": {},
+                      "name": "golden/app",
+                      "type": "docker/image"
+                    },
+                    {
+                      "customKind": false,
+                      "reference": "golden/app:v7",
+                      "metadata": {},
+                      "name": "golden/app",
+                      "type": "docker/image"
+                    }
+                  ],
+                  "key": "artifacts"
+                },
+                {
+                  "value": [
+                    {
+                      "usePriorArtifact": false,
+                      "useDefaultArtifact": false,
+                      "id": "by-tag",
+                      "boundArtifact": {
+                        "customKind": false,
+                        "reference": "golden/app:v7",
+                        "metadata": {},
+                        "name": "golden/app",
+                        "type": "docker/image"
+                      },
+                      "matchArtifact": {
+                        "customKind": false,
+                        "reference": "golden/app:v7",
+                        "metadata": {},
+                        "type": "docker/image"
+                      }
+                    }
+                  ],
+                  "key": "resolved"
+                },
+                {
+                  "value": [
+                    "by-tag"
+                  ],
+                  "key": "expected_ids"
+                }
+              ]
+            },
+            "outputs": {
+              "expected_ids": [
+                "by-tag"
+              ],
+              "artifacts": [
+                {
+                  "customKind": false,
+                  "reference": "golden/app:v6",
+                  "metadata": {},
+                  "name": "golden/app",
+                  "type": "docker/image"
+                },
+                {
+                  "customKind": false,
+                  "reference": "golden/app:v7",
+                  "metadata": {},
+                  "name": "golden/app",
+                  "type": "docker/image"
+                }
+              ],
+              "resolved": [
+                {
+                  "usePriorArtifact": false,
+                  "useDefaultArtifact": false,
+                  "id": "by-tag",
+                  "boundArtifact": {
+                    "customKind": false,
+                    "reference": "golden/app:v7",
+                    "metadata": {},
+                    "name": "golden/app",
+                    "type": "docker/image"
+                  },
+                  "matchArtifact": {
+                    "customKind": false,
+                    "reference": "golden/app:v7",
+                    "metadata": {},
+                    "type": "docker/image"
+                  }
+                }
+              ]
+            },
+            "tasks": [
+              {
+                "id": "1",
+                "implementingClass": "com.netflix.spinnaker.orca.pipeline.tasks.EvaluateVariablesTask",
+                "name": "evaluateVariables",
+                "startTime": 1798676977514,
+                "endTime": 1798676977618,
+                "status": "SUCCEEDED",
+                "stageStart": true,
+                "stageEnd": true,
+                "loopStart": false,
+                "loopEnd": false
+              }
+            ],
+            "requisiteStageRefIds": []
+          }
+        ],
+        "startTime": 1798676977409,
+        "endTime": 1798676977724,
+        "status": "SUCCEEDED",
+        "authentication": {
+          "user": "anonymous",
+          "allowedAccounts": [
+            "target-b",
+            "target-a"
+          ]
+        },
+        "origin": "api",
+        "trigger": {
+          "type": "manual",
+          "user": "golden-capture",
+          "parameters": {
+            "tag": "v7"
+          },
+          "artifacts": [
+            {
+              "customKind": false,
+              "reference": "golden/app:v6",
+              "metadata": {},
+              "name": "golden/app",
+              "type": "docker/image"
+            },
+            {
+              "customKind": false,
+              "reference": "golden/app:v7",
+              "metadata": {},
+              "name": "golden/app",
+              "type": "docker/image"
+            }
+          ],
+          "notifications": [],
+          "rebake": false,
+          "dryRun": false,
+          "strategy": false,
+          "resolvedExpectedArtifacts": [
+            {
+              "usePriorArtifact": false,
+              "useDefaultArtifact": false,
+              "id": "by-tag",
+              "boundArtifact": {
+                "customKind": false,
+                "reference": "golden/app:v7",
+                "metadata": {},
+                "name": "golden/app",
+                "type": "docker/image"
+              },
+              "matchArtifact": {
+                "customKind": false,
+                "reference": "golden/app:v7",
+                "metadata": {},
+                "type": "docker/image"
+              }
+            }
+          ],
+          "expectedArtifacts": [
+            {
+              "usePriorArtifact": false,
+              "useDefaultArtifact": false,
+              "id": "by-tag",
+              "boundArtifact": {
+                "customKind": false,
+                "reference": "golden/app:v7",
+                "metadata": {},
+                "name": "golden/app",
+                "type": "docker/image"
+              },
+              "matchArtifact": {
+                "customKind": false,
+                "reference": "golden/app:v7",
+                "metadata": {},
+                "type": "docker/image"
+              }
+            }
+          ],
+          "executionId": "01MB4R15NY3GRYMYH62CNWR2RP",
+          "eventId": "96f2f27c-b2cc-4a2e-9299-067a25cfa331",
+          "enabled": false,
+          "preferred": false
+        },
+        "pipelineConfigId": "6e032151-0acd-4790-b07e-80eec1bd59d2",
+        "notifications": [],
+        "initialConfig": {},
+        "systemNotifications": []
+      }
+    ]
+  }
+}

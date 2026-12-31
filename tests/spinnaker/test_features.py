@@ -322,6 +322,62 @@ def test_unmatched_expected_artifact_fails_at_startup(h: Harness) -> None:
     assert echo_types(h, listed[0].id) == []
 
 
+EXPRS = FEATURES / "artifact-expressions"
+
+
+@pytest.mark.parametrize("case", ["default-artifact", "match-artifact", "pipeline-stage",
+                                  "template", "webhook", "webhook-template"])
+def test_artifact_expressions(h: Harness, case: str) -> None:
+    from .conformance import compare_execution, explain
+
+    folder = EXPRS / case
+    setup_case(h, folder)
+
+    def child_id(body: Any) -> Any:
+        """The parent names the child's config by the id it has here."""
+        for stage in body.get("stages") or []:
+            if stage["type"] == "pipeline":
+                [stage["pipeline"]] = [
+                    c["id"] for c in h.gate.get("/applications/artexpr/pipelineConfigs").json()
+                    if c["name"] == "tpl-child"]
+        return body
+
+    # the listing after a refused trigger names an execution the replay cannot map
+    r = replay(h, folder, lists=False, transform=child_id)
+    if case == "pipeline-stage":
+        parent = h.gate.get(f"/pipelines/{r.labels['a']}").json()
+        r.labels["child"] = parent["stages"][0]["context"]["executionId"]
+        h.finish(r.labels["child"])
+    problems = check_finals(r)
+    assert set(r.labels) == {p.name.split("-")[0] for p in folder.glob("*-final.json")}
+    # a pipeline stage's capture holds the events of parent and child in one file
+    groups = [("a", list(r.labels.values()))] if case == "pipeline-stage" else \
+        [(label, [eid]) for label, eid in r.labels.items()]
+    for label, eids in groups:
+        got = [t for eid in eids for t in echo_types(h, eid)]
+        # "manual": Echo's own event about a v2 trigger, not emulated
+        want = [t for t in recorded_echo_types(folder, label) if t != "manual"]
+        if sorted(got) != sorted(want):
+            problems.append(f"echo {label}: {got}, recorded {want}")
+    if case == "match-artifact":  # b: refused, the expression is no regex
+        rec = load(folder / "04-b-executions.json")["response"]["body"][0]
+        [refused] = [e for e in h.emu.store.executions.values() if e.id not in r.labels.values()]
+        c = compare_execution(rec, refused.to_json())
+        if c.diffs:
+            problems.append(f"b: {explain(c)}")
+    assert not problems, "\n".join(problems)
+
+
+def test_plan_of_a_template_with_expected_artifacts(h: Harness) -> None:
+    from .normalize import compare
+
+    h.save_template(load(EXPRS / "template-plan" / "template.json"))
+    ex = load(EXPRS / "template-plan" / "01-plan.json")
+    resp = h.gate.post(ex["request"]["path"], json=ex["request"]["body"])
+    c = compare(ex["response"]["body"], resp.json())
+    assert not c.diffs, c.diffs
+
+
 @pytest.mark.parametrize("case", ["bake-input-artifact-by-id",
                                   "bake-input-artifact-by-id-from-trigger"])
 def test_bake_input_artifact_by_id(h: Harness, case: str, tmp_path: Path) -> None:

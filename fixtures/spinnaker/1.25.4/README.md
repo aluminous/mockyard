@@ -29,6 +29,10 @@ session 1) and the execution summary has `stageCount` + `stagesSha256` instead o
 `stages/pipeline/*/NN-executions-list.json` keep per-execution summaries except
 `child-success-wait` (complete).
 
+Session 4 (`features/artifact-expressions/`) was recorded on native amd64 in plain containers
+(`pocs/golden/docker_stack.py`): the same service images (from ghcr.io/aluminous/cloud-backports)
+and configuration, RustFS instead of MinIO, and no cluster behind the two Kubernetes accounts.
+
 To regenerate the raw recordings, re-run the capture (`pocs/golden/run.sh`, see
 `pocs/golden/README.md`); new runs differ in ids and timestamps.
 
@@ -371,10 +375,200 @@ Produced by `pocs/golden/d_failures.py`. Webhook and deploy failure modes, failu
 - `run-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `run`
 - `run-webhook-requests.json`: Raw HTTP requests received by the sink from webhook stages during `run`
 
-## S3. `features/` (732 files)
+## S3. `features/` (832 files)
 
-Produced by `pocs/golden/t_concurrency.py, u_triggers.py, v_artifacts.py, w_run_job.py, x_timeouts.py, y_rollouts.py, z_auth.py (session 3; helpers in features.py)`. Session 3: limitConcurrent/keepWaitingPipelines queueing, declared and webhook triggers, pipeline expectedArtifacts, runJobManifest, stage timeouts and an execution window, deployManifest of a Rollout with the Argo Rollouts controller running, anonymous auth. Findings: docs/poc-findings/golden-capture-3.md. Not enumerated by the conformance tests.
+Produced by `pocs/golden/t_concurrency.py, u_triggers.py, v_artifacts.py, w_run_job.py, x_timeouts.py, y_rollouts.py, z_auth.py (session 3; helpers in features.py), za_artifact_expressions.py (session 4: artifact-expressions/)`. Session 3: limitConcurrent/keepWaitingPipelines queueing, declared and webhook triggers, pipeline expectedArtifacts, runJobManifest, stage timeouts and an execution window, deployManifest of a Rollout with the Argo Rollouts controller running, anonymous auth. Findings: docs/poc-findings/golden-capture-3.md. Not enumerated by the conformance tests.
 
+
+### `features/artifact-expressions/default-artifact/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-b.json`: Gate exchange `trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `04-trigger-c.json`: Gate exchange `trigger-c`: request (method, path, headers, body) and response (status, headers, body)
+- `05-trigger-d.json`: Gate exchange `trigger-d`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/artifact-expressions/default-artifact/a-snapshots/`
+
+
+### `features/artifact-expressions/default-artifact/`
+
+- `b-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `b`, arrival order
+- `b-final.json`: Raw GET /pipelines/{id} body at completion for `b`
+- `b-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `b`
+
+### `features/artifact-expressions/default-artifact/b-snapshots/`
+
+
+### `features/artifact-expressions/default-artifact/`
+
+- `c-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `c`, arrival order
+- `c-final.json`: Raw GET /pipelines/{id} body at completion for `c`
+- `c-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `c`
+
+### `features/artifact-expressions/default-artifact/c-snapshots/`
+
+
+### `features/artifact-expressions/default-artifact/`
+
+- `d-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `d`, arrival order
+- `d-final.json`: Raw GET /pipelines/{id} body at completion for `d`
+- `d-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `d`
+
+### `features/artifact-expressions/default-artifact/d-snapshots/`
+
+
+### `features/artifact-expressions/default-artifact/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/artifact-expressions/match-artifact/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-b.json`: Gate exchange `trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `04-b-executions.json`: Gate exchange `b-executions`: request (method, path, headers, body) and response (status, headers, body)
+- `05-trigger-c.json`: Gate exchange `trigger-c`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/artifact-expressions/match-artifact/a-snapshots/`
+
+
+### `features/artifact-expressions/match-artifact/`
+
+- `c-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `c`, arrival order
+- `c-final.json`: Raw GET /pipelines/{id} body at completion for `c`
+- `c-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `c`
+
+### `features/artifact-expressions/match-artifact/c-snapshots/`
+
+
+### `features/artifact-expressions/match-artifact/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/artifact-expressions/pipeline-stage/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-save-parent.json`: Gate exchange `save-parent`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/artifact-expressions/pipeline-stage/a-snapshots/`
+
+
+### `features/artifact-expressions/pipeline-stage/`
+
+- `child-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `child`, arrival order
+- `child-final.json`: Raw GET /pipelines/{id} body at completion for `child`
+- `child-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `child`
+
+### `features/artifact-expressions/pipeline-stage/child-snapshots/`
+
+
+### `features/artifact-expressions/pipeline-stage/`
+
+- `parent.json`: parent.json
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `template.json`: Input sent to Spinnaker: `template`
+
+### `features/artifact-expressions/template/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-save-pipeline2.json`: Gate exchange `save-pipeline2`: request (method, path, headers, body) and response (status, headers, body)
+- `03-trigger-a.json`: Gate exchange `trigger-a`: request (method, path, headers, body) and response (status, headers, body)
+- `04-trigger-b.json`: Gate exchange `trigger-b`: request (method, path, headers, body) and response (status, headers, body)
+- `05-trigger-c.json`: Gate exchange `trigger-c`: request (method, path, headers, body) and response (status, headers, body)
+- `06-trigger-d.json`: Gate exchange `trigger-d`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/artifact-expressions/template/a-snapshots/`
+
+
+### `features/artifact-expressions/template/`
+
+- `b-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `b`, arrival order
+- `b-final.json`: Raw GET /pipelines/{id} body at completion for `b`
+- `b-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `b`
+
+### `features/artifact-expressions/template/b-snapshots/`
+
+
+### `features/artifact-expressions/template/`
+
+- `c-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `c`, arrival order
+- `c-final.json`: Raw GET /pipelines/{id} body at completion for `c`
+- `c-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `c`
+
+### `features/artifact-expressions/template/c-snapshots/`
+
+
+### `features/artifact-expressions/template/`
+
+- `d-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `d`, arrival order
+- `d-final.json`: Raw GET /pipelines/{id} body at completion for `d`
+- `d-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `d`
+
+### `features/artifact-expressions/template/d-snapshots/`
+
+
+### `features/artifact-expressions/template/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `pipeline2.json`: Input sent to Spinnaker: `pipeline2`
+- `template.json`: Input sent to Spinnaker: `template`
+
+### `features/artifact-expressions/template-plan/`
+
+- `01-plan.json`: Gate exchange `plan`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `template.json`: Input sent to Spinnaker: `template`
+
+### `features/artifact-expressions/webhook/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-webhook.json`: Gate exchange `webhook`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/artifact-expressions/webhook/a-snapshots/`
+
+
+### `features/artifact-expressions/webhook/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+
+### `features/artifact-expressions/webhook-template/`
+
+- `01-save-pipeline.json`: Gate exchange `save-pipeline`: request (method, path, headers, body) and response (status, headers, body)
+- `02-webhook.json`: Gate exchange `webhook`: request (method, path, headers, body) and response (status, headers, body)
+- `_exchanges.json`: Index of the Gate exchanges in this folder
+- `a-echo-events.json`: Slimmed Echo REST deliveries (all four endpoint configurations) for `a`, arrival order
+- `a-final.json`: Raw GET /pipelines/{id} body at completion for `a`
+- `a-polling.json`: Derived, slimmed: status-changing polls (1 s interval) of GET /pipelines/{id} for `a`
+
+### `features/artifact-expressions/webhook-template/a-snapshots/`
+
+
+### `features/artifact-expressions/webhook-template/`
+
+- `pipeline.json`: Input sent to Spinnaker: `pipeline`
+- `template.json`: Input sent to Spinnaker: `template`
 
 ### `features/auth/anonymous/`
 
@@ -1298,6 +1492,20 @@ Produced by `pocs/golden/t_concurrency.py, u_triggers.py, v_artifacts.py, w_run_
 ### `features/versions/`
 
 - `pods-image-ids.json`: pods-image-ids.json
+- `artifact-expressions/default-artifact/a-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/default-artifact/b-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/default-artifact/c-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/default-artifact/d-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/match-artifact/a-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/match-artifact/c-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/pipeline-stage/a-snapshots/` (2 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/pipeline-stage/child-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/template/a-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/template/b-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/template/c-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/template/d-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/webhook-template/a-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
+- `artifact-expressions/webhook/a-snapshots/` (1 files): raw GET /pipelines/{id} bodies, one per distinct status state
 - `auth/anonymous/a-snapshots/` (2 files): raw GET /pipelines/{id} bodies, one per distinct status state
 - `limit-concurrent/absent-plain/a-snapshots/` (4 files): raw GET /pipelines/{id} bodies, one per distinct status state
 - `limit-concurrent/absent-plain/b-snapshots/` (3 files): raw GET /pipelines/{id} bodies, one per distinct status state

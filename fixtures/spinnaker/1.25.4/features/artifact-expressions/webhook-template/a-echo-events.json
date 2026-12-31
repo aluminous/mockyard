@@ -1,0 +1,714 @@
+{
+ "_note": "slimmed by pocs/golden/slim.py: bodyText -> bodyTextLength/bodyTextSha256; content.execution -> summary + executionSha256 (see slim.py docstring). Raw: pocs/golden/out/raw/<path>.gz; session-2 compact rule: only /echo/plain/ kept (counts per endpoint in deliveriesPerEndpoint), execution.stages -> stageCount + stagesSha256",
+ "note": "raw requests received by the sink from Echo's rest.endpoints, arrival order",
+ "executionId": "01MB4RC175R0T7KGBHD1F9Y6V7",
+ "requests": [
+  {
+   "seq": 705,
+   "receivedAt": 1798677333.2724028,
+   "receivedAtIso": "2026-12-31T00:35:33.272+00:00",
+   "client": "172.18.0.8",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "4197"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 4197,
+   "bodyTextSha256": "a4589a5aeab11930ed2528c9dd3fc005fb878f8298cb7fb965bc90a422db3de5",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:pipeline:starting",
+     "created": "1798677333269",
+     "application": "artexpr",
+     "requestHeaders": {}
+    },
+    "content": {
+     "executionId": "01MB4RC175R0T7KGBHD1F9Y6V7",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01MB4RC175R0T7KGBHD1F9Y6V7",
+      "application": "artexpr",
+      "name": "tpl-hook",
+      "status": "RUNNING",
+      "startTime": 1798677333256,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "tag": "v7"
+       }
+      },
+      "stageCount": 1,
+      "stagesSha256": "b5f8cea62edbe021d1c9b0540062d5a330189d4084e6e6cdcf16545a5acc7c95"
+     },
+     "executionSha256": "12d6b8b6751d74cff7ea16e0e891e2eeff634d71cd98930485fac4e92c960f4f"
+    },
+    "eventId": "a6214063-32f3-47b1-a409-b466c92513a3"
+   }
+  },
+  {
+   "seq": 709,
+   "receivedAt": 1798677333.3195596,
+   "receivedAtIso": "2026-12-31T00:35:33.319+00:00",
+   "client": "172.18.0.8",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "5412"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 5412,
+   "bodyTextSha256": "28e9dda2a4b271a9e32770acd61df69211d01dea294de1104e842212789b42fc",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:starting",
+     "created": "1798677333316",
+     "application": "artexpr",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "variables": [
+       {
+        "value": [
+         {
+          "customKind": false,
+          "reference": "golden/app:v7",
+          "metadata": {},
+          "name": "golden/app-v7",
+          "location": "01MB4RC175R0T7KGBHD1F9Y6V7",
+          "type": "docker/image",
+          "version": "prod"
+         }
+        ],
+        "key": "artifacts"
+       },
+       {
+        "value": [
+         {
+          "usePriorArtifact": false,
+          "useDefaultArtifact": true,
+          "defaultArtifact": {
+           "customKind": false,
+           "reference": "golden/app:v7",
+           "metadata": {},
+           "name": "golden/app-v7",
+           "location": "01MB4RC175R0T7KGBHD1F9Y6V7",
+           "type": "docker/image",
+           "version": "prod"
+          },
+          "id": "from-template",
+          "boundArtifact": {
+           "customKind": false,
+           "reference": "golden/app:v7",
+           "metadata": {},
+           "name": "golden/app-v7",
+           "location": "01MB4RC175R0T7KGBHD1F9Y6V7",
+           "type": "docker/image",
+           "version": "prod"
+          },
+          "matchArtifact": {
+           "customKind": false,
+           "metadata": {},
+           "name": "golden/app",
+           "type": "docker/image"
+          }
+         }
+        ],
+        "key": "resolved"
+       },
+       {
+        "value": [
+         "from-template"
+        ],
+        "key": "expected_ids"
+       }
+      ],
+      "notifications": []
+     },
+     "startTime": 1798677333310,
+     "executionId": "01MB4RC175R0T7KGBHD1F9Y6V7",
+     "stageId": "01MB4RC175Q6V7DNR05AEZFSWV",
+     "isSynthetic": false,
+     "name": "Read artifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01MB4RC175R0T7KGBHD1F9Y6V7",
+      "application": "artexpr",
+      "name": "tpl-hook",
+      "status": "RUNNING",
+      "startTime": 1798677333256,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "tag": "v7"
+       }
+      },
+      "stageCount": 1,
+      "stagesSha256": "777acff74eb061faf0bb240efddc6627a16b746ccfbc45386c8355deb5556e12"
+     },
+     "executionSha256": "80f0888dfe091a842285082fd347bc2f2780cfbecb7823b581e242713f53c342"
+    },
+    "eventId": "3833c681-0a7a-4788-a158-6f5ff3c9d819"
+   }
+  },
+  {
+   "seq": 713,
+   "receivedAt": 1798677333.3696017,
+   "receivedAtIso": "2026-12-31T00:35:33.369+00:00",
+   "client": "172.18.0.8",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "5482"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 5482,
+   "bodyTextSha256": "7ed0bc2dd8bd46110d60688e154550cde8446bc8d08e574b93211fc6d9c56aa4",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:starting",
+     "created": "1798677333366",
+     "application": "artexpr",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "variables": [
+       {
+        "value": [
+         {
+          "customKind": false,
+          "reference": "golden/app:v7",
+          "metadata": {},
+          "name": "golden/app-v7",
+          "location": "01MB4RC175R0T7KGBHD1F9Y6V7",
+          "type": "docker/image",
+          "version": "prod"
+         }
+        ],
+        "key": "artifacts"
+       },
+       {
+        "value": [
+         {
+          "usePriorArtifact": false,
+          "useDefaultArtifact": true,
+          "defaultArtifact": {
+           "customKind": false,
+           "reference": "golden/app:v7",
+           "metadata": {},
+           "name": "golden/app-v7",
+           "location": "01MB4RC175R0T7KGBHD1F9Y6V7",
+           "type": "docker/image",
+           "version": "prod"
+          },
+          "id": "from-template",
+          "boundArtifact": {
+           "customKind": false,
+           "reference": "golden/app:v7",
+           "metadata": {},
+           "name": "golden/app-v7",
+           "location": "01MB4RC175R0T7KGBHD1F9Y6V7",
+           "type": "docker/image",
+           "version": "prod"
+          },
+          "matchArtifact": {
+           "customKind": false,
+           "metadata": {},
+           "name": "golden/app",
+           "type": "docker/image"
+          }
+         }
+        ],
+        "key": "resolved"
+       },
+       {
+        "value": [
+         "from-template"
+        ],
+        "key": "expected_ids"
+       }
+      ],
+      "notifications": []
+     },
+     "startTime": 1798677333310,
+     "executionId": "01MB4RC175R0T7KGBHD1F9Y6V7",
+     "stageId": "01MB4RC175Q6V7DNR05AEZFSWV",
+     "isSynthetic": false,
+     "name": "Read artifacts",
+     "taskName": "evaluateVariables.evaluateVariables",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01MB4RC175R0T7KGBHD1F9Y6V7",
+      "application": "artexpr",
+      "name": "tpl-hook",
+      "status": "RUNNING",
+      "startTime": 1798677333256,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "tag": "v7"
+       }
+      },
+      "stageCount": 1,
+      "stagesSha256": "777acff74eb061faf0bb240efddc6627a16b746ccfbc45386c8355deb5556e12"
+     },
+     "executionSha256": "ad6ec788c90fe3408246c7c04adf06bba28511254cc95fecfc3358f26ef37e8e"
+    },
+    "eventId": "a992a405-6416-46a3-bb98-98efedd4fa0b"
+   }
+  },
+  {
+   "seq": 717,
+   "receivedAt": 1798677333.474012,
+   "receivedAtIso": "2026-12-31T00:35:33.474+00:00",
+   "client": "172.18.0.8",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "6263"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 6263,
+   "bodyTextSha256": "f08874de54322b12bcbb15075a19af13f2b7ea90a4a146e97fb51886a3c0eb11",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:task:complete",
+     "created": "1798677333470",
+     "application": "artexpr",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "variables": [
+       {
+        "value": [
+         {
+          "customKind": false,
+          "reference": "golden/app:v7",
+          "metadata": {},
+          "name": "golden/app-v7",
+          "location": "01MB4RC175R0T7KGBHD1F9Y6V7",
+          "type": "docker/image",
+          "version": "prod"
+         }
+        ],
+        "key": "artifacts"
+       },
+       {
+        "value": [
+         {
+          "usePriorArtifact": false,
+          "useDefaultArtifact": true,
+          "defaultArtifact": {
+           "customKind": false,
+           "reference": "golden/app:v7",
+           "metadata": {},
+           "name": "golden/app-v7",
+           "location": "01MB4RC175R0T7KGBHD1F9Y6V7",
+           "type": "docker/image",
+           "version": "prod"
+          },
+          "id": "from-template",
+          "boundArtifact": {
+           "customKind": false,
+           "reference": "golden/app:v7",
+           "metadata": {},
+           "name": "golden/app-v7",
+           "location": "01MB4RC175R0T7KGBHD1F9Y6V7",
+           "type": "docker/image",
+           "version": "prod"
+          },
+          "matchArtifact": {
+           "customKind": false,
+           "metadata": {},
+           "name": "golden/app",
+           "type": "docker/image"
+          }
+         }
+        ],
+        "key": "resolved"
+       },
+       {
+        "value": [
+         "from-template"
+        ],
+        "key": "expected_ids"
+       }
+      ],
+      "notifications": []
+     },
+     "startTime": 1798677333310,
+     "executionId": "01MB4RC175R0T7KGBHD1F9Y6V7",
+     "stageId": "01MB4RC175Q6V7DNR05AEZFSWV",
+     "isSynthetic": false,
+     "name": "Read artifacts",
+     "taskName": "evaluateVariables.evaluateVariables",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01MB4RC175R0T7KGBHD1F9Y6V7",
+      "application": "artexpr",
+      "name": "tpl-hook",
+      "status": "RUNNING",
+      "startTime": 1798677333256,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "tag": "v7"
+       }
+      },
+      "stageCount": 1,
+      "stagesSha256": "777acff74eb061faf0bb240efddc6627a16b746ccfbc45386c8355deb5556e12"
+     },
+     "executionSha256": "a8196aff7df441612d568f7401a42eb09ddbb1b98991e468a2e62692d7efa4a9"
+    },
+    "eventId": "eec94ec3-7e8b-4add-80e1-3f5d070089f5"
+   }
+  },
+  {
+   "seq": 721,
+   "receivedAt": 1798677333.526592,
+   "receivedAtIso": "2026-12-31T00:35:33.526+00:00",
+   "client": "172.18.0.8",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "6265"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 6265,
+   "bodyTextSha256": "9063ed6bfaf3f3e10d3f029020a576fda4ea4178b89932c96aab2b4807aed52c",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:stage:complete",
+     "created": "1798677333523",
+     "application": "artexpr",
+     "requestHeaders": {}
+    },
+    "content": {
+     "standalone": false,
+     "canceled": false,
+     "context": {
+      "variables": [
+       {
+        "value": [
+         {
+          "customKind": false,
+          "reference": "golden/app:v7",
+          "metadata": {},
+          "name": "golden/app-v7",
+          "location": "01MB4RC175R0T7KGBHD1F9Y6V7",
+          "type": "docker/image",
+          "version": "prod"
+         }
+        ],
+        "key": "artifacts"
+       },
+       {
+        "value": [
+         {
+          "usePriorArtifact": false,
+          "useDefaultArtifact": true,
+          "defaultArtifact": {
+           "customKind": false,
+           "reference": "golden/app:v7",
+           "metadata": {},
+           "name": "golden/app-v7",
+           "location": "01MB4RC175R0T7KGBHD1F9Y6V7",
+           "type": "docker/image",
+           "version": "prod"
+          },
+          "id": "from-template",
+          "boundArtifact": {
+           "customKind": false,
+           "reference": "golden/app:v7",
+           "metadata": {},
+           "name": "golden/app-v7",
+           "location": "01MB4RC175R0T7KGBHD1F9Y6V7",
+           "type": "docker/image",
+           "version": "prod"
+          },
+          "matchArtifact": {
+           "customKind": false,
+           "metadata": {},
+           "name": "golden/app",
+           "type": "docker/image"
+          }
+         }
+        ],
+        "key": "resolved"
+       },
+       {
+        "value": [
+         "from-template"
+        ],
+        "key": "expected_ids"
+       }
+      ],
+      "notifications": []
+     },
+     "startTime": 1798677333310,
+     "endTime": 1798677333518,
+     "executionId": "01MB4RC175R0T7KGBHD1F9Y6V7",
+     "stageId": "01MB4RC175Q6V7DNR05AEZFSWV",
+     "isSynthetic": false,
+     "name": "Read artifacts",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01MB4RC175R0T7KGBHD1F9Y6V7",
+      "application": "artexpr",
+      "name": "tpl-hook",
+      "status": "RUNNING",
+      "startTime": 1798677333256,
+      "endTime": null,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "tag": "v7"
+       }
+      },
+      "stageCount": 1,
+      "stagesSha256": "99d4723bf14a2f4d4b7a9fafd1b52052c3eb3356bae7cbc12fd03743d9dc531d"
+     },
+     "executionSha256": "215cbd5a396d668f2de018d194668b28b486346b46af48191672a08c10b63bab"
+    },
+    "eventId": "f4a3336f-072d-485e-80a0-3ff2b7b5b26b"
+   }
+  },
+  {
+   "seq": 725,
+   "receivedAt": 1798677333.5948136,
+   "receivedAtIso": "2026-12-31T00:35:33.594+00:00",
+   "client": "172.18.0.8",
+   "httpVersion": "HTTP/1.1",
+   "method": "POST",
+   "path": "/echo/plain/",
+   "query": "",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=UTF-8"
+    ],
+    [
+     "Content-Length",
+     "5276"
+    ],
+    [
+     "Host",
+     "golden-sink.golden.svc.cluster.local:8080"
+    ],
+    [
+     "Connection",
+     "Keep-Alive"
+    ],
+    [
+     "Accept-Encoding",
+     "gzip"
+    ],
+    [
+     "User-Agent",
+     "okhttp/3.14.9"
+    ]
+   ],
+   "bodyIsJson": true,
+   "responseMode": "ok",
+   "responseStatus": 200,
+   "bodyTextLength": 5276,
+   "bodyTextSha256": "15d895885200f98d2be929ac0603b9d7b3138a746cce153935f483b1e3f937fc",
+   "bodyJson": {
+    "details": {
+     "source": "orca",
+     "type": "orca:pipeline:complete",
+     "created": "1798677333588",
+     "application": "artexpr",
+     "requestHeaders": {}
+    },
+    "content": {
+     "executionId": "01MB4RC175R0T7KGBHD1F9Y6V7",
+     "execution": {
+      "type": "PIPELINE",
+      "id": "01MB4RC175R0T7KGBHD1F9Y6V7",
+      "application": "artexpr",
+      "name": "tpl-hook",
+      "status": "SUCCEEDED",
+      "startTime": 1798677333256,
+      "endTime": 1798677333569,
+      "trigger": {
+       "type": "webhook",
+       "user": "[anonymous]",
+       "parameters": {
+        "tag": "v7"
+       }
+      },
+      "stageCount": 1,
+      "stagesSha256": "99d4723bf14a2f4d4b7a9fafd1b52052c3eb3356bae7cbc12fd03743d9dc531d"
+     },
+     "executionSha256": "78b87ef55ba7c722a23cd30f0334545b9b601628b060b3cee7c213d67030d30c"
+    },
+    "eventId": "c2025682-6afa-462a-8ec6-c33c9cbd9d8e"
+   }
+  }
+ ],
+ "deliveriesPerEndpoint": {
+  "/echo/plain/": 6,
+  "/echo/wrap/": 6,
+  "/echo/flatten/": 6,
+  "/echo/toggle/": 6
+ }
+}

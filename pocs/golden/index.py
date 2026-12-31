@@ -27,7 +27,8 @@ SCENARIOS = {
                "findArtifactsFromResource, patchManifest, deleteManifest, bakeManifest (Kustomize), pipeline, "
                "a composite v2 template, stage helper expressions, versions with Rosco"),
     "features": ("S3", "t_concurrency.py, u_triggers.py, v_artifacts.py, w_run_job.py, x_timeouts.py, y_rollouts.py, "
-                 "z_auth.py (session 3; helpers in features.py)", "Session 3: limitConcurrent/keepWaitingPipelines queueing, "
+                 "z_auth.py (session 3; helpers in features.py), za_artifact_expressions.py (session 4: "
+                 "artifact-expressions/)", "Session 3: limitConcurrent/keepWaitingPipelines queueing, "
                  "declared and webhook triggers, pipeline expectedArtifacts, runJobManifest, stage timeouts and an execution "
                  "window, deployManifest of a Rollout with the Argo Rollouts controller running, anonymous auth. Findings: "
                  "docs/poc-findings/golden-capture-3.md. Not enumerated by the conformance tests"),
@@ -104,6 +105,10 @@ def main() -> None:
         "session 1) and the execution summary has `stageCount` + `stagesSha256` instead of the stage list;",
         "`stages/pipeline/*/NN-executions-list.json` keep per-execution summaries except",
         "`child-success-wait` (complete).",
+        "",
+        "Session 4 (`features/artifact-expressions/`) was recorded on native amd64 in plain containers",
+        "(`pocs/golden/docker_stack.py`): the same service images (from ghcr.io/aluminous/cloud-backports)",
+        "and configuration, RustFS instead of MinIO, and no cluster behind the two Kubernetes accounts.",
         "",
         "To regenerate the raw recordings, re-run the capture (`pocs/golden/run.sh`, see",
         "`pocs/golden/README.md`); new runs differ in ids and timestamps.",

@@ -1,0 +1,174 @@
+{
+  "note": "save pipeline config",
+  "startedAt": "2026-12-31T00:26:57.083+00:00",
+  "elapsedMs": 1032.5,
+  "request": {
+    "method": "POST",
+    "path": "/pipelines",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:28084"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.29.0"
+      ],
+      [
+        "content-length",
+        "881"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "application": "artexpr",
+      "name": "plain",
+      "keepWaitingPipelines": false,
+      "limitConcurrent": false,
+      "parameterConfig": [
+        {
+          "name": "tag",
+          "default": "from-default",
+          "required": false
+        }
+      ],
+      "triggers": [],
+      "notifications": [],
+      "stages": [
+        {
+          "refId": "1",
+          "requisiteStageRefIds": [],
+          "type": "evaluateVariables",
+          "name": "Read artifacts",
+          "variables": [
+            {
+              "key": "artifacts",
+              "value": "${trigger.artifacts}"
+            },
+            {
+              "key": "resolved",
+              "value": "${trigger.resolvedExpectedArtifacts}"
+            },
+            {
+              "key": "expected_ids",
+              "value": "${trigger.expectedArtifacts.![id]}"
+            }
+          ]
+        }
+      ],
+      "expectedArtifacts": [
+        {
+          "id": "from-config",
+          "displayName": "from-config",
+          "useDefaultArtifact": true,
+          "usePriorArtifact": false,
+          "matchArtifact": {
+            "type": "docker/image",
+            "name": "golden/app"
+          },
+          "defaultArtifact": {
+            "type": "docker/image",
+            "name": "golden/app-${parameters.tag}",
+            "reference": "golden/app:${ trigger.parameters['tag'] }",
+            "version": "${trigger.nope.x}",
+            "location": "${execution.id}"
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "3bed1cb2-2a02-4cde-b7c4-817ff58eecaf"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "content-length",
+        "0"
+      ],
+      [
+        "date",
+        "Thu, 31 Dec 2026 00:26:58 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": null
+  }
+}
