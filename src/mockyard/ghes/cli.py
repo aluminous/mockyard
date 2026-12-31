@@ -3,26 +3,25 @@
     python -m mockyard.ghes serve --config config --data .mockyard/ghes-data --port 8088 \
         --state .mockyard/ghes-state
 
-Serves the emulator at ``/`` and the runtime admin API (journal, entities) at ``/__admin``.
+Serves the emulator at ``/`` and control's admin API (journal, entities) at ``/__admin``, with
+the start-up code of ``mockyard serve all`` (:func:`mockyard.serve.cli.serve_standalone`).
+:func:`build_local_app` and :class:`BackgroundGhes` serve an emulator inside a test's process.
 """
 
 from __future__ import annotations
 
 import argparse
 import contextlib
-import logging
 import sys
 import threading
 import time
 from collections.abc import AsyncIterator, Sequence
-from pathlib import Path
 from typing import Any
 
 import uvicorn
 from starlette.types import Receive, Scope, Send
 
 from mockyard.ghes.app import GhesEmulator
-from mockyard.ghes.gitexec import GitNotFound
 from mockyard.runtime.admin import create_admin_app
 from mockyard.runtime.app import ADMIN_PREFIX, ControlRuntime, free_port
 
@@ -74,29 +73,14 @@ def build_local_app(runtime: ControlRuntime, emulator: GhesEmulator) -> Any:
 
 
 def cmd_serve(args: argparse.Namespace) -> int:
-    logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING)
-    state = Path(args.state) if args.state else None
-    runtime = ControlRuntime.create(
-        journal_path=args.journal,
-        state_dir=state,
-    )
-    try:
-        emulator = GhesEmulator(
-            data_dir=args.data, sink=runtime.sink("ghes"), config_dir=args.config
-        )
-    except GitNotFound as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 2
-    print(
-        f"GHES emulator on http://{args.host}:{args.port}  (REST /api/v3, git "
-        f"/<owner>/<repo>.git, admin /__ghes, journal /__admin)",
-        file=sys.stderr,
-    )
-    uvicorn.Server(
-        uvicorn_config(build_local_app(runtime, emulator), args.host, args.port,
-                       verbose=args.verbose)
-    ).run()
-    return 0
+    from mockyard.serve.cli import serve_standalone
+
+    def ready(endpoints: dict[str, Any], components: dict[str, Any]) -> None:
+        print(f"GHES emulator on {endpoints['control']} and {endpoints['https']['ghes']} (CA "
+              f"{endpoints['ca']}): REST /api/v3, git /<owner>/<repo>.git, admin /__ghes, "
+              "journal /__admin", file=sys.stderr)
+
+    return serve_standalone("ghes", args, ready=ready)
 
 
 def uvicorn_config(app: Any, host: str, port: int, *, verbose: bool = False) -> uvicorn.Config:
@@ -144,8 +128,10 @@ class BackgroundGhes:
 def _add_commands(sub: Any) -> None:
     p = sub.add_parser("serve", help="serve the GHES emulator locally")
     p.add_argument("--config", default="config", help="config dir with ghes.yaml and ghes/")
-    p.add_argument("--data", default=".mockyard/ghes-data", help="bare repositories (wiped!)")
-    p.add_argument("--port", type=int, default=8088)
+    p.add_argument("--data", default=".mockyard/ghes-data", 
+                   help="bare repositories (ghes/, wiped on start) and the HTTPS CA (ca/, kept)")
+    p.add_argument("--port", type=int, default=8088,
+                   help="HTTPS is on this + 100, the proxy port on + 99 (0: free ports)")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--state", help="project the journal into this state directory")
     p.add_argument("--journal", help="append-only journal file (default: in memory)")

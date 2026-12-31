@@ -513,11 +513,13 @@ def build_control(
 def single_port_app(control: ASGIApp, components: dict[str, tuple[Component, ASGIApp]]
                     ) -> ASGIApp:
     """Everything on one port: control at ``/__admin``, components by their
-    ``/__component/<name>/`` prefix, then Host header, then path prefixes, then the default."""
+    ``/__component/<name>/`` prefix, then Host header, then path prefixes, then the default
+    (GHES; the only component, when there is one)."""
     from starlette.types import Receive, Scope, Send
 
     specs = {n: COMPONENTS[n] for n in components if n in COMPONENTS}
-    default = next((components[n][1] for n, s in specs.items() if s.default_route), None)
+    default = next((app for n, (_, app) in components.items()
+                    if len(components) == 1 or (n in specs and specs[n].default_route)), None)
 
     def host_of(scope: Scope) -> str:
         for k, v in scope.get("headers", []):

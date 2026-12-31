@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import re
+import ssl
 import subprocess
 import sys
 import time
@@ -12,7 +14,6 @@ import httpx
 import yaml
 
 from mockyard.ghes.cli import register
-from mockyard.runtime.app import free_port
 
 from .conftest import ALICE_TOKEN, CONFIG, git
 
@@ -25,25 +26,26 @@ def test_register_adds_ghes_serve() -> None:
 
 
 def test_serve_end_to_end(tmp_path: Path) -> None:
-    port = free_port()
     state = tmp_path / "state"
     proc = subprocess.Popen(
         [sys.executable, "-m", "mockyard.ghes", "serve", "--config", str(CONFIG),
-         "--data", str(tmp_path / "data"), "--port", str(port), "--state", str(state)],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+         "--data", str(tmp_path / "data"), "--port", "0", "--state", str(state)],
+        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
     )
-    base = f"http://127.0.0.1:{port}"
     try:
-        deadline = time.monotonic() + 20
-        while True:
-            try:
-                if httpx.get(f"{base}/__ghes/healthz", timeout=1).json()["ok"]:
-                    break
-            except httpx.HTTPError:
-                pass
-            if proc.poll() is not None or time.monotonic() > deadline:
-                raise AssertionError(proc.stderr.read().decode() if proc.stderr else "no start")
-            time.sleep(0.05)
+        assert proc.stderr is not None
+        log = ""
+        # Printed once it listens: both URLs and the CA the HTTPS one is signed with.
+        while not (line := re.search(r"emulator on (http:\S+) and (https:\S+) \(CA (\S+)\)", log)):
+            got = proc.stderr.readline()
+            assert got, f"no start:\n{log}"
+            log += got
+        base, secure, ca = line.groups()
+        port = base.rsplit(":", 1)[1]
+        assert Path(ca).is_relative_to(tmp_path / "data")
+        assert httpx.get(f"{secure}/api/v3/meta",
+                         verify=ssl.create_default_context(cafile=ca)).status_code == 200
+        assert httpx.get(f"{base}/__ghes/healthz", timeout=1).json()["ok"]
         meta = httpx.get(f"{base}/api/v3/meta").json()
         assert meta["installed_version"] == "3.16.0"
         work = tmp_path / "w"

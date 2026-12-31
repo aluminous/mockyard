@@ -48,7 +48,7 @@ named in `--components`.
 `/__component/<name>/` to that component, then a `Host` header a component claims (GHES:
 `ghes` and the enterprise hostname; mocks: their `hostnames`; Spinnaker: `spinnaker`, `gate`),
 then path prefixes (`/api/v3`, `/__ghes`, `/raw/` -> GHES; `/__mocks`, `/_/` -> mocks;
-`/__spinnaker` -> Spinnaker), then GHES (git paths).
+`/__spinnaker` -> Spinnaker), then GHES (git paths), or the only component when there is one.
 
 **HTTPS.** Every component also listens with TLS on its HTTP port plus 100 (7401 ghes, 7402
 mocks, 7403 spinnaker; with `--port-base 0` or `--port 0`, a free port), serving the same app;
