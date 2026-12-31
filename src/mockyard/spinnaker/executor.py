@@ -75,7 +75,6 @@ from mockyard.spinnaker.timing import Timing
 
 log = logging.getLogger(__name__)
 
-FAILED_TASK = frozenset({TERMINAL, CANCELED, FAILED_CONTINUE})
 NO_EVAL_KEYS = frozenset({"expressionEvaluationSummary", "exception"})
 PURGED_REASON = ("This execution was queued but then canceled because a newer queued execution "
                  "superceded it. This pipeline is configured to automatically cancel waiting "
@@ -332,9 +331,6 @@ class Executor:
                                        and other.pushed < mine):
                 ahead.append(o.id)
         return ahead
-
-    def _should_queue(self, ex: Execution) -> bool:
-        return bool(self._ahead(ex))
 
     async def _admit(self, run: _ExecutionRun) -> bool:
         """Orca ``StartExecutionHandler``: start (True), queue behind a running execution of
@@ -1075,4 +1071,3 @@ class Executor:
             with contextlib.suppress(Exception, asyncio.CancelledError):
                 await asyncio.wait(mains, timeout=timeout)
         self.runs.clear()
-

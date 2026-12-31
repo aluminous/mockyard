@@ -6,7 +6,7 @@ import re
 from typing import Any
 
 from mockyard.ghes.config import NAME_RE
-from mockyard.ghes.plumbing import RefInfo, parse_iso
+from mockyard.ghes.plumbing import parse_iso
 from mockyard.ghes.repos import RepoMeta, legacy_node_id
 from mockyard.ghes.rest.core import (
     ApiError,
@@ -380,7 +380,3 @@ async def compare(ctx: Ctx) -> ApiResponse:
         },
         link=link,
     )
-
-
-def ref_short(ref: RefInfo) -> str:
-    return ref.name.split("/", 2)[-1]

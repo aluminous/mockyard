@@ -33,6 +33,7 @@ from mockyard.cluster.topology import ExposeSpec, JenkinsSpec
 from mockyard.core import timing
 from mockyard.core.ca import CA
 from mockyard.core.errors import MockyardError
+from mockyard.core.naming import CA_NAME
 from mockyard.jenkins.manifests import JenkinsPlan
 from mockyard.jenkins.manifests import manifests as jenkins_manifests
 
@@ -218,7 +219,7 @@ class HubMixin(EnvironmentBase):
             return Check("tls ca", "warn", "no environment CA yet: run `mockyard wire`")
         origin = (f"provided ({self.topology.tls.ca.cert})" if self.topology.tls.ca
                   else f"generated ({env_ca.ca_file(self.layout.share)})")
-        detail = (f"{origin}, SHA-256 {ca.fingerprint}; ConfigMap {env_ca.NAME} (ca.pem, "
+        detail = (f"{origin}, SHA-256 {ca.fingerprint}; ConfigMap {CA_NAME} (ca.pem, "
                   "ca-bundle.pem) in every namespace")
         corp, found = env_ca.corp_cas(self.workspace)
         if found:

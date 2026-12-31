@@ -32,6 +32,7 @@ from mockyard.cluster import devbridge_env as de
 from mockyard.cluster import devenv
 from mockyard.cluster import devtakeover as dt
 from mockyard.core.errors import CommandError, MockyardError
+from mockyard.core.naming import CA_NAME
 
 READY_TIMEOUT = 120.0
 
@@ -472,7 +473,7 @@ class Session:
             parts = [f"{', '.join(ours)} -> this machine's trust plus the environment CA "
                      f"({ca_vars['SSL_CERT_FILE']})"] if ours else []
             if pods:
-                parts.append(f"the pod's {', '.join(pods)} kept (a ConfigMap {devenv.CA_CONFIGMAP} "
+                parts.append(f"the pod's {', '.join(pods)} kept (a ConfigMap {CA_NAME} "
                              "copy holds this machine's trust plus the environment CA)")
             lines.append("trust: " + "; ".join(parts))
         for k, v in m.laptop_kept.items():

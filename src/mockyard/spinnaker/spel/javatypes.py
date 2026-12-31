@@ -266,14 +266,6 @@ def is_number(v: Any) -> bool:
     return isinstance(v, int | float) and not isinstance(v, bool)
 
 
-def is_map(v: Any) -> bool:
-    return isinstance(v, Mapping)
-
-
-def is_list(v: Any) -> bool:
-    return isinstance(v, list | tuple)
-
-
 def from_json(v: Any) -> Any:
     """Type a JSON-decoded value as Jackson would (ints beyond 32 bits become Long)."""
     if isinstance(v, bool) or v is None:

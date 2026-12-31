@@ -35,7 +35,7 @@ from mockyard.cluster.kubectl import Kubectl, namespace_manifest
 from mockyard.cluster.profiles import Profile
 from mockyard.core import timing
 from mockyard.core.errors import MockyardError
-from mockyard.core.naming import MANAGED_BY, MANAGED_BY_LABEL, SYSTEM_NAMESPACE
+from mockyard.core.naming import CA_NAME, MANAGED_BY, MANAGED_BY_LABEL, SYSTEM_NAMESPACE
 from mockyard.core.readiness import wait_until
 
 if TYPE_CHECKING:
@@ -268,7 +268,7 @@ def manifests(plan_: EmulatorPlan, ca: CA | None = None) -> list[dict[str, Any]]
         if plan_.mocks_mounted
         else {"name": "mocks", "emptyDir": {}}
     )
-    ca_volume = [{"name": "ca", "secret": {"secretName": env_ca.NAME, "defaultMode": 0o400}}]
+    ca_volume = [{"name": "ca", "secret": {"secretName": CA_NAME, "defaultMode": 0o400}}]
     deployment = {
         "apiVersion": "apps/v1",
         "kind": "Deployment",

@@ -27,7 +27,6 @@ from mockyard.cluster.topology import Topology
 from mockyard.core.errors import MockyardError
 from mockyard.core.runner import CommandRunner
 
-GIB = 1024**3
 MIB_PER_CLUSTER = 717  # 0.7 GiB
 COMPONENT_MIB = {"istio": 300, "argo-rollouts": 100, "emulators": 700, "jenkins": 2048,
                  "jenkins-agent": 512}

@@ -429,9 +429,6 @@ class RolloutProbe:
         self.kubectl.run("patch", "rollouts.argoproj.io", self.name, "-n", self.namespace,
                          "--type", kind, *sub, "-p", json.dumps(patch, separators=(",", ":")))
 
-    def _patch_status(self, patch: dict[str, Any]) -> None:
-        self._patch({"status": patch}, subresource="status")
-
     def _status_or_main(self, status_patch: dict[str, Any],
                         fallback: dict[str, Any] | None) -> bool:
         """The plugin's pattern: the status subresource first; on NotFound (no status
