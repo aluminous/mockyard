@@ -46,8 +46,9 @@ describe the emulator itself (501 answers, reset, seeding) and can never be reco
 
 **The Spinnaker suite is not black-box.** GHES tests are almost entirely HTTP. The Spinnaker
 harness replaces two store methods to see every state change, and its tests read
-`store.executions`, set `clock.limit` and prepare the recording deployer in Python. Whatever they reach in for is what
-an outside harness would miss too, so this list is the specification for the missing API.
+`store.executions`, set `clock.limit` and prepare the recording deployer in Python. Whatever they
+reach in for is what an outside harness would miss too, so this list is the specification for the
+missing API.
 
 **State files are a copy today.** Memory is the truth (bare git repositories excepted), and
 `state/` is written from events afterwards. Secrets are redacted in it, so it could not be loaded
