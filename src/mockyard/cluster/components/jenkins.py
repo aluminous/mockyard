@@ -230,7 +230,8 @@ def complete_plan(env: Any, base: JenkinsPlan, spec: Any) -> JenkinsPlan:
                    config=config is not None or secrets_dir is not None, casc=casc,
                    seeds=seeds, secrets=secrets_dir is not None,
                    env=tuple(sorted(values.items())), admin_token=a["admin_token"],
-                   security=security, agents=agents)
+                   security=security, agents=agents, plugin_hints=tuple(
+                       missing_plugin_hints(config, [*base.plugins, *additions(env)])))
 
 
 def _secret_files(spec: Any) -> dict[str, str | Path]:
@@ -296,7 +297,7 @@ def missing_plugin_hints(config: Path | None, plugins: Sequence[str]) -> list[st
     for f in sorted([*(config / "casc").glob("**/*.y*ml"), *(config / "jobs").glob("*.groovy")]):
         text = f.read_text(errors="replace")
         for key, plugin in KEY_PLUGINS.items():
-            if plugin not in have and re.search(rf"\b{key}\b", text):
+            if plugin not in have and re.search(rf"\b{key}\s*[:({{]", text):
                 out.append(f"{f.relative_to(config)} uses `{key}` ({plugin} is not in the "
                            "plugin set: add it to jenkins.plugins)")
     return out
@@ -342,7 +343,8 @@ def reapply(kubectl: Kubectl, plan: JenkinsPlan) -> dict[str, Any]:
         return dict(scripts.parse_result(out, "reapply"))
     except scripts.ScriptError as e:
         raise MockyardError(f"Jenkins: re-applying the configuration failed: "
-                            f"{casc_error(out) or str(e)}") from None
+                            f"{casc_error(out) or str(e)}",
+                            hint="; ".join(plan.plugin_hints) or None) from None
 
 
 def config_status(kubectl: Kubectl, plan: JenkinsPlan) -> dict[str, Any] | None:
@@ -491,7 +493,8 @@ def config_check(kubectl: Kubectl, plan: JenkinsPlan) -> Check | None:
         if seeds else "") + f", security: {status.get('security')}"
     detail += "".join(f"; warning: {w}" for w in status.get("warnings") or [])
     if problems:
-        return Check("jenkins config", "fail", detail + "; " + "; ".join(problems))
+        return Check("jenkins config", "fail",
+                     "; ".join([detail, *problems, *plan.plugin_hints]))
     return Check("jenkins config", "ok", detail)
 
 
@@ -502,8 +505,9 @@ def checks(kubectl: Kubectl, plan: JenkinsPlan) -> list[Check]:
     if not h.up:
         casc = startup_error(kubectl, plan) if plan.casc else None
         if casc:
-            return [Check("jenkins", "fail", f"Configuration as Code failed, Jenkins did not "
-                                             f"start: {casc}")]
+            return [Check("jenkins", "fail", "; ".join([
+                f"Configuration as Code failed, Jenkins did not start: {casc}",
+                *plan.plugin_hints]))]
         return [Check("jenkins", "fail", f"not answering (deployment {plan.namespace}/"
                                          f"{DEPLOYMENT}); see `kubectl -n {plan.namespace} "
                                          "logs deploy/jenkins`")]
@@ -812,9 +816,10 @@ class JenkinsComponent:
                 if casc:
                     raise MockyardError(
                         f"Jenkins did not start: Configuration as Code failed: {casc}",
-                        hint="fix the file under the topology's jenkins config `casc/` (an "
-                        "unknown key usually means its plugin is missing: add it to "
-                        "jenkins.plugins); `mockyard kubectl hub -- -n "
+                        hint="fix the file under the topology's jenkins config `casc/`; "
+                        + ("; ".join(plan.plugin_hints) or "an unknown key usually means its "
+                           "plugin is missing: add it to jenkins.plugins")
+                        + "; `mockyard kubectl hub -- -n "
                         f"{plan.namespace} logs deploy/jenkins` has the whole trace") from None
                 if time.monotonic() > deadline:
                     raise MockyardError(
@@ -853,8 +858,10 @@ class JenkinsComponent:
             problems = config_problems(config_status(k, plan))
             if problems:
                 raise MockyardError(f"Jenkins Job DSL seed(s) failed: {'; '.join(problems)}",
-                                    hint="fix the seed under the jenkins config `jobs/` and run "
-                                    "`mockyard wire` (re-runs the seeds without a restart)")
+                                    hint="; ".join([
+                                        "fix the seed under the jenkins config `jobs/` and run "
+                                        "`mockyard wire` (re-runs the seeds without a restart)",
+                                        *plan.plugin_hints]))
         # Agents: their nodes exist now (the settings script); the pods get the secrets.
         with timing.span("agents", cluster=cluster.key, count=len(plan.agents)):
             sync_agents(k, plan)

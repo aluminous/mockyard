@@ -372,11 +372,7 @@ def _project(tmp_path: Path) -> Environment:
 
 
 def test_project_folder_secrets_env_and_users(tmp_path: Path) -> None:
-    from mockyard.cluster.components.jenkins import (
-        auth,
-        missing_plugin_hints,
-        variables,
-    )
+    from mockyard.cluster.components.jenkins import auth, variables
 
     env = _project(tmp_path)
     spec = env.topology.jenkins
@@ -407,15 +403,78 @@ def test_project_folder_secrets_env_and_users(tmp_path: Path) -> None:
     v = variables(env)
     assert v["jenkins.users.alice.token"] == a["users"]["alice"]["token"]
     assert env.setup_variables(env.hub)["jenkins.url"] == "http://jenkins/"
-    hints = missing_plugin_hints(spec.config, plan.plugins)
-    assert hints == ["casc/jenkins.yaml uses `gitHubApp` (github-branch-source is not in the "
-                     "plugin set: add it to jenkins.plugins)"]
+    assert plan.plugin_hints == (GITHUB_APP_HINT,)
     # Permissions need matrix-auth.
     (tmp_path / "m.yaml").write_text(HUB + "jenkins:\n  security:\n    users:\n"
                                      "      - {name: a, permissions: [Overall/Read]}\n")
     menv = Environment.load(tmp_path / "m.yaml", workspace=tmp_path, runner=NullRunner())
     with pytest.raises(MockyardError, match="need the matrix-auth plugin"):
         menv.jenkins_plan(image=False)
+
+
+GITHUB_APP_HINT = ("casc/jenkins.yaml uses `gitHubApp` (github-branch-source is not in the "
+                   "plugin set: add it to jenkins.plugins)")
+
+
+def test_plugin_hints_are_for_keys_and_plugins_the_project_lacks(tmp_path: Path) -> None:
+    _project(tmp_path)
+    jenkins = tmp_path / "config" / "jenkins"
+    # A plugin the topology asks for but the lock does not hold yet: `lock update` is the fix.
+    env = _env(tmp_path, HUB + "emulators: {config: config}\n"
+               "jenkins: {plugins: [github-branch-source]}\n")
+    assert env.jenkins_plan(image=False).plugin_hints == ()
+    # A key, not the word: a URL is no use of the kubernetes plugin.
+    (jenkins / "jobs" / "relcut.groovy").write_text("// https://kubernetes.default\n")
+    assert env.jenkins_plan(image=False).plugin_hints == ()
+    (jenkins / "jobs" / "relcut.groovy").write_text("genericTrigger {\n}\n")
+    assert [h.split(" (")[0] for h in env.jenkins_plan(image=False).plugin_hints] == [
+        "jobs/relcut.groovy uses `genericTrigger`"]
+
+
+def test_a_jenkins_config_error_names_the_missing_plugin(monkeypatch: pytest.MonkeyPatch) -> None:
+    from mockyard.cluster.components import jenkins as comp
+
+    error = "io.jenkins.plugins.casc.UnknownAttributesException: credentials: gitHubApp."
+    plan = JenkinsPlan(image="", config=True, casc=True, plugin_hints=(GITHUB_APP_HINT,))
+    seeds = {"seeds": {"a.groovy": {"ok": False, "error": "No such property"}}}
+
+    class K:
+        started = False
+
+        def rollout_status(self, *a: Any, **k: Any) -> None:
+            if not self.started:
+                raise MockyardError("timed out")
+
+        def run(self, *a: str, **k: Any) -> Any:
+            out = json.dumps(seeds) if "cat" in a else error if a[0] in ("logs", "exec") else ""
+            return SimpleNamespace(ok=a[0] != "get", stdout=out, stderr="")
+
+    k: Any = K()
+    cluster: Any = SimpleNamespace(kubectl=k, key="hub")
+    ctx: Any = SimpleNamespace(options={"jenkins": plan})
+    # `up`, Jenkins did not start; `status` then; `wire`, the reload failed.
+    with pytest.raises(MockyardError, match="did not start") as e:
+        comp.JenkinsComponent().wait_ready(cluster, ctx)
+    assert GITHUB_APP_HINT in (e.value.hint or "")
+    [check] = comp.checks(k, plan)
+    assert error in check.detail and GITHUB_APP_HINT in check.detail
+    with pytest.raises(MockyardError, match="re-applying the configuration failed") as e:
+        comp.reapply(k, plan)
+    assert e.value.hint == GITHUB_APP_HINT
+    # A failed seed, in `up` and `status`.
+    k.started = True
+    monkeypatch.setattr(comp, "health", lambda *a: comp.JenkinsHealth(up=True))
+    with pytest.raises(MockyardError, match="seed.* failed") as e:
+        comp.JenkinsComponent().wait_ready(cluster, ctx)
+    assert GITHUB_APP_HINT in (e.value.hint or "")
+    config = comp.config_check(k, plan)
+    assert config is not None and config.detail.endswith(GITHUB_APP_HINT)
+    # Nothing to name: the general hint stays.
+    k.started = False
+    ctx.options["jenkins"] = JenkinsPlan(image="", config=True, casc=True)
+    with pytest.raises(MockyardError) as e:
+        comp.JenkinsComponent().wait_ready(cluster, ctx)
+    assert "an unknown key usually means its plugin is missing" in (e.value.hint or "")
 
 
 def test_casc_and_seed_errors_surface() -> None:
