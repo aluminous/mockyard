@@ -1,0 +1,82 @@
+{
+  "type": "PIPELINE",
+  "id": "01MB4R1C64V0WRFBWEEQFJDQWX",
+  "application": "artexpr",
+  "name": "match",
+  "buildTime": 1798676984042,
+  "canceled": true,
+  "canceledBy": "system",
+  "cancellationReason": "Failed on startup: Illegal repetition near index 11\ngolden/app:${trigger.parameters['tag']}\n           ^",
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01MB4R1C7AKD3RH5T9DA6FPR19",
+      "refId": "1",
+      "type": "evaluateVariables",
+      "name": "Read artifacts",
+      "status": "NOT_STARTED",
+      "context": {
+        "variables": [
+          {
+            "value": [
+              {
+                "type": "docker/image",
+                "name": "golden/app",
+                "reference": "golden/app:from-default"
+              }
+            ],
+            "key": "artifacts"
+          },
+          {
+            "value": "${trigger.resolvedExpectedArtifacts}",
+            "key": "resolved"
+          },
+          {
+            "value": "${trigger.expectedArtifacts.![id]}",
+            "key": "expected_ids"
+          }
+        ]
+      },
+      "outputs": {},
+      "tasks": [],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "status": "TERMINAL",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {
+      "tag": "from-default"
+    },
+    "artifacts": [
+      {
+        "reference": "golden/app:from-default",
+        "name": "golden/app",
+        "type": "docker/image"
+      }
+    ],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "executionId": "01MB4R1C64V0WRFBWEEQFJDQWX",
+    "eventId": "1c8f75e8-9c65-404e-8ec7-dd2116624a87",
+    "enabled": false,
+    "preferred": false
+  },
+  "pipelineConfigId": "6e032151-0acd-4790-b07e-80eec1bd59d2",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

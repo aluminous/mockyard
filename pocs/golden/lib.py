@@ -363,6 +363,15 @@ def objects_yaml(namespace: str, kinds: str = "rollouts.argoproj.io,virtualservi
 
 @contextmanager
 def session(scenario: str, *, gitea: bool = True) -> Iterator[Capture]:
+    # A stack without Kubernetes (docker_stack.py) is reached by URL instead of a port-forward.
+    direct = [os.environ.get(f"GOLDEN_{name}_URL") for name in ("GATE", "SINK", "GITEA")]
+    if direct[0] and direct[1]:
+        cap = Capture(scenario, *direct)
+        try:
+            yield cap
+        finally:
+            cap.finish()
+        return
     with port_forward("spinnaker", "service/spin-gate", 8084) as gate, \
             port_forward("golden", "service/golden-sink", 8080) as sink, \
             port_forward("harness-system", "service/gitea", 3000) as gitea_url:

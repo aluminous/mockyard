@@ -1,0 +1,259 @@
+{
+  "note": null,
+  "startedAt": "2026-12-31T00:31:15.708+00:00",
+  "elapsedMs": 38.2,
+  "request": {
+    "method": "POST",
+    "path": "/v2/pipelineTemplates/plan",
+    "headers": [
+      [
+        "host",
+        "127.0.0.1:28084"
+      ],
+      [
+        "accept",
+        "*/*"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ],
+      [
+        "user-agent",
+        "python-httpx/0.29.0"
+      ],
+      [
+        "content-length",
+        "320"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": {
+      "schema": "v2",
+      "application": "artexpr",
+      "name": "tpl",
+      "type": "templatedPipeline",
+      "template": {
+        "artifactAccount": "front50ArtifactCredentials",
+        "reference": "spinnaker://golden-artexpr",
+        "type": "front50/pipelineTemplate"
+      },
+      "variables": {
+        "env": "prod"
+      },
+      "exclude": [],
+      "triggers": [],
+      "parameterConfig": [],
+      "notifications": [],
+      "stages": []
+    }
+  },
+  "response": {
+    "status": 200,
+    "reason": "",
+    "headers": [
+      [
+        "access-control-allow-credentials",
+        "true"
+      ],
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "access-control-allow-methods",
+        "POST, GET, OPTIONS, DELETE, PUT, PATCH"
+      ],
+      [
+        "access-control-max-age",
+        "3600"
+      ],
+      [
+        "access-control-allow-headers",
+        "x-requested-with, content-type, authorization, X-RateLimit-App, X-Spinnaker-Priority"
+      ],
+      [
+        "access-control-expose-headers",
+        "X-AUTH-REDIRECT-URL"
+      ],
+      [
+        "vary",
+        "accept-encoding,origin,access-control-request-headers,access-control-request-method,accept-encoding"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "expires",
+        "0"
+      ],
+      [
+        "x-spinnaker-request-id",
+        "e260ed70-6dd9-43b8-b775-b84b6010b32d"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "x-xss-protection",
+        "1; mode=block"
+      ],
+      [
+        "cache-control",
+        "no-cache, no-store, max-age=0, must-revalidate"
+      ],
+      [
+        "pragma",
+        "no-cache"
+      ],
+      [
+        "content-encoding",
+        "gzip"
+      ],
+      [
+        "content-type",
+        "application/json;charset=UTF-8"
+      ],
+      [
+        "transfer-encoding",
+        "chunked"
+      ],
+      [
+        "date",
+        "Thu, 31 Dec 2026 00:31:15 GMT"
+      ],
+      [
+        "keep-alive",
+        "timeout=60"
+      ],
+      [
+        "connection",
+        "keep-alive"
+      ]
+    ],
+    "body": {
+      "expectedArtifacts": [
+        {
+          "usePriorArtifact": false,
+          "displayName": "from-template",
+          "useDefaultArtifact": true,
+          "defaultArtifact": {
+            "reference": "golden/app:${ trigger.parameters['tag'] }",
+            "name": "golden/app-${parameters.tag}",
+            "location": "${execution.id}",
+            "type": "docker/image",
+            "version": "prod"
+          },
+          "id": "from-template",
+          "matchArtifact": {
+            "name": "golden/app",
+            "type": "docker/image"
+          }
+        }
+      ],
+      "keepWaitingPipelines": false,
+      "expressionEvaluationSummary": {
+        "trigger.resolvedExpectedArtifacts": [
+          {
+            "description": "Failed to evaluate [value] EL1007E: Property or field 'resolvedExpectedArtifacts' cannot be found on null",
+            "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+            "timestamp": 1798677075734,
+            "level": "ERROR"
+          }
+        ],
+        "execution.id": [
+          {
+            "description": "Failed to evaluate [location] EL1007E: Property or field 'id' cannot be found on null",
+            "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+            "timestamp": 1798677075734,
+            "level": "ERROR"
+          }
+        ],
+        "golden/app:trigger.parameters['tag']": [
+          {
+            "description": "Failed to evaluate [reference] EL1007E: Property or field 'parameters' cannot be found on null",
+            "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+            "timestamp": 1798677075734,
+            "level": "ERROR"
+          }
+        ],
+        "trigger.artifacts": [
+          {
+            "description": "Failed to evaluate [value] EL1007E: Property or field 'artifacts' cannot be found on null",
+            "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+            "timestamp": 1798677075734,
+            "level": "ERROR"
+          }
+        ],
+        "golden/app-parameters.tag": [
+          {
+            "description": "Failed to evaluate [name] : golden/app-parameters.tag not found",
+            "timestamp": 1798677075734,
+            "level": "INFO"
+          }
+        ],
+        "trigger.expectedArtifacts.![id]": [
+          {
+            "description": "Failed to evaluate [value] EL1007E: Property or field 'expectedArtifacts' cannot be found on null",
+            "exceptionType": "org.springframework.expression.spel.SpelEvaluationException",
+            "timestamp": 1798677075734,
+            "level": "ERROR"
+          }
+        ]
+      },
+      "parameterConfig": [
+        {
+          "default": "from-default",
+          "inherited": true,
+          "name": "tag",
+          "required": false
+        }
+      ],
+      "source": {
+        "type": "templatedPipeline",
+        "version": "v2"
+      },
+      "triggers": [],
+      "templateVariables": {
+        "env": "prod"
+      },
+      "limitConcurrent": false,
+      "application": "artexpr",
+      "stages": [
+        {
+          "requisiteStageRefIds": [],
+          "variables": [
+            {
+              "value": "${trigger.artifacts}",
+              "key": "artifacts"
+            },
+            {
+              "value": "${trigger.resolvedExpectedArtifacts}",
+              "key": "resolved"
+            },
+            {
+              "value": "${trigger.expectedArtifacts.![id]}",
+              "key": "expected_ids"
+            }
+          ],
+          "name": "Read artifacts",
+          "refId": "1",
+          "type": "evaluateVariables",
+          "notifications": []
+        }
+      ],
+      "name": "tpl",
+      "id": "unknown",
+      "notifications": []
+    }
+  }
+}

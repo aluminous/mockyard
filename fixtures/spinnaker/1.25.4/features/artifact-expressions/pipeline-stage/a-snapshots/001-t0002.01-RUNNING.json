@@ -1,0 +1,85 @@
+{
+  "type": "PIPELINE",
+  "id": "01MB4R6J5SJ9PS9RK8F26CSVC6",
+  "application": "artexpr",
+  "name": "parent",
+  "buildTime": 1798677153977,
+  "canceled": false,
+  "limitConcurrent": false,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "id": "01MB4R6J5SJESW4SB2PK193DTK",
+      "refId": "1",
+      "type": "pipeline",
+      "name": "Run child",
+      "startTime": 1798677154059,
+      "status": "RUNNING",
+      "context": {
+        "pipeline": "50e419dc-cf3a-4f15-a552-d77e8631d53e",
+        "executionId": "01MB4R6JE1KQ7WMQD1WS9HSVA4",
+        "executionName": "tpl-child",
+        "application": "artexpr",
+        "pipelineParameters": {
+          "tag": "v7"
+        },
+        "failPipeline": true,
+        "waitForCompletion": true,
+        "status": "RUNNING"
+      },
+      "outputs": {},
+      "tasks": [
+        {
+          "id": "1",
+          "implementingClass": "com.netflix.spinnaker.orca.front50.tasks.StartPipelineTask",
+          "name": "startPipeline",
+          "startTime": 1798677154111,
+          "endTime": 1798677154267,
+          "status": "SUCCEEDED",
+          "stageStart": true,
+          "stageEnd": false,
+          "loopStart": false,
+          "loopEnd": false
+        },
+        {
+          "id": "2",
+          "implementingClass": "com.netflix.spinnaker.orca.front50.tasks.MonitorPipelineTask",
+          "name": "monitorPipeline",
+          "startTime": 1798677154273,
+          "status": "RUNNING",
+          "stageStart": false,
+          "stageEnd": true,
+          "loopStart": false,
+          "loopEnd": false
+        }
+      ],
+      "requisiteStageRefIds": []
+    }
+  ],
+  "startTime": 1798677154007,
+  "status": "RUNNING",
+  "authentication": {
+    "user": "anonymous",
+    "allowedAccounts": [
+      "target-b",
+      "target-a"
+    ]
+  },
+  "origin": "api",
+  "trigger": {
+    "type": "manual",
+    "user": "golden-capture",
+    "parameters": {},
+    "artifacts": [],
+    "notifications": [],
+    "rebake": false,
+    "dryRun": false,
+    "strategy": false,
+    "resolvedExpectedArtifacts": [],
+    "expectedArtifacts": []
+  },
+  "pipelineConfigId": "a1e46949-ab13-42aa-9f3b-0e78bd6b4b4d",
+  "notifications": [],
+  "initialConfig": {},
+  "systemNotifications": []
+}

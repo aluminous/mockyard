@@ -1,0 +1,49 @@
+{
+  "application": "artexpr",
+  "name": "match",
+  "keepWaitingPipelines": false,
+  "limitConcurrent": false,
+  "parameterConfig": [
+    {
+      "name": "tag",
+      "default": "from-default",
+      "required": false
+    }
+  ],
+  "triggers": [],
+  "notifications": [],
+  "stages": [
+    {
+      "refId": "1",
+      "requisiteStageRefIds": [],
+      "type": "evaluateVariables",
+      "name": "Read artifacts",
+      "variables": [
+        {
+          "key": "artifacts",
+          "value": "${trigger.artifacts}"
+        },
+        {
+          "key": "resolved",
+          "value": "${trigger.resolvedExpectedArtifacts}"
+        },
+        {
+          "key": "expected_ids",
+          "value": "${trigger.expectedArtifacts.![id]}"
+        }
+      ]
+    }
+  ],
+  "expectedArtifacts": [
+    {
+      "id": "by-tag",
+      "displayName": "by-tag",
+      "useDefaultArtifact": false,
+      "usePriorArtifact": false,
+      "matchArtifact": {
+        "type": "docker/image",
+        "reference": "golden/app:${ trigger.parameters['tag'] }"
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "v2",
+  "application": "artexpr",
+  "name": "tpl-own",
+  "type": "templatedPipeline",
+  "template": {
+    "artifactAccount": "front50ArtifactCredentials",
+    "reference": "spinnaker://golden-artexpr",
+    "type": "front50/pipelineTemplate"
+  },
+  "variables": {
+    "env": "prod"
+  },
+  "exclude": [],
+  "triggers": [],
+  "parameterConfig": [],
+  "notifications": [],
+  "stages": [],
+  "expectedArtifacts": [
+    {
+      "id": "from-instance",
+      "displayName": "from-instance",
+      "useDefaultArtifact": true,
+      "usePriorArtifact": false,
+      "matchArtifact": {
+        "type": "docker/image",
+        "name": "golden/app"
+      },
+      "defaultArtifact": {
+        "type": "docker/image",
+        "name": "golden/app-${parameters.tag}",
+        "reference": "golden/app:${ trigger.parameters['tag'] }",
+        "version": "${trigger.nope.x}",
+        "location": "${execution.id}"
+      }
+    }
+  ]
+}

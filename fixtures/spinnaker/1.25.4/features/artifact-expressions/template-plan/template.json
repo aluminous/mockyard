@@ -1,0 +1,74 @@
+{
+  "schema": "v2",
+  "id": "golden-artexpr",
+  "protect": false,
+  "metadata": {
+    "name": "Golden artexpr",
+    "description": "expected artifacts in a template",
+    "owner": "golden@example.invalid",
+    "scopes": [
+      "global"
+    ]
+  },
+  "variables": [
+    {
+      "name": "env",
+      "type": "string",
+      "description": "environment"
+    }
+  ],
+  "pipeline": {
+    "parameterConfig": [
+      {
+        "name": "tag",
+        "default": "from-default",
+        "required": false
+      }
+    ],
+    "triggers": [],
+    "notifications": [],
+    "limitConcurrent": false,
+    "keepWaitingPipelines": false,
+    "stages": [
+      {
+        "refId": "1",
+        "requisiteStageRefIds": [],
+        "type": "evaluateVariables",
+        "name": "Read artifacts",
+        "variables": [
+          {
+            "key": "artifacts",
+            "value": "${trigger.artifacts}"
+          },
+          {
+            "key": "resolved",
+            "value": "${trigger.resolvedExpectedArtifacts}"
+          },
+          {
+            "key": "expected_ids",
+            "value": "${trigger.expectedArtifacts.![id]}"
+          }
+        ]
+      }
+    ],
+    "expectedArtifacts": [
+      {
+        "id": "from-template",
+        "displayName": "from-template",
+        "useDefaultArtifact": true,
+        "usePriorArtifact": false,
+        "matchArtifact": {
+          "type": "docker/image",
+          "name": "golden/app"
+        },
+        "defaultArtifact": {
+          "type": "docker/image",
+          "name": "golden/app-${parameters.tag}",
+          "reference": "golden/app:${ trigger.parameters['tag'] }",
+          "version": "${templateVariables.env}",
+          "location": "${execution.id}"
+        }
+      }
+    ]
+  }
+}

@@ -19,7 +19,9 @@ from lib import session
 
 D = f"{F}/artifact-expressions"
 APP = "artexpr"
-ECHO_CACHE_WAIT = 75  # s; Echo refreshes its pipeline cache from Front50 periodically
+# s; v2 triggers and webhooks start pipelines from Echo's cache, refreshed from Front50 every 30 s.
+# Before that, Gate answers a v2 trigger with 202 and a ref, and Echo drops it.
+ECHO_CACHE_WAIT = 75
 DONE = {"SUCCEEDED", "TERMINAL", "CANCELED"}
 TAG = [{"name": "tag", "default": "from-default", "required": False}]
 
@@ -102,6 +104,7 @@ def run(folder: str, bodies: list[dict], script, template: dict | None = None) -
             n = "" if i == 0 else i + 1
             cap.save(f"pipeline{n}.json", body)
             save(cap, body, record=f"save-pipeline{n}")
+        time.sleep(ECHO_CACHE_WAIT)
         c = Case(cap, APP)
         try:
             script(c)
@@ -166,7 +169,6 @@ def webhook(folder: str, body: dict, source: str, template: dict | None = None) 
     def script(c: Case) -> None:
         query = {"pipelineConfigIds": config(c.cap, APP, body["name"])["id"], "limit": "5"}
         before = {e["id"] for e in c.cap.gate.get("/executions", params=query).json()}
-        time.sleep(ECHO_CACHE_WAIT)
         c.cap.call("webhook", "POST", f"/webhooks/webhook/{source}", json_body={"parameters": {"tag": "v7"}},
                    note="Gate -> Echo webhook event")
 
