@@ -18,5 +18,5 @@ example or config file, not in code, and is replaced by pointing Mockyard at you
 | Gate authentication | None; request headers recorded | - |
 | Webhook stage | Synchronous JSON POST to the stand-in API; 2xx is success | `examples/reference/standin/template.json` |
 | Rollouts notifications | Minimal ConfigMap: one webhook service; triggers for step completed, completed, aborted | `examples/reference/setup/rollouts-notifications.yaml` |
-| Jenkins | 2.426.1 with a pinned plugin set; one pipeline job per branch, anonymous git clone, scripted Jenkinsfile plus one shared library | `src/mockyard/fetch/data/jenkins-plugins.yaml`, `examples/jenkins/` |
+| Jenkins | 2.479.1 with a pinned plugin set; one pipeline job per branch, anonymous git clone, scripted Jenkinsfile plus one shared library | `src/mockyard/fetch/data/jenkins-plugins.yaml`, `examples/jenkins/` |
 | Middlebox | Assumed absent on the development machine; `pocs/fetch` can be re-run on a network with TLS interception | `pocs/fetch/` |

@@ -1164,10 +1164,13 @@ which is a different URL layout on port 80). So `gh api repos/acme/app` with
 `GH_HOST=127.0.0.1:8088` fails against a plain-HTTP emulator. What works: **absolute URLs**,
 `gh api http://127.0.0.1:8088/api/v3/repos/acme/app`: gh sends the request as given and, when
 `GH_HOST` names the same `host:port`, attaches `GH_ENTERPRISE_TOKEN`; `--paginate` follows the
-emulator's absolute `Link` URLs. Tests cover this (skipped without `gh`). Commands that build
-URLs themselves (`gh repo view`, `gh pr list`, `gh repo clone`) need TLS: serve the emulator
-behind HTTPS with a certificate gh trusts (the deferred TLS milestone) — no workaround is
-attempted here.
+emulator's absolute `Link` URLs. Tests cover this (skipped without `gh`).
+
+Over HTTPS `gh api repos/acme/app` works as on a real instance: `GH_HOST=localhost:7401` under
+`mockyard serve all`, with `SSL_CERT_FILE` set to the environment CA (measured with gh 2.89 on
+Linux; gh is a Go program, see the client table in docs/tls.md for macOS). Commands built on
+GraphQL (`gh repo view`, `gh pr list`, `gh repo clone`) work over neither: the emulator does not
+implement it.
 
 ## Known gaps
 

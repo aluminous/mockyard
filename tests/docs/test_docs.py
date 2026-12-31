@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 from pathlib import Path
 
+import httpx
 import pytest
 
 import mockyard
@@ -210,6 +212,19 @@ def test_relative_links_resolve(name):
             other = REAL.page_for_file(dest)
             if anchor and other is not None:
                 other.section(anchor)  # raises if the anchor does not exist
+
+
+def test_the_runtime_page_example_runs(tmp_path, monkeypatch):
+    """Agents copy it: the GHES emulator mounted beside the admin API answers under its prefix."""
+    code = re.search(r"## Running\n\n```python\n(.*?)```",
+                     (REPO / "docs" / "runtime.md").read_text(), re.S)[1]
+    shutil.copytree(REPO / "fixtures" / "ghes" / "config", tmp_path / ".mockyard/dev/config")
+    monkeypatch.chdir(tmp_path)
+    names = {}
+    exec(re.sub(r"(?m)^serve\(.*$", "", code), names)
+    with names["BackgroundServer"](names["app"]) as srv:
+        assert httpx.get(f"{srv.url}/ghes/api/v3/meta", trust_env=False).json()[
+            "installed_version"] == "3.16.0"
 
 
 def test_workflow_commands_name_real_topics():
