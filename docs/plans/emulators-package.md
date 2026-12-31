@@ -37,9 +37,10 @@ changing what `yard` offers to existing tests.
 | GHES | 14,200 | 6,200 | 42 s |
 | `runtime` (events, faults, call journal, config) | 3,400 | 1,500 | 9 s |
 
-**The code is nearly separable.** The emulators import `runtime`, one helper in `core/http.py`
-and two names from `serve/components.py`. `runtime` imports one redaction helper from `mocks`.
-Spinnaker borrows `uvicorn_config` from the GHES command line. Those are all the ties to cut.
+**The code is nearly separable.** The emulators import `runtime`, `core/http.py`, one error class
+from `core/errors.py`, two names from `serve/components.py`, and `serve_standalone` from
+`serve/cli.py` for their `serve` commands. `runtime` imports one redaction helper from `mocks`.
+Those are all the ties to cut.
 
 **Parity is strong for Spinnaker, weaker for GHES.** Spinnaker has 1,795 recorded files and
 replays them. GHES has no recording of a real server, only GitHub's 3.16 API description. In
@@ -172,8 +173,9 @@ two sets of files, a cost accepted only for the experiment (see stage 5).
 
 Each stage is useful by itself, and `main` works after each one.
 
-**0. Clear the way.** Merge or close pull requests 20, 21 and 22, which edit the same files, and
-the GHES path fix that exists only on the Mac. Tag the result `emulators-baseline`.
+**0. Clear the way.** Pull requests 20, 21 and 22, which edited the same files, are merged. What
+is left is the GHES path fix (branch `ghes-contents-root-and-legacy-refs`, not pushed yet). Merge
+it, then tag the result `emulators-baseline`.
 
 **1. Black-box parity, before moving anything.** Build the case format, runner and report. Add
 `clock`, set-up of the recording deployer and per-emulator events. Convert
