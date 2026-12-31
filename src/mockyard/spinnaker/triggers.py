@@ -33,7 +33,7 @@ import uuid
 from collections.abc import Mapping
 from typing import Any
 
-from mockyard.spinnaker.artifacts import artifact_matches
+from mockyard.spinnaker.artifacts import ArtifactResolutionError, artifact_matches
 from mockyard.spinnaker.model import java_hash_order
 
 FIRED = frozenset({"webhook"})
@@ -75,7 +75,10 @@ def artifacts_match(trigger: Mapping[str, Any], artifacts: list[Mapping[str, Any
     if not ids:
         return True
     wanted = [e for e in expected if isinstance(e, Mapping) and str(e.get("id")) in ids]
-    return any(artifact_matches(e.get("matchArtifact"), a) for a in artifacts for e in wanted)
+    try:
+        return any(artifact_matches(e.get("matchArtifact"), a) for a in artifacts for e in wanted)
+    except ArtifactResolutionError:  # not a Java regex: BaseTriggerEventHandler skips it
+        return False
 
 
 def parse_payload(raw: bytes) -> dict[str, Any]:

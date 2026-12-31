@@ -153,10 +153,10 @@ def plan_for_endpoint(template: Mapping[str, Any], config: Mapping[str, Any],
     with no trigger and no execution (``expressionEvaluationSummary`` at INFO/ERROR)."""
     result = plan(template, config, expressions, strict=True)
     pipeline = result.pipeline
-    evaluated = expressions.evaluate(pipeline["stages"], {"parameters": {}, "trigger": None,
-                                                          "execution": None,
-                                                          "templateVariables": None})
-    pipeline["stages"] = [jmap(s) for s in evaluated.value]
+    parts = {k: pipeline[k] for k in ("stages", "expectedArtifacts") if k in pipeline}
+    evaluated = expressions.evaluate(parts, {"parameters": {}, "trigger": None,
+                                             "execution": None, "templateVariables": None})
+    pipeline.update({k: [jmap(e) for e in v] for k, v in evaluated.value.items()})
     if evaluated.summary:
         pipeline["expressionEvaluationSummary"] = evaluated.summary
     return jmap(pipeline, deep=False)

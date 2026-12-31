@@ -527,12 +527,15 @@ one of the latest execution's artifacts, else with `useDefaultArtifact` the defa
 Expressions in them see the trigger, so a default artifact can carry
 `${ trigger.parameters['tag'] }`; one that fails to evaluate stays as written. Expressions in
 `matchArtifact` are evaluated before matching only for v2 and webhook triggers, against the
-parameters given (no defaults). A **template's** `expectedArtifacts` (with `templateVariables`)
-are bound for v2 and webhook triggers and as a `pipeline` stage's child; there an instance's own
-are ignored. A direct trigger binds the instance's own instead, as Orca does, so trigger such a
-template with `v2=True`.
-Unbound: Gate answers `400 "400 "` and stores a TERMINAL execution canceled by `system` whose
-`cancellationReason` says which (`Failed on startup: Unmatched expected artifact ...`). Bound
+parameters given (no defaults). One left as written is no regex to Java, so the execution fails
+at startup (`Failed on startup: Illegal repetition near index ...`): always on a direct trigger.
+A **template's** `expectedArtifacts` are bound on every trigger path, and an instance's own are
+ignored (a direct trigger still adds what they bind to `trigger.artifacts`). On a direct trigger a
+stage that reads `trigger.artifacts` sees `${templateVariables.x}` in them unevaluated, and fails
+to evaluate it; use `v2=True` for such a template.
+Unbound: Gate answers `400 "400 "` (a v2 trigger still 202, with the execution's ref) and stores a
+TERMINAL execution canceled by `system` whose `cancellationReason` says which (`Failed on startup:
+Unmatched expected artifact ...`). Bound
 artifacts are consumed by `manifestArtifactId` (deployManifest, patchManifest, runJob),
 `requiredArtifactIds`/`requiredArtifacts`, bakeManifest `inputArtifact: {id, account}` and
 `consumeArtifactId`. Required artifacts are swapped in as Clouddriver 7.3.3 does: docker images

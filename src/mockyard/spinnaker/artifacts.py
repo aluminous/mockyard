@@ -356,11 +356,19 @@ def expected_json(expected: Mapping[str, Any], bound: Mapping[str, Any] | None
     return out
 
 
+class PatternError(ArtifactResolutionError):
+    """``java.util.regex.PatternSyntaxException``."""
+
+
 def _field_matches(pattern: Any, value: Any) -> bool:
     if pattern is None or pattern == "":
         return True
     if value is None:
         return False
+    brace = re.search(r"\$\{(?!\d)", str(pattern))
+    if brace:  # an expression left as written: no regex to Java, a literal to Python
+        at = brace.start()
+        raise PatternError(f"Illegal repetition near index {at}\n{pattern}\n{' ' * at}^")
     try:
         return re.fullmatch(str(pattern), str(value)) is not None
     except re.error:
