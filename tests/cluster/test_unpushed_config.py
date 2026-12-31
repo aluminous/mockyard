@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 from fakes import FakeRunner
 
-from mockyard.cluster import Environment, emulators
+from mockyard.cluster import Environment, emulators, ghes_sources
+from mockyard.ghes.config import source_bundle_rel
 
 
 @pytest.fixture
@@ -31,6 +32,24 @@ def env(tmp_path: Path) -> Environment:
 def push(env: Environment) -> None:
     env.sync_emulator_config()
     env.sync_jenkins_config()
+
+
+def test_files_mockyard_generates_do_not_count(
+        env: Environment, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    topo = tmp_path / "mockyard.yaml"
+    topo.write_text(topo.read_text() + "spinnaker: {accounts: {prod-a: hub}}\n")
+    env = Environment.load(topo, workspace=tmp_path, runner=FakeRunner())
+    bundle = tmp_path / "x.bundle"
+    bundle.write_text("bundle\n")
+    generated = {"ghes/" + source_bundle_rel("acme", "app"): bundle}
+    monkeypatch.setattr(ghes_sources, "generated_files", lambda env, fetch: generated)
+    push(env)
+    assert (env.layout.share_config / "spinnaker" / "accounts.yaml").is_file()
+    assert (env.layout.share_config / "ghes/source-bundles/acme/app.bundle").is_file()
+    assert env.unpushed_config() == []
+    generated["other/new.yaml"] = bundle  # a new kind has to be listed in GENERATED
+    with pytest.raises(AssertionError, match="add it to GENERATED"):
+        env.sync_emulator_config()
 
 
 def test_only_changes_since_the_last_push_are_reported(env: Environment, tmp_path: Path) -> None:
@@ -76,7 +95,8 @@ def test_a_folder_renamed_into_place_counts(env: Environment, tmp_path: Path) ->
 
 
 def test_untouched_files_are_not_read_and_a_slow_comparison_stops(
-        env: Environment, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        env: Environment, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture) -> None:
     push(env)
     read: list[str] = []
     same = emulators._same
@@ -85,5 +105,7 @@ def test_untouched_files_are_not_read_and_a_slow_comparison_stops(
     assert emulators.unsynced(config, share) == [] and read == []
     (config / "new").write_text("")  # touches the folder
     assert emulators.unsynced(config, share, budget=0) == ["new"] and read == []
-    assert emulators.unsynced(config, share) == ["new"]
+    assert "3 of 4 files were not compared" in caplog.text
+    caplog.clear()
+    assert emulators.unsynced(config, share) == ["new"] and not caplog.records
     assert sorted(read) == ["a.py", "ghes.yaml", "run.sh"]

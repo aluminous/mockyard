@@ -160,7 +160,9 @@ def test_tls_handshake_on_a_subdomain_name(tmp_path: Path) -> None:
 # ----------------------------------------------------------------------------- routing
 
 
-def test_api_subdomain_serves_rest_without_prefix(ghes: Server) -> None:
+def test_api_subdomain_serves_rest_without_prefix(ghes: Server, admin: GhesAdmin) -> None:
+    admin.commit_files("acme", "app", {"new.txt": "n\n"}, branch="topic")
+    n = admin.open_pr("acme", "app", head="topic", title="Topic")["number"]
     with on(ghes, "api") as api, on(ghes, None) as main:
         r = api.get("/repos/acme/app")
         assert r.status_code == 200 and r.json()["full_name"] == "acme/app"
@@ -174,8 +176,8 @@ def test_api_subdomain_serves_rest_without_prefix(ghes: Server) -> None:
         assert main.get("/api/v3/repos/acme/app").json()["full_name"] == "acme/app"
         assert main.get("/repos/acme/app").status_code == 404
         # Writes too.
-        created = api.post("/repos/acme/app/issues/1/comments", json={"body": "x"})
-        assert created.status_code in (201, 404)  # 404: no pull request 1 in the seed
+        created = api.post(f"/repos/acme/app/issues/{n}/comments", json={"body": "x"})
+        assert created.status_code == 201 and created.json()["body"] == "x"
     with on(ghes, "api", token=None) as anon:
         assert anon.get("/repos/acme/secret").status_code == 404
         assert anon.get("/__ghes/healthz").json()["ok"] is True

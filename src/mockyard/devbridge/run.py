@@ -83,21 +83,42 @@ def mode_lines(proxy_env: bool, block: bool) -> list[str]:
     return lines
 
 
-def write_env_file(path: Path, env: dict[str, str]) -> None:
-    """``KEY=VALUE`` lines (VS Code ``envFile``, PyCharm and docker-style env files)."""
-    lines = ["# written by python -m mockyard.devbridge.run; valid while its agent runs"]
+def write_env_file(path: Path, env: dict[str, str], *, header: str = "# written by python -m "
+                   "mockyard.devbridge.run; valid while its agent runs") -> list[str]:
+    """``KEY=VALUE`` lines (VS Code ``envFile``, PyCharm and docker-style env files), mode 0600
+    from the start: values may be Secrets. Returns the variables left out because a line cannot
+    hold their value (line breaks, as in a PEM key, or quotes around all of it). Line breaks
+    at the end are dropped: a Secret made from a file often has one."""
+    lines, left_out = [header], []
     for k, v in env.items():
+        v = v.rstrip("\r\n")
         needs_quotes = any(c in v for c in " #'\"\\$`")
-        lines.append(f'{k}="{v}"' if needs_quotes and '"' not in v else f"{k}={v}")
+        line = f'{k}="{v}"' if needs_quotes and '"' not in v else f"{k}={v}"
+        if parse_env(line) == {k: v}:
+            lines.append(line)
+        else:
+            left_out.append(k)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text("\n".join(lines) + "\n")
+    tmp.unlink(missing_ok=True)  # one left by a crash would keep its own mode
+    with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+        f.write("\n".join(lines) + "\n")
     os.replace(tmp, path)
+    return left_out
+
+
+def left_out_line(path: Path, names: list[str]) -> str:
+    return (f"note: not in {path}: {', '.join(names)} (a KEY=VALUE line cannot hold the value, "
+            "such as one with line breaks); a command given after `--` gets every variable")
 
 
 def read_env_file(path: Path) -> dict[str, str]:
+    return parse_env(path.read_text())
+
+
+def parse_env(text: str) -> dict[str, str]:
     out = {}
-    for line in path.read_text().splitlines():
+    for line in text.splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -264,8 +285,10 @@ def _detach(a: argparse.Namespace, cfg: AgentConfig, agent_argv: list[str]) -> i
                      direct=a.direct, proxy_env=a.proxy_env, upstream=status["upstream"],
                      block=a.block_unknown_hosts, base_pythonpath=os.environ.get("PYTHONPATH"))
     if a.env_file:
-        write_env_file(a.env_file, env)
+        left_out = write_env_file(a.env_file, env)
         say(f"wrote {a.env_file}")
+        if left_out:
+            say(left_out_line(a.env_file, left_out))
     for line in [cfg.upstreams.note, *mode_lines(a.proxy_env, a.block_unknown_hosts)]:
         if line:
             say(line)
@@ -363,8 +386,10 @@ def main(argv: list[str] | None = None) -> int:
         for line in mode_lines(a.proxy_env, a.block_unknown_hosts):
             say(line)
         if a.env_file:
-            write_env_file(a.env_file, env)
+            left_out = write_env_file(a.env_file, env)
             say(f"wrote {a.env_file}")
+            if left_out:
+                say(left_out_line(a.env_file, left_out))
         if command:
             return run_command(command, {**os.environ, **env}, watch)
         say("agent running; press Ctrl-C to stop it")
