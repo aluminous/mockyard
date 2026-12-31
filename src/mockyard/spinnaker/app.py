@@ -14,7 +14,7 @@ import logging
 import time
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 from starlette.types import Receive, Scope, Send
@@ -33,6 +33,9 @@ from mockyard.spinnaker.model import Execution, Stage, now_ms
 from mockyard.spinnaker.plugins import load_plugins
 from mockyard.spinnaker.stages import StageRegistry, StageRun, builtin_registry
 from mockyard.spinnaker.store import AppliedRecord, SpinnakerStore
+
+if TYPE_CHECKING:
+    from mockyard.spinnaker.gate import TriggerRoute
 
 log = logging.getLogger(__name__)
 ADMIN_PREFIX = "/__spinnaker"
@@ -301,15 +304,15 @@ class SpinnakerEmulator:
             return f"http://127.0.0.1:{component_spec('ghes').default_port()}"
         return None
 
-    async def create_execution(self, cfg: Mapping[str, Any], body: Mapping[str, Any], *,
-                         v2: bool = False, trigger: dict[str, Any] | None = None,
-                         origin: str | None = "api", identity: Any = None) -> Execution:
-        """Plan (templated), check, build and start an execution (Gate's trigger, or a
-        ``pipeline`` stage passing the complete ``trigger``); ``identity``: the caller with
-        auth on (``auth.Identity``)."""
+    async def create_execution(self, cfg: Mapping[str, Any], body: Mapping[str, Any],
+                               route: TriggerRoute, *, trigger: dict[str, Any] | None = None,
+                               identity: Any = None) -> Execution:
+        """Plan (templated), check, build and start an execution, as ``route`` does it
+        (``gate.TriggerRoute``; a ``pipeline`` stage passes the complete ``trigger``); ``identity``:
+        the caller with auth on (``auth.Identity``)."""
         from mockyard.spinnaker.gate import create_execution
 
-        return await create_execution(self, cfg, body, v2=v2, trigger=trigger, origin=origin,
+        return await create_execution(self, cfg, body, route, trigger=trigger,
                                       identity=identity)
 
     # ---------------------------------------------------------------- lifecycle
@@ -523,7 +526,6 @@ class SpinnakerEmulator:
                 "deployer": type(self.deployer).__name__,
                 "echo": {"endpoints": len(self.config.echo.endpoints),
                          "pending": self.echo.pending},
-                "expressions": self.expressions.available(),
                 "scale": self.config.timing.scale, **self._x509_health()}
 
     def _x509_health(self) -> dict[str, Any]:
