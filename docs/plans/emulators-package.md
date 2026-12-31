@@ -175,8 +175,8 @@ two sets of files, a cost accepted only for the experiment (see stage 5).
 Each stage is useful by itself, and `main` works after each one.
 
 **0. Clear the way.** Pull requests 20, 21 and 22, which edited the same files, are merged. What
-is left is the GHES path fix (branch `ghes-contents-root-and-legacy-refs`, not pushed yet). Merge
-it, then tag the result `emulators-baseline`.
+is left is the GHES path fix, pull request 24. Merge it, then tag the result
+`emulators-baseline`.
 
 **1. Black-box parity, before moving anything.** Build the case format, runner and report. Add
 `clock`, set-up of the recording deployer and per-emulator events. Convert

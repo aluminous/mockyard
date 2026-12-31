@@ -34,6 +34,7 @@ COMPLETED = ("SUCCEEDED", "TERMINAL", "CANCELED", "STOPPED", "FAILED_CONTINUE", 
 
 class Emulator:
     name = "emulator"
+    began = 0.0  # a reset leaves no execution of the case before
 
     def __init__(self, config: Mapping[str, str], src: Path = ROOT / "src") -> None:
         self.config = config
@@ -159,6 +160,7 @@ class Real:
     def begin(self, deployer: Mapping[str, Any]) -> None:
         self.http.delete("/_control").raise_for_status()
         self.since = self._sink(since=10**9)[0]
+        self.began = time.time()
 
     def rewrite(self, text: str) -> str:
         return text  # the containers know the recorded names

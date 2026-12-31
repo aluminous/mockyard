@@ -7,12 +7,14 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from types import SimpleNamespace
 
+import httpx
 import pytest
 
 from parity.compare import compare
 from parity.ledger import coverage
-from parity.replay import load_cases
+from parity.replay import Replay, load_cases, ulid_time
 from parity.run import Result, config, run, unused_waivers
 from parity.targets import Emulator
 
@@ -69,3 +71,31 @@ def test_compare_reports_extra_items_and_order() -> None:
     assert [d.path for d in compare(rec, {"stages": rec["stages"][::-1]}).diffs] == [
         "$.stages.order"]
     assert not compare(rec, extra, waivers=[(r"stages\[c\]", "why")]).diffs
+
+
+def test_executions_of_earlier_cases_are_not_taken_for_this_ones() -> None:
+    """The real containers keep them; an execution no answer names is a new one."""
+    case = CASES["stages/pipeline/child-success-wait"]
+    old, run, child = (f"01MB6H0C5{n}12Q585HQYZ95FX4K" for n in "ABC")
+    listing = [{"id": i, "type": "PIPELINE"} for i in (old, run, child)]
+    target = SimpleNamespace(began=ulid_time(run), gate=httpx.Client(
+        base_url="http://gate", transport=httpx.MockTransport(
+            lambda request: httpx.Response(200, json=listing))))
+    replay = Replay(case, target)
+    replay.ids[case.finals["run"]["id"]] = run
+    assert replay.executions() == {"run": run, "child": child}
+
+
+def test_a_run_nothing_followed_is_finished_once() -> None:
+    """Later, a canceled webhook's read timeout would show in ``failures/cancel-mid-run``."""
+    case, finished = CASES["failures/cancel-mid-run"], []
+    replay = Replay(case, SimpleNamespace(finish=finished.append))
+    replay.ids[case.finals["run"]["id"]] = "mine"
+    replay.finish()
+    assert finished == [["mine"]]
+
+
+def test_waivers_for_the_containers_do_not_excuse_the_emulator() -> None:
+    name = "features/triggers/manual-no-triggers"
+    assert not CASES[name].extra["waivers"]
+    assert load_cases("real")[name].extra["waivers"]

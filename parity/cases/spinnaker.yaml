@@ -145,6 +145,20 @@ cases:
         reason: *others
       - path: *cold
         reason: *coldwhy
+      - path: \.body\.allowedAccounts
+        in: 0[12]-auth-user*.json
+        target: real
+        reason: the containers' account cache is warm (docker_stack.py waits for it)
+      - path: \.body\[artexpr\]
+        in: 04-applications.json
+        target: real
+        reason: &kept the containers keep what the cases before saved
+  features/triggers/manual-no-triggers:
+    waivers:
+      - path: ^\$\.body\.index$
+        in: 02-stored-config.json
+        target: real
+        reason: *kept
   features/triggers/webhook-*:
     serve:
       - file: "features/triggers/_webhook-setup/artifact-source.json#content"

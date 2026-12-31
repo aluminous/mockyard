@@ -49,7 +49,7 @@ def main() -> int:
                    help="run the emulator of another checkout (its src/ folder)")
     sub.add_parser("report", help="which case checks which row of docs/FIDELITY.md")
     args = parser.parse_args()
-    cases = load_cases()
+    cases = load_cases(getattr(args, "target", "emulator"))
     if args.command == "report":
         cover = coverage(cases)
         for line, names in cover.checked.items():
@@ -71,7 +71,8 @@ def main() -> int:
         Emulator(config(), args.src.resolve()) for _ in range(min(args.jobs, len(chosen)))]
     results = run(chosen, targets, show)
     print(counts(results))
-    unused = unused_waivers(chosen, results) if len(chosen) == len(cases) else []
+    unused = unused_waivers(chosen, results) if (
+        args.target == "emulator" and len(chosen) == len(cases)) else []
     print("\n".join(unused))
     return 1 if unused or any(r.diffs for r in results) else 0
 

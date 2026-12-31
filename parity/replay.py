@@ -95,8 +95,9 @@ class Case:
                 if fnmatch.fnmatch(what, w.get("in", "*"))]
 
 
-def load_cases() -> dict[str, Case]:
-    """Every golden folder with recorded exchanges, plus what ``cases/spinnaker.yaml`` adds."""
+def load_cases(target: str = "emulator") -> dict[str, Case]:
+    """Every golden folder with recorded exchanges, plus what ``cases/spinnaker.yaml`` adds
+    (without the waivers meant for another ``target``)."""
     data = yaml.safe_load(CASES.read_text())
     folders = sorted(str(p.parent.relative_to(FIX)) for p in FIX.rglob("_exchanges.json")
                      if json.loads(p.read_text())["exchanges"])
@@ -109,8 +110,9 @@ def load_cases() -> dict[str, Case]:
         extra: dict[str, Any] = {}
         for pattern, more in data["cases"].items():  # a pattern first, then the case's own
             if fnmatch.fnmatch(name, pattern):
-                extra = {**extra, **more, "waivers": [*extra.get("waivers", ()),
-                                                      *more.get("waivers", ())]}
+                extra = {**extra, **more, "waivers": [
+                    *extra.get("waivers", ()),
+                    *(w for w in more.get("waivers", ()) if w.get("target", target) == target)]}
         out[name] = Case(name, extra, data["waivers"])
     return out
 
@@ -143,8 +145,10 @@ class Replay:
         return self.checks
 
     def finish(self) -> None:
-        self.target.finish(list(self.executions().values()))
-        self.target.finish(list(self.executions().values()))  # and those they started
+        done = set(self.executions().values())
+        self.target.finish(sorted(done))
+        if started := set(self.executions().values()) - done:  # by a webhook or a stage
+            self.target.finish(sorted(started))
 
     def play(self) -> None:
         self._set_up()
@@ -189,7 +193,9 @@ class Replay:
         got = resp.json() if "json" in resp.headers.get("content-type", "") and resp.content \
             else (resp.text or None)
         if method == "GET" and isinstance(rec.get("body"), list):
-            rec["body"] = [e for e in rec["body"] if not self._earlier(e)]
+            rec["body"] = [e for e in rec["body"] if not self._earlier(e, self.started)]
+            if isinstance(got, list):
+                got = [e for e in got if not self._earlier(e, self.target.began)]
             got = [reduced(a, r) for a, r in zip(got, rec["body"], strict=True)] \
                 if len(got) == len(rec["body"]) else got
         if renamed := list(self._pair(rec.get("body"), got)):
@@ -202,10 +208,10 @@ class Replay:
             "status": resp.status_code, "headers": {h: resp.headers.get(h) for h in HEADERS},
             "body": got})
 
-    def _earlier(self, item: Any) -> bool:
-        """An execution of the capture's earlier cases, in a listing."""
+    def _earlier(self, item: Any, began: float) -> bool:
+        """An execution of the capture's (or the target's) earlier cases, in a listing."""
         return isinstance(item, dict) and item.get("type") == "PIPELINE" and \
-            item["id"] not in self.ids and ulid_time(item["id"]) < self.started
+            item["id"] not in self.ids and ulid_time(item["id"]) < began
 
     def map(self, text: str) -> str:
         return str(self.target.rewrite(ID.sub(lambda m: self.ids.get(m[0], m[0]), text)))
@@ -250,7 +256,8 @@ class Replay:
         for app in set(missing.values()):
             listed = self.target.gate.get(f"/applications/{app}/pipelines",
                                           params={"limit": 50, "expand": "false"}).json()
-            fresh = sorted({e["id"] for e in listed} - set(self.ids.values()))
+            fresh = sorted({e["id"] for e in listed if ulid_time(e["id"]) >= self.target.began}
+                           - set(self.ids.values()))
             self.ids |= dict(zip(sorted(i for i, a in missing.items() if a == app), fresh,
                                  strict=False))
         return {label: self.ids[ex["id"]] for label, ex in self.case.finals.items()

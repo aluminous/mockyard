@@ -45,7 +45,7 @@ pattern:
 | Key | Meaning |
 |---|---|
 | `skip` | why the case is not replayed |
-| `waivers` | `path` (regular expression) that may differ, `in` which file, and the `reason` |
+| `waivers` | `path` (regular expression) that may differ, `in` which file, and the `reason`; `target: real` for the containers only |
 | `after` | cases to play first (a second run that builds on a first) |
 | `applications`, `templates`, `pipelines`, `children` | definitions made before the recording began |
 | `serve`, `git`, `recorded` | what the artifact hosts answered |

@@ -130,7 +130,9 @@ def up() -> None:
                                                     "--maxmemory", "128mb"))
         start("spin-minio", RUSTFS, "512m", "-p", f"127.0.0.1:{S3_PORT}:9000",
               "-e", f"RUSTFS_ACCESS_KEY={S3_KEY}", "-e", f"RUSTFS_SECRET_KEY={S3_SECRET}",
-              "-e", "RUSTFS_CONSOLE_ENABLE=false")
+              "-e", "RUSTFS_CONSOLE_ENABLE=false",
+              # a name that resolves and refuses connections: nothing listens on 8080 here
+              "--network-alias", "golden-sink-down.golden.svc.cluster.local")
         wait("golden-sink", SINK_PORT, "/_requests")
         wait("spin-minio", S3_PORT, "/health")
         # Front50 would create its bucket with LocationConstraint us-east-1, which RustFS refuses.
