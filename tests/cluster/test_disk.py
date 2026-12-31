@@ -165,12 +165,13 @@ def test_run_doctor_lists_host_and_runtime_disk(
     runner.on("podman", "version", stdout={"Client": {"Version": "5"}, "Server": {"Version": "5"}})
     runner.on("sh", "-c", stdout=df(700 * 1024, "/var/lib/containers"))
     fake_usage(monkeypatch, {".mockyard": int(1.5 * GIB)})
-    checks = {c.name: c for c in run_doctor(None, workspace=tmp_path, runner=runner,
-                                            offline=True, network=False)
-              if c.name.startswith("disk")}
-    assert checks["disk (host)"].level in ("ok", "warn")
-    assert checks["disk (runtime)"].level == "warn"  # no Jenkins: 700 MiB is not yet a fail
-    assert "700 MiB free" in checks["disk (runtime)"].detail
+    checks = [c for c in run_doctor(None, workspace=tmp_path, runner=runner, offline=True,
+                                    network=False) if c.name.startswith("disk")]
+    [low] = [c for c in checks if c.name == "disk (host)" and ".mockyard" in c.detail]
+    assert low.level == "warn" and "1.5 GiB free" in low.detail
+    [runtime] = [c for c in checks if c.name == "disk (runtime)"]
+    assert runtime.level == "warn"  # no Jenkins: 700 MiB is not yet a fail
+    assert "700 MiB free" in runtime.detail
 
 
 def test_disk_hint_wins_over_recreate() -> None:

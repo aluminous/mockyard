@@ -28,6 +28,8 @@ if TYPE_CHECKING:
 
 GHES_FILE = "ghes.yaml"
 GHES_DIR = "ghes"
+BUNDLES_DIR = f"{GHES_DIR}/source-bundles/"
+"""Where `generated_files` puts the bundles, relative to `share/config`."""
 
 
 def config_dir(env: EnvironmentBase) -> Path | None:
