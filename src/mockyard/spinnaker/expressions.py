@@ -22,10 +22,6 @@ from mockyard.spinnaker.spel.render import java_to_string
 T = TypeVar("T")
 
 
-class ExpressionsUnavailable(RuntimeError):
-    """The evaluator is not implemented (yet) for something the emulator needs."""
-
-
 @dataclass
 class Evaluated:
     value: Any
@@ -78,13 +74,9 @@ async def off_loop(source: Any, fn: Callable[..., T], *args: Any, timing: Any = 
 
 
 def _summary(result: spel.EvalResult) -> dict[str, list[dict[str, Any]]]:
-    try:
-        raw = result.summary()
-    except NotImplementedError as exc:
-        raise ExpressionsUnavailable("spel.EvalResult.summary is not implemented") from exc
     out: dict[str, list[dict[str, Any]]] = {}
     stamp = int(time.time() * 1000)
-    for key, entries in (raw or {}).items():
+    for key, entries in (result.summary() or {}).items():
         fixed = []
         for entry in entries:
             item = dict(entry)
@@ -113,14 +105,6 @@ def precondition_result(value: Any) -> str:
     return m.group(1) if m else text
 
 
-def _call(fn: Callable[..., Any], *args: Any, **kw: Any) -> Any:
-    try:
-        return fn(*args, **kw)
-    except NotImplementedError as exc:
-        raise ExpressionsUnavailable(
-            f"the expression evaluator does not implement {fn.__name__} yet") from exc
-
-
 def http_fetcher(url: str) -> str:
     """``#fromUrl`` and friends: a plain GET (the corpus recorded
     ``User-Agent: Apache-HttpClient/4.5.13 (Java/11.0.5)``); errors propagate to the
@@ -147,20 +131,20 @@ class Expressions:
 
     def _functions(self, execution: Mapping[str, Any] | None,
                    stage: Mapping[str, Any] | None) -> Any:
-        return _call(spel.build_functions, execution, stage, fetcher=self.fetcher,
-                     pipeline_lookup=self.pipeline_lookup)
+        return spel.build_functions(execution, stage, fetcher=self.fetcher,
+                                    pipeline_lookup=self.pipeline_lookup)
 
     @staticmethod
     def stage_variables(execution: Mapping[str, Any], stage: Mapping[str, Any], *,
                         parameters: Mapping[str, Any] | None = None) -> Mapping[str, Any]:
         """Orca's SpEL root for ``stage`` (context keys, ``execution``, ``trigger``,
         ``parameters``, ``scmInfo``, ancestors' outputs as fallback)."""
-        return _call(spel.build_variables, execution, stage, parameters=parameters)
+        return spel.build_variables(execution, stage, parameters=parameters)
 
     @staticmethod
     def execution_variables(execution: Mapping[str, Any]) -> Mapping[str, Any]:
         """Gate's ``evaluateExpression`` root: the execution without a stage."""
-        return _call(spel.build_variables, execution, None)
+        return spel.build_variables(execution, None)
 
     @staticmethod
     def creation_variables(trigger: Mapping[str, Any], parameters: Mapping[str, Any]
@@ -168,16 +152,6 @@ class Expressions:
         """The root of the creation-time pass: the trigger, no execution yet."""
         return {"trigger": trigger, "parameters": parameters, "execution": None,
                 "scmInfo": None}
-
-    @staticmethod
-    def available() -> bool:
-        try:
-            spel.evaluate_string("${1}", spel.EvalContext({}))
-        except NotImplementedError:
-            return False
-        except Exception:  # noqa: BLE001 - implemented but unhappy: still "available"
-            return True
-        return True
 
     def evaluate(self, obj: Any, variables: Mapping[str, Any], *,
                  execution: Mapping[str, Any] | None = None,
@@ -191,8 +165,8 @@ class Expressions:
         functions = self._functions(execution, stage)
         ctx = spel.EvalContext(variables, functions=functions,
                                allow_assignment=allow_assignment)
-        result = _call(spel.evaluate_tree, obj, ctx, skip=skip)
-        return Evaluated(_call(spel.to_json_value, result.value), _summary(result))
+        result = spel.evaluate_tree(obj, ctx, skip=skip)
+        return Evaluated(spel.to_json_value(result.value), _summary(result))
 
     def evaluate_precondition(self, expression: Any, variables: Mapping[str, Any], *,
                               execution: Mapping[str, Any] | None = None,
@@ -203,8 +177,7 @@ class Expressions:
         equals ``true`` ignoring case (``Boolean.valueOf``)."""
         functions = self._functions(execution, stage)
         ctx = spel.EvalContext(variables, functions=functions)
-        result = _call(spel.evaluate_tree, {"expression": precondition_source(expression)},
-                       ctx)
+        result = spel.evaluate_tree({"expression": precondition_source(expression)}, ctx)
         return Evaluated(precondition_result(result.value["expression"]), _summary(result))
 
     def evaluate_string(self, text: str, variables: Mapping[str, Any], *,
@@ -213,25 +186,24 @@ class Expressions:
         if "${" not in text:
             return Evaluated(text)
         ctx = spel.EvalContext(variables, functions=self._functions(execution, stage))
-        result = _call(spel.evaluate_string, text, ctx)
-        return Evaluated(_call(spel.to_json_value, result.value), _summary(result))
+        result = spel.evaluate_string(text, ctx)
+        return Evaluated(spel.to_json_value(result.value), _summary(result))
 
     def plan(self, obj: Any, template_variables: Mapping[str, Any]) -> Evaluated:
         """v2 planning: substitute ``templateVariables`` only."""
         if not has_expression(obj):
             return Evaluated(obj)
-        result = _call(spel.plan_template_variables, obj, template_variables)
-        out = Evaluated(_call(spel.to_json_value, result.value), _summary(result))
-        out.missing = list(_call(spel.missing_template_variables, result))
+        result = spel.plan_template_variables(obj, template_variables)
+        out = Evaluated(spel.to_json_value(result.value), _summary(result))
+        out.missing = list(spel.missing_template_variables(result))
         return out
 
     @staticmethod
     def find(obj: Any) -> list[str]:
         if not has_expression(obj):
             return []
-        return list(_call(spel.find_expressions, obj))
+        return list(spel.find_expressions(obj))
 
     def unsupported(self, expression: str) -> list[str]:
-        return list(_call(spel.check_supported, expression,
-                          url_functions=self.fetcher is not None,
-                          pipeline_lookup=self.pipeline_lookup is not None))
+        return list(spel.check_supported(expression, url_functions=self.fetcher is not None,
+                                         pipeline_lookup=self.pipeline_lookup is not None))

@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from mockyard.spinnaker.expressions import Expressions, ExpressionsUnavailable
+from mockyard.spinnaker.expressions import Expressions
 from mockyard.spinnaker.stages import StageRegistry
 from mockyard.spinnaker.triggers import declared
 
@@ -274,20 +274,12 @@ def check_pipeline(pipeline: Mapping[str, Any], registry: StageRegistry,
         report.stages.append({"refId": stage.get("refId"), "name": sname, "type": stype,
                               "supported": not problems, "problems": problems,
                               "conditional": conditional, "plugin": override})
-        try:
-            found = expressions.find(dict(stage))
-        except ExpressionsUnavailable as exc:
-            report.warnings.append(f"stage {sname!r}: expressions not checked ({exc})")
-            continue
+        found = expressions.find(dict(stage))
         if impl is not None and not override:
             found = list(found) + [e for e in impl.implicit_expressions(stage)
                                    if e not in found]
         for expr in found:
-            try:
-                reasons = expressions.unsupported(expr)
-            except ExpressionsUnavailable as exc:
-                reasons = []
-                report.warnings.append(f"expression {expr!r} not checked ({exc})")
+            reasons = expressions.unsupported(expr)
             report.expressions.append({"expression": expr, "stage": sname,
                                        "supported": not reasons, "problems": reasons,
                                        "conditional": conditional})

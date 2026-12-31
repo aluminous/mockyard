@@ -48,7 +48,6 @@ SYSTEM_NAMESPACE = "istio-system"
 GATEWAY_NAMESPACE = "istio-ingress"
 GATEWAY_RELEASE = "istio-ingress"
 GATEWAY_NAME = "mockyard-gateway"
-GATEWAY_REF = f"{GATEWAY_NAMESPACE}/{GATEWAY_NAME}"
 CHARTS = ("base", "istiod", "gateway")
 PLACEHOLDER_NOTE = (
     "ingress gateway is a selector-compatible placeholder: Istio {version}'s proxy image is "

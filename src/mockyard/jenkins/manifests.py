@@ -34,9 +34,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from mockyard.core.naming import MANAGED_BY, MANAGED_BY_LABEL
+from mockyard.core.naming import CA_NAME, MANAGED_BY, MANAGED_BY_LABEL
 from mockyard.jenkins.agents import (
-    CA_CONFIGMAP,
     CA_DIR,
     NODES_GROOVY,
     AgentPlan,
@@ -60,7 +59,6 @@ CONFIG_MOUNT = "/mockyard/jenkins"
 CONFIG_HOST_PATH = "/mockyard/share/jenkins"
 AUTH_MOUNT = "/run/mockyard"
 STATUS_FILE = f"{HOME}/mockyard-status.json"
-INIT_FILE = f"{HOME}/init.groovy.d/mockyard.groovy"
 ADMIN_USER = "mockyard"
 TRUST_MOUNT = "/mockyard/trust"
 CA_ENV = {
@@ -396,7 +394,7 @@ def manifests(plan: JenkinsPlan) -> list[dict[str, Any]]:
     if plan.ca:
         mounts += [{"name": "ca", "mountPath": CA_DIR, "readOnly": True},
                    {"name": "trust", "mountPath": TRUST_MOUNT, "readOnly": True}]
-        volumes += [{"name": "ca", "configMap": {"name": CA_CONFIGMAP}},
+        volumes += [{"name": "ca", "configMap": {"name": CA_NAME}},
                     {"name": "trust", "emptyDir": {}}]
     container: dict[str, Any] = {
         "name": "jenkins",

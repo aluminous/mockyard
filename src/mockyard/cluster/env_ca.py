@@ -24,11 +24,9 @@ from typing import Any
 
 from mockyard.cluster.kubectl import Kubectl
 from mockyard.core.ca import CA, CA_BUNDLE, CA_CERT, CA_KEY, load_or_create, load_provided
-from mockyard.core.naming import MANAGED_BY, MANAGED_BY_LABEL, SYSTEM_NAMESPACE
+from mockyard.core.naming import CA_NAME, MANAGED_BY, MANAGED_BY_LABEL, SYSTEM_NAMESPACE
 from mockyard.core.trust import CORP_CA, bundle_pems, pem_blocks
 
-NAME = "mockyard-ca"
-"""The Secret (in mockyard-system) and the ConfigMap (in every namespace)."""
 MOUNT = "/mockyard/ca"
 """Where the emulator Pod mounts the Secret (`--ca-dir`)."""
 FINGERPRINT = "mockyard.dev/ca-fingerprint"
@@ -81,7 +79,7 @@ def secret(ca: CA) -> dict[str, Any]:
     return {
         "apiVersion": "v1",
         "kind": "Secret",
-        "metadata": {"name": NAME, "namespace": SYSTEM_NAMESPACE,
+        "metadata": {"name": CA_NAME, "namespace": SYSTEM_NAMESPACE,
                      "labels": {MANAGED_BY_LABEL: MANAGED_BY},
                      "annotations": {FINGERPRINT: ca.fingerprint}},
         "type": "Opaque",
@@ -96,7 +94,7 @@ def configmaps(ca: CA, namespaces: list[str],
     return [{
         "apiVersion": "v1",
         "kind": "ConfigMap",
-        "metadata": {"name": NAME, "namespace": ns, "labels": {MANAGED_BY_LABEL: MANAGED_BY},
+        "metadata": {"name": CA_NAME, "namespace": ns, "labels": {MANAGED_BY_LABEL: MANAGED_BY},
                      "annotations": {FINGERPRINT: ca.fingerprint}},
         "data": data,
     } for ns in namespaces]
@@ -115,5 +113,5 @@ def publish(kubectl: Kubectl, ca: CA, workspace: Path | None = None) -> list[str
 
 def deployed_fingerprint(kubectl: Kubectl) -> str | None:
     """The fingerprint on the hub's Secret, or None when there is none."""
-    obj = kubectl.get_optional("secret", NAME, namespace=SYSTEM_NAMESPACE, timeout=15)
+    obj = kubectl.get_optional("secret", CA_NAME, namespace=SYSTEM_NAMESPACE, timeout=15)
     return None if obj is None else (obj["metadata"].get("annotations") or {}).get(FINGERPRINT)

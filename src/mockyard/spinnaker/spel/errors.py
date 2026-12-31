@@ -10,7 +10,6 @@ from __future__ import annotations
 SPEL_EVAL = "org.springframework.expression.spel.SpelEvaluationException"
 SPEL_PARSE = "org.springframework.expression.spel.SpelParseException"
 PARSE = "org.springframework.expression.ParseException"
-HELPER = "com.netflix.spinnaker.kork.expressions.SpelHelperFunctionException"
 CONVERTER_NOT_FOUND = "org.springframework.core.convert.ConverterNotFoundException"
 CONVERSION_FAILED = "org.springframework.core.convert.ConversionFailedException"
 IAE = "java.lang.IllegalArgumentException"

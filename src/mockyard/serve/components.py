@@ -26,7 +26,6 @@ log = logging.getLogger(__name__)
 
 # Not 7000: on macOS the AirPlay receiver listens on *:7000, so `localhost:7000` reaches it.
 DEFAULT_PORT_BASE = 7300
-CONTROL_PORT_OFFSET = 0
 
 
 @dataclass(frozen=True)

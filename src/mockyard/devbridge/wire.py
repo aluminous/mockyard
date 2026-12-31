@@ -60,9 +60,6 @@ MAX_LINE = 64 * 1024
 #: Largest UDP payload a frame can carry.
 MAX_DATAGRAM = 65535
 
-ERR_CODES = ("version", "auth", "busy", "bad_request", "nxdomain", "refused", "timeout",
-             "unreachable", "unavailable", "error")
-
 
 class WireError(Exception):
     """An ``ERR`` reply, or a peer that does not speak the protocol."""

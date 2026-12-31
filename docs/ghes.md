@@ -1136,7 +1136,7 @@ them); create-ref on an empty repository is 409 `Git Repository is empty.`.
 ```sh
 uv run python -m mockyard.ghes serve --config fixtures/ghes/config \
     --data .mockyard/ghes-data --port 8088 --state .mockyard/ghes-state
-# (wired into the main CLI as `mockyard ghes serve` by the CLI owner)
+# or: mockyard ghes serve ...
 
 git clone http://alice:ghp_alice_token_0002@127.0.0.1:8088/acme/app.git
 curl -s http://127.0.0.1:8088/api/v3/repos/acme/app -H 'Authorization: token ghp_alice_token_0002'
@@ -1147,8 +1147,10 @@ GH_HOST=127.0.0.1:8088 GH_ENTERPRISE_TOKEN=ghp_alice_token_0002 \
     gh api http://127.0.0.1:8088/api/v3/repos/acme/app/branches
 ```
 
-`--data` is wiped on start (it is emulator-owned scratch). Without `--state` the journal is in
-memory; `--journal FILE` keeps it on disk.
+This is `mockyard serve all` for one emulator, everything on `--port` (docs/serve.md): HTTPS
+is on `--port` + 100, the proxy port on + 99, and a changed config is applied. `--data` holds the
+bare repositories (`ghes/`, wiped on start) and the HTTPS CA (`ca/`, kept). Without `--state` the
+journal is in memory; `--journal FILE` keeps it on disk.
 
 In Python: `GhesEmulator(data_dir=..., sink=runtime.sink("ghes"), config_dir=...)`; its `app`
 is a plain ASGI application (handles its own lifespan and also starts lazily on the first
@@ -1164,10 +1166,13 @@ which is a different URL layout on port 80). So `gh api repos/acme/app` with
 `GH_HOST=127.0.0.1:8088` fails against a plain-HTTP emulator. What works: **absolute URLs**,
 `gh api http://127.0.0.1:8088/api/v3/repos/acme/app`: gh sends the request as given and, when
 `GH_HOST` names the same `host:port`, attaches `GH_ENTERPRISE_TOKEN`; `--paginate` follows the
-emulator's absolute `Link` URLs. Tests cover this (skipped without `gh`). Commands that build
-URLs themselves (`gh repo view`, `gh pr list`, `gh repo clone`) need TLS: serve the emulator
-behind HTTPS with a certificate gh trusts (the deferred TLS milestone) — no workaround is
-attempted here.
+emulator's absolute `Link` URLs. Tests cover this (skipped without `gh`).
+
+Over HTTPS `gh api repos/acme/app` works as on a real instance: `GH_HOST=localhost:7401` under
+`mockyard serve all`, with `SSL_CERT_FILE` set to the environment CA (measured with gh 2.89 on
+Linux; gh is a Go program, see the client table in docs/tls.md for macOS). Commands built on
+GraphQL (`gh repo view`, `gh pr list`, `gh repo clone`) work over neither: the emulator does not
+implement it.
 
 ## Known gaps
 

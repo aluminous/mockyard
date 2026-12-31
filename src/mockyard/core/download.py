@@ -1,8 +1,7 @@
 """File hashing for pinned artifacts.
 
 Every download goes through `mockyard.fetch.Fetcher` (system curl, content-addressed cache,
-offline mode); this module only keeps the hash helper the cluster layer uses to check files
-already on disk.
+offline mode); this module only keeps the hash helper for files already on disk.
 """
 
 from __future__ import annotations

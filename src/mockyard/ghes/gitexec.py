@@ -17,6 +17,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from mockyard.core.errors import MockyardError
+
 ZERO_SHA = "0" * 40
 GIT_TIMEOUT = 120.0
 """Seconds a git child may run (plumbing, ``git init``, a seed import) before it is killed and
@@ -35,7 +37,7 @@ class GitError(RuntimeError):
         super().__init__(f"git {' '.join(args[:3])}: {first}")
 
 
-class GitNotFound(RuntimeError):
+class GitNotFound(MockyardError):
     pass
 
 

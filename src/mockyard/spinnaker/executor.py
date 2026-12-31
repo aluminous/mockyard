@@ -38,13 +38,7 @@ import logging
 from collections.abc import Awaitable, Coroutine, Mapping
 from typing import Any, Protocol
 
-from mockyard.spinnaker.expressions import (
-    Evaluated,
-    Expressions,
-    ExpressionsUnavailable,
-    off_loop,
-    reaches_url,
-)
+from mockyard.spinnaker.expressions import Evaluated, Expressions, off_loop, reaches_url
 from mockyard.spinnaker.model import (
     CANCELED,
     COMPLETED,
@@ -75,7 +69,6 @@ from mockyard.spinnaker.timing import Timing
 
 log = logging.getLogger(__name__)
 
-FAILED_TASK = frozenset({TERMINAL, CANCELED, FAILED_CONTINUE})
 NO_EVAL_KEYS = frozenset({"expressionEvaluationSummary", "exception"})
 PURGED_REASON = ("This execution was queued but then canceled because a newer queued execution "
                  "superceded it. This pipeline is configured to automatically cancel waiting "
@@ -279,10 +272,7 @@ class Executor:
         trigger = copy.deepcopy(execution.trigger)
         root = self.expressions.creation_variables(trigger, trigger.get("parameters") or {})
         for stage in execution.stages:
-            try:
-                evaluated = self.expressions.evaluate(stage.context, root, skip=_skip)
-            except ExpressionsUnavailable:
-                raise
+            evaluated = self.expressions.evaluate(stage.context, root, skip=_skip)
             if isinstance(evaluated.value, Mapping):
                 stage.context = jmap(dict(evaluated.value), deep=False)
         # Same pass, same trigger as written; a failed expression stays as written too
@@ -332,9 +322,6 @@ class Executor:
                                        and other.pushed < mine):
                 ahead.append(o.id)
         return ahead
-
-    def _should_queue(self, ex: Execution) -> bool:
-        return bool(self._ahead(ex))
 
     async def _admit(self, run: _ExecutionRun) -> bool:
         """Orca ``StartExecutionHandler``: start (True), queue behind a running execution of
@@ -1075,4 +1062,3 @@ class Executor:
             with contextlib.suppress(Exception, asyncio.CancelledError):
                 await asyncio.wait(mains, timeout=timeout)
         self.runs.clear()
-

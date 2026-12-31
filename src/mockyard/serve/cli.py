@@ -7,9 +7,10 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import logging
 import os
 import sys
-from collections.abc import Sequence
+from collections.abc import Coroutine, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,7 @@ from mockyard.serve.supervisor import (
     AllOptions,
     ComponentOptions,
     ControlOptions,
+    Ready,
     run_all,
     run_component,
     run_control,
@@ -59,12 +61,7 @@ def cmd_component(args: argparse.Namespace) -> int:
         drain_timeout=args.drain_timeout, https_port=args.https_port, ca_dir=_path(args.ca_dir),
         endpoints_file=_path(args.endpoints_file), verbose=args.verbose,
     )
-    try:
-        asyncio.run(run_component(opts))
-    except (ValueError, MockyardError) as exc:
-        _error(exc)
-        return 2
-    return 0
+    return _run(run_component(opts))
 
 
 def cmd_all(args: argparse.Namespace) -> int:
@@ -80,12 +77,30 @@ def cmd_all(args: argparse.Namespace) -> int:
         endpoints_file=_path(args.endpoints_file),
         verbose=args.verbose,
     )
+    return _run(run_all(opts))
+
+
+def _run(serving: Coroutine[Any, Any, None]) -> int:
+    """Until SIGTERM; a start that fails (a port in use included) is one line and exit 2."""
     try:
-        asyncio.run(run_all(opts))
-    except (ValueError, MockyardError) as exc:
+        asyncio.run(serving)
+    except (ValueError, OSError, MockyardError) as exc:
         _error(exc)
         return 2
     return 0
+
+
+def serve_standalone(name: str, args: argparse.Namespace, *, ready: Ready,
+                     options: Mapping[str, Any] | None = None) -> int:
+    """``mockyard <emulator> serve``: what ``serve all --single-port`` runs, for one emulator
+    (HTTPS on ``--port`` + 100, the proxy on + 99, config changes applied), with plain logs."""
+    _no_proxy_for_loopback()
+    logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING)
+    return _run(run_all(AllOptions(
+        config_dir=_path(args.config), state_dir=_path(args.state), data_dir=_path(args.data),
+        journal=_path(args.journal), host=args.host, port_base=args.port, single_port=True,
+        components=(name,), options=dict(options or {}), verbose=args.verbose, standalone=True,
+    ), ready=ready))
 
 
 def _served(args: argparse.Namespace) -> Any:

@@ -8,7 +8,6 @@ spec's hash, recording dates). Returns plain dicts (the CLI prints them as JSON)
 
 from __future__ import annotations
 
-import hashlib
 import inspect
 import json
 import os
@@ -24,6 +23,7 @@ from typing import Any
 import yaml
 from starlette.testclient import TestClient
 
+from mockyard.core.download import sha256_file
 from mockyard.mocks.loader import LoadedMock, is_mock_folder, load_mock
 from mockyard.mocks.recordings import RECORDINGS_FILE, Recordings, load_recordings, replay
 from mockyard.mocks.spec import (
@@ -1013,10 +1013,6 @@ def openapi30_to_jsonschema(node: Any, *, x_nullable: bool = False) -> Any:
 
 
 # ------------------------------------------------------------------------------ upstream
-
-
-def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def upstream_dir(loaded_config: Any, upstream_root: Path) -> Path:

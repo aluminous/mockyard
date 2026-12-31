@@ -11,7 +11,7 @@ import os
 import re
 import tempfile
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from mockyard.ghes.gitexec import ZERO_SHA, Git, GitBinary, GitError
@@ -153,10 +153,6 @@ def parse_commit(sha: str, raw: bytes) -> CommitData:
     )
 
 
-def utc_tz() -> timezone:
-    return timezone(timedelta(0))
-
-
 class GitRepo:
     """Async plumbing for one bare repository."""
 
@@ -242,12 +238,6 @@ class GitRepo:
 
     async def read_commit(self, sha: str) -> CommitData:
         return (await self.read_commits([sha]))[0]
-
-    async def read_object(self, sha: str) -> tuple[str, bytes] | None:
-        typ = await self.object_type(sha)
-        if typ is None:
-            return None
-        return typ, await self.git.run("cat-file", typ, sha)
 
     async def rev_list(self, *args: str) -> list[str]:
         out = await self.git.text("rev-list", *args)

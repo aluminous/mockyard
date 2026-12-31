@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import time
 from typing import Any
 
 from mockyard.cluster import dns
@@ -174,12 +173,6 @@ class EgressMixin(HubMixin, EnvironmentBase):
 
     def egress_attempts(self, key: str) -> list[Attempt]:
         return self.collect_egress(self.cluster(key)).sorted_attempts()
-
-    def collect_all_egress(self) -> dict[str, EgressReport]:
-        t0 = time.monotonic()
-        out = self._parallel(self.collect_egress, self.clusters.values(), "egress report")
-        log.debug("egress collected in %.1fs", time.monotonic() - t0)
-        return out
 
 
 __all__ = ["NAMESPACE", "EgressMixin"]

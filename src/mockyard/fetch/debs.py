@@ -18,13 +18,12 @@ build time, that every library a shipped binary links against is in the base ima
 from __future__ import annotations
 
 import fnmatch
-import hashlib
 import io
 import lzma
 import posixpath
 import struct
 import tarfile
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import BinaryIO
@@ -239,15 +238,6 @@ def deb_entries(path: Path, selection: DebSelection, *, what: str | None = None)
             raise FetchError(f"{what}: links: /{link} is not identical to /{resolved}")
         out[link] = symlink_entry(link, target, cur.uid, cur.gid)
     return [out[k] for k in sorted(out)]
-
-
-def entries_digest(entries: Sequence[Entry]) -> str:
-    """A stable digest of entries (paths, kinds, modes, owners, link targets, contents)."""
-    h = hashlib.sha256()
-    for e in entries:
-        h.update(f"{e.path}\0{e.kind}\0{e.mode}\0{e.uid}\0{e.gid}\0{e.target}\0"
-                 f"{e.content_digest()}\n".encode())
-    return h.hexdigest()
 
 
 # ------------------------------------------------------------------------------------- ELF

@@ -44,7 +44,8 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
-from mockyard.fetch.cache import Cache, normalize_digest, sha256_file
+from mockyard.core.download import sha256_file
+from mockyard.fetch.cache import Cache, normalize_digest
 from mockyard.fetch.errors import FetchError
 from mockyard.fetch.gitsource import LockedGitRepo, cached_bundle, verify_entry
 from mockyard.fetch.oci import RegistryClient, parse_platform, parse_reference
@@ -377,7 +378,7 @@ def update_lock(
         new_f = f.model_copy(deep=True)
         if not f.sha256:
             path = client.fetcher.download(f.url, what=f.name, refresh=True)
-            new_f.sha256 = sha256_file(path)[7:]
+            new_f.sha256 = sha256_file(path)
             new_f.size = path.stat().st_size
             report.changed.append(f"{f.name}: sha256 {new_f.sha256}")
         files.append(new_f)
@@ -513,11 +514,6 @@ def verify_lock(
             report.ok.append(what)
     report.seconds = time.monotonic() - start
     return report
-
-
-def blob_owner_map(lock: Lock) -> dict[str, str]:
-    """url -> digest for every pinned file (bundle index)."""
-    return {f.url: f"sha256:{f.sha256}" for f in lock.files if f.sha256}
 
 
 def image_ref_map(lock: Lock) -> dict[str, str]:

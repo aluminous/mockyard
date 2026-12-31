@@ -14,6 +14,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from mockyard.core.sizes import GIB, human
+
 STEP_PLUGINS: dict[str, str] = {
     "pipeline": "pipeline-model-definition",
     "agent": "pipeline-model-definition",
@@ -159,7 +161,6 @@ def label_hint(label: str, *, offline: bool = False) -> str:
 
 
 # -- disk space (Jenkins' own node monitors) -----------------------------------------------------
-_GIB = 1024**3
 _SPACE_MONITORS = {"hudson.node_monitors.DiskSpaceMonitor": "disk",
                    "hudson.node_monitors.TemporarySpaceMonitor": "temp"}
 
@@ -178,8 +179,8 @@ class NodeDisk:
     """Jenkins took the node offline for lack of disk space."""
     path: str = ""
     free: int | None = None
-    threshold: int = _GIB
-    warning: int = 2 * _GIB
+    threshold: int = GIB
+    warning: int = 2 * GIB
     reason: str = ""
 
     @property
@@ -187,14 +188,10 @@ class NodeDisk:
         return self.free is not None and self.free < self.warning
 
     def describe(self) -> str:
-        at = f"Jenkins takes a node offline at {_size(self.threshold)}"
+        at = f"Jenkins takes a node offline at {human(self.threshold)}"
         if self.free is None:
             return f"{self.node}: {self.reason or 'no reading'}"
-        return f"{self.node}: {_size(self.free)} free on {self.path} ({at})"
-
-
-def _size(n: int) -> str:
-    return f"{n / _GIB:.1f} GiB" if n >= _GIB else f"{n // 1024**2} MiB"
+        return f"{self.node}: {human(self.free)} free on {self.path} ({at})"
 
 
 def node_disks(computers: Mapping[str, Any] | None) -> list[NodeDisk]:
@@ -214,7 +211,7 @@ def node_disks(computers: Mapping[str, Any] | None) -> list[NodeDisk]:
             continue
         m = min(readings, key=lambda m: m["size"])
         thr, warn = m.get("threshold"), m.get("warningThreshold")
-        thr = thr if isinstance(thr, int) and thr >= 0 else _GIB
+        thr = thr if isinstance(thr, int) and thr >= 0 else GIB
         out.append(NodeDisk(name, offline, str(m.get("path") or "?"), m["size"], thr,
                             warn if isinstance(warn, int) and warn >= 0 else 2 * thr, reason))
     return out

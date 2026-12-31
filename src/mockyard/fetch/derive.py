@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
-from mockyard.fetch.cache import Cache, sha256_bytes, sha256_file
+from mockyard.fetch.cache import Cache, digest_file, sha256_bytes
 from mockyard.fetch.errors import FetchError
 from mockyard.fetch.oci import DOCKER_MANIFEST, OCI_MANIFEST
 
@@ -72,7 +72,7 @@ class Entry:
         if self.data is not None:
             return sha256_bytes(self.data)
         assert self.source is not None
-        return sha256_file(self.source)
+        return digest_file(self.source)
 
 
 def file_entry(path: str, data: bytes, mode: int = 0o644, uid: int = 0, gid: int = 0) -> Entry:
@@ -290,7 +290,7 @@ def build_layer(
                     ti.size = e.source.stat().st_size
                     with e.source.open("rb") as f:
                         tf.addfile(ti, f)
-        diff_id = sha256_file(raw)
+        diff_id = digest_file(raw)
         with raw.open("rb") as src, gz.open("wb") as dst:
             with gzip.GzipFile(filename="", mode="wb", fileobj=dst, mtime=0,
                                compresslevel=6) as g:

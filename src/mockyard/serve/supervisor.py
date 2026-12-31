@@ -258,8 +258,8 @@ class ComponentOptions:
 
 @dataclass
 class AllOptions:
-    config_dir: Path
-    state_dir: Path
+    config_dir: Path | None
+    state_dir: Path | None
     mocks_dir: Path | None = None
     data_dir: Path | None = None
     journal: Path | None = None
@@ -276,6 +276,11 @@ class AllOptions:
     """A provided CA (``ca.pem``, ``ca-key.pem``); default: created in ``<data>/ca``."""
     proxy_port: int | None = None
     """Default: ``port_base + 99`` (7399; 0 when ``port_base`` is 0)."""
+    standalone: bool = False
+    """``mockyard ghes serve`` and ``mockyard spinnaker serve``: one emulator a person tries
+    out. Its config may be missing or empty (it then starts with nothing in it), there may be
+    no ``state_dir`` (``data_dir`` is then required), and without ``journal`` the journal stays
+    in memory."""
 
 
 def _runtime(journal: Path | None, state: Path | None, config: Path | None,
@@ -403,16 +408,25 @@ def default_data_dir(state_dir: Path) -> Path:
     return state_dir.parent / "data"
 
 
-async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None) -> None:
-    data_dir = opts.data_dir or default_data_dir(opts.state_dir)
-    journal = opts.journal or data_dir / "journal.jsonl"
+Ready = Callable[[dict[str, Any], dict[str, Component]], None]
+"""Called once everything listens: what the endpoints file holds, and the components."""
+
+
+async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None,
+                  ready: Ready | None = None) -> None:
+    data_dir = opts.data_dir
+    if data_dir is None:
+        if opts.state_dir is None:
+            raise ValueError("a data directory is needed without a state directory")
+        data_dir = default_data_dir(opts.state_dir)
+    journal = opts.journal or (None if opts.standalone else data_dir / "journal.jsonl")
     runtime = _runtime(journal, opts.state_dir, opts.config_dir, opts.config_poll)
     names = list(opts.components) if opts.components is not None else list(COMPONENTS)
     components: dict[str, Component] = {}
     for name in names:
         spec = component_spec(name)
-        problems = check_needs(spec, config=opts.config_dir, data=data_dir,
-                               mocks=opts.mocks_dir)
+        problems = [] if opts.standalone else check_needs(
+            spec, config=opts.config_dir, data=data_dir, mocks=opts.mocks_dir)
         if problems:
             if opts.components is not None:  # asked for explicitly
                 raise ValueError("; ".join(problems))
@@ -491,13 +505,17 @@ async def run_all(opts: AllOptions, *, stop: asyncio.Event | None = None) -> Non
     async def after_listen() -> None:
         for name, component in components.items():
             await directory.register(LocalHandle(component, urls[name]))
-        write_endpoints(opts.endpoints_file, {
+        endpoints = {
             "pid": os.getpid(), "mode": "all", "version": __version__,
             "control": listeners[0].url, "components": urls,
-            "state_dir": str(opts.state_dir), "config_dir": str(opts.config_dir),
+            "state_dir": str(opts.state_dir) if opts.state_dir else None,
+            "config_dir": str(opts.config_dir) if opts.config_dir else None,
             "data_dir": str(data_dir), "single_port": opts.single_port,
             **info.tls,
-        })
+        }
+        write_endpoints(opts.endpoints_file, endpoints)
+        if ready is not None:
+            ready(endpoints, components)
 
     async def on_stop() -> None:
         try:

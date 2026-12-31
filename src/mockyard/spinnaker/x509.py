@@ -31,6 +31,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from mockyard.core.errors import MockyardError
+
 CA_CERT = "ca.pem"
 CA_KEY = "ca-key.pem"
 SERVER_CERT = "server.pem"
@@ -44,7 +46,7 @@ HOST_ENV = "MOCKYARD_SPINNAKER_X509_HOST"
 """Where the API port binds when ``x509.host`` is not set (the hub Pod sets ``0.0.0.0``)."""
 
 
-class X509Error(RuntimeError):
+class X509Error(MockyardError):
     pass
 
 

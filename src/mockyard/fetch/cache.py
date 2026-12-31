@@ -31,11 +31,11 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from mockyard.core.download import sha256_file
 from mockyard.fetch.errors import DigestMismatchError, FetchError
 
 CACHE_ENV = "MOCKYARD_CACHE"
 _HEX_RE = re.compile(r"^[0-9a-f]{64}$")
-_CHUNK = 1 << 20
 
 
 def default_cache_dir(workspace: Path | None = None) -> Path:
@@ -55,12 +55,8 @@ def normalize_digest(value: str) -> str:
     return v
 
 
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(_CHUNK), b""):
-            h.update(chunk)
-    return "sha256:" + h.hexdigest()
+def digest_file(path: Path) -> str:
+    return "sha256:" + sha256_file(path)
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -98,7 +94,7 @@ class Cache:
     def verify(self, digest: str) -> bool:
         """True when the blob exists and still hashes to its name."""
         p = self.path(digest)
-        return p.is_file() and sha256_file(p) == normalize_digest(digest)
+        return p.is_file() and digest_file(p) == normalize_digest(digest)
 
     def put_file(
         self, src: Path, digest: str | None = None, *, size: int | None = None, what: str = ""
@@ -106,7 +102,7 @@ class Cache:
         """Move `src` into the cache after checking its sha256 (and size). Returns the digest.
 
         On a mismatch `src` is deleted and nothing is stored."""
-        actual = sha256_file(src)
+        actual = digest_file(src)
         label = what or str(src.name)
         if digest is not None and actual != normalize_digest(digest):
             src.unlink(missing_ok=True)

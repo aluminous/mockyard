@@ -21,7 +21,7 @@ from mockyard.cluster.inventory import (
 from mockyard.core import timing
 from mockyard.core.errors import MockyardError
 from mockyard.fetch.bundle import import_bundle
-from mockyard.fetch.lock import Lock, LockedFile, load_lock
+from mockyard.fetch.lock import Lock, LockedFile
 
 
 class OfflineMixin(HubMixin, EnvironmentBase):
@@ -161,8 +161,3 @@ class OfflineMixin(HubMixin, EnvironmentBase):
             self.lock = Lock.model_validate(yaml.safe_load(report.lock_text) or {})
         log.info("bundle %s imported: %d blobs (%d new) in %.1fs", path, report.blobs,
                  report.imported, time.monotonic() - t0)
-
-    def reload_lock(self) -> None:
-        if self.lock_path is not None and self.lock_path.is_file():
-            self.lock = load_lock(self.lock_path)
-        self._inventory = None

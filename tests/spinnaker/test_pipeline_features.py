@@ -188,6 +188,27 @@ def test_webhook_matches_the_templates_expected_artifacts(h: Harness) -> None:
     assert trigger["resolvedExpectedArtifacts"][0]["boundArtifact"]["reference"] == "app:hook"
 
 
+def test_a_direct_trigger_of_type_webhook_is_not_echos(h: Harness) -> None:
+    """The route decides, not what the body calls itself: Orca plans the saved config of a
+    direct trigger, so the execution lists no template ``source``."""
+    h.ensure_app()
+    h.save_template({"id": "direct", "schema": "v2", "metadata": {
+        "name": "direct", "description": "d", "owner": "o", "scopes": ["global"]},
+        "protect": False, "variables": [], "pipeline": {"stages": [], "triggers": [
+            {"type": "webhook", "enabled": True, "source": "direct-hook"}]}})
+    h.save_pipeline({"application": "refapp", "name": "direct-tpl", "schema": "v2",
+                     "type": "templatedPipeline", "variables": {},
+                     "template": {"reference": "spinnaker://direct", "artifactAccount":
+                                  "front50ArtifactCredentials",
+                                  "type": "front50/pipelineTemplate"}})
+    direct = h.finish(h.trigger("refapp", "direct-tpl", {"type": "webhook"}))
+    assert direct["trigger"]["type"] == "webhook" and "source" not in direct
+    before = set(h.emu.store.executions)
+    h.gate.post("/webhooks/webhook/direct-hook", json={})
+    [fired] = h.wait(lambda: set(h.emu.store.executions) - before, "the webhook's execution")
+    assert h.finish(fired)["source"]["type"] == "templatedPipeline"
+
+
 def test_templated_limit_concurrent_default() -> None:
     template = {"id": "t", "schema": "v2", "variables": [], "pipeline": {"stages": []}}
     cfg = {"application": "a", "name": "n", "template": {"reference": "spinnaker://t"}}

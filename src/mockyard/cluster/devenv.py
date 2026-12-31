@@ -24,6 +24,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from mockyard.core.naming import CA_NAME
+
 _ENV_NAME = re.compile(r"^[-._a-zA-Z][-._a-zA-Z0-9]*$")
 _REF = re.compile(r"\$\$|\$\(([-._a-zA-Z][-._a-zA-Z0-9]*)\)")
 LAPTOP_OWNED = ("PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "PWD", "PYTHONHOME",
@@ -467,29 +469,25 @@ def materialise(container: Mapping[str, Any], spec: Mapping[str, Any], src: Sour
     return out
 
 
-CA_CONFIGMAP = "mockyard-ca"
-"""The environment CA's ConfigMap (cluster/env_ca.py); its laptop copy holds laptop trust."""
-
-
 def laptop_ca(src: Sources, ca_pem: str, bundle: str) -> Sources:
     """`src` with ConfigMap `mockyard-ca` holding what this machine trusts: `ca.pem` (the
     environment CA, the same) and `ca-bundle.pem` = `bundle`, this machine's trust plus the CA
     (serve/localenv.py `ca_env`), not the cluster's certifi-based bundle. A variable or argument
     naming `/etc/.../ca-bundle.pem` under its mount is then rewritten to that local copy as
     for any ConfigMap (docs/dev-bridge.md, "The process environment")."""
-    if CA_CONFIGMAP not in src.configmaps:
+    if CA_NAME not in src.configmaps:
         return src
     from dataclasses import replace
 
-    cm = {**src.configmaps[CA_CONFIGMAP], "data": {"ca.pem": ca_pem, "ca-bundle.pem": bundle}}
+    cm = {**src.configmaps[CA_NAME], "data": {"ca.pem": ca_pem, "ca-bundle.pem": bundle}}
     cm.pop("binaryData", None)
-    return replace(src, configmaps={**src.configmaps, CA_CONFIGMAP: cm})
+    return replace(src, configmaps={**src.configmaps, CA_NAME: cm})
 
 
 def mark_laptop_ca(m: Materialised) -> None:
     """Say on the mounted-files lines that the `mockyard-ca` copy is the laptop's trust."""
     for mt in m.mounts:
-        if mt.local is not None and f"configMap {CA_CONFIGMAP}" in mt.kind:
+        if mt.local is not None and f"configMap {CA_NAME}" in mt.kind:
             mt.note = "; ".join(filter(None, [mt.note, "ca-bundle.pem: this machine's trust "
                                               "plus the environment CA"]))
 
