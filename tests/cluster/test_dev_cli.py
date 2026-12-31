@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -16,6 +17,7 @@ from mockyard.cluster import devenv
 from mockyard.cluster import devtakeover as dt
 from mockyard.cluster.status import Check, ClusterStatus, EnvironmentStatus, status_hint
 from mockyard.core.errors import MockyardError
+from mockyard.devbridge.run import read_env_file
 
 
 def test_split_command() -> None:
@@ -90,6 +92,34 @@ def test_child_programs_get_the_agents_proxy(monkeypatch: pytest.MonkeyPatch,
     assert "HTTP_PROXY" not in env and "programs the process starts" not in lines
     env, lines = process_env(session(monkeypatch, tmp_path, "--block-unknown-hosts", "--", "x"))
     assert env["MOCKYARD_DEV_BLOCK"] == "1" and "--block-unknown-hosts" in lines
+
+
+def test_env_file_is_private_and_names_what_it_cannot_hold(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    pem = "-----BEGIN KEY-----\nabc\n-----END KEY-----\n"
+    env_file = tmp_path / "x.env"
+    (tmp_path / "x.env.tmp").write_text("left by a crash")  # with the default mode
+    s = session(monkeypatch, tmp_path, "--env-file", str(env_file), "--", "x", pod_env={
+        "TLS_KEY": pem, "QUOTED": '"x"', "JSON": '{"a": "b c"}', "TOKEN": "t k\n"})
+    modes = []
+    replace = os.replace
+    monkeypatch.setattr(os, "replace", lambda a, b: (
+        modes.append((Path(a).stat().st_mode & 0o777, Path(a).read_text())), replace(a, b)))
+    umask = os.umask(0o022)
+    try:
+        env, lines = process_env(s)
+    finally:
+        os.umask(umask)
+    # Complete and private before it takes its name: `clean_session` knows it by the first line.
+    [(mode, text)] = [m for m in modes if "TOKEN" in m[1]]
+    assert mode == 0o600 and env_file.stat().st_mode & 0o777 == 0o600
+    assert text == env_file.read_text() and text.startswith(f"{de.ENV_FILE_MARK} app/release-api;")
+    assert env["TLS_KEY"] == pem  # a command gets it whole
+    got = read_env_file(env_file)
+    assert got["JSON"] == '{"a": "b c"}' and got["TOKEN"] == "t k"
+    assert "BEGIN KEY" not in text and not {"TLS_KEY", "QUOTED"} & set(got)
+    assert f"note: not in {env_file}: TLS_KEY, QUOTED (" in lines and "abc" not in lines
+    assert f"({len(got)} variables, mode 0600)" in lines
 
 
 def test_the_pods_proxy_settings_win(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

@@ -255,6 +255,10 @@ class HubMixin(EnvironmentBase):
             return self._parallel(lambda h: env_ca.publish(h.kubectl, ca, self.workspace),
                                   clusters or list(self.clusters.values()), "CA ConfigMaps")
 
+    GENERATED = (spinnaker_accounts.ACCOUNTS_FILE, ghes_sources.BUNDLES_DIR)
+    """What `generated_config` writes (files, and folders ending in "/"): never in the consumer's
+    folder, so `unpushed_config` does not miss them there."""
+
     def generated_config(self, *, fetch_sources: bool = True) -> dict[str, str | Path]:
         """Files Mockyard adds to the emulator config: Spinnaker's accounts, and the bundle of
         every GHES `source:` repository (from the cache, fetched when missing)."""
@@ -263,6 +267,7 @@ class HubMixin(EnvironmentBase):
         if self.emulators_enabled:
             with timing.span("ghes sources"):
                 generated.update(ghes_sources.generated_files(self, fetch=fetch_sources))
+        assert all(f.startswith(self.GENERATED) for f in generated), "add it to GENERATED"
         return generated
 
     def sync_emulator_config(self, *, fetch_sources: bool = True) -> bool:
@@ -288,9 +293,8 @@ class HubMixin(EnvironmentBase):
         e = self.topology.emulators
         out: list[str] = []
         if self.emulators_enabled and e is not None and e.config is not None:
-            ours = (spinnaker_accounts.ACCOUNTS_FILE, f"{ghes_sources.GHES_DIR}/source-bundles/")
             out += [f for f in unsynced(e.config, self.layout.share_config)
-                    if not f.startswith(ours)]
+                    if not f.startswith(self.GENERATED)]
         if self.jenkins_enabled:
             out += [f"jenkins: {f}" for f in jenkins_component.unpushed_config(self)]
         return out

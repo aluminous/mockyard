@@ -246,6 +246,9 @@ class Environment(
             if record is not None:
                 with timing.span("dev takeovers"):
                     self.dev_restore_stale()
+            # Before the Jenkins manifests are compared: they carry the hostnames of this config.
+            with timing.span("config sync"):
+                self.sync_emulator_config()
             changes = self.derived_changes()
             if record is not None:
                 self.ensure_registry()  # the proxy serves a new derived image before it rolls
