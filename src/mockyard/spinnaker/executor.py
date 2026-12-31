@@ -38,13 +38,7 @@ import logging
 from collections.abc import Awaitable, Coroutine, Mapping
 from typing import Any, Protocol
 
-from mockyard.spinnaker.expressions import (
-    Evaluated,
-    Expressions,
-    ExpressionsUnavailable,
-    off_loop,
-    reaches_url,
-)
+from mockyard.spinnaker.expressions import Evaluated, Expressions, off_loop, reaches_url
 from mockyard.spinnaker.model import (
     CANCELED,
     COMPLETED,
@@ -279,10 +273,7 @@ class Executor:
         trigger = copy.deepcopy(execution.trigger)
         root = self.expressions.creation_variables(trigger, trigger.get("parameters") or {})
         for stage in execution.stages:
-            try:
-                evaluated = self.expressions.evaluate(stage.context, root, skip=_skip)
-            except ExpressionsUnavailable:
-                raise
+            evaluated = self.expressions.evaluate(stage.context, root, skip=_skip)
             if isinstance(evaluated.value, Mapping):
                 stage.context = jmap(dict(evaluated.value), deep=False)
         # Same pass, same trigger as written; a failed expression stays as written too

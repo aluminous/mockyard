@@ -523,7 +523,6 @@ class SpinnakerEmulator:
                 "deployer": type(self.deployer).__name__,
                 "echo": {"endpoints": len(self.config.echo.endpoints),
                          "pending": self.echo.pending},
-                "expressions": self.expressions.available(),
                 "scale": self.config.timing.scale, **self._x509_health()}
 
     def _x509_health(self) -> dict[str, Any]:

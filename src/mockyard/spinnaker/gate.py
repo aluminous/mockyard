@@ -26,7 +26,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from mockyard.runtime import entity_path
 from mockyard.spinnaker.auth import Identity, identity_of, user_name
 from mockyard.spinnaker.compat import check_document, check_pipeline
-from mockyard.spinnaker.expressions import ExpressionsUnavailable, off_loop, reaches_url
+from mockyard.spinnaker.expressions import off_loop, reaches_url
 from mockyard.spinnaker.model import (
     COMPLETED,
     STAGE_KEYS,
@@ -769,12 +769,9 @@ class Gate:
         source = {"expression": expression}
         if reaches_url(source):
             body = copy.deepcopy(body)  # evaluated in a worker thread (off_loop)
-        try:
-            root = self.emu.expressions.execution_variables(body)
-            result = await off_loop(source, self.emu.expressions.evaluate, source, root,
-                                    execution=body, timing=self.timing)
-        except ExpressionsUnavailable as exc:
-            return self.unimplemented_response(request, str(exc))
+        root = self.emu.expressions.execution_variables(body)
+        result = await off_loop(source, self.emu.expressions.evaluate, source, root,
+                                execution=body, timing=self.timing)
         out: dict[str, Any] = {"result": result.value.get("expression")}
         if result.summary:
             out["detail"] = result.summary
@@ -959,16 +956,11 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
         sources = [cfg, template.get("pipeline") or {}]
     given = {**trigger, "parameters": dict(body.get("parameters") or {})} if echo else None
     startup_error = None
-    try:
-        if direct or pipeline.get("expectedArtifacts"):
-            startup_error = await off_loop(
-                [[s.get("expectedArtifacts") for s in sources], trigger.get("artifacts")],
-                resolve_trigger_artifacts, emu, cfg, sources, trigger, given=given,
-                timing=emu.config.timing)
-    except ExpressionsUnavailable as exc:
-        raise GateHttpError(JSONResponse({
-            "error": "Not Implemented", "status": 501,
-            "message": f"Mockyard Spinnaker emulator: {exc}"}, status_code=501)) from None
+    if direct or pipeline.get("expectedArtifacts"):
+        startup_error = await off_loop(
+            [[s.get("expectedArtifacts") for s in sources], trigger.get("artifacts")],
+            resolve_trigger_artifacts, emu, cfg, sources, trigger, given=given,
+            timing=emu.config.timing)
     build = now_ms()
     eid = ulid(build)
     if v2:
@@ -1006,12 +998,7 @@ async def create_execution(emu: SpinnakerEmulator, cfg: Mapping[str, Any], body:
             "artifacts", "expectedArtifacts", "resolvedExpectedArtifacts")}
         if "expectedArtifacts" not in body:  # resolution never wrote it (recorded)
             trigger.pop("expectedArtifacts", None)
-    try:
-        await emu.executor.prepare(execution)
-    except ExpressionsUnavailable as exc:
-        raise GateHttpError(JSONResponse({
-            "error": "Not Implemented", "status": 501,
-            "message": f"Mockyard Spinnaker emulator: {exc}"}, status_code=501)) from None
+    await emu.executor.prepare(execution)
     if startup_error is not None:
         # ExecutionLauncher.fail -> handleStartupFailure: stored TERMINAL, canceled by
         # "system", never started (no Echo events); Gate answers Orca's 400. Echo doesn't
