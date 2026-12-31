@@ -110,6 +110,8 @@ class JenkinsPlan:
     """It has `casc/` (Configuration as Code at start, `CASC_JENKINS_CONFIG`)."""
     seeds: tuple[str, ...] = ()
     """Its `jobs/*.groovy` Job DSL seeds."""
+    plugin_hints: tuple[str, ...] = ()
+    """Keys its files use whose plugin is not in the set (shown next to a CasC or seed error)."""
     secrets: bool = False
     env: tuple[tuple[str, str], ...] = ()
     """Extra container environment (MOCKYARD_* values, the topology's `jenkins.env`)."""

@@ -215,9 +215,10 @@ Jenkins log and fail at once with the JCasC message instead of waiting out the r
 io.jenkins.plugins.casc.UnknownAttributesException: credentials: Invalid configuration
 elements for type: ... : gitHubApp.`, with the hint that an unknown key usually means its
 plugin is missing. A reload by `wire` that fails raises `Jenkins: re-applying the
-configuration failed: <JCasC message>` and leaves the previous configuration in place. A
-hint naming the plugin is added for keys whose plugin is not in the set (`gitHubApp`,
-`projectMatrix`, `genericTrigger`, `sshHostKeyVerificationStrategy`, ...). Leave
+configuration failed: <JCasC message>` and leaves the previous configuration in place. Next to
+these errors, and to a failing seed's, a hint names the file, the key and the plugin for keys
+whose plugin is not in the set (`gitHubApp`, `projectMatrix`, `genericTrigger`,
+`sshHostKeyVerificationStrategy`, ...). Leave
 `jobs:` out of the CasC files: Mockyard runs `jobs/*.groovy` itself (a `jobs: - file:` with a
 production path fails as a missing file).
 
