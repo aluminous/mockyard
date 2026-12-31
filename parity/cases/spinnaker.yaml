@@ -74,6 +74,13 @@ cases:
     templates: ["reference/01-template.json#response.body"]
   failures/*:
     templates: ["gate-api/14-template-create.json#request.body"]
+  failures/webhook-drop-connection:
+    waivers:
+      - path: ^\$$
+        in: /hook/drop count
+        target: real
+        reason: "OkHttp repeats a dropped request on each of its pooled connections; how many are
+          open depends on the cases before (3 requests in one run, 1 in the capture)"
   gate-api:
     templates: []
     applications: []

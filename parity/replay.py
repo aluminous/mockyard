@@ -136,6 +136,7 @@ class Replay:
             before.play()
             self.ids.update(before.ids)
             before.finish()
+            self.target.advance(35, 0)  # Echo reads the saved pipelines every 30 s
         self.play()
         self.finish()
         self.check_finals()

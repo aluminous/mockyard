@@ -99,3 +99,19 @@ def test_waivers_for_the_containers_do_not_excuse_the_emulator() -> None:
     name = "features/triggers/manual-no-triggers"
     assert not CASES[name].extra["waivers"]
     assert load_cases("real")[name].extra["waivers"]
+
+
+def test_a_case_that_builds_on_another_waits_for_echo_to_read_its_pipelines() -> None:
+    calls: list[object] = []
+    replay = Replay(CASES["features/triggers/webhook-no-constraints-embedded-artifact"],
+                    SimpleNamespace(begin=lambda deployer: None, finish=lambda eids: None,
+                                    advance=lambda gap, duration: calls.append(gap)))
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(Replay, "play", lambda self: calls.append(self.case.name))
+        for check in ("finals", "objects", "webhooks", "expressions"):
+            mp.setattr(Replay, f"check_{check}", lambda self: None)
+        mp.setattr(Replay, "executions", lambda self: {})
+        replay.run()
+    setup, gap, case = calls
+    assert (setup, case) == ("features/triggers/_webhook-setup", replay.case.name)
+    assert gap > 30

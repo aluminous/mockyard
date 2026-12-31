@@ -75,6 +75,9 @@ and in real time, so it takes about an hour. Start the stack afresh for each run
 by the run before is in the way. Status sequences and first snapshots are left out:
 only the emulator reports every change.
 
+Last run, 2026-12-31: all 70 such cases match. Two of them needed a corrected replay and were
+repeated on a second fresh stack.
+
 ## When something differs
 
 The emulator is wrong until a recording says otherwise. Fix it, and correct its ledger row. A
