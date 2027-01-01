@@ -55,9 +55,9 @@ def test_facade_end_to_end() -> None:
             spin.save_template(exchange("gate-api/14-template-create.json")["request"]["body"])
             pipe = h.rewrite(json.loads((FIX / "reference/pipeline-instance.json").read_text()))
             final = json.loads((FIX / "reference/run1-final.json").read_text())
-            from .scenarios import serve_recorded_manifests
-
-            serve_recorded_manifests(h, final)
+            for stage in final["stages"]:
+                if art := stage["context"].get("manifestArtifact"):
+                    h.serve_manifests(art["reference"], stage["outputs"]["manifests"])
             cfg = spin.save_pipeline(pipe)
             assert cfg["id"]
             ex = spin.trigger("refapp", "ref-parallel", {"releaseId": "r-1"})

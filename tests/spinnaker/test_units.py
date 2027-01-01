@@ -8,7 +8,9 @@ import base64
 import json
 import random
 from collections import Counter
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from typing import Any
 
 import httpx
@@ -390,6 +392,35 @@ def test_echo_order_modes_and_shapes() -> None:
     random.seed(0)
 
 
+def test_echo_follows_a_redirect_with_method_and_body() -> None:
+    got: list[Any] = []
+
+    class Receiver(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            body = self.rfile.read(int(self.headers["content-length"]))
+            if self.path.endswith("/"):  # "<path>/" is what Echo is configured to call
+                self.send_response(307)
+                self.send_header("location", self.path.rstrip("/"))
+            else:
+                got.append(json.loads(body)["details"]["type"])
+                self.send_response(200)
+            self.send_header("content-length", "0")
+            self.end_headers()
+
+        def log_message(self, *args: Any) -> None:
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Receiver) as server, \
+            running(SpinnakerConfig(), scale=0.01) as h:
+        Thread(target=server.serve_forever, daemon=True).start()
+        h.emu.config.echo = EchoConfig([EchoEndpoint(
+            f"http://127.0.0.1:{server.server_port}/events")])
+        h.emu.echo.config = h.emu.config.echo
+        run_plain(h, "r", [wait_stage("1", "w")])
+        server.shutdown()
+    assert len(got) == 6 and got[0] == "orca:pipeline:starting"
+
+
 def test_echo_failure_drops_after_retry_count() -> None:
     cfg = SpinnakerConfig()
     with running(cfg, scale=0.01) as h:
@@ -567,3 +598,30 @@ def test_echo_stop_ends_a_worker_cancelled_as_its_answer_completes() -> None:
             return worker in done
 
     assert asyncio.run(run())
+
+
+def test_a_template_with_an_illegal_name_is_refused() -> None:
+    with running(scale=0.01) as h:
+        body = {**TEMPLATE, "id": "bad", "metadata": {**TEMPLATE["metadata"], "name": "a/b"}}
+        task = h.gate.post("/v2/pipelineTemplates/create", json=body).json()
+        assert task["status"] == "TERMINAL"
+        assert "Illegal template name: a/b" in json.dumps(task)
+        assert h.gate.get("/v2/pipelineTemplates/bad").status_code == 404
+
+
+def test_a_manifest_artifact_nothing_bound_fails_the_deploy() -> None:
+    """Orca ``ManifestEvaluator``: no artifact, or one without any account."""
+    stage = {"refId": "1", "requisiteStageRefIds": [], "type": "deployManifest", "name": "D",
+             "account": "target-a", "cloudProvider": "kubernetes", "source": "artifact",
+             "moniker": {"app": "refapp"}, "manifestArtifactId": "m"}
+    default = {"type": "http/file", "name": "a.yaml", "reference": "http://127.0.0.1:1/a.yaml"}
+    declared = {"id": "m", "matchArtifact": {"type": "http/file", "name": "a.yaml"},
+                "useDefaultArtifact": True, "defaultArtifact": default}
+    cfg = SpinnakerConfig(strict=False)
+    with running(cfg, scale=0.01) as h:
+        for name, expected, message in (
+                ("none", [], "No manifest artifact was specified."),
+                ("account", [declared], "No manifest artifact account was specified.")):
+            ex = run_plain(h, name, [stage], expectedArtifacts=expected)
+            assert statuses(ex) == {"1": "TERMINAL"}
+            assert message in json.dumps(ex["stages"][0]["context"]["exception"])

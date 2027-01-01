@@ -11,7 +11,10 @@ Same response behaviour, so webhook-stage contexts can be compared with the reco
 * ``/hook/drop[/...]``: close the connection without a response;
 * anything else: 200 ``{"accepted": true, "seq": n, "path": ..., "echo": {method, query}}``;
 * ``rules[prefix] = {"mode": "status"|"drop"|"slow", ...}`` as the sink's ``/_control``;
-* ``files[path] = text`` serves manifests for ``http/file`` artifacts (404 otherwise).
+* ``files[path]`` (text or bytes) serves manifests for ``http/file`` artifacts and the files of
+  a git repository (git's dumb HTTP protocol), 404 otherwise;
+* ``recorded`` (exchanges ``{method, path, headers, response}``) is answered as recorded,
+  matched by method, path with query, and ``Accept``.
 
 Bodies are ``json.dumps(payload, indent=2)`` as the original sends them.
 """
@@ -35,7 +38,8 @@ class GoldenSink:
         self.lock = threading.Lock()
         self.requests: list[dict[str, Any]] = []
         self.rules: dict[str, dict[str, Any]] = {}
-        self.files: dict[str, str] = {}
+        self.files: dict[str, str | bytes] = {}
+        self.recorded: list[dict[str, Any]] = []
         self.seq = 0
         sink = self
 
@@ -64,8 +68,23 @@ class GoldenSink:
             def _handle(self) -> None:
                 url = urlsplit(self.path)
                 body = self._body()
+                known = next((r for r in sink.recorded if (r["method"], r["path"]) == (
+                    self.command, self.path) and dict(r["headers"]).get("Accept")
+                    == self.headers.get("Accept")), None)
+                if known is not None:
+                    with sink.lock:
+                        sink.requests.append(self._entry(url, body, 200, "recorded"))
+                    data = known["response"]["body"].encode()
+                    self.send_response(known["response"]["status"])
+                    self.send_header("Content-Type", dict(known["response"]["headers"])[
+                        "content-type"])
+                    self.send_header("Content-Length", str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
                 if self.command == "GET" and url.path in sink.files:
-                    data = sink.files[url.path].encode()
+                    data = sink.files[url.path]
+                    data = data.encode() if isinstance(data, str) else data
                     with sink.lock:
                         sink.requests.append(self._entry(url, b"", 200, "file"))
                     self.send_response(200)
@@ -75,7 +94,7 @@ class GoldenSink:
                     self.wfile.write(data)
                     return
                 if self.command == "GET" and (url.path.startswith("/files/")
-                                              or "/raw/" in url.path):
+                                              or "/raw/" in url.path or ".git/" in url.path):
                     with sink.lock:
                         sink.requests.append(self._entry(url, b"", 404, "file"))
                     self._send(404, {"error": "not found"})
@@ -161,6 +180,7 @@ class GoldenSink:
             self.requests.clear()
             self.rules.clear()
             self.files.clear()
+            self.recorded.clear()
 
     def received(self, prefix: str = "") -> list[dict[str, Any]]:
         with self.lock:

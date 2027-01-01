@@ -23,13 +23,14 @@ from mockyard.spinnaker.auth import (
     AuthUser,
     ServiceAccount,
     X509Settings,
+    run_as_identity,
     start_listener,
     stop_listener,
 )
 from mockyard.spinnaker.config import ConfigError, Seeds, SpinnakerConfig
+from parity.sink import GoldenSink
 
 from .harness import Harness, golden_config, running
-from .sink import GoldenSink
 
 needs_openssl = pytest.mark.skipif(shutil.which("openssl") is None, reason="needs openssl")
 
@@ -131,9 +132,14 @@ def test_an_empty_x509_section_means_the_defaults(tmp_path: Path, text: str) -> 
 
 
 def test_auth_off_is_unchanged() -> None:
-    """No auth.yaml: anonymous everywhere, /auth/user still unimplemented, admin unaffected."""
+    """No auth.yaml: anonymous everywhere (features/auth/anonymous), admin unaffected."""
     with emulator(None) as h:
-        assert h.gate.get("/auth/user").status_code == 501
+        user = h.gate.get("/auth/user").json()
+        assert (user["username"], user["roles"], user["enabled"]) == ("anonymous", [], True)
+        h.emu.config.credentials_visible = True  # features/auth/anonymous/03-credentials.json
+        assert h.gate.get("/credentials").json() == [
+            {"name": n, "type": "kubernetes", "requiredGroupMembership": [], "permissions": {},
+             "authorized": True} for n in ("target-b", "target-a")]
         assert h.gate.get("/applications/checkout").status_code == 200
         h.save_pipeline(wait_pipeline("p"))
         eid = h.trigger("checkout", "p", {"type": "manual"})
@@ -179,8 +185,8 @@ def test_permit_all_paths_and_auth_user(h: Harness) -> None:
     with client(h, "deployer") as dep:
         user = dep.get("/auth/user").json()
         assert list(user) == ["email", "username", "firstName", "lastName", "roles",
-                              "allowedAccounts", "authorities", "accountNonExpired",
-                              "accountNonLocked", "credentialsNonExpired", "enabled"]
+                              "allowedAccounts", "enabled", "accountNonExpired",
+                              "credentialsNonExpired", "accountNonLocked", "authorities"]
         assert user["username"] == user["email"] == "deployer"
         assert user["roles"] == ["deployers"]
         assert user["authorities"] == [{"authority": "deployers"}]
@@ -231,6 +237,13 @@ def test_application_read(h: Harness) -> None:
             ["checkout", "legacy", "open"]
         assert out.get("/applications/checkout/pipelineConfigs").status_code == 403
         assert out.get("/applications/checkout/pipelines").status_code == 403
+
+
+def test_identity_of_a_trigger_that_runs_as_a_service_account(h: Harness) -> None:
+    identity = run_as_identity(h.emu, {"type": "cron", "runAsUser": "bot"})
+    assert identity is not None
+    assert (identity.user, identity.allowed_accounts) == ("bot", ["target-a"])
+    assert run_as_identity(h.emu, {"type": "cron"}) is None
 
 
 def test_pipeline_save_write_and_run_as_user(h: Harness) -> None:

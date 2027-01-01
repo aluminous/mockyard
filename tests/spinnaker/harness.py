@@ -28,8 +28,7 @@ from mockyard.spinnaker.config import (
 )
 from mockyard.spinnaker.deployer import RecordingDeployer
 from mockyard.spinnaker.model import COMPLETED
-
-from .sink import GoldenSink
+from parity.sink import GoldenSink
 
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "fixtures" / "spinnaker" / "1.25.4"

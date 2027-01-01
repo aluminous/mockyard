@@ -394,6 +394,34 @@ class RecordingDeployer:
                        container: str) -> str:
         return self.logs.get((account.name, namespace, job), "")
 
+    def set_up(self, data: Mapping[str, Any]) -> None:
+        """``PUT /__spinnaker/deployer``: forget everything and start with ``objects``
+        (account -> manifests that exist already), ``namespaces`` (account -> the only ones
+        that exist; absent: all do), ``jobs`` (Job name, or ``generateName``, -> ``{state,
+        logs}``) and ``generateNameSuffix`` (absent: random)."""
+        unknown = set(data) - {"objects", "namespaces", "jobs", "generateNameSuffix"}
+        if unknown:
+            raise ValueError(f"unknown keys: {', '.join(sorted(unknown))}")
+        jobs = {str(k): dict(v) for k, v in (data.get("jobs") or {}).items()}
+        for name, job in jobs.items():
+            if job.get("state", "Succeeded") not in ("Succeeded", "Failed", "Running",
+                                                     "Deleted"):
+                raise ValueError(f"jobs.{name}.state must be Succeeded, Failed, Running or "
+                                 "Deleted")
+        names, suffix = data.get("namespaces"), data.get("generateNameSuffix")
+        fresh = RecordingDeployer(
+            namespaces=None if names is None else {str(k): set(v) for k, v in names.items()},
+            generate_suffix=(lambda: str(suffix)) if suffix else None)
+        for account, objects in (data.get("objects") or {}).items():
+            fresh.seed(str(account), list(objects))
+
+        def outcome(account: str, job: dict[str, Any]) -> dict[str, Any] | None:
+            meta = job["metadata"]
+            return jobs.get(str(meta.get("name"))) or jobs.get(str(meta.get("generateName")))
+
+        fresh.job_outcome = outcome if jobs else None
+        self.__dict__.update(fresh.__dict__)
+
     def seed(self, account: str, objects: list[dict[str, Any]]) -> None:
         """Objects that exist before a run (not applied by the emulator: no ledger entry)."""
         store = self._store(account)

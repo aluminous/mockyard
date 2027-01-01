@@ -12,13 +12,13 @@ What is normalised (identical rules on both sides):
 * map key order (JSON objects are unordered; Java HashMap order is checked separately).
 
 Everything else must match. Fields that cannot match (live-object server fields such as
-``uid`` or ``managedFields``) are listed in ``conformance.WAIVERS`` with a reason.
+``uid`` or ``managedFields``) are waived in ``cases/spinnaker.yaml`` with a reason.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -58,6 +58,7 @@ def norm_text(text: str) -> str:
     text = GIT_SHA.sub("<GITSHA>", text)
     text = ISO.sub("<TS>", text)
     text = EPOCH_MS.sub("<TS>", text)
+    text = re.sub(r'"timestamp":\d{13}', '"timestamp":<TS>', text)  # a relayed error body
     text = re.sub(r"\d{2}:\d{2}:\d{2} GMT", "<TIME>", text)
     text = re.sub(r'"seq": \d+', '"seq": <N>', text)
     # elapsed time of Orca's TimeoutException ("5 minutes 2 seconds"): wall clock
@@ -82,6 +83,8 @@ def normalize(value: Any, key: str | None = None) -> Any:
         return [normalize(v, key) for v in value]
     if key in TS_KEYS and isinstance(value, int | float | str) and not isinstance(value, bool):
         return "<TS>"
+    if key == "stackTrace" and isinstance(value, str):
+        value = value.split("\n", 1)[0]  # the exception; the frames are Java's
     if isinstance(value, str):
         return norm_text(value)
     return value
@@ -114,8 +117,30 @@ class Comparison:
         return self.matched / self.leaves if self.leaves else 1.0
 
 
-Waiver = Callable[[str], str | None]
-"""``path -> reason`` when the path is waived, else None."""
+SETS = {"createdArtifacts", "outputs.createdArtifacts", "artifacts", "boundArtifacts",
+        "outputs.boundArtifacts", "optionalArtifacts", "allArtifacts", "outputs.manifests",
+        "resultObjects.manifests"}
+"""Java ``HashSet<Artifact>`` and ``Set<KubernetesManifest>`` in Clouddriver: the order depends
+on object hash codes (it differs between the two recorded accounts), so they are compared as
+sets."""
+
+
+def sort_sets(value: Any, parent: str = "") -> Any:
+    if isinstance(value, Mapping):
+        return {k: sorted((sort_sets(x) for x in v), key=_identity)
+                if isinstance(v, list) and (k in SETS or f"{parent}.{k}" in SETS)
+                else sort_sets(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [sort_sets(v, parent) for v in value]
+    return value
+
+
+def _identity(item: Any) -> tuple[str, ...]:
+    if not isinstance(item, Mapping):
+        return ("", str(item))
+    meta = item.get("metadata") if isinstance(item.get("metadata"), Mapping) else {}
+    return (str(item.get("kind")), str(meta.get("name")),
+            *(str(item.get(k)) for k in ("type", "name", "location")))
 
 
 def compare(expected: Any, actual: Any, *, waivers: Iterable[tuple[str, str]] = (),
@@ -124,7 +149,7 @@ def compare(expected: Any, actual: Any, *, waivers: Iterable[tuple[str, str]] = 
     matched against paths (``$.stages[deployA].context.kato.tasks``)."""
     rules = [(re.compile(p), r) for p, r in waivers]
     result = Comparison()
-    _walk(normalize(expected), normalize(actual), path, rules, result)
+    _walk(normalize(sort_sets(expected)), normalize(sort_sets(actual)), path, rules, result)
     return result
 
 
@@ -133,6 +158,16 @@ def _waived(path: str, rules: list[tuple[re.Pattern[str], str]]) -> str | None:
         if rx.search(path):
             return reason
     return None
+
+
+def _differs(diff: Diff, rules: list[tuple[re.Pattern[str], str]], out: Comparison) -> bool:
+    """Note a difference; True when it is waived."""
+    reason = _waived(diff.path, rules)
+    if reason is None:
+        out.diffs.append(diff)
+        return False
+    out.waived.append(f"{diff.path}: {reason}")
+    return True
 
 
 def _label(item: Any, index: int) -> str:
@@ -157,18 +192,13 @@ def _walk(exp: Any, act: Any, path: str, rules: list[tuple[re.Pattern[str], str]
         for k, v in exp.items():
             sub = f"{path}.{k}"
             if k not in act:
-                if _waived(sub, rules) is not None:
-                    out.waived.append(f"{sub}: {_waived(sub, rules)}")
-                    continue
-                out.leaves += max(1, _count(v))
-                out.diffs.append(Diff(sub, v, "<missing>"))
+                if not _differs(Diff(sub, v, "<missing>"), rules, out):
+                    out.leaves += max(1, _count(v))
                 continue
             _walk(v, act[k], sub, rules, out)
         for k in act:
             if k not in exp:
-                sub = f"{path}.{k}"
-                if _waived(sub, rules) is None:
-                    out.diffs.append(Diff(sub, "<absent>", act[k]))
+                _differs(Diff(f"{path}.{k}", "<absent>", act[k]), rules, out)
         return
     if isinstance(exp, list):
         if not isinstance(act, list):
@@ -184,13 +214,19 @@ def _walk(exp: Any, act: Any, path: str, rules: list[tuple[re.Pattern[str], str]
             for lb, item in zip(labels_e, exp, strict=True):
                 if lb in by_a:
                     _walk(item, by_a[lb], path + lb, rules, out)
-                else:
+                elif not _differs(Diff(path + lb, item, "<missing>"), rules, out):
                     out.leaves += max(1, _count(item))
-                    out.diffs.append(Diff(path + lb, item, "<missing>"))
+            for lb in labels_a:
+                if lb not in labels_e:
+                    _differs(Diff(path + lb, "<absent>", by_a[lb]), rules, out)
+            both = [[lb for lb in one if lb in other] for one, other in (
+                (labels_e, labels_a), (labels_a, labels_e))]
+            if both[0] != both[1]:
+                _differs(Diff(path + ".order", *both), rules, out)
             return
         if len(exp) != len(act):
-            out.leaves += max(1, _count(exp))
-            out.diffs.append(Diff(path + ".length", len(exp), len(act)))
+            if not _differs(Diff(path + ".length", len(exp), len(act)), rules, out):
+                out.leaves += max(1, _count(exp))
             return
         for i, (e, a) in enumerate(zip(exp, act, strict=True)):
             _walk(e, a, f"{path}[{i}]", rules, out)

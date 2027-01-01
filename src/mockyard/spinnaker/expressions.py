@@ -111,9 +111,13 @@ def http_fetcher(url: str) -> str:
     evaluator, which records them like Orca."""
     import httpx
 
-    resp = httpx.get(url, headers={"User-Agent": "Apache-HttpClient/4.5.13 (Java/11.0.5)",
-                                   "Accept-Encoding": "gzip,deflate"}, timeout=10.0,
-                     trust_env=False)
+    with httpx.Client(timeout=10.0, trust_env=False) as client:
+        request = client.build_request("GET", url)
+        request.headers = httpx.Headers([
+            ("Host", request.headers["Host"]), ("Connection", "Keep-Alive"),
+            ("User-Agent", "Apache-HttpClient/4.5.13 (Java/11.0.5)"),
+            ("Accept-Encoding", "gzip,deflate")])
+        resp = client.send(request)
     resp.raise_for_status()
     return resp.text
 

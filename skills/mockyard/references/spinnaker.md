@@ -154,15 +154,17 @@ Defaults are real-time values from the recordings (reference run 31 s, webhook r
 2.5 s and visibility 0.73 s). `scale` multiplies all of them.
 
 All emulated delays go through one clock (`clock.py`). The default `RealClock` sleeps scaled
-real time. Tests run the emulator on a `VirtualClock` (`SpinnakerEmulator(..., clock=,
-io_timeout=)`): emulated time stands still while anything runs and jumps to the next wake-up
+real time. Tests run the emulator on a `VirtualClock` (`timing: {clock: virtual}`, or
+`SpinnakerEmulator(..., clock=, io_timeout=)`): emulated time stands still while anything runs and jumps to the next wake-up
 when the emulator is idle, so outcomes depend only on the order of emulated events, never on
 machine speed. Real I/O freezes emulated time for up to `timing.io_timeout` real seconds; a
 call still pending after that is a blocked call (other branches go on) and times out in
 emulated time (a webhook after `webhook_read_timeout`). Tests synchronise on
 `GET /__spinnaker/executions/{id}/wait?settled=1` (finished, siblings canceled, background
-Clouddriver jobs done, final events emitted) instead of sleeping, and use
-`VirtualClock.limit` to keep emulated time from passing a point while they act.
+Clouddriver jobs done, final events emitted) instead of sleeping. To act at a chosen moment,
+steer the virtual clock: `PUT /__spinnaker/clock {"hold": true}` stops emulated time,
+`POST /__spinnaker/clock {"advance": 5}` moves it by 5 s and answers when it got there
+(`"wait": false`: at once), `{"hold": false}` lets it run again.
 
 ## Stage reference
 
@@ -294,7 +296,8 @@ application Front50 does not know grants nothing.
 | x509 only, Gate's plain port | none | `403` `Access Denied` |
 
 `/auth/user`, `/auth/loggedOut`, `/health`, `POST /webhooks/**` and the other `permitAll` paths
-answer without credentials (`/auth/user` then `200` with an empty body). `GET /auth/user` is
+answer without credentials (`/auth/user` then `200` with an empty body; without `auth.yaml` it
+is the user `anonymous`). `GET /auth/user` is
 Gate's `User` (`username`, `email`, `roles`, `allowedAccounts` = accounts with WRITE,
 `authorities`, ...); `GET /auth/user/serviceAccounts` lists the usable service accounts.
 
@@ -410,7 +413,9 @@ Admin API (`/__spinnaker`): `GET /healthz`, `POST /reset`, `POST /baseline`,
 (artifact host mapping, above), `GET /applied
 [?account=&execution=]`, `GET /echo[?execution=&type=]` (the last 5000 events kept),
 `POST /echo/drain`, `GET
-/executions/{id}/wait`, `GET /deployer/objects` (recording deployer), `GET|PUT /timing`.
+/executions/{id}/wait`, `GET|PUT /timing`, `GET|PUT|POST /clock` (virtual clock, above),
+`GET /deployer/objects` and `PUT /deployer` (recording deployer: the objects it starts with and
+how Jobs end).
 An emulator bug answers a Gate-shaped `500` or makes the stage `TERMINAL` (`Mockyard emulator
 error`).
 
@@ -427,7 +432,8 @@ error`).
 | `spinnaker/echo/<n>-<type>` | one per delivery attempt: endpoint, event id, status, error, dropped |
 | `spinnaker/unimplemented/<n>`, `spinnaker/accounts`, `config-status/spinnaker` | |
 
-Journal kinds: `spinnaker.execution.*`, `spinnaker.template.*`, `spinnaker.pipeline.*`,
+Journal kinds: `spinnaker.execution.*` (`spinnaker.execution.status`: one per status change, with
+every stage and task), `spinnaker.template.*`, `spinnaker.pipeline.*`,
 `spinnaker.application.*`, `spinnaker.applied[.deleted]`, `spinnaker.echo.delivery`
 (correlation = execution id), `spinnaker.reset`.
 
@@ -486,7 +492,7 @@ faults are journaled as `spinnaker.fault.injected`. A reset clears both.
 
 ## Pipeline features (golden capture 3)
 
-Recorded in `fixtures/spinnaker/1.25.4/features/`, replayed by `tests/spinnaker/test_features.py`.
+Recorded in `fixtures/spinnaker/1.25.4/features/`.
 
 **`limitConcurrent`.** A trigger while another execution of the same pipeline config is
 RUNNING answers 202 as usual; the new execution is stored `NOT_STARTED` (no startTime, stages
@@ -586,21 +592,10 @@ interrupts it.
 
 ## Conformance tests
 
-`tests/spinnaker/test_conformance.py` replays every recorded scenario through the emulator on a
-virtual clock and compares the final execution, the per-stage status sequence of the polls,
-webhook requests, Echo events and Gate exchanges after `normalize.py`; waivers (with reasons)
-are only in `conformance.py`. Session-2 groups: every case of `stages/check-preconditions/`
-(except `cluster-size`, refused), `stages/wait/`, `stages/manual-judgment/`,
-`stages/patch-manifest/`, `stages/delete-manifest/`, `stages/find-artifacts-from-resource/`,
-`stages/pipeline/` (parent and child: final JSON, polling, Echo, listing),
-`stages/bake-manifest/` (the kustomize tree served by the GHES emulator over git) and the
-whole `stages/composite/` template, success and mid-pipeline failure
-(`test_stage_case`; the recording deployer starts with the capture's `before-objects`;
-recorded interactions after the trigger, i.e. GET/PATCH/cancel, are replayed and their answers
-compared; objects after the run compared with `run-objects-<ns>.yaml`, the ledger with the
-deployer). `overlay-first-bake-timeout` is a capture artefact (not replayed; see
-`test_bake.py`). Bake cases need `git` and a kustomize (or `kubectl kustomize`).
-`-rA` prints the per-group counts (`test_report`).
+The parity suite (Mockyard repository: `docs/parity.md`) replays every recording over HTTP and compares the answers, final
+executions, status sequences, Echo events, webhook requests and applied objects.
+`tests/spinnaker/` holds what it cannot see: moments inside a queue or a reset, configuration,
+and behaviour without a recording.
 
 ## Known deviations
 

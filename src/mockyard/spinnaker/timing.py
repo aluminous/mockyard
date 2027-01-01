@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, fields
 from typing import Any
 
-from mockyard.spinnaker.clock import Clock, RealClock
+from mockyard.spinnaker.clock import Clock, RealClock, VirtualClock
 
 # Task durations of the reference run (reference/run1-final.json, deployA), seconds.
 DEPLOY_TASK_SECONDS: dict[str, float] = {
@@ -129,7 +129,9 @@ class Timing:
     Default: the scaled ``webhook_read_timeout``. Tests on a virtual clock set it explicitly
     (emulated time stands still during I/O, so a real limit is needed)."""
     clock: Clock | None = field(default=None, repr=False, compare=False)
-    """Where emulated time comes from (default: :class:`RealClock`, scaled real time)."""
+    """Where emulated time comes from: ``real`` (scaled real time, the default) or ``virtual``
+    (:class:`VirtualClock`, steered with ``/__spinnaker/clock``). Read at start: a config
+    reload keeps the running clock."""
 
     def __post_init__(self) -> None:
         if self.deploy_tasks is None:
@@ -175,7 +177,7 @@ class Timing:
     @classmethod
     def from_mapping(cls, data: dict[str, Any] | None) -> Timing:
         data = dict(data or {})
-        known = {f.name for f in fields(cls)} - {"clock"}
+        known = {f.name for f in fields(cls)}
         unknown = sorted(set(data) - known)
         if unknown:
             raise ValueError(f"unknown timing keys: {', '.join(unknown)} (known: "
@@ -184,7 +186,10 @@ class Timing:
             merged = dict(DEPLOY_TASK_SECONDS)
             merged.update({str(k): float(v) for k, v in data["deploy_tasks"].items()})
             data["deploy_tasks"] = merged
-        return cls(**data)
+        clock = data.pop("clock", "real")
+        if clock not in ("real", "virtual"):
+            raise ValueError(f"timing.clock must be real or virtual, not {clock!r}")
+        return cls(**data, clock=VirtualClock() if clock == "virtual" else None)
 
     def to_json(self) -> dict[str, Any]:
         return {f.name: getattr(self, f.name) for f in fields(self) if f.name != "clock"}
