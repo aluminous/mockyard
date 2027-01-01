@@ -50,12 +50,13 @@ def setup_logging(process: str, *, verbose: bool = False, stream: TextIO | None 
     setattr(handler, _MARK, True)
     root.addHandler(handler)
     root.setLevel(logging.DEBUG if verbose else logging.INFO)
-    ours = logging.getLogger("mockyard")  # `mockyard` CLI installs a plain handler there
-    for h in list(ours.handlers):
-        if getattr(h, "_mockyard_cli_handler", False):
-            ours.removeHandler(h)
-    ours.propagate = True
-    ours.setLevel(logging.NOTSET)
+    for name in ("mockyard", "mockyard_emulators"):  # `mockyard` CLI installs a plain handler
+        ours = logging.getLogger(name)
+        for h in list(ours.handlers):
+            if getattr(h, "_mockyard_cli_handler", False):
+                ours.removeHandler(h)
+        ours.propagate = True
+        ours.setLevel(logging.NOTSET)
     for name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
         lg = logging.getLogger(name)
         lg.handlers.clear()

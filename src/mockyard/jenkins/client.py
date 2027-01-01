@@ -20,10 +20,10 @@ from urllib.parse import quote
 
 import httpx
 
-from mockyard.core.http import trust_env
 from mockyard.jenkins import scripts
 from mockyard.jenkins.jobs import BranchJob, JobConfig, parse_job_config
 from mockyard.jenkins.scripts import Library
+from mockyard_emulators.core.http import trust_env
 
 FINISHED = ("SUCCESS", "UNSTABLE", "FAILURE", "NOT_BUILT", "ABORTED")
 

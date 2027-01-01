@@ -31,8 +31,8 @@ from urllib.parse import urlsplit
 import httpx
 
 from mockyard.core.errors import MockyardError
-from mockyard.core.http import trust_env
 from mockyard.core.trust import pem_blocks, pem_der, trust_base, write_bundle
+from mockyard_emulators.core.http import trust_env
 
 DEFAULT_CONTROL = "http://127.0.0.1:7300"
 PROXY_VARS = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy")

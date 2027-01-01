@@ -23,8 +23,8 @@ from typing import Any, Protocol
 import httpx
 
 from mockyard.core import timing
-from mockyard.core.http import trust_env
 from mockyard.core.portforward import PortForward, PortForwardError
+from mockyard_emulators.core.http import trust_env
 
 
 class BackendError(RuntimeError):

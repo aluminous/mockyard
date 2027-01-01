@@ -1,4 +1,4 @@
-# Spinnaker pipeline expressions (`mockyard.spinnaker.spel`)
+# Spinnaker pipeline expressions (`mockyard_emulators.spinnaker.spel`)
 
 The emulator evaluates `${...}` in pipeline JSON the way Spinnaker 1.25.4 does: Orca 2.19.0
 (`version-2.19.0`) on kork 7.99.1 and Spring 5.2.9 SpEL. The package is a hand-written port of
@@ -21,7 +21,7 @@ entries over the session-2 stage types) and the plan recordings in
 ## Using it
 
 ```python
-from mockyard.spinnaker.spel import (EvalContext, build_functions, build_variables,
+from mockyard_emulators.spinnaker.spel import (EvalContext, build_functions, build_variables,
                                      evaluate_tree, to_json_value)
 
 variables = build_variables(execution, stage)        # Orca's SpEL root for this stage
@@ -204,7 +204,7 @@ Orca's empty default `parameters` or a constant inline map fails with
 
 ## The corpus test
 
-`tests/spinnaker/spel/test_corpus.py` rebuilds, for each recorded stage (`Eval core`, `Eval
+`packages/emulators/tests/spinnaker/spel/test_corpus.py` rebuilds, for each recorded stage (`Eval core`, `Eval
 refs`, `Eval strict`, `Eval template vars`), the execution as Orca held it when the stage ran:
 upstream stages as recorded, the stage RUNNING with its configured context (for the template,
 the planned one), later stages NOT_STARTED, trigger maps in request order. It then runs the
@@ -216,7 +216,7 @@ maps. A second replay feeds every expression through the Gate `evaluateExpressio
 replayed from the recording through an injected fetcher.
 
 Entries not compared one-to-one are listed with reasons in
-`tests/spinnaker/spel/corpus_exceptions.py` (two corrections of capture-script artefacts, one
+`packages/emulators/tests/spinnaker/spel/corpus_exceptions.py` (two corrections of capture-script artefacts, one
 partial check of a Jackson snapshot); `test_every_entry_accounted_for` counts them.
 
 ### The second corpus (`test_corpus2.py`)
@@ -249,7 +249,7 @@ from live objects are doubles (`generation` `1.0`).
 1. Add the expression to `CORE`/`REFS` (or a new stage) in `pocs/golden/f_expressions.py`,
    re-run the capture against a real 1.25.4 (`uv run python pocs/golden/f_expressions.py`, or
    `--rebuild` to regenerate `corpus.json` from executions already in the fixtures).
-2. Run `uv run pytest tests/spinnaker/spel -q`. A mismatch is either an emulator bug (fix it and
+2. Run `uv run pytest packages/emulators/tests/spinnaker/spel -q`. A mismatch is either an emulator bug (fix it and
    cite the evidence in `docs/FIDELITY.md`) or a capture artefact / non-reproducible value
    (add it to `corpus_exceptions.py` with the reason).
 3. For behaviour without a recording, add a unit test next to the closest existing one and a

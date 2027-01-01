@@ -336,14 +336,14 @@ class Mock:
 
 
 class FaultRenderer:
-    """A mock's ``@mock.fault_response`` (``mockyard.runtime.service.NativeErrors``)."""
+    """A mock's ``@mock.fault_response`` (``mockyard_emulators.core.service.NativeErrors``)."""
 
     def __init__(self, fn: Callable[..., Any], presets: dict[str, int]) -> None:
         self.fn = fn
         self.presets = presets
 
     def __call__(self, status: int, preset: str | None, scope: Scope) -> Any:
-        from mockyard.runtime.service import response_answer
+        from mockyard_emulators.core.service import response_answer
 
         result = self.fn(Request(scope), status, preset)
         return response_answer(to_response(result, where=f"fault_response {self.fn.__name__}"))

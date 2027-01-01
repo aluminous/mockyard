@@ -48,13 +48,13 @@ from mockyard.jenkins.diagnose import (
 )
 from mockyard.jenkins.jobs import BranchJob, JobConfig
 from mockyard.jenkins.scripts import Library
-from mockyard.runtime.journal import EventDraft, entity_path
 from mockyard.testing.backend import BackendError
 from mockyard.testing.facades import NotYetAvailable, wait_until
+from mockyard_emulators.core.journal import EventDraft, entity_path
 
 if TYPE_CHECKING:
-    from mockyard.runtime.client import AdminClient
     from mockyard.testing.yard import Yard, YardSession
+    from mockyard_emulators.core.client import AdminClient
 
 SOURCE = "jenkins"
 CONSOLE_TAIL = 40

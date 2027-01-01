@@ -102,7 +102,7 @@ def make_workspace(root: Path) -> dict[str, Path]:
 
 
 def free_port() -> int:
-    from mockyard.runtime.app import free_port as fp
+    from mockyard_emulators.core.app import free_port as fp
 
     return fp()
 

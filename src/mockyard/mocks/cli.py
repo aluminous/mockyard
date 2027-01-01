@@ -17,12 +17,12 @@ from typing import Any
 
 import httpx
 
-from mockyard.core.http import trust_env
 from mockyard.mocks.check import check_all, default_upstream_root, find_mock_folders, stamp
 from mockyard.mocks.loader import load_mock
 from mockyard.mocks.recordings import RECORDINGS_FILE
 from mockyard.mocks.scaffold import new_mock
 from mockyard.mocks.spec import MockSpecError, path_matches, templates_overlap
+from mockyard_emulators.core.http import trust_env
 
 DEFAULT_URL = "http://127.0.0.1:8089"
 _RAW = argparse.RawDescriptionHelpFormatter
@@ -512,7 +512,6 @@ def cmd_run(args: argparse.Namespace) -> int:
     import asyncio
 
     from mockyard.mocks.host import MockHost
-    from mockyard.runtime.app import ControlRuntime, build_control_app
     from mockyard.serve.supervisor import (
         Listener,
         https_listener,
@@ -520,6 +519,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         serve_listeners,
     )
     from mockyard.serve.tls import ServeTLS, absolute_form
+    from mockyard_emulators.core.app import ControlRuntime, build_control_app
 
     if args.detach:
         return cmd_run_detached(args)

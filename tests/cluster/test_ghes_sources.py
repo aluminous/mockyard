@@ -16,10 +16,10 @@ from mockyard.cluster.bundles import resolve_git_sources
 from mockyard.cluster.environment import Environment
 from mockyard.core.errors import MockyardError
 from mockyard.fetch.lock import Lock, LockReport
-from mockyard.ghes import GhesEmulator
-from mockyard.ghes.cli import BackgroundGhes, build_local_app
-from mockyard.ghes.client import GhesAdmin
-from mockyard.runtime.app import ControlRuntime
+from mockyard_emulators.core.app import ControlRuntime
+from mockyard_emulators.ghes import GhesEmulator
+from mockyard_emulators.ghes.cli import BackgroundGhes, build_local_app
+from mockyard_emulators.ghes.client import GhesAdmin
 
 BUNDLE = "ghes/source-bundles/acme/templates.bundle"
 TOKEN = "ghp_sources_admin"

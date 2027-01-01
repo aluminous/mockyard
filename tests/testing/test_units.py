@@ -4,10 +4,10 @@ import itertools
 
 import pytest
 
-from mockyard.runtime.journal import Event
 from mockyard.testing import BackendError, WaitTimeout, safe_test_id, wait_until
 from mockyard.testing.facades import event_matches, to_entity
 from mockyard.testing.yard import Yard
+from mockyard_emulators.core.journal import Event
 
 
 def _event(**kw: object) -> Event:

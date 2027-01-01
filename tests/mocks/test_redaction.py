@@ -6,8 +6,8 @@ from mockyard.mocks import MockHost, MocksClient
 from mockyard.mocks.capture import capture
 from mockyard.mocks.check import check_mock
 from mockyard.mocks.recordings import Recording
-from mockyard.mocks.spec import redact_query
-from mockyard.runtime import InProcessEventSink, Journal
+from mockyard_emulators.core import InProcessEventSink, Journal
+from mockyard_emulators.core.journal import redact_query
 
 from .conftest import write_mock
 from .test_capture import record

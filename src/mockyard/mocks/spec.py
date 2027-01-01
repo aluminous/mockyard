@@ -73,36 +73,9 @@ def check_method(method: str) -> str:
     return upper
 
 
-def redact_headers(headers: Mapping[str, str]) -> dict[str, str]:
-    """Credentials replaced by the journal's key rule, their kind kept: ``Authorization: Bearer
-    <redacted>`` (also ``Basic``, ...), ``Cookie: sid=<redacted>``, ``X-Api-Key: <redacted>``,
-    ``X-Auth-Token: <redacted>``."""
-    from mockyard.runtime.journal import is_sensitive_key, redact_value
-
-    return {k: (redact_value(k, v) if v and is_sensitive_key(k) else v)
-            for k, v in headers.items()}
-
-
-def redact_query(query: str) -> str:
-    """A raw query string with the value of each parameter whose name matches the journal's key
-    rule (``access_token``, ``client_secret``, ``password``, ...) replaced by ``<redacted>``;
-    everything else is kept byte for byte."""
-    from mockyard.runtime.journal import is_sensitive_key
-
-    if not query:
-        return query
-    parts = []
-    for part in query.split("&"):
-        name, eq, value = part.partition("=")
-        if eq and value and value != REDACTED and is_sensitive_key(urllib.parse.unquote_plus(name)):
-            part = f"{name}={REDACTED}"
-        parts.append(part)
-    return "&".join(parts)
-
-
 def is_redacted_header(value: str) -> bool:
     """A header value redaction produced (``<redacted>``, ``Bearer <redacted>``, ...)."""
-    from mockyard.runtime.journal import is_redacted
+    from mockyard_emulators.core.journal import is_redacted
 
     return is_redacted(value)
 

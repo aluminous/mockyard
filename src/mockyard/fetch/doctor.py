@@ -308,7 +308,7 @@ def hosts_for_lock(lock: Lock, client: RegistryClient, platform: str) -> dict[st
 def git_source_host(source: str) -> str | None:
     """The host of a remote git source (URL or scp-like `[user@]host:path`); None for a
     local path or a `file://` URL."""
-    from mockyard.ghes.config import is_remote_source
+    from mockyard_emulators.ghes.config import is_remote_source
 
     if not is_remote_source(source):
         return None

@@ -2,7 +2,7 @@
 """Extract the GHES 3.16 OpenAPI subset the emulator implements.
 
 Inputs: GitHub's published description (``github/rest-api-description``, pinned below) and the
-emulator's route registry (``mockyard.ghes.rest``), which is the source of the operation list.
+emulator's route registry (``mockyard_emulators.ghes.rest``), the source of the operation list.
 
 Outputs (both committed):
 
@@ -10,8 +10,8 @@ Outputs (both committed):
   bodies, responses) plus every component they reference, with prose and examples stripped.
   Tests validate every JSON response against it, and every webhook payload against the
   ``x-webhooks`` entries listed in ``WEBHOOKS`` (copied with their header parameters).
-* ``src/mockyard/ghes/data/operations-3.16.json``: method, path, operationId and docs URL of
-  *every* operation in the description, so the emulator can name an unimplemented operation
+* ``operations-3.16.json`` in the emulator's ``ghes/data``: method, path, operationId and docs URL
+  of *every* operation in the description, so the emulator can name an unimplemented operation
   in its 501 answer.
 * the operation table in ``docs/ghes.md`` (between the ``operations:begin/end`` markers).
 
@@ -33,7 +33,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "src"))
+SRC = ROOT / "packages" / "emulators" / "src"
+sys.path.insert(0, str(SRC))
 
 SOURCE_REPO = "github/rest-api-description"
 COMMIT = "e4d3628fe92ed2f26be5dd782f82701ae914c2bd"  # main @ 2026-11-12T14:27:17Z
@@ -43,7 +44,7 @@ URL = f"https://raw.githubusercontent.com/{SOURCE_REPO}/{COMMIT}/{SPEC_FILE}"
 
 SPEC_PATH = ROOT / ".tools" / "specs" / f"ghes-3.16-{COMMIT}.json"
 SUBSET_PATH = ROOT / "fixtures" / "ghes" / "3.16" / "openapi-subset.json"
-INDEX_PATH = ROOT / "src" / "mockyard" / "ghes" / "data" / "operations-3.16.json"
+INDEX_PATH = SRC / "mockyard_emulators" / "ghes" / "data" / "operations-3.16.json"
 DOCS_PREFIX = "https://docs.github.com/enterprise-server@3.16/rest/"
 DOCS_PATH = ROOT / "docs" / "ghes.md"
 BEGIN, END = "<!-- operations:begin -->", "<!-- operations:end -->"
@@ -226,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
         download()
         if not args.check:
             return 0
-    from mockyard.ghes.rest import implemented_operations
+    from mockyard_emulators.ghes.rest import implemented_operations
 
     implemented = [tuple(t) for t in implemented_operations()]
     subset, index = build(load_spec(), implemented)  # type: ignore[arg-type]

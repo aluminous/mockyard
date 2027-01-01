@@ -41,8 +41,8 @@ from mockyard.mocks.spec import (
     MockSpecError,
     check_method,
     is_redacted_header,
-    redact_query,
 )
+from mockyard_emulators.core.journal import redact_query
 
 if TYPE_CHECKING:
     from mockyard.mocks.loader import LoadedMock

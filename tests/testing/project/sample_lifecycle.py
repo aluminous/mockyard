@@ -3,7 +3,7 @@
 import httpx
 import pytest
 
-from mockyard.ghes.client import GhesError
+from mockyard_emulators.ghes.client import GhesError
 
 SEEN = {}
 

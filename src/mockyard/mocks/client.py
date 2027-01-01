@@ -20,8 +20,8 @@ import httpx
 from starlette.testclient import TestClient
 from starlette.types import ASGIApp
 
-from mockyard.core.http import trust_env
-from mockyard.runtime.service import FaultsClient, InjectedFault
+from mockyard_emulators.core.http import trust_env
+from mockyard_emulators.core.service import FaultsClient, InjectedFault
 
 CONTROL = "/__mocks"
 
@@ -216,7 +216,7 @@ class MockEndpoint:
 
     def fault(self, **kw: Any) -> InjectedFault:
         """Inject a fault for this mock (optionally one route): the keys of
-        ``mockyard.runtime.service.Fault`` (``delay_ms``, ``delay_after_ms``, ``status``,
+        ``mockyard_emulators.core.service.Fault`` (``delay_ms``, ``delay_after_ms``, ``status``,
         ``body``, ``headers``, ``preset``, ``handled``, ``reset``, ``drop``, ``slow_body_ms``;
         matched by ``method``, ``path``, ``header``, ``times``, ``probability``). Returns the
         fault as the host reported it (a dict; ``.clear()``, context manager)."""

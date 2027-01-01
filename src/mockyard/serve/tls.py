@@ -39,7 +39,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from uvicorn.protocols.http.h11_impl import H11Protocol
 
 from mockyard.core.ca import CA, mint_leaf
-from mockyard.runtime.service import PROXY_SCOPE_KEY, TLS_SCOPE_KEY
+from mockyard_emulators.core.service import PROXY_SCOPE_KEY, TLS_SCOPE_KEY
 
 log = logging.getLogger(__name__)
 

@@ -31,7 +31,7 @@ import pytest
 from mockyard.fetch.fetcher import Fetcher
 from mockyard.fetch.oci import RegistryClient
 from mockyard.fetch.recipes import BuildContext, build_emulators, load_archive
-from mockyard.ghes.client import GhesAdmin
+from mockyard_emulators.ghes.client import GhesAdmin
 
 from .fakeregistry import env_flag
 from .test_network import _seeded_cache, host_platform
@@ -87,11 +87,12 @@ def _run(image: Image, script: str, timeout: int = 300) -> subprocess.CompletedP
 
 def test_imports_and_commands(image: Image) -> None:
     script = (
-        'python -c "import mockyard.runtime, mockyard.mocks, mockyard.ghes, mockyard.spinnaker, '
-        'mockyard.standin, starlette, uvicorn, pydantic, pydantic_core, yaml; '
+        'python -c "import mockyard_emulators.core, mockyard.mocks, mockyard_emulators.ghes, '
+        'mockyard_emulators.spinnaker, mockyard.standin, starlette, uvicorn, '
+        'pydantic, pydantic_core, yaml; '
         'from yaml import CLoader; print(\'imports ok\', pydantic.VERSION, '
         'yaml.__with_libyaml__)"'
-        " && python -m mockyard.ghes --help | head -1"
+        " && python -m mockyard_emulators ghes --help | head -1"
         " && git --version"
         ' && test -x "$(git --exec-path)/git-http-backend" && echo git-http-backend present'
         " && cd /tmp && git init -q --bare r.git"
@@ -171,7 +172,7 @@ def ghes(image: Image) -> Iterator[Ghes]:
     subprocess.run(
         [image.podman, "run", "-d", "--rm", "--platform", PLATFORM, "--name", name,
          "-p", f"127.0.0.1:{port}:8088", "-v", f"{CONFIG}:/config:ro", image.name,
-         "python", "-m", "mockyard.ghes", "serve",
+         "python", "-m", "mockyard_emulators", "ghes", "serve",
          "--config", "/config", "--data", "/tmp/ghes-data", "--host", "0.0.0.0",
          "--port", "8088"], check=True, capture_output=True, text=True)
     try:

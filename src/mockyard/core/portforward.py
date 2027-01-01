@@ -11,7 +11,7 @@ from pathlib import Path
 
 import httpx
 
-from mockyard.core.http import trust_env
+from mockyard_emulators.core.http import trust_env
 
 
 class PortForwardError(RuntimeError):

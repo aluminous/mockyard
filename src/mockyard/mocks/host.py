@@ -15,7 +15,7 @@ convenience prefix ``/_/<name>/...``; then the first of these answers it:
 A handler that returns ``mock.unhandled()`` declines the call: it goes on to 3-6 as if the
 handler had not matched (its ``otherwise=`` answer, if any, comes after the proxy).
 
-Injected faults (``mockyard.runtime.service``: delays before or after handling, a status,
+Injected faults (``mockyard_emulators.core.service``: delays before or after handling, a status,
 a reset or dropped connection, a slow body) apply around whichever matched. Every call is
 recorded (credential headers and query parameters redacted) and reported through the
 ``EventSink`` as ``mocks.call``.
@@ -56,12 +56,10 @@ from mockyard.mocks.spec import (
     check_upstream_url,
     normalize_host,
     path_matches,
-    redact_headers,
-    redact_query,
 )
-from mockyard.runtime import EventSink, entity_path
-from mockyard.runtime.journal import is_sensitive_key
-from mockyard.runtime.service import (
+from mockyard_emulators.core import EventSink, entity_path
+from mockyard_emulators.core.journal import is_sensitive_key, redact_headers, redact_query
+from mockyard_emulators.core.service import (
     PROXY_SCOPE_KEY,
     Answer,
     Disconnect,
@@ -581,7 +579,7 @@ class MockHost:
 
     def set_fault(self, raw: Mapping[str, Any]) -> Fault:
         """Add (or replace: same mock, method, path and header) a fault; see
-        ``mockyard.runtime.service.Fault``. ``mock`` names the mock (``service`` is accepted
+        ``mockyard_emulators.core.service.Fault``. ``mock`` names the mock (``service`` is accepted
         too)."""
         raw = dict(raw)
         mock = raw.pop("mock", None) or raw.pop("service", None)

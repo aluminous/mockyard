@@ -12,7 +12,7 @@ import pytest
 from fakes import EXAMPLES, FakeRunner
 
 from mockyard.cli import main as cli_main
-from mockyard.cli.app import EXTENSIONS, build_parser
+from mockyard.cli.app import EXTENSIONS, _cli_logging, build_parser
 from mockyard.cluster import dns
 from mockyard.cluster.components import ArgoRollouts, Istio, Registry, default_registry, order
 from mockyard.cluster.doctor import check_workspace_shared
@@ -506,11 +506,17 @@ def test_handle_objects_from_text_and_path(tmp_path: Path) -> None:
 
 # -- CLI and doctor housekeeping ---------------------------------------------------------------
 def test_cli_logging_handler_is_removed(tmp_path: Path) -> None:
-    logger = logging.getLogger("mockyard")
-    before = list(logger.handlers)
+    loggers = [logging.getLogger(n) for n in ("mockyard", "mockyard_emulators")]
+    before = [list(logger.handlers) for logger in loggers]
     cli_main(["status", "-f", str(tmp_path / "missing.yaml")])
     cli_main(["status", "-f", str(tmp_path / "missing.yaml")])
-    assert logger.handlers == before
+    assert [logger.handlers for logger in loggers] == before
+
+
+def test_cli_logs_what_the_emulators_package_says(capsys) -> None:
+    with _cli_logging(verbose=False):
+        logging.getLogger("mockyard_emulators.ghes").info("seeded")
+    assert capsys.readouterr().err.endswith("] seeded\n")
 
 
 def test_mock_extension_registers_lazily() -> None:

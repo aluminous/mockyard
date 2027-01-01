@@ -14,11 +14,11 @@ from typing import Any, TypeVar
 import httpx
 import pytest
 
-from mockyard.ghes import GhesEmulator
-from mockyard.ghes.cli import BackgroundGhes, build_local_app
-from mockyard.ghes.client import GhesAdmin
-from mockyard.runtime.app import ControlRuntime, free_port
 from mockyard.standin import Clock, create_app, load_config
+from mockyard_emulators.core.app import ControlRuntime, free_port
+from mockyard_emulators.ghes import GhesEmulator
+from mockyard_emulators.ghes.cli import BackgroundGhes, build_local_app
+from mockyard_emulators.ghes.client import GhesAdmin
 
 from .fakes import FakeGate, FakeKube, SpinnakerDriver, kubeconfig
 

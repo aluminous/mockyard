@@ -12,7 +12,7 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Route, Router
 
 from mockyard.mocks.spec import MockSpecError
-from mockyard.runtime.service import faults_endpoint
+from mockyard_emulators.core.service import faults_endpoint
 
 if TYPE_CHECKING:
     from mockyard.mocks.host import Expectation, MockHost

@@ -13,7 +13,7 @@ import httpx
 import pytest
 
 from mockyard.mocks.cli import main
-from mockyard.runtime.app import free_port
+from mockyard_emulators.core.app import free_port
 
 from .conftest import write_mock
 

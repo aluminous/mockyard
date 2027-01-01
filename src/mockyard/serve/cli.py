@@ -27,6 +27,7 @@ from mockyard.serve.supervisor import (
     run_component,
     run_control,
 )
+from mockyard_emulators.core.http import no_proxy_for_loopback
 
 
 def _path(value: str | None) -> Path | None:
@@ -94,7 +95,7 @@ def serve_standalone(name: str, args: argparse.Namespace, *, ready: Ready,
                      options: Mapping[str, Any] | None = None) -> int:
     """``mockyard <emulator> serve``: what ``serve all --single-port`` runs, for one emulator
     (HTTPS on ``--port`` + 100, the proxy on + 99, config changes applied), with plain logs."""
-    _no_proxy_for_loopback()
+    no_proxy_for_loopback()
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING)
     return _run(run_all(AllOptions(
         config_dir=_path(args.config), state_dir=_path(args.state), data_dir=_path(args.data),
@@ -263,19 +264,8 @@ def register(subparsers: Any) -> argparse.ArgumentParser:
     return parser
 
 
-def _no_proxy_for_loopback() -> None:
-    """Add the loopback hosts to this process's ``NO_PROXY``/``no_proxy`` before any client
-    exists: httpx (GHES webhook delivery, a mock's proxy, ...) would otherwise send
-    calls to receivers and processes on this machine to a proxy set in the shell. Other hosts
-    keep the proxy."""
-    for name in ("NO_PROXY", "no_proxy"):
-        hosts = [h.strip() for h in os.environ.get(name, "").split(",") if h.strip()]
-        os.environ[name] = ",".join(hosts + [h for h in ("127.0.0.1", "localhost", "::1")
-                                             if h not in hosts])
-
-
 def dispatch(args: argparse.Namespace) -> int:
-    _no_proxy_for_loopback()
+    no_proxy_for_loopback()
     return int(args.serve_func(args))
 
 
