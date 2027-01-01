@@ -1,0 +1,61 @@
+# Releases: drafts, tags, the latest one, notes, and their webhooks.
+steps:
+  - app 101: PATCH /app/hook/config
+    body: {url: "${sink}/ci"}
+  - alice: GET /repos/acme/app/releases/latest
+    status: 404
+  - alice: POST /repos/acme/app/releases
+    body: {tag_name: v1.0.0, name: One, body: The first}
+    save: one
+  - alice: POST /repos/acme/app/releases
+    body: {tag_name: v1.0.0}
+    status: 422
+  - alice: POST /repos/acme/app/releases
+    body: {tag_name: v9, target_commitish: nope}
+    status: 422
+  - alice: POST /repos/acme/app/releases
+    body: {tag_name: bad..tag}
+    status: 422
+  - alice: PUT /repos/acme/app/contents/r.txt
+    body: {message: R, content: eA==, branch: develop}
+  - alice: POST /repos/acme/app/pulls
+    body: {title: Better things, head: develop, base: main}
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    body: {}
+  - alice: POST /repos/acme/app/releases/generate-notes
+    body: {tag_name: v1.1.0}
+  - alice: POST /repos/acme/app/releases/generate-notes
+    body: {tag_name: v1.1.0, previous_tag_name: nope}
+    status: 404
+  - alice: POST /repos/acme/app/releases
+    body: {tag_name: v1.1.0, draft: true, generate_release_notes: true, body: Before the notes}
+    save: draft
+  - alice: GET /repos/acme/app/git/ref/tags/v1.1.0
+    status: 404
+  - alice: GET /repos/acme/app/releases
+  - anonymous: GET /repos/acme/app/releases
+  - alice: GET /repos/acme/app/releases/tags/v1.1.0
+    status: 404
+  - alice: PATCH /repos/acme/app/releases/${draft.id}
+    body: {draft: false, name: Two}
+  - alice: GET /repos/acme/app/releases/tags/v1.1.0
+  - alice: GET /repos/acme/app/releases/latest
+  - alice: POST /repos/acme/app/releases
+    body: {tag_name: v2.0.0-rc1, prerelease: true}
+    save: pre
+  - alice: GET /repos/acme/app/releases/latest
+  - alice: PATCH /repos/acme/app/releases/${one.id}
+    body: {make_latest: "true"}
+  - alice: GET /repos/acme/app/releases/latest
+  - alice: PATCH /repos/acme/app/releases/${one.id}
+    body: {make_latest: maybe}
+    status: 422
+  - alice: PATCH /repos/acme/app/releases/${pre.id}
+    body: {prerelease: false}
+  - alice: PATCH /repos/acme/app/releases/${pre.id}
+    body: {draft: true}
+  - alice: DELETE /repos/acme/app/releases/${pre.id}
+  - alice: GET /repos/acme/app/releases/${pre.id}
+    status: 404
+  - alice: GET /repos/acme/app/releases/${one.id}
+  - alice: GET /repos/acme/app/git/matching-refs/tags

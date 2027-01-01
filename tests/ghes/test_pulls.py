@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from mockyard.ghes.client import GhesAdmin
+from parity.openapi import validate
 
 from .conftest import BOB_TOKEN, Server, git
-from .openapi import validate
 
 R = "/api/v3/repos/acme/app"
 

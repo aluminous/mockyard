@@ -1,0 +1,230 @@
+[
+ {
+  "step": "alice: GET /repos/acme/app/pulls/1/comments",
+  "status": 501,
+  "headers": {
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1"
+  },
+  "body": {
+   "message": "The Mockyard GHES emulator does not implement pulls/list-review-comments (GET /repos/acme/app/pulls/1/comments).",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/comments#list-review-comments-on-a-pull-request",
+   "status": "501"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/deployments",
+  "status": 501,
+  "headers": {
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2"
+  },
+  "body": {
+   "message": "The Mockyard GHES emulator does not implement repos/list-deployments (GET /repos/acme/app/deployments).",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/deployments/deployments#list-deployments",
+   "status": "501"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/issues",
+  "status": 501,
+  "headers": {
+   "x-ratelimit-remaining": "4997",
+   "x-ratelimit-used": "3"
+  },
+  "body": {
+   "message": "The Mockyard GHES emulator does not implement issues/list-for-repo (GET /repos/acme/app/issues).",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/issues/issues#list-repository-issues",
+   "status": "501"
+  }
+ },
+ {
+  "step": "alice: GET /gists",
+  "status": 501,
+  "headers": {
+   "x-ratelimit-remaining": "4996",
+   "x-ratelimit-used": "4"
+  },
+  "body": {
+   "message": "The Mockyard GHES emulator does not implement gists/list (GET /gists).",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/gists/gists#list-gists-for-the-authenticated-user",
+   "status": "501"
+  }
+ },
+ {
+  "step": "alice: GET /orgs/acme/rulesets",
+  "status": 501,
+  "headers": {
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5"
+  },
+  "body": {
+   "message": "The Mockyard GHES emulator does not implement repos/get-org-rulesets (GET /orgs/acme/rulesets). Rulesets are not emulated; classic branch protection is (PUT /repos/{owner}/{repo}/branches/{branch}/protection).",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/orgs/rules#get-all-organization-repository-rulesets",
+   "status": "501"
+  }
+ },
+ {
+  "step": "alice: GET /search/repositories?q=app",
+  "status": 501,
+  "headers": {
+   "x-ratelimit-remaining": "4994",
+   "x-ratelimit-used": "6"
+  },
+  "body": {
+   "message": "The Mockyard GHES emulator does not implement search/repos (GET /search/repositories).",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/search/search#search-repositories",
+   "status": "501"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/actions/workflows/ci.yml/dispatches",
+  "status": 501,
+  "headers": {
+   "x-ratelimit-remaining": "4993",
+   "x-ratelimit-used": "7"
+  },
+  "body": {
+   "message": "The Mockyard GHES emulator does not implement actions/create-workflow-dispatch (POST /repos/acme/app/actions/workflows/ci.yml/dispatches).",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/actions/workflows#create-a-workflow-dispatch-event",
+   "status": "501"
+  }
+ },
+ {
+  "step": "admin: GET ${host}/__admin/entities?prefix=ghes/unimplemented",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "server": null,
+   "x-github-enterprise-version": null,
+   "x-github-request-id": null,
+   "x-github-media-type": null,
+   "x-github-api-version-selected": null,
+   "vary": null,
+   "cache-control": null,
+   "x-accepted-oauth-scopes": null,
+   "x-oauth-scopes": null,
+   "x-ratelimit-limit": null,
+   "x-ratelimit-reset": null,
+   "x-ratelimit-resource": null
+  },
+  "body": {
+   "entities": [
+    {
+     "path": "ghes/unimplemented/1",
+     "state": {
+      "n": "<n>",
+      "count": 1,
+      "method": "GET",
+      "operation_id": "pulls/list-review-comments",
+      "last_path": "/repos/acme/app/pulls/1/comments",
+      "last_identity": {
+       "kind": "user",
+       "login": "alice",
+       "scheme": "token",
+       "matched": "token",
+       "token": "<redacted>",
+       "token_fingerprint": "4a2a137ffd3a"
+      },
+      "last_request_id": "<request id>"
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/unimplemented/2",
+     "state": {
+      "n": "<n>",
+      "count": 1,
+      "method": "GET",
+      "operation_id": "repos/list-deployments",
+      "last_path": "/repos/acme/app/deployments",
+      "last_identity": "same as 8.body.entities.0.state.last_identity",
+      "last_request_id": "<request id>"
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/unimplemented/3",
+     "state": {
+      "n": "<n>",
+      "count": 1,
+      "method": "GET",
+      "operation_id": "issues/list-for-repo",
+      "last_path": "/repos/acme/app/issues",
+      "last_identity": "same as 8.body.entities.0.state.last_identity",
+      "last_request_id": "<request id>"
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/unimplemented/4",
+     "state": {
+      "n": "<n>",
+      "count": 1,
+      "method": "GET",
+      "operation_id": "gists/list",
+      "last_path": "/gists",
+      "last_identity": "same as 8.body.entities.0.state.last_identity",
+      "last_request_id": "<request id>"
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/unimplemented/5",
+     "state": {
+      "n": "<n>",
+      "count": 1,
+      "method": "GET",
+      "operation_id": "repos/get-org-rulesets",
+      "last_path": "/orgs/acme/rulesets",
+      "last_identity": "same as 8.body.entities.0.state.last_identity",
+      "last_request_id": "<request id>"
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/unimplemented/6",
+     "state": {
+      "n": "<n>",
+      "count": 1,
+      "method": "GET",
+      "operation_id": "search/repos",
+      "last_path": "/search/repositories",
+      "last_identity": "same as 8.body.entities.0.state.last_identity",
+      "last_request_id": "<request id>"
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/unimplemented/7",
+     "state": {
+      "n": "<n>",
+      "count": 1,
+      "method": "POST",
+      "operation_id": "actions/create-workflow-dispatch",
+      "last_path": "/repos/acme/app/actions/workflows/ci.yml/dispatches",
+      "last_identity": "same as 8.body.entities.0.state.last_identity",
+      "last_request_id": "<request id>"
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    }
+   ],
+   "seq": "<seq>",
+   "epoch": "<epoch>"
+  }
+ }
+]

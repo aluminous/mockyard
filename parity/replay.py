@@ -86,6 +86,9 @@ class Case:
         """Stage types the recorded executions ran."""
         return {s["type"] for ex in self.finals.values() for s in ex["stages"]}
 
+    def replay(self, target: Any) -> Replay:
+        return Replay(self, target)
+
     def exchange(self, entry: Mapping[str, Any]) -> dict[str, Any]:
         return dict(json.loads((self.dir / entry["file"]).read_text()))
 

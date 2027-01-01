@@ -1,0 +1,47 @@
+# Reviews of a pull request, from pending to dismissed.
+steps:
+  - admin: POST /repos/acme/app/hooks
+    body: {config: {url: "${sink}/hook", content_type: json}, events: [pull_request_review]}
+  - alice: PUT /repos/acme/app/contents/r.txt
+    body: {message: R, content: eA==, branch: develop}
+  - alice: POST /repos/acme/app/pulls
+    body: {title: R, head: develop, base: main}
+  - bob: POST /repos/acme/app/pulls/1/reviews
+    body: {body: Not done yet}
+    save: pending
+  - bob: GET /repos/acme/app/pulls/1/reviews
+  - alice: GET /repos/acme/app/pulls/1/reviews
+    why: a pending review shows to its author only
+  - alice: GET /repos/acme/app/pulls/1/reviews/${pending.id}
+    status: 404
+  - bob: PUT /repos/acme/app/pulls/1/reviews/${pending.id}
+    body: {body: Still not done}
+  - bob: POST /repos/acme/app/pulls/1/reviews
+    body: {body: A second one}
+    status: 422
+  - bob: POST /repos/acme/app/pulls/1/reviews/${pending.id}/events
+    body: {event: REQUEST_CHANGES, body: Please change it}
+  - bob: DELETE /repos/acme/app/pulls/1/reviews/${pending.id}
+    status: 422
+  - bob: POST /repos/acme/app/pulls/1/reviews
+    body: {body: Draft to drop}
+    save: dropped
+  - bob: DELETE /repos/acme/app/pulls/1/reviews/${dropped.id}
+  - alice: POST /repos/acme/app/pulls/1/reviews
+    body: {event: APPROVE}
+    status: 422
+    why: her own pull request
+  - alice: POST /repos/acme/app/pulls/1/reviews
+    body: {event: COMMENT, body: A remark}
+  - admin: POST /repos/acme/app/pulls/1/reviews
+    body: {event: APPROVE}
+    save: approved
+  - admin: GET /repos/acme/app/pulls/1/reviews/${approved.id}
+  - admin: PUT /repos/acme/app/pulls/1/reviews/${approved.id}/dismissals
+    body: {message: Too early}
+  - admin: PUT /repos/acme/app/pulls/1/reviews/${approved.id}/dismissals
+    body: {}
+    status: 422
+  - bob: GET /repos/acme/app/pulls/1/reviews?per_page=2
+  - bob: GET /repos/acme/app/pulls/99/reviews
+    status: 404

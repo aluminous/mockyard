@@ -1,0 +1,975 @@
+[
+ {
+  "step": "alice: GET /repos/acme/app/branches/main/protection",
+  "operation": "repos/get-branch-protection",
+  "status": 403,
+  "headers": {
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1"
+  },
+  "body": {
+   "message": "Must have admin rights to Repository.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-branch-protection",
+   "status": "403"
+  }
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection",
+  "operation": "repos/get-branch-protection",
+  "status": 404,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1"
+  },
+  "body": {
+   "message": "Branch not protected",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-branch-protection",
+   "status": "404"
+  }
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/nope/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 404,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2"
+  },
+  "body": {
+   "message": "Branch not found",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#update-branch-protection",
+   "status": "404"
+  }
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/main/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 422,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4997",
+   "x-ratelimit-used": "3"
+  },
+  "body": {
+   "message": "Invalid request.\n\n\"required_status_checks\" wasn't supplied.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#update-branch-protection",
+   "status": "422"
+  }
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/main/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 422,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4996",
+   "x-ratelimit-used": "4"
+  },
+  "body": {
+   "message": "Validation Failed",
+   "errors": [
+    "Teams are not emulated by the Mockyard GHES emulator: core"
+   ],
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#update-branch-protection",
+   "status": "422"
+  }
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/main/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 422,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5"
+  },
+  "body": {
+   "message": "Validation Failed",
+   "errors": [
+    "Users not found: zed"
+   ],
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#update-branch-protection",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/alice/notes/branches/trunk/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2"
+  },
+  "body": {
+   "message": "Validation Failed",
+   "errors": [
+    "Only organization repositories can have users and team restrictions"
+   ],
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#update-branch-protection",
+   "status": "422"
+  }
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/main/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4994",
+   "x-ratelimit-used": "6"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection",
+   "required_status_checks": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_status_checks",
+    "strict": true,
+    "contexts": [
+     "ci"
+    ],
+    "contexts_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_status_checks/contexts",
+    "checks": [
+     {
+      "context": "ci",
+      "app_id": null
+     }
+    ]
+   },
+   "required_pull_request_reviews": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_pull_request_reviews",
+    "dismiss_stale_reviews": true,
+    "require_code_owner_reviews": false,
+    "required_approving_review_count": 1,
+    "require_last_push_approval": false,
+    "dismissal_restrictions": {
+     "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/dismissal_restrictions",
+     "users_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/dismissal_restrictions/users",
+     "teams_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/dismissal_restrictions/teams",
+     "users": [
+      {
+       "login": "admin",
+       "id": 1,
+       "node_id": "<base64 04:User1>",
+       "avatar_url": "http://<host>/avatars/u/1",
+       "gravatar_id": "",
+       "url": "http://<host>/api/v3/users/admin",
+       "html_url": "http://<host>/admin",
+       "followers_url": "http://<host>/api/v3/users/admin/followers",
+       "following_url": "http://<host>/api/v3/users/admin/following{/other_user}",
+       "gists_url": "http://<host>/api/v3/users/admin/gists{/gist_id}",
+       "starred_url": "http://<host>/api/v3/users/admin/starred{/owner}{/repo}",
+       "subscriptions_url": "http://<host>/api/v3/users/admin/subscriptions",
+       "organizations_url": "http://<host>/api/v3/users/admin/orgs",
+       "repos_url": "http://<host>/api/v3/users/admin/repos",
+       "events_url": "http://<host>/api/v3/users/admin/events{/privacy}",
+       "received_events_url": "http://<host>/api/v3/users/admin/received_events",
+       "type": "User",
+       "site_admin": true,
+       "user_view_type": "public"
+      }
+     ],
+     "teams": [],
+     "apps": []
+    },
+    "bypass_pull_request_allowances": {
+     "users": [
+      {
+       "login": "alice",
+       "id": 2,
+       "node_id": "<base64 04:User2>",
+       "avatar_url": "http://<host>/avatars/u/2",
+       "gravatar_id": "",
+       "url": "http://<host>/api/v3/users/alice",
+       "html_url": "http://<host>/alice",
+       "followers_url": "http://<host>/api/v3/users/alice/followers",
+       "following_url": "http://<host>/api/v3/users/alice/following{/other_user}",
+       "gists_url": "http://<host>/api/v3/users/alice/gists{/gist_id}",
+       "starred_url": "http://<host>/api/v3/users/alice/starred{/owner}{/repo}",
+       "subscriptions_url": "http://<host>/api/v3/users/alice/subscriptions",
+       "organizations_url": "http://<host>/api/v3/users/alice/orgs",
+       "repos_url": "http://<host>/api/v3/users/alice/repos",
+       "events_url": "http://<host>/api/v3/users/alice/events{/privacy}",
+       "received_events_url": "http://<host>/api/v3/users/alice/received_events",
+       "type": "User",
+       "site_admin": false,
+       "user_view_type": "public"
+      }
+     ],
+     "teams": [],
+     "apps": [
+      {
+       "id": 101,
+       "slug": "ci-bot",
+       "node_id": "<base64 011:Integration101>",
+       "client_id": "Iv1.0000000000000065",
+       "owner": {
+        "login": "acme",
+        "id": 4,
+        "node_id": "<base64 012:Organization4>",
+        "avatar_url": "http://<host>/avatars/u/4",
+        "gravatar_id": "",
+        "url": "http://<host>/api/v3/users/acme",
+        "html_url": "http://<host>/acme",
+        "followers_url": "http://<host>/api/v3/users/acme/followers",
+        "following_url": "http://<host>/api/v3/users/acme/following{/other_user}",
+        "gists_url": "http://<host>/api/v3/users/acme/gists{/gist_id}",
+        "starred_url": "http://<host>/api/v3/users/acme/starred{/owner}{/repo}",
+        "subscriptions_url": "http://<host>/api/v3/users/acme/subscriptions",
+        "organizations_url": "http://<host>/api/v3/users/acme/orgs",
+        "repos_url": "http://<host>/api/v3/users/acme/repos",
+        "events_url": "http://<host>/api/v3/users/acme/events{/privacy}",
+        "received_events_url": "http://<host>/api/v3/users/acme/received_events",
+        "type": "Organization",
+        "site_admin": false,
+        "user_view_type": "public"
+       },
+       "name": "CI Bot",
+       "description": "",
+       "external_url": "http://<host>/apps/ci-bot",
+       "html_url": "http://<host>/apps/ci-bot",
+       "created_at": "2026-01-01T00:00:00Z",
+       "updated_at": "2026-01-01T00:00:00Z",
+       "permissions": {
+        "checks": "write",
+        "contents": "write",
+        "issues": "write",
+        "metadata": "read",
+        "pull_requests": "write",
+        "statuses": "write"
+       },
+       "events": [
+        "push",
+        "create",
+        "delete",
+        "pull_request",
+        "issue_comment",
+        "check_run",
+        "check_suite",
+        "status",
+        "release"
+       ],
+       "installations_count": 2
+      }
+     ]
+    }
+   },
+   "restrictions": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/restrictions",
+    "users_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/restrictions/users",
+    "teams_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/restrictions/teams",
+    "apps_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/restrictions/apps",
+    "users": [
+     "same as 8.body.required_pull_request_reviews.bypass_pull_request_allowances.users.0"
+    ],
+    "teams": [],
+    "apps": [
+     "same as 8.body.required_pull_request_reviews.bypass_pull_request_allowances.apps.0"
+    ]
+   },
+   "required_signatures": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_signatures",
+    "enabled": false
+   },
+   "enforce_admins": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/enforce_admins",
+    "enabled": false
+   },
+   "required_linear_history": {
+    "enabled": true
+   },
+   "allow_force_pushes": {
+    "enabled": false
+   },
+   "allow_deletions": {
+    "enabled": false
+   },
+   "block_creations": {
+    "enabled": false
+   },
+   "required_conversation_resolution": {
+    "enabled": true
+   },
+   "lock_branch": {
+    "enabled": false
+   },
+   "allow_fork_syncing": {
+    "enabled": false
+   }
+  }
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection",
+  "operation": "repos/get-branch-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4993",
+   "x-ratelimit-used": "7",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection",
+   "required_status_checks": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_status_checks",
+    "strict": true,
+    "contexts": [
+     "ci"
+    ],
+    "contexts_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_status_checks/contexts",
+    "checks": [
+     {
+      "context": "ci",
+      "app_id": null
+     }
+    ]
+   },
+   "required_pull_request_reviews": "same as 8.body.required_pull_request_reviews",
+   "restrictions": "same as 8.body.restrictions",
+   "required_signatures": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_signatures",
+    "enabled": false
+   },
+   "enforce_admins": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/enforce_admins",
+    "enabled": false
+   },
+   "required_linear_history": {
+    "enabled": true
+   },
+   "allow_force_pushes": {
+    "enabled": false
+   },
+   "allow_deletions": {
+    "enabled": false
+   },
+   "block_creations": {
+    "enabled": false
+   },
+   "required_conversation_resolution": {
+    "enabled": true
+   },
+   "lock_branch": {
+    "enabled": false
+   },
+   "allow_fork_syncing": {
+    "enabled": false
+   },
+   "name": "main",
+   "protection_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection",
+   "enabled": true
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/branches/main",
+  "operation": "repos/get-branch",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4997",
+   "x-ratelimit-used": "3",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "name": "main",
+   "commit": {
+    "url": "http://<host>/api/v3/repos/acme/app/commits/<sha 1>",
+    "sha": "<sha 1>",
+    "node_id": "<base64 06:Commit1:<sha 1>>",
+    "html_url": "http://<host>/acme/app/commit/<sha 1>",
+    "comments_url": "http://<host>/api/v3/repos/acme/app/commits/<sha 1>/comments",
+    "commit": {
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>",
+     "author": {
+      "name": "Mockyard Seed",
+      "email": "seed@mockyard.invalid",
+      "date": "2026-01-01T00:00:00Z"
+     },
+     "committer": {
+      "name": "Mockyard Seed",
+      "email": "seed@mockyard.invalid",
+      "date": "2026-01-01T00:00:00Z"
+     },
+     "message": "Initial commit",
+     "tree": {
+      "sha": "<sha 2>",
+      "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 2>"
+     },
+     "comment_count": 0,
+     "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null
+     }
+    },
+    "author": null,
+    "committer": null,
+    "parents": []
+   },
+   "_links": {
+    "self": "http://<host>/api/v3/repos/acme/app/branches/main",
+    "html": "http://<host>/acme/app/tree/main"
+   },
+   "protected": true,
+   "protection": {
+    "enabled": true,
+    "required_status_checks": {
+     "enforcement_level": "non_admins",
+     "contexts": [
+      "ci"
+     ],
+     "checks": [
+      {
+       "context": "ci",
+       "app_id": null
+      }
+     ]
+    }
+   },
+   "protection_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/branches?protected=true",
+  "operation": "repos/list-branches",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4996",
+   "x-ratelimit-used": "4",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "name": "main",
+    "commit": {
+     "sha": "<sha 1>",
+     "url": "http://<host>/api/v3/repos/acme/app/commits/<sha 1>"
+    },
+    "protected": true
+   }
+  ]
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection/required_status_checks",
+  "operation": "repos/get-status-checks-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4992",
+   "x-ratelimit-used": "8",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_status_checks",
+   "strict": true,
+   "contexts": [
+    "ci"
+   ],
+   "contexts_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_status_checks/contexts",
+   "checks": [
+    {
+     "context": "ci",
+     "app_id": null
+    }
+   ]
+  }
+ },
+ {
+  "step": "admin: PATCH /repos/acme/app/branches/main/protection/required_status_checks",
+  "operation": "repos/update-status-check-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4991",
+   "x-ratelimit-used": "9"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_status_checks",
+   "strict": false,
+   "contexts": [
+    "ci"
+   ],
+   "contexts_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_status_checks/contexts",
+   "checks": [
+    {
+     "context": "ci",
+     "app_id": 101
+    }
+   ]
+  }
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection/required_status_checks/contexts",
+  "operation": "repos/get-all-status-check-contexts",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4990",
+   "x-ratelimit-used": "10",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   "ci"
+  ]
+ },
+ {
+  "step": "admin: POST /repos/acme/app/branches/main/protection/required_status_checks/contexts",
+  "operation": "repos/add-status-check-contexts",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4989",
+   "x-ratelimit-used": "11"
+  },
+  "body": [
+   "ci",
+   "lint"
+  ]
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/main/protection/required_status_checks/contexts",
+  "operation": "repos/set-status-check-contexts",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4988",
+   "x-ratelimit-used": "12"
+  },
+  "body": [
+   "a",
+   "b"
+  ]
+ },
+ {
+  "step": "admin: DELETE /repos/acme/app/branches/main/protection/required_status_checks/contexts",
+  "operation": "repos/remove-status-check-contexts",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4987",
+   "x-ratelimit-used": "13"
+  },
+  "body": [
+   "b"
+  ]
+ },
+ {
+  "step": "admin: DELETE /repos/acme/app/branches/main/protection/required_status_checks",
+  "operation": "repos/remove-status-check-protection",
+  "status": 204,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4986",
+   "x-ratelimit-used": "14",
+   "content-type": null
+  },
+  "body": null
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection/required_status_checks",
+  "operation": "repos/get-status-checks-protection",
+  "status": 404,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4985",
+   "x-ratelimit-used": "15"
+  },
+  "body": {
+   "message": "Required status checks not enabled",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-status-checks-protection",
+   "status": "404"
+  }
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection/required_pull_request_reviews",
+  "operation": "repos/get-pull-request-review-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4984",
+   "x-ratelimit-used": "16",
+   "etag": "W/\"<hash>\""
+  },
+  "body": "same as 8.body.required_pull_request_reviews"
+ },
+ {
+  "step": "admin: PATCH /repos/acme/app/branches/main/protection/required_pull_request_reviews",
+  "operation": "repos/update-pull-request-review-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4983",
+   "x-ratelimit-used": "17"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_pull_request_reviews",
+   "dismiss_stale_reviews": true,
+   "require_code_owner_reviews": false,
+   "required_approving_review_count": 2,
+   "require_last_push_approval": false,
+   "dismissal_restrictions": "same as 8.body.required_pull_request_reviews.dismissal_restrictions",
+   "bypass_pull_request_allowances": {
+    "users": [
+     "same as 8.body.required_pull_request_reviews.bypass_pull_request_allowances.users.0"
+    ],
+    "teams": [],
+    "apps": [
+     "same as 8.body.required_pull_request_reviews.bypass_pull_request_allowances.apps.0"
+    ]
+   }
+  }
+ },
+ {
+  "step": "admin: PATCH /repos/acme/app/branches/main/protection/required_pull_request_reviews",
+  "operation": "repos/update-pull-request-review-protection",
+  "status": 422,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4982",
+   "x-ratelimit-used": "18"
+  },
+  "body": {
+   "message": "Validation Failed",
+   "errors": [
+    {
+     "resource": "ProtectedBranch",
+     "field": "required_approving_review_count",
+     "code": "invalid",
+     "message": "Input should be less than or equal to 6"
+    }
+   ],
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#update-pull-request-review-protection",
+   "status": "422"
+  }
+ },
+ {
+  "step": "admin: DELETE /repos/acme/app/branches/main/protection/required_pull_request_reviews",
+  "operation": "repos/delete-pull-request-review-protection",
+  "status": 204,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4981",
+   "x-ratelimit-used": "19",
+   "content-type": null
+  },
+  "body": null
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection/enforce_admins",
+  "operation": "repos/get-admin-branch-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4980",
+   "x-ratelimit-used": "20",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/enforce_admins",
+   "enabled": false
+  }
+ },
+ {
+  "step": "admin: POST /repos/acme/app/branches/main/protection/enforce_admins",
+  "operation": "repos/set-admin-branch-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4979",
+   "x-ratelimit-used": "21"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/enforce_admins",
+   "enabled": true
+  }
+ },
+ {
+  "step": "admin: DELETE /repos/acme/app/branches/main/protection/enforce_admins",
+  "operation": "repos/delete-admin-branch-protection",
+  "status": 204,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4978",
+   "x-ratelimit-used": "22",
+   "content-type": null
+  },
+  "body": null
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection/required_signatures",
+  "operation": "repos/get-commit-signature-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4977",
+   "x-ratelimit-used": "23",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_signatures",
+   "enabled": false
+  }
+ },
+ {
+  "step": "admin: POST /repos/acme/app/branches/main/protection/required_signatures",
+  "operation": "repos/create-commit-signature-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4976",
+   "x-ratelimit-used": "24"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_signatures",
+   "enabled": true
+  }
+ },
+ {
+  "step": "admin: DELETE /repos/acme/app/branches/main/protection/required_signatures",
+  "operation": "repos/delete-commit-signature-protection",
+  "status": 204,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4975",
+   "x-ratelimit-used": "25",
+   "content-type": null
+  },
+  "body": null
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection/restrictions",
+  "operation": "repos/get-access-restrictions",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4974",
+   "x-ratelimit-used": "26",
+   "etag": "W/\"<hash>\""
+  },
+  "body": "same as 8.body.restrictions"
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection/restrictions/users",
+  "operation": "repos/get-users-with-access-to-protected-branch",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4973",
+   "x-ratelimit-used": "27",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   "same as 8.body.required_pull_request_reviews.bypass_pull_request_allowances.users.0"
+  ]
+ },
+ {
+  "step": "admin: POST /repos/acme/app/branches/main/protection/restrictions/users",
+  "operation": "repos/add-user-access-restrictions",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4972",
+   "x-ratelimit-used": "28"
+  },
+  "body": [
+   "same as 8.body.required_pull_request_reviews.bypass_pull_request_allowances.users.0",
+   {
+    "login": "bob",
+    "id": 3,
+    "node_id": "<base64 04:User3>",
+    "avatar_url": "http://<host>/avatars/u/3",
+    "gravatar_id": "",
+    "url": "http://<host>/api/v3/users/bob",
+    "html_url": "http://<host>/bob",
+    "followers_url": "http://<host>/api/v3/users/bob/followers",
+    "following_url": "http://<host>/api/v3/users/bob/following{/other_user}",
+    "gists_url": "http://<host>/api/v3/users/bob/gists{/gist_id}",
+    "starred_url": "http://<host>/api/v3/users/bob/starred{/owner}{/repo}",
+    "subscriptions_url": "http://<host>/api/v3/users/bob/subscriptions",
+    "organizations_url": "http://<host>/api/v3/users/bob/orgs",
+    "repos_url": "http://<host>/api/v3/users/bob/repos",
+    "events_url": "http://<host>/api/v3/users/bob/events{/privacy}",
+    "received_events_url": "http://<host>/api/v3/users/bob/received_events",
+    "type": "User",
+    "site_admin": false,
+    "user_view_type": "public"
+   }
+  ]
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/main/protection/restrictions/users",
+  "operation": "repos/set-user-access-restrictions",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4971",
+   "x-ratelimit-used": "29"
+  },
+  "body": [
+   "same as 32.body.1"
+  ]
+ },
+ {
+  "step": "admin: DELETE /repos/acme/app/branches/main/protection/restrictions/users",
+  "operation": "repos/remove-user-access-restrictions",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4970",
+   "x-ratelimit-used": "30"
+  },
+  "body": []
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection/restrictions/apps",
+  "operation": "repos/get-apps-with-access-to-protected-branch",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4969",
+   "x-ratelimit-used": "31",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   "same as 8.body.required_pull_request_reviews.bypass_pull_request_allowances.apps.0"
+  ]
+ },
+ {
+  "step": "admin: POST /repos/acme/app/branches/main/protection/restrictions/apps",
+  "operation": "repos/add-app-access-restrictions",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4968",
+   "x-ratelimit-used": "32"
+  },
+  "body": [
+   "same as 8.body.required_pull_request_reviews.bypass_pull_request_allowances.apps.0",
+   {
+    "id": 102,
+    "slug": "deployer",
+    "node_id": "<base64 011:Integration102>",
+    "client_id": "Iv1.0000000000000066",
+    "owner": "same as 8.body.required_pull_request_reviews.bypass_pull_request_allowances.apps.0.owner",
+    "name": "deployer",
+    "description": "",
+    "external_url": "http://<host>/apps/deployer",
+    "html_url": "http://<host>/apps/deployer",
+    "created_at": "2026-01-01T00:00:00Z",
+    "updated_at": "2026-01-01T00:00:00Z",
+    "permissions": {
+     "contents": "read",
+     "metadata": "read"
+    },
+    "events": [
+     "push"
+    ],
+    "installations_count": 1
+   }
+  ]
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/main/protection/restrictions/apps",
+  "operation": "repos/set-app-access-restrictions",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4967",
+   "x-ratelimit-used": "33"
+  },
+  "body": [
+   "same as 36.body.1"
+  ]
+ },
+ {
+  "step": "admin: DELETE /repos/acme/app/branches/main/protection/restrictions/apps",
+  "operation": "repos/remove-app-access-restrictions",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4966",
+   "x-ratelimit-used": "34"
+  },
+  "body": []
+ },
+ {
+  "step": "admin: DELETE /repos/acme/app/branches/main/protection/restrictions",
+  "operation": "repos/delete-access-restrictions",
+  "status": 204,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4965",
+   "x-ratelimit-used": "35",
+   "content-type": null
+  },
+  "body": null
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection/restrictions",
+  "operation": "repos/get-access-restrictions",
+  "status": 404,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4964",
+   "x-ratelimit-used": "36"
+  },
+  "body": {
+   "message": "Push restrictions not enabled",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-access-restrictions",
+   "status": "404"
+  }
+ },
+ {
+  "step": "admin: DELETE /repos/acme/app/branches/main/protection",
+  "operation": "repos/delete-branch-protection",
+  "status": 204,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4963",
+   "x-ratelimit-used": "37",
+   "content-type": null
+  },
+  "body": null
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection",
+  "operation": "repos/get-branch-protection",
+  "status": 404,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4962",
+   "x-ratelimit-used": "38"
+  },
+  "body": {
+   "message": "Branch not protected",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-branch-protection",
+   "status": "404"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/rulesets",
+  "status": 501,
+  "headers": {
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5"
+  },
+  "body": {
+   "message": "The Mockyard GHES emulator does not implement repos/get-repo-rulesets (GET /repos/acme/app/rulesets). Rulesets are not emulated; classic branch protection is (PUT /repos/{owner}/{repo}/branches/{branch}/protection).",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/repos/rules#get-all-repository-rulesets",
+   "status": "501"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/rules/branches/main",
+  "status": 501,
+  "headers": {
+   "x-ratelimit-remaining": "4994",
+   "x-ratelimit-used": "6"
+  },
+  "body": {
+   "message": "The Mockyard GHES emulator does not implement repos/get-branch-rules (GET /repos/acme/app/rules/branches/main). Rulesets are not emulated; classic branch protection is (PUT /repos/{owner}/{repo}/branches/{branch}/protection).",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/repos/rules#get-rules-for-a-branch",
+   "status": "501"
+  }
+ }
+]

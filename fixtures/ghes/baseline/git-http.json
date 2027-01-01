@@ -1,0 +1,120 @@
+[
+ {
+  "step": "git: git clone -q ${host}/acme/app.git public; git -C public log --format='%an %ad %s'\ngit -C public ls-remote ${host}/acme/app\ngit -c protocol.version=0 ls-remote ${host}/acme/app.git\n",
+  "output": [
+   "Mockyard Seed Thu Jan 1 00:00:00 2026 +0000 Initial commit",
+   "<sha 1>\tHEAD",
+   "<sha 1>\trefs/heads/develop",
+   "<sha 1>\trefs/heads/main",
+   "<sha 1>\tHEAD",
+   "<sha 1>\trefs/heads/develop",
+   "<sha 1>\trefs/heads/main"
+  ],
+  "server": []
+ },
+ {
+  "step": "git: git ls-remote ${host}/acme/secret.git || echo \"anonymous, private -> $?\"",
+  "output": [
+   "anonymous, private -> 128"
+  ],
+  "server": [
+   "fatal: could not read Username for 'http://<host>': terminal prompts disabled"
+  ]
+ },
+ {
+  "step": "git: git ls-remote ${bob}/acme/secret.git || echo \"bob, private -> $?\"",
+  "output": [
+   "bob, private -> 128"
+  ],
+  "server": [
+   "remote: Repository not found.",
+   "fatal: repository 'http://<host>/acme/secret.git/' not found"
+  ]
+ },
+ {
+  "step": "git: git ls-remote ${alice}/acme/secret.git",
+  "output": [
+   "<sha 2>\tHEAD",
+   "<sha 2>\trefs/heads/main"
+  ],
+  "server": []
+ },
+ {
+  "step": "git: git ls-remote ${alice}/acme/nope.git || echo \"missing -> $?\"",
+  "output": [
+   "missing -> 128"
+  ],
+  "server": [
+   "remote: Repository not found.",
+   "fatal: repository 'http://<host>/acme/nope.git/' not found"
+  ]
+ },
+ {
+  "step": "git: cd public; echo x > x; git add .; git commit -q -m x\ngit push -q ${host}/acme/app.git main || echo \"anonymous push -> $?\"\ngit push -q ${bob}/acme/app.git main || echo \"bob's push -> $?\"\ngit push -q ${alice}/acme/app.git main main:refs/heads/copy; git ls-remote ${host}/acme/app\ngit commit -q --amend -m y; git push -q ${alice}/acme/app.git main || echo \"not forced -> $?\"\ngit push -q --force ${alice}/acme/app.git main; git push -q ${alice}/acme/app.git :copy\n",
+  "output": [
+   "anonymous push -> 128",
+   "<sha 3>\tHEAD",
+   "<sha 3>\trefs/heads/copy",
+   "<sha 1>\trefs/heads/develop",
+   "<sha 3>\trefs/heads/main",
+   "not forced -> 1"
+  ],
+  "server": [
+   "fatal: could not read Username for 'http://<host>': terminal prompts disabled",
+   " ! [rejected]        main -> main (non-fast-forward)"
+  ]
+ },
+ {
+  "step": "git: git init -q -b main first; cd first; echo 1 > 1; git add .; git commit -q -m first\ngit push -q ${alice}/acme/empty.git main; git ls-remote --symref ${host}/acme/empty.git\n",
+  "output": [
+   "ref: refs/heads/main\tHEAD",
+   "<sha 4>\tHEAD",
+   "<sha 4>\trefs/heads/main"
+  ],
+  "server": []
+ },
+ {
+  "step": "anonymous: GET ${host}/acme/app.git/info/refs?service=git-receive-pack",
+  "status": 401,
+  "headers": {
+   "content-type": "text/plain; charset=utf-8",
+   "www-authenticate": "Basic realm=\"GitHub\"",
+   "server": null,
+   "x-github-enterprise-version": null,
+   "x-github-request-id": null,
+   "x-github-media-type": null,
+   "x-github-api-version-selected": null,
+   "vary": null,
+   "cache-control": null,
+   "x-accepted-oauth-scopes": null,
+   "x-oauth-scopes": null,
+   "x-ratelimit-limit": null,
+   "x-ratelimit-reset": null,
+   "x-ratelimit-resource": null
+  },
+  "body": "Authentication required for pushing.\n"
+ },
+ {
+  "step": "alice: GET ${host}/acme/app.git/info/refs?service=git-nope",
+  "status": 403,
+  "headers": {
+   "expires": "Fri, 01 Jan 1980 00:00:00 GMT, Fri, 01 Jan 1980 00:00:00 GMT",
+   "pragma": "no-cache, no-cache",
+   "cache-control": "no-cache, max-age=0, must-revalidate, no-cache, max-age=0, must-revalidate",
+   "transfer-encoding": "chunked",
+   "server": null,
+   "x-github-enterprise-version": null,
+   "x-github-request-id": null,
+   "x-github-media-type": null,
+   "x-github-api-version-selected": null,
+   "vary": null,
+   "x-accepted-oauth-scopes": null,
+   "x-oauth-scopes": null,
+   "x-ratelimit-limit": null,
+   "x-ratelimit-reset": null,
+   "x-ratelimit-resource": null,
+   "content-type": null
+  },
+  "body": null
+ }
+]

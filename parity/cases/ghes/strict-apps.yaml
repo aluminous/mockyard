@@ -1,0 +1,25 @@
+# App tokens verified (auth.strict): one not signed with the App's key is refused. The key's
+# private half was thrown away; tests/ghes/test_apps.py has the accepted tokens.
+config:
+  auth: {strict: true}
+  apps:
+    - id: 101
+      slug: ci-bot
+      name: CI Bot
+      owner: acme
+      installations: [{id: 201, account: acme}]
+      public_key: |
+        -----BEGIN PUBLIC KEY-----
+        MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAv3vGPT5VBZLwj3djfLhG
+        2GLq6ePlr/GcFYfsLcnl3NGnbijBaS/3qJbBMICDBzlAZP8v9kUYjZFz3pNaUUUX
+        0R/xYqaqTX/yIVbv5r6WeF2LCr4hMVXRB31ntkqoYUKrPuxSV4y5Ei/TshBBMuDK
+        egfnrJEh8dSM70rq9t6QeoqVyY8vqX/2fx66dpur0xqZf049SamMSYBESvD85/Hc
+        BS6QLxbBqRP+flerjA4tLUjcX2fczWcvWeBJ3Nk5tu3D++nP7cCu26RWT3W2qnkF
+        12e7bpheZRJaIygGhyew8qk49mOxzOmHrSosS282Jmh6z0i0p5fohFPqEGr0BbUv
+        zQIDAQAB
+        -----END PUBLIC KEY-----
+steps:
+  - app 101: GET /app
+    status: 401
+  - app 101: POST /app/installations/201/access_tokens
+    status: 401

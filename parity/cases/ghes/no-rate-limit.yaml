@@ -1,0 +1,6 @@
+# With the rate limit off: no headers, and the endpoint answers 404.
+config: {rate_limit: {enabled: false}}
+steps:
+  - alice: GET /rate_limit
+    status: 404
+  - alice: GET /user

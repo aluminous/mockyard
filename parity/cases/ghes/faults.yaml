@@ -1,0 +1,46 @@
+# Injected faults in GitHub's own shape, and their place among real answers.
+steps:
+  - anonymous: PUT ${host}/__ghes/faults
+    body: {preset: bad_credentials, path: "/api/v3/repos/{owner}/{repo}"}
+  - alice: GET /repos/acme/app
+    status: 401
+  - alice: GET /user
+  - anonymous: GET ${host}/__ghes/faults
+  - anonymous: DELETE ${host}/__ghes/faults
+  - anonymous: PUT ${host}/__ghes/faults
+    body: {preset: rate_limited, method: GET, times: 1}
+  - alice: GET /user
+    status: 403
+  - alice: GET /user
+  - anonymous: PUT ${host}/__ghes/faults
+    body: {preset: expired_token, times: 1}
+  - bob: GET /user
+    status: 401
+  - anonymous: PUT ${host}/__ghes/faults
+    body: {status: 503, path: /api/v3/user, times: 1}
+  - alice: GET /user
+    status: 503
+  - anonymous: PUT ${host}/__ghes/faults
+    body: {status: 500, path: "/acme/**", times: 1}
+  - alice: GET ${host}/acme/app/raw/main/README.md
+    status: 500
+  - anonymous: PUT ${host}/__ghes/faults
+    body: {drop: true, method: POST, path: /api/v3/user/repos, times: 1}
+  - alice: POST /user/repos
+    body: {name: dropped}
+    status: no answer
+  - alice: GET /repos/alice/dropped
+  - anonymous: PUT ${host}/__ghes/faults
+    body: {reset: true, method: POST, times: 1}
+  - alice: POST /user/repos
+    body: {name: never}
+    status: no answer
+  - alice: GET /repos/alice/never
+    status: 404
+  - anonymous: PUT ${host}/__ghes/faults
+    body: {preset: nope}
+    status: 422
+  - anonymous: GET ${host}/__ghes/calls
+  - anonymous: PUT ${host}/__ghes/faults
+    body: {status: 500, path: "/acme/**", times: 1}
+  - git: git ls-remote ${alice}/acme/app.git || echo "fault -> $?"

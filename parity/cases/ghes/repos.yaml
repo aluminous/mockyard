@@ -1,0 +1,53 @@
+# Repositories: reading, listing with pages, creating, changing, deleting; who may.
+steps:
+  - alice: GET /repos/acme/app
+  - alice: GET /repos/ACME/App
+    why: names ignore case
+  - anonymous: GET /repos/acme/app
+  - anonymous: GET /repos/acme/secret
+    status: 404
+  - bob: GET /repos/acme/secret
+    status: 404
+    why: bob is no member of acme
+  - alice: GET /orgs/acme/repos
+  - alice: GET /orgs/acme/repos?type=private
+  - alice: GET /orgs/acme/repos?sort=full_name&direction=desc&per_page=1
+  - alice: GET /orgs/acme/repos?sort=full_name&per_page=1&page=2
+  - anonymous: GET /orgs/acme/repos
+  - alice: POST /orgs/acme/repos
+    body: {name: svc, private: true, description: A service, auto_init: true}
+  - alice: GET /repos/acme/svc/readme
+  - alice: POST /orgs/acme/repos
+    body: {name: svc}
+    status: 422
+  - alice: POST /orgs/acme/repos
+    body: {name: "odd name!"}
+  - alice: POST /orgs/acme/repos
+    body: {private: true}
+    status: 422
+  - bob: POST /orgs/acme/repos
+    body: {name: nope}
+    status: 403
+  - anonymous: POST /orgs/acme/repos
+    body: {name: nope}
+    status: 401
+  - alice: POST /user/repos
+    body: {name: mine}
+  - alice: PATCH /repos/acme/svc
+    body: {name: service, description: Renamed, homepage: "https://acme.test", private: false,
+           has_wiki: false}
+  - alice: GET /repos/acme/svc
+    status: 404
+  - alice: PATCH /repos/acme/service
+    body: {default_branch: nope}
+    status: 422
+  - alice: PATCH /repos/acme/service
+    body: {archived: true}
+  - bob: PATCH /repos/acme/app
+    body: {description: mine now}
+    why: whoever may read a repository may write to it here
+  - anonymous: DELETE /repos/acme/app
+    status: 401
+  - alice: DELETE /repos/acme/service
+  - alice: GET /repos/acme/service
+    status: 404

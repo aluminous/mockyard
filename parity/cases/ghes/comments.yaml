@@ -1,0 +1,29 @@
+# Comments on a pull request.
+steps:
+  - app 101: PATCH /app/hook/config
+    body: {url: "${sink}/ci"}
+  - alice: PUT /repos/acme/app/contents/c.txt
+    body: {message: C, content: eA==, branch: develop}
+  - alice: POST /repos/acme/app/pulls
+    body: {title: C, head: develop, base: main}
+  - alice: POST /repos/acme/app/issues/1/comments
+    body: {body: First}
+    save: first
+  - bob: POST /repos/acme/app/issues/1/comments
+    body: {body: Second}
+  - alice: POST /repos/acme/app/issues/1/comments
+    body: {}
+    status: 422
+  - alice: POST /repos/acme/app/issues/99/comments
+    body: {body: Nowhere}
+    status: 404
+  - alice: GET /repos/acme/app/issues/1/comments
+  - alice: GET /repos/acme/app/issues/1/comments?since=2030-01-01T00:00:00Z
+  - alice: GET /repos/acme/app/issues/comments
+  - alice: GET /repos/acme/app/issues/comments/${first.id}
+  - alice: PATCH /repos/acme/app/issues/comments/${first.id}
+    body: {body: "First, edited"}
+  - alice: DELETE /repos/acme/app/issues/comments/${first.id}
+  - alice: GET /repos/acme/app/issues/comments/${first.id}
+    status: 404
+  - alice: GET /repos/acme/app/pulls/1

@@ -1,0 +1,35 @@
+# Updating a pull request's branch from its base, and the pull requests of a commit.
+steps:
+  - git: |
+      git clone -q ${alice}/acme/app.git w; cd w
+      for b in one two; do git switch -q -c $b main; echo $b > $b; git add .
+        git commit -q -m "Add $b"; done
+      git switch -q main; echo base > base; git add .; git commit -q -m Base
+      git push -q origin main one two
+  - alice: POST /repos/acme/app/pulls
+    body: {title: One, head: one, base: main}
+    save: one
+  - alice: POST /repos/acme/app/pulls
+    body: {title: Two, head: two, base: main}
+    save: two
+  - alice: PUT /repos/acme/app/pulls/1/update-branch
+    body: {expected_head_sha: "${two.head.sha}"}
+    status: 422
+  - alice: PUT /repos/acme/app/pulls/1/update-branch
+    body: {expected_head_sha: "${one.head.sha}"}
+  - alice: PUT /repos/acme/app/pulls/1/update-branch
+    body: {}
+    status: 422
+    why: nothing to merge
+  - alice: GET /repos/acme/app/pulls/1/commits
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    body: {}
+    save: merged
+  - alice: GET /repos/acme/app/commits/${merged.sha}/pulls
+  - alice: GET /repos/acme/app/commits/${one.head.sha}/pulls
+  - alice: GET /repos/acme/app/commits/two/pulls
+  - alice: GET /repos/acme/app/commits/develop/pulls
+  - alice: GET /repos/acme/app/commits/nope/pulls
+    status: 422
+  - alice: GET /repos/acme/empty/commits/main/pulls
+    status: 409

@@ -4,15 +4,13 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import re
 from pathlib import Path
 
 import httpx
 import pytest
 
 from mockyard.ghes.rest import build_registry, implemented_operations
-
-from .openapi import ROOT, SUBSET, convert, subset, validate
+from parity.openapi import ROOT, SUBSET, convert, subset, validate
 
 SCRIPT = ROOT / "scripts" / "ghes_openapi_subset.py"
 
@@ -48,13 +46,6 @@ def test_operation_index_source_matches_subset() -> None:
     assert index["source"] == subset()["x-mockyard"]["source"]
     assert index["source"]["commit"] == script.COMMIT and index["source"]["sha256"] == script.SHA256
     assert len(index["operations"]) > 900
-
-
-def test_every_operation_is_exercised_by_rest_tests() -> None:
-    text = "".join(p.read_text() for p in sorted(Path(__file__).parent.glob("test_*.py")))
-    used = set(re.findall(r'"([a-z-]+/[a-z-]+)"', text))
-    missing = {oid for _, _, oid in implemented_operations()} - used
-    assert not missing, f"operations without a validated test: {sorted(missing)}"
 
 
 def test_registry_rejects_unknown_operation() -> None:
@@ -98,7 +89,7 @@ def test_validator_catches_a_bad_response() -> None:
 
 
 def test_webhook_validator_catches_a_bad_payload() -> None:
-    from .openapi import validate_webhook
+    from parity.openapi import validate_webhook
 
     headers = {p["name"]: "x" for p in subset()["x-webhooks"]["ping"]["parameters"]}
     validate_webhook("ping", {"zen": "z", "hook_id": 1}, headers)

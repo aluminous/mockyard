@@ -1,0 +1,62 @@
+# The contents API and raw files.
+steps:
+  - git: |
+      git clone -q ${alice}/acme/app.git w; cd w
+      ln -s README.md link; head -c 1100000 /dev/zero | tr '\0' a > big.txt
+      git add .; git update-index --add --cacheinfo 160000,669d0833c61179abe694b5d9697dc7b07e02c696,vendor/lib
+      git commit -q -m "Link, big file, submodule"; git push -q origin main
+  - alice: GET /repos/acme/app/contents/
+  - alice: GET /repos/acme/app/contents/docs
+  - alice: GET /repos/acme/app/contents/README.md
+    save: readme
+  - alice: GET /repos/acme/app/contents/README.md?ref=develop
+  - alice: GET /repos/acme/app/contents/README.md
+    headers: {Accept: application/vnd.github.raw+json}
+  - alice: GET /repos/acme/app/contents/docs
+    headers: {Accept: application/vnd.github.object+json}
+  - alice: GET /repos/acme/app/contents/link
+  - alice: GET /repos/acme/app/contents/vendor/lib
+  - alice: GET /repos/acme/app/contents/big.txt
+    status: 403
+  - alice: GET /repos/acme/app/contents/nope.txt
+    status: 404
+  - alice: GET /repos/acme/app/contents/README.md?ref=nope
+    status: 404
+  - alice: GET /repos/acme/app/readme
+  - alice: GET /repos/acme/empty/readme
+    status: 404
+  - alice: PUT /repos/acme/app/contents/new/file.txt
+    body: {message: Add a file, content: aGVsbG8K}
+    save: new
+  - alice: PUT /repos/acme/app/contents/new/file.txt
+    body: {message: Again, content: aGVsbG8K}
+    status: 422
+  - alice: PUT /repos/acme/app/contents/new/file.txt
+    body: {message: Stale, content: aGVsbG8K, sha: "${readme.sha}"}
+    status: 409
+  - alice: PUT /repos/acme/app/contents/new/file.txt
+    body: {message: Change it, content: Ynll, sha: "${new.content.sha}", branch: main,
+           committer: {name: Robot, email: robot@acme.test}}
+    save: changed
+  - alice: PUT /repos/acme/app/contents/bad.txt
+    body: {message: Not base64, content: "%%%"}
+    why: today's emulator writes an empty file; not checked against GitHub
+  - bob: PUT /repos/acme/app/contents/bob.txt
+    body: {message: Bob was here, content: Ynll}
+    why: whoever may read a repository may write to it here
+  - git: |
+      cd w; git pull -q; git log -3 --format='%an <%ae> / %cn <%ce>: %s'; cat new/file.txt
+  - alice: DELETE /repos/acme/app/contents/new/file.txt
+    body: {message: Remove it}
+    status: 422
+  - alice: DELETE /repos/acme/app/contents/new/file.txt
+    body: {message: Remove it, sha: "${changed.content.sha}"}
+  - alice: PUT /repos/acme/empty/contents/first.txt
+    body: {message: First, content: Ynll}
+  - alice: GET ${host}/raw/acme/app/main/README.md
+  - alice: GET ${host}/acme/app/raw/main/docs/guide.md
+  - anonymous: GET ${host}/raw/acme/secret/main/SECRET.md
+    status: 404
+  - anonymous: GET ${host}/raw/acme/secret/main/SECRET.md?token=ghp_alice_token_0002
+  - alice: GET ${host}/raw/acme/app/main/nope.txt
+    status: 404

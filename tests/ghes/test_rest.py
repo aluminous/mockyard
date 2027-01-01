@@ -7,8 +7,9 @@ from pathlib import Path
 
 import httpx
 
+from parity.openapi import validate, validate_error
+
 from .conftest import ADMIN_TOKEN, ALICE_TOKEN, BOB_TOKEN, Server, git
-from .openapi import validate, validate_error
 
 ZERO = "0" * 40
 

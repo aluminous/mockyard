@@ -1,0 +1,569 @@
+[
+ {
+  "step": "admin: PUT /repos/acme/app/branches/main/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection",
+   "required_pull_request_reviews": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_pull_request_reviews",
+    "dismiss_stale_reviews": false,
+    "require_code_owner_reviews": false,
+    "required_approving_review_count": 0,
+    "require_last_push_approval": false
+   },
+   "required_signatures": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_signatures",
+    "enabled": false
+   },
+   "enforce_admins": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/enforce_admins",
+    "enabled": false
+   },
+   "required_linear_history": {
+    "enabled": false
+   },
+   "allow_force_pushes": {
+    "enabled": false
+   },
+   "allow_deletions": {
+    "enabled": false
+   },
+   "block_creations": {
+    "enabled": false
+   },
+   "required_conversation_resolution": {
+    "enabled": false
+   },
+   "lock_branch": {
+    "enabled": false
+   },
+   "allow_fork_syncing": {
+    "enabled": false
+   }
+  }
+ },
+ {
+  "step": "git: git clone -q ${alice}/acme/app.git w; cd w; echo d > d; git add .; git commit -q -m Direct\ngit push -q origin main main:refs/heads/side || echo \"push -> $?\"\ngit ls-remote origin\n",
+  "output": [
+   "push -> 1",
+   "<sha 1>\tHEAD",
+   "<sha 1>\trefs/heads/develop",
+   "<sha 1>\trefs/heads/main",
+   "<sha 2>\trefs/heads/side"
+  ],
+  "server": [
+   "remote: error: GH006: Protected branch update failed for refs/heads/main.",
+   "remote: error: Changes must be made through a pull request.",
+   "remote: error: hook declined to update refs/heads/main",
+   " ! [remote rejected] main -> main (hook declined)"
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/ref/heads/side",
+  "operation": "git/get-ref",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "ref": "refs/heads/side",
+   "node_id": "<base64 03:Ref1:refs/heads/side>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/side",
+   "object": {
+    "sha": "<sha 2>",
+    "type": "commit",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 2>"
+   }
+  }
+ },
+ {
+  "step": "alice: PATCH /repos/acme/app/git/refs/heads/main",
+  "operation": "git/update-ref",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2"
+  },
+  "body": {
+   "message": "Protected branch update failed for refs/heads/main. Changes must be made through a pull request.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#update-a-reference",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/contents/e.txt",
+  "operation": "repos/create-or-update-file-contents",
+  "status": 409,
+  "headers": {
+   "x-ratelimit-remaining": "4997",
+   "x-ratelimit-used": "3"
+  },
+  "body": {
+   "message": "Protected branch update failed for refs/heads/main. Changes must be made through a pull request.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/repos/contents#create-or-update-file-contents",
+   "status": "409"
+  }
+ },
+ {
+  "step": "alice: DELETE /repos/acme/app/git/refs/heads/main",
+  "operation": "git/delete-ref",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4996",
+   "x-ratelimit-used": "4"
+  },
+  "body": {
+   "message": "Protected branch update failed for refs/heads/main. Cannot delete this protected branch",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#delete-a-reference",
+   "status": "422"
+  }
+ },
+ {
+  "step": "git: cd w; git push -q ${admin}/acme/app.git main",
+  "output": [],
+  "server": []
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/main/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection",
+   "required_signatures": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_signatures",
+    "enabled": false
+   },
+   "enforce_admins": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/enforce_admins",
+    "enabled": false
+   },
+   "required_linear_history": {
+    "enabled": false
+   },
+   "allow_force_pushes": {
+    "enabled": false
+   },
+   "allow_deletions": {
+    "enabled": false
+   },
+   "block_creations": {
+    "enabled": false
+   },
+   "required_conversation_resolution": {
+    "enabled": false
+   },
+   "lock_branch": {
+    "enabled": false
+   },
+   "allow_fork_syncing": {
+    "enabled": false
+   }
+  }
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/develop/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4997",
+   "x-ratelimit-used": "3"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/develop/protection",
+   "required_signatures": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/develop/protection/required_signatures",
+    "enabled": false
+   },
+   "enforce_admins": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/develop/protection/enforce_admins",
+    "enabled": false
+   },
+   "required_linear_history": {
+    "enabled": false
+   },
+   "allow_force_pushes": {
+    "enabled": false
+   },
+   "allow_deletions": {
+    "enabled": false
+   },
+   "block_creations": {
+    "enabled": false
+   },
+   "required_conversation_resolution": {
+    "enabled": false
+   },
+   "lock_branch": {
+    "enabled": false
+   },
+   "allow_fork_syncing": {
+    "enabled": false
+   }
+  }
+ },
+ {
+  "step": "git: cd w; git reset -q --hard HEAD~1; git push -q --force origin main || echo \"force -> $?\"\ngit push -q origin :develop || echo \"delete -> $?\"\n",
+  "output": [
+   "force -> 1",
+   "delete -> 1"
+  ],
+  "server": [
+   "remote: error: GH006: Protected branch update failed for refs/heads/main.",
+   "remote: error: Cannot force-push to this protected branch",
+   "remote: error: hook declined to update refs/heads/main",
+   " ! [remote rejected] main -> main (hook declined)",
+   "remote: error: GH006: Protected branch update failed for refs/heads/develop.",
+   "remote: error: Cannot delete this protected branch",
+   "remote: error: hook declined to update refs/heads/develop",
+   " ! [remote rejected] develop (hook declined)"
+  ]
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/main/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4996",
+   "x-ratelimit-used": "4"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection",
+   "required_status_checks": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_status_checks",
+    "strict": false,
+    "contexts": [
+     "ci"
+    ],
+    "contexts_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_status_checks/contexts",
+    "checks": [
+     {
+      "context": "ci",
+      "app_id": null
+     }
+    ]
+   },
+   "required_signatures": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_signatures",
+    "enabled": false
+   },
+   "enforce_admins": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/enforce_admins",
+    "enabled": false
+   },
+   "required_linear_history": {
+    "enabled": true
+   },
+   "allow_force_pushes": {
+    "enabled": false
+   },
+   "allow_deletions": {
+    "enabled": false
+   },
+   "block_creations": {
+    "enabled": false
+   },
+   "required_conversation_resolution": {
+    "enabled": false
+   },
+   "lock_branch": {
+    "enabled": false
+   },
+   "allow_fork_syncing": {
+    "enabled": false
+   }
+  }
+ },
+ {
+  "step": "git: cd w; git fetch -q; git reset -q --hard origin/main; echo c > c; git add .\ngit commit -q -m Checked; git push -q origin main:refs/heads/checked\ngit push -q origin main || echo \"no check yet -> $?\"\n",
+  "output": [
+   "no check yet -> 1"
+  ],
+  "server": [
+   "remote: error: GH006: Protected branch update failed for refs/heads/main.",
+   "remote: error: Required status check \"ci\" is expected.",
+   "remote: error: hook declined to update refs/heads/main",
+   " ! [remote rejected] main -> main (hook declined)"
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/ref/heads/checked",
+  "operation": "git/get-ref",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "ref": "refs/heads/checked",
+   "node_id": "<base64 03:Ref1:refs/heads/checked>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/checked",
+   "object": {
+    "sha": "<sha 3>",
+    "type": "commit",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 3>"
+   }
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/statuses/${checked.object.sha}",
+  "operation": "repos/create-commit-status",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4994",
+   "x-ratelimit-used": "6",
+   "location": "http://<host>/api/v3/repos/acme/app/statuses/<sha 3>"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 3>",
+   "avatar_url": "http://<host>/avatars/u/2",
+   "id": 1,
+   "node_id": "<base64 013:StatusContext1>",
+   "state": "success",
+   "description": null,
+   "target_url": null,
+   "context": "ci",
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "creator": {
+    "login": "alice",
+    "id": 2,
+    "node_id": "<base64 04:User2>",
+    "avatar_url": "http://<host>/avatars/u/2",
+    "gravatar_id": "",
+    "url": "http://<host>/api/v3/users/alice",
+    "html_url": "http://<host>/alice",
+    "followers_url": "http://<host>/api/v3/users/alice/followers",
+    "following_url": "http://<host>/api/v3/users/alice/following{/other_user}",
+    "gists_url": "http://<host>/api/v3/users/alice/gists{/gist_id}",
+    "starred_url": "http://<host>/api/v3/users/alice/starred{/owner}{/repo}",
+    "subscriptions_url": "http://<host>/api/v3/users/alice/subscriptions",
+    "organizations_url": "http://<host>/api/v3/users/alice/orgs",
+    "repos_url": "http://<host>/api/v3/users/alice/repos",
+    "events_url": "http://<host>/api/v3/users/alice/events{/privacy}",
+    "received_events_url": "http://<host>/api/v3/users/alice/received_events",
+    "type": "User",
+    "site_admin": false,
+    "user_view_type": "public"
+   }
+  }
+ },
+ {
+  "step": "git: cd w; git push -q origin main\ngit switch -q -c other HEAD~1; echo o > o; git add .; git commit -q -m Other\ngit switch -q main; git merge -q --no-edit other; git push -q origin main || echo \"merge -> $?\"\n",
+  "output": [
+   "merge -> 1"
+  ],
+  "server": [
+   "remote: error: GH006: Protected branch update failed for refs/heads/main.",
+   "remote: error: Required status check \"ci\" is expected.",
+   "remote: error: hook declined to update refs/heads/main",
+   " ! [remote rejected] main -> main (hook declined)"
+  ]
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/main/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection",
+   "required_signatures": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_signatures",
+    "enabled": false
+   },
+   "enforce_admins": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/enforce_admins",
+    "enabled": false
+   },
+   "required_linear_history": {
+    "enabled": false
+   },
+   "allow_force_pushes": {
+    "enabled": false
+   },
+   "allow_deletions": {
+    "enabled": false
+   },
+   "block_creations": {
+    "enabled": false
+   },
+   "required_conversation_resolution": {
+    "enabled": false
+   },
+   "lock_branch": {
+    "enabled": true
+   },
+   "allow_fork_syncing": {
+    "enabled": false
+   }
+  }
+ },
+ {
+  "step": "git: cd w; git push -q origin main || echo \"locked -> $?\"",
+  "output": [
+   "locked -> 1"
+  ],
+  "server": [
+   "remote: error: GH006: Protected branch update failed for refs/heads/main.",
+   "remote: error: Cannot change this locked branch",
+   "remote: error: hook declined to update refs/heads/main",
+   " ! [remote rejected] main -> main (hook declined)"
+  ]
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/main/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4994",
+   "x-ratelimit-used": "6"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection",
+   "restrictions": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/restrictions",
+    "users_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/restrictions/users",
+    "teams_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/restrictions/teams",
+    "apps_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/restrictions/apps",
+    "users": [
+     {
+      "login": "bob",
+      "id": 3,
+      "node_id": "<base64 04:User3>",
+      "avatar_url": "http://<host>/avatars/u/3",
+      "gravatar_id": "",
+      "url": "http://<host>/api/v3/users/bob",
+      "html_url": "http://<host>/bob",
+      "followers_url": "http://<host>/api/v3/users/bob/followers",
+      "following_url": "http://<host>/api/v3/users/bob/following{/other_user}",
+      "gists_url": "http://<host>/api/v3/users/bob/gists{/gist_id}",
+      "starred_url": "http://<host>/api/v3/users/bob/starred{/owner}{/repo}",
+      "subscriptions_url": "http://<host>/api/v3/users/bob/subscriptions",
+      "organizations_url": "http://<host>/api/v3/users/bob/orgs",
+      "repos_url": "http://<host>/api/v3/users/bob/repos",
+      "events_url": "http://<host>/api/v3/users/bob/events{/privacy}",
+      "received_events_url": "http://<host>/api/v3/users/bob/received_events",
+      "type": "User",
+      "site_admin": false,
+      "user_view_type": "public"
+     }
+    ],
+    "teams": [],
+    "apps": []
+   },
+   "required_signatures": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_signatures",
+    "enabled": false
+   },
+   "enforce_admins": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/enforce_admins",
+    "enabled": false
+   },
+   "required_linear_history": {
+    "enabled": false
+   },
+   "allow_force_pushes": {
+    "enabled": false
+   },
+   "allow_deletions": {
+    "enabled": false
+   },
+   "block_creations": {
+    "enabled": false
+   },
+   "required_conversation_resolution": {
+    "enabled": false
+   },
+   "lock_branch": {
+    "enabled": false
+   },
+   "allow_fork_syncing": {
+    "enabled": false
+   }
+  }
+ },
+ {
+  "step": "git: cd w; git push -q origin main || echo \"restricted -> $?\"",
+  "output": [
+   "restricted -> 1"
+  ],
+  "server": [
+   "remote: error: GH006: Protected branch update failed for refs/heads/main.",
+   "remote: error: You're not authorized to push to this branch. Visit https://docs.github.com/enterprise-server@3.16/articles/about-protected-branches for more information.",
+   "remote: error: hook declined to update refs/heads/main",
+   " ! [remote rejected] main -> main (hook declined)"
+  ]
+ },
+ {
+  "step": "git: cd w; git push -q ${bob}/acme/app.git main",
+  "output": [],
+  "server": []
+ },
+ {
+  "step": "admin: PUT /repos/acme/app/branches/develop/protection",
+  "operation": "repos/update-branch-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4993",
+   "x-ratelimit-used": "7"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/develop/protection",
+   "required_signatures": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/develop/protection/required_signatures",
+    "enabled": false
+   },
+   "enforce_admins": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/develop/protection/enforce_admins",
+    "enabled": false
+   },
+   "required_linear_history": {
+    "enabled": false
+   },
+   "allow_force_pushes": {
+    "enabled": true
+   },
+   "allow_deletions": {
+    "enabled": true
+   },
+   "block_creations": {
+    "enabled": false
+   },
+   "required_conversation_resolution": {
+    "enabled": false
+   },
+   "lock_branch": {
+    "enabled": false
+   },
+   "allow_fork_syncing": {
+    "enabled": false
+   }
+  }
+ },
+ {
+  "step": "git: cd w; git push -q --force origin main~2:develop; git push -q origin :develop",
+  "output": [],
+  "server": []
+ }
+]

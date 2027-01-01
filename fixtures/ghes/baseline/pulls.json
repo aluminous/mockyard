@@ -1,0 +1,4569 @@
+[
+ {
+  "step": "app 101: PATCH /app/hook/config",
+  "operation": "apps/update-webhook-config-for-app",
+  "status": 200,
+  "headers": {
+   "cache-control": "public, max-age=60, s-maxage=60",
+   "x-ratelimit-limit": "60",
+   "x-ratelimit-remaining": "59",
+   "x-ratelimit-used": "1",
+   "x-accepted-oauth-scopes": null,
+   "x-oauth-scopes": null
+  },
+  "body": {
+   "content_type": "json",
+   "insecure_ssl": "0",
+   "url": "http://<sink>/ci",
+   "secret": "********"
+  }
+ },
+ {
+  "step": "git: git clone -q ${alice}/acme/app.git w; cd w\nfor b in one two three; do git switch -q -c $b main\n  echo $b > $b.txt; git add .; git commit -q -m \"Add $b\"\n  echo more >> $b.txt; git commit -qam \"More $b\"; done\ngit switch -q -c clash main; echo clash > README.md; git commit -qam \"Clash\"\ngit switch -q main; echo base > README.md; git commit -qam \"Base moves\"\ngit push -q origin one two three clash\ngit switch -q --orphan island; echo i > i; git add .; git commit -q -m Island\ngit push -q origin island\n",
+  "output": [],
+  "server": [],
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "create",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "create",
+     "x-github-delivery": "<uuid 1>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "one",
+     "ref_type": "branch",
+     "master_branch": "main",
+     "description": "The application",
+     "pusher_type": "user",
+     "repository": {
+      "id": 1,
+      "node_id": "<base64 010:Repository1>",
+      "name": "app",
+      "full_name": "acme/app",
+      "owner": {
+       "login": "acme",
+       "id": 4,
+       "node_id": "<base64 012:Organization4>",
+       "avatar_url": "http://ghes.acme.test/avatars/u/4",
+       "gravatar_id": "",
+       "url": "http://ghes.acme.test/api/v3/users/acme",
+       "html_url": "http://ghes.acme.test/acme",
+       "followers_url": "http://ghes.acme.test/api/v3/users/acme/followers",
+       "following_url": "http://ghes.acme.test/api/v3/users/acme/following{/other_user}",
+       "gists_url": "http://ghes.acme.test/api/v3/users/acme/gists{/gist_id}",
+       "starred_url": "http://ghes.acme.test/api/v3/users/acme/starred{/owner}{/repo}",
+       "subscriptions_url": "http://ghes.acme.test/api/v3/users/acme/subscriptions",
+       "organizations_url": "http://ghes.acme.test/api/v3/users/acme/orgs",
+       "repos_url": "http://ghes.acme.test/api/v3/users/acme/repos",
+       "events_url": "http://ghes.acme.test/api/v3/users/acme/events{/privacy}",
+       "received_events_url": "http://ghes.acme.test/api/v3/users/acme/received_events",
+       "type": "Organization",
+       "site_admin": false,
+       "user_view_type": "public"
+      },
+      "private": false,
+      "html_url": "http://ghes.acme.test/acme/app",
+      "description": "The application",
+      "fork": false,
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app",
+      "archive_url": "http://ghes.acme.test/api/v3/repos/acme/app/{archive_format}{/ref}",
+      "assignees_url": "http://ghes.acme.test/api/v3/repos/acme/app/assignees{/user}",
+      "blobs_url": "http://ghes.acme.test/api/v3/repos/acme/app/git/blobs{/sha}",
+      "branches_url": "http://ghes.acme.test/api/v3/repos/acme/app/branches{/branch}",
+      "collaborators_url": "http://ghes.acme.test/api/v3/repos/acme/app/collaborators{/collaborator}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/comments{/number}",
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/commits{/sha}",
+      "compare_url": "http://ghes.acme.test/api/v3/repos/acme/app/compare/{base}...{head}",
+      "contents_url": "http://ghes.acme.test/api/v3/repos/acme/app/contents/{+path}",
+      "contributors_url": "http://ghes.acme.test/api/v3/repos/acme/app/contributors",
+      "deployments_url": "http://ghes.acme.test/api/v3/repos/acme/app/deployments",
+      "downloads_url": "http://ghes.acme.test/api/v3/repos/acme/app/downloads",
+      "events_url": "http://ghes.acme.test/api/v3/repos/acme/app/events",
+      "forks_url": "http://ghes.acme.test/api/v3/repos/acme/app/forks",
+      "git_commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/git/commits{/sha}",
+      "git_refs_url": "http://ghes.acme.test/api/v3/repos/acme/app/git/refs{/sha}",
+      "git_tags_url": "http://ghes.acme.test/api/v3/repos/acme/app/git/tags{/sha}",
+      "git_url": "git://ghes.acme.test/acme/app.git",
+      "issue_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/comments{/number}",
+      "issue_events_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/events{/number}",
+      "issues_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues{/number}",
+      "keys_url": "http://ghes.acme.test/api/v3/repos/acme/app/keys{/key_id}",
+      "labels_url": "http://ghes.acme.test/api/v3/repos/acme/app/labels{/name}",
+      "languages_url": "http://ghes.acme.test/api/v3/repos/acme/app/languages",
+      "merges_url": "http://ghes.acme.test/api/v3/repos/acme/app/merges",
+      "milestones_url": "http://ghes.acme.test/api/v3/repos/acme/app/milestones{/number}",
+      "notifications_url": "http://ghes.acme.test/api/v3/repos/acme/app/notifications{?since,all,participating}",
+      "pulls_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls{/number}",
+      "releases_url": "http://ghes.acme.test/api/v3/repos/acme/app/releases{/id}",
+      "ssh_url": "git@ghes.acme.test:acme/app.git",
+      "stargazers_url": "http://ghes.acme.test/api/v3/repos/acme/app/stargazers",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/{sha}",
+      "subscribers_url": "http://ghes.acme.test/api/v3/repos/acme/app/subscribers",
+      "subscription_url": "http://ghes.acme.test/api/v3/repos/acme/app/subscription",
+      "tags_url": "http://ghes.acme.test/api/v3/repos/acme/app/tags",
+      "teams_url": "http://ghes.acme.test/api/v3/repos/acme/app/teams",
+      "trees_url": "http://ghes.acme.test/api/v3/repos/acme/app/git/trees{/sha}",
+      "clone_url": "http://ghes.acme.test/acme/app.git",
+      "mirror_url": null,
+      "hooks_url": "http://ghes.acme.test/api/v3/repos/acme/app/hooks",
+      "svn_url": "http://ghes.acme.test/acme/app",
+      "homepage": null,
+      "language": null,
+      "forks_count": 0,
+      "stargazers_count": 0,
+      "watchers_count": 0,
+      "size": 0,
+      "default_branch": "main",
+      "open_issues_count": 0,
+      "is_template": false,
+      "topics": [],
+      "has_issues": true,
+      "has_projects": true,
+      "has_wiki": true,
+      "has_pages": false,
+      "has_downloads": true,
+      "has_discussions": false,
+      "archived": false,
+      "disabled": false,
+      "visibility": "public",
+      "pushed_at": "<now>",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "forks": 0,
+      "open_issues": 0,
+      "watchers": 0,
+      "allow_rebase_merge": true,
+      "allow_squash_merge": true,
+      "allow_auto_merge": false,
+      "delete_branch_on_merge": false,
+      "allow_merge_commit": true,
+      "allow_update_branch": false,
+      "use_squash_pr_title_as_default": false,
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "merge_commit_message": "PR_TITLE",
+      "allow_forking": true,
+      "web_commit_signoff_required": false,
+      "license": null,
+      "network_count": 0,
+      "subscribers_count": 0,
+      "custom_properties": {}
+     },
+     "organization": {
+      "login": "acme",
+      "id": 4,
+      "node_id": "<base64 012:Organization4>",
+      "url": "http://ghes.acme.test/api/v3/orgs/acme",
+      "repos_url": "http://ghes.acme.test/api/v3/orgs/acme/repos",
+      "events_url": "http://ghes.acme.test/api/v3/orgs/acme/events",
+      "hooks_url": "http://ghes.acme.test/api/v3/orgs/acme/hooks",
+      "issues_url": "http://ghes.acme.test/api/v3/orgs/acme/issues",
+      "members_url": "http://ghes.acme.test/api/v3/orgs/acme/members{/member}",
+      "public_members_url": "http://ghes.acme.test/api/v3/orgs/acme/public_members{/member}",
+      "avatar_url": "http://ghes.acme.test/avatars/u/4",
+      "description": "The Acme organization"
+     },
+     "enterprise": {
+      "id": 1,
+      "slug": "acme-ent",
+      "name": "acme-ent",
+      "node_id": "<base64 010:Enterprise1>",
+      "avatar_url": "http://ghes.acme.test/avatars/b/1",
+      "description": null,
+      "website_url": null,
+      "html_url": "http://ghes.acme.test/enterprises/acme-ent",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+     },
+     "sender": {
+      "login": "alice",
+      "id": 2,
+      "node_id": "<base64 04:User2>",
+      "avatar_url": "http://ghes.acme.test/avatars/u/2",
+      "gravatar_id": "",
+      "url": "http://ghes.acme.test/api/v3/users/alice",
+      "html_url": "http://ghes.acme.test/alice",
+      "followers_url": "http://ghes.acme.test/api/v3/users/alice/followers",
+      "following_url": "http://ghes.acme.test/api/v3/users/alice/following{/other_user}",
+      "gists_url": "http://ghes.acme.test/api/v3/users/alice/gists{/gist_id}",
+      "starred_url": "http://ghes.acme.test/api/v3/users/alice/starred{/owner}{/repo}",
+      "subscriptions_url": "http://ghes.acme.test/api/v3/users/alice/subscriptions",
+      "organizations_url": "http://ghes.acme.test/api/v3/users/alice/orgs",
+      "repos_url": "http://ghes.acme.test/api/v3/users/alice/repos",
+      "events_url": "http://ghes.acme.test/api/v3/users/alice/events{/privacy}",
+      "received_events_url": "http://ghes.acme.test/api/v3/users/alice/received_events",
+      "type": "User",
+      "site_admin": false,
+      "user_view_type": "public"
+     },
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "push",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "push",
+     "x-github-delivery": "<uuid 2>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "refs/heads/one",
+     "before": "0000000000000000000000000000000000000000",
+     "after": "<sha 1>",
+     "created": true,
+     "deleted": false,
+     "forced": false,
+     "base_ref": null,
+     "compare": "http://ghes.acme.test/acme/app/compare/one",
+     "commits": [
+      {
+       "id": "<sha 2>",
+       "tree_id": "<sha 3>",
+       "distinct": true,
+       "message": "Add one",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "url": "http://ghes.acme.test/acme/app/commit/<sha 2>",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "added": [
+        "one.txt"
+       ],
+       "removed": [],
+       "modified": []
+      },
+      {
+       "id": "<sha 1>",
+       "tree_id": "<sha 4>",
+       "distinct": true,
+       "message": "More one",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "url": "http://ghes.acme.test/acme/app/commit/<sha 1>",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "added": [],
+       "removed": [],
+       "modified": [
+        "one.txt"
+       ]
+      }
+     ],
+     "head_commit": "same as 2.webhooks.1.body.commits.1",
+     "pusher": {
+      "name": "alice",
+      "email": "alice@acme.test"
+     },
+     "repository": {
+      "id": 1,
+      "node_id": "<base64 010:Repository1>",
+      "name": "app",
+      "full_name": "acme/app",
+      "owner": "same as 2.webhooks.0.body.repository.owner",
+      "private": false,
+      "html_url": "http://ghes.acme.test/acme/app",
+      "description": "The application",
+      "fork": false,
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app",
+      "archive_url": "http://ghes.acme.test/api/v3/repos/acme/app/{archive_format}{/ref}",
+      "assignees_url": "http://ghes.acme.test/api/v3/repos/acme/app/assignees{/user}",
+      "blobs_url": "http://ghes.acme.test/api/v3/repos/acme/app/git/blobs{/sha}",
+      "branches_url": "http://ghes.acme.test/api/v3/repos/acme/app/branches{/branch}",
+      "collaborators_url": "http://ghes.acme.test/api/v3/repos/acme/app/collaborators{/collaborator}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/comments{/number}",
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/commits{/sha}",
+      "compare_url": "http://ghes.acme.test/api/v3/repos/acme/app/compare/{base}...{head}",
+      "contents_url": "http://ghes.acme.test/api/v3/repos/acme/app/contents/{+path}",
+      "contributors_url": "http://ghes.acme.test/api/v3/repos/acme/app/contributors",
+      "deployments_url": "http://ghes.acme.test/api/v3/repos/acme/app/deployments",
+      "downloads_url": "http://ghes.acme.test/api/v3/repos/acme/app/downloads",
+      "events_url": "http://ghes.acme.test/api/v3/repos/acme/app/events",
+      "forks_url": "http://ghes.acme.test/api/v3/repos/acme/app/forks",
+      "git_commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/git/commits{/sha}",
+      "git_refs_url": "http://ghes.acme.test/api/v3/repos/acme/app/git/refs{/sha}",
+      "git_tags_url": "http://ghes.acme.test/api/v3/repos/acme/app/git/tags{/sha}",
+      "git_url": "git://ghes.acme.test/acme/app.git",
+      "issue_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/comments{/number}",
+      "issue_events_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/events{/number}",
+      "issues_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues{/number}",
+      "keys_url": "http://ghes.acme.test/api/v3/repos/acme/app/keys{/key_id}",
+      "labels_url": "http://ghes.acme.test/api/v3/repos/acme/app/labels{/name}",
+      "languages_url": "http://ghes.acme.test/api/v3/repos/acme/app/languages",
+      "merges_url": "http://ghes.acme.test/api/v3/repos/acme/app/merges",
+      "milestones_url": "http://ghes.acme.test/api/v3/repos/acme/app/milestones{/number}",
+      "notifications_url": "http://ghes.acme.test/api/v3/repos/acme/app/notifications{?since,all,participating}",
+      "pulls_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls{/number}",
+      "releases_url": "http://ghes.acme.test/api/v3/repos/acme/app/releases{/id}",
+      "ssh_url": "git@ghes.acme.test:acme/app.git",
+      "stargazers_url": "http://ghes.acme.test/api/v3/repos/acme/app/stargazers",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/{sha}",
+      "subscribers_url": "http://ghes.acme.test/api/v3/repos/acme/app/subscribers",
+      "subscription_url": "http://ghes.acme.test/api/v3/repos/acme/app/subscription",
+      "tags_url": "http://ghes.acme.test/api/v3/repos/acme/app/tags",
+      "teams_url": "http://ghes.acme.test/api/v3/repos/acme/app/teams",
+      "trees_url": "http://ghes.acme.test/api/v3/repos/acme/app/git/trees{/sha}",
+      "clone_url": "http://ghes.acme.test/acme/app.git",
+      "mirror_url": null,
+      "hooks_url": "http://ghes.acme.test/api/v3/repos/acme/app/hooks",
+      "svn_url": "http://ghes.acme.test/acme/app",
+      "homepage": null,
+      "language": null,
+      "forks_count": 0,
+      "stargazers_count": 0,
+      "watchers_count": 0,
+      "size": 0,
+      "default_branch": "main",
+      "open_issues_count": 0,
+      "is_template": false,
+      "topics": [],
+      "has_issues": true,
+      "has_projects": true,
+      "has_wiki": true,
+      "has_pages": false,
+      "has_downloads": true,
+      "has_discussions": false,
+      "archived": false,
+      "disabled": false,
+      "visibility": "public",
+      "pushed_at": "<now>",
+      "created_at": 1767225600,
+      "updated_at": "2026-01-01T00:00:00Z",
+      "forks": 0,
+      "open_issues": 0,
+      "watchers": 0,
+      "allow_rebase_merge": true,
+      "allow_squash_merge": true,
+      "allow_auto_merge": false,
+      "delete_branch_on_merge": false,
+      "allow_merge_commit": true,
+      "allow_update_branch": false,
+      "use_squash_pr_title_as_default": false,
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "merge_commit_message": "PR_TITLE",
+      "allow_forking": true,
+      "web_commit_signoff_required": false,
+      "license": null,
+      "network_count": 0,
+      "subscribers_count": 0,
+      "custom_properties": {},
+      "stargazers": 0,
+      "master_branch": "main",
+      "organization": "acme"
+     },
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "check-suite-requested",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "check_suite",
+     "x-github-delivery": "<uuid 3>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "requested",
+     "check_suite": {
+      "id": 1,
+      "node_id": "<base64 010:CheckSuite1>",
+      "head_branch": "one",
+      "head_sha": "<sha 1>",
+      "status": "queued",
+      "conclusion": null,
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/1",
+      "before": "0000000000000000000000000000000000000000",
+      "after": "<sha 1>",
+      "pull_requests": [],
+      "app": {
+       "id": 101,
+       "slug": "ci-bot",
+       "node_id": "<base64 011:Integration101>",
+       "client_id": "Iv1.0000000000000065",
+       "owner": "same as 2.webhooks.0.body.repository.owner",
+       "name": "CI Bot",
+       "description": "",
+       "external_url": "http://ghes.acme.test/apps/ci-bot",
+       "html_url": "http://ghes.acme.test/apps/ci-bot",
+       "created_at": "2026-01-01T00:00:00Z",
+       "updated_at": "2026-01-01T00:00:00Z",
+       "permissions": {
+        "checks": "write",
+        "contents": "write",
+        "issues": "write",
+        "metadata": "read",
+        "pull_requests": "write",
+        "statuses": "write"
+       },
+       "events": [
+        "push",
+        "create",
+        "delete",
+        "pull_request",
+        "issue_comment",
+        "check_run",
+        "check_suite",
+        "status",
+        "release"
+       ],
+       "installations_count": 2
+      },
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "head_commit": {
+       "id": "<sha 1>",
+       "tree_id": "<sha 4>",
+       "message": "More one",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       }
+      },
+      "latest_check_runs_count": 0,
+      "check_runs_url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/1/check-runs",
+      "rerequestable": true,
+      "runs_rerequestable": true
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "create",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "create",
+     "x-github-delivery": "<uuid 4>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "two",
+     "ref_type": "branch",
+     "master_branch": "main",
+     "description": "The application",
+     "pusher_type": "user",
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "push",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "push",
+     "x-github-delivery": "<uuid 5>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "refs/heads/two",
+     "before": "0000000000000000000000000000000000000000",
+     "after": "<sha 5>",
+     "created": true,
+     "deleted": false,
+     "forced": false,
+     "base_ref": null,
+     "compare": "http://ghes.acme.test/acme/app/compare/two",
+     "commits": [
+      {
+       "id": "<sha 6>",
+       "tree_id": "<sha 7>",
+       "distinct": true,
+       "message": "Add two",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "url": "http://ghes.acme.test/acme/app/commit/<sha 6>",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "added": [
+        "two.txt"
+       ],
+       "removed": [],
+       "modified": []
+      },
+      {
+       "id": "<sha 5>",
+       "tree_id": "<sha 8>",
+       "distinct": true,
+       "message": "More two",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "url": "http://ghes.acme.test/acme/app/commit/<sha 5>",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "added": [],
+       "removed": [],
+       "modified": [
+        "two.txt"
+       ]
+      }
+     ],
+     "head_commit": "same as 2.webhooks.4.body.commits.1",
+     "pusher": {
+      "name": "alice",
+      "email": "alice@acme.test"
+     },
+     "repository": "same as 2.webhooks.1.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "check-suite-requested",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "check_suite",
+     "x-github-delivery": "<uuid 6>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "requested",
+     "check_suite": {
+      "id": 3,
+      "node_id": "<base64 010:CheckSuite3>",
+      "head_branch": "two",
+      "head_sha": "<sha 5>",
+      "status": "queued",
+      "conclusion": null,
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/3",
+      "before": "0000000000000000000000000000000000000000",
+      "after": "<sha 5>",
+      "pull_requests": [],
+      "app": "same as 2.webhooks.2.body.check_suite.app",
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "head_commit": {
+       "id": "<sha 5>",
+       "tree_id": "<sha 8>",
+       "message": "More two",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       }
+      },
+      "latest_check_runs_count": 0,
+      "check_runs_url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/3/check-runs",
+      "rerequestable": true,
+      "runs_rerequestable": true
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "create",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "create",
+     "x-github-delivery": "<uuid 7>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "three",
+     "ref_type": "branch",
+     "master_branch": "main",
+     "description": "The application",
+     "pusher_type": "user",
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "push",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "push",
+     "x-github-delivery": "<uuid 8>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "refs/heads/three",
+     "before": "0000000000000000000000000000000000000000",
+     "after": "<sha 9>",
+     "created": true,
+     "deleted": false,
+     "forced": false,
+     "base_ref": null,
+     "compare": "http://ghes.acme.test/acme/app/compare/three",
+     "commits": [
+      {
+       "id": "<sha 10>",
+       "tree_id": "<sha 11>",
+       "distinct": true,
+       "message": "Add three",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "url": "http://ghes.acme.test/acme/app/commit/<sha 10>",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "added": [
+        "three.txt"
+       ],
+       "removed": [],
+       "modified": []
+      },
+      {
+       "id": "<sha 9>",
+       "tree_id": "<sha 12>",
+       "distinct": true,
+       "message": "More three",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "url": "http://ghes.acme.test/acme/app/commit/<sha 9>",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "added": [],
+       "removed": [],
+       "modified": [
+        "three.txt"
+       ]
+      }
+     ],
+     "head_commit": "same as 2.webhooks.7.body.commits.1",
+     "pusher": {
+      "name": "alice",
+      "email": "alice@acme.test"
+     },
+     "repository": "same as 2.webhooks.1.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "check-suite-requested",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "check_suite",
+     "x-github-delivery": "<uuid 9>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "requested",
+     "check_suite": {
+      "id": 5,
+      "node_id": "<base64 010:CheckSuite5>",
+      "head_branch": "three",
+      "head_sha": "<sha 9>",
+      "status": "queued",
+      "conclusion": null,
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/5",
+      "before": "0000000000000000000000000000000000000000",
+      "after": "<sha 9>",
+      "pull_requests": [],
+      "app": "same as 2.webhooks.2.body.check_suite.app",
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "head_commit": {
+       "id": "<sha 9>",
+       "tree_id": "<sha 12>",
+       "message": "More three",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       }
+      },
+      "latest_check_runs_count": 0,
+      "check_runs_url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/5/check-runs",
+      "rerequestable": true,
+      "runs_rerequestable": true
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "create",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "create",
+     "x-github-delivery": "<uuid 10>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "clash",
+     "ref_type": "branch",
+     "master_branch": "main",
+     "description": "The application",
+     "pusher_type": "user",
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "push",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "push",
+     "x-github-delivery": "<uuid 11>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "refs/heads/clash",
+     "before": "0000000000000000000000000000000000000000",
+     "after": "<sha 13>",
+     "created": true,
+     "deleted": false,
+     "forced": false,
+     "base_ref": null,
+     "compare": "http://ghes.acme.test/acme/app/compare/clash",
+     "commits": [
+      {
+       "id": "<sha 13>",
+       "tree_id": "<sha 14>",
+       "distinct": true,
+       "message": "Clash",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "url": "http://ghes.acme.test/acme/app/commit/<sha 13>",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "added": [],
+       "removed": [],
+       "modified": [
+        "README.md"
+       ]
+      }
+     ],
+     "head_commit": "same as 2.webhooks.10.body.commits.0",
+     "pusher": {
+      "name": "alice",
+      "email": "alice@acme.test"
+     },
+     "repository": "same as 2.webhooks.1.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "check-suite-requested",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "check_suite",
+     "x-github-delivery": "<uuid 12>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "requested",
+     "check_suite": {
+      "id": 7,
+      "node_id": "<base64 010:CheckSuite7>",
+      "head_branch": "clash",
+      "head_sha": "<sha 13>",
+      "status": "queued",
+      "conclusion": null,
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/7",
+      "before": "0000000000000000000000000000000000000000",
+      "after": "<sha 13>",
+      "pull_requests": [],
+      "app": "same as 2.webhooks.2.body.check_suite.app",
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "head_commit": {
+       "id": "<sha 13>",
+       "tree_id": "<sha 14>",
+       "message": "Clash",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       }
+      },
+      "latest_check_runs_count": 0,
+      "check_runs_url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/7/check-runs",
+      "rerequestable": true,
+      "runs_rerequestable": true
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "create",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "create",
+     "x-github-delivery": "<uuid 13>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "island",
+     "ref_type": "branch",
+     "master_branch": "main",
+     "description": "The application",
+     "pusher_type": "user",
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "push",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "push",
+     "x-github-delivery": "<uuid 14>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "refs/heads/island",
+     "before": "0000000000000000000000000000000000000000",
+     "after": "<sha 15>",
+     "created": true,
+     "deleted": false,
+     "forced": false,
+     "base_ref": null,
+     "compare": "http://ghes.acme.test/acme/app/compare/island",
+     "commits": [
+      {
+       "id": "<sha 15>",
+       "tree_id": "<sha 16>",
+       "distinct": true,
+       "message": "Island",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "url": "http://ghes.acme.test/acme/app/commit/<sha 15>",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "added": [
+        "i"
+       ],
+       "removed": [],
+       "modified": []
+      }
+     ],
+     "head_commit": "same as 2.webhooks.13.body.commits.0",
+     "pusher": {
+      "name": "alice",
+      "email": "alice@acme.test"
+     },
+     "repository": "same as 2.webhooks.1.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "check-suite-requested",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "check_suite",
+     "x-github-delivery": "<uuid 15>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "requested",
+     "check_suite": {
+      "id": 9,
+      "node_id": "<base64 010:CheckSuite9>",
+      "head_branch": "island",
+      "head_sha": "<sha 15>",
+      "status": "queued",
+      "conclusion": null,
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/9",
+      "before": "0000000000000000000000000000000000000000",
+      "after": "<sha 15>",
+      "pull_requests": [],
+      "app": "same as 2.webhooks.2.body.check_suite.app",
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "head_commit": {
+       "id": "<sha 15>",
+       "tree_id": "<sha 16>",
+       "message": "Island",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       }
+      },
+      "latest_check_runs_count": 0,
+      "check_runs_url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/9/check-runs",
+      "rerequestable": true,
+      "runs_rerequestable": true
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1",
+   "location": "http://<host>/api/v3/repos/acme/app/pulls/1"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/pulls/1",
+   "id": 1,
+   "node_id": "<base64 011:PullRequest1>",
+   "html_url": "http://<host>/acme/app/pull/1",
+   "diff_url": "http://<host>/acme/app/pull/1.diff",
+   "patch_url": "http://<host>/acme/app/pull/1.patch",
+   "issue_url": "http://<host>/api/v3/repos/acme/app/issues/1",
+   "number": 1,
+   "state": "open",
+   "locked": false,
+   "title": "One",
+   "user": {
+    "login": "alice",
+    "id": 2,
+    "node_id": "<base64 04:User2>",
+    "avatar_url": "http://<host>/avatars/u/2",
+    "gravatar_id": "",
+    "url": "http://<host>/api/v3/users/alice",
+    "html_url": "http://<host>/alice",
+    "followers_url": "http://<host>/api/v3/users/alice/followers",
+    "following_url": "http://<host>/api/v3/users/alice/following{/other_user}",
+    "gists_url": "http://<host>/api/v3/users/alice/gists{/gist_id}",
+    "starred_url": "http://<host>/api/v3/users/alice/starred{/owner}{/repo}",
+    "subscriptions_url": "http://<host>/api/v3/users/alice/subscriptions",
+    "organizations_url": "http://<host>/api/v3/users/alice/orgs",
+    "repos_url": "http://<host>/api/v3/users/alice/repos",
+    "events_url": "http://<host>/api/v3/users/alice/events{/privacy}",
+    "received_events_url": "http://<host>/api/v3/users/alice/received_events",
+    "type": "User",
+    "site_admin": false,
+    "user_view_type": "public"
+   },
+   "body": "The first",
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": null,
+   "merged_at": null,
+   "merge_commit_sha": "<sha 17>",
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": false,
+   "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/1/commits",
+   "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/1/comments",
+   "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "http://<host>/api/v3/repos/acme/app/issues/1/comments",
+   "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 1>",
+   "head": {
+    "label": "acme:one",
+    "ref": "one",
+    "sha": "<sha 1>",
+    "user": {
+     "login": "acme",
+     "id": 4,
+     "node_id": "<base64 012:Organization4>",
+     "avatar_url": "http://<host>/avatars/u/4",
+     "gravatar_id": "",
+     "url": "http://<host>/api/v3/users/acme",
+     "html_url": "http://<host>/acme",
+     "followers_url": "http://<host>/api/v3/users/acme/followers",
+     "following_url": "http://<host>/api/v3/users/acme/following{/other_user}",
+     "gists_url": "http://<host>/api/v3/users/acme/gists{/gist_id}",
+     "starred_url": "http://<host>/api/v3/users/acme/starred{/owner}{/repo}",
+     "subscriptions_url": "http://<host>/api/v3/users/acme/subscriptions",
+     "organizations_url": "http://<host>/api/v3/users/acme/orgs",
+     "repos_url": "http://<host>/api/v3/users/acme/repos",
+     "events_url": "http://<host>/api/v3/users/acme/events{/privacy}",
+     "received_events_url": "http://<host>/api/v3/users/acme/received_events",
+     "type": "Organization",
+     "site_admin": false,
+     "user_view_type": "public"
+    },
+    "repo": {
+     "id": 1,
+     "node_id": "<base64 010:Repository1>",
+     "name": "app",
+     "full_name": "acme/app",
+     "owner": "same as 3.body.head.user",
+     "private": false,
+     "html_url": "http://<host>/acme/app",
+     "description": "The application",
+     "fork": false,
+     "url": "http://<host>/api/v3/repos/acme/app",
+     "archive_url": "http://<host>/api/v3/repos/acme/app/{archive_format}{/ref}",
+     "assignees_url": "http://<host>/api/v3/repos/acme/app/assignees{/user}",
+     "blobs_url": "http://<host>/api/v3/repos/acme/app/git/blobs{/sha}",
+     "branches_url": "http://<host>/api/v3/repos/acme/app/branches{/branch}",
+     "collaborators_url": "http://<host>/api/v3/repos/acme/app/collaborators{/collaborator}",
+     "comments_url": "http://<host>/api/v3/repos/acme/app/comments{/number}",
+     "commits_url": "http://<host>/api/v3/repos/acme/app/commits{/sha}",
+     "compare_url": "http://<host>/api/v3/repos/acme/app/compare/{base}...{head}",
+     "contents_url": "http://<host>/api/v3/repos/acme/app/contents/{+path}",
+     "contributors_url": "http://<host>/api/v3/repos/acme/app/contributors",
+     "deployments_url": "http://<host>/api/v3/repos/acme/app/deployments",
+     "downloads_url": "http://<host>/api/v3/repos/acme/app/downloads",
+     "events_url": "http://<host>/api/v3/repos/acme/app/events",
+     "forks_url": "http://<host>/api/v3/repos/acme/app/forks",
+     "git_commits_url": "http://<host>/api/v3/repos/acme/app/git/commits{/sha}",
+     "git_refs_url": "http://<host>/api/v3/repos/acme/app/git/refs{/sha}",
+     "git_tags_url": "http://<host>/api/v3/repos/acme/app/git/tags{/sha}",
+     "git_url": "git://<host>/acme/app.git",
+     "issue_comment_url": "http://<host>/api/v3/repos/acme/app/issues/comments{/number}",
+     "issue_events_url": "http://<host>/api/v3/repos/acme/app/issues/events{/number}",
+     "issues_url": "http://<host>/api/v3/repos/acme/app/issues{/number}",
+     "keys_url": "http://<host>/api/v3/repos/acme/app/keys{/key_id}",
+     "labels_url": "http://<host>/api/v3/repos/acme/app/labels{/name}",
+     "languages_url": "http://<host>/api/v3/repos/acme/app/languages",
+     "merges_url": "http://<host>/api/v3/repos/acme/app/merges",
+     "milestones_url": "http://<host>/api/v3/repos/acme/app/milestones{/number}",
+     "notifications_url": "http://<host>/api/v3/repos/acme/app/notifications{?since,all,participating}",
+     "pulls_url": "http://<host>/api/v3/repos/acme/app/pulls{/number}",
+     "releases_url": "http://<host>/api/v3/repos/acme/app/releases{/id}",
+     "ssh_url": "git@127.0.0.1:acme/app.git",
+     "stargazers_url": "http://<host>/api/v3/repos/acme/app/stargazers",
+     "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/{sha}",
+     "subscribers_url": "http://<host>/api/v3/repos/acme/app/subscribers",
+     "subscription_url": "http://<host>/api/v3/repos/acme/app/subscription",
+     "tags_url": "http://<host>/api/v3/repos/acme/app/tags",
+     "teams_url": "http://<host>/api/v3/repos/acme/app/teams",
+     "trees_url": "http://<host>/api/v3/repos/acme/app/git/trees{/sha}",
+     "clone_url": "http://<host>/acme/app.git",
+     "mirror_url": null,
+     "hooks_url": "http://<host>/api/v3/repos/acme/app/hooks",
+     "svn_url": "http://<host>/acme/app",
+     "homepage": null,
+     "language": null,
+     "forks_count": 0,
+     "stargazers_count": 0,
+     "watchers_count": 0,
+     "size": 0,
+     "default_branch": "main",
+     "open_issues_count": 0,
+     "is_template": false,
+     "topics": [],
+     "has_issues": true,
+     "has_projects": true,
+     "has_wiki": true,
+     "has_pages": false,
+     "has_downloads": true,
+     "has_discussions": false,
+     "archived": false,
+     "disabled": false,
+     "visibility": "public",
+     "pushed_at": "<now>",
+     "created_at": "2026-01-01T00:00:00Z",
+     "updated_at": "2026-01-01T00:00:00Z",
+     "permissions": {
+      "admin": true,
+      "maintain": true,
+      "push": true,
+      "triage": true,
+      "pull": true
+     },
+     "forks": 0,
+     "open_issues": 0,
+     "watchers": 0,
+     "allow_rebase_merge": true,
+     "allow_squash_merge": true,
+     "allow_auto_merge": false,
+     "delete_branch_on_merge": false,
+     "allow_merge_commit": true,
+     "allow_update_branch": false,
+     "use_squash_pr_title_as_default": false,
+     "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+     "squash_merge_commit_message": "COMMIT_MESSAGES",
+     "merge_commit_title": "MERGE_MESSAGE",
+     "merge_commit_message": "PR_TITLE",
+     "allow_forking": true,
+     "web_commit_signoff_required": false,
+     "license": null,
+     "network_count": 0,
+     "subscribers_count": 0,
+     "organization": "same as 3.body.head.user"
+    }
+   },
+   "base": {
+    "label": "acme:main",
+    "ref": "main",
+    "sha": "<sha 18>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "_links": {
+    "self": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1"
+    },
+    "html": {
+     "href": "http://<host>/acme/app/pull/1"
+    },
+    "issue": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/1"
+    },
+    "comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/1/comments"
+    },
+    "review_comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1/comments"
+    },
+    "review_comment": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}"
+    },
+    "commits": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1/commits"
+    },
+    "statuses": {
+     "href": "http://<host>/api/v3/repos/acme/app/statuses/<sha 1>"
+    }
+   },
+   "author_association": "MEMBER",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": false,
+   "mergeable": true,
+   "rebaseable": true,
+   "mergeable_state": "clean",
+   "merged_by": null,
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 2,
+   "additions": 2,
+   "deletions": 0,
+   "changed_files": 1
+  },
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "pull-request-opened",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "pull_request",
+     "x-github-delivery": "<uuid 16>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "opened",
+     "number": 1,
+     "pull_request": {
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1",
+      "id": 1,
+      "node_id": "<base64 011:PullRequest1>",
+      "html_url": "http://ghes.acme.test/acme/app/pull/1",
+      "diff_url": "http://ghes.acme.test/acme/app/pull/1.diff",
+      "patch_url": "http://ghes.acme.test/acme/app/pull/1.patch",
+      "issue_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/1",
+      "number": 1,
+      "state": "open",
+      "locked": false,
+      "title": "One",
+      "user": "same as 2.webhooks.0.body.sender",
+      "body": "The first",
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "closed_at": null,
+      "merged_at": null,
+      "merge_commit_sha": null,
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "labels": [],
+      "milestone": null,
+      "draft": false,
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1/commits",
+      "review_comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1/comments",
+      "review_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/1/comments",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 1>",
+      "head": {
+       "label": "acme:one",
+       "ref": "one",
+       "sha": "<sha 1>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "base": {
+       "label": "acme:main",
+       "ref": "main",
+       "sha": "<sha 18>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "_links": {
+       "self": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1"
+       },
+       "html": {
+        "href": "http://ghes.acme.test/acme/app/pull/1"
+       },
+       "issue": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/issues/1"
+       },
+       "comments": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/issues/1/comments"
+       },
+       "review_comments": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1/comments"
+       },
+       "review_comment": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}"
+       },
+       "commits": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1/commits"
+       },
+       "statuses": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 1>"
+       }
+      },
+      "author_association": "MEMBER",
+      "auto_merge": null,
+      "active_lock_reason": null,
+      "merged": false,
+      "mergeable": null,
+      "rebaseable": null,
+      "mergeable_state": "unknown",
+      "merged_by": null,
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 2,
+      "additions": 2,
+      "deletions": 0,
+      "changed_files": 1,
+      "allow_auto_merge": false,
+      "allow_update_branch": false,
+      "delete_branch_on_merge": false,
+      "merge_commit_message": "PR_TITLE",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "use_squash_pr_title_as_default": false
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2"
+  },
+  "body": {
+   "message": "Validation Failed",
+   "errors": [
+    {
+     "resource": "PullRequest",
+     "code": "custom",
+     "message": "A pull request already exists for acme:one."
+    }
+   ],
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#create-a-pull-request",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4997",
+   "x-ratelimit-used": "3"
+  },
+  "body": {
+   "message": "Validation Failed",
+   "errors": [
+    {
+     "resource": "PullRequest",
+     "field": "head",
+     "code": "invalid"
+    }
+   ],
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#create-a-pull-request",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4996",
+   "x-ratelimit-used": "4"
+  },
+  "body": {
+   "message": "Validation Failed",
+   "errors": [
+    {
+     "resource": "PullRequest",
+     "code": "custom",
+     "message": "No commits between main and develop"
+    }
+   ],
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#create-a-pull-request",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5"
+  },
+  "body": {
+   "message": "Validation Failed",
+   "errors": [
+    {
+     "resource": "PullRequest",
+     "code": "custom",
+     "message": "The island branch has no history in common with main."
+    }
+   ],
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#create-a-pull-request",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4994",
+   "x-ratelimit-used": "6"
+  },
+  "body": {
+   "message": "Validation Failed",
+   "errors": [
+    {
+     "resource": "PullRequest",
+     "field": "title",
+     "code": "missing_field"
+    }
+   ],
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#create-a-pull-request",
+   "status": "422"
+  }
+ },
+ {
+  "step": "bob: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 201,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1",
+   "location": "http://<host>/api/v3/repos/acme/app/pulls/2"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/pulls/2",
+   "id": 2,
+   "node_id": "<base64 011:PullRequest2>",
+   "html_url": "http://<host>/acme/app/pull/2",
+   "diff_url": "http://<host>/acme/app/pull/2.diff",
+   "patch_url": "http://<host>/acme/app/pull/2.patch",
+   "issue_url": "http://<host>/api/v3/repos/acme/app/issues/2",
+   "number": 2,
+   "state": "open",
+   "locked": false,
+   "title": "Two",
+   "user": {
+    "login": "bob",
+    "id": 3,
+    "node_id": "<base64 04:User3>",
+    "avatar_url": "http://<host>/avatars/u/3",
+    "gravatar_id": "",
+    "url": "http://<host>/api/v3/users/bob",
+    "html_url": "http://<host>/bob",
+    "followers_url": "http://<host>/api/v3/users/bob/followers",
+    "following_url": "http://<host>/api/v3/users/bob/following{/other_user}",
+    "gists_url": "http://<host>/api/v3/users/bob/gists{/gist_id}",
+    "starred_url": "http://<host>/api/v3/users/bob/starred{/owner}{/repo}",
+    "subscriptions_url": "http://<host>/api/v3/users/bob/subscriptions",
+    "organizations_url": "http://<host>/api/v3/users/bob/orgs",
+    "repos_url": "http://<host>/api/v3/users/bob/repos",
+    "events_url": "http://<host>/api/v3/users/bob/events{/privacy}",
+    "received_events_url": "http://<host>/api/v3/users/bob/received_events",
+    "type": "User",
+    "site_admin": false,
+    "user_view_type": "public"
+   },
+   "body": null,
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": null,
+   "merged_at": null,
+   "merge_commit_sha": "<sha 19>",
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": true,
+   "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/2/commits",
+   "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/2/comments",
+   "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "http://<host>/api/v3/repos/acme/app/issues/2/comments",
+   "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 5>",
+   "head": {
+    "label": "acme:two",
+    "ref": "two",
+    "sha": "<sha 5>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "base": {
+    "label": "acme:main",
+    "ref": "main",
+    "sha": "<sha 18>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "_links": {
+    "self": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/2"
+    },
+    "html": {
+     "href": "http://<host>/acme/app/pull/2"
+    },
+    "issue": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/2"
+    },
+    "comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/2/comments"
+    },
+    "review_comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/2/comments"
+    },
+    "review_comment": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}"
+    },
+    "commits": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/2/commits"
+    },
+    "statuses": {
+     "href": "http://<host>/api/v3/repos/acme/app/statuses/<sha 5>"
+    }
+   },
+   "author_association": "CONTRIBUTOR",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": false,
+   "mergeable": true,
+   "rebaseable": true,
+   "mergeable_state": "clean",
+   "merged_by": null,
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 2,
+   "additions": 2,
+   "deletions": 0,
+   "changed_files": 1
+  },
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "pull-request-opened",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "pull_request",
+     "x-github-delivery": "<uuid 17>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "opened",
+     "number": 2,
+     "pull_request": {
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/2",
+      "id": 2,
+      "node_id": "<base64 011:PullRequest2>",
+      "html_url": "http://ghes.acme.test/acme/app/pull/2",
+      "diff_url": "http://ghes.acme.test/acme/app/pull/2.diff",
+      "patch_url": "http://ghes.acme.test/acme/app/pull/2.patch",
+      "issue_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/2",
+      "number": 2,
+      "state": "open",
+      "locked": false,
+      "title": "Two",
+      "user": {
+       "login": "bob",
+       "id": 3,
+       "node_id": "<base64 04:User3>",
+       "avatar_url": "http://ghes.acme.test/avatars/u/3",
+       "gravatar_id": "",
+       "url": "http://ghes.acme.test/api/v3/users/bob",
+       "html_url": "http://ghes.acme.test/bob",
+       "followers_url": "http://ghes.acme.test/api/v3/users/bob/followers",
+       "following_url": "http://ghes.acme.test/api/v3/users/bob/following{/other_user}",
+       "gists_url": "http://ghes.acme.test/api/v3/users/bob/gists{/gist_id}",
+       "starred_url": "http://ghes.acme.test/api/v3/users/bob/starred{/owner}{/repo}",
+       "subscriptions_url": "http://ghes.acme.test/api/v3/users/bob/subscriptions",
+       "organizations_url": "http://ghes.acme.test/api/v3/users/bob/orgs",
+       "repos_url": "http://ghes.acme.test/api/v3/users/bob/repos",
+       "events_url": "http://ghes.acme.test/api/v3/users/bob/events{/privacy}",
+       "received_events_url": "http://ghes.acme.test/api/v3/users/bob/received_events",
+       "type": "User",
+       "site_admin": false,
+       "user_view_type": "public"
+      },
+      "body": null,
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "closed_at": null,
+      "merged_at": null,
+      "merge_commit_sha": null,
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "labels": [],
+      "milestone": null,
+      "draft": true,
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/2/commits",
+      "review_comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/2/comments",
+      "review_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/2/comments",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 5>",
+      "head": {
+       "label": "acme:two",
+       "ref": "two",
+       "sha": "<sha 5>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "base": {
+       "label": "acme:main",
+       "ref": "main",
+       "sha": "<sha 18>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "_links": {
+       "self": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/2"
+       },
+       "html": {
+        "href": "http://ghes.acme.test/acme/app/pull/2"
+       },
+       "issue": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/issues/2"
+       },
+       "comments": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/issues/2/comments"
+       },
+       "review_comments": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/2/comments"
+       },
+       "review_comment": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}"
+       },
+       "commits": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/2/commits"
+       },
+       "statuses": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 5>"
+       }
+      },
+      "author_association": "CONTRIBUTOR",
+      "auto_merge": null,
+      "active_lock_reason": null,
+      "merged": false,
+      "mergeable": null,
+      "rebaseable": null,
+      "mergeable_state": "unknown",
+      "merged_by": null,
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 2,
+      "additions": 2,
+      "deletions": 0,
+      "changed_files": 1,
+      "allow_auto_merge": false,
+      "allow_update_branch": false,
+      "delete_branch_on_merge": false,
+      "merge_commit_message": "PR_TITLE",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "use_squash_pr_title_as_default": false
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 9.webhooks.0.body.pull_request.user",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls",
+  "operation": "pulls/list",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4993",
+   "x-ratelimit-used": "7",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "url": "http://<host>/api/v3/repos/acme/app/pulls/2",
+    "id": 2,
+    "node_id": "<base64 011:PullRequest2>",
+    "html_url": "http://<host>/acme/app/pull/2",
+    "diff_url": "http://<host>/acme/app/pull/2.diff",
+    "patch_url": "http://<host>/acme/app/pull/2.patch",
+    "issue_url": "http://<host>/api/v3/repos/acme/app/issues/2",
+    "number": 2,
+    "state": "open",
+    "locked": false,
+    "title": "Two",
+    "user": "same as 9.body.user",
+    "body": null,
+    "created_at": "<now>",
+    "updated_at": "<now>",
+    "closed_at": null,
+    "merged_at": null,
+    "merge_commit_sha": "<sha 19>",
+    "assignee": null,
+    "assignees": [],
+    "requested_reviewers": [],
+    "requested_teams": [],
+    "labels": [],
+    "milestone": null,
+    "draft": true,
+    "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/2/commits",
+    "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/2/comments",
+    "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+    "comments_url": "http://<host>/api/v3/repos/acme/app/issues/2/comments",
+    "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 5>",
+    "head": {
+     "label": "acme:two",
+     "ref": "two",
+     "sha": "<sha 5>",
+     "user": "same as 3.body.head.user",
+     "repo": "same as 3.body.head.repo"
+    },
+    "base": {
+     "label": "acme:main",
+     "ref": "main",
+     "sha": "<sha 18>",
+     "user": "same as 3.body.head.user",
+     "repo": "same as 3.body.head.repo"
+    },
+    "_links": "same as 9.body._links",
+    "author_association": "CONTRIBUTOR",
+    "auto_merge": null,
+    "active_lock_reason": null
+   },
+   {
+    "url": "http://<host>/api/v3/repos/acme/app/pulls/1",
+    "id": 1,
+    "node_id": "<base64 011:PullRequest1>",
+    "html_url": "http://<host>/acme/app/pull/1",
+    "diff_url": "http://<host>/acme/app/pull/1.diff",
+    "patch_url": "http://<host>/acme/app/pull/1.patch",
+    "issue_url": "http://<host>/api/v3/repos/acme/app/issues/1",
+    "number": 1,
+    "state": "open",
+    "locked": false,
+    "title": "One",
+    "user": "same as 3.body.user",
+    "body": "The first",
+    "created_at": "<now>",
+    "updated_at": "<now>",
+    "closed_at": null,
+    "merged_at": null,
+    "merge_commit_sha": "<sha 17>",
+    "assignee": null,
+    "assignees": [],
+    "requested_reviewers": [],
+    "requested_teams": [],
+    "labels": [],
+    "milestone": null,
+    "draft": false,
+    "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/1/commits",
+    "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/1/comments",
+    "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+    "comments_url": "http://<host>/api/v3/repos/acme/app/issues/1/comments",
+    "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 1>",
+    "head": {
+     "label": "acme:one",
+     "ref": "one",
+     "sha": "<sha 1>",
+     "user": "same as 3.body.head.user",
+     "repo": "same as 3.body.head.repo"
+    },
+    "base": {
+     "label": "acme:main",
+     "ref": "main",
+     "sha": "<sha 18>",
+     "user": "same as 3.body.head.user",
+     "repo": "same as 3.body.head.repo"
+    },
+    "_links": "same as 3.body._links",
+    "author_association": "MEMBER",
+    "auto_merge": null,
+    "active_lock_reason": null
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls?head=acme:two&state=all",
+  "operation": "pulls/list",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4992",
+   "x-ratelimit-used": "8",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   "same as 10.body.0"
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls?base=develop",
+  "operation": "pulls/list",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4991",
+   "x-ratelimit-used": "9",
+   "etag": "W/\"<hash>\""
+  },
+  "body": []
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls?sort=created&direction=asc&per_page=1",
+  "operation": "pulls/list",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4990",
+   "x-ratelimit-used": "10",
+   "link": "<http://<host>/api/v3/repos/acme/app/pulls?sort=created&direction=asc&per_page=1&page=2>; rel=\"next\", <http://<host>/api/v3/repos/acme/app/pulls?sort=created&direction=asc&per_page=1&page=2>; rel=\"last\"",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   "same as 10.body.1"
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/1",
+  "operation": "pulls/get",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4989",
+   "x-ratelimit-used": "11",
+   "etag": "W/\"<hash>\""
+  },
+  "body": "same as 3.body"
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/99",
+  "operation": "pulls/get",
+  "status": 404,
+  "headers": {
+   "x-ratelimit-remaining": "4988",
+   "x-ratelimit-used": "12"
+  },
+  "body": {
+   "message": "Not Found",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#get-a-pull-request",
+   "status": "404"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/issues/1",
+  "operation": "issues/get",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4987",
+   "x-ratelimit-used": "13",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "id": 1,
+   "node_id": "<base64 05:Issue1>",
+   "url": "http://<host>/api/v3/repos/acme/app/issues/1",
+   "repository_url": "http://<host>/api/v3/repos/acme/app",
+   "labels_url": "http://<host>/api/v3/repos/acme/app/issues/1/labels{/name}",
+   "comments_url": "http://<host>/api/v3/repos/acme/app/issues/1/comments",
+   "events_url": "http://<host>/api/v3/repos/acme/app/issues/1/events",
+   "html_url": "http://<host>/acme/app/pull/1",
+   "number": 1,
+   "state": "open",
+   "state_reason": null,
+   "title": "One",
+   "body": "The first",
+   "user": "same as 3.body.user",
+   "labels": [],
+   "assignee": null,
+   "assignees": [],
+   "milestone": null,
+   "locked": false,
+   "active_lock_reason": null,
+   "comments": 0,
+   "pull_request": {
+    "url": "http://<host>/api/v3/repos/acme/app/pulls/1",
+    "html_url": "http://<host>/acme/app/pull/1",
+    "diff_url": "http://<host>/acme/app/pull/1.diff",
+    "patch_url": "http://<host>/acme/app/pull/1.patch",
+    "merged_at": null
+   },
+   "closed_at": null,
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "draft": false,
+   "author_association": "MEMBER",
+   "reactions": {
+    "url": "http://<host>/api/v3/repos/acme/app/issues/1/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "confused": 0,
+    "heart": 0,
+    "hooray": 0,
+    "eyes": 0,
+    "rocket": 0
+   },
+   "timeline_url": "http://<host>/api/v3/repos/acme/app/issues/1/timeline",
+   "performed_via_github_app": null
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/1/commits",
+  "operation": "pulls/list-commits",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4986",
+   "x-ratelimit-used": "14",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "url": "http://<host>/api/v3/repos/acme/app/commits/<sha 2>",
+    "sha": "<sha 2>",
+    "node_id": "<base64 06:Commit1:<sha 2>>",
+    "html_url": "http://<host>/acme/app/commit/<sha 2>",
+    "comments_url": "http://<host>/api/v3/repos/acme/app/commits/<sha 2>/comments",
+    "commit": {
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 2>",
+     "author": {
+      "name": "Pusher",
+      "email": "pusher@acme.test",
+      "date": "2026-02-01T00:00:00Z"
+     },
+     "committer": {
+      "name": "Pusher",
+      "email": "pusher@acme.test",
+      "date": "2026-02-01T00:00:00Z"
+     },
+     "message": "Add one",
+     "tree": {
+      "sha": "<sha 3>",
+      "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 3>"
+     },
+     "comment_count": 0,
+     "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null
+     }
+    },
+    "author": null,
+    "committer": null,
+    "parents": [
+     {
+      "sha": "<sha 18>",
+      "url": "http://<host>/api/v3/repos/acme/app/commits/<sha 18>",
+      "html_url": "http://<host>/acme/app/commit/<sha 18>"
+     }
+    ]
+   },
+   {
+    "url": "http://<host>/api/v3/repos/acme/app/commits/<sha 1>",
+    "sha": "<sha 1>",
+    "node_id": "<base64 06:Commit1:<sha 1>>",
+    "html_url": "http://<host>/acme/app/commit/<sha 1>",
+    "comments_url": "http://<host>/api/v3/repos/acme/app/commits/<sha 1>/comments",
+    "commit": {
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>",
+     "author": {
+      "name": "Pusher",
+      "email": "pusher@acme.test",
+      "date": "2026-02-01T00:00:00Z"
+     },
+     "committer": {
+      "name": "Pusher",
+      "email": "pusher@acme.test",
+      "date": "2026-02-01T00:00:00Z"
+     },
+     "message": "More one",
+     "tree": {
+      "sha": "<sha 4>",
+      "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 4>"
+     },
+     "comment_count": 0,
+     "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null
+     }
+    },
+    "author": null,
+    "committer": null,
+    "parents": [
+     {
+      "sha": "<sha 2>",
+      "url": "http://<host>/api/v3/repos/acme/app/commits/<sha 2>",
+      "html_url": "http://<host>/acme/app/commit/<sha 2>"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/1/files",
+  "operation": "pulls/list-files",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4985",
+   "x-ratelimit-used": "15",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "sha": "<sha 20>",
+    "filename": "one.txt",
+    "status": "added",
+    "additions": 2,
+    "deletions": 0,
+    "changes": 2,
+    "blob_url": "http://<host>/acme/app/blob/<sha 1>/one.txt",
+    "raw_url": "http://<host>/acme/app/raw/<sha 1>/one.txt",
+    "contents_url": "http://<host>/api/v3/repos/acme/app/contents/one.txt?ref=<sha 1>",
+    "patch": "@@ -0,0 +1,2 @@\n+one\n+more"
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/1",
+  "operation": "pulls/get",
+  "status": 200,
+  "headers": {
+   "x-github-media-type": "github.v3; param=diff",
+   "x-ratelimit-remaining": "4984",
+   "x-ratelimit-used": "16",
+   "etag": "W/\"<hash>\"",
+   "content-type": "application/vnd.github.diff"
+  },
+  "body": "diff --git a/one.txt b/one.txt\nnew file mode 100644\nindex 0000000..<sha 20 short>\n--- /dev/null\n+++ b/one.txt\n@@ -0,0 +1,2 @@\n+one\n+more\n"
+ },
+ {
+  "step": "alice: PATCH /repos/acme/app/pulls/1",
+  "operation": "pulls/update",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4983",
+   "x-ratelimit-used": "17"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/pulls/1",
+   "id": 1,
+   "node_id": "<base64 011:PullRequest1>",
+   "html_url": "http://<host>/acme/app/pull/1",
+   "diff_url": "http://<host>/acme/app/pull/1.diff",
+   "patch_url": "http://<host>/acme/app/pull/1.patch",
+   "issue_url": "http://<host>/api/v3/repos/acme/app/issues/1",
+   "number": 1,
+   "state": "open",
+   "locked": false,
+   "title": "Number one",
+   "user": "same as 3.body.user",
+   "body": "Changed",
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": null,
+   "merged_at": null,
+   "merge_commit_sha": "<sha 17>",
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": false,
+   "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/1/commits",
+   "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/1/comments",
+   "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "http://<host>/api/v3/repos/acme/app/issues/1/comments",
+   "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 1>",
+   "head": {
+    "label": "acme:one",
+    "ref": "one",
+    "sha": "<sha 1>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "base": {
+    "label": "acme:main",
+    "ref": "main",
+    "sha": "<sha 18>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "_links": "same as 3.body._links",
+   "author_association": "MEMBER",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": false,
+   "mergeable": true,
+   "rebaseable": true,
+   "mergeable_state": "clean",
+   "merged_by": null,
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 2,
+   "additions": 2,
+   "deletions": 0,
+   "changed_files": 1
+  },
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "pull-request-edited",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "pull_request",
+     "x-github-delivery": "<uuid 18>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "edited",
+     "number": 1,
+     "changes": {
+      "title": {
+       "from": "One"
+      },
+      "body": {
+       "from": "The first"
+      }
+     },
+     "pull_request": {
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1",
+      "id": 1,
+      "node_id": "<base64 011:PullRequest1>",
+      "html_url": "http://ghes.acme.test/acme/app/pull/1",
+      "diff_url": "http://ghes.acme.test/acme/app/pull/1.diff",
+      "patch_url": "http://ghes.acme.test/acme/app/pull/1.patch",
+      "issue_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/1",
+      "number": 1,
+      "state": "open",
+      "locked": false,
+      "title": "Number one",
+      "user": "same as 2.webhooks.0.body.sender",
+      "body": "Changed",
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "closed_at": null,
+      "merged_at": null,
+      "merge_commit_sha": "<sha 17>",
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "labels": [],
+      "milestone": null,
+      "draft": false,
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1/commits",
+      "review_comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1/comments",
+      "review_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/1/comments",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 1>",
+      "head": {
+       "label": "acme:one",
+       "ref": "one",
+       "sha": "<sha 1>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "base": {
+       "label": "acme:main",
+       "ref": "main",
+       "sha": "<sha 18>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "_links": "same as 3.webhooks.0.body.pull_request._links",
+      "author_association": "MEMBER",
+      "auto_merge": null,
+      "active_lock_reason": null,
+      "merged": false,
+      "mergeable": true,
+      "rebaseable": true,
+      "mergeable_state": "clean",
+      "merged_by": null,
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 2,
+      "additions": 2,
+      "deletions": 0,
+      "changed_files": 1,
+      "allow_auto_merge": false,
+      "allow_update_branch": false,
+      "delete_branch_on_merge": false,
+      "merge_commit_message": "PR_TITLE",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "use_squash_pr_title_as_default": false
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "git: cd w; git switch -q one; echo last >> one.txt; git commit -qam \"Last\"; git push -q origin one",
+  "output": [],
+  "server": [],
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "push",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "push",
+     "x-github-delivery": "<uuid 19>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "refs/heads/one",
+     "before": "<sha 1>",
+     "after": "<sha 21>",
+     "created": false,
+     "deleted": false,
+     "forced": false,
+     "base_ref": null,
+     "compare": "http://ghes.acme.test/acme/app/compare/<sha 1 short>...<sha 21 short>",
+     "commits": [
+      {
+       "id": "<sha 21>",
+       "tree_id": "<sha 22>",
+       "distinct": true,
+       "message": "Last",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "url": "http://ghes.acme.test/acme/app/commit/<sha 21>",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "added": [],
+       "removed": [],
+       "modified": [
+        "one.txt"
+       ]
+      }
+     ],
+     "head_commit": "same as 21.webhooks.0.body.commits.0",
+     "pusher": {
+      "name": "alice",
+      "email": "alice@acme.test"
+     },
+     "repository": "same as 2.webhooks.1.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "pull-request-synchronize",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "pull_request",
+     "x-github-delivery": "<uuid 20>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "synchronize",
+     "number": 1,
+     "before": "<sha 1>",
+     "after": "<sha 21>",
+     "pull_request": {
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1",
+      "id": 1,
+      "node_id": "<base64 011:PullRequest1>",
+      "html_url": "http://ghes.acme.test/acme/app/pull/1",
+      "diff_url": "http://ghes.acme.test/acme/app/pull/1.diff",
+      "patch_url": "http://ghes.acme.test/acme/app/pull/1.patch",
+      "issue_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/1",
+      "number": 1,
+      "state": "open",
+      "locked": false,
+      "title": "Number one",
+      "user": "same as 2.webhooks.0.body.sender",
+      "body": "Changed",
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "closed_at": null,
+      "merged_at": null,
+      "merge_commit_sha": "<sha 17>",
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "labels": [],
+      "milestone": null,
+      "draft": false,
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1/commits",
+      "review_comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1/comments",
+      "review_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/1/comments",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 21>",
+      "head": {
+       "label": "acme:one",
+       "ref": "one",
+       "sha": "<sha 21>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "base": {
+       "label": "acme:main",
+       "ref": "main",
+       "sha": "<sha 18>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "_links": {
+       "self": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1"
+       },
+       "html": {
+        "href": "http://ghes.acme.test/acme/app/pull/1"
+       },
+       "issue": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/issues/1"
+       },
+       "comments": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/issues/1/comments"
+       },
+       "review_comments": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1/comments"
+       },
+       "review_comment": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}"
+       },
+       "commits": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1/commits"
+       },
+       "statuses": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 21>"
+       }
+      },
+      "author_association": "MEMBER",
+      "auto_merge": null,
+      "active_lock_reason": null,
+      "merged": false,
+      "mergeable": null,
+      "rebaseable": null,
+      "mergeable_state": "unknown",
+      "merged_by": null,
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 3,
+      "additions": 3,
+      "deletions": 0,
+      "changed_files": 1,
+      "allow_auto_merge": false,
+      "allow_update_branch": false,
+      "delete_branch_on_merge": false,
+      "merge_commit_message": "PR_TITLE",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "use_squash_pr_title_as_default": false
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "check-suite-requested",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "check_suite",
+     "x-github-delivery": "<uuid 21>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "requested",
+     "check_suite": {
+      "id": 11,
+      "node_id": "<base64 010:CheckSuite11>",
+      "head_branch": "one",
+      "head_sha": "<sha 21>",
+      "status": "queued",
+      "conclusion": null,
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/11",
+      "before": "<sha 1>",
+      "after": "<sha 21>",
+      "pull_requests": [
+       {
+        "id": 1,
+        "number": 1,
+        "url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1",
+        "head": {
+         "ref": "one",
+         "sha": "<sha 21>",
+         "repo": {
+          "id": 1,
+          "url": "http://ghes.acme.test/api/v3/repos/acme/app",
+          "name": "app"
+         }
+        },
+        "base": {
+         "ref": "main",
+         "sha": "<sha 18>",
+         "repo": {
+          "id": 1,
+          "url": "http://ghes.acme.test/api/v3/repos/acme/app",
+          "name": "app"
+         }
+        }
+       }
+      ],
+      "app": "same as 2.webhooks.2.body.check_suite.app",
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "head_commit": {
+       "id": "<sha 21>",
+       "tree_id": "<sha 22>",
+       "message": "Last",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       }
+      },
+      "latest_check_runs_count": 0,
+      "check_runs_url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/11/check-runs",
+      "rerequestable": true,
+      "runs_rerequestable": true
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/1/merge",
+  "operation": "pulls/check-if-merged",
+  "status": 404,
+  "headers": {
+   "x-ratelimit-remaining": "4982",
+   "x-ratelimit-used": "18"
+  },
+  "body": {
+   "message": "Not Found",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#check-if-a-pull-request-has-been-merged",
+   "status": "404"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/pulls/1/merge",
+  "operation": "pulls/merge",
+  "status": 409,
+  "headers": {
+   "x-ratelimit-remaining": "4981",
+   "x-ratelimit-used": "19"
+  },
+  "body": {
+   "message": "Head branch was modified. Review and try the merge again.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#merge-a-pull-request",
+   "status": "409"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/pulls/1/merge",
+  "operation": "pulls/merge",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4980",
+   "x-ratelimit-used": "20"
+  },
+  "body": {
+   "sha": "<sha 23>",
+   "merged": true,
+   "message": "Pull Request successfully merged"
+  },
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "push",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "push",
+     "x-github-delivery": "<uuid 22>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "refs/heads/main",
+     "before": "<sha 18>",
+     "after": "<sha 23>",
+     "created": false,
+     "deleted": false,
+     "forced": false,
+     "base_ref": null,
+     "compare": "http://ghes.acme.test/acme/app/compare/<sha 18 short>...<sha 23 short>",
+     "commits": [
+      {
+       "id": "<sha 23>",
+       "tree_id": "<sha 22>",
+       "distinct": true,
+       "message": "Merge pull request #1 from acme/one\n\nNumber one",
+       "timestamp": "<now>",
+       "url": "http://ghes.acme.test/acme/app/commit/<sha 23>",
+       "author": {
+        "name": "Alice Liddell",
+        "email": "alice@acme.test",
+        "username": "alice"
+       },
+       "committer": {
+        "name": "GitHub Enterprise",
+        "email": "noreply@ghes.acme.test"
+       },
+       "added": [],
+       "removed": [],
+       "modified": []
+      }
+     ],
+     "head_commit": "same as 24.webhooks.0.body.commits.0",
+     "pusher": {
+      "name": "alice",
+      "email": "alice@acme.test"
+     },
+     "repository": "same as 2.webhooks.1.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "check-suite-requested",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "check_suite",
+     "x-github-delivery": "<uuid 23>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "requested",
+     "check_suite": {
+      "id": 13,
+      "node_id": "<base64 010:CheckSuite13>",
+      "head_branch": "main",
+      "head_sha": "<sha 23>",
+      "status": "queued",
+      "conclusion": null,
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/13",
+      "before": "<sha 18>",
+      "after": "<sha 23>",
+      "pull_requests": [],
+      "app": "same as 2.webhooks.2.body.check_suite.app",
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "head_commit": {
+       "id": "<sha 23>",
+       "tree_id": "<sha 22>",
+       "message": "Merge pull request #1 from acme/one\n\nNumber one",
+       "timestamp": "<now>",
+       "author": {
+        "name": "Alice Liddell",
+        "email": "alice@acme.test"
+       },
+       "committer": {
+        "name": "GitHub Enterprise",
+        "email": "noreply@ghes.acme.test"
+       }
+      },
+      "latest_check_runs_count": 0,
+      "check_runs_url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/13/check-runs",
+      "rerequestable": true,
+      "runs_rerequestable": true
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "pull-request-closed",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "pull_request",
+     "x-github-delivery": "<uuid 24>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "closed",
+     "number": 1,
+     "pull_request": {
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1",
+      "id": 1,
+      "node_id": "<base64 011:PullRequest1>",
+      "html_url": "http://ghes.acme.test/acme/app/pull/1",
+      "diff_url": "http://ghes.acme.test/acme/app/pull/1.diff",
+      "patch_url": "http://ghes.acme.test/acme/app/pull/1.patch",
+      "issue_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/1",
+      "number": 1,
+      "state": "closed",
+      "locked": false,
+      "title": "Number one",
+      "user": "same as 2.webhooks.0.body.sender",
+      "body": "Changed",
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "closed_at": "<now>",
+      "merged_at": "<now>",
+      "merge_commit_sha": "<sha 23>",
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "labels": [],
+      "milestone": null,
+      "draft": false,
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1/commits",
+      "review_comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/1/comments",
+      "review_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/1/comments",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 21>",
+      "head": {
+       "label": "acme:one",
+       "ref": "one",
+       "sha": "<sha 21>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "base": {
+       "label": "acme:main",
+       "ref": "main",
+       "sha": "<sha 18>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "_links": "same as 21.webhooks.1.body.pull_request._links",
+      "author_association": "MEMBER",
+      "auto_merge": null,
+      "active_lock_reason": null,
+      "merged": true,
+      "mergeable": null,
+      "rebaseable": null,
+      "mergeable_state": "unknown",
+      "merged_by": "same as 2.webhooks.0.body.sender",
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 3,
+      "additions": 3,
+      "deletions": 0,
+      "changed_files": 1,
+      "allow_auto_merge": false,
+      "allow_update_branch": false,
+      "delete_branch_on_merge": false,
+      "merge_commit_message": "PR_TITLE",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "use_squash_pr_title_as_default": false
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/1/merge",
+  "operation": "pulls/check-if-merged",
+  "status": 204,
+  "headers": {
+   "x-ratelimit-remaining": "4979",
+   "x-ratelimit-used": "21",
+   "content-type": null
+  },
+  "body": null
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/1",
+  "operation": "pulls/get",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4978",
+   "x-ratelimit-used": "22",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/pulls/1",
+   "id": 1,
+   "node_id": "<base64 011:PullRequest1>",
+   "html_url": "http://<host>/acme/app/pull/1",
+   "diff_url": "http://<host>/acme/app/pull/1.diff",
+   "patch_url": "http://<host>/acme/app/pull/1.patch",
+   "issue_url": "http://<host>/api/v3/repos/acme/app/issues/1",
+   "number": 1,
+   "state": "closed",
+   "locked": false,
+   "title": "Number one",
+   "user": "same as 3.body.user",
+   "body": "Changed",
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": "<now>",
+   "merged_at": "<now>",
+   "merge_commit_sha": "<sha 23>",
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": false,
+   "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/1/commits",
+   "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/1/comments",
+   "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "http://<host>/api/v3/repos/acme/app/issues/1/comments",
+   "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 21>",
+   "head": {
+    "label": "acme:one",
+    "ref": "one",
+    "sha": "<sha 21>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "base": {
+    "label": "acme:main",
+    "ref": "main",
+    "sha": "<sha 18>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "_links": {
+    "self": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1"
+    },
+    "html": {
+     "href": "http://<host>/acme/app/pull/1"
+    },
+    "issue": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/1"
+    },
+    "comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/1/comments"
+    },
+    "review_comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1/comments"
+    },
+    "review_comment": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}"
+    },
+    "commits": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1/commits"
+    },
+    "statuses": {
+     "href": "http://<host>/api/v3/repos/acme/app/statuses/<sha 21>"
+    }
+   },
+   "author_association": "MEMBER",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": true,
+   "mergeable": null,
+   "rebaseable": null,
+   "mergeable_state": "unknown",
+   "merged_by": "same as 3.body.user",
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 3,
+   "additions": 3,
+   "deletions": 0,
+   "changed_files": 1
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/pulls/1/merge",
+  "operation": "pulls/merge",
+  "status": 405,
+  "headers": {
+   "x-ratelimit-remaining": "4977",
+   "x-ratelimit-used": "23"
+  },
+  "body": {
+   "message": "Pull Request is not mergeable",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#merge-a-pull-request",
+   "status": "405"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/pulls/2/merge",
+  "operation": "pulls/merge",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4976",
+   "x-ratelimit-used": "24"
+  },
+  "body": {
+   "sha": "<sha 24>",
+   "merged": true,
+   "message": "Pull Request successfully merged"
+  },
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "push",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "push",
+     "x-github-delivery": "<uuid 25>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "refs/heads/main",
+     "before": "<sha 23>",
+     "after": "<sha 24>",
+     "created": false,
+     "deleted": false,
+     "forced": false,
+     "base_ref": null,
+     "compare": "http://ghes.acme.test/acme/app/compare/<sha 23 short>...<sha 24 short>",
+     "commits": [
+      {
+       "id": "<sha 24>",
+       "tree_id": "<sha 25>",
+       "distinct": true,
+       "message": "Two (#2)\n\n* Add two\n\n* More two",
+       "timestamp": "<now>",
+       "url": "http://ghes.acme.test/acme/app/commit/<sha 24>",
+       "author": {
+        "name": "Alice Liddell",
+        "email": "alice@acme.test",
+        "username": "alice"
+       },
+       "committer": {
+        "name": "GitHub Enterprise",
+        "email": "noreply@ghes.acme.test"
+       },
+       "added": [
+        "two.txt"
+       ],
+       "removed": [],
+       "modified": []
+      }
+     ],
+     "head_commit": "same as 28.webhooks.0.body.commits.0",
+     "pusher": {
+      "name": "alice",
+      "email": "alice@acme.test"
+     },
+     "repository": "same as 2.webhooks.1.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "check-suite-requested",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "check_suite",
+     "x-github-delivery": "<uuid 26>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "requested",
+     "check_suite": {
+      "id": 15,
+      "node_id": "<base64 010:CheckSuite15>",
+      "head_branch": "main",
+      "head_sha": "<sha 24>",
+      "status": "queued",
+      "conclusion": null,
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/15",
+      "before": "<sha 23>",
+      "after": "<sha 24>",
+      "pull_requests": [],
+      "app": "same as 2.webhooks.2.body.check_suite.app",
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "head_commit": {
+       "id": "<sha 24>",
+       "tree_id": "<sha 25>",
+       "message": "Two (#2)\n\n* Add two\n\n* More two",
+       "timestamp": "<now>",
+       "author": {
+        "name": "Alice Liddell",
+        "email": "alice@acme.test"
+       },
+       "committer": {
+        "name": "GitHub Enterprise",
+        "email": "noreply@ghes.acme.test"
+       }
+      },
+      "latest_check_runs_count": 0,
+      "check_runs_url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/15/check-runs",
+      "rerequestable": true,
+      "runs_rerequestable": true
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "pull-request-closed",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "pull_request",
+     "x-github-delivery": "<uuid 27>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "closed",
+     "number": 2,
+     "pull_request": {
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/2",
+      "id": 2,
+      "node_id": "<base64 011:PullRequest2>",
+      "html_url": "http://ghes.acme.test/acme/app/pull/2",
+      "diff_url": "http://ghes.acme.test/acme/app/pull/2.diff",
+      "patch_url": "http://ghes.acme.test/acme/app/pull/2.patch",
+      "issue_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/2",
+      "number": 2,
+      "state": "closed",
+      "locked": false,
+      "title": "Two",
+      "user": "same as 9.webhooks.0.body.pull_request.user",
+      "body": null,
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "closed_at": "<now>",
+      "merged_at": "<now>",
+      "merge_commit_sha": "<sha 24>",
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "labels": [],
+      "milestone": null,
+      "draft": true,
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/2/commits",
+      "review_comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/2/comments",
+      "review_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/2/comments",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 5>",
+      "head": {
+       "label": "acme:two",
+       "ref": "two",
+       "sha": "<sha 5>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "base": {
+       "label": "acme:main",
+       "ref": "main",
+       "sha": "<sha 23>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "_links": "same as 9.webhooks.0.body.pull_request._links",
+      "author_association": "CONTRIBUTOR",
+      "auto_merge": null,
+      "active_lock_reason": null,
+      "merged": true,
+      "mergeable": null,
+      "rebaseable": null,
+      "mergeable_state": "unknown",
+      "merged_by": "same as 2.webhooks.0.body.sender",
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 2,
+      "additions": 2,
+      "deletions": 0,
+      "changed_files": 1,
+      "allow_auto_merge": false,
+      "allow_update_branch": false,
+      "delete_branch_on_merge": false,
+      "merge_commit_message": "PR_TITLE",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "use_squash_pr_title_as_default": false
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "git: cd w; git fetch -q origin; git log -5 --format='%an/%cn %p %B' origin/main",
+  "output": [
+   "Alice Liddell/GitHub Enterprise <sha 23 short> Two (#2)",
+   "",
+   "* Add two",
+   "",
+   "* More two",
+   "",
+   "Alice Liddell/GitHub Enterprise <sha 18 short> <sha 21 short> Merge pull request #1 from acme/one",
+   "",
+   "Number one",
+   "",
+   "Pusher/Pusher <sha 1 short> Last",
+   "",
+   "Pusher/Pusher <sha 2 short> More one",
+   "",
+   "Pusher/Pusher <sha 18 short> Add one",
+   ""
+  ],
+  "server": []
+ },
+ {
+  "step": "alice: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4975",
+   "x-ratelimit-used": "25",
+   "location": "http://<host>/api/v3/repos/acme/app/pulls/3"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/pulls/3",
+   "id": 3,
+   "node_id": "<base64 011:PullRequest3>",
+   "html_url": "http://<host>/acme/app/pull/3",
+   "diff_url": "http://<host>/acme/app/pull/3.diff",
+   "patch_url": "http://<host>/acme/app/pull/3.patch",
+   "issue_url": "http://<host>/api/v3/repos/acme/app/issues/3",
+   "number": 3,
+   "state": "open",
+   "locked": false,
+   "title": "Three",
+   "user": "same as 3.body.user",
+   "body": null,
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": null,
+   "merged_at": null,
+   "merge_commit_sha": "<sha 26>",
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": false,
+   "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/3/commits",
+   "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/3/comments",
+   "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "http://<host>/api/v3/repos/acme/app/issues/3/comments",
+   "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 9>",
+   "head": {
+    "label": "acme:three",
+    "ref": "three",
+    "sha": "<sha 9>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "base": {
+    "label": "acme:main",
+    "ref": "main",
+    "sha": "<sha 24>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "_links": {
+    "self": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/3"
+    },
+    "html": {
+     "href": "http://<host>/acme/app/pull/3"
+    },
+    "issue": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/3"
+    },
+    "comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/3/comments"
+    },
+    "review_comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/3/comments"
+    },
+    "review_comment": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}"
+    },
+    "commits": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/3/commits"
+    },
+    "statuses": {
+     "href": "http://<host>/api/v3/repos/acme/app/statuses/<sha 9>"
+    }
+   },
+   "author_association": "MEMBER",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": false,
+   "mergeable": true,
+   "rebaseable": true,
+   "mergeable_state": "clean",
+   "merged_by": null,
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 2,
+   "additions": 2,
+   "deletions": 0,
+   "changed_files": 1
+  },
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "pull-request-opened",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "pull_request",
+     "x-github-delivery": "<uuid 28>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "opened",
+     "number": 3,
+     "pull_request": {
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3",
+      "id": 3,
+      "node_id": "<base64 011:PullRequest3>",
+      "html_url": "http://ghes.acme.test/acme/app/pull/3",
+      "diff_url": "http://ghes.acme.test/acme/app/pull/3.diff",
+      "patch_url": "http://ghes.acme.test/acme/app/pull/3.patch",
+      "issue_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/3",
+      "number": 3,
+      "state": "open",
+      "locked": false,
+      "title": "Three",
+      "user": "same as 2.webhooks.0.body.sender",
+      "body": null,
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "closed_at": null,
+      "merged_at": null,
+      "merge_commit_sha": null,
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "labels": [],
+      "milestone": null,
+      "draft": false,
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3/commits",
+      "review_comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3/comments",
+      "review_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/3/comments",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 9>",
+      "head": {
+       "label": "acme:three",
+       "ref": "three",
+       "sha": "<sha 9>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "base": {
+       "label": "acme:main",
+       "ref": "main",
+       "sha": "<sha 24>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "_links": {
+       "self": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3"
+       },
+       "html": {
+        "href": "http://ghes.acme.test/acme/app/pull/3"
+       },
+       "issue": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/issues/3"
+       },
+       "comments": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/issues/3/comments"
+       },
+       "review_comments": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3/comments"
+       },
+       "review_comment": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}"
+       },
+       "commits": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3/commits"
+       },
+       "statuses": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 9>"
+       }
+      },
+      "author_association": "MEMBER",
+      "auto_merge": null,
+      "active_lock_reason": null,
+      "merged": false,
+      "mergeable": null,
+      "rebaseable": null,
+      "mergeable_state": "unknown",
+      "merged_by": null,
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 2,
+      "additions": 2,
+      "deletions": 0,
+      "changed_files": 1,
+      "allow_auto_merge": false,
+      "allow_update_branch": false,
+      "delete_branch_on_merge": false,
+      "merge_commit_message": "PR_TITLE",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "use_squash_pr_title_as_default": false
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/pulls/3/merge",
+  "operation": "pulls/merge",
+  "status": 405,
+  "headers": {
+   "x-ratelimit-remaining": "4974",
+   "x-ratelimit-used": "26"
+  },
+  "body": {
+   "message": "Rebase merges are not supported by the Mockyard GHES emulator.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#merge-a-pull-request",
+   "status": "405"
+  }
+ },
+ {
+  "step": "alice: PATCH /repos/acme/app/pulls/3",
+  "operation": "pulls/update",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4973",
+   "x-ratelimit-used": "27"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/pulls/3",
+   "id": 3,
+   "node_id": "<base64 011:PullRequest3>",
+   "html_url": "http://<host>/acme/app/pull/3",
+   "diff_url": "http://<host>/acme/app/pull/3.diff",
+   "patch_url": "http://<host>/acme/app/pull/3.patch",
+   "issue_url": "http://<host>/api/v3/repos/acme/app/issues/3",
+   "number": 3,
+   "state": "closed",
+   "locked": false,
+   "title": "Three",
+   "user": "same as 3.body.user",
+   "body": null,
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": "<now>",
+   "merged_at": null,
+   "merge_commit_sha": "<sha 26>",
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": false,
+   "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/3/commits",
+   "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/3/comments",
+   "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "http://<host>/api/v3/repos/acme/app/issues/3/comments",
+   "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 9>",
+   "head": {
+    "label": "acme:three",
+    "ref": "three",
+    "sha": "<sha 9>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "base": {
+    "label": "acme:main",
+    "ref": "main",
+    "sha": "<sha 24>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "_links": "same as 30.body._links",
+   "author_association": "MEMBER",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": false,
+   "mergeable": null,
+   "rebaseable": null,
+   "mergeable_state": "unknown",
+   "merged_by": null,
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 2,
+   "additions": 2,
+   "deletions": 0,
+   "changed_files": 1
+  },
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "pull-request-closed",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "pull_request",
+     "x-github-delivery": "<uuid 29>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "closed",
+     "number": 3,
+     "pull_request": {
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3",
+      "id": 3,
+      "node_id": "<base64 011:PullRequest3>",
+      "html_url": "http://ghes.acme.test/acme/app/pull/3",
+      "diff_url": "http://ghes.acme.test/acme/app/pull/3.diff",
+      "patch_url": "http://ghes.acme.test/acme/app/pull/3.patch",
+      "issue_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/3",
+      "number": 3,
+      "state": "closed",
+      "locked": false,
+      "title": "Three",
+      "user": "same as 2.webhooks.0.body.sender",
+      "body": null,
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "closed_at": "<now>",
+      "merged_at": null,
+      "merge_commit_sha": "<sha 26>",
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "labels": [],
+      "milestone": null,
+      "draft": false,
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3/commits",
+      "review_comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3/comments",
+      "review_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/3/comments",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 9>",
+      "head": {
+       "label": "acme:three",
+       "ref": "three",
+       "sha": "<sha 9>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "base": {
+       "label": "acme:main",
+       "ref": "main",
+       "sha": "<sha 24>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "_links": "same as 30.webhooks.0.body.pull_request._links",
+      "author_association": "MEMBER",
+      "auto_merge": null,
+      "active_lock_reason": null,
+      "merged": false,
+      "mergeable": null,
+      "rebaseable": null,
+      "mergeable_state": "unknown",
+      "merged_by": null,
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 2,
+      "additions": 2,
+      "deletions": 0,
+      "changed_files": 1,
+      "allow_auto_merge": false,
+      "allow_update_branch": false,
+      "delete_branch_on_merge": false,
+      "merge_commit_message": "PR_TITLE",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "use_squash_pr_title_as_default": false
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: PATCH /repos/acme/app/pulls/3",
+  "operation": "pulls/update",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4972",
+   "x-ratelimit-used": "28"
+  },
+  "body": "same as 30.body",
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "pull-request-reopened",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "pull_request",
+     "x-github-delivery": "<uuid 30>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "reopened",
+     "number": 3,
+     "pull_request": {
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3",
+      "id": 3,
+      "node_id": "<base64 011:PullRequest3>",
+      "html_url": "http://ghes.acme.test/acme/app/pull/3",
+      "diff_url": "http://ghes.acme.test/acme/app/pull/3.diff",
+      "patch_url": "http://ghes.acme.test/acme/app/pull/3.patch",
+      "issue_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/3",
+      "number": 3,
+      "state": "open",
+      "locked": false,
+      "title": "Three",
+      "user": "same as 2.webhooks.0.body.sender",
+      "body": null,
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "closed_at": null,
+      "merged_at": null,
+      "merge_commit_sha": "<sha 26>",
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "labels": [],
+      "milestone": null,
+      "draft": false,
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3/commits",
+      "review_comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3/comments",
+      "review_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/3/comments",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 9>",
+      "head": {
+       "label": "acme:three",
+       "ref": "three",
+       "sha": "<sha 9>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "base": {
+       "label": "acme:main",
+       "ref": "main",
+       "sha": "<sha 24>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "_links": "same as 30.webhooks.0.body.pull_request._links",
+      "author_association": "MEMBER",
+      "auto_merge": null,
+      "active_lock_reason": null,
+      "merged": false,
+      "mergeable": true,
+      "rebaseable": true,
+      "mergeable_state": "clean",
+      "merged_by": null,
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 2,
+      "additions": 2,
+      "deletions": 0,
+      "changed_files": 1,
+      "allow_auto_merge": false,
+      "allow_update_branch": false,
+      "delete_branch_on_merge": false,
+      "merge_commit_message": "PR_TITLE",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "use_squash_pr_title_as_default": false
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: PATCH /repos/acme/app/pulls/3",
+  "operation": "pulls/update",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4971",
+   "x-ratelimit-used": "29"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/pulls/3",
+   "id": 3,
+   "node_id": "<base64 011:PullRequest3>",
+   "html_url": "http://<host>/acme/app/pull/3",
+   "diff_url": "http://<host>/acme/app/pull/3.diff",
+   "patch_url": "http://<host>/acme/app/pull/3.patch",
+   "issue_url": "http://<host>/api/v3/repos/acme/app/issues/3",
+   "number": 3,
+   "state": "open",
+   "locked": false,
+   "title": "Three",
+   "user": "same as 3.body.user",
+   "body": null,
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": null,
+   "merged_at": null,
+   "merge_commit_sha": "<sha 27>",
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": false,
+   "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/3/commits",
+   "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/3/comments",
+   "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "http://<host>/api/v3/repos/acme/app/issues/3/comments",
+   "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 9>",
+   "head": {
+    "label": "acme:three",
+    "ref": "three",
+    "sha": "<sha 9>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "base": {
+    "label": "acme:develop",
+    "ref": "develop",
+    "sha": "<sha 18>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "_links": "same as 30.body._links",
+   "author_association": "MEMBER",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": false,
+   "mergeable": true,
+   "rebaseable": true,
+   "mergeable_state": "clean",
+   "merged_by": null,
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 2,
+   "additions": 2,
+   "deletions": 0,
+   "changed_files": 1
+  },
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "pull-request-edited",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "pull_request",
+     "x-github-delivery": "<uuid 31>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "edited",
+     "number": 3,
+     "changes": {
+      "base": {
+       "ref": {
+        "from": "main"
+       },
+       "sha": {
+        "from": "<sha 24>"
+       }
+      }
+     },
+     "pull_request": {
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3",
+      "id": 3,
+      "node_id": "<base64 011:PullRequest3>",
+      "html_url": "http://ghes.acme.test/acme/app/pull/3",
+      "diff_url": "http://ghes.acme.test/acme/app/pull/3.diff",
+      "patch_url": "http://ghes.acme.test/acme/app/pull/3.patch",
+      "issue_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/3",
+      "number": 3,
+      "state": "open",
+      "locked": false,
+      "title": "Three",
+      "user": "same as 2.webhooks.0.body.sender",
+      "body": null,
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "closed_at": null,
+      "merged_at": null,
+      "merge_commit_sha": "<sha 26>",
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "labels": [],
+      "milestone": null,
+      "draft": false,
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3/commits",
+      "review_comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/3/comments",
+      "review_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/3/comments",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 9>",
+      "head": {
+       "label": "acme:three",
+       "ref": "three",
+       "sha": "<sha 9>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "base": {
+       "label": "acme:develop",
+       "ref": "develop",
+       "sha": "<sha 18>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "_links": "same as 30.webhooks.0.body.pull_request._links",
+      "author_association": "MEMBER",
+      "auto_merge": null,
+      "active_lock_reason": null,
+      "merged": false,
+      "mergeable": null,
+      "rebaseable": null,
+      "mergeable_state": "unknown",
+      "merged_by": null,
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 2,
+      "additions": 2,
+      "deletions": 0,
+      "changed_files": 1,
+      "allow_auto_merge": false,
+      "allow_update_branch": false,
+      "delete_branch_on_merge": false,
+      "merge_commit_message": "PR_TITLE",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "use_squash_pr_title_as_default": false
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "git: cd w; git push -q origin main:refs/heads/moved",
+  "output": [],
+  "server": [],
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "create",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "create",
+     "x-github-delivery": "<uuid 32>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "moved",
+     "ref_type": "branch",
+     "master_branch": "main",
+     "description": "The application",
+     "pusher_type": "user",
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "push",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "push",
+     "x-github-delivery": "<uuid 33>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "refs/heads/moved",
+     "before": "0000000000000000000000000000000000000000",
+     "after": "<sha 28>",
+     "created": true,
+     "deleted": false,
+     "forced": false,
+     "base_ref": null,
+     "compare": "http://ghes.acme.test/acme/app/compare/moved",
+     "commits": [
+      {
+       "id": "<sha 28>",
+       "tree_id": "<sha 29>",
+       "distinct": true,
+       "message": "Base moves",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "url": "http://ghes.acme.test/acme/app/commit/<sha 28>",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "added": [],
+       "removed": [],
+       "modified": [
+        "README.md"
+       ]
+      }
+     ],
+     "head_commit": "same as 35.webhooks.1.body.commits.0",
+     "pusher": {
+      "name": "alice",
+      "email": "alice@acme.test"
+     },
+     "repository": "same as 2.webhooks.1.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "check-suite-requested",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "check_suite",
+     "x-github-delivery": "<uuid 34>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "requested",
+     "check_suite": {
+      "id": 17,
+      "node_id": "<base64 010:CheckSuite17>",
+      "head_branch": "moved",
+      "head_sha": "<sha 28>",
+      "status": "queued",
+      "conclusion": null,
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/17",
+      "before": "0000000000000000000000000000000000000000",
+      "after": "<sha 28>",
+      "pull_requests": [],
+      "app": "same as 2.webhooks.2.body.check_suite.app",
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "head_commit": {
+       "id": "<sha 28>",
+       "tree_id": "<sha 29>",
+       "message": "Base moves",
+       "timestamp": "2026-02-01T00:00:00Z",
+       "author": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       },
+       "committer": {
+        "name": "Pusher",
+        "email": "pusher@acme.test"
+       }
+      },
+      "latest_check_runs_count": 0,
+      "check_runs_url": "http://ghes.acme.test/api/v3/repos/acme/app/check-suites/17/check-runs",
+      "rerequestable": true,
+      "runs_rerequestable": true
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4970",
+   "x-ratelimit-used": "30",
+   "location": "http://<host>/api/v3/repos/acme/app/pulls/4"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/pulls/4",
+   "id": 4,
+   "node_id": "<base64 011:PullRequest4>",
+   "html_url": "http://<host>/acme/app/pull/4",
+   "diff_url": "http://<host>/acme/app/pull/4.diff",
+   "patch_url": "http://<host>/acme/app/pull/4.patch",
+   "issue_url": "http://<host>/api/v3/repos/acme/app/issues/4",
+   "number": 4,
+   "state": "open",
+   "locked": false,
+   "title": "Clash",
+   "user": "same as 3.body.user",
+   "body": null,
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": null,
+   "merged_at": null,
+   "merge_commit_sha": null,
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": false,
+   "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/4/commits",
+   "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/4/comments",
+   "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "http://<host>/api/v3/repos/acme/app/issues/4/comments",
+   "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 13>",
+   "head": {
+    "label": "acme:clash",
+    "ref": "clash",
+    "sha": "<sha 13>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "base": {
+    "label": "acme:moved",
+    "ref": "moved",
+    "sha": "<sha 28>",
+    "user": "same as 3.body.head.user",
+    "repo": "same as 3.body.head.repo"
+   },
+   "_links": {
+    "self": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/4"
+    },
+    "html": {
+     "href": "http://<host>/acme/app/pull/4"
+    },
+    "issue": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/4"
+    },
+    "comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/4/comments"
+    },
+    "review_comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/4/comments"
+    },
+    "review_comment": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}"
+    },
+    "commits": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/4/commits"
+    },
+    "statuses": {
+     "href": "http://<host>/api/v3/repos/acme/app/statuses/<sha 13>"
+    }
+   },
+   "author_association": "MEMBER",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": false,
+   "mergeable": false,
+   "rebaseable": false,
+   "mergeable_state": "dirty",
+   "merged_by": null,
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 1,
+   "additions": 1,
+   "deletions": 3,
+   "changed_files": 1
+  },
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "pull-request-opened",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "pull_request",
+     "x-github-delivery": "<uuid 35>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "action": "opened",
+     "number": 4,
+     "pull_request": {
+      "url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/4",
+      "id": 4,
+      "node_id": "<base64 011:PullRequest4>",
+      "html_url": "http://ghes.acme.test/acme/app/pull/4",
+      "diff_url": "http://ghes.acme.test/acme/app/pull/4.diff",
+      "patch_url": "http://ghes.acme.test/acme/app/pull/4.patch",
+      "issue_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/4",
+      "number": 4,
+      "state": "open",
+      "locked": false,
+      "title": "Clash",
+      "user": "same as 2.webhooks.0.body.sender",
+      "body": null,
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "closed_at": null,
+      "merged_at": null,
+      "merge_commit_sha": null,
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "labels": [],
+      "milestone": null,
+      "draft": false,
+      "commits_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/4/commits",
+      "review_comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/4/comments",
+      "review_comment_url": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}",
+      "comments_url": "http://ghes.acme.test/api/v3/repos/acme/app/issues/4/comments",
+      "statuses_url": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 13>",
+      "head": {
+       "label": "acme:clash",
+       "ref": "clash",
+       "sha": "<sha 13>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "base": {
+       "label": "acme:moved",
+       "ref": "moved",
+       "sha": "<sha 28>",
+       "user": "same as 2.webhooks.0.body.repository.owner",
+       "repo": "same as 2.webhooks.0.body.repository"
+      },
+      "_links": {
+       "self": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/4"
+       },
+       "html": {
+        "href": "http://ghes.acme.test/acme/app/pull/4"
+       },
+       "issue": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/issues/4"
+       },
+       "comments": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/issues/4/comments"
+       },
+       "review_comments": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/4/comments"
+       },
+       "review_comment": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/comments{/number}"
+       },
+       "commits": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/pulls/4/commits"
+       },
+       "statuses": {
+        "href": "http://ghes.acme.test/api/v3/repos/acme/app/statuses/<sha 13>"
+       }
+      },
+      "author_association": "MEMBER",
+      "auto_merge": null,
+      "active_lock_reason": null,
+      "merged": false,
+      "mergeable": null,
+      "rebaseable": null,
+      "mergeable_state": "unknown",
+      "merged_by": null,
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 1,
+      "additions": 1,
+      "deletions": 3,
+      "changed_files": 1,
+      "allow_auto_merge": false,
+      "allow_update_branch": false,
+      "delete_branch_on_merge": false,
+      "merge_commit_message": "PR_TITLE",
+      "merge_commit_title": "MERGE_MESSAGE",
+      "squash_merge_commit_message": "COMMIT_MESSAGES",
+      "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+      "use_squash_pr_title_as_default": false
+     },
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/4",
+  "operation": "pulls/get",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4969",
+   "x-ratelimit-used": "31",
+   "etag": "W/\"<hash>\""
+  },
+  "body": "same as 36.body"
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/pulls/4/merge",
+  "operation": "pulls/merge",
+  "status": 405,
+  "headers": {
+   "x-ratelimit-remaining": "4968",
+   "x-ratelimit-used": "32"
+  },
+  "body": {
+   "message": "Pull Request is not mergeable",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#merge-a-pull-request",
+   "status": "405"
+  }
+ },
+ {
+  "step": "git: cd w; git push -q origin :clash",
+  "output": [],
+  "server": [],
+  "webhooks": [
+   {
+    "to": "/ci",
+    "event": "delete",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "delete",
+     "x-github-delivery": "<uuid 36>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "clash",
+     "ref_type": "branch",
+     "pusher_type": "user",
+     "repository": "same as 2.webhooks.0.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   },
+   {
+    "to": "/ci",
+    "event": "push",
+    "headers": {
+     "user-agent": "GitHub-Hookshot/mockyard",
+     "x-github-event": "push",
+     "x-github-delivery": "<uuid 37>",
+     "x-github-hook-id": "10101",
+     "x-github-hook-installation-target-id": "101",
+     "x-github-hook-installation-target-type": "integration",
+     "x-github-enterprise-host": "ghes.acme.test",
+     "x-github-enterprise-version": "3.16.0",
+     "content-type": "application/json",
+     "x-hub-signature": "<signed with whsec-ci-bot>",
+     "x-hub-signature-256": "<signed with whsec-ci-bot>"
+    },
+    "body": {
+     "ref": "refs/heads/clash",
+     "before": "<sha 13>",
+     "after": "0000000000000000000000000000000000000000",
+     "created": false,
+     "deleted": true,
+     "forced": false,
+     "base_ref": null,
+     "compare": "http://ghes.acme.test/acme/app/compare/<sha 13 short>...000000000000",
+     "commits": [],
+     "head_commit": null,
+     "pusher": {
+      "name": "alice",
+      "email": "alice@acme.test"
+     },
+     "repository": "same as 2.webhooks.1.body.repository",
+     "organization": "same as 2.webhooks.0.body.organization",
+     "enterprise": "same as 2.webhooks.0.body.enterprise",
+     "sender": "same as 2.webhooks.0.body.sender",
+     "installation": {
+      "id": 201,
+      "node_id": "<base64 023:IntegrationInstallation201>"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/4",
+  "operation": "pulls/get",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4967",
+   "x-ratelimit-used": "33",
+   "etag": "W/\"<hash>\""
+  },
+  "body": "same as 36.body"
+ }
+]

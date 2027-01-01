@@ -1,0 +1,91 @@
+# What keeps a pull request from being merged, and how it is lifted.
+steps:
+  - app 101: POST /app/installations/201/access_tokens
+    save: ci
+  - git: |
+      git clone -q ${alice}/acme/app.git w; cd w
+      git switch -q -c feat; echo f > f; git add .; git commit -q -m Feat; git push -q origin feat
+  - alice: POST /repos/acme/app/pulls
+    body: {title: Feat, head: feat, base: main}
+    save: pr
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {required_status_checks: {strict: true, contexts: [ci, lint]}, enforce_admins: null,
+                   required_pull_request_reviews: null, restrictions: null}
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    status: 405
+  - alice: GET /repos/acme/app/pulls/1
+    why: blocked
+  - alice: POST /repos/acme/app/statuses/${pr.head.sha}
+    body: {state: success, context: lint}
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    status: 405
+  - token ${ci.token}: POST /repos/acme/app/check-runs
+    body: {name: ci, head_sha: "${pr.head.sha}", status: in_progress}
+    save: run
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    status: 405
+  - token ${ci.token}: PATCH /repos/acme/app/check-runs/${run.id}
+    body: {conclusion: failure}
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    status: 405
+  - token ${ci.token}: PATCH /repos/acme/app/check-runs/${run.id}
+    body: {conclusion: neutral}
+  - git: |
+      cd w; git switch -q main; echo b > b; git add .; git commit -q -m Base
+      git push -q ${admin}/acme/app.git main
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    status: 405
+    why: behind main, and the rule is strict
+  - alice: GET /repos/acme/app/pulls/1
+    why: behind
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {required_status_checks: {strict: false, contexts: [], checks: [{context: lint, app_id: 101}]},
+           enforce_admins: null, required_pull_request_reviews: null, restrictions: null}
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    status: 405
+    why: the lint status is not the App's
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {required_status_checks: null, enforce_admins: null, restrictions: null,
+           required_pull_request_reviews: {required_approving_review_count: 1,
+                                           dismiss_stale_reviews: true}}
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    status: 405
+  - bob: POST /repos/acme/app/pulls/1/reviews
+    body: {event: REQUEST_CHANGES, body: "No"}
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    status: 405
+  - bob: POST /repos/acme/app/pulls/1/reviews
+    body: {event: APPROVE}
+  - alice: GET /repos/acme/app/pulls/1
+    why: should be clean; today's emulator keeps saying behind after the strict rule is gone
+  - git: cd w; git switch -q feat; echo g > g; git add .; git commit -q -m More; git push -q origin feat
+  - alice: GET /repos/acme/app/pulls/1/reviews
+    why: the push dismissed the approval
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    status: 405
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {required_status_checks: null, enforce_admins: null, restrictions: null,
+           required_pull_request_reviews: {required_approving_review_count: 2}}
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    status: 405
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: &none {required_status_checks: null, enforce_admins: null, restrictions: null,
+                 required_pull_request_reviews: null, required_linear_history: true}
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    body: {merge_method: merge}
+    status: 405
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {<<: *none, restrictions: {users: [bob], teams: []}}
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    body: {merge_method: squash}
+    status: 405
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {<<: *none, lock_branch: true, enforce_admins: true}
+  - admin: PUT /repos/acme/app/pulls/1/merge
+    body: {merge_method: squash}
+    status: 405
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {<<: *none, lock_branch: true}
+  - admin: PUT /repos/acme/app/pulls/1/merge
+    body: {merge_method: squash}
+    why: administrators pass unless the rule includes them

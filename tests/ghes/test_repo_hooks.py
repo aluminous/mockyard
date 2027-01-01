@@ -16,9 +16,9 @@ from mockyard.ghes import GhesEmulator
 from mockyard.ghes.cli import BackgroundGhes, build_local_app
 from mockyard.ghes.client import GhesAdmin
 from mockyard.runtime.app import ControlRuntime
+from parity.openapi import validate, validate_webhook
 
 from .conftest import ADMIN_TOKEN, CONFIG, Hook, Receiver, Server, git
-from .openapi import validate, validate_webhook
 from .test_checks import main_sha, token_for
 from .test_pulls import branch_with_commits
 

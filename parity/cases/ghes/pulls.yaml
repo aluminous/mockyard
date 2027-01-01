@@ -1,0 +1,84 @@
+# A pull request's life: create, list, change, commits and files, merge, conflict, close.
+steps:
+  - app 101: PATCH /app/hook/config
+    body: {url: "${sink}/ci"}
+  - git: |
+      git clone -q ${alice}/acme/app.git w; cd w
+      for b in one two three; do git switch -q -c $b main
+        echo $b > $b.txt; git add .; git commit -q -m "Add $b"
+        echo more >> $b.txt; git commit -qam "More $b"; done
+      git switch -q -c clash main; echo clash > README.md; git commit -qam "Clash"
+      git switch -q main; echo base > README.md; git commit -qam "Base moves"
+      git push -q origin one two three clash
+      git switch -q --orphan island; echo i > i; git add .; git commit -q -m Island
+      git push -q origin island
+  - alice: POST /repos/acme/app/pulls
+    body: {title: One, head: one, base: main, body: The first}
+    save: one
+  - alice: POST /repos/acme/app/pulls
+    body: {title: One again, head: one, base: main}
+    status: 422
+  - alice: POST /repos/acme/app/pulls
+    body: {title: No head, head: nope, base: main}
+    status: 422
+  - alice: POST /repos/acme/app/pulls
+    body: {title: No commits, head: develop, base: main}
+    status: 422
+  - alice: POST /repos/acme/app/pulls
+    body: {title: Island, head: island, base: main}
+    status: 422
+  - alice: POST /repos/acme/app/pulls
+    body: {head: two, base: main}
+    status: 422
+  - bob: POST /repos/acme/app/pulls
+    body: {title: Two, head: "acme:two", base: main, draft: true}
+  - alice: GET /repos/acme/app/pulls
+  - alice: GET /repos/acme/app/pulls?head=acme:two&state=all
+  - alice: GET /repos/acme/app/pulls?base=develop
+  - alice: GET /repos/acme/app/pulls?sort=created&direction=asc&per_page=1
+  - alice: GET /repos/acme/app/pulls/1
+  - alice: GET /repos/acme/app/pulls/99
+    status: 404
+  - alice: GET /repos/acme/app/issues/1
+  - alice: GET /repos/acme/app/pulls/1/commits
+  - alice: GET /repos/acme/app/pulls/1/files
+  - alice: GET /repos/acme/app/pulls/1
+    headers: {Accept: application/vnd.github.diff}
+  - alice: PATCH /repos/acme/app/pulls/1
+    body: {title: Number one, body: Changed}
+  - git: cd w; git switch -q one; echo last >> one.txt; git commit -qam "Last"; git push -q origin one
+  - alice: GET /repos/acme/app/pulls/1/merge
+    status: 404
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    body: {sha: "${one.head.sha}"}
+    status: 409
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    body: {}
+  - alice: GET /repos/acme/app/pulls/1/merge
+  - alice: GET /repos/acme/app/pulls/1
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    body: {}
+    status: 405
+  - alice: PUT /repos/acme/app/pulls/2/merge
+    body: {merge_method: squash}
+  - git: cd w; git fetch -q origin; git log -5 --format='%an/%cn %p %B' origin/main
+  - alice: POST /repos/acme/app/pulls
+    body: {title: Three, head: three, base: main}
+  - alice: PUT /repos/acme/app/pulls/3/merge
+    body: {merge_method: rebase}
+    status: 405
+  - alice: PATCH /repos/acme/app/pulls/3
+    body: {state: closed}
+  - alice: PATCH /repos/acme/app/pulls/3
+    body: {state: open}
+  - alice: PATCH /repos/acme/app/pulls/3
+    body: {base: develop}
+  - git: cd w; git push -q origin main:refs/heads/moved
+  - alice: POST /repos/acme/app/pulls
+    body: {title: Clash, head: clash, base: moved}
+  - alice: GET /repos/acme/app/pulls/4
+  - alice: PUT /repos/acme/app/pulls/4/merge
+    body: {}
+    status: 405
+  - git: cd w; git push -q origin :clash
+  - alice: GET /repos/acme/app/pulls/4

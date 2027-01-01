@@ -1,0 +1,578 @@
+[
+ {
+  "step": "alice: GET /repos/acme/app/git/ref/heads/main",
+  "operation": "git/get-ref",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "ref": "refs/heads/main",
+   "node_id": "<base64 03:Ref1:refs/heads/main>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/main",
+   "object": {
+    "sha": "<sha 1>",
+    "type": "commit",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+   }
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/ref/heads/nope",
+  "operation": "git/get-ref",
+  "status": 404,
+  "headers": {
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2"
+  },
+  "body": {
+   "message": "Not Found",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#get-a-reference",
+   "status": "404"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/ref/heads/mai",
+  "operation": "git/get-ref",
+  "status": 404,
+  "headers": {
+   "x-ratelimit-remaining": "4997",
+   "x-ratelimit-used": "3"
+  },
+  "body": {
+   "message": "Not Found",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#get-a-reference",
+   "status": "404"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/refs",
+  "operation": "git/create-ref",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4996",
+   "x-ratelimit-used": "4",
+   "location": "http://<host>/api/v3/repos/acme/app/git/refs/heads/feature/a"
+  },
+  "body": {
+   "ref": "refs/heads/feature/a",
+   "node_id": "<base64 03:Ref1:refs/heads/feature/a>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/feature/a",
+   "object": {
+    "sha": "<sha 1>",
+    "type": "commit",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+   }
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/refs",
+  "operation": "git/create-ref",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5",
+   "location": "http://<host>/api/v3/repos/acme/app/git/refs/tags/v1"
+  },
+  "body": {
+   "ref": "refs/tags/v1",
+   "node_id": "<base64 03:Ref1:refs/tags/v1>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/refs/tags/v1",
+   "object": {
+    "sha": "<sha 1>",
+    "type": "commit",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+   }
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/refs",
+  "operation": "git/create-ref",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4994",
+   "x-ratelimit-used": "6"
+  },
+  "body": {
+   "message": "Reference already exists",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#create-a-reference",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/refs",
+  "operation": "git/create-ref",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4993",
+   "x-ratelimit-used": "7"
+  },
+  "body": {
+   "message": "Reference name is invalid",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#create-a-reference",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/refs",
+  "operation": "git/create-ref",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4992",
+   "x-ratelimit-used": "8"
+  },
+  "body": {
+   "message": "Object does not exist",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#create-a-reference",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/empty/git/refs",
+  "operation": "git/create-ref",
+  "status": 409,
+  "headers": {
+   "x-ratelimit-remaining": "4991",
+   "x-ratelimit-used": "9"
+  },
+  "body": {
+   "message": "Git Repository is empty.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#create-a-reference",
+   "status": "409"
+  }
+ },
+ {
+  "step": "bob: POST /repos/acme/app/git/refs",
+  "operation": "git/create-ref",
+  "status": 201,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1",
+   "location": "http://<host>/api/v3/repos/acme/app/git/refs/heads/b"
+  },
+  "body": {
+   "ref": "refs/heads/b",
+   "node_id": "<base64 03:Ref1:refs/heads/b>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/b",
+   "object": {
+    "sha": "<sha 1>",
+    "type": "commit",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+   }
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/matching-refs/heads/fea",
+  "operation": "git/list-matching-refs",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4990",
+   "x-ratelimit-used": "10",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "ref": "refs/heads/feature/a",
+    "node_id": "<base64 03:Ref1:refs/heads/feature/a>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/feature/a",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/matching-refs/heads/zzz",
+  "operation": "git/list-matching-refs",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4989",
+   "x-ratelimit-used": "11",
+   "etag": "W/\"<hash>\""
+  },
+  "body": []
+ },
+ {
+  "step": "alice: GET ${host}/api/v3/repos/acme/app/git/matching-refs/",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4988",
+   "x-ratelimit-used": "12",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "ref": "refs/heads/b",
+    "node_id": "<base64 03:Ref1:refs/heads/b>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/b",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   },
+   {
+    "ref": "refs/heads/develop",
+    "node_id": "<base64 03:Ref1:refs/heads/develop>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/develop",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   },
+   {
+    "ref": "refs/heads/feature/a",
+    "node_id": "<base64 03:Ref1:refs/heads/feature/a>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/feature/a",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   },
+   {
+    "ref": "refs/heads/main",
+    "node_id": "<base64 03:Ref1:refs/heads/main>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/main",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   },
+   {
+    "ref": "refs/tags/v1",
+    "node_id": "<base64 03:Ref1:refs/tags/v1>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/tags/v1",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: GET ${host}/api/v3/repos/acme/app/git/refs",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4987",
+   "x-ratelimit-used": "13",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "ref": "refs/heads/b",
+    "node_id": "<base64 03:Ref1:refs/heads/b>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/b",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   },
+   {
+    "ref": "refs/heads/develop",
+    "node_id": "<base64 03:Ref1:refs/heads/develop>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/develop",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   },
+   {
+    "ref": "refs/heads/feature/a",
+    "node_id": "<base64 03:Ref1:refs/heads/feature/a>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/feature/a",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   },
+   {
+    "ref": "refs/heads/main",
+    "node_id": "<base64 03:Ref1:refs/heads/main>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/main",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   },
+   {
+    "ref": "refs/tags/v1",
+    "node_id": "<base64 03:Ref1:refs/tags/v1>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/tags/v1",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: GET ${host}/api/v3/repos/acme/app/git/refs/heads",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4986",
+   "x-ratelimit-used": "14",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "ref": "refs/heads/b",
+    "node_id": "<base64 03:Ref1:refs/heads/b>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/b",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   },
+   {
+    "ref": "refs/heads/develop",
+    "node_id": "<base64 03:Ref1:refs/heads/develop>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/develop",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   },
+   {
+    "ref": "refs/heads/feature/a",
+    "node_id": "<base64 03:Ref1:refs/heads/feature/a>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/feature/a",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   },
+   {
+    "ref": "refs/heads/main",
+    "node_id": "<base64 03:Ref1:refs/heads/main>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/main",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: GET ${host}/api/v3/repos/acme/app/git/refs/tags",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4985",
+   "x-ratelimit-used": "15",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "ref": "refs/tags/v1",
+    "node_id": "<base64 03:Ref1:refs/tags/v1>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/refs/tags/v1",
+    "object": {
+     "sha": "<sha 1>",
+     "type": "commit",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: GET ${host}/api/v3/repos/acme/app/git/refs/heads/main",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4984",
+   "x-ratelimit-used": "16",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "ref": "refs/heads/main",
+   "node_id": "<base64 03:Ref1:refs/heads/main>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/main",
+   "object": {
+    "sha": "<sha 1>",
+    "type": "commit",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+   }
+  }
+ },
+ {
+  "step": "alice: GET ${host}/api/v3/repos/acme/app/git/refs/heads/nope",
+  "status": 404,
+  "headers": {
+   "x-ratelimit-remaining": "4983",
+   "x-ratelimit-used": "17"
+  },
+  "body": {
+   "message": "Not Found",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#get-a-reference",
+   "status": "404"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/contents/x.txt",
+  "operation": "repos/create-or-update-file-contents",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4982",
+   "x-ratelimit-used": "18"
+  },
+  "body": {
+   "content": {
+    "type": "file",
+    "size": 1,
+    "name": "x.txt",
+    "path": "x.txt",
+    "sha": "<sha 2>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/x.txt?ref=feature%2Fa",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 2>",
+    "html_url": "http://<host>/acme/app/blob/feature/a/x.txt",
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/x.txt?ref=feature%2Fa",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/blob/feature/a/x.txt"
+    },
+    "download_url": "http://<host>/raw/acme/app/feature/a/x.txt"
+   },
+   "commit": {
+    "sha": "<sha 3>",
+    "node_id": "<base64 06:Commit1:<sha 3>>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 3>",
+    "html_url": "http://<host>/acme/app/commit/<sha 3>",
+    "author": {
+     "name": "Alice Liddell",
+     "email": "alice@acme.test",
+     "date": "<now>"
+    },
+    "committer": {
+     "name": "Alice Liddell",
+     "email": "alice@acme.test",
+     "date": "<now>"
+    },
+    "tree": {
+     "sha": "<sha 4>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 4>"
+    },
+    "message": "Ahead",
+    "parents": [
+     {
+      "sha": "<sha 1>",
+      "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>",
+      "html_url": "http://<host>/acme/app/commit/<sha 1>"
+     }
+    ],
+    "verification": {
+     "verified": false,
+     "reason": "unsigned",
+     "signature": null,
+     "payload": null
+    }
+   }
+  }
+ },
+ {
+  "step": "alice: PATCH /repos/acme/app/git/refs/heads/main",
+  "operation": "git/update-ref",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4981",
+   "x-ratelimit-used": "19"
+  },
+  "body": {
+   "ref": "refs/heads/main",
+   "node_id": "<base64 03:Ref1:refs/heads/main>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/main",
+   "object": {
+    "sha": "<sha 3>",
+    "type": "commit",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 3>"
+   }
+  }
+ },
+ {
+  "step": "alice: PATCH /repos/acme/app/git/refs/heads/main",
+  "operation": "git/update-ref",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4980",
+   "x-ratelimit-used": "20"
+  },
+  "body": {
+   "message": "Update is not a fast forward",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#update-a-reference",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: PATCH /repos/acme/app/git/refs/heads/main",
+  "operation": "git/update-ref",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4979",
+   "x-ratelimit-used": "21"
+  },
+  "body": {
+   "ref": "refs/heads/main",
+   "node_id": "<base64 03:Ref1:refs/heads/main>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/main",
+   "object": {
+    "sha": "<sha 1>",
+    "type": "commit",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+   }
+  }
+ },
+ {
+  "step": "alice: PATCH /repos/acme/app/git/refs/heads/nope",
+  "operation": "git/update-ref",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4978",
+   "x-ratelimit-used": "22"
+  },
+  "body": {
+   "message": "Reference does not exist",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#update-a-reference",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: DELETE /repos/acme/app/git/refs/heads/feature/a",
+  "operation": "git/delete-ref",
+  "status": 204,
+  "headers": {
+   "x-ratelimit-remaining": "4977",
+   "x-ratelimit-used": "23",
+   "content-type": null
+  },
+  "body": null
+ },
+ {
+  "step": "alice: DELETE /repos/acme/app/git/refs/heads/feature/a",
+  "operation": "git/delete-ref",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4976",
+   "x-ratelimit-used": "24"
+  },
+  "body": {
+   "message": "Reference does not exist",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#delete-a-reference",
+   "status": "422"
+  }
+ }
+]

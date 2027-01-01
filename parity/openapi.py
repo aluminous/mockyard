@@ -16,7 +16,7 @@ from typing import Any
 import httpx
 from jsonschema import Draft4Validator
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 SUBSET = ROOT / "fixtures" / "ghes" / "3.16" / "openapi-subset.json"
 
 # Known upstream schema errors, waived explicitly. Each entry names the operation and status;

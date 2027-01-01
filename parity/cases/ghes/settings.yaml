@@ -1,0 +1,30 @@
+# Settings that make the emulator stricter or slower, all at once: another default user, a small
+# rate limit, no default labels, a fixed address in answers, mergeability computed late.
+config:
+  default_user: bob
+  rate_limit: {enabled: true, limit: 6}
+  labels: {defaults: false}
+  external_url: https://ghes.example.test
+  pulls: {mergeable_null_first: true, update_branch_delay: 0.3}
+steps:
+  - token unknown: GET /user
+  - bob: GET /repos/acme/app/labels
+  - bob: GET /repos/acme/app
+  - bob: GET /rate_limit
+  - bob: GET /user
+  - bob: GET /user
+  - bob: GET /user
+  - bob: GET /user
+    status: 403
+  - git: |
+      git clone -q ${host}/acme/app.git w; cd w; git switch -q -c feat; echo f > f; git add .
+      git commit -q -m F; git push -q ${alice}/acme/app.git feat
+      git switch -q main; echo b > b; git add .; git commit -q -m B; git push -q ${alice}/acme/app.git main
+  - alice: POST /repos/acme/app/pulls
+    body: {title: F, head: feat, base: main}
+  - alice: GET /repos/acme/app/pulls/1
+    why: still being computed
+  - alice: GET /repos/acme/app/pulls/1
+  - alice: PUT /repos/acme/app/pulls/1/update-branch
+  - git: sleep 1
+  - alice: GET /repos/acme/app/pulls/1/commits

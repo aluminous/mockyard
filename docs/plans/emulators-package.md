@@ -1,7 +1,6 @@
 # Plan: the emulators as their own package
 
-Status: stage 0 is done and the Spinnaker part of stage 1 is built
-([parity suite](../parity.md)); the GHES part is next. Decisions taken 2026-12-31 (see Decisions).
+Status: stages 0 and 1 are done ([parity suite](../parity.md)); stage 2 is next. Decisions taken 2026-12-31 (see Decisions).
 Figures were measured at `bb6d674` on a 4-core Linux machine.
 
 ## Goal
@@ -191,6 +190,17 @@ As built for Spinnaker, it differs from this plan in three ways:
   both under `/__admin`. Only an event for every status change was added.
 - There are no `baseline` cases. Four ledger rows had no test (45, 71, 140 and 353 of
   `FIDELITY.md`); they got ordinary tests, which do the same with less machinery.
+
+As built for GHES:
+- 31 cases use all 157 operations and all 33 webhooks the emulator has. Of the 138 ledger rows, 122
+  name a case; ordinary tests check the others (seeding, timeouts, HTTPS, configuration errors).
+- Their results are `baseline` recordings, normalised and checked against the 3.16 description.
+- There is no `clock` for GHES. Nothing in a case waits for time to pass, so times are normalised.
+- The report names each row's cases but not its evidence: the ledger says that itself.
+- Nine behaviours broken on purpose each failed at least one case.
+- Reading the recordings showed two faults of the emulator, left as they are and noted in the
+  ledger: a pull request stays `behind` after `strict` is turned off, and a label whose name has a
+  `/` cannot be read by name.
 
 **2. Move.** Create the package, move the code and its tests, cut the ties listed above, and give
 it a CI job. Files move unchanged, apart from imports, so that review is quick.

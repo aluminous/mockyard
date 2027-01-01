@@ -1,0 +1,53 @@
+# Pushes and REST writes into a protected branch.
+steps:
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: &none {required_status_checks: null, enforce_admins: null, restrictions: null,
+                 required_pull_request_reviews: {required_approving_review_count: 0}}
+  - git: |
+      git clone -q ${alice}/acme/app.git w; cd w; echo d > d; git add .; git commit -q -m Direct
+      git push -q origin main main:refs/heads/side || echo "push -> $?"
+      git ls-remote origin
+  - alice: GET /repos/acme/app/git/ref/heads/side
+    save: side
+  - alice: PATCH /repos/acme/app/git/refs/heads/main
+    body: {sha: "${side.object.sha}"}
+    status: 422
+  - alice: PUT /repos/acme/app/contents/e.txt
+    body: {message: E, content: eA==}
+    status: 409
+  - alice: DELETE /repos/acme/app/git/refs/heads/main
+    status: 422
+  - git: cd w; git push -q ${admin}/acme/app.git main
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {<<: *none, required_pull_request_reviews: null}
+  - admin: PUT /repos/acme/app/branches/develop/protection
+    body: {<<: *none, required_pull_request_reviews: null}
+  - git: |
+      cd w; git reset -q --hard HEAD~1; git push -q --force origin main || echo "force -> $?"
+      git push -q origin :develop || echo "delete -> $?"
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {required_status_checks: {strict: false, contexts: [ci]}, enforce_admins: null,
+           restrictions: null, required_pull_request_reviews: null, required_linear_history: true}
+  - git: |
+      cd w; git fetch -q; git reset -q --hard origin/main; echo c > c; git add .
+      git commit -q -m Checked; git push -q origin main:refs/heads/checked
+      git push -q origin main || echo "no check yet -> $?"
+  - alice: GET /repos/acme/app/git/ref/heads/checked
+    save: checked
+  - alice: POST /repos/acme/app/statuses/${checked.object.sha}
+    body: {state: success, context: ci}
+  - git: |
+      cd w; git push -q origin main
+      git switch -q -c other HEAD~1; echo o > o; git add .; git commit -q -m Other
+      git switch -q main; git merge -q --no-edit other; git push -q origin main || echo "merge -> $?"
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {<<: *none, required_pull_request_reviews: null, lock_branch: true}
+  - git: cd w; git push -q origin main || echo "locked -> $?"
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {<<: *none, required_pull_request_reviews: null, restrictions: {users: [bob], teams: []}}
+  - git: cd w; git push -q origin main || echo "restricted -> $?"
+  - git: cd w; git push -q ${bob}/acme/app.git main
+  - admin: PUT /repos/acme/app/branches/develop/protection
+    body: {<<: *none, required_pull_request_reviews: null, allow_deletions: true,
+           allow_force_pushes: true}
+  - git: cd w; git push -q --force origin main~2:develop; git push -q origin :develop

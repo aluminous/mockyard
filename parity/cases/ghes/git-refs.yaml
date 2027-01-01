@@ -1,0 +1,52 @@
+# References, with the two older ways to read them.
+steps:
+  - alice: GET /repos/acme/app/git/ref/heads/main
+    save: main
+  - alice: GET /repos/acme/app/git/ref/heads/nope
+    status: 404
+  - alice: GET /repos/acme/app/git/ref/heads/mai
+    status: 404
+  - alice: POST /repos/acme/app/git/refs
+    body: {ref: refs/heads/feature/a, sha: "${main.object.sha}"}
+  - alice: POST /repos/acme/app/git/refs
+    body: {ref: refs/tags/v1, sha: "${main.object.sha}"}
+  - alice: POST /repos/acme/app/git/refs
+    body: {ref: refs/heads/feature/a, sha: "${main.object.sha}"}
+    status: 422
+  - alice: POST /repos/acme/app/git/refs
+    body: {ref: heads, sha: "${main.object.sha}"}
+    status: 422
+  - alice: POST /repos/acme/app/git/refs
+    body: {ref: refs/heads/b, sha: ffffffffffffffffffffffffffffffffffffffff}
+    status: 422
+  - alice: POST /repos/acme/empty/git/refs
+    body: {ref: refs/heads/b, sha: "${main.object.sha}"}
+    status: 409
+  - bob: POST /repos/acme/app/git/refs
+    body: {ref: refs/heads/b, sha: "${main.object.sha}"}
+    why: whoever may read a repository may write to it here
+  - alice: GET /repos/acme/app/git/matching-refs/heads/fea
+  - alice: GET /repos/acme/app/git/matching-refs/heads/zzz
+  - alice: GET ${host}/api/v3/repos/acme/app/git/matching-refs/
+  - alice: GET ${host}/api/v3/repos/acme/app/git/refs
+  - alice: GET ${host}/api/v3/repos/acme/app/git/refs/heads
+  - alice: GET ${host}/api/v3/repos/acme/app/git/refs/tags
+  - alice: GET ${host}/api/v3/repos/acme/app/git/refs/heads/main
+  - alice: GET ${host}/api/v3/repos/acme/app/git/refs/heads/nope
+    status: 404
+  - alice: PUT /repos/acme/app/contents/x.txt
+    body: {message: Ahead, content: eA==, branch: feature/a}
+    save: ahead
+  - alice: PATCH /repos/acme/app/git/refs/heads/main
+    body: {sha: "${ahead.commit.sha}"}
+  - alice: PATCH /repos/acme/app/git/refs/heads/main
+    body: {sha: "${main.object.sha}"}
+    status: 422
+  - alice: PATCH /repos/acme/app/git/refs/heads/main
+    body: {sha: "${main.object.sha}", force: true}
+  - alice: PATCH /repos/acme/app/git/refs/heads/nope
+    body: {sha: "${main.object.sha}"}
+    status: 422
+  - alice: DELETE /repos/acme/app/git/refs/heads/feature/a
+  - alice: DELETE /repos/acme/app/git/refs/heads/feature/a
+    status: 422

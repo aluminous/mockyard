@@ -19,9 +19,9 @@ from mockyard.ghes.client import GhesAdmin
 from mockyard.ghes.identity import Identity
 from mockyard.ghes.protection import MESSAGES, text
 from mockyard.runtime.app import ControlRuntime
+from parity.openapi import validate, validate_error
 
 from .conftest import ADMIN_TOKEN, BOB_TOKEN, CONFIG, Server, git
-from .openapi import validate, validate_error
 from .test_checks import token_for
 from .test_pulls import branch_with_commits, head
 

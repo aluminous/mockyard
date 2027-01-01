@@ -1,0 +1,2261 @@
+[
+ {
+  "step": "anonymous: GET ${host}/__ghes/repos",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "server": null,
+   "x-github-enterprise-version": null,
+   "x-github-request-id": null,
+   "x-github-media-type": null,
+   "x-github-api-version-selected": null,
+   "vary": null,
+   "cache-control": null,
+   "x-accepted-oauth-scopes": null,
+   "x-oauth-scopes": null,
+   "x-ratelimit-limit": null,
+   "x-ratelimit-reset": null,
+   "x-ratelimit-resource": null
+  },
+  "body": {
+   "repositories": [
+    {
+     "id": 1,
+     "node_id": "<base64 010:Repository1>",
+     "full_name": "acme/app",
+     "owner": "acme",
+     "name": "app",
+     "private": false,
+     "visibility": "public",
+     "default_branch": "main",
+     "description": "The application",
+     "archived": false,
+     "created_at": "2026-01-01T00:00:00Z",
+     "updated_at": "2026-01-01T00:00:00Z",
+     "pushed_at": "2026-01-01T00:00:00Z",
+     "refs": {
+      "refs/heads/develop": "<sha 1>",
+      "refs/heads/main": "<sha 1>"
+     },
+     "branches": {
+      "develop": {
+       "sha": "<sha 1>",
+       "subject": "Initial commit"
+      },
+      "main": {
+       "sha": "<sha 1>",
+       "subject": "Initial commit"
+      }
+     },
+     "tags": {}
+    },
+    {
+     "id": 2,
+     "node_id": "<base64 010:Repository2>",
+     "full_name": "acme/secret",
+     "owner": "acme",
+     "name": "secret",
+     "private": true,
+     "visibility": "private",
+     "default_branch": "main",
+     "description": null,
+     "archived": false,
+     "created_at": "2026-01-01T00:00:00Z",
+     "updated_at": "2026-01-01T00:00:00Z",
+     "pushed_at": "2026-01-01T00:00:00Z",
+     "refs": {
+      "refs/heads/main": "<sha 2>"
+     },
+     "branches": {
+      "main": {
+       "sha": "<sha 2>",
+       "subject": "Initial commit"
+      }
+     },
+     "tags": {}
+    },
+    {
+     "id": 3,
+     "node_id": "<base64 010:Repository3>",
+     "full_name": "acme/empty",
+     "owner": "acme",
+     "name": "empty",
+     "private": false,
+     "visibility": "public",
+     "default_branch": "main",
+     "description": null,
+     "archived": false,
+     "created_at": "2026-01-01T00:00:00Z",
+     "updated_at": "2026-01-01T00:00:00Z",
+     "pushed_at": "2026-01-01T00:00:00Z",
+     "refs": {},
+     "branches": {},
+     "tags": {}
+    },
+    {
+     "id": 4,
+     "node_id": "<base64 010:Repository4>",
+     "full_name": "alice/notes",
+     "owner": "alice",
+     "name": "notes",
+     "private": false,
+     "visibility": "public",
+     "default_branch": "trunk",
+     "description": null,
+     "archived": false,
+     "created_at": "2026-01-01T00:00:00Z",
+     "updated_at": "2026-01-01T00:00:00Z",
+     "pushed_at": "2026-01-01T00:00:00Z",
+     "refs": {
+      "refs/heads/trunk": "<sha 3>"
+     },
+     "branches": {
+      "trunk": {
+       "sha": "<sha 3>",
+       "subject": "Initial commit"
+      }
+     },
+     "tags": {}
+    }
+   ]
+  }
+ },
+ {
+  "step": "anonymous: GET ${host}/__ghes/operations",
+  "status": 200,
+  "headers": "same as 1.headers",
+  "body": {
+   "source": {
+    "repo": "github/rest-api-description",
+    "commit": "<sha 4>",
+    "file": "descriptions/<call>.16/<call>.16.json",
+    "sha256": "<hash 1>"
+   },
+   "operations": [
+    {
+     "method": "GET",
+     "path": "/",
+     "operation_id": "meta/root"
+    },
+    {
+     "method": "GET",
+     "path": "/app",
+     "operation_id": "apps/get-authenticated"
+    },
+    {
+     "method": "GET",
+     "path": "/app/hook/config",
+     "operation_id": "apps/get-webhook-config-for-app"
+    },
+    {
+     "method": "PATCH",
+     "path": "/app/hook/config",
+     "operation_id": "apps/update-webhook-config-for-app"
+    },
+    {
+     "method": "GET",
+     "path": "/app/hook/deliveries",
+     "operation_id": "apps/list-webhook-deliveries"
+    },
+    {
+     "method": "GET",
+     "path": "/app/hook/deliveries/{delivery_id}",
+     "operation_id": "apps/get-webhook-delivery"
+    },
+    {
+     "method": "POST",
+     "path": "/app/hook/deliveries/{delivery_id}/attempts",
+     "operation_id": "apps/redeliver-webhook-delivery"
+    },
+    {
+     "method": "GET",
+     "path": "/app/installations",
+     "operation_id": "apps/list-installations"
+    },
+    {
+     "method": "GET",
+     "path": "/app/installations/{installation_id}",
+     "operation_id": "apps/get-installation"
+    },
+    {
+     "method": "POST",
+     "path": "/app/installations/{installation_id}/access_tokens",
+     "operation_id": "apps/create-installation-access-token"
+    },
+    {
+     "method": "GET",
+     "path": "/apps/{app_slug}",
+     "operation_id": "apps/get-by-slug"
+    },
+    {
+     "method": "GET",
+     "path": "/installation/repositories",
+     "operation_id": "apps/list-repos-accessible-to-installation"
+    },
+    {
+     "method": "DELETE",
+     "path": "/installation/token",
+     "operation_id": "apps/revoke-installation-access-token"
+    },
+    {
+     "method": "GET",
+     "path": "/meta",
+     "operation_id": "meta/get"
+    },
+    {
+     "method": "GET",
+     "path": "/orgs/{org}",
+     "operation_id": "orgs/get"
+    },
+    {
+     "method": "GET",
+     "path": "/orgs/{org}/hooks",
+     "operation_id": "orgs/list-webhooks"
+    },
+    {
+     "method": "POST",
+     "path": "/orgs/{org}/hooks",
+     "operation_id": "orgs/create-webhook"
+    },
+    {
+     "method": "DELETE",
+     "path": "/orgs/{org}/hooks/{hook_id}",
+     "operation_id": "orgs/delete-webhook"
+    },
+    {
+     "method": "GET",
+     "path": "/orgs/{org}/hooks/{hook_id}",
+     "operation_id": "orgs/get-webhook"
+    },
+    {
+     "method": "PATCH",
+     "path": "/orgs/{org}/hooks/{hook_id}",
+     "operation_id": "orgs/update-webhook"
+    },
+    {
+     "method": "GET",
+     "path": "/orgs/{org}/hooks/{hook_id}/config",
+     "operation_id": "orgs/get-webhook-config-for-org"
+    },
+    {
+     "method": "PATCH",
+     "path": "/orgs/{org}/hooks/{hook_id}/config",
+     "operation_id": "orgs/update-webhook-config-for-org"
+    },
+    {
+     "method": "GET",
+     "path": "/orgs/{org}/hooks/{hook_id}/deliveries",
+     "operation_id": "orgs/list-webhook-deliveries"
+    },
+    {
+     "method": "GET",
+     "path": "/orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}",
+     "operation_id": "orgs/get-webhook-delivery"
+    },
+    {
+     "method": "POST",
+     "path": "/orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts",
+     "operation_id": "orgs/redeliver-webhook-delivery"
+    },
+    {
+     "method": "POST",
+     "path": "/orgs/{org}/hooks/{hook_id}/pings",
+     "operation_id": "orgs/ping-webhook"
+    },
+    {
+     "method": "GET",
+     "path": "/orgs/{org}/installation",
+     "operation_id": "apps/get-org-installation"
+    },
+    {
+     "method": "GET",
+     "path": "/orgs/{org}/repos",
+     "operation_id": "repos/list-for-org"
+    },
+    {
+     "method": "POST",
+     "path": "/orgs/{org}/repos",
+     "operation_id": "repos/create-in-org"
+    },
+    {
+     "method": "GET",
+     "path": "/rate_limit",
+     "operation_id": "rate-limit/get"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}",
+     "operation_id": "repos/delete"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}",
+     "operation_id": "repos/get"
+    },
+    {
+     "method": "PATCH",
+     "path": "/repos/{owner}/{repo}",
+     "operation_id": "repos/update"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/branches",
+     "operation_id": "repos/list-branches"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/branches/{branch}",
+     "operation_id": "repos/get-branch"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection",
+     "operation_id": "repos/delete-branch-protection"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection",
+     "operation_id": "repos/get-branch-protection"
+    },
+    {
+     "method": "PUT",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection",
+     "operation_id": "repos/update-branch-protection"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins",
+     "operation_id": "repos/delete-admin-branch-protection"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins",
+     "operation_id": "repos/get-admin-branch-protection"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins",
+     "operation_id": "repos/set-admin-branch-protection"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews",
+     "operation_id": "repos/delete-pull-request-review-protection"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews",
+     "operation_id": "repos/get-pull-request-review-protection"
+    },
+    {
+     "method": "PATCH",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews",
+     "operation_id": "repos/update-pull-request-review-protection"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_signatures",
+     "operation_id": "repos/delete-commit-signature-protection"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_signatures",
+     "operation_id": "repos/get-commit-signature-protection"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_signatures",
+     "operation_id": "repos/create-commit-signature-protection"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks",
+     "operation_id": "repos/remove-status-check-protection"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks",
+     "operation_id": "repos/get-status-checks-protection"
+    },
+    {
+     "method": "PATCH",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks",
+     "operation_id": "repos/update-status-check-protection"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
+     "operation_id": "repos/remove-status-check-contexts"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
+     "operation_id": "repos/get-all-status-check-contexts"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
+     "operation_id": "repos/add-status-check-contexts"
+    },
+    {
+     "method": "PUT",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
+     "operation_id": "repos/set-status-check-contexts"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/restrictions",
+     "operation_id": "repos/delete-access-restrictions"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/restrictions",
+     "operation_id": "repos/get-access-restrictions"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
+     "operation_id": "repos/remove-app-access-restrictions"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
+     "operation_id": "repos/get-apps-with-access-to-protected-branch"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
+     "operation_id": "repos/add-app-access-restrictions"
+    },
+    {
+     "method": "PUT",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
+     "operation_id": "repos/set-app-access-restrictions"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
+     "operation_id": "repos/remove-user-access-restrictions"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
+     "operation_id": "repos/get-users-with-access-to-protected-branch"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
+     "operation_id": "repos/add-user-access-restrictions"
+    },
+    {
+     "method": "PUT",
+     "path": "/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
+     "operation_id": "repos/set-user-access-restrictions"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/check-runs",
+     "operation_id": "checks/create"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/check-runs/{check_run_id}",
+     "operation_id": "checks/get"
+    },
+    {
+     "method": "PATCH",
+     "path": "/repos/{owner}/{repo}/check-runs/{check_run_id}",
+     "operation_id": "checks/update"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/check-runs/{check_run_id}/annotations",
+     "operation_id": "checks/list-annotations"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/check-runs/{check_run_id}/rerequest",
+     "operation_id": "checks/rerequest-run"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/check-suites",
+     "operation_id": "checks/create-suite"
+    },
+    {
+     "method": "PATCH",
+     "path": "/repos/{owner}/{repo}/check-suites/preferences",
+     "operation_id": "checks/set-suites-preferences"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/check-suites/{check_suite_id}",
+     "operation_id": "checks/get-suite"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/check-suites/{check_suite_id}/check-runs",
+     "operation_id": "checks/list-for-suite"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest",
+     "operation_id": "checks/rerequest-suite"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/commits",
+     "operation_id": "repos/list-commits"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/commits/{commit_sha}/pulls",
+     "operation_id": "repos/list-pull-requests-associated-with-commit"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/commits/{ref}",
+     "operation_id": "repos/get-commit"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/commits/{ref}/check-runs",
+     "operation_id": "checks/list-for-ref"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/commits/{ref}/check-suites",
+     "operation_id": "checks/list-suites-for-ref"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/commits/{ref}/status",
+     "operation_id": "repos/get-combined-status-for-ref"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/commits/{ref}/statuses",
+     "operation_id": "repos/list-commit-statuses-for-ref"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/compare/{basehead}",
+     "operation_id": "repos/compare-commits"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/contents/{path}",
+     "operation_id": "repos/delete-file"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/contents/{path}",
+     "operation_id": "repos/get-content"
+    },
+    {
+     "method": "PUT",
+     "path": "/repos/{owner}/{repo}/contents/{path}",
+     "operation_id": "repos/create-or-update-file-contents"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/git/blobs",
+     "operation_id": "git/create-blob"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/git/blobs/{file_sha}",
+     "operation_id": "git/get-blob"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/git/commits",
+     "operation_id": "git/create-commit"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/git/commits/{commit_sha}",
+     "operation_id": "git/get-commit"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/git/matching-refs/{ref}",
+     "operation_id": "git/list-matching-refs"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/git/ref/{ref}",
+     "operation_id": "git/get-ref"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/git/refs",
+     "operation_id": "git/create-ref"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/git/refs/{ref}",
+     "operation_id": "git/delete-ref"
+    },
+    {
+     "method": "PATCH",
+     "path": "/repos/{owner}/{repo}/git/refs/{ref}",
+     "operation_id": "git/update-ref"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/git/tags/{tag_sha}",
+     "operation_id": "git/get-tag"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/git/trees",
+     "operation_id": "git/create-tree"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/git/trees/{tree_sha}",
+     "operation_id": "git/get-tree"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/hooks",
+     "operation_id": "repos/list-webhooks"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/hooks",
+     "operation_id": "repos/create-webhook"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/hooks/{hook_id}",
+     "operation_id": "repos/delete-webhook"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/hooks/{hook_id}",
+     "operation_id": "repos/get-webhook"
+    },
+    {
+     "method": "PATCH",
+     "path": "/repos/{owner}/{repo}/hooks/{hook_id}",
+     "operation_id": "repos/update-webhook"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/hooks/{hook_id}/config",
+     "operation_id": "repos/get-webhook-config-for-repo"
+    },
+    {
+     "method": "PATCH",
+     "path": "/repos/{owner}/{repo}/hooks/{hook_id}/config",
+     "operation_id": "repos/update-webhook-config-for-repo"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/hooks/{hook_id}/deliveries",
+     "operation_id": "repos/list-webhook-deliveries"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}",
+     "operation_id": "repos/get-webhook-delivery"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}/attempts",
+     "operation_id": "repos/redeliver-webhook-delivery"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/hooks/{hook_id}/pings",
+     "operation_id": "repos/ping-webhook"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/installation",
+     "operation_id": "apps/get-repo-installation"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/issues/comments",
+     "operation_id": "issues/list-comments-for-repo"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/issues/comments/{comment_id}",
+     "operation_id": "issues/delete-comment"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/issues/comments/{comment_id}",
+     "operation_id": "issues/get-comment"
+    },
+    {
+     "method": "PATCH",
+     "path": "/repos/{owner}/{repo}/issues/comments/{comment_id}",
+     "operation_id": "issues/update-comment"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/issues/{issue_number}",
+     "operation_id": "issues/get"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/issues/{issue_number}/comments",
+     "operation_id": "issues/list-comments"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/issues/{issue_number}/comments",
+     "operation_id": "issues/create-comment"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/issues/{issue_number}/labels",
+     "operation_id": "issues/remove-all-labels"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/issues/{issue_number}/labels",
+     "operation_id": "issues/list-labels-on-issue"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/issues/{issue_number}/labels",
+     "operation_id": "issues/add-labels"
+    },
+    {
+     "method": "PUT",
+     "path": "/repos/{owner}/{repo}/issues/{issue_number}/labels",
+     "operation_id": "issues/set-labels"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/issues/{issue_number}/labels/{name}",
+     "operation_id": "issues/remove-label"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/labels",
+     "operation_id": "issues/list-labels-for-repo"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/labels",
+     "operation_id": "issues/create-label"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/labels/{name}",
+     "operation_id": "issues/delete-label"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/labels/{name}",
+     "operation_id": "issues/get-label"
+    },
+    {
+     "method": "PATCH",
+     "path": "/repos/{owner}/{repo}/labels/{name}",
+     "operation_id": "issues/update-label"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/pulls",
+     "operation_id": "pulls/list"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/pulls",
+     "operation_id": "pulls/create"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}",
+     "operation_id": "pulls/get"
+    },
+    {
+     "method": "PATCH",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}",
+     "operation_id": "pulls/update"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}/commits",
+     "operation_id": "pulls/list-commits"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}/files",
+     "operation_id": "pulls/list-files"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}/merge",
+     "operation_id": "pulls/check-if-merged"
+    },
+    {
+     "method": "PUT",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}/merge",
+     "operation_id": "pulls/merge"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}/reviews",
+     "operation_id": "pulls/list-reviews"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}/reviews",
+     "operation_id": "pulls/create-review"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}",
+     "operation_id": "pulls/delete-pending-review"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}",
+     "operation_id": "pulls/get-review"
+    },
+    {
+     "method": "PUT",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}",
+     "operation_id": "pulls/update-review"
+    },
+    {
+     "method": "PUT",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/dismissals",
+     "operation_id": "pulls/dismiss-review"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/events",
+     "operation_id": "pulls/submit-review"
+    },
+    {
+     "method": "PUT",
+     "path": "/repos/{owner}/{repo}/pulls/{pull_number}/update-branch",
+     "operation_id": "pulls/update-branch"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/readme",
+     "operation_id": "repos/get-readme"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/releases",
+     "operation_id": "repos/list-releases"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/releases",
+     "operation_id": "repos/create-release"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/releases/generate-notes",
+     "operation_id": "repos/generate-release-notes"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/releases/latest",
+     "operation_id": "repos/get-latest-release"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/releases/tags/{tag}",
+     "operation_id": "repos/get-release-by-tag"
+    },
+    {
+     "method": "DELETE",
+     "path": "/repos/{owner}/{repo}/releases/{release_id}",
+     "operation_id": "repos/delete-release"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/releases/{release_id}",
+     "operation_id": "repos/get-release"
+    },
+    {
+     "method": "PATCH",
+     "path": "/repos/{owner}/{repo}/releases/{release_id}",
+     "operation_id": "repos/update-release"
+    },
+    {
+     "method": "POST",
+     "path": "/repos/{owner}/{repo}/statuses/{sha}",
+     "operation_id": "repos/create-commit-status"
+    },
+    {
+     "method": "GET",
+     "path": "/repos/{owner}/{repo}/tags",
+     "operation_id": "repos/list-tags"
+    },
+    {
+     "method": "GET",
+     "path": "/user",
+     "operation_id": "users/get-authenticated"
+    },
+    {
+     "method": "POST",
+     "path": "/user/repos",
+     "operation_id": "repos/create-for-authenticated-user"
+    },
+    {
+     "method": "GET",
+     "path": "/users/{username}",
+     "operation_id": "users/get-by-username"
+    },
+    {
+     "method": "GET",
+     "path": "/users/{username}/installation",
+     "operation_id": "apps/get-user-installation"
+    }
+   ]
+  }
+ },
+ {
+  "step": "anonymous: POST ${host}/__ghes/apps/101/installations/201/token",
+  "status": 201,
+  "headers": "same as 1.headers",
+  "body": {
+   "token": "<token 1>",
+   "expires_at": "<now+60m>"
+  }
+ },
+ {
+  "step": "anonymous: POST ${host}/__ghes/apps/999/installations/201/token",
+  "status": 404,
+  "headers": "same as 1.headers",
+  "body": {
+   "error": "no such app or installation"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/contents/e.txt",
+  "operation": "repos/create-or-update-file-contents",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1"
+  },
+  "body": {
+   "content": {
+    "type": "file",
+    "size": 1,
+    "name": "e.txt",
+    "path": "e.txt",
+    "sha": "<sha 5>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/e.txt?ref=develop",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 5>",
+    "html_url": "http://<host>/acme/app/blob/develop/e.txt",
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/e.txt?ref=develop",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/blob/develop/e.txt"
+    },
+    "download_url": "http://<host>/raw/acme/app/develop/e.txt"
+   },
+   "commit": {
+    "sha": "<sha 6>",
+    "node_id": "<base64 06:Commit1:<sha 6>>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 6>",
+    "html_url": "http://<host>/acme/app/commit/<sha 6>",
+    "author": {
+     "name": "Alice Liddell",
+     "email": "alice@acme.test",
+     "date": "<now>"
+    },
+    "committer": {
+     "name": "Alice Liddell",
+     "email": "alice@acme.test",
+     "date": "<now>"
+    },
+    "tree": {
+     "sha": "<sha 7>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 7>"
+    },
+    "message": "E",
+    "parents": [
+     {
+      "sha": "<sha 1>",
+      "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>",
+      "html_url": "http://<host>/acme/app/commit/<sha 1>"
+     }
+    ],
+    "verification": {
+     "verified": false,
+     "reason": "unsigned",
+     "signature": null,
+     "payload": null
+    }
+   }
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2",
+   "location": "http://<host>/api/v3/repos/acme/app/pulls/1"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/pulls/1",
+   "id": 1,
+   "node_id": "<base64 011:PullRequest1>",
+   "html_url": "http://<host>/acme/app/pull/1",
+   "diff_url": "http://<host>/acme/app/pull/1.diff",
+   "patch_url": "http://<host>/acme/app/pull/1.patch",
+   "issue_url": "http://<host>/api/v3/repos/acme/app/issues/1",
+   "number": 1,
+   "state": "open",
+   "locked": false,
+   "title": "E",
+   "user": {
+    "login": "alice",
+    "id": 2,
+    "node_id": "<base64 04:User2>",
+    "avatar_url": "http://<host>/avatars/u/2",
+    "gravatar_id": "",
+    "url": "http://<host>/api/v3/users/alice",
+    "html_url": "http://<host>/alice",
+    "followers_url": "http://<host>/api/v3/users/alice/followers",
+    "following_url": "http://<host>/api/v3/users/alice/following{/other_user}",
+    "gists_url": "http://<host>/api/v3/users/alice/gists{/gist_id}",
+    "starred_url": "http://<host>/api/v3/users/alice/starred{/owner}{/repo}",
+    "subscriptions_url": "http://<host>/api/v3/users/alice/subscriptions",
+    "organizations_url": "http://<host>/api/v3/users/alice/orgs",
+    "repos_url": "http://<host>/api/v3/users/alice/repos",
+    "events_url": "http://<host>/api/v3/users/alice/events{/privacy}",
+    "received_events_url": "http://<host>/api/v3/users/alice/received_events",
+    "type": "User",
+    "site_admin": false,
+    "user_view_type": "public"
+   },
+   "body": null,
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": null,
+   "merged_at": null,
+   "merge_commit_sha": "<sha 8>",
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": false,
+   "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/1/commits",
+   "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/1/comments",
+   "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "http://<host>/api/v3/repos/acme/app/issues/1/comments",
+   "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 6>",
+   "head": {
+    "label": "acme:develop",
+    "ref": "develop",
+    "sha": "<sha 6>",
+    "user": {
+     "login": "acme",
+     "id": 4,
+     "node_id": "<base64 012:Organization4>",
+     "avatar_url": "http://<host>/avatars/u/4",
+     "gravatar_id": "",
+     "url": "http://<host>/api/v3/users/acme",
+     "html_url": "http://<host>/acme",
+     "followers_url": "http://<host>/api/v3/users/acme/followers",
+     "following_url": "http://<host>/api/v3/users/acme/following{/other_user}",
+     "gists_url": "http://<host>/api/v3/users/acme/gists{/gist_id}",
+     "starred_url": "http://<host>/api/v3/users/acme/starred{/owner}{/repo}",
+     "subscriptions_url": "http://<host>/api/v3/users/acme/subscriptions",
+     "organizations_url": "http://<host>/api/v3/users/acme/orgs",
+     "repos_url": "http://<host>/api/v3/users/acme/repos",
+     "events_url": "http://<host>/api/v3/users/acme/events{/privacy}",
+     "received_events_url": "http://<host>/api/v3/users/acme/received_events",
+     "type": "Organization",
+     "site_admin": false,
+     "user_view_type": "public"
+    },
+    "repo": {
+     "id": 1,
+     "node_id": "<base64 010:Repository1>",
+     "name": "app",
+     "full_name": "acme/app",
+     "owner": "same as 6.body.head.user",
+     "private": false,
+     "html_url": "http://<host>/acme/app",
+     "description": "The application",
+     "fork": false,
+     "url": "http://<host>/api/v3/repos/acme/app",
+     "archive_url": "http://<host>/api/v3/repos/acme/app/{archive_format}{/ref}",
+     "assignees_url": "http://<host>/api/v3/repos/acme/app/assignees{/user}",
+     "blobs_url": "http://<host>/api/v3/repos/acme/app/git/blobs{/sha}",
+     "branches_url": "http://<host>/api/v3/repos/acme/app/branches{/branch}",
+     "collaborators_url": "http://<host>/api/v3/repos/acme/app/collaborators{/collaborator}",
+     "comments_url": "http://<host>/api/v3/repos/acme/app/comments{/number}",
+     "commits_url": "http://<host>/api/v3/repos/acme/app/commits{/sha}",
+     "compare_url": "http://<host>/api/v3/repos/acme/app/compare/{base}...{head}",
+     "contents_url": "http://<host>/api/v3/repos/acme/app/contents/{+path}",
+     "contributors_url": "http://<host>/api/v3/repos/acme/app/contributors",
+     "deployments_url": "http://<host>/api/v3/repos/acme/app/deployments",
+     "downloads_url": "http://<host>/api/v3/repos/acme/app/downloads",
+     "events_url": "http://<host>/api/v3/repos/acme/app/events",
+     "forks_url": "http://<host>/api/v3/repos/acme/app/forks",
+     "git_commits_url": "http://<host>/api/v3/repos/acme/app/git/commits{/sha}",
+     "git_refs_url": "http://<host>/api/v3/repos/acme/app/git/refs{/sha}",
+     "git_tags_url": "http://<host>/api/v3/repos/acme/app/git/tags{/sha}",
+     "git_url": "git://<host>/acme/app.git",
+     "issue_comment_url": "http://<host>/api/v3/repos/acme/app/issues/comments{/number}",
+     "issue_events_url": "http://<host>/api/v3/repos/acme/app/issues/events{/number}",
+     "issues_url": "http://<host>/api/v3/repos/acme/app/issues{/number}",
+     "keys_url": "http://<host>/api/v3/repos/acme/app/keys{/key_id}",
+     "labels_url": "http://<host>/api/v3/repos/acme/app/labels{/name}",
+     "languages_url": "http://<host>/api/v3/repos/acme/app/languages",
+     "merges_url": "http://<host>/api/v3/repos/acme/app/merges",
+     "milestones_url": "http://<host>/api/v3/repos/acme/app/milestones{/number}",
+     "notifications_url": "http://<host>/api/v3/repos/acme/app/notifications{?since,all,participating}",
+     "pulls_url": "http://<host>/api/v3/repos/acme/app/pulls{/number}",
+     "releases_url": "http://<host>/api/v3/repos/acme/app/releases{/id}",
+     "ssh_url": "git@127.0.0.1:acme/app.git",
+     "stargazers_url": "http://<host>/api/v3/repos/acme/app/stargazers",
+     "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/{sha}",
+     "subscribers_url": "http://<host>/api/v3/repos/acme/app/subscribers",
+     "subscription_url": "http://<host>/api/v3/repos/acme/app/subscription",
+     "tags_url": "http://<host>/api/v3/repos/acme/app/tags",
+     "teams_url": "http://<host>/api/v3/repos/acme/app/teams",
+     "trees_url": "http://<host>/api/v3/repos/acme/app/git/trees{/sha}",
+     "clone_url": "http://<host>/acme/app.git",
+     "mirror_url": null,
+     "hooks_url": "http://<host>/api/v3/repos/acme/app/hooks",
+     "svn_url": "http://<host>/acme/app",
+     "homepage": null,
+     "language": null,
+     "forks_count": 0,
+     "stargazers_count": 0,
+     "watchers_count": 0,
+     "size": 0,
+     "default_branch": "main",
+     "open_issues_count": 0,
+     "is_template": false,
+     "topics": [],
+     "has_issues": true,
+     "has_projects": true,
+     "has_wiki": true,
+     "has_pages": false,
+     "has_downloads": true,
+     "has_discussions": false,
+     "archived": false,
+     "disabled": false,
+     "visibility": "public",
+     "pushed_at": "<now>",
+     "created_at": "2026-01-01T00:00:00Z",
+     "updated_at": "2026-01-01T00:00:00Z",
+     "permissions": {
+      "admin": true,
+      "maintain": true,
+      "push": true,
+      "triage": true,
+      "pull": true
+     },
+     "forks": 0,
+     "open_issues": 0,
+     "watchers": 0,
+     "allow_rebase_merge": true,
+     "allow_squash_merge": true,
+     "allow_auto_merge": false,
+     "delete_branch_on_merge": false,
+     "allow_merge_commit": true,
+     "allow_update_branch": false,
+     "use_squash_pr_title_as_default": false,
+     "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+     "squash_merge_commit_message": "COMMIT_MESSAGES",
+     "merge_commit_title": "MERGE_MESSAGE",
+     "merge_commit_message": "PR_TITLE",
+     "allow_forking": true,
+     "web_commit_signoff_required": false,
+     "license": null,
+     "network_count": 0,
+     "subscribers_count": 0,
+     "organization": "same as 6.body.head.user"
+    }
+   },
+   "base": {
+    "label": "acme:main",
+    "ref": "main",
+    "sha": "<sha 1>",
+    "user": "same as 6.body.head.user",
+    "repo": "same as 6.body.head.repo"
+   },
+   "_links": {
+    "self": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1"
+    },
+    "html": {
+     "href": "http://<host>/acme/app/pull/1"
+    },
+    "issue": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/1"
+    },
+    "comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/1/comments"
+    },
+    "review_comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1/comments"
+    },
+    "review_comment": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}"
+    },
+    "commits": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1/commits"
+    },
+    "statuses": {
+     "href": "http://<host>/api/v3/repos/acme/app/statuses/<sha 6>"
+    }
+   },
+   "author_association": "MEMBER",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": false,
+   "mergeable": true,
+   "rebaseable": true,
+   "mergeable_state": "clean",
+   "merged_by": null,
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 1,
+   "additions": 1,
+   "deletions": 0,
+   "changed_files": 1
+  }
+ },
+ {
+  "step": "bob: POST /repos/acme/app/issues/1/comments",
+  "operation": "issues/create-comment",
+  "status": 201,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1",
+   "location": "http://<host>/api/v3/repos/acme/app/issues/comments/1"
+  },
+  "body": {
+   "id": 1,
+   "node_id": "<base64 012:IssueComment1>",
+   "url": "http://<host>/api/v3/repos/acme/app/issues/comments/1",
+   "html_url": "http://<host>/acme/app/pull/1#issuecomment-1",
+   "body": "Looks good",
+   "user": {
+    "login": "bob",
+    "id": 3,
+    "node_id": "<base64 04:User3>",
+    "avatar_url": "http://<host>/avatars/u/3",
+    "gravatar_id": "",
+    "url": "http://<host>/api/v3/users/bob",
+    "html_url": "http://<host>/bob",
+    "followers_url": "http://<host>/api/v3/users/bob/followers",
+    "following_url": "http://<host>/api/v3/users/bob/following{/other_user}",
+    "gists_url": "http://<host>/api/v3/users/bob/gists{/gist_id}",
+    "starred_url": "http://<host>/api/v3/users/bob/starred{/owner}{/repo}",
+    "subscriptions_url": "http://<host>/api/v3/users/bob/subscriptions",
+    "organizations_url": "http://<host>/api/v3/users/bob/orgs",
+    "repos_url": "http://<host>/api/v3/users/bob/repos",
+    "events_url": "http://<host>/api/v3/users/bob/events{/privacy}",
+    "received_events_url": "http://<host>/api/v3/users/bob/received_events",
+    "type": "User",
+    "site_admin": false,
+    "user_view_type": "public"
+   },
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "issue_url": "http://<host>/api/v3/repos/acme/app/issues/1",
+   "author_association": "CONTRIBUTOR",
+   "performed_via_github_app": null,
+   "reactions": {
+    "url": "http://<host>/api/v3/repos/acme/app/issues/comments/1/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "confused": 0,
+    "heart": 0,
+    "hooray": 0,
+    "eyes": 0,
+    "rocket": 0
+   }
+  }
+ },
+ {
+  "step": "bob: POST /repos/acme/app/pulls/1/reviews",
+  "operation": "pulls/create-review",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2"
+  },
+  "body": {
+   "id": 1,
+   "node_id": "<base64 017:PullRequestReview1>",
+   "user": "same as 7.body.user",
+   "body": "",
+   "state": "APPROVED",
+   "html_url": "http://<host>/acme/app/pull/1#pullrequestreview-1",
+   "pull_request_url": "http://<host>/api/v3/repos/acme/app/pulls/1",
+   "_links": {
+    "html": {
+     "href": "http://<host>/acme/app/pull/1#pullrequestreview-1"
+    },
+    "pull_request": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1"
+    }
+   },
+   "commit_id": "<sha 6>",
+   "author_association": "CONTRIBUTOR",
+   "submitted_at": "<now>"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/pulls/1/merge",
+  "operation": "pulls/merge",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4997",
+   "x-ratelimit-used": "3"
+  },
+  "body": {
+   "sha": "<sha 9>",
+   "merged": true,
+   "message": "Pull Request successfully merged"
+  }
+ },
+ {
+  "step": "anonymous: GET ${host}/__ghes/calls",
+  "status": 200,
+  "headers": "same as 1.headers",
+  "body": {
+   "calls": [
+    {
+     "id": "<call>",
+     "seq": "<seq>",
+     "service": "ghes",
+     "n": "<n>",
+     "scheme": "http",
+     "request": {
+      "method": "PUT",
+      "host": "<host>",
+      "path": "/api/v3/repos/acme/app/contents/e.txt",
+      "query": "",
+      "url": "http://<host>/api/v3/repos/acme/app/contents/e.txt",
+      "headers": {
+       "host": "<host>",
+       "accept-encoding": "gzip, deflate",
+       "connection": "keep-alive",
+       "accept": "application/vnd.github+json",
+       "user-agent": "parity",
+       "authorization": "token <redacted>",
+       "content-length": "51",
+       "content-type": "application/json"
+      },
+      "body": {
+       "message": "E",
+       "content": "eA==",
+       "branch": "develop"
+      }
+     },
+     "response": {
+      "status": 201,
+      "headers": {
+       "server": "GitHub.com",
+       "x-github-enterprise-version": "3.16.0",
+       "x-github-request-id": "<request id>",
+       "x-github-media-type": "github.v3; format=json",
+       "x-github-api-version-selected": "2022-11-28",
+       "vary": "Accept, Authorization, Cookie, X-GitHub-OTP",
+       "cache-control": "private, max-age=60, s-maxage=60",
+       "x-oauth-scopes": "repo, workflow",
+       "x-accepted-oauth-scopes": "",
+       "x-ratelimit-limit": "5000",
+       "x-ratelimit-remaining": "4999",
+       "x-ratelimit-reset": "<now+60m>",
+       "x-ratelimit-used": "1",
+       "x-ratelimit-resource": "core",
+       "content-length": "1737",
+       "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+       "content": "same as 5.body.content",
+       "commit": "same as 5.body.commit"
+      }
+     },
+     "matched_by": "emulator",
+     "duration_ms": "<duration_ms>",
+     "at": "<now>"
+    },
+    {
+     "id": "<call>",
+     "seq": "<seq>",
+     "service": "ghes",
+     "n": "<n>",
+     "scheme": "http",
+     "request": {
+      "method": "POST",
+      "host": "<host>",
+      "path": "/api/v3/repos/acme/app/pulls",
+      "query": "",
+      "url": "http://<host>/api/v3/repos/acme/app/pulls",
+      "headers": {
+       "host": "<host>",
+       "accept-encoding": "gzip, deflate",
+       "connection": "keep-alive",
+       "accept": "application/vnd.github+json",
+       "user-agent": "parity",
+       "authorization": "token <redacted>",
+       "content-length": "44",
+       "content-type": "application/json"
+      },
+      "body": {
+       "title": "E",
+       "head": "develop",
+       "base": "main"
+      }
+     },
+     "response": {
+      "status": 201,
+      "headers": {
+       "server": "GitHub.com",
+       "x-github-enterprise-version": "3.16.0",
+       "x-github-request-id": "<request id>",
+       "x-github-media-type": "github.v3; format=json",
+       "x-github-api-version-selected": "2022-11-28",
+       "vary": "Accept, Authorization, Cookie, X-GitHub-OTP",
+       "cache-control": "private, max-age=60, s-maxage=60",
+       "x-oauth-scopes": "repo, workflow",
+       "x-accepted-oauth-scopes": "",
+       "x-ratelimit-limit": "5000",
+       "x-ratelimit-remaining": "4998",
+       "x-ratelimit-reset": "<now+60m>",
+       "x-ratelimit-used": "2",
+       "x-ratelimit-resource": "core",
+       "location": "http://<host>/api/v3/repos/acme/app/pulls/1",
+       "content-length": "17574",
+       "content-type": "application/json; charset=utf-8"
+      },
+      "body": "same as 6.body"
+     },
+     "matched_by": "emulator",
+     "duration_ms": "<duration_ms>",
+     "at": "<now>"
+    },
+    {
+     "id": "<call>",
+     "seq": "<seq>",
+     "service": "ghes",
+     "n": "<n>",
+     "scheme": "http",
+     "request": {
+      "method": "POST",
+      "host": "<host>",
+      "path": "/api/v3/repos/acme/app/issues/1/comments",
+      "query": "",
+      "url": "http://<host>/api/v3/repos/acme/app/issues/1/comments",
+      "headers": {
+       "host": "<host>",
+       "accept-encoding": "gzip, deflate",
+       "connection": "keep-alive",
+       "accept": "application/vnd.github+json",
+       "user-agent": "parity",
+       "authorization": "token <redacted>",
+       "content-length": "21",
+       "content-type": "application/json"
+      },
+      "body": {
+       "body": "Looks good"
+      }
+     },
+     "response": {
+      "status": 201,
+      "headers": {
+       "server": "GitHub.com",
+       "x-github-enterprise-version": "3.16.0",
+       "x-github-request-id": "<request id>",
+       "x-github-media-type": "github.v3; format=json",
+       "x-github-api-version-selected": "2022-11-28",
+       "vary": "Accept, Authorization, Cookie, X-GitHub-OTP",
+       "cache-control": "private, max-age=60, s-maxage=60",
+       "x-oauth-scopes": "repo, admin:org, user, workflow",
+       "x-accepted-oauth-scopes": "",
+       "x-ratelimit-limit": "5000",
+       "x-ratelimit-remaining": "4999",
+       "x-ratelimit-reset": "<now+60m>",
+       "x-ratelimit-used": "1",
+       "x-ratelimit-resource": "core",
+       "location": "http://<host>/api/v3/repos/acme/app/issues/comments/1",
+       "content-length": "1521",
+       "content-type": "application/json; charset=utf-8"
+      },
+      "body": "same as 7.body"
+     },
+     "matched_by": "emulator",
+     "duration_ms": "<duration_ms>",
+     "at": "<now>"
+    },
+    {
+     "id": "<call>",
+     "seq": "<seq>",
+     "service": "ghes",
+     "n": "<n>",
+     "scheme": "http",
+     "request": {
+      "method": "POST",
+      "host": "<host>",
+      "path": "/api/v3/repos/acme/app/pulls/1/reviews",
+      "query": "",
+      "url": "http://<host>/api/v3/repos/acme/app/pulls/1/reviews",
+      "headers": {
+       "host": "<host>",
+       "accept-encoding": "gzip, deflate",
+       "connection": "keep-alive",
+       "accept": "application/vnd.github+json",
+       "user-agent": "parity",
+       "authorization": "token <redacted>",
+       "content-length": "19",
+       "content-type": "application/json"
+      },
+      "body": {
+       "event": "APPROVE"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "server": "GitHub.com",
+       "x-github-enterprise-version": "3.16.0",
+       "x-github-request-id": "<request id>",
+       "x-github-media-type": "github.v3; format=json",
+       "x-github-api-version-selected": "2022-11-28",
+       "vary": "Accept, Authorization, Cookie, X-GitHub-OTP",
+       "cache-control": "private, max-age=60, s-maxage=60",
+       "x-oauth-scopes": "repo, admin:org, user, workflow",
+       "x-accepted-oauth-scopes": "",
+       "x-ratelimit-limit": "5000",
+       "x-ratelimit-remaining": "4998",
+       "x-ratelimit-reset": "<now+60m>",
+       "x-ratelimit-used": "2",
+       "x-ratelimit-resource": "core",
+       "content-length": "1445",
+       "content-type": "application/json; charset=utf-8"
+      },
+      "body": "same as 8.body"
+     },
+     "matched_by": "emulator",
+     "duration_ms": "<duration_ms>",
+     "at": "<now>"
+    },
+    {
+     "id": "<call>",
+     "seq": "<seq>",
+     "service": "ghes",
+     "n": "<n>",
+     "scheme": "http",
+     "request": {
+      "method": "PUT",
+      "host": "<host>",
+      "path": "/api/v3/repos/acme/app/pulls/1/merge",
+      "query": "",
+      "url": "http://<host>/api/v3/repos/acme/app/pulls/1/merge",
+      "headers": {
+       "host": "<host>",
+       "accept-encoding": "gzip, deflate",
+       "connection": "keep-alive",
+       "accept": "application/vnd.github+json",
+       "user-agent": "parity",
+       "authorization": "token <redacted>",
+       "content-length": "2",
+       "content-type": "application/json"
+      },
+      "body": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "server": "GitHub.com",
+       "x-github-enterprise-version": "3.16.0",
+       "x-github-request-id": "<request id>",
+       "x-github-media-type": "github.v3; format=json",
+       "x-github-api-version-selected": "2022-11-28",
+       "vary": "Accept, Authorization, Cookie, X-GitHub-OTP",
+       "cache-control": "private, max-age=60, s-maxage=60",
+       "x-oauth-scopes": "repo, workflow",
+       "x-accepted-oauth-scopes": "",
+       "x-ratelimit-limit": "5000",
+       "x-ratelimit-remaining": "4997",
+       "x-ratelimit-reset": "<now+60m>",
+       "x-ratelimit-used": "3",
+       "x-ratelimit-resource": "core",
+       "content-length": "109",
+       "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+       "sha": "<sha 9>",
+       "merged": true,
+       "message": "Pull Request successfully merged"
+      }
+     },
+     "matched_by": "emulator",
+     "duration_ms": "<duration_ms>",
+     "at": "<now>"
+    }
+   ]
+  }
+ },
+ {
+  "step": "git: git clone -q ${alice}/acme/app.git w; cd w; git tag v1; git push -q origin v1 main:refs/heads/new\ngit push -q origin :new\n",
+  "output": [],
+  "server": []
+ },
+ {
+  "step": "alice: POST /repos/acme/app/releases",
+  "operation": "repos/create-release",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4996",
+   "x-ratelimit-used": "4",
+   "location": "http://<host>/api/v3/repos/acme/app/releases/1"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/releases/1",
+   "html_url": "http://<host>/acme/app/releases/tag/v1",
+   "assets_url": "http://<host>/api/v3/repos/acme/app/releases/1/assets",
+   "upload_url": "http://<host>/api/uploads/repos/acme/app/releases/1/assets{?name,label}",
+   "tarball_url": "http://<host>/api/v3/repos/acme/app/tarball/v1",
+   "zipball_url": "http://<host>/api/v3/repos/acme/app/zipball/v1",
+   "id": 1,
+   "node_id": "<base64 07:Release1>",
+   "tag_name": "v1",
+   "target_commitish": "main",
+   "name": null,
+   "body": null,
+   "draft": false,
+   "prerelease": false,
+   "immutable": false,
+   "created_at": "<now>",
+   "published_at": "<now>",
+   "updated_at": "<now>",
+   "author": "same as 6.body.user",
+   "assets": []
+  }
+ },
+ {
+  "step": "anonymous: GET ${host}/__admin/entities?prefix=ghes/",
+  "status": 200,
+  "headers": "same as 1.headers",
+  "body": {
+   "entities": [
+    {
+     "path": "ghes/repos/acme/app",
+     "state": {
+      "id": 1,
+      "node_id": "<base64 010:Repository1>",
+      "full_name": "acme/app",
+      "owner": "acme",
+      "name": "app",
+      "private": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "description": "The application",
+      "archived": false,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "pushed_at": "<now>",
+      "refs": {
+       "refs/heads/develop": "<sha 6>",
+       "refs/heads/main": "<sha 9>",
+       "refs/tags/v1": "<sha 9>"
+      },
+      "branches": {
+       "develop": {
+        "sha": "<sha 6>",
+        "subject": "E"
+       },
+       "main": {
+        "sha": "<sha 9>",
+        "subject": "Merge pull request #1 from acme/develop"
+       }
+      },
+      "tags": {
+       "v1": {
+        "sha": "<sha 9>",
+        "commit": "<sha 9>"
+       }
+      }
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/acme/app/check-suites/1",
+     "state": {
+      "id": 1,
+      "app": "ci-bot",
+      "head_sha": "<sha 6>",
+      "head_branch": "develop",
+      "status": "queued",
+      "conclusion": null,
+      "before": "<sha 1>",
+      "after": "<sha 6>",
+      "check_runs": [],
+      "created_at": "<now>",
+      "updated_at": "<now>"
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/acme/app/check-suites/2",
+     "state": {
+      "id": 2,
+      "app": "ent-auditor",
+      "head_sha": "<sha 6>",
+      "head_branch": "develop",
+      "status": "queued",
+      "conclusion": null,
+      "before": "<sha 1>",
+      "after": "<sha 6>",
+      "check_runs": [],
+      "created_at": "<now>",
+      "updated_at": "<now>"
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/acme/app/check-suites/3",
+     "state": {
+      "id": 3,
+      "app": "ci-bot",
+      "head_sha": "<sha 9>",
+      "head_branch": "main",
+      "status": "queued",
+      "conclusion": null,
+      "before": "<sha 1>",
+      "after": "<sha 9>",
+      "check_runs": [],
+      "created_at": "<now>",
+      "updated_at": "<now>"
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/acme/app/check-suites/4",
+     "state": {
+      "id": 4,
+      "app": "ent-auditor",
+      "head_sha": "<sha 9>",
+      "head_branch": "main",
+      "status": "queued",
+      "conclusion": null,
+      "before": "<sha 1>",
+      "after": "<sha 9>",
+      "check_runs": [],
+      "created_at": "<now>",
+      "updated_at": "<now>"
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/acme/app/comments/1",
+     "state": {
+      "id": 1,
+      "number": 1,
+      "user": "bob",
+      "body": "Looks good",
+      "created_at": "<now>",
+      "updated_at": "<now>"
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/acme/app/pulls/1",
+     "state": {
+      "number": 1,
+      "title": "E",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "user": "alice",
+      "head": {
+       "ref": "develop",
+       "sha": "<sha 6>"
+      },
+      "base": {
+       "ref": "main",
+       "sha": "<sha 1>"
+      },
+      "mergeable": null,
+      "mergeable_state": "unknown",
+      "merged_by": "alice",
+      "merge_commit_sha": "<sha 9>",
+      "comments_count": 1,
+      "created_at": "<now>",
+      "updated_at": "<now>",
+      "closed_at": "<now>",
+      "merged_at": "<now>",
+      "id": 1,
+      "labels": [],
+      "body": null,
+      "checks": {
+       "head_sha": "<sha 6>",
+       "check_runs": [],
+       "statuses": [],
+       "combined_status": null
+      },
+      "reviews": [
+       {
+        "id": 1,
+        "user": "bob",
+        "state": "APPROVED",
+        "commit_id": "<sha 6>",
+        "submitted_at": "<now>"
+       }
+      ],
+      "comments": [
+       {
+        "id": 1,
+        "user": "bob",
+        "created_at": "<now>",
+        "updated_at": "<now>",
+        "body": "Looks good"
+       }
+      ],
+      "timeline": [
+       {
+        "event": "opened",
+        "actor": "alice",
+        "at": "<now>",
+        "head": "<sha 6>",
+        "base": "<sha 1>"
+       },
+       {
+        "event": "commented",
+        "actor": "bob",
+        "at": "<now>",
+        "comment_id": 1
+       },
+       {
+        "event": "reviewed",
+        "actor": "bob",
+        "at": "<now>",
+        "review_id": 1,
+        "state": "APPROVED"
+       },
+       {
+        "event": "merged",
+        "actor": "alice",
+        "at": "<now>",
+        "method": "merge",
+        "merge_commit_sha": "<sha 9>"
+       }
+      ],
+      "deliveries": []
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/acme/app/releases/1",
+     "state": {
+      "id": 1,
+      "tag_name": "v1",
+      "name": null,
+      "draft": false,
+      "prerelease": false,
+      "latest": true,
+      "target_commitish": "main",
+      "author": "alice",
+      "created_at": "<now>",
+      "published_at": "<now>",
+      "updated_at": "<now>",
+      "body": null
+     },
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/acme/empty",
+     "state": "same as 1.body.repositories.2",
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/acme/secret",
+     "state": "same as 1.body.repositories.1",
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/alice/notes",
+     "state": "same as 1.body.repositories.3",
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    }
+   ],
+   "seq": "<seq>",
+   "epoch": "<epoch>"
+  }
+ },
+ {
+  "step": "anonymous: GET ${host}/__ghes/deliveries?event=pull_request",
+  "status": 200,
+  "headers": "same as 1.headers",
+  "body": {
+   "deliveries": [],
+   "queued": 0
+  }
+ },
+ {
+  "step": "anonymous: PUT ${host}/__ghes/repos/acme/app/branches/main/protection",
+  "status": 200,
+  "headers": "same as 1.headers",
+  "body": {
+   "branch": "main",
+   "protection": {
+    "required_status_checks": {
+     "strict": false,
+     "contexts": [
+      "ci"
+     ],
+     "checks": []
+    },
+    "enforce_admins": false,
+    "required_pull_request_reviews": null,
+    "restrictions": null,
+    "required_linear_history": false,
+    "allow_force_pushes": false,
+    "allow_deletions": false,
+    "block_creations": false,
+    "required_conversation_resolution": false,
+    "lock_branch": false,
+    "allow_fork_syncing": false,
+    "required_signatures": false
+   }
+  }
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection",
+  "operation": "repos/get-branch-protection",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection",
+   "required_status_checks": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_status_checks",
+    "strict": false,
+    "contexts": [
+     "ci"
+    ],
+    "contexts_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_status_checks/contexts",
+    "checks": [
+     {
+      "context": "ci",
+      "app_id": null
+     }
+    ]
+   },
+   "required_signatures": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/required_signatures",
+    "enabled": false
+   },
+   "enforce_admins": {
+    "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection/enforce_admins",
+    "enabled": false
+   },
+   "required_linear_history": {
+    "enabled": false
+   },
+   "allow_force_pushes": {
+    "enabled": false
+   },
+   "allow_deletions": {
+    "enabled": false
+   },
+   "block_creations": {
+    "enabled": false
+   },
+   "required_conversation_resolution": {
+    "enabled": false
+   },
+   "lock_branch": {
+    "enabled": false
+   },
+   "allow_fork_syncing": {
+    "enabled": false
+   },
+   "name": "main",
+   "protection_url": "http://<host>/api/v3/repos/acme/app/branches/main/protection",
+   "enabled": true
+  }
+ },
+ {
+  "step": "anonymous: POST ${host}/__admin/epoch",
+  "status": 200,
+  "headers": "same as 1.headers",
+  "body": {
+   "epoch": "<epoch>",
+   "seq": "<seq>"
+  }
+ },
+ {
+  "step": "anonymous: POST ${host}/__ghes/reset",
+  "status": 200,
+  "headers": "same as 1.headers",
+  "body": {
+   "ok": true,
+   "baseline": true,
+   "repos": [
+    {
+     "full_name": "acme/app",
+     "refs": {
+      "refs/heads/develop": "<sha 1>",
+      "refs/heads/main": "<sha 1>"
+     }
+    },
+    {
+     "full_name": "acme/secret",
+     "refs": {
+      "refs/heads/main": "<sha 2>"
+     }
+    },
+    {
+     "full_name": "acme/empty",
+     "refs": {}
+    },
+    {
+     "full_name": "alice/notes",
+     "refs": {
+      "refs/heads/trunk": "<sha 3>"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "step": "anonymous: GET ${host}/__admin/entities?prefix=ghes/",
+  "status": 200,
+  "headers": "same as 1.headers",
+  "body": {
+   "entities": [
+    {
+     "path": "ghes/repos/acme/app",
+     "state": "same as 1.body.repositories.0",
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/acme/empty",
+     "state": "same as 1.body.repositories.2",
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/acme/secret",
+     "state": "same as 1.body.repositories.1",
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    },
+    {
+     "path": "ghes/repos/alice/notes",
+     "state": "same as 1.body.repositories.3",
+     "seq": "<seq>",
+     "epoch": "<epoch>",
+     "updated": "<now>"
+    }
+   ],
+   "seq": "<seq>",
+   "epoch": "<epoch>"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls?state=all",
+  "operation": "pulls/list",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1",
+   "etag": "W/\"<hash>\""
+  },
+  "body": []
+ },
+ {
+  "step": "admin: GET /repos/acme/app/branches/main/protection",
+  "operation": "repos/get-branch-protection",
+  "status": 404,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1"
+  },
+  "body": {
+   "message": "Branch not protected",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-branch-protection",
+   "status": "404"
+  }
+ },
+ {
+  "step": "anonymous: GET ${host}/__ghes/calls",
+  "status": 200,
+  "headers": "same as 1.headers",
+  "body": {
+   "calls": [
+    {
+     "id": "<call>",
+     "seq": "<seq>",
+     "service": "ghes",
+     "n": "<n>",
+     "scheme": "http",
+     "request": {
+      "method": "GET",
+      "host": "<host>",
+      "path": "/api/v3/repos/acme/app/pulls",
+      "query": "state=all",
+      "url": "http://<host>/api/v3/repos/acme/app/pulls?state=all",
+      "headers": {
+       "host": "<host>",
+       "accept-encoding": "gzip, deflate",
+       "connection": "keep-alive",
+       "accept": "application/vnd.github+json",
+       "user-agent": "parity",
+       "authorization": "token <redacted>"
+      },
+      "body": null
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "server": "GitHub.com",
+       "x-github-enterprise-version": "3.16.0",
+       "x-github-request-id": "<request id>",
+       "x-github-media-type": "github.v3; format=json",
+       "x-github-api-version-selected": "2022-11-28",
+       "vary": "Accept, Authorization, Cookie, X-GitHub-OTP",
+       "cache-control": "private, max-age=60, s-maxage=60",
+       "x-oauth-scopes": "repo, workflow",
+       "x-accepted-oauth-scopes": "",
+       "x-ratelimit-limit": "5000",
+       "x-ratelimit-remaining": "4999",
+       "x-ratelimit-reset": "<now+60m>",
+       "x-ratelimit-used": "1",
+       "x-ratelimit-resource": "core",
+       "etag": "W/\"<hash>\"",
+       "content-length": "2",
+       "content-type": "application/json; charset=utf-8"
+      },
+      "body": []
+     },
+     "matched_by": "emulator",
+     "duration_ms": "<duration_ms>",
+     "at": "<now>"
+    },
+    {
+     "id": "<call>",
+     "seq": "<seq>",
+     "service": "ghes",
+     "n": "<n>",
+     "scheme": "http",
+     "request": {
+      "method": "GET",
+      "host": "<host>",
+      "path": "/api/v3/repos/acme/app/branches/main/protection",
+      "query": "",
+      "url": "http://<host>/api/v3/repos/acme/app/branches/main/protection",
+      "headers": "same as 22.body.calls.0.request.headers",
+      "body": null
+     },
+     "response": {
+      "status": 404,
+      "headers": {
+       "server": "GitHub.com",
+       "x-github-enterprise-version": "3.16.0",
+       "x-github-request-id": "<request id>",
+       "x-github-media-type": "github.v3; format=json",
+       "x-github-api-version-selected": "2022-11-28",
+       "vary": "Accept, Authorization, Cookie, X-GitHub-OTP",
+       "cache-control": "private, max-age=60, s-maxage=60",
+       "x-oauth-scopes": "repo, admin:org, user, workflow",
+       "x-accepted-oauth-scopes": "",
+       "x-ratelimit-limit": "5000",
+       "x-ratelimit-remaining": "4999",
+       "x-ratelimit-reset": "<now+60m>",
+       "x-ratelimit-used": "1",
+       "x-ratelimit-resource": "core",
+       "content-length": "172",
+       "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+       "message": "Branch not protected",
+       "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/branches/branch-protection#get-branch-protection",
+       "status": "404"
+      }
+     },
+     "matched_by": "emulator",
+     "duration_ms": "<duration_ms>",
+     "at": "<now>"
+    }
+   ]
+  }
+ },
+ {
+  "step": "anonymous: GET ${host}/__ghes/healthz",
+  "status": 200,
+  "headers": "same as 1.headers",
+  "body": {
+   "ok": true,
+   "started": true,
+   "git": "<git version>",
+   "repositories": 4,
+   "sink": {
+    "sink": "in-process",
+    "sent": "<sent>",
+    "dropped": 0,
+    "failed_attempts": 0,
+    "queued": 0,
+    "last_error": null,
+    "healthy": true
+   },
+   "domain_event_failures": 0,
+   "webhooks": {
+    "queued": 0,
+    "deliveries": 0
+   }
+  }
+ }
+]

@@ -1,0 +1,15 @@
+# Who is asking, and users and organizations.
+steps:
+  - alice: GET /user
+  - basic bob:whatever: GET /user
+  - token unknown-token-xyz: GET /user
+    why: credentials nobody configured are the default user
+  - anonymous: GET /user
+    status: 401
+  - alice: GET /users/bob
+  - alice: GET /users/acme
+  - alice: GET /users/nobody
+    status: 404
+  - alice: GET /orgs/acme
+  - alice: GET /orgs/alice
+    status: 404

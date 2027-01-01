@@ -1,0 +1,26 @@
+# The API's frame: root, headers, rate limit, conditional requests, errors.
+steps:
+  - alice: GET /
+  - alice: GET /meta
+    save: meta
+  - alice: GET /meta
+    headers: {If-None-Match: "${meta_headers.etag}"}
+    status: 304
+  - alice: GET /meta
+    headers: {If-None-Match: "*"}
+    status: 304
+  - alice: HEAD /meta
+  - anonymous: GET /meta
+  - alice: GET /rate_limit
+  - alice: GET /rate_limit
+  - anonymous: GET /rate_limit
+  - alice: GET /repos/acme/app/actions/runs
+    status: 501
+  - alice: GET /no/such/route
+    status: 404
+  - alice: POST /repos/acme/app/git/refs
+    body: "{not json"
+    status: 400
+  - alice: POST /repos/acme/app/git/refs
+    body: {ref: refs/heads/x}
+    status: 422

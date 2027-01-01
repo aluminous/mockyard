@@ -1,0 +1,34 @@
+# refs/pull/<n>/head and /merge as git sees them.
+steps:
+  - git: |
+      git clone -q ${alice}/acme/app.git w; cd w; git switch -q -c feat; echo f > f.txt
+      git add .; git commit -q -m feat; git push -q origin feat
+  - alice: POST /repos/acme/app/pulls
+    body: {title: Feat, head: feat, base: main}
+  - git: &refs git ls-remote ${host}/acme/app.git 'refs/pull/*'
+  - alice: GET /repos/acme/app/pulls/1
+    save: pr
+  - alice: GET /repos/acme/app/git/commits/${pr.merge_commit_sha}
+  - alice: GET /repos/acme/app/git/ref/pull/1/merge
+  - git: |
+      cd w; git push -q origin feat:refs/pull/1/head || echo "push -> $?"
+      git push -q origin :refs/pull/1/head || echo "delete -> $?"
+  - alice: PATCH /repos/acme/app/git/refs/pull/1/head
+    body: {sha: "${pr.base.sha}", force: true}
+    status: 422
+  - alice: DELETE /repos/acme/app/git/refs/pull/1/head
+    status: 422
+  - alice: POST /repos/acme/app/git/refs
+    body: {ref: refs/pull/9/head, sha: "${pr.base.sha}"}
+    status: 422
+  - git: cd w; git commit -q --amend -m "feat, again"; git push -q --force origin feat
+  - git: *refs
+  - git: |
+      cd w; git switch -q main; echo other > f.txt; git add .; git commit -q -m other
+      git push -q origin main
+  - git: *refs
+  - alice: GET /repos/acme/app/pulls/1
+  - alice: PATCH /repos/acme/app/pulls/1
+    body: {state: closed}
+  - git: cd w; git push -q origin :feat
+  - git: *refs

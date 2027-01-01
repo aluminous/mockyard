@@ -11,9 +11,9 @@ from mockyard.ghes import GhesEmulator
 from mockyard.ghes.config import parse_config
 from mockyard.ghes.labels import DEFAULT_LABELS
 from mockyard.runtime.app import ControlRuntime
+from parity.openapi import validate, validate_error
 
 from .conftest import BOB_TOKEN, Receiver, Server
-from .openapi import validate, validate_error
 from .test_pulls import branch_with_commits
 from .test_webhooks import check
 

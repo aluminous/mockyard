@@ -1,0 +1,44 @@
+# Branches, tags, commits and comparisons of a small history.
+steps:
+  - git: |
+      git clone -q ${alice}/acme/app.git w; cd w
+      echo one > one.txt; git add .; git commit -q -m "Add one"; git tag v1.0
+      git switch -q -c topic; mkdir -p src; echo two > src/two.txt; git mv one.txt first.txt
+      git add .; GIT_AUTHOR_NAME="Alice Liddell" GIT_AUTHOR_EMAIL=alice@acme.test \
+        GIT_AUTHOR_DATE=2026-03-01T00:00:00Z git commit -q -m "Move one, add two"
+      git tag -a v1.1 -m "Version 1.1"; git push -q origin main topic v1.0 v1.1
+  - alice: GET /repos/acme/app/branches
+  - alice: GET /repos/acme/app/branches?protected=true
+  - alice: GET /repos/acme/app/branches/topic
+  - alice: GET /repos/acme/app/branches/nope
+    status: 404
+  - alice: GET /repos/acme/app/tags
+  - alice: GET /repos/acme/app/commits
+  - alice: GET /repos/acme/app/commits?sha=topic&per_page=1
+  - alice: GET /repos/acme/app/commits?sha=topic&path=src/two.txt
+  - alice: GET /repos/acme/app/commits?sha=topic&since=2026-02-15T00:00:00Z
+  - alice: GET /repos/acme/app/commits?sha=topic&until=2026-01-15T00:00:00Z
+  - alice: GET /repos/acme/app/commits?sha=topic&author=alice
+  - alice: GET /repos/acme/app/commits?sha=nope
+    status: 404
+  - alice: GET /repos/acme/empty/commits
+    status: 409
+  - alice: GET /repos/acme/app/commits/topic
+    save: tip
+  - alice: GET /repos/acme/app/commits/v1.1
+  - alice: GET /repos/acme/app/commits/topic
+    headers: {Accept: application/vnd.github.sha}
+  - alice: GET /repos/acme/app/commits/topic
+    headers: {Accept: application/vnd.github.diff}
+  - alice: GET /repos/acme/app/commits/topic
+    headers: {Accept: application/vnd.github.patch}
+  - alice: GET /repos/acme/app/commits/ffffffffffffffffffffffffffffffffffffffff
+    status: 422
+  - alice: GET /repos/acme/app/compare/main...topic
+  - alice: GET /repos/acme/app/compare/topic...main
+  - alice: GET /repos/acme/app/compare/main...main
+  - alice: GET /repos/acme/app/compare/develop...topic?per_page=1&page=2
+  - alice: GET /repos/acme/app/compare/main...topic
+    headers: {Accept: application/vnd.github.diff}
+  - alice: GET /repos/acme/app/compare/main...nope
+    status: 404

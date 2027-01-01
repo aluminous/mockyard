@@ -1,0 +1,52 @@
+# Blobs, trees, commits and tags: a commit built through the API, then seen by git.
+steps:
+  - alice: GET /repos/acme/app/git/ref/heads/main
+    save: main
+  - alice: GET /repos/acme/app/git/commits/${main.object.sha}
+    save: first
+  - alice: GET /repos/acme/app/git/trees/${first.tree.sha}
+  - alice: GET /repos/acme/app/git/trees/main?recursive=1
+    save: tree
+  - alice: GET /repos/acme/app/git/blobs/${tree.tree.0.sha}
+  - alice: GET /repos/acme/app/git/blobs/${tree.tree.0.sha}
+    headers: {Accept: application/vnd.github.raw+json}
+  - alice: POST /repos/acme/app/git/blobs
+    body: {content: "text\n"}
+    save: text
+  - alice: POST /repos/acme/app/git/blobs
+    body: {content: AAEC, encoding: base64}
+    save: bytes
+  - alice: POST /repos/acme/app/git/trees
+    body:
+      base_tree: "${first.tree.sha}"
+      tree:
+        - {path: a/b/text.txt, mode: "100644", type: blob, sha: "${text.sha}"}
+        - {path: bytes.bin, mode: "100644", type: blob, sha: "${bytes.sha}"}
+        - {path: run.sh, mode: "100755", type: blob, content: "#!/bin/sh\n"}
+        - {path: README.md, mode: "100644", type: blob, sha: null}
+    save: built
+  - alice: POST /repos/acme/app/git/trees
+    body: {base_tree: "${first.tree.sha}", tree: [{path: nope, mode: "100644", type: blob, sha: null}]}
+    status: 422
+  - alice: POST /repos/acme/app/git/trees
+    body: {tree: [{path: a, mode: "123", type: blob, content: x}]}
+    status: 422
+  - alice: POST /repos/acme/app/git/commits
+    body: {message: Built, tree: "${built.sha}", parents: ["${main.object.sha}"],
+           author: {name: A, email: a@acme.test, date: "2026-04-01T12:00:00Z"}}
+    save: commit
+  - alice: POST /repos/acme/app/git/commits
+    body: {message: Bad, tree: ffffffffffffffffffffffffffffffffffffffff}
+    status: 422
+  - alice: PATCH /repos/acme/app/git/refs/heads/main
+    body: {sha: "${commit.sha}"}
+  - git: |
+      git clone -q ${alice}/acme/app.git w; cd w; git ls-files -s; git log -1 --format='%an %ad %cn'
+      git tag -a v2 -m "Version 2"; git push -q origin v2
+  - alice: GET /repos/acme/app/git/ref/tags/v2
+    save: tag
+  - alice: GET /repos/acme/app/git/tags/${tag.object.sha}
+  - alice: GET /repos/acme/app/git/tags/${main.object.sha}
+    status: 404
+  - alice: GET /repos/acme/app/git/blobs/ffffffffffffffffffffffffffffffffffffffff
+    status: 404

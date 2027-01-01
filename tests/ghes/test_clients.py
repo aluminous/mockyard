@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 
 from mockyard.ghes.client import GhesAdmin, GhesError, GitFile
+from parity.openapi import validate
 
 from .conftest import ALICE_TOKEN, Server, git
-from .openapi import validate
 
 GH = shutil.which("gh")
 

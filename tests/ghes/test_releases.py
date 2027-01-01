@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from mockyard.ghes.client import GhesAdmin
+from parity.openapi import validate, validate_error
 
 from .conftest import BOB_TOKEN, Receiver, Server, git
-from .openapi import validate, validate_error
 from .test_pulls import branch_with_commits
 from .test_webhooks import check
 

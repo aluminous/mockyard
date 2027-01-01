@@ -13,9 +13,9 @@ from mockyard.ghes import GhesEmulator
 from mockyard.ghes.cli import BackgroundGhes, build_local_app
 from mockyard.ghes.client import GhesAdmin
 from mockyard.runtime.app import ControlRuntime
+from parity.openapi import validate
 
 from .conftest import ADMIN_TOKEN, ALICE_TOKEN, Server, git
-from .openapi import validate
 from .test_pulls import branch_with_commits, head
 
 R = "/api/v3/repos/acme/app"

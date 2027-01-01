@@ -1,0 +1,697 @@
+[
+ {
+  "step": "git: git clone -q ${alice}/acme/app.git w; cd w\nfor b in one two; do git switch -q -c $b main; echo $b > $b; git add .\n  git commit -q -m \"Add $b\"; done\ngit switch -q main; echo base > base; git add .; git commit -q -m Base\ngit push -q origin main one two\n",
+  "output": [],
+  "server": []
+ },
+ {
+  "step": "alice: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1",
+   "location": "http://<host>/api/v3/repos/acme/app/pulls/1"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/pulls/1",
+   "id": 1,
+   "node_id": "<base64 011:PullRequest1>",
+   "html_url": "http://<host>/acme/app/pull/1",
+   "diff_url": "http://<host>/acme/app/pull/1.diff",
+   "patch_url": "http://<host>/acme/app/pull/1.patch",
+   "issue_url": "http://<host>/api/v3/repos/acme/app/issues/1",
+   "number": 1,
+   "state": "open",
+   "locked": false,
+   "title": "One",
+   "user": {
+    "login": "alice",
+    "id": 2,
+    "node_id": "<base64 04:User2>",
+    "avatar_url": "http://<host>/avatars/u/2",
+    "gravatar_id": "",
+    "url": "http://<host>/api/v3/users/alice",
+    "html_url": "http://<host>/alice",
+    "followers_url": "http://<host>/api/v3/users/alice/followers",
+    "following_url": "http://<host>/api/v3/users/alice/following{/other_user}",
+    "gists_url": "http://<host>/api/v3/users/alice/gists{/gist_id}",
+    "starred_url": "http://<host>/api/v3/users/alice/starred{/owner}{/repo}",
+    "subscriptions_url": "http://<host>/api/v3/users/alice/subscriptions",
+    "organizations_url": "http://<host>/api/v3/users/alice/orgs",
+    "repos_url": "http://<host>/api/v3/users/alice/repos",
+    "events_url": "http://<host>/api/v3/users/alice/events{/privacy}",
+    "received_events_url": "http://<host>/api/v3/users/alice/received_events",
+    "type": "User",
+    "site_admin": false,
+    "user_view_type": "public"
+   },
+   "body": null,
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": null,
+   "merged_at": null,
+   "merge_commit_sha": "<sha 1>",
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": false,
+   "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/1/commits",
+   "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/1/comments",
+   "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "http://<host>/api/v3/repos/acme/app/issues/1/comments",
+   "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 2>",
+   "head": {
+    "label": "acme:one",
+    "ref": "one",
+    "sha": "<sha 2>",
+    "user": {
+     "login": "acme",
+     "id": 4,
+     "node_id": "<base64 012:Organization4>",
+     "avatar_url": "http://<host>/avatars/u/4",
+     "gravatar_id": "",
+     "url": "http://<host>/api/v3/users/acme",
+     "html_url": "http://<host>/acme",
+     "followers_url": "http://<host>/api/v3/users/acme/followers",
+     "following_url": "http://<host>/api/v3/users/acme/following{/other_user}",
+     "gists_url": "http://<host>/api/v3/users/acme/gists{/gist_id}",
+     "starred_url": "http://<host>/api/v3/users/acme/starred{/owner}{/repo}",
+     "subscriptions_url": "http://<host>/api/v3/users/acme/subscriptions",
+     "organizations_url": "http://<host>/api/v3/users/acme/orgs",
+     "repos_url": "http://<host>/api/v3/users/acme/repos",
+     "events_url": "http://<host>/api/v3/users/acme/events{/privacy}",
+     "received_events_url": "http://<host>/api/v3/users/acme/received_events",
+     "type": "Organization",
+     "site_admin": false,
+     "user_view_type": "public"
+    },
+    "repo": {
+     "id": 1,
+     "node_id": "<base64 010:Repository1>",
+     "name": "app",
+     "full_name": "acme/app",
+     "owner": "same as 2.body.head.user",
+     "private": false,
+     "html_url": "http://<host>/acme/app",
+     "description": "The application",
+     "fork": false,
+     "url": "http://<host>/api/v3/repos/acme/app",
+     "archive_url": "http://<host>/api/v3/repos/acme/app/{archive_format}{/ref}",
+     "assignees_url": "http://<host>/api/v3/repos/acme/app/assignees{/user}",
+     "blobs_url": "http://<host>/api/v3/repos/acme/app/git/blobs{/sha}",
+     "branches_url": "http://<host>/api/v3/repos/acme/app/branches{/branch}",
+     "collaborators_url": "http://<host>/api/v3/repos/acme/app/collaborators{/collaborator}",
+     "comments_url": "http://<host>/api/v3/repos/acme/app/comments{/number}",
+     "commits_url": "http://<host>/api/v3/repos/acme/app/commits{/sha}",
+     "compare_url": "http://<host>/api/v3/repos/acme/app/compare/{base}...{head}",
+     "contents_url": "http://<host>/api/v3/repos/acme/app/contents/{+path}",
+     "contributors_url": "http://<host>/api/v3/repos/acme/app/contributors",
+     "deployments_url": "http://<host>/api/v3/repos/acme/app/deployments",
+     "downloads_url": "http://<host>/api/v3/repos/acme/app/downloads",
+     "events_url": "http://<host>/api/v3/repos/acme/app/events",
+     "forks_url": "http://<host>/api/v3/repos/acme/app/forks",
+     "git_commits_url": "http://<host>/api/v3/repos/acme/app/git/commits{/sha}",
+     "git_refs_url": "http://<host>/api/v3/repos/acme/app/git/refs{/sha}",
+     "git_tags_url": "http://<host>/api/v3/repos/acme/app/git/tags{/sha}",
+     "git_url": "git://<host>/acme/app.git",
+     "issue_comment_url": "http://<host>/api/v3/repos/acme/app/issues/comments{/number}",
+     "issue_events_url": "http://<host>/api/v3/repos/acme/app/issues/events{/number}",
+     "issues_url": "http://<host>/api/v3/repos/acme/app/issues{/number}",
+     "keys_url": "http://<host>/api/v3/repos/acme/app/keys{/key_id}",
+     "labels_url": "http://<host>/api/v3/repos/acme/app/labels{/name}",
+     "languages_url": "http://<host>/api/v3/repos/acme/app/languages",
+     "merges_url": "http://<host>/api/v3/repos/acme/app/merges",
+     "milestones_url": "http://<host>/api/v3/repos/acme/app/milestones{/number}",
+     "notifications_url": "http://<host>/api/v3/repos/acme/app/notifications{?since,all,participating}",
+     "pulls_url": "http://<host>/api/v3/repos/acme/app/pulls{/number}",
+     "releases_url": "http://<host>/api/v3/repos/acme/app/releases{/id}",
+     "ssh_url": "git@127.0.0.1:acme/app.git",
+     "stargazers_url": "http://<host>/api/v3/repos/acme/app/stargazers",
+     "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/{sha}",
+     "subscribers_url": "http://<host>/api/v3/repos/acme/app/subscribers",
+     "subscription_url": "http://<host>/api/v3/repos/acme/app/subscription",
+     "tags_url": "http://<host>/api/v3/repos/acme/app/tags",
+     "teams_url": "http://<host>/api/v3/repos/acme/app/teams",
+     "trees_url": "http://<host>/api/v3/repos/acme/app/git/trees{/sha}",
+     "clone_url": "http://<host>/acme/app.git",
+     "mirror_url": null,
+     "hooks_url": "http://<host>/api/v3/repos/acme/app/hooks",
+     "svn_url": "http://<host>/acme/app",
+     "homepage": null,
+     "language": null,
+     "forks_count": 0,
+     "stargazers_count": 0,
+     "watchers_count": 0,
+     "size": 0,
+     "default_branch": "main",
+     "open_issues_count": 0,
+     "is_template": false,
+     "topics": [],
+     "has_issues": true,
+     "has_projects": true,
+     "has_wiki": true,
+     "has_pages": false,
+     "has_downloads": true,
+     "has_discussions": false,
+     "archived": false,
+     "disabled": false,
+     "visibility": "public",
+     "pushed_at": "<now>",
+     "created_at": "2026-01-01T00:00:00Z",
+     "updated_at": "2026-01-01T00:00:00Z",
+     "permissions": {
+      "admin": true,
+      "maintain": true,
+      "push": true,
+      "triage": true,
+      "pull": true
+     },
+     "forks": 0,
+     "open_issues": 0,
+     "watchers": 0,
+     "allow_rebase_merge": true,
+     "allow_squash_merge": true,
+     "allow_auto_merge": false,
+     "delete_branch_on_merge": false,
+     "allow_merge_commit": true,
+     "allow_update_branch": false,
+     "use_squash_pr_title_as_default": false,
+     "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+     "squash_merge_commit_message": "COMMIT_MESSAGES",
+     "merge_commit_title": "MERGE_MESSAGE",
+     "merge_commit_message": "PR_TITLE",
+     "allow_forking": true,
+     "web_commit_signoff_required": false,
+     "license": null,
+     "network_count": 0,
+     "subscribers_count": 0,
+     "organization": "same as 2.body.head.user"
+    }
+   },
+   "base": {
+    "label": "acme:main",
+    "ref": "main",
+    "sha": "<sha 3>",
+    "user": "same as 2.body.head.user",
+    "repo": "same as 2.body.head.repo"
+   },
+   "_links": {
+    "self": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1"
+    },
+    "html": {
+     "href": "http://<host>/acme/app/pull/1"
+    },
+    "issue": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/1"
+    },
+    "comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/1/comments"
+    },
+    "review_comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1/comments"
+    },
+    "review_comment": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}"
+    },
+    "commits": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/1/commits"
+    },
+    "statuses": {
+     "href": "http://<host>/api/v3/repos/acme/app/statuses/<sha 2>"
+    }
+   },
+   "author_association": "MEMBER",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": false,
+   "mergeable": true,
+   "rebaseable": true,
+   "mergeable_state": "clean",
+   "merged_by": null,
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 1,
+   "additions": 1,
+   "deletions": 0,
+   "changed_files": 1
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2",
+   "location": "http://<host>/api/v3/repos/acme/app/pulls/2"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/pulls/2",
+   "id": 2,
+   "node_id": "<base64 011:PullRequest2>",
+   "html_url": "http://<host>/acme/app/pull/2",
+   "diff_url": "http://<host>/acme/app/pull/2.diff",
+   "patch_url": "http://<host>/acme/app/pull/2.patch",
+   "issue_url": "http://<host>/api/v3/repos/acme/app/issues/2",
+   "number": 2,
+   "state": "open",
+   "locked": false,
+   "title": "Two",
+   "user": "same as 2.body.user",
+   "body": null,
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": null,
+   "merged_at": null,
+   "merge_commit_sha": "<sha 4>",
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": false,
+   "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/2/commits",
+   "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/2/comments",
+   "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "http://<host>/api/v3/repos/acme/app/issues/2/comments",
+   "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 5>",
+   "head": {
+    "label": "acme:two",
+    "ref": "two",
+    "sha": "<sha 5>",
+    "user": "same as 2.body.head.user",
+    "repo": "same as 2.body.head.repo"
+   },
+   "base": {
+    "label": "acme:main",
+    "ref": "main",
+    "sha": "<sha 3>",
+    "user": "same as 2.body.head.user",
+    "repo": "same as 2.body.head.repo"
+   },
+   "_links": {
+    "self": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/2"
+    },
+    "html": {
+     "href": "http://<host>/acme/app/pull/2"
+    },
+    "issue": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/2"
+    },
+    "comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/issues/2/comments"
+    },
+    "review_comments": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/2/comments"
+    },
+    "review_comment": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}"
+    },
+    "commits": {
+     "href": "http://<host>/api/v3/repos/acme/app/pulls/2/commits"
+    },
+    "statuses": {
+     "href": "http://<host>/api/v3/repos/acme/app/statuses/<sha 5>"
+    }
+   },
+   "author_association": "MEMBER",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": false,
+   "mergeable": true,
+   "rebaseable": true,
+   "mergeable_state": "clean",
+   "merged_by": null,
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 1,
+   "additions": 1,
+   "deletions": 0,
+   "changed_files": 1
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/pulls/1/update-branch",
+  "operation": "pulls/update-branch",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4997",
+   "x-ratelimit-used": "3"
+  },
+  "body": {
+   "message": "expected head sha didn't match current head ref.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#update-a-pull-request-branch",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/pulls/1/update-branch",
+  "operation": "pulls/update-branch",
+  "status": 202,
+  "headers": {
+   "x-ratelimit-remaining": "4996",
+   "x-ratelimit-used": "4"
+  },
+  "body": {
+   "message": "Updating pull request branch.",
+   "url": "http://<host>/acme/app/pull/1"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/pulls/1/update-branch",
+  "operation": "pulls/update-branch",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5"
+  },
+  "body": {
+   "message": "There are no new commits on the base branch.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/pulls/pulls#update-a-pull-request-branch",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/1/commits",
+  "operation": "pulls/list-commits",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4994",
+   "x-ratelimit-used": "6",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "url": "http://<host>/api/v3/repos/acme/app/commits/<sha 2>",
+    "sha": "<sha 2>",
+    "node_id": "<base64 06:Commit1:<sha 2>>",
+    "html_url": "http://<host>/acme/app/commit/<sha 2>",
+    "comments_url": "http://<host>/api/v3/repos/acme/app/commits/<sha 2>/comments",
+    "commit": {
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 2>",
+     "author": {
+      "name": "Pusher",
+      "email": "pusher@acme.test",
+      "date": "2026-02-01T00:00:00Z"
+     },
+     "committer": {
+      "name": "Pusher",
+      "email": "pusher@acme.test",
+      "date": "2026-02-01T00:00:00Z"
+     },
+     "message": "Add one",
+     "tree": {
+      "sha": "<sha 6>",
+      "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 6>"
+     },
+     "comment_count": 0,
+     "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null
+     }
+    },
+    "author": null,
+    "committer": null,
+    "parents": [
+     {
+      "sha": "<sha 7>",
+      "url": "http://<host>/api/v3/repos/acme/app/commits/<sha 7>",
+      "html_url": "http://<host>/acme/app/commit/<sha 7>"
+     }
+    ]
+   },
+   {
+    "url": "http://<host>/api/v3/repos/acme/app/commits/<sha 8>",
+    "sha": "<sha 8>",
+    "node_id": "<base64 06:Commit1:<sha 8>>",
+    "html_url": "http://<host>/acme/app/commit/<sha 8>",
+    "comments_url": "http://<host>/api/v3/repos/acme/app/commits/<sha 8>/comments",
+    "commit": {
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 8>",
+     "author": {
+      "name": "Alice Liddell",
+      "email": "alice@acme.test",
+      "date": "<now>"
+     },
+     "committer": {
+      "name": "GitHub Enterprise",
+      "email": "noreply@ghes.acme.test",
+      "date": "<now>"
+     },
+     "message": "Merge branch 'main' into one",
+     "tree": {
+      "sha": "<sha 9>",
+      "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 9>"
+     },
+     "comment_count": 0,
+     "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null
+     }
+    },
+    "author": "same as 2.body.user",
+    "committer": null,
+    "parents": [
+     {
+      "sha": "<sha 2>",
+      "url": "http://<host>/api/v3/repos/acme/app/commits/<sha 2>",
+      "html_url": "http://<host>/acme/app/commit/<sha 2>"
+     },
+     {
+      "sha": "<sha 3>",
+      "url": "http://<host>/api/v3/repos/acme/app/commits/<sha 3>",
+      "html_url": "http://<host>/acme/app/commit/<sha 3>"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/pulls/1/merge",
+  "operation": "pulls/merge",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4993",
+   "x-ratelimit-used": "7"
+  },
+  "body": {
+   "sha": "<sha 10>",
+   "merged": true,
+   "message": "Pull Request successfully merged"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/commits/${merged.sha}/pulls",
+  "operation": "repos/list-pull-requests-associated-with-commit",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4992",
+   "x-ratelimit-used": "8",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "url": "http://<host>/api/v3/repos/acme/app/pulls/1",
+    "id": 1,
+    "node_id": "<base64 011:PullRequest1>",
+    "html_url": "http://<host>/acme/app/pull/1",
+    "diff_url": "http://<host>/acme/app/pull/1.diff",
+    "patch_url": "http://<host>/acme/app/pull/1.patch",
+    "issue_url": "http://<host>/api/v3/repos/acme/app/issues/1",
+    "number": 1,
+    "state": "closed",
+    "locked": false,
+    "title": "One",
+    "user": "same as 2.body.user",
+    "body": null,
+    "created_at": "<now>",
+    "updated_at": "<now>",
+    "closed_at": "<now>",
+    "merged_at": "<now>",
+    "merge_commit_sha": "<sha 10>",
+    "assignee": null,
+    "assignees": [],
+    "requested_reviewers": [],
+    "requested_teams": [],
+    "labels": [],
+    "milestone": null,
+    "draft": false,
+    "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/1/commits",
+    "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/1/comments",
+    "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+    "comments_url": "http://<host>/api/v3/repos/acme/app/issues/1/comments",
+    "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 8>",
+    "head": {
+     "label": "acme:one",
+     "ref": "one",
+     "sha": "<sha 8>",
+     "user": "same as 2.body.head.user",
+     "repo": "same as 2.body.head.repo"
+    },
+    "base": {
+     "label": "acme:main",
+     "ref": "main",
+     "sha": "<sha 3>",
+     "user": "same as 2.body.head.user",
+     "repo": "same as 2.body.head.repo"
+    },
+    "_links": {
+     "self": {
+      "href": "http://<host>/api/v3/repos/acme/app/pulls/1"
+     },
+     "html": {
+      "href": "http://<host>/acme/app/pull/1"
+     },
+     "issue": {
+      "href": "http://<host>/api/v3/repos/acme/app/issues/1"
+     },
+     "comments": {
+      "href": "http://<host>/api/v3/repos/acme/app/issues/1/comments"
+     },
+     "review_comments": {
+      "href": "http://<host>/api/v3/repos/acme/app/pulls/1/comments"
+     },
+     "review_comment": {
+      "href": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}"
+     },
+     "commits": {
+      "href": "http://<host>/api/v3/repos/acme/app/pulls/1/commits"
+     },
+     "statuses": {
+      "href": "http://<host>/api/v3/repos/acme/app/statuses/<sha 8>"
+     }
+    },
+    "author_association": "MEMBER",
+    "auto_merge": null,
+    "active_lock_reason": null
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/commits/${one.head.sha}/pulls",
+  "operation": "repos/list-pull-requests-associated-with-commit",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4991",
+   "x-ratelimit-used": "9",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   "same as 9.body.0"
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/commits/two/pulls",
+  "operation": "repos/list-pull-requests-associated-with-commit",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4990",
+   "x-ratelimit-used": "10",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "url": "http://<host>/api/v3/repos/acme/app/pulls/2",
+    "id": 2,
+    "node_id": "<base64 011:PullRequest2>",
+    "html_url": "http://<host>/acme/app/pull/2",
+    "diff_url": "http://<host>/acme/app/pull/2.diff",
+    "patch_url": "http://<host>/acme/app/pull/2.patch",
+    "issue_url": "http://<host>/api/v3/repos/acme/app/issues/2",
+    "number": 2,
+    "state": "open",
+    "locked": false,
+    "title": "Two",
+    "user": "same as 2.body.user",
+    "body": null,
+    "created_at": "<now>",
+    "updated_at": "<now>",
+    "closed_at": null,
+    "merged_at": null,
+    "merge_commit_sha": "<sha 11>",
+    "assignee": null,
+    "assignees": [],
+    "requested_reviewers": [],
+    "requested_teams": [],
+    "labels": [],
+    "milestone": null,
+    "draft": false,
+    "commits_url": "http://<host>/api/v3/repos/acme/app/pulls/2/commits",
+    "review_comments_url": "http://<host>/api/v3/repos/acme/app/pulls/2/comments",
+    "review_comment_url": "http://<host>/api/v3/repos/acme/app/pulls/comments{/number}",
+    "comments_url": "http://<host>/api/v3/repos/acme/app/issues/2/comments",
+    "statuses_url": "http://<host>/api/v3/repos/acme/app/statuses/<sha 5>",
+    "head": {
+     "label": "acme:two",
+     "ref": "two",
+     "sha": "<sha 5>",
+     "user": "same as 2.body.head.user",
+     "repo": "same as 2.body.head.repo"
+    },
+    "base": {
+     "label": "acme:main",
+     "ref": "main",
+     "sha": "<sha 10>",
+     "user": "same as 2.body.head.user",
+     "repo": "same as 2.body.head.repo"
+    },
+    "_links": "same as 3.body._links",
+    "author_association": "MEMBER",
+    "auto_merge": null,
+    "active_lock_reason": null
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/commits/develop/pulls",
+  "operation": "repos/list-pull-requests-associated-with-commit",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4989",
+   "x-ratelimit-used": "11",
+   "etag": "W/\"<hash>\""
+  },
+  "body": []
+ },
+ {
+  "step": "alice: GET /repos/acme/app/commits/nope/pulls",
+  "operation": "repos/list-pull-requests-associated-with-commit",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4988",
+   "x-ratelimit-used": "12"
+  },
+  "body": {
+   "message": "No commit found for SHA: nope",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/commits/commits#list-pull-requests-associated-with-a-commit",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/empty/commits/main/pulls",
+  "operation": "repos/list-pull-requests-associated-with-commit",
+  "status": 409,
+  "headers": {
+   "x-ratelimit-remaining": "4987",
+   "x-ratelimit-used": "13"
+  },
+  "body": {
+   "message": "Git Repository is empty.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/commits/commits#list-pull-requests-associated-with-a-commit",
+   "status": "409"
+  }
+ }
+]

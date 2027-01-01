@@ -1,0 +1,511 @@
+[
+ {
+  "step": "alice: GET /repos/acme/app/git/ref/heads/main",
+  "operation": "git/get-ref",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "ref": "refs/heads/main",
+   "node_id": "<base64 03:Ref1:refs/heads/main>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/main",
+   "object": {
+    "sha": "<sha 1>",
+    "type": "commit",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>"
+   }
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/commits/${main.object.sha}",
+  "operation": "git/get-commit",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "sha": "<sha 1>",
+   "node_id": "<base64 06:Commit1:<sha 1>>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>",
+   "html_url": "http://<host>/acme/app/commit/<sha 1>",
+   "author": {
+    "name": "Mockyard Seed",
+    "email": "seed@mockyard.invalid",
+    "date": "2026-01-01T00:00:00Z"
+   },
+   "committer": {
+    "name": "Mockyard Seed",
+    "email": "seed@mockyard.invalid",
+    "date": "2026-01-01T00:00:00Z"
+   },
+   "tree": {
+    "sha": "<sha 2>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 2>"
+   },
+   "message": "Initial commit",
+   "parents": [],
+   "verification": {
+    "verified": false,
+    "reason": "unsigned",
+    "signature": null,
+    "payload": null
+   }
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/trees/${first.tree.sha}",
+  "operation": "git/get-tree",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4997",
+   "x-ratelimit-used": "3",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "sha": "<sha 2>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 2>",
+   "tree": [
+    {
+     "path": "README.md",
+     "mode": "100644",
+     "type": "blob",
+     "sha": "<sha 3>",
+     "size": 61,
+     "url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 3>"
+    },
+    {
+     "path": "docs",
+     "mode": "040000",
+     "type": "tree",
+     "sha": "<sha 4>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 4>"
+    },
+    {
+     "path": "manifests",
+     "mode": "040000",
+     "type": "tree",
+     "sha": "<sha 5>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 5>"
+    },
+    {
+     "path": "scripts",
+     "mode": "040000",
+     "type": "tree",
+     "sha": "<sha 6>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 6>"
+    }
+   ],
+   "truncated": false
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/trees/main?recursive=1",
+  "operation": "git/get-tree",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4996",
+   "x-ratelimit-used": "4",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "sha": "<sha 2>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 2>",
+   "tree": [
+    "same as 3.body.tree.0",
+    {
+     "path": "docs",
+     "mode": "040000",
+     "type": "tree",
+     "sha": "<sha 4>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 4>"
+    },
+    {
+     "path": "docs/deep",
+     "mode": "040000",
+     "type": "tree",
+     "sha": "<sha 7>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 7>"
+    },
+    {
+     "path": "docs/deep/nested.txt",
+     "mode": "100644",
+     "type": "blob",
+     "sha": "<sha 8>",
+     "size": 10,
+     "url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 8>"
+    },
+    {
+     "path": "docs/guide.md",
+     "mode": "100644",
+     "type": "blob",
+     "sha": "<sha 9>",
+     "size": 6,
+     "url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 9>"
+    },
+    {
+     "path": "manifests",
+     "mode": "040000",
+     "type": "tree",
+     "sha": "<sha 5>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 5>"
+    },
+    {
+     "path": "manifests/rollout.yaml",
+     "mode": "100644",
+     "type": "blob",
+     "sha": "<sha 10>",
+     "size": 107,
+     "url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 10>"
+    },
+    {
+     "path": "scripts",
+     "mode": "040000",
+     "type": "tree",
+     "sha": "<sha 6>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 6>"
+    },
+    {
+     "path": "scripts/run.sh",
+     "mode": "100755",
+     "type": "blob",
+     "sha": "<sha 11>",
+     "size": 21,
+     "url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 11>"
+    }
+   ],
+   "truncated": false
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/blobs/${tree.tree.0.sha}",
+  "operation": "git/get-blob",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "sha": "<sha 3>",
+   "node_id": "<base64 04:Blob1:<sha 3>>",
+   "size": 61,
+   "url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 3>",
+   "content": "IyBhcHAKClNlZWQgcmVwb3NpdG9yeSBmb3IgdGhlIE1vY2t5YXJkIEdIRVMg\nZW11bGF0b3IgdGVzdHMuCg==\n",
+   "encoding": "base64"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/blobs/${tree.tree.0.sha}",
+  "operation": "git/get-blob",
+  "status": 200,
+  "headers": {
+   "x-github-media-type": "github.v3; param=raw; format=json",
+   "x-ratelimit-remaining": "4994",
+   "x-ratelimit-used": "6",
+   "etag": "W/\"<hash>\"",
+   "content-type": "application/vnd.github.raw"
+  },
+  "body": "# app\n\nSeed repository for the Mockyard GHES emulator tests.\n"
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/blobs",
+  "operation": "git/create-blob",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4993",
+   "x-ratelimit-used": "7",
+   "location": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 12>"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 12>",
+   "sha": "<sha 12>"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/blobs",
+  "operation": "git/create-blob",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4992",
+   "x-ratelimit-used": "8",
+   "location": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 13>"
+  },
+  "body": {
+   "url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 13>",
+   "sha": "<sha 13>"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/trees",
+  "operation": "git/create-tree",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4991",
+   "x-ratelimit-used": "9",
+   "location": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 14>"
+  },
+  "body": {
+   "sha": "<sha 14>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 14>",
+   "tree": [
+    {
+     "path": "a",
+     "mode": "040000",
+     "type": "tree",
+     "sha": "<sha 15>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 15>"
+    },
+    {
+     "path": "bytes.bin",
+     "mode": "100644",
+     "type": "blob",
+     "sha": "<sha 13>",
+     "size": 3,
+     "url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 13>"
+    },
+    {
+     "path": "docs",
+     "mode": "040000",
+     "type": "tree",
+     "sha": "<sha 4>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 4>"
+    },
+    {
+     "path": "manifests",
+     "mode": "040000",
+     "type": "tree",
+     "sha": "<sha 5>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 5>"
+    },
+    {
+     "path": "run.sh",
+     "mode": "100755",
+     "type": "blob",
+     "sha": "<sha 16>",
+     "size": 10,
+     "url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 16>"
+    },
+    {
+     "path": "scripts",
+     "mode": "040000",
+     "type": "tree",
+     "sha": "<sha 6>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 6>"
+    }
+   ],
+   "truncated": false
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/trees",
+  "operation": "git/create-tree",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4990",
+   "x-ratelimit-used": "10"
+  },
+  "body": {
+   "message": "Invalid tree info",
+   "errors": [
+    {
+     "code": "invalid",
+     "field": "tree[0].path",
+     "message": "nope does not exist"
+    }
+   ],
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/trees#create-a-tree",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/trees",
+  "operation": "git/create-tree",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4989",
+   "x-ratelimit-used": "11"
+  },
+  "body": {
+   "message": "tree.mode contains an invalid value: 123",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/trees#create-a-tree",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/commits",
+  "operation": "git/create-commit",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4988",
+   "x-ratelimit-used": "12",
+   "location": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 17>"
+  },
+  "body": {
+   "sha": "<sha 17>",
+   "node_id": "<base64 06:Commit1:<sha 17>>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 17>",
+   "html_url": "http://<host>/acme/app/commit/<sha 17>",
+   "author": {
+    "name": "A",
+    "email": "a@acme.test",
+    "date": "2026-04-01T12:00:00Z"
+   },
+   "committer": {
+    "name": "A",
+    "email": "a@acme.test",
+    "date": "2026-04-01T12:00:00Z"
+   },
+   "tree": {
+    "sha": "<sha 14>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 14>"
+   },
+   "message": "Built",
+   "parents": [
+    {
+     "sha": "<sha 1>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 1>",
+     "html_url": "http://<host>/acme/app/commit/<sha 1>"
+    }
+   ],
+   "verification": {
+    "verified": false,
+    "reason": "unsigned",
+    "signature": null,
+    "payload": null
+   }
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/commits",
+  "operation": "git/create-commit",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4987",
+   "x-ratelimit-used": "13"
+  },
+  "body": {
+   "message": "Tree SHA does not exist",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/commits#create-a-commit",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: PATCH /repos/acme/app/git/refs/heads/main",
+  "operation": "git/update-ref",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4986",
+   "x-ratelimit-used": "14"
+  },
+  "body": {
+   "ref": "refs/heads/main",
+   "node_id": "<base64 03:Ref1:refs/heads/main>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/refs/heads/main",
+   "object": {
+    "sha": "<sha 17>",
+    "type": "commit",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 17>"
+   }
+  }
+ },
+ {
+  "step": "git: git clone -q ${alice}/acme/app.git w; cd w; git ls-files -s; git log -1 --format='%an %ad %cn'\ngit tag -a v2 -m \"Version 2\"; git push -q origin v2\n",
+  "output": [
+   "100644 <sha 12> 0\ta/b/text.txt",
+   "100644 <sha 13> 0\tbytes.bin",
+   "100644 <sha 8> 0\tdocs/deep/nested.txt",
+   "100644 <sha 9> 0\tdocs/guide.md",
+   "100644 <sha 10> 0\tmanifests/rollout.yaml",
+   "100755 <sha 16> 0\trun.sh",
+   "100755 <sha 11> 0\tscripts/run.sh",
+   "A Wed Apr 1 12:00:00 2026 +0000 A"
+  ],
+  "server": []
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/ref/tags/v2",
+  "operation": "git/get-ref",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4985",
+   "x-ratelimit-used": "15",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "ref": "refs/tags/v2",
+   "node_id": "<base64 03:Ref1:refs/tags/v2>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/refs/tags/v2",
+   "object": {
+    "sha": "<sha 18>",
+    "type": "tag",
+    "url": "http://<host>/api/v3/repos/acme/app/git/tags/<sha 18>"
+   }
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/tags/${tag.object.sha}",
+  "operation": "git/get-tag",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4984",
+   "x-ratelimit-used": "16",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "node_id": "<base64 03:Tag1:<sha 18>>",
+   "tag": "v2",
+   "sha": "<sha 18>",
+   "url": "http://<host>/api/v3/repos/acme/app/git/tags/<sha 18>",
+   "message": "Version 2\n",
+   "tagger": {
+    "date": "2026-02-01T00:00:00Z",
+    "email": "pusher@acme.test",
+    "name": "Pusher"
+   },
+   "object": {
+    "sha": "<sha 17>",
+    "type": "commit",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 17>"
+   },
+   "verification": {
+    "verified": false,
+    "reason": "unsigned",
+    "signature": null,
+    "payload": null
+   }
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/tags/${main.object.sha}",
+  "operation": "git/get-tag",
+  "status": 404,
+  "headers": {
+   "x-ratelimit-remaining": "4983",
+   "x-ratelimit-used": "17"
+  },
+  "body": {
+   "message": "Not Found",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/tags#get-a-tag",
+   "status": "404"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/git/blobs/ffffffffffffffffffffffffffffffffffffffff",
+  "operation": "git/get-blob",
+  "status": 404,
+  "headers": {
+   "x-ratelimit-remaining": "4982",
+   "x-ratelimit-used": "18"
+  },
+  "body": {
+   "message": "Not Found",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/blobs#get-a-blob",
+   "status": "404"
+  }
+ }
+]

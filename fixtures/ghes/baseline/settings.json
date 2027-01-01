@@ -1,0 +1,743 @@
+[
+ {
+  "step": "token unknown: GET /user",
+  "operation": "users/get-authenticated",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "5",
+   "x-ratelimit-used": "1",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "login": "bob",
+   "id": 3,
+   "node_id": "<base64 04:User3>",
+   "avatar_url": "https://ghes.example.test/avatars/u/3",
+   "gravatar_id": "",
+   "url": "https://ghes.example.test/api/v3/users/bob",
+   "html_url": "https://ghes.example.test/bob",
+   "followers_url": "https://ghes.example.test/api/v3/users/bob/followers",
+   "following_url": "https://ghes.example.test/api/v3/users/bob/following{/other_user}",
+   "gists_url": "https://ghes.example.test/api/v3/users/bob/gists{/gist_id}",
+   "starred_url": "https://ghes.example.test/api/v3/users/bob/starred{/owner}{/repo}",
+   "subscriptions_url": "https://ghes.example.test/api/v3/users/bob/subscriptions",
+   "organizations_url": "https://ghes.example.test/api/v3/users/bob/orgs",
+   "repos_url": "https://ghes.example.test/api/v3/users/bob/repos",
+   "events_url": "https://ghes.example.test/api/v3/users/bob/events{/privacy}",
+   "received_events_url": "https://ghes.example.test/api/v3/users/bob/received_events",
+   "type": "User",
+   "site_admin": false,
+   "user_view_type": "private",
+   "name": null,
+   "company": null,
+   "blog": "",
+   "location": null,
+   "email": "bob@users.noreply.ghes.acme.test",
+   "hireable": null,
+   "bio": null,
+   "twitter_username": null,
+   "public_repos": 0,
+   "public_gists": 0,
+   "followers": 0,
+   "following": 0,
+   "created_at": "2026-01-01T00:00:00Z",
+   "updated_at": "2026-01-01T00:00:00Z",
+   "private_gists": 0,
+   "total_private_repos": 0,
+   "owned_private_repos": 0,
+   "disk_usage": 0,
+   "collaborators": 0,
+   "two_factor_authentication": false,
+   "plan": {
+    "name": "enterprise",
+    "space": 976562499,
+    "collaborators": 0,
+    "private_repos": 9999
+   }
+  }
+ },
+ {
+  "step": "bob: GET /repos/acme/app/labels",
+  "operation": "issues/list-labels-for-repo",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "4",
+   "x-ratelimit-used": "2",
+   "etag": "W/\"<hash>\""
+  },
+  "body": []
+ },
+ {
+  "step": "bob: GET /repos/acme/app",
+  "operation": "repos/get",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "3",
+   "x-ratelimit-used": "3",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "id": 1,
+   "node_id": "<base64 010:Repository1>",
+   "name": "app",
+   "full_name": "acme/app",
+   "owner": {
+    "login": "acme",
+    "id": 4,
+    "node_id": "<base64 012:Organization4>",
+    "avatar_url": "https://ghes.example.test/avatars/u/4",
+    "gravatar_id": "",
+    "url": "https://ghes.example.test/api/v3/users/acme",
+    "html_url": "https://ghes.example.test/acme",
+    "followers_url": "https://ghes.example.test/api/v3/users/acme/followers",
+    "following_url": "https://ghes.example.test/api/v3/users/acme/following{/other_user}",
+    "gists_url": "https://ghes.example.test/api/v3/users/acme/gists{/gist_id}",
+    "starred_url": "https://ghes.example.test/api/v3/users/acme/starred{/owner}{/repo}",
+    "subscriptions_url": "https://ghes.example.test/api/v3/users/acme/subscriptions",
+    "organizations_url": "https://ghes.example.test/api/v3/users/acme/orgs",
+    "repos_url": "https://ghes.example.test/api/v3/users/acme/repos",
+    "events_url": "https://ghes.example.test/api/v3/users/acme/events{/privacy}",
+    "received_events_url": "https://ghes.example.test/api/v3/users/acme/received_events",
+    "type": "Organization",
+    "site_admin": false,
+    "user_view_type": "public"
+   },
+   "private": false,
+   "html_url": "https://ghes.example.test/acme/app",
+   "description": "The application",
+   "fork": false,
+   "url": "https://ghes.example.test/api/v3/repos/acme/app",
+   "archive_url": "https://ghes.example.test/api/v3/repos/acme/app/{archive_format}{/ref}",
+   "assignees_url": "https://ghes.example.test/api/v3/repos/acme/app/assignees{/user}",
+   "blobs_url": "https://ghes.example.test/api/v3/repos/acme/app/git/blobs{/sha}",
+   "branches_url": "https://ghes.example.test/api/v3/repos/acme/app/branches{/branch}",
+   "collaborators_url": "https://ghes.example.test/api/v3/repos/acme/app/collaborators{/collaborator}",
+   "comments_url": "https://ghes.example.test/api/v3/repos/acme/app/comments{/number}",
+   "commits_url": "https://ghes.example.test/api/v3/repos/acme/app/commits{/sha}",
+   "compare_url": "https://ghes.example.test/api/v3/repos/acme/app/compare/{base}...{head}",
+   "contents_url": "https://ghes.example.test/api/v3/repos/acme/app/contents/{+path}",
+   "contributors_url": "https://ghes.example.test/api/v3/repos/acme/app/contributors",
+   "deployments_url": "https://ghes.example.test/api/v3/repos/acme/app/deployments",
+   "downloads_url": "https://ghes.example.test/api/v3/repos/acme/app/downloads",
+   "events_url": "https://ghes.example.test/api/v3/repos/acme/app/events",
+   "forks_url": "https://ghes.example.test/api/v3/repos/acme/app/forks",
+   "git_commits_url": "https://ghes.example.test/api/v3/repos/acme/app/git/commits{/sha}",
+   "git_refs_url": "https://ghes.example.test/api/v3/repos/acme/app/git/refs{/sha}",
+   "git_tags_url": "https://ghes.example.test/api/v3/repos/acme/app/git/tags{/sha}",
+   "git_url": "git://ghes.example.test/acme/app.git",
+   "issue_comment_url": "https://ghes.example.test/api/v3/repos/acme/app/issues/comments{/number}",
+   "issue_events_url": "https://ghes.example.test/api/v3/repos/acme/app/issues/events{/number}",
+   "issues_url": "https://ghes.example.test/api/v3/repos/acme/app/issues{/number}",
+   "keys_url": "https://ghes.example.test/api/v3/repos/acme/app/keys{/key_id}",
+   "labels_url": "https://ghes.example.test/api/v3/repos/acme/app/labels{/name}",
+   "languages_url": "https://ghes.example.test/api/v3/repos/acme/app/languages",
+   "merges_url": "https://ghes.example.test/api/v3/repos/acme/app/merges",
+   "milestones_url": "https://ghes.example.test/api/v3/repos/acme/app/milestones{/number}",
+   "notifications_url": "https://ghes.example.test/api/v3/repos/acme/app/notifications{?since,all,participating}",
+   "pulls_url": "https://ghes.example.test/api/v3/repos/acme/app/pulls{/number}",
+   "releases_url": "https://ghes.example.test/api/v3/repos/acme/app/releases{/id}",
+   "ssh_url": "git@ghes.example.test:acme/app.git",
+   "stargazers_url": "https://ghes.example.test/api/v3/repos/acme/app/stargazers",
+   "statuses_url": "https://ghes.example.test/api/v3/repos/acme/app/statuses/{sha}",
+   "subscribers_url": "https://ghes.example.test/api/v3/repos/acme/app/subscribers",
+   "subscription_url": "https://ghes.example.test/api/v3/repos/acme/app/subscription",
+   "tags_url": "https://ghes.example.test/api/v3/repos/acme/app/tags",
+   "teams_url": "https://ghes.example.test/api/v3/repos/acme/app/teams",
+   "trees_url": "https://ghes.example.test/api/v3/repos/acme/app/git/trees{/sha}",
+   "clone_url": "https://ghes.example.test/acme/app.git",
+   "mirror_url": null,
+   "hooks_url": "https://ghes.example.test/api/v3/repos/acme/app/hooks",
+   "svn_url": "https://ghes.example.test/acme/app",
+   "homepage": null,
+   "language": null,
+   "forks_count": 0,
+   "stargazers_count": 0,
+   "watchers_count": 0,
+   "size": 0,
+   "default_branch": "main",
+   "open_issues_count": 0,
+   "is_template": false,
+   "topics": [],
+   "has_issues": true,
+   "has_projects": true,
+   "has_wiki": true,
+   "has_pages": false,
+   "has_downloads": true,
+   "has_discussions": false,
+   "archived": false,
+   "disabled": false,
+   "visibility": "public",
+   "pushed_at": "2026-01-01T00:00:00Z",
+   "created_at": "2026-01-01T00:00:00Z",
+   "updated_at": "2026-01-01T00:00:00Z",
+   "permissions": {
+    "admin": true,
+    "maintain": true,
+    "push": true,
+    "triage": true,
+    "pull": true
+   },
+   "forks": 0,
+   "open_issues": 0,
+   "watchers": 0,
+   "allow_rebase_merge": true,
+   "allow_squash_merge": true,
+   "allow_auto_merge": false,
+   "delete_branch_on_merge": false,
+   "allow_merge_commit": true,
+   "allow_update_branch": false,
+   "use_squash_pr_title_as_default": false,
+   "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+   "squash_merge_commit_message": "COMMIT_MESSAGES",
+   "merge_commit_title": "MERGE_MESSAGE",
+   "merge_commit_message": "PR_TITLE",
+   "allow_forking": true,
+   "web_commit_signoff_required": false,
+   "license": null,
+   "network_count": 0,
+   "subscribers_count": 0,
+   "organization": "same as 3.body.owner"
+  }
+ },
+ {
+  "step": "bob: GET /rate_limit",
+  "operation": "rate-limit/get",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "3",
+   "x-ratelimit-used": "3",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "resources": {
+    "core": {
+     "limit": 6,
+     "used": 3,
+     "remaining": 3,
+     "reset": "<now+60m>"
+    },
+    "search": {
+     "limit": 30,
+     "used": 0,
+     "remaining": 30,
+     "reset": "<now+60m>"
+    },
+    "graphql": {
+     "limit": 6,
+     "used": 0,
+     "remaining": 6,
+     "reset": "<now+60m>"
+    },
+    "integration_manifest": {
+     "limit": 5000,
+     "used": 0,
+     "remaining": 5000,
+     "reset": "<now+60m>"
+    },
+    "code_search": {
+     "limit": 10,
+     "used": 0,
+     "remaining": 10,
+     "reset": "<now+60m>"
+    }
+   },
+   "rate": {
+    "limit": 6,
+    "used": 3,
+    "remaining": 3,
+    "reset": "<now+60m>"
+   }
+  }
+ },
+ {
+  "step": "bob: GET /user",
+  "operation": "users/get-authenticated",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "2",
+   "x-ratelimit-used": "4",
+   "etag": "W/\"<hash>\""
+  },
+  "body": "same as 1.body"
+ },
+ {
+  "step": "bob: GET /user",
+  "operation": "users/get-authenticated",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "1",
+   "x-ratelimit-used": "5",
+   "etag": "W/\"<hash>\""
+  },
+  "body": "same as 1.body"
+ },
+ {
+  "step": "bob: GET /user",
+  "operation": "users/get-authenticated",
+  "status": 200,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "0",
+   "x-ratelimit-used": "6",
+   "etag": "W/\"<hash>\""
+  },
+  "body": "same as 1.body"
+ },
+ {
+  "step": "bob: GET /user",
+  "operation": "users/get-authenticated",
+  "status": 403,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "0",
+   "x-ratelimit-used": "7"
+  },
+  "body": {
+   "message": "API rate limit exceeded for bob.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/users/users#get-the-authenticated-user",
+   "status": "403"
+  }
+ },
+ {
+  "step": "git: git clone -q ${host}/acme/app.git w; cd w; git switch -q -c feat; echo f > f; git add .\ngit commit -q -m F; git push -q ${alice}/acme/app.git feat\ngit switch -q main; echo b > b; git add .; git commit -q -m B; git push -q ${alice}/acme/app.git main\n",
+  "output": [],
+  "server": []
+ },
+ {
+  "step": "alice: POST /repos/acme/app/pulls",
+  "operation": "pulls/create",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "5",
+   "x-ratelimit-used": "1",
+   "location": "https://ghes.example.test/api/v3/repos/acme/app/pulls/1"
+  },
+  "body": {
+   "url": "https://ghes.example.test/api/v3/repos/acme/app/pulls/1",
+   "id": 1,
+   "node_id": "<base64 011:PullRequest1>",
+   "html_url": "https://ghes.example.test/acme/app/pull/1",
+   "diff_url": "https://ghes.example.test/acme/app/pull/1.diff",
+   "patch_url": "https://ghes.example.test/acme/app/pull/1.patch",
+   "issue_url": "https://ghes.example.test/api/v3/repos/acme/app/issues/1",
+   "number": 1,
+   "state": "open",
+   "locked": false,
+   "title": "F",
+   "user": {
+    "login": "alice",
+    "id": 2,
+    "node_id": "<base64 04:User2>",
+    "avatar_url": "https://ghes.example.test/avatars/u/2",
+    "gravatar_id": "",
+    "url": "https://ghes.example.test/api/v3/users/alice",
+    "html_url": "https://ghes.example.test/alice",
+    "followers_url": "https://ghes.example.test/api/v3/users/alice/followers",
+    "following_url": "https://ghes.example.test/api/v3/users/alice/following{/other_user}",
+    "gists_url": "https://ghes.example.test/api/v3/users/alice/gists{/gist_id}",
+    "starred_url": "https://ghes.example.test/api/v3/users/alice/starred{/owner}{/repo}",
+    "subscriptions_url": "https://ghes.example.test/api/v3/users/alice/subscriptions",
+    "organizations_url": "https://ghes.example.test/api/v3/users/alice/orgs",
+    "repos_url": "https://ghes.example.test/api/v3/users/alice/repos",
+    "events_url": "https://ghes.example.test/api/v3/users/alice/events{/privacy}",
+    "received_events_url": "https://ghes.example.test/api/v3/users/alice/received_events",
+    "type": "User",
+    "site_admin": false,
+    "user_view_type": "public"
+   },
+   "body": null,
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": null,
+   "merged_at": null,
+   "merge_commit_sha": "<sha 1>",
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": false,
+   "commits_url": "https://ghes.example.test/api/v3/repos/acme/app/pulls/1/commits",
+   "review_comments_url": "https://ghes.example.test/api/v3/repos/acme/app/pulls/1/comments",
+   "review_comment_url": "https://ghes.example.test/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "https://ghes.example.test/api/v3/repos/acme/app/issues/1/comments",
+   "statuses_url": "https://ghes.example.test/api/v3/repos/acme/app/statuses/<sha 2>",
+   "head": {
+    "label": "acme:feat",
+    "ref": "feat",
+    "sha": "<sha 2>",
+    "user": "same as 3.body.owner",
+    "repo": {
+     "id": 1,
+     "node_id": "<base64 010:Repository1>",
+     "name": "app",
+     "full_name": "acme/app",
+     "owner": "same as 3.body.owner",
+     "private": false,
+     "html_url": "https://ghes.example.test/acme/app",
+     "description": "The application",
+     "fork": false,
+     "url": "https://ghes.example.test/api/v3/repos/acme/app",
+     "archive_url": "https://ghes.example.test/api/v3/repos/acme/app/{archive_format}{/ref}",
+     "assignees_url": "https://ghes.example.test/api/v3/repos/acme/app/assignees{/user}",
+     "blobs_url": "https://ghes.example.test/api/v3/repos/acme/app/git/blobs{/sha}",
+     "branches_url": "https://ghes.example.test/api/v3/repos/acme/app/branches{/branch}",
+     "collaborators_url": "https://ghes.example.test/api/v3/repos/acme/app/collaborators{/collaborator}",
+     "comments_url": "https://ghes.example.test/api/v3/repos/acme/app/comments{/number}",
+     "commits_url": "https://ghes.example.test/api/v3/repos/acme/app/commits{/sha}",
+     "compare_url": "https://ghes.example.test/api/v3/repos/acme/app/compare/{base}...{head}",
+     "contents_url": "https://ghes.example.test/api/v3/repos/acme/app/contents/{+path}",
+     "contributors_url": "https://ghes.example.test/api/v3/repos/acme/app/contributors",
+     "deployments_url": "https://ghes.example.test/api/v3/repos/acme/app/deployments",
+     "downloads_url": "https://ghes.example.test/api/v3/repos/acme/app/downloads",
+     "events_url": "https://ghes.example.test/api/v3/repos/acme/app/events",
+     "forks_url": "https://ghes.example.test/api/v3/repos/acme/app/forks",
+     "git_commits_url": "https://ghes.example.test/api/v3/repos/acme/app/git/commits{/sha}",
+     "git_refs_url": "https://ghes.example.test/api/v3/repos/acme/app/git/refs{/sha}",
+     "git_tags_url": "https://ghes.example.test/api/v3/repos/acme/app/git/tags{/sha}",
+     "git_url": "git://ghes.example.test/acme/app.git",
+     "issue_comment_url": "https://ghes.example.test/api/v3/repos/acme/app/issues/comments{/number}",
+     "issue_events_url": "https://ghes.example.test/api/v3/repos/acme/app/issues/events{/number}",
+     "issues_url": "https://ghes.example.test/api/v3/repos/acme/app/issues{/number}",
+     "keys_url": "https://ghes.example.test/api/v3/repos/acme/app/keys{/key_id}",
+     "labels_url": "https://ghes.example.test/api/v3/repos/acme/app/labels{/name}",
+     "languages_url": "https://ghes.example.test/api/v3/repos/acme/app/languages",
+     "merges_url": "https://ghes.example.test/api/v3/repos/acme/app/merges",
+     "milestones_url": "https://ghes.example.test/api/v3/repos/acme/app/milestones{/number}",
+     "notifications_url": "https://ghes.example.test/api/v3/repos/acme/app/notifications{?since,all,participating}",
+     "pulls_url": "https://ghes.example.test/api/v3/repos/acme/app/pulls{/number}",
+     "releases_url": "https://ghes.example.test/api/v3/repos/acme/app/releases{/id}",
+     "ssh_url": "git@ghes.example.test:acme/app.git",
+     "stargazers_url": "https://ghes.example.test/api/v3/repos/acme/app/stargazers",
+     "statuses_url": "https://ghes.example.test/api/v3/repos/acme/app/statuses/{sha}",
+     "subscribers_url": "https://ghes.example.test/api/v3/repos/acme/app/subscribers",
+     "subscription_url": "https://ghes.example.test/api/v3/repos/acme/app/subscription",
+     "tags_url": "https://ghes.example.test/api/v3/repos/acme/app/tags",
+     "teams_url": "https://ghes.example.test/api/v3/repos/acme/app/teams",
+     "trees_url": "https://ghes.example.test/api/v3/repos/acme/app/git/trees{/sha}",
+     "clone_url": "https://ghes.example.test/acme/app.git",
+     "mirror_url": null,
+     "hooks_url": "https://ghes.example.test/api/v3/repos/acme/app/hooks",
+     "svn_url": "https://ghes.example.test/acme/app",
+     "homepage": null,
+     "language": null,
+     "forks_count": 0,
+     "stargazers_count": 0,
+     "watchers_count": 0,
+     "size": 0,
+     "default_branch": "main",
+     "open_issues_count": 0,
+     "is_template": false,
+     "topics": [],
+     "has_issues": true,
+     "has_projects": true,
+     "has_wiki": true,
+     "has_pages": false,
+     "has_downloads": true,
+     "has_discussions": false,
+     "archived": false,
+     "disabled": false,
+     "visibility": "public",
+     "pushed_at": "<now>",
+     "created_at": "2026-01-01T00:00:00Z",
+     "updated_at": "2026-01-01T00:00:00Z",
+     "permissions": {
+      "admin": true,
+      "maintain": true,
+      "push": true,
+      "triage": true,
+      "pull": true
+     },
+     "forks": 0,
+     "open_issues": 0,
+     "watchers": 0,
+     "allow_rebase_merge": true,
+     "allow_squash_merge": true,
+     "allow_auto_merge": false,
+     "delete_branch_on_merge": false,
+     "allow_merge_commit": true,
+     "allow_update_branch": false,
+     "use_squash_pr_title_as_default": false,
+     "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+     "squash_merge_commit_message": "COMMIT_MESSAGES",
+     "merge_commit_title": "MERGE_MESSAGE",
+     "merge_commit_message": "PR_TITLE",
+     "allow_forking": true,
+     "web_commit_signoff_required": false,
+     "license": null,
+     "network_count": 0,
+     "subscribers_count": 0,
+     "organization": "same as 3.body.owner"
+    }
+   },
+   "base": {
+    "label": "acme:main",
+    "ref": "main",
+    "sha": "<sha 3>",
+    "user": "same as 3.body.owner",
+    "repo": "same as 10.body.head.repo"
+   },
+   "_links": {
+    "self": {
+     "href": "https://ghes.example.test/api/v3/repos/acme/app/pulls/1"
+    },
+    "html": {
+     "href": "https://ghes.example.test/acme/app/pull/1"
+    },
+    "issue": {
+     "href": "https://ghes.example.test/api/v3/repos/acme/app/issues/1"
+    },
+    "comments": {
+     "href": "https://ghes.example.test/api/v3/repos/acme/app/issues/1/comments"
+    },
+    "review_comments": {
+     "href": "https://ghes.example.test/api/v3/repos/acme/app/pulls/1/comments"
+    },
+    "review_comment": {
+     "href": "https://ghes.example.test/api/v3/repos/acme/app/pulls/comments{/number}"
+    },
+    "commits": {
+     "href": "https://ghes.example.test/api/v3/repos/acme/app/pulls/1/commits"
+    },
+    "statuses": {
+     "href": "https://ghes.example.test/api/v3/repos/acme/app/statuses/<sha 2>"
+    }
+   },
+   "author_association": "MEMBER",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": false,
+   "mergeable": null,
+   "rebaseable": null,
+   "mergeable_state": "unknown",
+   "merged_by": null,
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 1,
+   "additions": 1,
+   "deletions": 0,
+   "changed_files": 1
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/1",
+  "operation": "pulls/get",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "4",
+   "x-ratelimit-used": "2",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "url": "https://ghes.example.test/api/v3/repos/acme/app/pulls/1",
+   "id": 1,
+   "node_id": "<base64 011:PullRequest1>",
+   "html_url": "https://ghes.example.test/acme/app/pull/1",
+   "diff_url": "https://ghes.example.test/acme/app/pull/1.diff",
+   "patch_url": "https://ghes.example.test/acme/app/pull/1.patch",
+   "issue_url": "https://ghes.example.test/api/v3/repos/acme/app/issues/1",
+   "number": 1,
+   "state": "open",
+   "locked": false,
+   "title": "F",
+   "user": "same as 10.body.user",
+   "body": null,
+   "created_at": "<now>",
+   "updated_at": "<now>",
+   "closed_at": null,
+   "merged_at": null,
+   "merge_commit_sha": "<sha 1>",
+   "assignee": null,
+   "assignees": [],
+   "requested_reviewers": [],
+   "requested_teams": [],
+   "labels": [],
+   "milestone": null,
+   "draft": false,
+   "commits_url": "https://ghes.example.test/api/v3/repos/acme/app/pulls/1/commits",
+   "review_comments_url": "https://ghes.example.test/api/v3/repos/acme/app/pulls/1/comments",
+   "review_comment_url": "https://ghes.example.test/api/v3/repos/acme/app/pulls/comments{/number}",
+   "comments_url": "https://ghes.example.test/api/v3/repos/acme/app/issues/1/comments",
+   "statuses_url": "https://ghes.example.test/api/v3/repos/acme/app/statuses/<sha 2>",
+   "head": {
+    "label": "acme:feat",
+    "ref": "feat",
+    "sha": "<sha 2>",
+    "user": "same as 3.body.owner",
+    "repo": "same as 10.body.head.repo"
+   },
+   "base": {
+    "label": "acme:main",
+    "ref": "main",
+    "sha": "<sha 3>",
+    "user": "same as 3.body.owner",
+    "repo": "same as 10.body.head.repo"
+   },
+   "_links": "same as 10.body._links",
+   "author_association": "MEMBER",
+   "auto_merge": null,
+   "active_lock_reason": null,
+   "merged": false,
+   "mergeable": true,
+   "rebaseable": true,
+   "mergeable_state": "clean",
+   "merged_by": null,
+   "comments": 0,
+   "review_comments": 0,
+   "maintainer_can_modify": false,
+   "commits": 1,
+   "additions": 1,
+   "deletions": 0,
+   "changed_files": 1
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/1",
+  "operation": "pulls/get",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "3",
+   "x-ratelimit-used": "3",
+   "etag": "W/\"<hash>\""
+  },
+  "body": "same as 11.body"
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/pulls/1/update-branch",
+  "operation": "pulls/update-branch",
+  "status": 202,
+  "headers": {
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "2",
+   "x-ratelimit-used": "4"
+  },
+  "body": {
+   "message": "Updating pull request branch.",
+   "url": "https://ghes.example.test/acme/app/pull/1"
+  }
+ },
+ {
+  "step": "git: sleep 1",
+  "output": [],
+  "server": []
+ },
+ {
+  "step": "alice: GET /repos/acme/app/pulls/1/commits",
+  "operation": "pulls/list-commits",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-limit": "6",
+   "x-ratelimit-remaining": "1",
+   "x-ratelimit-used": "5",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "url": "https://ghes.example.test/api/v3/repos/acme/app/commits/<sha 2>",
+    "sha": "<sha 2>",
+    "node_id": "<base64 06:Commit1:<sha 2>>",
+    "html_url": "https://ghes.example.test/acme/app/commit/<sha 2>",
+    "comments_url": "https://ghes.example.test/api/v3/repos/acme/app/commits/<sha 2>/comments",
+    "commit": {
+     "url": "https://ghes.example.test/api/v3/repos/acme/app/git/commits/<sha 2>",
+     "author": {
+      "name": "Pusher",
+      "email": "pusher@acme.test",
+      "date": "2026-02-01T00:00:00Z"
+     },
+     "committer": {
+      "name": "Pusher",
+      "email": "pusher@acme.test",
+      "date": "2026-02-01T00:00:00Z"
+     },
+     "message": "F",
+     "tree": {
+      "sha": "<sha 4>",
+      "url": "https://ghes.example.test/api/v3/repos/acme/app/git/trees/<sha 4>"
+     },
+     "comment_count": 0,
+     "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null
+     }
+    },
+    "author": null,
+    "committer": null,
+    "parents": [
+     {
+      "sha": "<sha 5>",
+      "url": "https://ghes.example.test/api/v3/repos/acme/app/commits/<sha 5>",
+      "html_url": "https://ghes.example.test/acme/app/commit/<sha 5>"
+     }
+    ]
+   },
+   {
+    "url": "https://ghes.example.test/api/v3/repos/acme/app/commits/<sha 6>",
+    "sha": "<sha 6>",
+    "node_id": "<base64 06:Commit1:<sha 6>>",
+    "html_url": "https://ghes.example.test/acme/app/commit/<sha 6>",
+    "comments_url": "https://ghes.example.test/api/v3/repos/acme/app/commits/<sha 6>/comments",
+    "commit": {
+     "url": "https://ghes.example.test/api/v3/repos/acme/app/git/commits/<sha 6>",
+     "author": {
+      "name": "Alice Liddell",
+      "email": "alice@acme.test",
+      "date": "<now>"
+     },
+     "committer": {
+      "name": "GitHub Enterprise",
+      "email": "noreply@ghes.acme.test",
+      "date": "<now>"
+     },
+     "message": "Merge branch 'main' into feat",
+     "tree": {
+      "sha": "<sha 7>",
+      "url": "https://ghes.example.test/api/v3/repos/acme/app/git/trees/<sha 7>"
+     },
+     "comment_count": 0,
+     "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null
+     }
+    },
+    "author": "same as 10.body.user",
+    "committer": null,
+    "parents": [
+     {
+      "sha": "<sha 2>",
+      "url": "https://ghes.example.test/api/v3/repos/acme/app/commits/<sha 2>",
+      "html_url": "https://ghes.example.test/acme/app/commit/<sha 2>"
+     },
+     {
+      "sha": "<sha 3>",
+      "url": "https://ghes.example.test/api/v3/repos/acme/app/commits/<sha 3>",
+      "html_url": "https://ghes.example.test/acme/app/commit/<sha 3>"
+     }
+    ]
+   }
+  ]
+ }
+]

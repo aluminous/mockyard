@@ -1,0 +1,38 @@
+# The emulator's own endpoints, as the test harness uses them: seeded state, events, entities,
+# calls, reset.
+steps:
+  - anonymous: GET ${host}/__ghes/repos
+  - anonymous: GET ${host}/__ghes/operations
+  - anonymous: POST ${host}/__ghes/apps/101/installations/201/token
+    body: {permissions: {contents: read}}
+  - anonymous: POST ${host}/__ghes/apps/999/installations/201/token
+    status: 404
+  - alice: PUT /repos/acme/app/contents/e.txt
+    body: {message: E, content: eA==, branch: develop}
+  - alice: POST /repos/acme/app/pulls
+    body: {title: E, head: develop, base: main}
+  - bob: POST /repos/acme/app/issues/1/comments
+    body: {body: Looks good}
+  - bob: POST /repos/acme/app/pulls/1/reviews
+    body: {event: APPROVE}
+  - alice: PUT /repos/acme/app/pulls/1/merge
+    body: {}
+  - anonymous: GET ${host}/__ghes/calls
+  - git: |
+      git clone -q ${alice}/acme/app.git w; cd w; git tag v1; git push -q origin v1 main:refs/heads/new
+      git push -q origin :new
+  - alice: POST /repos/acme/app/releases
+    body: {tag_name: v1}
+  - anonymous: GET ${host}/__admin/entities?prefix=ghes/
+  - anonymous: GET ${host}/__ghes/deliveries?event=pull_request
+  - anonymous: PUT ${host}/__ghes/repos/acme/app/branches/main/protection
+    body: {required_status_checks: {contexts: [ci]}}
+  - admin: GET /repos/acme/app/branches/main/protection
+  - anonymous: POST ${host}/__admin/epoch
+  - anonymous: POST ${host}/__ghes/reset
+  - anonymous: GET ${host}/__admin/entities?prefix=ghes/
+  - alice: GET /repos/acme/app/pulls?state=all
+  - admin: GET /repos/acme/app/branches/main/protection
+    status: 404
+  - anonymous: GET ${host}/__ghes/calls
+  - anonymous: GET ${host}/__ghes/healthz

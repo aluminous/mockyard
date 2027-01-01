@@ -1,0 +1,50 @@
+# Labels of a repository and of a pull request.
+steps:
+  - app 101: PATCH /app/hook/config
+    body: {url: "${sink}/ci"}
+  - alice: GET /repos/acme/app/labels
+  - alice: GET /repos/acme/app/labels?per_page=2&page=2
+  - alice: POST /repos/acme/app/labels
+    body: {name: ship now, color: ff0000, description: Ship it}
+  - alice: POST /repos/acme/app/labels
+    body: {name: Ship Now}
+    status: 422
+  - alice: POST /repos/acme/app/labels
+    body: {name: x, color: "#ff0000"}
+    status: 422
+  - alice: POST /repos/acme/app/labels
+    body: {color: ff0000}
+    status: 422
+  - alice: GET /repos/acme/app/labels/ship%20now
+  - alice: POST /repos/acme/app/labels
+    body: {name: area/api}
+  - alice: GET /repos/acme/app/labels/area%2Fapi
+    status: 404
+    why: today's emulator does not find a name with a slash; not checked against GitHub
+  - alice: GET /repos/acme/app/labels/nope
+    status: 404
+  - alice: PUT /repos/acme/app/contents/l.txt
+    body: {message: L, content: eA==, branch: develop}
+  - alice: POST /repos/acme/app/pulls
+    body: {title: L, head: develop, base: main}
+  - alice: POST /repos/acme/app/issues/1/labels
+    body: {labels: [bug, ship now, brand new]}
+  - alice: POST /repos/acme/app/issues/1/labels
+    body: [bug, question]
+  - alice: GET /repos/acme/app/issues/1/labels
+  - alice: PATCH /repos/acme/app/labels/ship%20now
+    body: {new_name: ship later, color: 00ff00}
+  - alice: GET /repos/acme/app/pulls/1
+  - alice: PUT /repos/acme/app/issues/1/labels
+    body: {labels: [ship later, wontfix]}
+  - alice: DELETE /repos/acme/app/issues/1/labels/wontfix
+  - alice: DELETE /repos/acme/app/issues/1/labels/wontfix
+    status: 404
+  - alice: DELETE /repos/acme/app/labels/ship%20later
+  - alice: GET /repos/acme/app/issues/1
+  - alice: POST /repos/acme/app/issues/1/labels
+    body: {labels: [bug]}
+  - alice: DELETE /repos/acme/app/issues/1/labels
+  - alice: POST /repos/acme/app/issues/99/labels
+    body: {labels: [bug]}
+    status: 404
