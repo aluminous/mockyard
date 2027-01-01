@@ -294,6 +294,11 @@ def test_get_contents_media_types(ghes: Server) -> None:
         assert [(e["name"], e["type"]) for e in d] == [("deep", "dir"), ("guide.md", "file")]
         root = validate(http.get("/api/v3/repos/acme/app/contents"), "repos/get-content")
         assert {e["path"] for e in root} == {"README.md", "docs", "manifests", "scripts"}
+        slash = http.get("/api/v3/repos/acme/app/contents/")
+        assert validate(slash, "repos/get-content") == root
+        develop = {"ref": "develop"}
+        assert http.get("/api/v3/repos/acme/app/contents/", params=develop).json() \
+            == http.get("/api/v3/repos/acme/app/contents", params=develop).json()
         obj = http.get("/api/v3/repos/acme/app/contents/docs",
                        headers={"Accept": "application/vnd.github.object"})
         tree = validate(obj, "repos/get-content", media="application/vnd.github.object")
@@ -393,6 +398,39 @@ def test_contents_write_visible_to_git(ghes: Server, tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------- git data
+
+
+def test_legacy_ref_reads(ghes: Server) -> None:
+    """``GET git/refs...``: one object for an exact name, a list for a prefix, else 404."""
+    main = seeded(ghes)
+    R = "/api/v3/repos/acme/app/git"
+    with ghes.http() as http:
+        def names(path: str) -> list[str]:
+            r = http.get(f"{R}/{path}")
+            assert r.status_code == 200, r.text
+            return [x["ref"] for x in r.json()]
+
+        assert http.get(f"{R}/refs/tags").status_code == 404  # no tag yet
+        for ref in ("refs/heads/feat", "refs/heads/feat-1", "refs/tags/v1"):
+            assert http.post(f"{R}/refs", json={"ref": ref, "sha": main}).status_code == 201
+        heads = ["refs/heads/develop", "refs/heads/feat", "refs/heads/feat-1", "refs/heads/main"]
+        assert names("refs") == names("refs/") == [*heads, "refs/tags/v1"]
+        assert names("refs/heads") == names("refs/heads/") == heads
+        assert names("refs/tags") == ["refs/tags/v1"]
+        assert names("refs/heads/fea") == ["refs/heads/feat", "refs/heads/feat-1"]
+        assert http.get(f"{R}/refs/heads/fea").json() \
+            == http.get(f"{R}/matching-refs/heads/fea").json()
+        # an exact name wins over the longer names it is a prefix of
+        exact = validate(http.get(f"{R}/refs/heads/feat"), "git/get-ref")
+        assert exact == http.get(f"{R}/ref/heads/feat").json()
+        missing = http.get(f"{R}/refs/heads/nope")
+        assert validate(missing, "git/get-ref")["message"] == "Not Found"
+        assert missing.status_code == 404
+        first = http.get(f"{R}/refs", params={"per_page": 2})
+        assert [x["ref"] for x in first.json()] == heads[:2]
+        assert 'rel="next"' in first.headers["link"]
+        # the current endpoint still takes exact names only
+        assert http.get(f"{R}/ref/heads/fea").status_code == 404
 
 
 def test_refs_crud(ghes: Server) -> None:

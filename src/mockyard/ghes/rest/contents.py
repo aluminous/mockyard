@@ -94,7 +94,7 @@ async def _submodule_url(git: GitRepo, ref: str, path: str) -> str:
     "GET",
     "/repos/{owner}/{repo}/contents/{path}",
     "repos/get-content",
-    also=("/repos/{owner}/{repo}/contents", "/repos/{owner}/{repo}/contents/"),
+    also=("/repos/{owner}/{repo}/contents",),
 )
 async def get_content(ctx: Ctx) -> ApiResponse:
     repo = ctx.repo()

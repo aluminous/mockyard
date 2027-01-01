@@ -43,13 +43,27 @@ async def _ref_info(ctx: Ctx, repo: RepoMeta, name: str) -> RefInfo | None:
     return None
 
 
-@routes.op("GET", "/repos/{owner}/{repo}/git/ref/{ref}", "git/get-ref")
+@routes.op(
+    "GET",
+    "/repos/{owner}/{repo}/git/ref/{ref}",
+    "git/get-ref",
+    also=("/repos/{owner}/{repo}/git/refs", "/repos/{owner}/{repo}/git/refs/{legacy_ref}"),
+)
 async def get_ref(ctx: Ctx) -> ApiResponse:
+    """``git/ref/{ref}`` is one ref by its exact name. The legacy ``git/refs[/{ref}]`` also
+    takes a prefix and then answers with a list; no match is a 404 there, not ``[]``."""
     repo = ctx.repo()
-    info = await _ref_info(ctx, repo, _full_ref(ctx.params["ref"]))
-    if info is None:
+    legacy = "ref" not in ctx.params
+    name = _full_ref(ctx.params.get("legacy_ref", "") if legacy else ctx.params["ref"])
+    info = await _ref_info(ctx, repo, name)
+    if info is not None:
+        return ApiResponse(ctx.render.git_ref(repo, info))
+    refs = [r for r in await ctx.service.store.git(repo).refs() if r.name.startswith(name)] \
+        if legacy else []
+    if not refs:
         raise not_found()
-    return ApiResponse(ctx.render.git_ref(repo, info))
+    page, link = ctx.paginate(refs)
+    return ApiResponse([ctx.render.git_ref(repo, r) for r in page], link=link)
 
 
 @routes.op(
