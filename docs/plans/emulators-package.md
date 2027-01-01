@@ -1,8 +1,8 @@
 # Plan: the emulators as their own package
 
-Status: the Spinnaker part of stage 1 is built ([parity suite](../parity.md)); the GHES part waits
-for stage 0. Decisions taken 2026-12-31 (see Decisions). Figures were measured
-at `bb6d674` on a 4-core Linux machine.
+Status: stage 0 is done and the Spinnaker part of stage 1 is built
+([parity suite](../parity.md)); the GHES part is next. Decisions taken 2026-12-31 (see Decisions).
+Figures were measured at `bb6d674` on a 4-core Linux machine.
 
 ## Goal
 
@@ -174,9 +174,8 @@ two sets of files, a cost accepted only for the experiment (see stage 5).
 
 Each stage is useful by itself, and `main` works after each one.
 
-**0. Clear the way.** Pull requests 20, 21 and 22, which edited the same files, are merged. What
-is left is the GHES path fix, pull request 24. Merge it, then tag the result
-`emulators-baseline`.
+**0. Clear the way.** Done: pull requests 20 to 24, which edited the same files, are merged. The
+starting point for comparisons is `2474274` (to be tagged `emulators-baseline`).
 
 **1. Black-box parity, before moving anything.** Build the case format, runner and report. Add
 `clock`, set-up of the recording deployer and per-emulator events. Convert
