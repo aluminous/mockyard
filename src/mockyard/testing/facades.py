@@ -12,12 +12,12 @@ import httpx
 import yaml
 
 from mockyard.core import timing
-from mockyard.core.http import trust_env
-from mockyard.ghes.client import CommitResult, FileContent, GhesAdmin, GhesError
 from mockyard.mocks.client import MocksClient
-from mockyard.runtime.client import AdminClient
-from mockyard.runtime.journal import Event, entity_path, validate_entity_path
-from mockyard.runtime.service import FaultsClient, InjectedFault
+from mockyard_emulators.core.client import AdminClient
+from mockyard_emulators.core.http import trust_env
+from mockyard_emulators.core.journal import Event, entity_path, validate_entity_path
+from mockyard_emulators.core.service import FaultsClient, InjectedFault
+from mockyard_emulators.ghes.client import CommitResult, FileContent, GhesAdmin, GhesError
 
 if TYPE_CHECKING:
     from mockyard.testing.yard import Yard
@@ -82,7 +82,7 @@ def _rsa_private_numbers(pem: str) -> tuple[int, int]:
     ``PRIVATE KEY``, as ``openssl genrsa`` writes them)."""
     import base64
 
-    from mockyard.ghes.jwt import _der
+    from mockyard_emulators.ghes.jwt import _der
 
     body = "".join(line for line in pem.strip().splitlines() if not line.startswith("-----"))
     der = base64.b64decode(body)
@@ -203,7 +203,7 @@ class GitHub:
         files. A missing branch is created from the default branch."""
         owner, name = _repo(repo)
         if isinstance(files, str | Path):
-            from mockyard.ghes.client import read_tree
+            from mockyard_emulators.ghes.client import read_tree
 
             content: Mapping[str, FileContent] = read_tree(files)
         else:
@@ -708,7 +708,7 @@ def client_cert(cert: Any, key: str | Path | None = None,
     spinnaker x509 issue`` (``cert``, ``key``, ``ca``), or a folder holding them (the
     environment's ``.mockyard/<env>/kubeconfig/spinnaker-x509/<namespace>.<secret>/``:
     ``client.pem``, ``client-key.pem``, ``ca.pem``)."""
-    from mockyard.spinnaker.x509 import CA_CERT, ClientCert
+    from mockyard_emulators.spinnaker.x509 import CA_CERT, ClientCert
 
     if isinstance(cert, ClientCert):
         return cert

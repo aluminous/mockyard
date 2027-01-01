@@ -40,7 +40,7 @@ ACCOUNTS_FILE = "spinnaker/accounts.yaml"
 """Relative to `share/config`; generated, never copied from the consumer's folder."""
 SECRET_OPTION = "spinnaker_secret"
 X509_HOST_ENV = "MOCKYARD_SPINNAKER_X509_HOST"
-"""= `mockyard.spinnaker.x509.HOST_ENV` (not imported: the cluster side stays light)."""
+"""= `mockyard_emulators.spinnaker.x509.HOST_ENV` (not imported: the cluster side stays light)."""
 
 
 def kubeconfig_spec(spec: SpinnakerSpec) -> KubeconfigSpec:

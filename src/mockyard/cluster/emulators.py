@@ -122,8 +122,8 @@ def ghes_hostnames(config_dir: Path) -> list[str]:
     path = config_dir / "ghes.yaml"
     if not path.is_file():
         return []
-    from mockyard.ghes.config import load_config
-    from mockyard.ghes.isolation import subdomain_hostnames
+    from mockyard_emulators.ghes.config import load_config
+    from mockyard_emulators.ghes.isolation import subdomain_hostnames
 
     host = load_config(path).enterprise.hostname.lower()
     return [host, *subdomain_hostnames(host)]

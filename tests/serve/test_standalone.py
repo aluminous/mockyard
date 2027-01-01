@@ -1,5 +1,5 @@
 """``mockyard ghes serve`` and ``mockyard spinnaker serve``: ``serve all`` for one emulator
-(``ghes serve`` end to end is in tests/ghes/test_cli.py)."""
+(without HTTPS and the proxy: packages/emulators/tests/ghes/test_cli.py)."""
 
 from __future__ import annotations
 
@@ -88,6 +88,9 @@ def test_ghes_serve_applies_a_config_change(tmp_path: Path,
         (config / "ghes.yaml").write_text(yaml.safe_dump({"users": [{"login": "zoe"}]}))
         httpx.post(f"{ep['control']}/__admin/reconcile").raise_for_status()
         assert httpx.get(url).json()["login"] == "zoe"
+        assert Path(ep["ca"]).is_relative_to(tmp_path / "data")
+        port = int(ep["https"]["ghes"].rsplit(":", 1)[1])
+        assert https(port, "ghes", "/api/v3/meta", Path(ep["ca"]))[0] == 200
 
     assert serve(monkeypatch, check, "ghes", "serve", "--config", str(config),
                  "--data", str(tmp_path / "data")) == 0

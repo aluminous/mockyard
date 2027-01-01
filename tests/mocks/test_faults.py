@@ -1,4 +1,4 @@
-"""Mock faults through the shared model (``mockyard.runtime.service``): effects beyond the
+"""Mock faults through the shared model (``mockyard_emulators.core.service``): effects beyond the
 original delay/status, count limits, a mock's own error renderer, the legacy payloads."""
 
 from __future__ import annotations
@@ -6,7 +6,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from mockyard.runtime.service import InjectedFault
+from mockyard_emulators.core.service import InjectedFault
 
 from .conftest import SIMPLE, write_mock
 
@@ -96,9 +96,9 @@ def test_proxy_delay_before_or_after_forwarding(make_host):
 
 
 def test_every_service_returns_the_same_fault_type():
-    from mockyard.ghes.client import GhesAdmin
     from mockyard.mocks.client import MockEndpoint
     from mockyard.testing.facades import Spinnaker
+    from mockyard_emulators.ghes.client import GhesAdmin
 
     for cls in (GhesAdmin, Spinnaker, MockEndpoint):
         assert cls.fault.__annotations__["return"] in ("InjectedFault", InjectedFault)

@@ -462,7 +462,7 @@ def _build_bundle(git: HostGit, mirror: Path, refs: Mapping[str, str], cache: Ca
 
 
 def _bundle_refs(path: Path) -> dict[str, str]:
-    from mockyard.ghes.repos import BundleError, read_bundle_header
+    from mockyard_emulators.ghes.repos import BundleError, read_bundle_header
 
     try:
         return dict(read_bundle_header(path).refs)

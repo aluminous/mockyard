@@ -1,23 +1,25 @@
 <!-- mockyard-docs: internal -->
 # Parity suite
 
-`parity/` replays what real Spinnaker 1.25.4 was recorded doing against the emulator, over HTTP
+`packages/emulators/parity/` replays what real Spinnaker 1.25.4 was recorded doing against the emulator, over HTTP
 only, and compares everything that came back. The same cases run against the real containers.
 For GHES there is no recording of a real server: its cases compare with GitHub's 3.16 API
 description and with what the emulator did before ([GHES cases](#ghes-cases)).
 
 ```bash
+cd packages/emulators
 uv run python -m parity run                       # all cases, 4 emulators at a time, about 110 s
 uv run python -m parity run 'stages/wait/*'       # names or patterns
 uv run python -m parity run 'ghes/*'              # GHES only, about 20 s
-uv run python -m parity run --src ../other/src    # another checkout's emulator, same cases
+uv run python -m parity run --src <folder>        # another checkout's emulator, same cases
 uv run python -m parity report                    # which case checks which FIDELITY.md row
 uv run python -m parity record ghes/pulls         # write a GHES baseline from this emulator
 ```
 
-`tests/spinnaker/test_parity.py` and `tests/ghes/test_parity.py` run all of it under pytest. The
-bake cases need `git` and
-`kustomize` (or `kubectl kustomize`).
+`test_parity.py` in the package's `tests/spinnaker/` and `tests/ghes/` runs all of it under pytest.
+The bake cases need `git` and `kustomize` (or `kubectl kustomize`). `--src` takes the other
+checkout's `packages/emulators/src`, or its `src` from before the emulators were a package. Paths
+below without a folder in front (`parity/...`) are in `packages/emulators/`.
 
 ## Spinnaker cases
 
@@ -115,7 +117,7 @@ A row marked `NOT REPLAYED` is cited only by skipped cases. A GHES row names its
 
 ```bash
 uv run python pocs/golden/docker_stack.py up      # about 7 GiB of memory
-uv run python -m parity run --target real
+(cd packages/emulators; uv run python -m parity run --target real)
 uv run python pocs/golden/docker_stack.py down
 ```
 

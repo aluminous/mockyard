@@ -31,4 +31,24 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: uv sync --extra dev --locked
       - run: uv run ruff check .
-      - run: uv run pytest -q
+      - run: uv run pytest -q tests
+
+  emulators:
+    # The emulators' package by itself: `mockyard` is not installed here. Includes the parity suite.
+    name: emulators alone (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: packages/emulators
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --package mockyard-emulators --extra dev --locked
+      - run: uv run --no-sync pytest -q

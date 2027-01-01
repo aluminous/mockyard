@@ -114,6 +114,7 @@ Begin with [Start here](docs/workflows/start-here.md), which points to a guide f
 ```bash
 uv sync --extra dev
 uv run pytest           # no cluster needed, about 10 minutes
+uv run pytest packages/emulators   # the emulators only, about 4 minutes
 uv run ruff check .
 ```
 

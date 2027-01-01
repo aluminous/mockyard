@@ -16,9 +16,9 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from mockyard.ghes.client import GhesAdmin
-from mockyard.runtime.app import BackgroundServer
-from mockyard.runtime.projector import read_watermark
+from mockyard_emulators.core.app import BackgroundServer
+from mockyard_emulators.core.projector import read_watermark
+from mockyard_emulators.ghes.client import GhesAdmin
 
 from .conftest import Proc, free_port, make_workspace, spawn, wait_healthy
 

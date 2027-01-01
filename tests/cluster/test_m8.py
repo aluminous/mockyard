@@ -17,7 +17,7 @@ from mockyard.cluster.environment import Environment
 from mockyard.cluster.images import discard_layer_blobs, layer_blobs
 from mockyard.cluster.topology import load_topology
 from mockyard.core.errors import MockyardError, TopologyError
-from mockyard.spinnaker.config import Accounts
+from mockyard_emulators.spinnaker.config import Accounts
 
 REFERENCE = REPO / "examples" / "reference"
 IMAGE = "localhost/mockyard/emulators:0.0.1-abc"

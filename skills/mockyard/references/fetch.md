@@ -389,10 +389,10 @@ linux/arm64 and linux/amd64.
   - The wheels are unpacked into `/opt/mockyard/site`, which is on `PYTHONPATH`.
   - A package with no compatible wheel is an error that lists the wheels it has. The recipe
     never builds from source.
-- Layer 5: the `mockyard` package from the source tree (no `__pycache__`), plus a minimal
-  `.dist-info`.
+- Layer 5: the `mockyard` and `mockyard_emulators` packages from the source tree (no
+  `__pycache__`), plus a minimal `.dist-info`.
 - The tag hash covers the base digest, the Debian package pins and selection, the packages and
-  their wheel hashes, the tool pins, the source tree and the recipe version (2 since the slim
+  their wheel hashes, the tool pins, both source trees and the recipe version (2 since the slim
   base). The hash is the same for every platform.
 - Size: 70.9 MiB compressed / 249 MB unpacked on arm64, 73.4 MiB / 226 MB on amd64 (was
   377 / 1125 with `python:3.12-bookworm`); docs/performance.md.

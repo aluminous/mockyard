@@ -151,7 +151,9 @@ def test_cli_install(tmp_path, capsys, monkeypatch):
 
 def test_wheel_force_include_sources_exist():
     conf = tomllib.loads((REPO / "pyproject.toml").read_text())
-    forced = conf["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"]
+    wheel = conf["tool"]["hatch"]["build"]["targets"]["wheel"]
+    assert wheel["packages"] == ["src/mockyard", "packages/emulators/src/mockyard_emulators"]
+    forced = wheel["force-include"]
     assert forced == {"docs": "mockyard/_docs",
                       "skills/mockyard/SKILL.md": "mockyard/_skill/SKILL.md",
                       "uv.lock": "mockyard/_uv.lock"}

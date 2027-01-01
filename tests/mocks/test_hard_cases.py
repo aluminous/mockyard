@@ -15,9 +15,8 @@ from mockyard.mocks import MockHost, MocksClient
 from mockyard.mocks.capture import capture
 from mockyard.mocks.check import check_mock
 from mockyard.mocks.cli import main
-from mockyard.mocks.spec import redact_headers
-from mockyard.runtime import InProcessEventSink, Journal
-from mockyard.runtime.journal import REDACTED, is_redacted, redact_value
+from mockyard_emulators.core import InProcessEventSink, Journal
+from mockyard_emulators.core.journal import REDACTED, is_redacted, redact_headers, redact_value
 
 from .conftest import write_mock
 from .test_capture import record

@@ -8,7 +8,7 @@ and `refs:` (docs/ghes.md, "Seeding from a source repository"). For each:
 * wherever Mockyard prepares the emulator config (`up`, `wire`, `config push`, `config
   export`), the locked state is taken from the cache, or fetched when the cache does not hold
   it yet, and written as the generated file `ghes/source-bundles/<owner>/<name>.bundle`
-  (`mockyard.ghes.config.source_bundle_rel`), which the emulator seeds the repository from.
+  (`mockyard_emulators.ghes.config.source_bundle_rel`), which the emulator seeds from.
 
 A relative local `source` is relative to the config folder (the folder holding `ghes.yaml`).
 """
@@ -24,7 +24,7 @@ from mockyard.fetch.gitsource import GitFetch, LockedGitRepo, cached_bundle, ens
 
 if TYPE_CHECKING:
     from mockyard.cluster.env_base import EnvironmentBase
-    from mockyard.ghes.config import Repository
+    from mockyard_emulators.ghes.config import Repository
 
 GHES_FILE = "ghes.yaml"
 GHES_DIR = "ghes"
@@ -43,7 +43,7 @@ def source_repos(folder: Path | None) -> list[Repository]:
     """The `source:` repositories of the folder's `ghes.yaml` (none without one)."""
     if folder is None or not (folder / GHES_FILE).is_file():
         return []
-    from mockyard.ghes.config import load_config
+    from mockyard_emulators.ghes.config import load_config
 
     try:
         cfg = load_config(folder / GHES_FILE)
@@ -65,7 +65,7 @@ def wanted_entries(folder: Path | None) -> list[LockedGitRepo]:
 
 
 def location(rc: Repository, folder: Path) -> str:
-    from mockyard.ghes.config import resolve_source
+    from mockyard_emulators.ghes.config import resolve_source
 
     assert rc.source is not None
     return resolve_source(rc.source, folder)
@@ -112,7 +112,7 @@ def ensure(env: EnvironmentBase, *, refresh: bool = False) -> list[GitFetch]:
 def generated_files(env: EnvironmentBase, *, fetch: bool = True) -> dict[str, Path]:
     """Generated `share/config` files: `ghes/source-bundles/<owner>/<name>.bundle` -> the
     cached bundle. `fetch=False` (topology check): only what the cache already holds."""
-    from mockyard.ghes.config import source_bundle_rel
+    from mockyard_emulators.ghes.config import source_bundle_rel
 
     folder = config_dir(env)
     repos = source_repos(folder)

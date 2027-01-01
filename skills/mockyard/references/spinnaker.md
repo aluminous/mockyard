@@ -1,10 +1,10 @@
-# Spinnaker emulator (`mockyard.spinnaker`)
+# Spinnaker emulator (`mockyard_emulators.spinnaker`)
 
 A Gate-shaped API that stores v2 pipeline templates and pipelines, runs a declared subset of
 stages with real side effects (HTTP webhooks, `kubectl apply` to target clusters) and emits
 Echo-shaped REST events. Behaviour follows a recording of real Spinnaker 1.25.4
 (`fixtures/spinnaker/1.25.4/`, write-up `docs/poc-findings/golden.md`); every behaviour has a
-row in `docs/FIDELITY.md`. Expressions are evaluated by `mockyard.spinnaker.spel`
+row in `docs/FIDELITY.md`. Expressions are evaluated by `mockyard_emulators.spinnaker.spel`
 (`docs/spinnaker-expressions.md`), called only from `expressions.py`.
 
 Code: `model.py` (Orca shapes, ULIDs, Java HashMap order), `store.py` (state + entities),
@@ -23,7 +23,7 @@ artifact replacement), `artifacts.py` (fetchers, expected-artifact binding), `tr
 | How | Command |
 |---|---|
 | In the hub / `serve all` | `mockyard serve spinnaker --config <dir> --control <url>` (port 7303, HTTPS on 7403 with the environment CA, docs/tls.md; no client certificates there: that is the x509 port below); started by `serve all` when `config/spinnaker/` exists |
-| Standalone | `mockyard spinnaker serve [--config config] [--port 8084] [--scale 0.1] [--data .mockyard/spinnaker-data]`: `serve all` for this emulator alone (docs/serve.md): Gate at `/`, admin at `/__spinnaker`, journal at `/__admin`; HTTPS on `--port` + 100, its CA in `<data>/ca` |
+| Standalone | `mockyard spinnaker serve [--config config] [--port 8084] [--scale 0.1] [--data .mockyard/spinnaker-data]`: `serve all` for this emulator alone (docs/serve.md): Gate at `/`, admin at `/__spinnaker`, journal at `/__admin`; HTTPS on `--port` + 100, its CA in `<data>/ca`. `mockyard-emulators spinnaker serve` needs only the emulators' package and serves plain HTTP |
 | Check a template | `mockyard spinnaker check template.json [--json] [--config config]` (exit 0 supported, 1 not, 2 bad input) |
 | Test certificates | `mockyard spinnaker x509 init\|issue ...` (see "Authentication and authorization") |
 | In tests | `yard.spinnaker` (below) |
@@ -237,10 +237,11 @@ Deployment validation, custom `rules`). Stabilisation: with kubectl, Deployments
 StatefulSets and DaemonSets wait for `observedGeneration` and available replicas (assumed);
 other kinds are stable after the recorded task time.
 
-**Plugins** (`config/spinnaker/plugins/*.py`):
+**Plugins** (`config/spinnaker/plugins/*.py`; the import path `mockyard.spinnaker.plugins` from
+before the emulators were a package still works):
 
 ```python
-from mockyard.spinnaker.plugins import override, stage
+from mockyard_emulators.spinnaker.plugins import override, stage
 
 @stage("runJobManifest")
 async def run_job(ctx):                 # ctx.context, ctx.parameters, ctx.execution
@@ -582,7 +583,7 @@ account (the bound artifact must carry one, else `No manifest artifact account w
 specified.`), and notes (declared triggers and whether the emulator fires them,
 notifications, expected artifacts, required artifacts). The same report is
 `POST /__spinnaker/check`. The pipelines of the three toy tools of the November evaluation are
-in `tests/spinnaker/inputs/toy/`.
+in `packages/emulators/tests/spinnaker/inputs/toy/`.
 
 **Clouddriver operations outlive their stage.** A `deployManifest`'s operation (the kato
 task) is not interrupted when the stage is CANCELED because a parallel branch failed: every
@@ -594,8 +595,8 @@ interrupts it.
 
 The parity suite (Mockyard repository: `docs/parity.md`) replays every recording over HTTP and compares the answers, final
 executions, status sequences, Echo events, webhook requests and applied objects.
-`tests/spinnaker/` holds what it cannot see: moments inside a queue or a reset, configuration,
-and behaviour without a recording.
+`packages/emulators/tests/spinnaker/` holds what it cannot see: moments inside a queue or a reset,
+configuration, and behaviour without a recording.
 
 ## Known deviations
 

@@ -58,7 +58,7 @@ engineering notes: pages about building Mockyard). Pages in other folders
 (`docs/poc-findings/`) are not topics either. A topic's summary is the first sentence of the
 page's first paragraph, so start every page with a sentence that says what it is for.
 
-**Packaging.** The wheel carries `docs/` as `mockyard/_docs/` and the skill's `SKILL.md` as
+**Packaging.** The wheel carries the emulators' package (`packages/emulators/`), `docs/` as `mockyard/_docs/` and the skill's `SKILL.md` as
 `mockyard/_skill/SKILL.md` (hatchling `force-include` in `pyproject.toml`); an installed
 Mockyard reads those, a source checkout or editable install reads the repository's `docs/`
 and `skills/mockyard/SKILL.md`. The emulator image leaves `_docs/` and `_skill/` out, so a

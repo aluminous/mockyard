@@ -9,7 +9,7 @@ import pytest
 import yaml
 
 from mockyard.mocks import MockHost, MocksClient
-from mockyard.runtime import InProcessEventSink, Journal
+from mockyard_emulators.core import InProcessEventSink, Journal
 
 # fixture trees contain other projects' tests and mocks; never collect them
 collect_ignore_glob = ["fixtures/*"]

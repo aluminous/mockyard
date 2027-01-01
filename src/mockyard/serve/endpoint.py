@@ -32,8 +32,8 @@ from starlette.routing import Route, Router
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from mockyard import __version__
-from mockyard.core.http import trust_env
 from mockyard.serve.components import Component
+from mockyard_emulators.core.http import trust_env
 
 log = logging.getLogger(__name__)
 

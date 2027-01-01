@@ -121,7 +121,8 @@ A `Component` has `app` (ASGI), `ctx`, and `start`, `stop`, `reset` (seed state,
 `publish_baseline` (snapshots of every baseline entity, new epoch), `reconcile`, `set_test`,
 `health`, `hostnames`. Registry order is the reset/baseline order (control resets Spinnaker
 first). Another emulator is one entry plus its `Component` class (Spinnaker's:
-`mockyard.spinnaker.component.SpinnakerComponent`).
+`mockyard_emulators.spinnaker.component.SpinnakerComponent`; the contract:
+`mockyard_emulators.core.component`).
 
 ## Endpoints
 

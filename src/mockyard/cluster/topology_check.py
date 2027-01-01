@@ -397,7 +397,7 @@ def _summary(topo: Any, env: Any) -> dict[str, Any]:
 def _spinnaker_auth(topo: Any) -> str:
     """One report line: what config/spinnaker/auth.yaml enables and the client certificates
     `spinnaker.client_certs` delivers (report only; docs/spinnaker.md)."""
-    from mockyard.spinnaker.auth import AuthConfig, AuthConfigError
+    from mockyard_emulators.spinnaker.auth import AuthConfig, AuthConfigError
 
     folder = topo.emulators.config if topo.emulators else None
     try:

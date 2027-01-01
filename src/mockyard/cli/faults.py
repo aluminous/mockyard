@@ -21,9 +21,9 @@ from typing import Any
 import httpx
 
 from mockyard.core.errors import MockyardError
-from mockyard.core.http import trust_env
-from mockyard.runtime.client import AdminClient
-from mockyard.runtime.service import FaultsClient
+from mockyard_emulators.core.client import AdminClient
+from mockyard_emulators.core.http import trust_env
+from mockyard_emulators.core.service import FaultsClient
 
 DEFAULT_CONTROL = "http://127.0.0.1:7300"
 EMULATORS = {"ghes": ("ghes", "/__ghes"), "spinnaker": ("spinnaker", "/__spinnaker"),

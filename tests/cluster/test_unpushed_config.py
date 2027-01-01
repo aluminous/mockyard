@@ -9,7 +9,7 @@ import pytest
 from fakes import FakeRunner
 
 from mockyard.cluster import Environment, emulators, ghes_sources
-from mockyard.ghes.config import source_bundle_rel
+from mockyard_emulators.ghes.config import source_bundle_rel
 
 
 @pytest.fixture

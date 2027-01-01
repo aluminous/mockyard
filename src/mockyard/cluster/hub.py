@@ -126,7 +126,7 @@ class HubMixin(EnvironmentBase):
         # Not the isolation names the emulator only refuses (ghes/isolation.py): they are in
         # the same Corefile change as the hostname, and each name costs the init container
         # three seconds.
-        from mockyard.ghes.isolation import REFUSED
+        from mockyard_emulators.ghes.isolation import REFUSED
 
         ghes = self.emulator_plan().component("ghes") if self.emulators_enabled else None
         main = ghes.hostnames[1] if ghes is not None and len(ghes.hostnames) > 1 else ""

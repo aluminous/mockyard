@@ -141,8 +141,12 @@ wheels = [{{ url = "{whl_url}", hash = "{sha256_bytes(whl)}", size = {len(whl)} 
     (src / "sub" / "m.py").write_text("y = 2\n")
     (src / "__pycache__").mkdir(exist_ok=True)
     (src / "__pycache__" / "x.pyc").write_bytes(b"junk")
+    emulators = tmp_path / "emulators" / "mockyard_emulators"
+    emulators.mkdir(parents=True, exist_ok=True)
+    (emulators / "e.py").write_text("z = 1\n")
     return recipes.BuildContext(client=client_for(server, tmp_path / "cache-a"),
-                                uv_lock=tmp_path / "uv.lock", source_dir=src)
+                                uv_lock=tmp_path / "uv.lock", source_dir=src,
+                                emulators_dir=emulators)
 
 
 def client_for(server: FakeServer, root: Path) -> RegistryClient:
@@ -174,6 +178,7 @@ def test_emulators_recipe_layers(server: FakeServer, tmp_path: Path,
     assert tools["usr/local/bin/kustomize"].size == 10
     assert "opt/mockyard/site/lib/__init__.py" in deps
     assert "opt/mockyard/site/mockyard/sub/m.py" in app
+    assert "opt/mockyard/site/mockyard_emulators/e.py" in app
     assert not any("__pycache__" in n for n in app)
     assert "opt/mockyard/site/mockyard-0.0.1.dist-info/METADATA" in app
     cfg = client.cache.read_json(built.config_digest)["config"]
@@ -185,13 +190,17 @@ def test_emulators_recipe_layers(server: FakeServer, tmp_path: Path,
     # and in a fresh cache.
     assert recipes.build_emulators(ctx, "linux/arm64").manifest_digest == built.manifest_digest
     fresh = recipes.BuildContext(client=client_for(server, tmp_path / "cache-b"),
-                                 uv_lock=ctx.uv_lock, source_dir=src)
+                                 uv_lock=ctx.uv_lock, source_dir=src,
+                                 emulators_dir=ctx.emulators_dir)
     again = recipes.build_emulators(fresh, "linux/arm64")
     assert again.manifest_digest == built.manifest_digest
     assert [x["digest"] for x in again.layers] == [x["digest"] for x in built.layers]
     # Source change -> new tag; a different package pin -> new tag.
     (src / "sub" / "m.py").write_text("y = 3\n")
-    assert recipes.emulators_name(ctx) != built.name
+    name = recipes.emulators_name(ctx)
+    assert name != built.name
+    (ctx.emulators_dir / "e.py").write_text("z = 2\n")
+    assert recipes.emulators_name(ctx) not in (name, built.name)
     name = recipes.emulators_name(ctx)
     pin = recipes.OS_PACKAGES[0]
     monkeypatch.setattr(recipes, "OS_PACKAGES", (dataclasses.replace(pin, version="2"),))

@@ -79,11 +79,11 @@ def test_app_helpers_under_strict_auth(tmp_path: Path) -> None:
     """prgate gap 8: under GHES ``auth.strict`` the helpers sent unsigned JWTs (401 "A JSON
     web token could not be decoded"). With the App's key they sign; without it the token
     comes from the admin API and the webhook setter says what to do."""
-    from mockyard.ghes import GhesEmulator
-    from mockyard.ghes.cli import BackgroundGhes, build_local_app
-    from mockyard.ghes.client import GhesError
-    from mockyard.ghes.config import parse_config
-    from mockyard.runtime.app import ControlRuntime
+    from mockyard_emulators.core.app import ControlRuntime
+    from mockyard_emulators.ghes import GhesEmulator
+    from mockyard_emulators.ghes.cli import BackgroundGhes, build_local_app
+    from mockyard_emulators.ghes.client import GhesError
+    from mockyard_emulators.ghes.config import parse_config
 
     key = tmp_path / "key.pem"
     subprocess.run([OPENSSL or "openssl", "genrsa", "-out", str(key), "2048"], check=True,

@@ -1,4 +1,4 @@
-# GHES 3.16 emulator (`mockyard.ghes`)
+# GHES 3.16 emulator (`mockyard_emulators.ghes`)
 
 A GitHub Enterprise Server 3.16 stand-in for tests: the REST API under `/api/v3` (a subset,
 validated against GitHub's published description), git smart HTTP backed by the real
@@ -124,7 +124,7 @@ apps: []                       # see "GitHub Apps" below
 ```
 
 The model is strict (`extra="forbid"`). It is registered with
-`mockyard.runtime.config.ConfigRegistry` under component `ghes` as two sections, `ghes`
+`mockyard_emulators.core.config.ConfigRegistry` under component `ghes` as two sections, `ghes`
 (`ghes.yaml`) and `ghes-seeds` (`ghes/`); a change to either re-seeds everything (new baseline)
 and re-emits the repository entities. A change under `ghes/` is whatever the seed import would
 read differently: any file's bytes or executable bit, a file added or removed, hidden names
@@ -175,7 +175,7 @@ hooks); a bundle carries no config or hooks of its own. Afterwards the repositor
 any other: REST at any ref, raw URLs, clone and fetch (protocol v0/v2, shallow), push, pull
 requests between seeded branches, the repository entity, webhooks on later pushes.
 
-`mockyard.ghes.repos.seed_from_bundle(binary, git_dir, bundle, *, default_branch)` is the same
+`mockyard_emulators.ghes.repos.seed_from_bundle(binary, git_dir, bundle, *, default_branch)` is the same
 import for any bundle path and an empty bare repository; `read_bundle_header(path)` and
 `check_bundle(path, default_branch)` validate without running git.
 
@@ -271,14 +271,14 @@ Work in flight when a reset (or a new baseline) starts: every git smart-HTTP req
 write that takes a repository's lock (ref updates, API commits, merges, repository create,
 update and delete) is counted. The reset stops admitting new ones (they wait until it has
 finished, then run against the restored state), waits up to 5 s (`RESET_DRAIN_TIMEOUT` in
-`mockyard.ghes.service`) for those in flight, then kills the `git http-backend` children still
+`mockyard_emulators.ghes.service`) for those in flight, then kills the `git http-backend` children still
 running together with their process group (`receive-pack`, `upload-pack`, hooks), waits up to
 2 s more, and goes on. Whatever was admitted before the reset reports nothing afterwards: a
 push that completes during the wait emits no `ghes.push`, no `ghes.git.request` and no webhook
 (its commits are gone), and an API write cut off this way answers 503.
 
 Every other git child (plumbing for the REST API, `git init`, a seed import) is killed after
-120 s (`GIT_TIMEOUT` in `mockyard.ghes.gitexec`, overridable per call) and when its caller is
+120 s (`GIT_TIMEOUT` in `mockyard_emulators.ghes.gitexec`, overridable per call) and when its caller is
 cancelled; the request fails with a `GitError` saying it timed out. `git http-backend` streams
 and has no such limit.
 
@@ -338,7 +338,7 @@ store's, so git reads every seeded object from the store and writes only new obj
   `Bearer`, or Basic `x-access-token:<token>` for git) authenticate as `<slug>[bot]` (a `Bot`
   account). An unknown, expired (1 hour) or revoked `ghs_` token, or a bad JWT, answers
   `401` (git: a Basic challenge). See "GitHub Apps".
-* `Identity` (`mockyard.ghes.identity`) carries `kind` (`anonymous`, `user`, `app`,
+* `Identity` (`mockyard_emulators.ghes.identity`) carries `kind` (`anonymous`, `user`, `app`,
   `installation`, `invalid`), `login`, `scheme`, `matched` (`token`/`login`/`default`/`jwt`/
   `installation`), the token, scopes, and for installations `app_id`, `installation_id`,
   `permissions` and the token's `repository_ids` (when narrowed). Every request event records
@@ -377,7 +377,7 @@ there and `target_type: Enterprise`, and an enterprise installation covers every
 (`all`) or the listed ones.
 
 JWTs: any signature is accepted unless `auth.strict: true`, which verifies RS256 against the
-app's `public_key` with a dependency-free PKCS#1 v1.5 check (`mockyard.ghes.jwt`). Claims are
+app's `public_key` with a dependency-free PKCS#1 v1.5 check (`mockyard_emulators.ghes.jwt`). Claims are
 always checked: `iss` is the app id or client id; `iat` at most 60 s in the future; `exp` in
 the future and at most 10 minutes (+60 s) after `iat`.
 
@@ -708,7 +708,7 @@ whose required checks are green may be pushed), merge commits under `required_li
 endpoint are not pushes; `update-branch` (a merge into the head branch) is one: refused 422 with
 the same message when the head branch is protected, and a delayed one records
 `branch_update_failed` on the PR timeline. Every text and its basis is in `MESSAGES`
-(`mockyard.ghes.protection`) and docs/FIDELITY.md.
+(`mockyard_emulators.ghes.protection`) and docs/FIDELITY.md.
 
 Stored and returned, not enforced: `required_conversation_resolution` (no review threads),
 `require_code_owner_reviews`, `require_last_push_approval`, `required_signatures`,
@@ -934,9 +934,9 @@ handlers; returns an unsubscribe function). Events are frozen dataclasses with `
 * `RefCreated`, `RefDeleted` (`ref`, `sha`), `RepositoryCreated`, `RepositoryDeleted`,
   `RepositoryUpdated` (`changes`).
 * `PullRequestChanged` (`action`, `number`, `pull` snapshot, `changes`, `before`/`after`);
-  its subclass `mockyard.ghes.labels.PullRequestLabeled` (`labeled`/`unlabeled`, `label`
+  its subclass `mockyard_emulators.ghes.labels.PullRequestLabeled` (`labeled`/`unlabeled`, `label`
   snapshot).
-* `mockyard.ghes.releases.ReleaseChanged` (`action`, `release` snapshot, `changes`; kind
+* `mockyard_emulators.ghes.releases.ReleaseChanged` (`action`, `release` snapshot, `changes`; kind
   `release`).
 *
   `IssueCommentChanged` (`action`, `number`, `comment` and `pull` snapshots, `changes`).
@@ -1134,9 +1134,8 @@ them); create-ref on an empty repository is 409 `Git Repository is empty.`.
 ## Running locally
 
 ```sh
-uv run python -m mockyard.ghes serve --config fixtures/ghes/config \
+mockyard ghes serve --config fixtures/ghes/config \
     --data .mockyard/ghes-data --port 8088 --state .mockyard/ghes-state
-# or: mockyard ghes serve ...
 
 git clone http://alice:ghp_alice_token_0002@127.0.0.1:8088/acme/app.git
 curl -s http://127.0.0.1:8088/api/v3/repos/acme/app -H 'Authorization: token ghp_alice_token_0002'
@@ -1150,11 +1149,13 @@ GH_HOST=127.0.0.1:8088 GH_ENTERPRISE_TOKEN=ghp_alice_token_0002 \
 This is `mockyard serve all` for one emulator, everything on `--port` (docs/serve.md): HTTPS
 is on `--port` + 100, the proxy port on + 99, and a changed config is applied. `--data` holds the
 bare repositories (`ghes/`, wiped on start) and the HTTPS CA (`ca/`, kept). Without `--state` the
-journal is in memory; `--journal FILE` keeps it on disk.
+journal is in memory; `--journal FILE` keeps it on disk. `mockyard-emulators ghes serve`
+(`python -m mockyard_emulators ghes serve`) takes the same options and needs only the emulators'
+package; it serves plain HTTP, without the HTTPS and proxy ports.
 
 In Python: `GhesEmulator(data_dir=..., sink=runtime.sink("ghes"), config_dir=...)`; its `app`
 is a plain ASGI application (handles its own lifespan and also starts lazily on the first
-request when mounted). `mockyard.ghes.client.GhesAdmin` creates repositories from a directory
+request when mounted). `mockyard_emulators.ghes.client.GhesAdmin` creates repositories from a directory
 tree or mapping, commits files and creates branches through the public REST API (git database
 endpoints), and wraps the admin surface.
 
@@ -1189,7 +1190,7 @@ implement it.
   may dismiss); `app_id: null` means "any source" (GitHub binds to the App that recently
   provided the check); required checks on the test merge commit and the seven-day window are
   not modelled; a refused git push shows `(hook declined)` where GitHub shows `(protected branch
-  hook declined)`; most refusal texts are assumed (`MESSAGES` in `mockyard.ghes.protection`).
+  hook declined)`; most refusal texts are assumed (`MESSAGES` in `mockyard_emulators.ghes.protection`).
   Apps' approving reviews do not count. The REST statuses for refused ref writes (422 refs API,
   409 contents API) are assumed.
 * Pull-request refs: fork (cross-repository) PRs are out of scope (`head` naming another owner
@@ -1252,5 +1253,5 @@ The REST behaviour is checked against `github/rest-api-description` at commit
 `scripts/ghes_openapi_subset.py` pins it, extracts `fixtures/ghes/3.16/openapi-subset.json`
 (implemented operations, the delivered `x-webhooks` entries with their header parameters, and
 every component they reference; committed) and the packaged operation index
-`src/mockyard/ghes/data/operations-3.16.json` (all 981 operations: used to name unimplemented
+`packages/emulators/src/mockyard_emulators/ghes/data/operations-3.16.json` (all 981 operations: used to name unimplemented
 ones). Every behaviour is listed with its evidence in `docs/FIDELITY.md` (GHES table).

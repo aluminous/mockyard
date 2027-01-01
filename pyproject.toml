@@ -42,7 +42,8 @@ mockyard = "mockyard.cli:main"
 mockyard = "mockyard.testing.plugin"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/mockyard"]
+# The emulators are a package of their own, shipped inside this wheel until they are published.
+packages = ["src/mockyard", "packages/emulators/src/mockyard_emulators"]
 
 # The docs and the skill ship inside the wheel without a second copy in the repository:
 # `mockyard docs` and `mockyard skill install` read mockyard/_docs and mockyard/_skill when
@@ -54,15 +55,19 @@ packages = ["src/mockyard"]
 "uv.lock" = "mockyard/_uv.lock"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]  # parity/
+testpaths = ["tests", "packages/emulators/tests"]
+pythonpath = ["packages/emulators", "packages/emulators/tests"]  # parity/, the emulators' helpers
 # A hung subprocess or socket fails one test instead of the run; live suites set their own.
 timeout = 300
 markers = [
   "live: needs container runtime and creates Kind clusters (opt in with MOCKYARD_LIVE=1)",
 ]
 
+[tool.uv.workspace]
+members = ["packages/emulators"]
+
 [tool.ruff]
+src = ["src", "packages/emulators/src", "packages/emulators", "packages/emulators/tests"]
 line-length = 100
 target-version = "py311"
 extend-exclude = [".tools", "vendor", "fixtures", "pocs",

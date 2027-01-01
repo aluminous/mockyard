@@ -1,4 +1,4 @@
-# Runtime and state contract (`mockyard.runtime`)
+# Runtime and state contract (`mockyard_emulators.core`)
 
 This is the interface emulators, the `yard` fixture and the CLI code against. Emulators keep their
 own truth in memory and report everything observable as **events** to one **journal** owned by the
@@ -13,7 +13,9 @@ emulator --EventSink--> control: Journal --listener--> StateStore --> admin API 
 ```
 
 Modules: `journal.py` (Event, Journal, redaction, path validation), `store.py`, `projector.py`,
-`admin.py`, `client.py` (admin clients, `EventSink`), `sync.py`, `config.py`, `app.py`.
+`admin.py`, `client.py` (admin clients, `EventSink`), `sync.py`, `config.py`, `app.py`,
+`component.py` (what a server needs of an emulator), `standalone.py` (one emulator alone). They
+are in the emulators' package (`packages/emulators/`), which `mockyard` imports, never the reverse.
 Nothing is global: construct everything explicitly; several instances can share a process.
 
 ## Events
@@ -71,10 +73,10 @@ their insertion order in every view (store, API, YAML), so emit them in a reader
 
 ## Emitting: `EventSink`
 
-Emulators depend only on the `EventSink` protocol (`mockyard.runtime.client`):
+Emulators depend only on the `EventSink` protocol (`mockyard_emulators.core.client`):
 
 ```python
-from mockyard.runtime import EventSink, entity_path
+from mockyard_emulators.core import EventSink, entity_path
 
 class PullRequests:
     def __init__(self, sink: EventSink) -> None:
@@ -114,7 +116,7 @@ class PullRequests:
   the HTTP sink sends them with each batch so control applies the same exemptions.
 * `sink.flush(timeout)`, `sink.close()`, `sink.stats()` (`sent`, `dropped`, `failed_attempts`,
   `queued`, `last_error`, `healthy`). Expose the stats on the emulator's own health endpoint:
-  `healthz_route(sink=sink.stats)` from `mockyard.runtime.admin`.
+  `healthz_route(sink=sink.stats)` from `mockyard_emulators.core.admin`.
 
 ## Admin API (`/__admin`)
 
@@ -251,8 +253,8 @@ sections: {name: {status: applied|rejected, path, hash, error?, detail?}}}`. A l
 ## Running
 
 ```python
-from mockyard.ghes.app import GhesEmulator, build_ghes_app
-from mockyard.runtime.app import ControlRuntime, build_control_app, BackgroundServer, serve
+from mockyard_emulators.ghes.app import GhesEmulator, build_ghes_app
+from mockyard_emulators.core.app import ControlRuntime, build_control_app, BackgroundServer, serve
 
 runtime = ControlRuntime.create(journal_path=".mockyard/dev/journal.jsonl",
                                 state_dir=".mockyard/dev/state",
@@ -287,7 +289,7 @@ custom mocks and the built-in emulators share one interface, so either has what 
 | Health | `/__mocks/healthz` | `/__ghes/healthz` | `/__spinnaker/healthz` |
 | Native error shapes | Mockyard JSON only | GitHub JSON for real errors | Gate JSON for real errors |
 
-**The interface** (`mockyard.runtime.service`, one module): a service is a name (a mock's,
+**The interface** (`mockyard_emulators.core.service`, one module): a service is a name (a mock's,
 `ghes`, `spinnaker`) with an admin prefix. It has
 
 * fault **rules** (`Fault`, kept in a `FaultSet`): a matcher (method, path pattern with

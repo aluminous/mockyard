@@ -15,7 +15,7 @@ from mockyard.cluster.emulators import EmulatorComponent, EmulatorPlan, manifest
 from mockyard.cluster.spinnaker_x509 import client_cert_secrets
 from mockyard.cluster.topology import SpinnakerSpec
 from mockyard.core.errors import MockyardError
-from mockyard.spinnaker import x509
+from mockyard_emulators.spinnaker import x509
 
 
 def test_spinnaker_container_and_service_carry_the_x509_port() -> None:

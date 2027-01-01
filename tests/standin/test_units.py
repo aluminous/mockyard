@@ -13,12 +13,12 @@ from pathlib import Path
 import pytest
 import yaml
 
-from mockyard.ghes import jwt as ghes_jwt
 from mockyard.standin import ConfigError, Standin, load_config
 from mockyard.standin.echo import parse_echo_event
 from mockyard.standin.gate import error_message, execution_id_from_ref, task_error
 from mockyard.standin.jwt import AppJwt, load_private_key
 from mockyard.standin.kube import Kubeconfig, KubeContextError, KubeError, rollout_status
+from mockyard_emulators.ghes import jwt as ghes_jwt
 
 from .fakes import RECORDED, SHAPES, rollout
 

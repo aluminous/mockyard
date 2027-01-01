@@ -18,6 +18,9 @@ kept in step with the code and is not the source of scope.
 - Python >= 3.11, `uv` for everything (`uv sync --extra dev`, `uv run pytest`, `uv run ruff check`).
 - New third-party dependencies need a one-line justification in your report. Prefer the standard
   library and the existing dependencies (httpx, pydantic, PyYAML).
+- The emulators are a package of their own, `packages/emulators/` (its `README.md`): `mockyard`
+  imports `mockyard_emulators`, never the reverse. Emulator tests that need Mockyard go to
+  `tests/emulators/`.
 - Nothing downloaded or generated at runtime is committed: tools and caches go under `.tools/`,
   environment folders under `.mockyard/`, PoC scratch under `pocs/<name>/out/`.
 
@@ -39,8 +42,9 @@ kept in step with the code and is not the source of scope.
 - Write the finding to `docs/poc-findings/<name>.md`: what was tested, exact versions, what worked,
   what did not, measured numbers, and the recommendation for the real implementation. State
   plainly anything you could not verify.
-- PoC code is throwaway; clarity beats structure. Product code goes under `src/mockyard/`. When a
-  PoC has become product code, delete the PoC folder and keep its findings page.
+- PoC code is throwaway; clarity beats structure. Product code goes under `src/mockyard/`
+  or, for the emulators, `packages/emulators/`. When a PoC has become product code, delete the PoC
+  folder and keep its findings page.
 
 ## Fidelity rule (emulators)
 

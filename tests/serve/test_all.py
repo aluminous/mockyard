@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from mockyard.cli.app import main as cli_main
-from mockyard.ghes.client import GhesAdmin
+from mockyard_emulators.ghes.client import GhesAdmin
 
 from .conftest import Proc, free_base, free_port, make_workspace, spawn, tree, wait_healthy
 

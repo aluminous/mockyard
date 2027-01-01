@@ -38,7 +38,7 @@ def main() -> None:
     data.mkdir(parents=True)
     journal = OUT / "ghproxy-journal.json"
     journal.unlink(missing_ok=True)
-    ghes = subprocess.Popen([sys.executable, "-m", "mockyard.ghes", "serve", "--config", "fixtures/ghes/config",
+    ghes = subprocess.Popen([sys.executable, "-m", "mockyard_emulators", "ghes", "serve", "--config", "fixtures/ghes/config",
                              "--data", str(data), "--port", "18088", "--host", "127.0.0.1"], cwd=MOCKYARD,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     proxy = subprocess.Popen([sys.executable, str(HERE / "ghproxy.py"), "18089", "http://127.0.0.1:18088",

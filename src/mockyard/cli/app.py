@@ -38,23 +38,25 @@ def _cli_logging(verbose: bool) -> Iterator[None]:
     Idempotent (a nested call adds nothing) and undone on return, so repeated in-process calls
     (tests) never leave handlers bound to closed streams.
     """
-    logger = logging.getLogger("mockyard")
-    if any(getattr(h, _HANDLER_MARK, False) for h in logger.handlers):
+    loggers = [logging.getLogger(n) for n in ("mockyard", "mockyard_emulators")]
+    if any(getattr(h, _HANDLER_MARK, False) for h in loggers[0].handlers):
         yield
         return
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(_Formatter())
     setattr(handler, _HANDLER_MARK, True)
-    saved = (logger.level, logger.propagate)
-    logger.addHandler(handler)
-    logger.setLevel(logging.DEBUG if verbose else logging.INFO)
-    logger.propagate = False
+    saved = [(logger.level, logger.propagate) for logger in loggers]
+    for logger in loggers:
+        logger.addHandler(handler)
+        logger.setLevel(logging.DEBUG if verbose else logging.INFO)
+        logger.propagate = False
     try:
         yield
     finally:
-        logger.removeHandler(handler)
-        logger.setLevel(saved[0])
-        logger.propagate = saved[1]
+        for logger, (level, propagate) in zip(loggers, saved, strict=True):
+            logger.removeHandler(handler)
+            logger.setLevel(level)
+            logger.propagate = propagate
 
 
 _HANDLER_MARK = "_mockyard_cli_handler"
@@ -65,8 +67,8 @@ _HANDLER_MARK = "_mockyard_cli_handler"
 EXTENSIONS: dict[str, tuple[str, str]] = {
     "mock": ("mockyard.mocks.cli", "project mocks: new, capture, from-spec, check, run, stop, "
                                    "calls, ..."),
-    "ghes": ("mockyard.ghes.cli", "GHES emulator: serve it standalone"),
-    "spinnaker": ("mockyard.spinnaker.cli", "Spinnaker emulator: check a template, serve"),
+    "ghes": ("mockyard.cli.emulators", "GHES emulator: serve it standalone"),
+    "spinnaker": ("mockyard.cli.emulators", "Spinnaker emulator: check a template, serve"),
     "rollouts": ("mockyard.cluster.rollouts_cli", "Argo Rollouts in tests: record, promote, "
                                                 "abort, retry, undo, time-scale, verdict-mock"),
     "serve": ("mockyard.serve.cli", "run the emulator processes: control, ghes, mocks, all"),

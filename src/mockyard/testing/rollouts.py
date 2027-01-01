@@ -36,8 +36,8 @@ def topology_scale(session: YardSession) -> float:
 def _journal(session: YardSession) -> Any:
     """A callback writing accelerator actions to the journal (its own client: it runs on the
     accelerator's thread)."""
-    from mockyard.runtime.client import AdminClient
-    from mockyard.runtime.journal import EventDraft
+    from mockyard_emulators.core.client import AdminClient
+    from mockyard_emulators.core.journal import EventDraft
 
     client = AdminClient(session.endpoints.admin, timeout=10.0)
 
@@ -194,7 +194,7 @@ class Rollouts:
     def _call(method: str, url: str, body: Any) -> dict[str, Any]:
         import httpx
 
-        from mockyard.core.http import trust_env
+        from mockyard_emulators.core.http import trust_env
 
         resp = httpx.request(method, url, json=body, timeout=10.0, trust_env=trust_env(url))
         if resp.status_code >= 400:

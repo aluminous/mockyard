@@ -13,8 +13,8 @@ from starlette.applications import Starlette
 from mockyard.cli import faults as cli_faults
 from mockyard.cli import main
 from mockyard.cluster import Environment
-from mockyard.runtime.app import BackgroundServer
-from mockyard.runtime.service import ServiceLayer
+from mockyard_emulators.core.app import BackgroundServer
+from mockyard_emulators.core.service import ServiceLayer
 
 
 def _ghes_like() -> Any:

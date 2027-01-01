@@ -25,8 +25,6 @@ import uvicorn
 from starlette.types import ASGIApp
 
 from mockyard import __version__
-from mockyard.runtime.app import ADMIN_PREFIX, ControlRuntime
-from mockyard.runtime.client import HttpEventSink
 from mockyard.serve.components import (
     COMPONENTS,
     DEFAULT_PORT_BASE,
@@ -53,6 +51,8 @@ from mockyard.serve.tls import (
     https_port,
     target_host,
 )
+from mockyard_emulators.core.app import ADMIN_PREFIX, ControlRuntime
+from mockyard_emulators.core.client import HttpEventSink
 
 log = logging.getLogger(__name__)
 
@@ -121,7 +121,7 @@ def tls_reporter(tls: ServeTLS, pick: Callable[[dict[str, Any]], Component | Non
     journal event of the component ``pick(info)`` names (a mock's own ``tls_failed`` hook
     knows which mock a name belongs to; the others get ``<component>.tls.handshake_failed``
     with entity ``<component>/tls_failures/<n>``)."""
-    from mockyard.runtime.journal import entity_path
+    from mockyard_emulators.core.journal import entity_path
 
     def report(info: dict[str, Any]) -> None:
         info = {**info, "listener": listener}

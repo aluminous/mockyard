@@ -32,7 +32,7 @@ X509_PORT = 8085
 def ca_dir(config_dir: Path | None) -> Path | None:
     if config_dir is None:
         return None
-    from mockyard.spinnaker.auth import AuthConfig
+    from mockyard_emulators.spinnaker.auth import AuthConfig
 
     root = config_dir / "spinnaker"
     auth = AuthConfig.load(root / "auth.yaml")
@@ -44,8 +44,8 @@ def client_cert_secrets(spec: SpinnakerSpec, config_dir: Path | None, cache: Pat
     """The Secrets for `spec.client_certs` (issued or reused from `cache`)."""
     if not spec.client_certs:
         return []
-    from mockyard.spinnaker import x509
-    from mockyard.spinnaker.auth import AuthConfig
+    from mockyard_emulators.spinnaker import x509
+    from mockyard_emulators.spinnaker.auth import AuthConfig
 
     ca = ca_dir(config_dir)
     if ca is None or not (ca / x509.CA_CERT).is_file() or not (ca / x509.CA_KEY).is_file():

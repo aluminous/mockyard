@@ -14,7 +14,7 @@ import pytest
 
 from mockyard.mocks import MocksClient
 from mockyard.mocks.cli import main, register
-from mockyard.runtime.app import free_port
+from mockyard_emulators.core.app import free_port
 
 from .conftest import EXAMPLE_MOCKS
 

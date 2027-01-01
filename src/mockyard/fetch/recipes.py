@@ -7,14 +7,14 @@
   libraries it links against are checked to be in the base), `kubectl` and `kustomize` from
   their release downloads (pinned sha256 per platform), the runtime dependencies from `uv.lock`
   as manylinux/pure wheels unpacked into `/opt/mockyard/site` (on `PYTHONPATH`), and the
-  mockyard package from the source tree.
+  mockyard and mockyard_emulators packages from the source tree.
 - **jenkins** (`localhost/mockyard/jenkins:<core>-<inputs hash>`): stock `jenkins/jenkins` LTS
   (core and image in `data/jenkins-plugins.yaml`) plus one layer of pinned plugin files in
   `/usr/share/jenkins/ref/plugins`: the lock's `jenkins-plugin` files, the dependency closure
   `mockyard lock update` resolved from the declared top-level list (`jenkins_plugins.py`).
 
 The tag hash covers every input that is the same for all platforms (base index digest, the
-OS packages and the packages with their wheel hashes, tool pins, the source tree, the recipe
+OS packages and the packages with their wheel hashes, tool pins, the source trees, the recipe
 version), so one tag names the same build on arm64 and amd64.
 """
 
@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 import mockyard
+import mockyard_emulators
 from mockyard.core.runner import CommandRunner
 from mockyard.fetch.cache import Cache
 from mockyard.fetch.debs import DebSelection, deb_entries, elf_needed, is_elf
@@ -297,6 +298,10 @@ def default_source_dir() -> Path:
     return Path(mockyard.__file__).resolve().parent
 
 
+def default_emulators_dir() -> Path:
+    return Path(mockyard_emulators.__file__).resolve().parent
+
+
 PACKAGED_UV_LOCK = "_uv.lock"
 """Mockyard's own `uv.lock` inside an installed wheel (pyproject.toml force-include)."""
 
@@ -320,6 +325,7 @@ class BuildContext:
     lock: Lock = field(default_factory=packaged_lock)
     uv_lock: Path | None = None
     source_dir: Path = field(default_factory=default_source_dir)
+    emulators_dir: Path = field(default_factory=default_emulators_dir)
     version: str = mockyard.__version__
 
     @property
@@ -437,7 +443,7 @@ def emulators_inputs_hash(ctx: BuildContext) -> str:
                          list(d.selection.include), list(d.selection.exclude),
                          sorted(d.selection.links.items()), d.layer] for d in OS_PACKAGES],
         "tools": [KUBECTL_VERSION, KUBECTL_SHA256, KUSTOMIZE_VERSION, KUSTOMIZE_SHA256],
-        "source": source_tree_digest(ctx.source_dir),
+        "source": [source_tree_digest(d) for d in (ctx.source_dir, ctx.emulators_dir)],
         "version": ctx.version,
     }
     return hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:12]
@@ -652,10 +658,12 @@ def build_emulators(ctx: BuildContext, platform: str) -> BuiltImage:
     deps = Layer(tuple(dep_entries),
                  f"mockyard: {len(plan)} runtime wheels from uv.lock into /{SITE}")
 
-    app_entries = [source_entry(f"{SITE}/mockyard/{rel}", p)
-                   for rel, p in _source_files(ctx.source_dir)]
+    app_entries = [source_entry(f"{SITE}/{package}/{rel}", p)
+                   for package, tree in (("mockyard", ctx.source_dir),
+                                         ("mockyard_emulators", ctx.emulators_dir))
+                   for rel, p in _source_files(tree)]
     app_entries += _dist_info(ctx.version)
-    app = Layer(tuple(app_entries), f"mockyard {ctx.version} package from the source tree")
+    app = Layer(tuple(app_entries), f"mockyard {ctx.version} packages from the source tree")
 
     name = emulators_name(ctx)
     inputs_hash = name.rsplit("-", 1)[1]

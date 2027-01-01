@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from mockyard.core.http import loopback, trust_env
 from mockyard.core.portforward import PortForward
+from mockyard_emulators.core.http import loopback, trust_env
 
 
 @pytest.mark.parametrize("url, expected", [
@@ -91,9 +91,9 @@ def test_jenkins_client_ignores_proxy_for_loopback(dead_proxy: None) -> None:
 
 
 def test_admin_ghes_and_component_clients_ignore_proxy_for_loopback(dead_proxy: None) -> None:
-    from mockyard.ghes.client import GhesAdmin
-    from mockyard.runtime.client import AdminClient, AsyncAdminClient
     from mockyard.serve.control import HttpHandle
+    from mockyard_emulators.core.client import AdminClient, AsyncAdminClient
+    from mockyard_emulators.ghes.client import GhesAdmin
 
     for make in (AdminClient, AsyncAdminClient, GhesAdmin,
                  lambda url: HttpHandle("ghes", url)):

@@ -22,7 +22,7 @@ from mockyard.fetch.gitsource import (
     wanted,
 )
 from mockyard.fetch.lock import Lock, dump_lock, load_lock, lock_blobs, save_lock, verify_lock
-from mockyard.ghes.repos import read_bundle_header
+from mockyard_emulators.ghes.repos import read_bundle_header
 
 
 @pytest.fixture(autouse=True)

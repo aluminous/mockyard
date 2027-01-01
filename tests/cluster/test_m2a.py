@@ -221,7 +221,7 @@ def test_environment_with_emulators(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(Environment, "emulator_build", lambda self: fake)
     env.sync_emulator_config()
     assert (env.layout.share_config / "ghes.yaml").is_file()
-    from mockyard.ghes.isolation import subdomain_hostnames
+    from mockyard_emulators.ghes.isolation import subdomain_hostnames
 
     isolation = subdomain_hostnames("ghes.acme.test")  # api.ghes.acme.test, raw..., ...
     aliases = env.aliases()
