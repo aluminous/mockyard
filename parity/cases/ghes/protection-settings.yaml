@@ -1,0 +1,90 @@
+# The settings of a protected branch, each on its own endpoint.
+steps:
+  - alice: GET /repos/acme/app/branches/main/protection
+    status: 403
+  - admin: GET /repos/acme/app/branches/main/protection
+    status: 404
+  - admin: PUT /repos/acme/app/branches/nope/protection
+    body: &none {required_status_checks: null, enforce_admins: null,
+                 required_pull_request_reviews: null, restrictions: null}
+    status: 404
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {enforce_admins: true}
+    status: 422
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {<<: *none, restrictions: {users: [], teams: [core]}}
+    status: 422
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body: {<<: *none, restrictions: {users: [zed], teams: []}}
+    status: 422
+  - alice: PUT /repos/alice/notes/branches/trunk/protection
+    body: {<<: *none, restrictions: {users: [alice], teams: []}}
+    status: 422
+    why: only organizations can restrict who pushes
+  - admin: PUT /repos/acme/app/branches/main/protection
+    body:
+      required_status_checks: {strict: true, contexts: [ci]}
+      enforce_admins: false
+      required_pull_request_reviews:
+        required_approving_review_count: 1
+        dismiss_stale_reviews: true
+        dismissal_restrictions: {users: [admin]}
+        bypass_pull_request_allowances: {users: [alice], apps: [ci-bot]}
+      restrictions: {users: [alice], teams: [], apps: [ci-bot]}
+      required_linear_history: true
+      allow_force_pushes: null
+      required_conversation_resolution: true
+  - admin: GET /repos/acme/app/branches/main/protection
+  - alice: GET /repos/acme/app/branches/main
+  - alice: GET /repos/acme/app/branches?protected=true
+  - admin: GET /repos/acme/app/branches/main/protection/required_status_checks
+  - admin: PATCH /repos/acme/app/branches/main/protection/required_status_checks
+    body: {strict: false, checks: [{context: ci, app_id: 101}]}
+  - admin: GET /repos/acme/app/branches/main/protection/required_status_checks/contexts
+  - admin: POST /repos/acme/app/branches/main/protection/required_status_checks/contexts
+    body: {contexts: [lint]}
+  - admin: PUT /repos/acme/app/branches/main/protection/required_status_checks/contexts
+    body: {contexts: [a, b]}
+  - admin: DELETE /repos/acme/app/branches/main/protection/required_status_checks/contexts
+    body: {contexts: [a]}
+  - admin: DELETE /repos/acme/app/branches/main/protection/required_status_checks
+  - admin: GET /repos/acme/app/branches/main/protection/required_status_checks
+    status: 404
+  - admin: GET /repos/acme/app/branches/main/protection/required_pull_request_reviews
+  - admin: PATCH /repos/acme/app/branches/main/protection/required_pull_request_reviews
+    body: {required_approving_review_count: 2}
+  - admin: PATCH /repos/acme/app/branches/main/protection/required_pull_request_reviews
+    body: {required_approving_review_count: 9}
+    status: 422
+  - admin: DELETE /repos/acme/app/branches/main/protection/required_pull_request_reviews
+  - admin: GET /repos/acme/app/branches/main/protection/enforce_admins
+  - admin: POST /repos/acme/app/branches/main/protection/enforce_admins
+  - admin: DELETE /repos/acme/app/branches/main/protection/enforce_admins
+  - admin: GET /repos/acme/app/branches/main/protection/required_signatures
+  - admin: POST /repos/acme/app/branches/main/protection/required_signatures
+  - admin: DELETE /repos/acme/app/branches/main/protection/required_signatures
+  - admin: GET /repos/acme/app/branches/main/protection/restrictions
+  - admin: GET /repos/acme/app/branches/main/protection/restrictions/users
+  - admin: POST /repos/acme/app/branches/main/protection/restrictions/users
+    body: {users: [bob]}
+  - admin: PUT /repos/acme/app/branches/main/protection/restrictions/users
+    body: {users: [bob]}
+  - admin: DELETE /repos/acme/app/branches/main/protection/restrictions/users
+    body: {users: [bob]}
+  - admin: GET /repos/acme/app/branches/main/protection/restrictions/apps
+  - admin: POST /repos/acme/app/branches/main/protection/restrictions/apps
+    body: {apps: [deployer]}
+  - admin: PUT /repos/acme/app/branches/main/protection/restrictions/apps
+    body: {apps: [deployer]}
+  - admin: DELETE /repos/acme/app/branches/main/protection/restrictions/apps
+    body: {apps: [deployer]}
+  - admin: DELETE /repos/acme/app/branches/main/protection/restrictions
+  - admin: GET /repos/acme/app/branches/main/protection/restrictions
+    status: 404
+  - admin: DELETE /repos/acme/app/branches/main/protection
+  - admin: GET /repos/acme/app/branches/main/protection
+    status: 404
+  - alice: GET /repos/acme/app/rulesets
+    status: 501
+  - alice: GET /repos/acme/app/rules/branches/main
+    status: 501

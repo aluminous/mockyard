@@ -1,0 +1,18 @@
+# Operations of GitHub the emulator does not have say so: 501, naming the operation.
+steps:
+  - alice: GET /repos/acme/app/pulls/1/comments
+    status: 501
+  - alice: GET /repos/acme/app/deployments
+    status: 501
+  - alice: GET /repos/acme/app/issues
+    status: 501
+  - alice: GET /gists
+    status: 501
+  - alice: GET /orgs/acme/rulesets
+    status: 501
+  - alice: GET /search/repositories?q=app
+    status: 501
+  - alice: POST /repos/acme/app/actions/workflows/ci.yml/dispatches
+    body: {ref: main}
+    status: 501
+  - admin: GET ${host}/__admin/entities?prefix=ghes/unimplemented

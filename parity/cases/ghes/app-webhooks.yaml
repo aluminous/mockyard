@@ -1,0 +1,38 @@
+# An App's webhook: its settings, every kind of event, deliveries and redelivery.
+steps:
+  - app 101: GET /app/hook/config
+  - app 101: PATCH /app/hook/config
+    body: {url: "${sink}/ci"}
+  - app 102: PATCH /app/hook/config
+    body: {url: "${sink}/deploy"}
+  - app 103: PATCH /app/hook/config
+    body: {url: "${sink}/ent", content_type: json}
+  - git: |
+      git clone -q ${alice}/acme/app.git w; cd w; git switch -q -c topic; echo t > t; git add .
+      git commit -q -m Topic; git push -q origin topic
+  - git: cd w; git tag v9; git tag -a v10 -m Ten; git push -q origin v9 v10
+  - git: cd w; git commit -q --amend -m "Topic, again"; git push -q --force origin topic
+  - alice: POST /repos/acme/app/pulls
+    body: {title: Topic, head: topic, base: main}
+  - git: cd w; git push -q origin :topic :v9
+  - bob: PUT /repos/alice/notes/contents/n.txt
+    body: {message: In another account, content: eA==}
+  - app 101: GET /app/hook/deliveries
+    save: sent
+  - app 101: GET /app/hook/deliveries?per_page=2
+  - app 101: GET /app/hook/deliveries/${sent.0.id}
+  - app 101: POST /app/hook/deliveries/${sent.0.id}/attempts
+  - app 101: GET /app/hook/deliveries?per_page=1
+  - app 101: GET /app/hook/deliveries/999999
+    status: 404
+  - app 101: PATCH /app/hook/config
+    body: {url: "${sink}/hook/status/500"}
+  - alice: PUT /repos/acme/app/contents/f.txt
+    body: {message: Nobody listens, content: eA==}
+  - app 101: GET /app/hook/deliveries?status=failure
+  - app 101: GET /app/hook/deliveries?status=success&per_page=1
+  - admin: POST ${host}/__ghes/apps/101/ping
+  - admin: POST ${host}/__ghes/apps/101/installations/201/event
+    body: {action: deleted}
+  - admin: POST ${host}/__ghes/apps/101/installations/201/event
+    body: {action: created}

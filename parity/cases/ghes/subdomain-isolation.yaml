@@ -1,0 +1,14 @@
+# The same addresses with subdomain isolation: raw files and avatars move.
+config:
+  enterprise: {slug: acme-ent, hostname: ghes.acme.test, subdomain_isolation: true}
+steps:
+  - alice: GET ${host}/api/v3/repos/acme/app
+    headers: {Host: ghes.acme.test}
+  - alice: GET ${host}/api/v3/repos/acme/app/contents/README.md
+    headers: {Host: ghes.acme.test}
+  - alice: GET ${host}/repos/acme/app/contents/README.md
+    headers: {Host: api.ghes.acme.test}
+  - anonymous: GET ${host}/acme/app/main/README.md
+    headers: {Host: raw.ghes.acme.test}
+  - anonymous: GET ${host}/raw/acme/app/main/README.md
+    headers: {Host: ghes.acme.test}

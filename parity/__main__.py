@@ -1,4 +1,4 @@
-"""``python -m parity run`` and ``python -m parity report`` (``docs/parity.md``)."""
+"""``python -m parity run``, ``report`` and ``record`` (``docs/parity.md``)."""
 
 from __future__ import annotations
 
@@ -6,9 +6,13 @@ import argparse
 import fnmatch
 import sys
 from collections import Counter
+from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
-from .ledger import coverage
+from .ghes import GhesEmulator, load_ghes_cases
+from .ledger import coverage, ghes_coverage
 from .replay import load_cases
 from .run import Result, config, run, unused_waivers
 from .targets import ROOT, Emulator, Real
@@ -37,6 +41,10 @@ def counts(results: list[Result]) -> str:
     return "\n".join([*lines, ", ".join(f"{n} {s}" for s, n in sorted(states.items()))])
 
 
+def matching(cases: Mapping[str, Any], patterns: list[str]) -> list[Any]:
+    return [c for name, c in cases.items() if any(fnmatch.fnmatch(name, p) for p in patterns)]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m parity")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -47,29 +55,41 @@ def main() -> int:
                    help="real: the containers of pocs/golden/docker_stack.py")
     p.add_argument("--src", type=Path, default=ROOT / "src",
                    help="run the emulator of another checkout (its src/ folder)")
+    p = sub.add_parser("record", help="write the baselines of GHES cases from this emulator")
+    p.add_argument("cases", nargs="*", default=["*"])
     sub.add_parser("report", help="which case checks which row of docs/FIDELITY.md")
     args = parser.parse_args()
+    if args.command == "record":
+        chosen = [replace(c, record=True) for c in matching(load_ghes_cases(), args.cases)]
+        done = run(chosen, [GhesEmulator() for _ in range(min(4, len(chosen)))], show)
+        return 1 if any(r.diffs for r in done) else 0
     cases = load_cases(getattr(args, "target", "emulator"))
     if args.command == "report":
-        cover = coverage(cases)
-        for line, names in cover.checked.items():
-            idle = all(cases[n].extra.get("skip") for n in names)
-            print(f"docs/FIDELITY.md:{line}: {'NOT REPLAYED: ' if idle else ''}"
-                  f"{', '.join(sorted(names)[:4])}{' ...' if len(names) > 4 else ''}")
-        for line, why in cover.elsewhere.items():
-            print(f"docs/FIDELITY.md:{line}: {why}")
-        print(f"{cover.total} rows: {len(cover.checked)} checked by cases, "
-              f"{len(cover.elsewhere)} elsewhere, "
-              f"{cover.total - len(cover.checked) - len(cover.elsewhere)} cite no recording")
-        print("\n".join(cover.problems))
-        return 1 if cover.problems else 0
-    chosen = [c for name, c in cases.items()
-              if any(fnmatch.fnmatch(name, pattern) for pattern in args.cases)]
-    if not chosen:
+        ghes = load_ghes_cases()
+        covers = {"Spinnaker": coverage(cases), "GHES and faults": ghes_coverage(ghes)}
+        skipped = {n for n, c in {**cases, **ghes}.items() if c.extra.get("skip")}
+        for cover in covers.values():
+            for line, names in cover.checked.items():
+                idle = names <= skipped
+                print(f"docs/FIDELITY.md:{line}: {'NOT REPLAYED: ' if idle else ''}"
+                      f"{', '.join(sorted(names)[:4])}{' ...' if len(names) > 4 else ''}")
+            for line, why in cover.elsewhere.items():
+                print(f"docs/FIDELITY.md:{line}: {why}")
+        for part, cover in covers.items():
+            print(f"{part}: {cover.total} rows: {len(cover.checked)} checked by cases, "
+                  f"{len(cover.elsewhere)} elsewhere, "
+                  f"{cover.total - len(cover.checked) - len(cover.elsewhere)} cite no recording")
+        problems = [p for cover in covers.values() for p in cover.problems]
+        print("\n".join(problems))
+        return 1 if problems else 0
+    chosen = matching(cases, args.cases)
+    ghes = [] if args.target == "real" else matching(load_ghes_cases(), args.cases)
+    if not chosen and not ghes:
         parser.error(f"no case matches {' '.join(args.cases)}")
-    targets = [Real()] if args.target == "real" else [
-        Emulator(config(), args.src.resolve()) for _ in range(min(args.jobs, len(chosen)))]
-    results = run(chosen, targets, show)
+    src = args.src.resolve()
+    results = run(chosen, [Real()] if args.target == "real" else [
+        Emulator(config(), src) for _ in range(min(args.jobs, len(chosen)))], show)
+    results += run(ghes, [GhesEmulator(src) for _ in range(min(args.jobs, len(ghes)))], show)
     print(counts(results))
     unused = unused_waivers(chosen, results) if (
         args.target == "emulator" and len(chosen) == len(cases)) else []

@@ -10,9 +10,9 @@ import yaml
 
 from mockyard.ghes.client import GhesAdmin
 from mockyard.runtime import project
+from parity.openapi import validate, validate_error
 
 from .conftest import ADMIN_TOKEN, ALICE_TOKEN, Receiver, Server, git
-from .openapi import validate, validate_error
 from .test_pulls import branch_with_commits
 from .test_webhooks import check
 

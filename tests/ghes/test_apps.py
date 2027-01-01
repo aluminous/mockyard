@@ -14,9 +14,9 @@ import httpx
 import pytest
 
 from mockyard.ghes.client import GhesAdmin
+from parity.openapi import validate, validate_error
 
 from .conftest import Server, git
-from .openapi import validate, validate_error
 
 
 def jwt(iss: int | str, *, iat: float | None = None, exp: float | None = None) -> str:

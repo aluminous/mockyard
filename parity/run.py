@@ -13,7 +13,7 @@ from typing import Any
 
 import yaml
 
-from .replay import CASES, Case, Check, Replay
+from .replay import CASES, Case, Check
 
 NO_DEPLOY = {"wait", "manualJudgment", "webhook", "evaluateVariables", "checkPreconditions",
              "pipeline"}
@@ -54,7 +54,7 @@ def run_one(case: Case, target: Any) -> Result:
     result = Result(case.name, skipped=why_not(case, target.name))
     if not result.skipped:
         started = time.monotonic()
-        replay = Replay(case, target)
+        replay = case.replay(target)
         try:
             replay.run()
         except Exception as exc:  # noqa: BLE001 - reported as this case's failure

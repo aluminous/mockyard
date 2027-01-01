@@ -1,0 +1,70 @@
+# Webhooks of a repository and of an organization.
+steps:
+  - alice: POST /repos/acme/app/hooks
+    body: {config: {url: "${sink}/repo"}}
+    status: 404
+    why: needs an administrator
+  - admin: POST /repos/acme/app/hooks
+    body: {config: {url: "${sink}/repo", secret: whsec-hook}}
+    save: repo
+  - admin: POST /repos/acme/app/hooks
+    body: {config: {url: "${sink}/x"}, events: [nope]}
+    status: 422
+  - admin: POST /repos/acme/app/hooks
+    body: {config: {}}
+    status: 422
+  - admin: POST /orgs/acme/hooks
+    body: {name: web, events: [push, pull_request, check_run, check_suite],
+           config: {url: "${sink}/org", content_type: json, secret: whsec-hook}}
+    save: org
+  - admin: POST /orgs/acme/hooks
+    body: {name: other, config: {url: "${sink}/x"}}
+    status: 422
+  - alice: PUT /repos/acme/app/contents/h.txt
+    body: {message: H, content: eA==, branch: develop}
+  - alice: POST /repos/acme/app/pulls
+    body: {title: H, head: develop, base: main}
+    save: pr
+  - app 101: POST /app/installations/201/access_tokens
+    save: ci
+  - token ${ci.token}: POST /repos/acme/app/check-runs
+    body: {name: ci, head_sha: "${pr.head.sha}", conclusion: success}
+  - admin: GET /repos/acme/app/hooks
+  - admin: GET /repos/acme/app/hooks/${repo.id}
+  - admin: PATCH /repos/acme/app/hooks/${repo.id}
+    body: {add_events: [issue_comment], remove_events: [push]}
+  - admin: GET /repos/acme/app/hooks/${repo.id}/config
+  - admin: PATCH /repos/acme/app/hooks/${repo.id}/config
+    body: {content_type: json}
+  - admin: POST /repos/acme/app/hooks/${repo.id}/pings
+  - admin: PATCH /repos/acme/app/hooks/${repo.id}
+    body: {config: {url: "${sink}/repo", content_type: json}}
+    why: the secret goes, as it was not given again
+  - alice: POST /repos/acme/app/issues/1/comments
+    body: {body: Hello}
+  - admin: GET /repos/acme/app/hooks/${repo.id}/deliveries
+    save: sent
+  - admin: GET /repos/acme/app/hooks/${repo.id}/deliveries/${sent.0.id}
+  - admin: POST /repos/acme/app/hooks/${repo.id}/deliveries/${sent.0.id}/attempts
+  - admin: DELETE /repos/acme/app/hooks/${repo.id}
+  - admin: GET /repos/acme/app/hooks/${repo.id}
+    status: 404
+  - alice: GET /orgs/acme/hooks
+    status: 404
+  - admin: GET /orgs/acme/hooks
+  - admin: GET /orgs/acme/hooks/${org.id}
+  - admin: GET /orgs/acme/hooks/${org.id}/config
+  - admin: PATCH /orgs/acme/hooks/${org.id}/config
+    body: {content_type: form}
+  - admin: PATCH /orgs/acme/hooks/${org.id}
+    body: {events: ["*"], active: true}
+  - admin: POST /orgs/acme/hooks/${org.id}/pings
+  - admin: GET /orgs/acme/hooks/${org.id}/deliveries
+    save: orgsent
+  - admin: GET /orgs/acme/hooks/${org.id}/deliveries/${orgsent.0.id}
+  - admin: POST /orgs/acme/hooks/${org.id}/deliveries/${orgsent.0.id}/attempts
+  - admin: PATCH /orgs/acme/hooks/${org.id}
+    body: {active: false}
+  - alice: PUT /repos/acme/app/contents/i.txt
+    body: {message: Not sent, content: eA==}
+  - admin: DELETE /orgs/acme/hooks/${org.id}

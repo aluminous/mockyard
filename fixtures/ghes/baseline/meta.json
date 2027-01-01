@@ -1,0 +1,314 @@
+[
+ {
+  "step": "alice: GET /",
+  "operation": "meta/root",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "current_user_url": "http://<host>/api/v3/user",
+   "current_user_authorizations_html_url": "http://<host>/settings/connections/applications{/client_id}",
+   "authorizations_url": "http://<host>/api/v3/authorizations",
+   "code_search_url": "http://<host>/api/v3/search/code?q={query}{&page,per_page,sort,order}",
+   "commit_search_url": "http://<host>/api/v3/search/commits?q={query}{&page,per_page,sort,order}",
+   "emails_url": "http://<host>/api/v3/user/emails",
+   "emojis_url": "http://<host>/api/v3/emojis",
+   "events_url": "http://<host>/api/v3/events",
+   "feeds_url": "http://<host>/api/v3/feeds",
+   "followers_url": "http://<host>/api/v3/user/followers",
+   "following_url": "http://<host>/api/v3/user/following{/target}",
+   "gists_url": "http://<host>/api/v3/gists{/gist_id}",
+   "hub_url": "http://<host>/api/v3/hub",
+   "issue_search_url": "http://<host>/api/v3/search/issues?q={query}{&page,per_page,sort,order}",
+   "issues_url": "http://<host>/api/v3/issues",
+   "keys_url": "http://<host>/api/v3/user/keys",
+   "label_search_url": "http://<host>/api/v3/search/labels?q={query}&repository_id={repository_id}{&page,per_page}",
+   "notifications_url": "http://<host>/api/v3/notifications",
+   "organization_url": "http://<host>/api/v3/orgs/{org}",
+   "organization_repositories_url": "http://<host>/api/v3/orgs/{org}/repos{?type,page,per_page,sort}",
+   "organization_teams_url": "http://<host>/api/v3/orgs/{org}/teams",
+   "public_gists_url": "http://<host>/api/v3/gists/public",
+   "rate_limit_url": "http://<host>/api/v3/rate_limit",
+   "repository_url": "http://<host>/api/v3/repos/{owner}/{repo}",
+   "repository_search_url": "http://<host>/api/v3/search/repositories?q={query}{&page,per_page,sort,order}",
+   "current_user_repositories_url": "http://<host>/api/v3/user/repos{?type,page,per_page,sort}",
+   "starred_url": "http://<host>/api/v3/user/starred{/owner}{/repo}",
+   "starred_gists_url": "http://<host>/api/v3/gists/starred",
+   "topic_search_url": "http://<host>/api/v3/search/topics?q={query}{&page,per_page}",
+   "user_url": "http://<host>/api/v3/users/{user}",
+   "user_organizations_url": "http://<host>/api/v3/user/orgs",
+   "user_repositories_url": "http://<host>/api/v3/users/{user}/repos{?type,page,per_page,sort}",
+   "user_search_url": "http://<host>/api/v3/search/users?q={query}{&page,per_page,sort,order}"
+  }
+ },
+ {
+  "step": "alice: GET /meta",
+  "operation": "meta/get",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "verifiable_password_authentication": true,
+   "installed_version": "3.16.0"
+  }
+ },
+ {
+  "step": "alice: GET /meta",
+  "operation": "meta/get",
+  "status": 304,
+  "headers": {
+   "x-ratelimit-remaining": "4997",
+   "x-ratelimit-used": "3",
+   "etag": "W/\"<hash>\"",
+   "content-type": null
+  },
+  "body": null
+ },
+ {
+  "step": "alice: GET /meta",
+  "operation": "meta/get",
+  "status": 304,
+  "headers": {
+   "x-ratelimit-remaining": "4996",
+   "x-ratelimit-used": "4",
+   "etag": "W/\"<hash>\"",
+   "content-type": null
+  },
+  "body": null
+ },
+ {
+  "step": "alice: HEAD /meta",
+  "operation": "meta/get",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5",
+   "etag": "W/\"<hash>\""
+  },
+  "body": null
+ },
+ {
+  "step": "anonymous: GET /meta",
+  "operation": "meta/get",
+  "status": 200,
+  "headers": {
+   "cache-control": "public, max-age=60, s-maxage=60",
+   "x-ratelimit-limit": "60",
+   "x-ratelimit-remaining": "59",
+   "x-ratelimit-used": "1",
+   "etag": "W/\"<hash>\"",
+   "x-accepted-oauth-scopes": null,
+   "x-oauth-scopes": null
+  },
+  "body": {
+   "verifiable_password_authentication": true,
+   "installed_version": "3.16.0"
+  }
+ },
+ {
+  "step": "alice: GET /rate_limit",
+  "operation": "rate-limit/get",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "resources": {
+    "core": {
+     "limit": 5000,
+     "used": 5,
+     "remaining": 4995,
+     "reset": "<now+60m>"
+    },
+    "search": {
+     "limit": 30,
+     "used": 0,
+     "remaining": 30,
+     "reset": "<now+60m>"
+    },
+    "graphql": {
+     "limit": 5000,
+     "used": 0,
+     "remaining": 5000,
+     "reset": "<now+60m>"
+    },
+    "integration_manifest": {
+     "limit": 5000,
+     "used": 0,
+     "remaining": 5000,
+     "reset": "<now+60m>"
+    },
+    "code_search": {
+     "limit": 10,
+     "used": 0,
+     "remaining": 10,
+     "reset": "<now+60m>"
+    }
+   },
+   "rate": {
+    "limit": 5000,
+    "used": 5,
+    "remaining": 4995,
+    "reset": "<now+60m>"
+   }
+  }
+ },
+ {
+  "step": "alice: GET /rate_limit",
+  "operation": "rate-limit/get",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "resources": {
+    "core": {
+     "limit": 5000,
+     "used": 5,
+     "remaining": 4995,
+     "reset": "<now+60m>"
+    },
+    "search": {
+     "limit": 30,
+     "used": 0,
+     "remaining": 30,
+     "reset": "<now+60m>"
+    },
+    "graphql": {
+     "limit": 5000,
+     "used": 0,
+     "remaining": 5000,
+     "reset": "<now+60m>"
+    },
+    "integration_manifest": {
+     "limit": 5000,
+     "used": 0,
+     "remaining": 5000,
+     "reset": "<now+60m>"
+    },
+    "code_search": {
+     "limit": 10,
+     "used": 0,
+     "remaining": 10,
+     "reset": "<now+60m>"
+    }
+   },
+   "rate": {
+    "limit": 5000,
+    "used": 5,
+    "remaining": 4995,
+    "reset": "<now+60m>"
+   }
+  }
+ },
+ {
+  "step": "anonymous: GET /rate_limit",
+  "operation": "rate-limit/get",
+  "status": 200,
+  "headers": "same as 6.headers",
+  "body": {
+   "resources": {
+    "core": {
+     "limit": 60,
+     "used": 1,
+     "remaining": 59,
+     "reset": "<now+60m>"
+    },
+    "search": {
+     "limit": 30,
+     "used": 0,
+     "remaining": 30,
+     "reset": "<now+60m>"
+    },
+    "graphql": {
+     "limit": 60,
+     "used": 0,
+     "remaining": 60,
+     "reset": "<now+60m>"
+    },
+    "integration_manifest": {
+     "limit": 5000,
+     "used": 0,
+     "remaining": 5000,
+     "reset": "<now+60m>"
+    },
+    "code_search": {
+     "limit": 10,
+     "used": 0,
+     "remaining": 10,
+     "reset": "<now+60m>"
+    }
+   },
+   "rate": {
+    "limit": 60,
+    "used": 1,
+    "remaining": 59,
+    "reset": "<now+60m>"
+   }
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/actions/runs",
+  "status": 501,
+  "headers": {
+   "x-ratelimit-remaining": "4994",
+   "x-ratelimit-used": "6"
+  },
+  "body": {
+   "message": "The Mockyard GHES emulator does not implement actions/list-workflow-runs-for-repo (GET /repos/acme/app/actions/runs).",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/actions/workflow-runs#list-workflow-runs-for-a-repository",
+   "status": "501"
+  }
+ },
+ {
+  "step": "alice: GET /no/such/route",
+  "status": 404,
+  "headers": {
+   "x-ratelimit-remaining": "4993",
+   "x-ratelimit-used": "7"
+  },
+  "body": {
+   "message": "Not Found",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest",
+   "status": "404"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/refs",
+  "operation": "git/create-ref",
+  "status": 400,
+  "headers": {
+   "x-ratelimit-remaining": "4992",
+   "x-ratelimit-used": "8"
+  },
+  "body": {
+   "message": "Problems parsing JSON",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#create-a-reference",
+   "status": "400"
+  }
+ },
+ {
+  "step": "alice: POST /repos/acme/app/git/refs",
+  "operation": "git/create-ref",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4991",
+   "x-ratelimit-used": "9"
+  },
+  "body": {
+   "message": "Invalid request.\n\n\"sha\" wasn't supplied.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/git/refs#create-a-reference",
+   "status": "422"
+  }
+ }
+]

@@ -1,0 +1,843 @@
+[
+ {
+  "step": "git: git clone -q ${alice}/acme/app.git w; cd w\nln -s README.md link; head -c 1100000 /dev/zero | tr '\\0' a > big.txt\ngit add .; git update-index --add --cacheinfo 160000,669d0833c61179abe694b5d9697dc7b07e02c696,vendor/lib\ngit commit -q -m \"Link, big file, submodule\"; git push -q origin main\n",
+  "output": [],
+  "server": []
+ },
+ {
+  "step": "alice: GET /repos/acme/app/contents/",
+  "operation": "repos/get-content",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "type": "file",
+    "size": 61,
+    "name": "README.md",
+    "path": "README.md",
+    "sha": "<sha 1>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/README.md?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 1>",
+    "html_url": "http://<host>/acme/app/blob/main/README.md",
+    "download_url": "http://<host>/raw/acme/app/main/README.md",
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/README.md?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/blob/main/README.md"
+    }
+   },
+   {
+    "type": "file",
+    "size": 1100000,
+    "name": "big.txt",
+    "path": "big.txt",
+    "sha": "<sha 2>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/big.txt?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 2>",
+    "html_url": "http://<host>/acme/app/blob/main/big.txt",
+    "download_url": "http://<host>/raw/acme/app/main/big.txt",
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/big.txt?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/blob/main/big.txt"
+    }
+   },
+   {
+    "type": "dir",
+    "size": 0,
+    "name": "docs",
+    "path": "docs",
+    "sha": "<sha 3>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/docs?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 3>",
+    "html_url": "http://<host>/acme/app/tree/main/docs",
+    "download_url": null,
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/docs?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/tree/main/docs"
+    }
+   },
+   {
+    "type": "symlink",
+    "size": 9,
+    "name": "link",
+    "path": "link",
+    "sha": "<sha 4>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/link?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 4>",
+    "html_url": "http://<host>/acme/app/blob/main/link",
+    "download_url": "http://<host>/raw/acme/app/main/link",
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/link?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/blob/main/link"
+    }
+   },
+   {
+    "type": "dir",
+    "size": 0,
+    "name": "manifests",
+    "path": "manifests",
+    "sha": "<sha 5>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/manifests?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 5>",
+    "html_url": "http://<host>/acme/app/tree/main/manifests",
+    "download_url": null,
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/manifests?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/tree/main/manifests"
+    }
+   },
+   {
+    "type": "dir",
+    "size": 0,
+    "name": "scripts",
+    "path": "scripts",
+    "sha": "<sha 6>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/scripts?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 6>",
+    "html_url": "http://<host>/acme/app/tree/main/scripts",
+    "download_url": null,
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/scripts?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/tree/main/scripts"
+    }
+   },
+   {
+    "type": "dir",
+    "size": 0,
+    "name": "vendor",
+    "path": "vendor",
+    "sha": "<sha 7>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/vendor?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 7>",
+    "html_url": "http://<host>/acme/app/tree/main/vendor",
+    "download_url": null,
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/vendor?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/tree/main/vendor"
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/contents/docs",
+  "operation": "repos/get-content",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4998",
+   "x-ratelimit-used": "2",
+   "etag": "W/\"<hash>\""
+  },
+  "body": [
+   {
+    "type": "dir",
+    "size": 0,
+    "name": "deep",
+    "path": "docs/deep",
+    "sha": "<sha 8>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/docs/deep?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 8>",
+    "html_url": "http://<host>/acme/app/tree/main/docs/deep",
+    "download_url": null,
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/docs/deep?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/tree/main/docs/deep"
+    }
+   },
+   {
+    "type": "file",
+    "size": 6,
+    "name": "guide.md",
+    "path": "docs/guide.md",
+    "sha": "<sha 9>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/docs/guide.md?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 9>",
+    "html_url": "http://<host>/acme/app/blob/main/docs/guide.md",
+    "download_url": "http://<host>/raw/acme/app/main/docs/guide.md",
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/docs/guide.md?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/blob/main/docs/guide.md"
+    }
+   }
+  ]
+ },
+ {
+  "step": "alice: GET /repos/acme/app/contents/README.md",
+  "operation": "repos/get-content",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4997",
+   "x-ratelimit-used": "3",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "type": "file",
+   "encoding": "base64",
+   "size": 61,
+   "name": "README.md",
+   "path": "README.md",
+   "content": "IyBhcHAKClNlZWQgcmVwb3NpdG9yeSBmb3IgdGhlIE1vY2t5YXJkIEdIRVMg\nZW11bGF0b3IgdGVzdHMuCg==\n",
+   "sha": "<sha 1>",
+   "url": "http://<host>/api/v3/repos/acme/app/contents/README.md?ref=main",
+   "git_url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 1>",
+   "html_url": "http://<host>/acme/app/blob/main/README.md",
+   "download_url": "http://<host>/raw/acme/app/main/README.md",
+   "_links": {
+    "self": "http://<host>/api/v3/repos/acme/app/contents/README.md?ref=main",
+    "git": "<git version>",
+    "html": "http://<host>/acme/app/blob/main/README.md"
+   }
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/contents/README.md?ref=develop",
+  "operation": "repos/get-content",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4996",
+   "x-ratelimit-used": "4",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "type": "file",
+   "encoding": "base64",
+   "size": 61,
+   "name": "README.md",
+   "path": "README.md",
+   "content": "IyBhcHAKClNlZWQgcmVwb3NpdG9yeSBmb3IgdGhlIE1vY2t5YXJkIEdIRVMg\nZW11bGF0b3IgdGVzdHMuCg==\n",
+   "sha": "<sha 1>",
+   "url": "http://<host>/api/v3/repos/acme/app/contents/README.md?ref=develop",
+   "git_url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 1>",
+   "html_url": "http://<host>/acme/app/blob/develop/README.md",
+   "download_url": "http://<host>/raw/acme/app/develop/README.md",
+   "_links": {
+    "self": "http://<host>/api/v3/repos/acme/app/contents/README.md?ref=develop",
+    "git": "<git version>",
+    "html": "http://<host>/acme/app/blob/develop/README.md"
+   }
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/contents/README.md",
+  "operation": "repos/get-content",
+  "status": 200,
+  "headers": {
+   "x-github-media-type": "github.v3; param=raw; format=json",
+   "x-ratelimit-remaining": "4995",
+   "x-ratelimit-used": "5",
+   "etag": "W/\"<hash>\"",
+   "content-type": "application/vnd.github.raw"
+  },
+  "body": "# app\n\nSeed repository for the Mockyard GHES emulator tests.\n"
+ },
+ {
+  "step": "alice: GET /repos/acme/app/contents/docs",
+  "operation": "repos/get-content",
+  "status": 200,
+  "headers": {
+   "x-github-media-type": "github.v3; param=object; format=json",
+   "x-ratelimit-remaining": "4994",
+   "x-ratelimit-used": "6",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "type": "dir",
+   "size": 0,
+   "name": "docs",
+   "path": "docs",
+   "sha": "<sha 3>",
+   "url": "http://<host>/api/v3/repos/acme/app/contents/docs?ref=main",
+   "git_url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 3>",
+   "html_url": "http://<host>/acme/app/tree/main/docs",
+   "download_url": null,
+   "_links": {
+    "self": "http://<host>/api/v3/repos/acme/app/contents/docs?ref=main",
+    "git": "<git version>",
+    "html": "http://<host>/acme/app/tree/main/docs"
+   },
+   "entries": [
+    "same as 3.body.0",
+    "same as 3.body.1"
+   ]
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/contents/link",
+  "operation": "repos/get-content",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4993",
+   "x-ratelimit-used": "7",
+   "etag": "W/\"<hash>\""
+  },
+  "body": "same as 4.body"
+ },
+ {
+  "step": "alice: GET /repos/acme/app/contents/vendor/lib",
+  "operation": "repos/get-content",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4992",
+   "x-ratelimit-used": "8",
+   "etag": "W/\"<hash>\""
+  },
+  "body": {
+   "type": "submodule",
+   "size": 0,
+   "name": "lib",
+   "path": "vendor/lib",
+   "sha": "<sha 10>",
+   "url": "http://<host>/api/v3/repos/acme/app/contents/vendor/lib?ref=main",
+   "git_url": null,
+   "html_url": "http://<host>/acme/app/tree/main/vendor/lib",
+   "download_url": null,
+   "_links": {
+    "self": "http://<host>/api/v3/repos/acme/app/contents/vendor/lib?ref=main",
+    "git": null,
+    "html": "http://<host>/acme/app/tree/main/vendor/lib"
+   },
+   "submodule_git_url": "git://invalid/submodule.git"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/contents/big.txt",
+  "operation": "repos/get-content",
+  "status": 403,
+  "headers": {
+   "x-ratelimit-remaining": "4991",
+   "x-ratelimit-used": "9"
+  },
+  "body": {
+   "message": "This API returns blobs up to 1 MB in size. The requested blob is too large to fetch via the API, but you can use the raw media type to fetch it.",
+   "errors": [
+    {
+     "resource": "Blob",
+     "field": "data",
+     "code": "too_large"
+    }
+   ],
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/repos/contents#get-repository-content",
+   "status": "403"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/contents/nope.txt",
+  "operation": "repos/get-content",
+  "status": 404,
+  "headers": {
+   "x-ratelimit-remaining": "4990",
+   "x-ratelimit-used": "10"
+  },
+  "body": {
+   "message": "Not Found",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/repos/contents#get-repository-content",
+   "status": "404"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/contents/README.md?ref=nope",
+  "operation": "repos/get-content",
+  "status": 404,
+  "headers": {
+   "x-ratelimit-remaining": "4989",
+   "x-ratelimit-used": "11"
+  },
+  "body": {
+   "message": "No commit found for the ref nope",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/repos/contents#get-repository-content",
+   "status": "404"
+  }
+ },
+ {
+  "step": "alice: GET /repos/acme/app/readme",
+  "operation": "repos/get-readme",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4988",
+   "x-ratelimit-used": "12",
+   "etag": "W/\"<hash>\""
+  },
+  "body": "same as 4.body"
+ },
+ {
+  "step": "alice: GET /repos/acme/empty/readme",
+  "operation": "repos/get-readme",
+  "status": 404,
+  "headers": {
+   "x-ratelimit-remaining": "4987",
+   "x-ratelimit-used": "13"
+  },
+  "body": {
+   "message": "Not Found",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/repos/contents#get-a-repository-readme",
+   "status": "404"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/contents/new/file.txt",
+  "operation": "repos/create-or-update-file-contents",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4986",
+   "x-ratelimit-used": "14"
+  },
+  "body": {
+   "content": {
+    "type": "file",
+    "size": 6,
+    "name": "file.txt",
+    "path": "new/file.txt",
+    "sha": "<sha 11>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/new/file.txt?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 11>",
+    "html_url": "http://<host>/acme/app/blob/main/new/file.txt",
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/new/file.txt?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/blob/main/new/file.txt"
+    },
+    "download_url": "http://<host>/raw/acme/app/main/new/file.txt"
+   },
+   "commit": {
+    "sha": "<sha 12>",
+    "node_id": "<base64 06:Commit1:<sha 12>>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 12>",
+    "html_url": "http://<host>/acme/app/commit/<sha 12>",
+    "author": {
+     "name": "Alice Liddell",
+     "email": "alice@acme.test",
+     "date": "<now>"
+    },
+    "committer": {
+     "name": "Alice Liddell",
+     "email": "alice@acme.test",
+     "date": "<now>"
+    },
+    "tree": {
+     "sha": "<sha 13>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 13>"
+    },
+    "message": "Add a file",
+    "parents": [
+     {
+      "sha": "<sha 14>",
+      "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 14>",
+      "html_url": "http://<host>/acme/app/commit/<sha 14>"
+     }
+    ],
+    "verification": {
+     "verified": false,
+     "reason": "unsigned",
+     "signature": null,
+     "payload": null
+    }
+   }
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/contents/new/file.txt",
+  "operation": "repos/create-or-update-file-contents",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4985",
+   "x-ratelimit-used": "15"
+  },
+  "body": {
+   "message": "Invalid request.\n\n\"sha\" wasn't supplied.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/repos/contents#create-or-update-file-contents",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/contents/new/file.txt",
+  "operation": "repos/create-or-update-file-contents",
+  "status": 409,
+  "headers": {
+   "x-ratelimit-remaining": "4984",
+   "x-ratelimit-used": "16"
+  },
+  "body": {
+   "message": "new/file.txt does not match <sha 1>",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/repos/contents#create-or-update-file-contents",
+   "status": "409"
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/contents/new/file.txt",
+  "operation": "repos/create-or-update-file-contents",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4983",
+   "x-ratelimit-used": "17"
+  },
+  "body": {
+   "content": {
+    "type": "file",
+    "size": 3,
+    "name": "file.txt",
+    "path": "new/file.txt",
+    "sha": "<sha 15>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/new/file.txt?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 15>",
+    "html_url": "http://<host>/acme/app/blob/main/new/file.txt",
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/new/file.txt?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/blob/main/new/file.txt"
+    },
+    "download_url": "http://<host>/raw/acme/app/main/new/file.txt"
+   },
+   "commit": {
+    "sha": "<sha 16>",
+    "node_id": "<base64 06:Commit1:<sha 16>>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 16>",
+    "html_url": "http://<host>/acme/app/commit/<sha 16>",
+    "author": {
+     "name": "Robot",
+     "email": "robot@acme.test",
+     "date": "<now>"
+    },
+    "committer": {
+     "name": "Robot",
+     "email": "robot@acme.test",
+     "date": "<now>"
+    },
+    "tree": {
+     "sha": "<sha 17>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 17>"
+    },
+    "message": "Change it",
+    "parents": [
+     {
+      "sha": "<sha 12>",
+      "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 12>",
+      "html_url": "http://<host>/acme/app/commit/<sha 12>"
+     }
+    ],
+    "verification": {
+     "verified": false,
+     "reason": "unsigned",
+     "signature": null,
+     "payload": null
+    }
+   }
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/app/contents/bad.txt",
+  "operation": "repos/create-or-update-file-contents",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4982",
+   "x-ratelimit-used": "18"
+  },
+  "body": {
+   "content": {
+    "type": "file",
+    "size": 0,
+    "name": "bad.txt",
+    "path": "bad.txt",
+    "sha": "<sha 18>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/bad.txt?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 18>",
+    "html_url": "http://<host>/acme/app/blob/main/bad.txt",
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/bad.txt?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/blob/main/bad.txt"
+    },
+    "download_url": "http://<host>/raw/acme/app/main/bad.txt"
+   },
+   "commit": {
+    "sha": "<sha 19>",
+    "node_id": "<base64 06:Commit1:<sha 19>>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 19>",
+    "html_url": "http://<host>/acme/app/commit/<sha 19>",
+    "author": {
+     "name": "Alice Liddell",
+     "email": "alice@acme.test",
+     "date": "<now>"
+    },
+    "committer": {
+     "name": "Alice Liddell",
+     "email": "alice@acme.test",
+     "date": "<now>"
+    },
+    "tree": {
+     "sha": "<sha 20>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 20>"
+    },
+    "message": "Not base64",
+    "parents": [
+     {
+      "sha": "<sha 16>",
+      "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 16>",
+      "html_url": "http://<host>/acme/app/commit/<sha 16>"
+     }
+    ],
+    "verification": {
+     "verified": false,
+     "reason": "unsigned",
+     "signature": null,
+     "payload": null
+    }
+   }
+  }
+ },
+ {
+  "step": "bob: PUT /repos/acme/app/contents/bob.txt",
+  "operation": "repos/create-or-update-file-contents",
+  "status": 201,
+  "headers": {
+   "x-oauth-scopes": "repo, admin:org, user, workflow",
+   "x-ratelimit-remaining": "4999",
+   "x-ratelimit-used": "1"
+  },
+  "body": {
+   "content": {
+    "type": "file",
+    "size": 3,
+    "name": "bob.txt",
+    "path": "bob.txt",
+    "sha": "<sha 15>",
+    "url": "http://<host>/api/v3/repos/acme/app/contents/bob.txt?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/app/git/blobs/<sha 15>",
+    "html_url": "http://<host>/acme/app/blob/main/bob.txt",
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/app/contents/bob.txt?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/app/blob/main/bob.txt"
+    },
+    "download_url": "http://<host>/raw/acme/app/main/bob.txt"
+   },
+   "commit": {
+    "sha": "<sha 21>",
+    "node_id": "<base64 06:Commit1:<sha 21>>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 21>",
+    "html_url": "http://<host>/acme/app/commit/<sha 21>",
+    "author": {
+     "name": "bob",
+     "email": "bob@users.noreply.ghes.acme.test",
+     "date": "<now>"
+    },
+    "committer": {
+     "name": "bob",
+     "email": "bob@users.noreply.ghes.acme.test",
+     "date": "<now>"
+    },
+    "tree": {
+     "sha": "<sha 22>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 22>"
+    },
+    "message": "Bob was here",
+    "parents": [
+     {
+      "sha": "<sha 19>",
+      "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 19>",
+      "html_url": "http://<host>/acme/app/commit/<sha 19>"
+     }
+    ],
+    "verification": {
+     "verified": false,
+     "reason": "unsigned",
+     "signature": null,
+     "payload": null
+    }
+   }
+  }
+ },
+ {
+  "step": "git: cd w; git pull -q; git log -3 --format='%an <%ae> / %cn <%ce>: %s'; cat new/file.txt\n",
+  "output": [
+   "bob <bob@users.noreply.ghes.acme.test> / bob <bob@users.noreply.ghes.acme.test>: Bob was here",
+   "Alice Liddell <alice@acme.test> / Alice Liddell <alice@acme.test>: Not base64",
+   "Robot <robot@acme.test> / Robot <robot@acme.test>: Change it",
+   "bye"
+  ],
+  "server": []
+ },
+ {
+  "step": "alice: DELETE /repos/acme/app/contents/new/file.txt",
+  "operation": "repos/delete-file",
+  "status": 422,
+  "headers": {
+   "x-ratelimit-remaining": "4981",
+   "x-ratelimit-used": "19"
+  },
+  "body": {
+   "message": "Invalid request.\n\n\"sha\" wasn't supplied.",
+   "documentation_url": "https://docs.github.com/enterprise-server@3.16/rest/repos/contents#delete-a-file",
+   "status": "422"
+  }
+ },
+ {
+  "step": "alice: DELETE /repos/acme/app/contents/new/file.txt",
+  "operation": "repos/delete-file",
+  "status": 200,
+  "headers": {
+   "x-ratelimit-remaining": "4980",
+   "x-ratelimit-used": "20"
+  },
+  "body": {
+   "content": null,
+   "commit": {
+    "sha": "<sha 23>",
+    "node_id": "<base64 06:Commit1:<sha 23>>",
+    "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 23>",
+    "html_url": "http://<host>/acme/app/commit/<sha 23>",
+    "author": {
+     "name": "Alice Liddell",
+     "email": "alice@acme.test",
+     "date": "<now>"
+    },
+    "committer": {
+     "name": "Alice Liddell",
+     "email": "alice@acme.test",
+     "date": "<now>"
+    },
+    "tree": {
+     "sha": "<sha 24>",
+     "url": "http://<host>/api/v3/repos/acme/app/git/trees/<sha 24>"
+    },
+    "message": "Remove it",
+    "parents": [
+     {
+      "sha": "<sha 21>",
+      "url": "http://<host>/api/v3/repos/acme/app/git/commits/<sha 21>",
+      "html_url": "http://<host>/acme/app/commit/<sha 21>"
+     }
+    ],
+    "verification": {
+     "verified": false,
+     "reason": "unsigned",
+     "signature": null,
+     "payload": null
+    }
+   }
+  }
+ },
+ {
+  "step": "alice: PUT /repos/acme/empty/contents/first.txt",
+  "operation": "repos/create-or-update-file-contents",
+  "status": 201,
+  "headers": {
+   "x-ratelimit-remaining": "4979",
+   "x-ratelimit-used": "21"
+  },
+  "body": {
+   "content": {
+    "type": "file",
+    "size": 3,
+    "name": "first.txt",
+    "path": "first.txt",
+    "sha": "<sha 15>",
+    "url": "http://<host>/api/v3/repos/acme/empty/contents/first.txt?ref=main",
+    "git_url": "http://<host>/api/v3/repos/acme/empty/git/blobs/<sha 15>",
+    "html_url": "http://<host>/acme/empty/blob/main/first.txt",
+    "_links": {
+     "self": "http://<host>/api/v3/repos/acme/empty/contents/first.txt?ref=main",
+     "git": "<git version>",
+     "html": "http://<host>/acme/empty/blob/main/first.txt"
+    },
+    "download_url": "http://<host>/raw/acme/empty/main/first.txt"
+   },
+   "commit": {
+    "sha": "<sha 25>",
+    "node_id": "<base64 06:Commit3:<sha 25>>",
+    "url": "http://<host>/api/v3/repos/acme/empty/git/commits/<sha 25>",
+    "html_url": "http://<host>/acme/empty/commit/<sha 25>",
+    "author": {
+     "name": "Alice Liddell",
+     "email": "alice@acme.test",
+     "date": "<now>"
+    },
+    "committer": {
+     "name": "Alice Liddell",
+     "email": "alice@acme.test",
+     "date": "<now>"
+    },
+    "tree": {
+     "sha": "<sha 26>",
+     "url": "http://<host>/api/v3/repos/acme/empty/git/trees/<sha 26>"
+    },
+    "message": "First",
+    "parents": [],
+    "verification": {
+     "verified": false,
+     "reason": "unsigned",
+     "signature": null,
+     "payload": null
+    }
+   }
+  }
+ },
+ {
+  "step": "alice: GET ${host}/raw/acme/app/main/README.md",
+  "status": 200,
+  "headers": {
+   "etag": "\"<hash>\"",
+   "content-type": "text/plain; charset=utf-8",
+   "server": null,
+   "x-github-request-id": null,
+   "x-github-media-type": null,
+   "x-github-api-version-selected": null,
+   "vary": null,
+   "cache-control": null,
+   "x-accepted-oauth-scopes": null,
+   "x-oauth-scopes": null,
+   "x-ratelimit-limit": null,
+   "x-ratelimit-reset": null,
+   "x-ratelimit-resource": null
+  },
+  "body": "# app\n\nSeed repository for the Mockyard GHES emulator tests.\n"
+ },
+ {
+  "step": "alice: GET ${host}/acme/app/raw/main/docs/guide.md",
+  "status": 200,
+  "headers": "same as 25.headers",
+  "body": "Guide\n"
+ },
+ {
+  "step": "anonymous: GET ${host}/raw/acme/secret/main/SECRET.md",
+  "status": 404,
+  "headers": {
+   "content-type": "text/plain; charset=utf-8",
+   "server": null,
+   "x-github-enterprise-version": null,
+   "x-github-request-id": null,
+   "x-github-media-type": null,
+   "x-github-api-version-selected": null,
+   "vary": null,
+   "cache-control": null,
+   "x-accepted-oauth-scopes": null,
+   "x-oauth-scopes": null,
+   "x-ratelimit-limit": null,
+   "x-ratelimit-reset": null,
+   "x-ratelimit-resource": null
+  },
+  "body": "404: Not Found"
+ },
+ {
+  "step": "anonymous: GET ${host}/raw/acme/secret/main/SECRET.md?token=ghp_alice_token_0002",
+  "status": 200,
+  "headers": "same as 25.headers",
+  "body": "top secret\n"
+ },
+ {
+  "step": "alice: GET ${host}/raw/acme/app/main/nope.txt",
+  "status": 404,
+  "headers": "same as 27.headers",
+  "body": "404: Not Found"
+ }
+]

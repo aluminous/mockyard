@@ -1,0 +1,70 @@
+# GitHub Apps: their tokens, installations, and what those may do.
+steps:
+  - app 101: GET /app
+  - app Iv1.0000000000000065: GET /app
+    why: the client id works as issuer too
+  - app 999: GET /app
+    status: 401
+  - alice: GET /app
+    status: 401
+  - anonymous: GET /app
+    status: 401
+  - alice: GET /app
+    headers: {Authorization: Bearer abc.def.ghi}
+    status: 401
+  - alice: GET /apps/ci-bot
+  - alice: GET /apps/nope
+    status: 404
+  - app 101: GET /app/installations
+  - app 101: GET /app/installations/204
+  - app 101: GET /app/installations/202
+    status: 404
+  - app 103: GET /app
+  - app 103: GET /app/installations
+  - app 101: GET /orgs/acme/installation
+  - app 101: GET /users/alice/installation
+  - app 101: GET /repos/acme/app/installation
+  - app 102: GET /repos/acme/secret/installation
+    status: 404
+  - app 101: POST /app/installations/201/access_tokens
+    save: full
+  - app 101: POST /app/installations/201/access_tokens
+    body: {repositories: [app], permissions: {contents: read}}
+    save: narrow
+  - app 101: POST /app/installations/201/access_tokens
+    body: {repositories: [nope]}
+    status: 422
+  - app 101: POST /app/installations/201/access_tokens
+    body: {permissions: {administration: write}}
+    status: 422
+  - app 101: POST /app/installations/999/access_tokens
+    status: 404
+  - alice: POST /app/installations/201/access_tokens
+    status: 401
+  - app 102: POST /app/installations/202/access_tokens
+    save: deployer
+  - token ${full.token}: GET /installation/repositories
+  - token ${narrow.token}: GET /installation/repositories
+  - token ${deployer.token}: GET /installation/repositories
+  - token ${deployer.token}: GET /repos/acme/app
+  - token ${deployer.token}: GET /repos/acme/secret
+    status: 404
+  - token ${full.token}: GET /repos/acme/secret
+  - token ${narrow.token}: PUT /repos/acme/app/contents/n.txt
+    body: {message: N, content: eA==}
+    status: 403
+  - token ${full.token}: PUT /repos/acme/app/contents/n.txt
+    body: {message: By the bot, content: eA==}
+  - git: |
+      git clone -q http://x-access-token:${full.token}@$(echo ${host} | cut -d/ -f3)/acme/secret.git s
+      cd s; echo 1 > 1; git add .; git commit -q -m "Bot's push"; git push -q origin main
+  - git: |
+      git ls-remote http://x-access-token:${deployer.token}@$(echo ${host} | cut -d/ -f3)/acme/secret.git \
+        || echo "not installed there -> $?"
+  - token ${full.token}: GET /app
+    status: 401
+  - token ${full.token}: DELETE /installation/token
+  - token ${full.token}: GET /installation/repositories
+    status: 401
+  - alice: GET /installation/repositories
+    status: 403

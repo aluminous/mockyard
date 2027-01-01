@@ -9,9 +9,9 @@ from pathlib import Path
 import httpx
 
 from mockyard.ghes.client import GhesAdmin
+from parity.openapi import validate, validate_webhook
 
 from .conftest import ADMIN_TOKEN, Hook, Receiver, Server, git
-from .openapi import validate, validate_webhook
 from .test_apps import bearer, jwt
 from .test_pulls import branch_with_commits
 

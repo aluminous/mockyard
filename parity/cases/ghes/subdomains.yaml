@@ -1,0 +1,33 @@
+# The names under the hostname, without subdomain isolation (the default).
+steps:
+  - alice: GET ${host}/repos/acme/app
+    headers: {Host: api.ghes.acme.test}
+  - alice: GET ${host}/api/v3/repos/acme/app
+    headers: {Host: api.ghes.acme.test}
+    status: 404
+  - alice: GET ${host}/api/v3/repos/acme/app/contents/README.md
+    headers: {Host: ghes.acme.test}
+  - alice: GET ${host}/repos/acme/app/contents/README.md
+    headers: {Host: api.ghes.acme.test}
+  - alice: GET ${host}/repos/acme/app/branches?per_page=1
+    headers: {Host: api.ghes.acme.test}
+  - alice: GET ${host}/gists
+    headers: {Host: api.ghes.acme.test}
+    status: 501
+  - anonymous: GET ${host}/acme/app/main/README.md
+    headers: {Host: raw.ghes.acme.test}
+  - anonymous: GET ${host}/raw/acme/app/main/README.md
+    headers: {Host: raw.ghes.acme.test}
+    status: 404
+  - anonymous: GET ${host}/acme/secret/main/SECRET.md
+    headers: {Host: raw.ghes.acme.test}
+    status: 404
+  - anonymous: GET ${host}/u/1
+    headers: {Host: avatars.ghes.acme.test}
+    status: 501
+  - alice: POST ${host}/repos/acme/app/releases/1/assets?name=a.zip
+    headers: {Host: uploads.ghes.acme.test}
+    body: {}
+    status: 501
+  - alice: GET ${host}/api/v3/repos/acme/app
+    headers: {X-Forwarded-Proto: https, X-Forwarded-Host: proxy.test}

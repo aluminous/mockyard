@@ -1,0 +1,83 @@
+# Check runs and suites, as the App that owns them and as others see them.
+steps:
+  - app 101: PATCH /app/hook/config
+    body: {url: "${sink}/ci"}
+  - app 103: PATCH /app/hook/config
+    body: {url: "${sink}/ent"}
+  - app 101: POST /app/installations/201/access_tokens
+    save: ci
+  - app 102: POST /app/installations/202/access_tokens
+    save: deployer
+  - app 103: POST /app/installations/203/access_tokens
+    save: ent
+  - alice: PUT /repos/acme/app/contents/c.txt
+    body: {message: C, content: eA==}
+    save: c
+  - alice: GET /repos/acme/app/commits/main/check-suites
+    save: suites
+  - token ${ci.token}: POST /repos/acme/app/check-runs
+    body: {name: lint, head_sha: "${c.commit.sha}", external_id: job-1}
+    save: lint
+  - token ${ci.token}: PATCH /repos/acme/app/check-runs/${lint.id}
+    body:
+      status: in_progress
+      output:
+        title: Linting
+        summary: half way
+        annotations:
+          - {path: c.txt, start_line: 1, end_line: 1, annotation_level: warning, message: Odd}
+          - {path: c.txt, start_line: 2, end_line: 3, annotation_level: failure, message: Bad,
+             title: Very bad, raw_details: details}
+      actions: [{label: Fix, description: Fix the lint, identifier: fix}]
+  - token ${ci.token}: GET /repos/acme/app/check-runs/${lint.id}/annotations
+  - token ${ci.token}: GET /repos/acme/app/check-runs/${lint.id}/annotations?per_page=1&page=2
+  - token ${ci.token}: PATCH /repos/acme/app/check-runs/${lint.id}
+    body: {status: completed}
+    status: 422
+  - token ${ci.token}: PATCH /repos/acme/app/check-runs/${lint.id}
+    body: {status: waiting}
+    status: 422
+  - token ${ci.token}: PATCH /repos/acme/app/check-runs/${lint.id}
+    body: {output: {title: No summary}}
+    status: 422
+  - token ${ci.token}: PATCH /repos/acme/app/check-runs/${lint.id}
+    body: {conclusion: success, output: {title: Lint, summary: all good, text: details}}
+  - alice: GET /repos/acme/app/check-runs/${lint.id}
+  - token ${ci.token}: POST /repos/acme/app/check-runs
+    body: {name: lint, head_sha: "${c.commit.sha}", conclusion: failure}
+    save: again
+  - token ${ci.token}: POST /repos/acme/app/check-runs
+    body: {name: test, head_sha: main}
+    status: 422
+  - token ${ci.token}: POST /repos/acme/app/check-runs
+    body: {name: test, head_sha: "${c.commit.sha}", status: in_progress}
+  - alice: GET /repos/acme/app/commits/main/check-runs
+  - alice: GET /repos/acme/app/commits/main/check-runs?filter=all&check_name=lint&status=completed
+  - alice: GET /repos/acme/app/check-suites/${lint.check_suite.id}
+  - alice: GET /repos/acme/app/check-suites/${lint.check_suite.id}/check-runs
+  - alice: GET /repos/acme/app/commits/main/check-suites?app_id=101
+  - alice: POST /repos/acme/app/check-runs/${again.id}/rerequest
+  - alice: POST /repos/acme/app/check-suites/${lint.check_suite.id}/rerequest
+  - alice: POST ${host}/__ghes/repos/acme/app/check-runs/${lint.id}/requested-action
+    body: {identifier: fix, sender: bob}
+  - alice: POST /repos/acme/app/check-runs
+    body: {name: mine, head_sha: "${c.commit.sha}"}
+    status: 403
+  - token ${deployer.token}: POST /repos/acme/app/check-runs
+    body: {name: mine, head_sha: "${c.commit.sha}"}
+    status: 403
+  - token ${ent.token}: PATCH /repos/acme/app/check-runs/${lint.id}
+    body: {conclusion: failure}
+    status: 403
+  - token ${ent.token}: POST /repos/acme/app/check-runs
+    body: {name: audit, head_sha: "${c.commit.sha}", conclusion: action_required,
+           details_url: "https://audit.test/1"}
+  - alice: PATCH /repos/acme/app/check-suites/preferences
+    body: {auto_trigger_checks: [{app_id: 101, setting: false}]}
+  - alice: PUT /repos/acme/app/contents/d.txt
+    body: {message: D, content: eA==}
+    save: d
+  - token ${ci.token}: POST /repos/acme/app/check-suites
+    body: {head_sha: "${d.commit.sha}"}
+  - token ${ci.token}: POST /repos/acme/app/check-suites
+    body: {head_sha: "${d.commit.sha}"}

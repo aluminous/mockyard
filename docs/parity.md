@@ -3,19 +3,23 @@
 
 `parity/` replays what real Spinnaker 1.25.4 was recorded doing against the emulator, over HTTP
 only, and compares everything that came back. The same cases run against the real containers.
-GHES is not in it yet.
+For GHES there is no recording of a real server: its cases compare with GitHub's 3.16 API
+description and with what the emulator did before ([GHES cases](#ghes-cases)).
 
 ```bash
-uv run python -m parity run                       # all cases, 4 emulators at a time, about 90 s
+uv run python -m parity run                       # all cases, 4 emulators at a time, about 110 s
 uv run python -m parity run 'stages/wait/*'       # names or patterns
+uv run python -m parity run 'ghes/*'              # GHES only, about 20 s
 uv run python -m parity run --src ../other/src    # another checkout's emulator, same cases
 uv run python -m parity report                    # which case checks which FIDELITY.md row
+uv run python -m parity record ghes/pulls         # write a GHES baseline from this emulator
 ```
 
-`tests/spinnaker/test_parity.py` runs all of it under pytest. The bake cases need `git` and
+`tests/spinnaker/test_parity.py` and `tests/ghes/test_parity.py` run all of it under pytest. The
+bake cases need `git` and
 `kustomize` (or `kubectl kustomize`).
 
-## A case
+## Spinnaker cases
 
 Every folder under `fixtures/spinnaker/1.25.4/` with recorded exchanges is a case; nothing has to
 be registered. For each one the runner:
@@ -55,12 +59,57 @@ pattern:
 
 A waiver that nothing needs fails the full run, so the list cannot rot.
 
+## GHES cases
+
+A case is a file `parity/cases/ghes/<name>.yaml`: a list of requests and git commands, run in order
+on a freshly reset emulator with the configuration in `fixtures/ghes/config/`.
+
+```yaml
+# Commit statuses and the combined status.
+steps:
+  - app 101: PATCH /app/hook/config
+    body: {url: "${sink}/ci"}
+  - alice: GET /repos/acme/app/commits/main
+    save: main
+  - alice: POST /repos/acme/app/statuses/${main.sha}
+    body: {state: fine}
+    status: 422
+  - git: git clone -q ${alice}/acme/app.git w; cd w; git log --format=%s
+```
+
+| Part of a step | Meaning |
+|---|---|
+| `alice: GET /path` | who asks, and what. Who: a user of the configuration, `anonymous`, `app <id>` (signs in as the App), `token <value>`, `basic <user>:<password>`. A path is below `/api/v3`; `${host}/...` is a full address |
+| `git: ...` | a shell script; what it prints and what the server says are compared. `${alice}` is the server's address with alice's credentials |
+| `body`, `headers` | of the request; a `body` that is a plain string is sent as it is |
+| `status` | the expected status, needed unless it is 2xx; `no answer` for a dropped connection |
+| `save: name` | keeps the answer: `${name.sha}`, `${name.0.id}`, `${name_headers.etag}` |
+| `why` | a remark |
+| `${sink}/...` | the webhook receiver; every step then also compares the webhooks it caused |
+
+`config:` at the top of a file replaces top-level settings of `ghes.yaml` for that case.
+
+Two things are compared:
+
+- **The 3.16 API description**: the shape of every answer and every webhook.
+- **The baseline**, `fixtures/ghes/baseline/<name>.json`: status, headers, body, git output and
+  webhooks of every step, as the emulator gave them when the case was recorded. It proves that
+  nothing changed, not that the answer is right. Values that differ from run to run have names
+  instead (`<sha 2>`, `<now+60m>`), and an object seen before is written `same as <step>.<path>`.
+
+After an intended change, run `record` for the cases that fail and read the difference in git: it
+is the review of what changed. A new operation or webhook needs a case, or `report` fails.
+
+Some baselines hold answers that are probably wrong. Their steps say so under `why`, and the
+ledger's notes call them "known fault".
+
 ## The ledger
 
 A row of [FIDELITY.md](FIDELITY.md) is checked by the case whose folder holds a recording the row
 cites. `report` fails when no case replays a cited recording, or no row cites a replayed case.
 Recordings that are no case are listed under `elsewhere` in the YAML file, with who checks them.
-A row marked `NOT REPLAYED` is cited only by skipped cases.
+A row marked `NOT REPLAYED` is cited only by skipped cases. A GHES row names its cases:
+`baseline: pulls, labels`.
 
 ## Against the real Spinnaker
 
@@ -80,5 +129,6 @@ repeated on a second fresh stack.
 
 ## When something differs
 
-The emulator is wrong until a recording says otherwise. Fix it, and correct its ledger row. A
+The emulator is wrong until a recording says otherwise (for GHES: unless the change was intended).
+Fix it, and correct its ledger row. A
 waiver is for what cannot match, such as fields only a live cluster fills in, and says why.

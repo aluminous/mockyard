@@ -32,6 +32,27 @@ GHES = "http://host.containers.internal:18089"
 COMPLETED = ("SUCCEEDED", "TERMINAL", "CANCELED", "STOPPED", "FAILED_CONTINUE", "SKIPPED")
 
 
+@contextlib.contextmanager
+def serve(kind: str, tmp: Path, src: Path) -> Iterator[str]:
+    """``mockyard <kind> serve`` of ``src``, configured by ``<tmp>/config``; yields its URL."""
+    with (tmp / "log").open("w+") as log:
+        proc = subprocess.Popen(
+            [sys.executable, "-c", "from mockyard.cli import main; main()", kind, "serve",
+             "--config", str(tmp / "config"), "--data", str(tmp / "data"), "--port", "0"],
+            cwd=tmp, env={**os.environ, "PYTHONPATH": str(src)}, stdout=log, stderr=log)
+        try:
+            deadline = time.monotonic() + 30
+            while not (found := re.search(r"emulator on (http://\S+)", (tmp / "log").read_text())):
+                if time.monotonic() > deadline or proc.poll() is not None:
+                    raise RuntimeError(f"the {kind} emulator did not start:\n"
+                                       f"{(tmp / 'log').read_text()}")
+                time.sleep(0.05)
+            yield found.group(1)
+        finally:
+            proc.terminate()
+            proc.wait()
+
+
 class Emulator:
     name = "emulator"
     began = 0.0  # a reset leaves no execution of the case before
@@ -52,28 +73,10 @@ class Emulator:
             for name, text in self.config.items():
                 (root / name).write_text(text.replace("${sink}", self.sink.url)
                                          .replace("${tmp}", str(tmp)))
-            log = stack.enter_context((tmp / "log").open("w+"))
-            proc = subprocess.Popen(
-                [sys.executable, "-c", "from mockyard.cli import main; main()", "spinnaker",
-                 "serve", "--config", str(tmp / "config"), "--data", str(tmp / "data"),
-                 "--port", "0"],
-                cwd=tmp, env={**os.environ, "PYTHONPATH": str(self.src)}, stdout=log, stderr=log)
-            stack.callback(proc.wait)
-            stack.callback(proc.terminate)
-            self.gate = stack.enter_context(httpx.Client(base_url=self._url(proc, tmp / "log"),
-                                                         timeout=90))
+            url = stack.enter_context(serve("spinnaker", tmp, self.src))
+            self.gate = stack.enter_context(httpx.Client(base_url=url, timeout=90))
             self._stack = stack.pop_all()
         return self
-
-    @staticmethod
-    def _url(proc: subprocess.Popen[Any], log: Path) -> str:
-        deadline = time.monotonic() + 30
-        while time.monotonic() < deadline and proc.poll() is None:
-            found = re.search(r"Spinnaker emulator on (http://\S+)", log.read_text())
-            if found:
-                return found.group(1)
-            time.sleep(0.05)
-        raise RuntimeError(f"the emulator did not start:\n{log.read_text()}")
 
     def __exit__(self, *exc: object) -> None:
         self._stack.close()

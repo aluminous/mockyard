@@ -1,0 +1,24 @@
+# git over HTTP: who may clone and push, and what the server answers.
+steps:
+  - git: |
+      git clone -q ${host}/acme/app.git public; git -C public log --format='%an %ad %s'
+      git -C public ls-remote ${host}/acme/app
+      git -c protocol.version=0 ls-remote ${host}/acme/app.git
+  - git: git ls-remote ${host}/acme/secret.git || echo "anonymous, private -> $?"
+  - git: git ls-remote ${bob}/acme/secret.git || echo "bob, private -> $?"
+  - git: git ls-remote ${alice}/acme/secret.git
+  - git: git ls-remote ${alice}/acme/nope.git || echo "missing -> $?"
+  - git: |
+      cd public; echo x > x; git add .; git commit -q -m x
+      git push -q ${host}/acme/app.git main || echo "anonymous push -> $?"
+      git push -q ${bob}/acme/app.git main || echo "bob's push -> $?"
+      git push -q ${alice}/acme/app.git main main:refs/heads/copy; git ls-remote ${host}/acme/app
+      git commit -q --amend -m y; git push -q ${alice}/acme/app.git main || echo "not forced -> $?"
+      git push -q --force ${alice}/acme/app.git main; git push -q ${alice}/acme/app.git :copy
+  - git: |
+      git init -q -b main first; cd first; echo 1 > 1; git add .; git commit -q -m first
+      git push -q ${alice}/acme/empty.git main; git ls-remote --symref ${host}/acme/empty.git
+  - anonymous: GET ${host}/acme/app.git/info/refs?service=git-receive-pack
+    status: 401
+  - alice: GET ${host}/acme/app.git/info/refs?service=git-nope
+    status: 403

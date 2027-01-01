@@ -145,11 +145,17 @@ def _identity(item: Any) -> tuple[str, ...]:
 
 def compare(expected: Any, actual: Any, *, waivers: Iterable[tuple[str, str]] = (),
             path: str = "$") -> Comparison:
-    """Leaf-by-leaf comparison of normalised trees. ``waivers`` are ``(regex, reason)``
+    """Leaf-by-leaf comparison of Spinnaker's answers, normalised as above."""
+    return differences(normalize(sort_sets(expected)), normalize(sort_sets(actual)),
+                       waivers=waivers, path=path)
+
+
+def differences(expected: Any, actual: Any, *, waivers: Iterable[tuple[str, str]] = (),
+                path: str = "$") -> Comparison:
+    """Leaf-by-leaf comparison of two trees as they are. ``waivers`` are ``(regex, reason)``
     matched against paths (``$.stages[deployA].context.kato.tasks``)."""
-    rules = [(re.compile(p), r) for p, r in waivers]
     result = Comparison()
-    _walk(normalize(sort_sets(expected)), normalize(sort_sets(actual)), path, rules, result)
+    _walk(expected, actual, path, [(re.compile(p), r) for p, r in waivers], result)
     return result
 
 

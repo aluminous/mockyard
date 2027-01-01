@@ -6,9 +6,9 @@ import time
 from pathlib import Path
 
 from mockyard.ghes.client import GhesAdmin
+from parity.openapi import validate, validate_error
 
 from .conftest import Receiver, Server, git
-from .openapi import validate, validate_error
 from .test_pulls import branch_with_commits, head
 from .test_webhooks import check
 

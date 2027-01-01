@@ -1,0 +1,34 @@
+# Commit statuses and the combined status.
+steps:
+  - app 101: PATCH /app/hook/config
+    body: {url: "${sink}/ci"}
+  - alice: GET /repos/acme/app/commits/main
+    save: main
+  - alice: GET /repos/acme/app/commits/main/status
+  - alice: POST /repos/acme/app/statuses/${main.sha}
+    body: {state: pending, context: build, description: Building, target_url: "https://ci.test/1"}
+  - alice: POST /repos/acme/app/statuses/${main.sha}
+    body: {state: success}
+  - alice: GET /repos/acme/app/commits/main/status
+  - alice: POST /repos/acme/app/statuses/${main.sha}
+    body: {state: success, context: BUILD}
+  - alice: GET /repos/acme/app/commits/${main.sha}/status
+  - alice: POST /repos/acme/app/statuses/${main.sha}
+    body: {state: error, context: deploy}
+  - alice: GET /repos/acme/app/commits/main/status
+  - alice: GET /repos/acme/app/commits/main/statuses
+  - alice: POST /repos/acme/app/statuses/${main.sha}
+    body: {state: fine}
+    status: 422
+  - alice: POST /repos/acme/app/statuses/ffffffffffffffffffffffffffffffffffffffff
+    body: {state: success}
+    status: 422
+  - alice: PUT /repos/acme/app/contents/s.txt
+    body: {message: S, content: eA==, branch: develop}
+    save: s
+  - alice: POST /repos/acme/app/pulls
+    body: {title: S, head: develop, base: main}
+  - alice: POST /repos/acme/app/statuses/${s.commit.sha}
+    body: {state: failure, context: build}
+  - alice: GET /repos/acme/app/pulls/1
+    why: unstable
