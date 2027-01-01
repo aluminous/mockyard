@@ -1,6 +1,7 @@
 # Plan: the emulators as their own package
 
-Status: stages 0 and 1 are done ([parity suite](../parity.md)); stage 2 is next. Decisions taken 2026-12-31 (see Decisions).
+Status: stages 0 to 2 are done ([parity suite](../parity.md), [package](../../packages/emulators/README.md));
+stage 3 is next. Decisions taken 2026-12-31 (see Decisions).
 Figures were measured at `bb6d674` on a 4-core Linux machine.
 
 ## Goal
@@ -209,6 +210,17 @@ scenario passes on real clusters.
 Known work: the emulator image is built from one source tree and from wheels listed in `uv.lock`
 (`fetch/recipes.py`). A workspace package has no wheel there, so the recipe and its input hash
 must take a second source tree. The Mockyard wheel must carry the package too.
+
+As built:
+- `mockyard.runtime` became `mockyard_emulators.core`; `mockyard.ghes` and `mockyard.spinnaker` kept
+  their names. Mockyard's wheel holds both packages, so `mockyard` does not list the other as a
+  dependency: it is not published.
+- Alone, the package serves plain HTTP. HTTPS and the proxy port stay with `mockyard ... serve`,
+  because they need Mockyard's certificate authority.
+- Of the old import paths only `mockyard.spinnaker.plugins` still works: projects' plugins use it.
+- `fixtures/` and `docs/` stayed where they are; both packages use them.
+- The parity suite caught one mistake in the move: routing through a Starlette app answered 500
+  where an injected fault must drop the connection.
 
 **3. Files as state.** Start with Spinnaker's definitions (applications, templates, pipelines):
 they live in one class, which proves `records.py` cheaply. Then executions, then GHES one service
