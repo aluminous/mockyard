@@ -16,7 +16,7 @@ from mockyard.mocks import MocksClient
 from mockyard.mocks.cli import main, register
 from mockyard_emulators.core.app import free_port
 
-from .conftest import EXAMPLE_MOCKS
+from .conftest import EXAMPLE_MOCKS, free_base
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -169,7 +169,7 @@ class Server:
 
 
 def start_run(mocks_dir: Path, state_dir: Path, *extra: str) -> Server:
-    port = free_port()
+    port = free_base()
     proc = subprocess.Popen(
         [sys.executable, "-m", "mockyard.mocks", "run", "--dir", str(mocks_dir), "--port",
          str(port), "--state-dir", str(state_dir), *extra],

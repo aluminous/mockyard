@@ -210,8 +210,17 @@ def test_a_client_that_gives_up_does_not_stop_the_handling() -> None:
     with BackgroundServer(app) as srv, httpx.Client(base_url=srv.url, timeout=5) as http:
         faults = FaultsClient(http, "/__toy")
 
-        def last() -> dict[str, Any]:
-            return [c for c in layer.calls if c["request"]["path"] != "/__toy/faults"][-1]
+        def newest() -> int:
+            return max((c["seq"] for c in layer.find_calls()), default=0)
+
+        def recorded(after: int) -> dict[str, Any]:
+            """The call recorded since ``after``: written once the handling ends, which can be
+            well after the client has gone."""
+            deadline = time.monotonic() + 10
+            while not (new := layer.find_calls(after=after)):
+                assert time.monotonic() < deadline, "the call was not recorded"
+                time.sleep(0.01)
+            return new[-1]
 
         def gave_up(timeout: float, path: str = "/work", **kw: Any) -> None:
             with httpx.Client(base_url=srv.url) as c, pytest.raises(httpx.ReadTimeout):
@@ -219,26 +228,29 @@ def test_a_client_that_gives_up_does_not_stop_the_handling() -> None:
 
         for effect in ({"delay_ms": 300}, {"delay_after_ms": 300}):
             fault = faults.fault(path="/work", times=1, **effect)
-            before = seen["work"]
+            before, seq = seen["work"], newest()
             gave_up(0.1)
-            time.sleep(0.45)
+            call = recorded(seq)
             assert seen["work"] == before + 1, effect
-            call = last()
             assert call["response"]["status"] == 201, (effect, call)
             assert call["response"]["body"]["body"] == {"n": 1}
             assert "answer not received" in call["error"]
             fault.clear()
         faults.fault(slow_body_ms=600, path="/big", times=1)
+        seq = newest()
         gave_up(0.02, "/big", method="GET")  # chunks come about 67 ms apart
-        time.sleep(0.7)
-        assert last()["response"]["status"] == 200 and "not received" in last()["error"]
+        call = recorded(seq)
+        assert call["response"]["status"] == 200 and "not received" in call["error"]
         for effect, error in (({"drop": True}, "handled"), ({"reset": True}, "connection")):
             fault = faults.fault(path="/work", times=1, **effect)
+            seq = newest()
             with pytest.raises(httpx.TransportError):
                 http.post("/work", json={})
-            assert last()["error"].startswith(error), effect
-            assert last()["response"]["status"] == 0
+            call = recorded(seq)
+            assert call["error"].startswith(error), effect
+            assert call["response"]["status"] == 0
             fault.clear()
         # an answer that did arrive has no note
+        seq = newest()
         assert http.post("/work", json={}).status_code == 201
-        assert "error" not in last()
+        assert "error" not in recorded(seq)

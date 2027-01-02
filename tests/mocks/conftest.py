@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import socket
 import textwrap
 from collections.abc import Iterator
 from pathlib import Path
@@ -10,6 +11,7 @@ import yaml
 
 from mockyard.mocks import MockHost, MocksClient
 from mockyard_emulators.core import InProcessEventSink, Journal
+from mockyard_emulators.core.app import free_port
 
 # fixture trees contain other projects' tests and mocks; never collect them
 collect_ignore_glob = ["fixtures/*"]
@@ -39,6 +41,21 @@ def write_mock(
         (folder / rel).parent.mkdir(parents=True, exist_ok=True)
         (folder / rel).write_text(textwrap.dedent(text))
     return folder
+
+
+def free_base(offsets: tuple[int, ...] = (0, 10, 100)) -> int:
+    """A port whose ``+offsets`` are free too: ``mock run --port P`` also binds P + 10 (the
+    proxy) and P + 100 (HTTPS)."""
+    for _ in range(50):
+        base = free_port()
+        try:
+            for off in offsets:
+                with socket.socket() as s:
+                    s.bind(("127.0.0.1", base + off))
+        except (OSError, OverflowError):  # taken, or past 65535
+            continue
+        return base
+    raise AssertionError("no free block of ports")
 
 
 SIMPLE = """
