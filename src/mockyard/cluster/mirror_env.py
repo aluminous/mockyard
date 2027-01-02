@@ -75,37 +75,13 @@ class MirrorMixin(HubMixin, EnvironmentBase):
         """The image the proxy runs: the pinned Python base (the emulator image's base) from
         the fetch cache, loaded into the runtime under a local tag with its digest checked
         (no pull; offline and bundles hold it like any other inventory image)."""
-        from mockyard.cluster.images import (
-            RuntimeImageSource,
-            ensure_node_image,
-            load_archive,
-            local_node_image,
-        )
+        from mockyard.cluster.images import ensure_node_image
         from mockyard.fetch.recipes import PYTHON_BASE
 
         if self._proxy_image is None:
             with timing.span("proxy image"):
-                pinned = self.pinned_ref(PYTHON_BASE)
-                if isinstance(self.image_source, RuntimeImageSource):  # pulled by digest
-                    self._proxy_image = ensure_node_image(self.engine, pinned, self.image_source)
-                    return self._proxy_image
-                archive = self.image_source.fetch(pinned, platform=self.node_platform())
-                md = getattr(archive, "manifest_digest", "")
-                cache = self._fetcher.cache
-                if not md or not cache.has(md):
-                    self._proxy_image = ensure_node_image(self.engine, pinned, self.image_source)
-                    return self._proxy_image
-                # The runtime may already hold the same image (same config, so the same image
-                # ID) with another manifest digest: compare image IDs, not repo digests.
-                # Docker's containerd image store uses the manifest digest as the image ID.
-                want = str(cache.read_json(md)["config"]["digest"])
-                local = local_node_image(pinned)
-                if self.engine.image_id(local) not in (want, md):
-                    load_archive(self.engine, archive, local)  # never re-points a user's tag
-                    if self.engine.image_id(local) not in (want, md):
-                        raise MockyardError(f"loaded {archive.path} but {local} is not image "
-                                            f"{want}")
-                self._proxy_image = local
+                self._proxy_image = ensure_node_image(
+                    self.engine, self.pinned_ref(PYTHON_BASE), self.image_source)
         return self._proxy_image
 
     def write_proxy_code(self) -> str:

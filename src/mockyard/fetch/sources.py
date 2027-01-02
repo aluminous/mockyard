@@ -23,6 +23,7 @@ class ImageArchive:
     platform: str
     digest: str  # what `ref` resolves to (index digest for multi-platform images)
     manifest_digest: str = ""  # the platform manifest inside the archive
+    config_digest: str = ""  # the image config that manifest names
 
 
 class CurlOciImageSource:
@@ -58,4 +59,5 @@ class CurlOciImageSource:
             platform=platform,
             digest=pulled.digest,
             manifest_digest=pulled.manifest_digest,
+            config_digest=pulled.manifest["config"]["digest"],
         )

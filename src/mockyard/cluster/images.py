@@ -76,6 +76,10 @@ class ImageArchive:
     path: Path
     names: tuple[str, ...]
     platform: str
+    manifest_digest: str = ""
+    """The platform manifest inside the archive."""
+    config_digest: str = ""
+    """The image config that manifest names."""
 
 
 class ImageSource(Protocol):
@@ -118,12 +122,27 @@ def load_archive(engine: ContainerEngine, archive: ImageArchive, local: str) -> 
             engine.tag(old.removeprefix("sha256:"), t)
 
 
+def holds_image(engine: ContainerEngine, local: str, manifest: str, config: str) -> bool:
+    """Whether the runtime's image `local` is the one with this manifest and config digest.
+
+    The repo digests are not enough: Podman 6.2 writes its own manifest on `load`, so it
+    reports another manifest digest for the same content. The image ID settles it: the config
+    digest in Podman and Docker's classic store (the config names every layer, so the same
+    config is the same image), the manifest digest in Docker's containerd store."""
+    if manifest in engine.repo_digests(local):
+        return True
+    iid = engine.image_id(local)
+    return iid is not None and iid in (manifest, config)
+
+
 def ensure_node_image(engine: ContainerEngine, ref: str,
                       source: ImageSource | RuntimeImageSource | None = None) -> str:
-    """Make the pinned node image available to the runtime under a local tag; return the tag.
+    """Make a pinned image that the runtime itself runs (the Kind node image, the registry
+    proxy's Python base) available to it under a local tag; return the tag.
 
     With the runtime source the engine pulls by digest; with another source (curl-oci) the
-    source fetches the archive and the engine loads it. Either way the digest is checked."""
+    source fetches the archive and the engine loads it. Either way the content is checked
+    (`holds_image` for a loaded archive)."""
     r = parse_ref(ref)
     if not r.digest:
         raise MockyardError(f"node image {ref!r} must be pinned by digest in the profile")
@@ -138,12 +157,16 @@ def ensure_node_image(engine: ContainerEngine, ref: str,
         return local
     archive = source.fetch(ref, platform=node_platform(engine))
     # A loaded single-platform archive records the platform manifest digest, not the index's.
-    want = getattr(archive, "manifest_digest", "") or r.digest
-    if want in engine.repo_digests(local):
+    want, config = archive.manifest_digest or r.digest, archive.config_digest
+    if holds_image(engine, local, want, config):
         return local
     load_archive(engine, archive, local)
-    if want not in engine.repo_digests(local):
-        raise MockyardError(f"loaded {archive.path} but {local} does not carry digest {want}")
+    if not holds_image(engine, local, want, config):
+        raise MockyardError(
+            f"loaded {archive.path} but {local} is another image: expected manifest digest "
+            f"{want} or image ID {config or 'unknown'}; the runtime reports repo digests "
+            f"{', '.join(sorted(engine.repo_digests(local))) or 'none'} and image ID "
+            f"{engine.image_id(local) or 'none'}")
     return local
 
 

@@ -32,7 +32,13 @@ from mockyard.cluster.images import (
     ensure_node_image,
 )
 from mockyard.cluster.inventory import topology_lock_path
-from mockyard.cluster.kind import KindTool, kind_config, ready_after
+from mockyard.cluster.kind import (
+    KUBELET_CGROUPFS_PATCH,
+    KindTool,
+    containerd_cgroupfs_patch,
+    kind_config,
+    ready_after,
+)
 from mockyard.cluster.mirror import NODE_CONFIG_VERSION
 from mockyard.cluster.mirror_env import ENV_LABEL, ROLE, ROLE_LABEL, WORKSPACE_LABEL, MirrorMixin
 from mockyard.cluster.mounts import hub_mounts, prepare_share
@@ -521,8 +527,13 @@ class Environment(
             mounts.append(self.certs_mount())
             image = (node_images_local or {}).get(h.profile.node_image, h.profile.node_image)
             patches, json_patches = self.containerd_patches(h)
+            kubeadm_patches = []
+            if self.topology.runtime.cgroup_driver == "cgroupfs":
+                patches = [*patches, containerd_cgroupfs_patch()]
+                kubeadm_patches = [KUBELET_CGROUPFS_PATCH]
             cfg = kind_config(node_image=image, subnets=self.subnets[h.key], mounts=mounts,
-                              containerd_patches=patches, containerd_json_patches=json_patches)
+                              containerd_patches=patches, containerd_json_patches=json_patches,
+                              kubeadm_patches=kubeadm_patches)
             self.layout.kind_config(h.key).write_text(yaml.safe_dump(cfg, sort_keys=False))
 
     def _wait_ready(self, h: ClusterHandle) -> None:

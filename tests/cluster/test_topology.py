@@ -7,7 +7,7 @@ import pytest
 from fakes import EXAMPLES
 
 from mockyard.cluster.network import allocate_subnets, default_subnets
-from mockyard.cluster.profiles import load_profile, packaged_profiles
+from mockyard.cluster.profiles import load_profile, packaged_profiles, parse_profile
 from mockyard.cluster.topology import load_topology, shape_hash
 from mockyard.core.errors import TopologyError
 
@@ -201,6 +201,24 @@ def test_profile_from_file_and_errors(tmp_path: Path, write_topology) -> None:
     (tmp_path / "bad.yaml").write_text(yaml.safe_dump(data))
     with pytest.raises(TopologyError, match="kind.sha256"):
         load_profile("bad.yaml", tmp_path)
+
+
+def test_cgroup_driver(write_topology) -> None:
+    default = load_topology(write_topology(BASE))
+    explicit = load_topology(write_topology(BASE + "runtime: {cgroup_driver: systemd}\n"))
+    changed = load_topology(write_topology(BASE + "runtime: {cgroup_driver: cgroupfs}\n"))
+    assert default.runtime.cgroup_driver == "systemd"
+    assert changed.runtime.cgroup_driver == "cgroupfs"
+    assert "runtime.cgroup_driver: Input should be 'systemd' or 'cgroupfs'" in problems(
+        write_topology, BASE + "runtime: {cgroup_driver: systemdd}\n")
+    profile = parse_profile(
+        "schema: 1\nname: fixed\nnode_image: kindest/node:v1\n"
+        f"kind: {{version: 0.31.0, sha256: {{linux-arm64: {'a' * 64}}}}}\n", "test")
+    d, e, c = (shape_hash(t, dict.fromkeys(t.clusters, profile))
+               for t in (default, explicit, changed))
+    assert d == e != c  # recreate-only
+    # recorded before the setting existed: such an environment must not need recreating
+    assert d == "7a0d7229181cfce855ea2eeae5e52e91c48c7ddc349a5f49b5cb3eb5c6508dd7"
 
 
 def test_shape_hash_ignores_wiring(write_topology) -> None:

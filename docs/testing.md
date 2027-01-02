@@ -293,7 +293,7 @@ docs/performance.md):
 | Jenkins settings in the topology (`jenkins.security`, `executors`, `labels`, `env`, `hostnames`, `agents`; the first file in `casc/` or `secrets/`) | `mockyard wire` (or `up`; `config push` does not): the Jenkins manifests are applied again, and the Jenkins pod restarts as a clean Jenkins when its init script, users or environment changed | a Jenkins start, not measured |
 | `jenkins.plugins` | `mockyard lock update -f <topology>`, then `mockyard wire` (without the lock update `wire` stops with that hint): new image, the Jenkins pod rolls | an image build and a Jenkins start, not measured |
 | Mockyard's own code (an emulator, the stand-in) | `mockyard wire` (or `up`): the emulator image tag hashes the source, so `wire` builds the new image, rolls the emulator Pod and the application (the node pulls the new image through the registry proxy), and records the tag in `env.json` (`derived images refresh` in `--timings`) | not measured |
-| clusters, profiles, components, mounts, `istio` | `mockyard down` and `mockyard up` | 54-63 s (modern, one or three clusters; legacy 65-81 s, images in the host cache; `down` about 1.5 s), docs/performance.md |
+| `runtime`, clusters, profiles, components, mounts, `istio` | `mockyard down` and `mockyard up` | 54-63 s (modern, one or three clusters; legacy 65-81 s, images in the host cache; `down` about 1.5 s), docs/performance.md |
 
 Emulator-only tests on the local backend need no cluster at all: about 0.7 s to the first test
 body and 0.1 s per reset.

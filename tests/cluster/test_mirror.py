@@ -16,6 +16,7 @@ from fakes import EXAMPLES, FakeRunner
 from mockyard.cluster import dns, mirror, reload
 from mockyard.cluster.environment import Environment
 from mockyard.cluster.images import ImageArchive
+from mockyard.cluster.kind import containerd_cgroupfs_patch
 from mockyard.cluster.mirror_env import OLD_ENVIRONMENT
 from mockyard.cluster.registry import ClusterRecord, EnvRecord, save_record
 from mockyard.cluster.status import (
@@ -107,27 +108,66 @@ def test_legacy_kind_config(write_topology) -> None:
             env.proxy_url)
 
 
-@pytest.mark.parametrize("store", ["config", "manifest", "other"])
+@pytest.mark.parametrize("profile", ["modern", "legacy"])
+def test_cgroupfs_adds_to_the_kind_config(write_topology, profile: str) -> None:
+    def configured(text: str) -> dict:
+        env = Environment.load(write_topology(text), runner=FakeRunner())
+        env._node_platform = "linux/arm64"
+        env._write_configs()
+        return yaml.safe_load(env.layout.kind_config("main").read_text())
+
+    default = configured(LOCAL % profile)
+    assert set(default) - {"containerdConfigPatches", "containerdConfigPatchesJSON6902"} == {
+        "kind", "apiVersion", "networking", "nodes"}
+    assert configured(LOCAL % profile + "runtime: {cgroup_driver: systemd}\n") == default
+    cfg = configured(LOCAL % profile + "runtime: {cgroup_driver: cgroupfs}\n")
+    assert cfg.pop("kubeadmConfigPatches") == [
+        "kind: KubeletConfiguration\ncgroupDriver: cgroupfs\n"]
+    *registry, cgroups = cfg.pop("containerdConfigPatches")
+    assert cgroups == containerd_cgroupfs_patch()
+    assert registry == default.pop("containerdConfigPatches", [])  # the mirror's are kept
+    assert cfg == default
+
+
+def test_cgroupfs_patches_the_tables_kind_itself_sets() -> None:
+    # Kind's node config sets SystemdCgroup in these two tables, in every Kind version
+    assert containerd_cgroupfs_patch() == (
+        '[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc.options]\n'
+        "  SystemdCgroup = false\n"
+        '[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.test-handler.options]\n'
+        "  SystemdCgroup = false\n")
+
+
+@pytest.mark.parametrize("held", [True, False])
+@pytest.mark.parametrize("store", ["config", "manifest", "repo-digest", "other"])
 def test_proxy_image_accepts_either_kind_of_image_id(write_topology, tmp_path: Path,
-                                                     store: str) -> None:
-    """Podman's image ID is the config digest; Docker's containerd store uses the manifest
-    digest. Any other ID after the load is an error."""
+                                                     store: str, held: bool) -> None:
+    """The proxy's image passes the node image's check (`holds_image`): the config digest
+    (Podman) or the manifest digest (Docker's containerd store) as the image ID, or the
+    manifest digest among the repo digests. Anything else after the load is an error."""
     env = env_for(write_topology)
-    config = "sha256:" + "11" * 32
-    manifest = env.fetcher.cache.put_bytes(json.dumps({"config": {"digest": config}}).encode())
+    config, manifest = "sha256:" + "11" * 32, "sha256:" + "33" * 32
     archive = ImageArchive(tmp_path / "python.tar", ("docker.io/library/python:3",),
-                           "linux/arm64")
-    object.__setattr__(archive, "manifest_digest", manifest)
+                           "linux/arm64", manifest_digest=manifest, config_digest=config)
     env.image_source = SimpleNamespace(fetch=lambda ref, *, platform: archive)
-    env.node_platform = lambda: "linux/arm64"
-    iid = {"config": config, "manifest": manifest, "other": "sha256:" + "22" * 32}[store]
-    env.runner.on("image", "inspect", stdout=[{"Id": iid}])
-    env.runner.on("load", "-i", stdout="Loaded image: docker.io/library/python:3\n")
+    env.runner.on("info", stdout={"host": {"arch": "arm64"}})
+    iid = {"config": config, "manifest": manifest}.get(store, "sha256:" + "22" * 32)
+    image = {"Id": iid, "RepoDigests": [f"x@{manifest}"] if store == "repo-digest" else []}
+    loaded = [held]
+
+    def load(_argv: tuple[str, ...], _i: str | None) -> tuple[int, str, str]:
+        loaded.append(True)
+        return 0, "Loaded image: docker.io/library/python:3\n", ""
+
+    env.runner.on("image", "inspect", fn=lambda _a, _i: (
+        (0, json.dumps([image]), "") if loaded[-1] else (1, "", "no such image")))
+    env.runner.on("load", "-i", fn=load)
     if store == "other":
-        with pytest.raises(MockyardError, match="is not image"):
+        with pytest.raises(MockyardError, match="is another image"):
             env.proxy_image()
     else:
         assert env.proxy_image().startswith("localhost/mockyard/library-python:")
+        assert len(env.runner.commands("load")) == (0 if held else 1)
 
 
 def test_proxy_config_and_served_images(write_topology) -> None:

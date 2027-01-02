@@ -7,6 +7,7 @@ import logging
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from fakes import EXAMPLES, FakeRunner
@@ -154,6 +155,48 @@ def test_curl_node_image_keeps_the_users_tag(tmp_path: Path) -> None:
     local = ensure_node_image(ContainerEngine("podman", runner), f"kindest/node:v1@{DIGEST}",
                               Source())
     assert store.names == {upstream: USER_ID, local: OURS}
+
+
+@pytest.mark.parametrize(("iid", "digests", "ok"), [
+    ("cc", ["dd"], True),    # Podman 5: the archive's manifest digest is kept
+    ("cc", ["ee"], True),    # Podman 6.2: its own manifest, but the same config
+    ("dd", [], True),        # Docker's containerd store: the ID is the manifest digest
+    ("ff", ["dd"], True),    # the manifest digest alone is enough
+    ("ff", ["ee"], False),
+])
+@pytest.mark.parametrize("held", [True, False], ids=["already loaded", "loaded now"])
+def test_loaded_node_image_is_checked_by_manifest_or_config(
+        tmp_path: Path, iid: str, digests: list[str], ok: bool, held: bool) -> None:
+    def sha(pair: str) -> str:
+        return "sha256:" + pair * 32
+
+    upstream, local = "docker.io/kindest/node:v1", "localhost/mockyard/kindest-node:v1"
+    archive = ImageArchive(tmp_path / "node.tar", (upstream,), "linux/arm64",
+                           manifest_digest=sha("dd"), config_digest=sha("cc"))
+    runner = FakeRunner()
+    runner.on("info", stdout={"host": {"arch": "arm64"}})
+    store = FakeStore(runner, {local: sha(iid)} if held else {}, {upstream: sha(iid)})
+
+    def inspect(argv: tuple[str, ...], i: str | None) -> tuple[int, str, str]:
+        rc, out, err = store.inspect(argv, i)
+        if rc:
+            return rc, out, err
+        # Podman prints the ID without `sha256:`
+        return 0, json.dumps([{"Id": iid * 32, "RepoDigests": [
+            f"{upstream}@{sha(d)}" for d in digests]}]), ""
+
+    runner.on("image", "inspect", fn=inspect)
+    source = SimpleNamespace(fetch=lambda ref, *, platform: archive)
+    engine = ContainerEngine("podman", runner)
+    if ok:
+        assert ensure_node_image(engine, f"kindest/node:v1@{DIGEST}", source) == local
+        assert len(runner.commands("load")) == (0 if held else 1)
+        return
+    with pytest.raises(MockyardError) as e:
+        ensure_node_image(engine, f"kindest/node:v1@{DIGEST}", source)
+    assert len(runner.commands("load")) == 1
+    for digest in ("dd", "cc", "ee", "ff"):  # expected manifest and ID, then the reported ones
+        assert sha(digest) in e.value.message
 
 
 # -- components --------------------------------------------------------------------------------

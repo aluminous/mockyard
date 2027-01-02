@@ -347,6 +347,8 @@ def _summary(topo: Any, env: Any) -> dict[str, Any]:
             "profile": c.profile, "roles": list(c.roles),
             "components": [x.name for x in comps] if comps is not None else c.components,
         }
+    if topo.runtime.cgroup_driver != "systemd":
+        out["cgroup_driver"] = topo.runtime.cgroup_driver
     out["kube_contexts"] = [
         {"secret": f"{kc.namespace}/{kc.secret}", "contexts": dict(kc.contexts),
          "current": kc.effective_current_context,
@@ -428,6 +430,8 @@ def summary_lines(summary: dict[str, Any]) -> list[str]:
         comps = ", ".join(c["components"]) if c["components"] else "none"
         lines.append(f"  cluster {key.ljust(width)}  profile {c['profile']}, roles "
                      f"{', '.join(c['roles'])}; components {comps}")
+    if "cgroup_driver" in summary:
+        lines.append(f"  cgroup driver {summary['cgroup_driver']} in every cluster's node")
     for kc in summary["kube_contexts"]:
         ctx = ", ".join(f"{n} -> {k}" + (" (current)" if n == kc["current"] else "")
                         for n, k in kc["contexts"].items())

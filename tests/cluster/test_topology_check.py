@@ -12,7 +12,7 @@ import yaml
 from fakes import EXAMPLES
 
 from mockyard.cli import main
-from mockyard.cluster.topology_check import check_topology
+from mockyard.cluster.topology_check import check_topology, summary_lines
 
 BASE = """\
 schema: 1
@@ -68,6 +68,15 @@ def test_valid_topology_passes_and_touches_nothing(tmp_path: Path) -> None:
                                          "components": ["istio", "argo-rollouts"]}
     assert s["reachable_from_targets"]["entries"] == ["ledger"]
     assert "ledger.corp.test" in s["reachable_from_targets"]["hostnames"]["mocks"]
+
+
+def test_summary_shows_the_cgroup_driver_when_set(tmp_path: Path) -> None:
+    path = project(tmp_path)
+    assert "cgroup driver" not in "\n".join(summary_lines(check_topology(path).summary))
+    path.write_text(BASE + "runtime: {cgroup_driver: cgroupfs}\n")
+    report = check_topology(path)
+    assert report.ok
+    assert "  cgroup driver cgroupfs in every cluster's node" in summary_lines(report.summary)
 
 
 @pytest.mark.parametrize("path", sorted(

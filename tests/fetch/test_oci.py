@@ -177,6 +177,7 @@ def test_archive_structure_and_names(server: FakeServer, client: RegistryClient)
     assert {e["digest"] for e in entries} == {a.manifest_digest}
     assert [e["annotations"]["io.containerd.image.name"] for e in entries] == list(a.names)
     assert info["manifest"][0]["RepoTags"] == [f"{name}:1.0"]
+    assert info["manifest"][0]["Config"] == f"blobs/sha256/{a.config_digest.split(':')[1]}"
     with tarfile.open(a.path) as tf:
         blobs = [m for m in tf.getnames() if m.startswith("blobs/sha256/")]
         assert len(blobs) == len(set(blobs)) == 3  # manifest, config, one layer
