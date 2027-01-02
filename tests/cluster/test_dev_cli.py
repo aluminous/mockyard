@@ -49,6 +49,25 @@ def test_a_proxy_variable_replaces_the_shells_in_either_case() -> None:
     assert env == {"HTTP_PROXY": "http://pod", "HTTPS_PROXY": "http://corp"}
 
 
+@pytest.mark.parametrize("host", ["127.0.0.1", "0.0.0.0", "::1", "::"])
+def test_local_listener_sees_loopback_and_wildcard_listeners(host: str) -> None:
+    """On macOS 127.0.0.1 can be bound next to a wildcard listener: a server on 0.0.0.0:8000
+    was taken for a free port and received the application's inbound calls."""
+    import os
+    import socket
+
+    with socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET) as srv:
+        try:
+            srv.bind((host, 0))
+        except OSError:
+            pytest.skip(f"cannot bind {host} here")
+        srv.listen()
+        port = srv.getsockname()[1]
+        holder = dev.local_listener(port)
+        assert holder == "another program" or holder.startswith(f"pid {os.getpid()}, ")
+    assert dev.local_listener(port) is None
+
+
 def session(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *argv: str,
             pod_env: dict[str, str] | None = None) -> Any:
     """A Session far enough along to build the process environment (no cluster)."""
